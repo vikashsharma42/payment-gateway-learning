@@ -136,11 +136,11 @@ else if (isConfirmed)
                     @{ string lastCategory = null; }
                     @foreach (var item in Model.Menu)
                     {
-                        if (item.Category != lastCategory)
+                        if (item.DisplayCategory != lastCategory)
                         {
-                            lastCategory = item.Category;
+                            lastCategory = item.DisplayCategory;
                             <tr class="table-light">
-                                <th colspan="3" scope="colgroup">@item.Category</th>
+                                <th colspan="3" scope="colgroup">@item.DisplayCategory</th>
                             </tr>
                         }
                         <tr>
@@ -234,7 +234,7 @@ else if (isConfirmed)
                             @foreach (var line in order.Items)
                             {
                                 <tr>
-                                    <td class="small text-muted">@line.MenuItem?.Category</td>
+                                    <td class="small text-muted">@line.DisplayCategory</td>
                                     <td>@line.ItemName</td>
                                     <td class="text-end">@line.Quantity</td>
                                     <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>

@@ -163,7 +163,7 @@ BEGIN TRY
     (
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_MenuItem PRIMARY KEY,
         RestaurantId    BIGINT         NOT NULL,
-        MenuCategoryId  BIGINT         NOT NULL,
+        MenuCategoryId  BIGINT         NULL,
         Name            NVARCHAR(100)  NOT NULL,
         Description     NVARCHAR(300)  NULL,
         Category        NVARCHAR(50)   NULL,
@@ -234,6 +234,7 @@ BEGIN TRY
         OrderId            BIGINT         NOT NULL,
         MenuItemId         BIGINT         NOT NULL,
         ItemName           NVARCHAR(100)  NOT NULL,
+        CategoryName       NVARCHAR(50)   NULL,
         UnitPrice_Amount   DECIMAL(18,2)  NOT NULL,
         UnitPrice_Currency NVARCHAR(3)    NOT NULL,
         Quantity           INT            NOT NULL,

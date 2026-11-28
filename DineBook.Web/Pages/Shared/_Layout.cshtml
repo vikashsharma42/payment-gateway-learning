@@ -15,26 +15,80 @@
     <link rel="icon" href="~/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/enhance.css" asp-append-version="true" />
     <meta name="theme-color" content="#9a3412" />
 </head>
 <body data-celebrate="@celebrate.ToString().ToLowerInvariant()">
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
-    <header class="site-header py-3">
-        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <a class="brand" asp-page="/Directory">DineBook</a>
-            <nav class="d-flex flex-wrap align-items-center gap-3" aria-label="Main">
-                <partial name="_RoleNav" />
-                <span class="secure-badge">Secure checkout</span>
-            </nav>
-        </div>
-    </header>
+    @{
+        var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        var isWorkspaceRole = User.Identity?.IsAuthenticated == true
+            && (role == "Staff" || role == "Manager" || role == "Admin");
+        var restaurantSlug = ViewContext.RouteData.Values["slug"] as string
+            ?? DineBook.Web.Infrastructure.RestaurantCookie.Recall(Context.Request);
+    }
 
-    <main id="main" class="container py-4 py-md-5 page-stagger">
-        @RenderBody()
-    </main>
+    @if (isWorkspaceRole)
+    {
+        <div class="app-layout">
+            <partial name="_SidebarNav" />
+            <div class="app-content">
+                <header class="workspace-topbar">
+                    <button class="btn btn-menu d-lg-none" type="button" data-bs-toggle="offcanvas"
+                            data-bs-target="#app-sidebar" aria-controls="app-sidebar" aria-label="Open navigation">
+                        <span class="menu-icon" aria-hidden="true">☰</span>
+                        <span>Menu</span>
+                    </button>
+                    <span class="topbar-context">DineBook workspace</span>
+                    <span class="secure-badge">Secure workspace</span>
+                </header>
+                <main id="main" class="workspace-main page-stagger">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <header class="customer-header">
+            <div class="customer-header-inner">
+                <a class="brand" asp-page="/Directory">DineBook</a>
+                <nav class="customer-nav" aria-label="Main navigation">
+                    @if (restaurantSlug is not null)
+                    {
+                        <a asp-page="/Restaurants/Index" asp-route-slug="@restaurantSlug">Home</a>
+                        @if (User.Identity?.IsAuthenticated == true && role == "Customer")
+                        {
+                            <a asp-page="/Customer/Reservations">Bookings</a>
+                            <a asp-page="/Restaurants/Orders" asp-route-slug="@restaurantSlug">Orders</a>
+                            <a asp-page="/Restaurants/Profile" asp-route-slug="@restaurantSlug">Profile</a>
+                        }
+                        else
+                        {
+                            <a asp-page="/Restaurants/Registration" asp-route-slug="@restaurantSlug" class="btn-create-account">Create account</a>
+                            <a asp-page="/Restaurants/Login" asp-route-slug="@restaurantSlug">Sign in</a>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-page="/Directory">Restaurants</a>
+                        @if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <a asp-page="/Login">Sign in</a>
+                        }
+                    }
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <button type="button" class="btn btn-link customer-signout" data-bs-toggle="modal" data-bs-target="#logout-modal">Sign out</button>
+                    }
+                </nav>
+            </div>
+        </header>
+        <main id="main" class="container customer-main py-4 py-md-5 page-stagger">
+            @RenderBody()
+        </main>
+    }
 
     <footer class="site-footer">
         <div class="container d-flex flex-wrap justify-content-between gap-2">

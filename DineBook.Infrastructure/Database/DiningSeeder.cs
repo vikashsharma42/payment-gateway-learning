@@ -2,6 +2,7 @@ using DineBook.Domain.Entities;
 using DineBook.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,9 +11,66 @@ namespace DineBook.Infrastructure.Database
 {
     /// <summary>
     /// Adds sample restaurants, tables and menus when they are missing. Development only.
+    /// Menus are added one dish at a time, by name, so running this on an existing database adds only the
+    /// dishes that are missing. A dish that was removed from a menu is not added back.
     /// </summary>
     public static class DiningSeeder
     {
+        // One sample dish. A null category means the dish has no category and is listed under "Other".
+        private sealed record SampleDish(string Name, string Description, string Category, decimal Price, string PhotoSeed);
+
+        private static readonly SampleDish[] SpiceRouteMenu =
+        [
+            // Paneer appears under several categories: starters, gravies, rolls, breads
+            new("Paneer Tikka", "Char-grilled cottage cheese with mint chutney", "Starters", 280m, "paneer-tikka"),
+            new("Paneer Pakora", "Gram-flour fritters filled with cottage cheese", "Starters", 200m, "paneer-pakora"),
+            new("Paneer Bhurji", "Scrambled cottage cheese with onion and tomato", "Starters", 240m, "paneer-bhurji"),
+            new("Paneer Butter Masala", "Cottage cheese in a tomato and cashew gravy", "Mains", 340m, "paneer-butter-masala"),
+            new("Palak Paneer", "Cottage cheese in a spiced spinach gravy", "Mains", 320m, "palak-paneer"),
+            new("Dal Makhani", "Black lentils slow-cooked overnight with butter and cream", "Mains", 320m, "dal-makhani"),
+            new("Veg Biryani", "Basmati rice with vegetables, saffron and fried onion", "Rice", 300m, "veg-biryani"),
+            new("Jeera Rice", "Basmati rice tempered with cumin", "Rice", 140m, "jeera-rice"),
+            new("Paneer Kathi Roll", "Paneer, onion and peppers rolled in a paratha", "Rolls", 220m, "paneer-kathi-roll"),
+            new("Soya Tikka Roll", "Spiced soya chunks with onion in a paratha", "Rolls", 200m, "soya-tikka-roll"),
+            new("Paneer Paratha", "Whole-wheat flatbread stuffed with spiced cottage cheese", "Breads", 180m, "paneer-paratha"),
+            new("Garlic Naan", "Tandoor-baked bread with garlic and butter", "Breads", 60m, "garlic-naan"),
+            new("Butter Naan", "Soft tandoor bread brushed with butter", "Breads", 50m, "butter-naan"),
+            new("Tandoori Roti", "Whole-wheat bread from the tandoor", "Breads", 35m, "tandoori-roti"),
+            new("Sweet Lassi", "Chilled yoghurt drink with sugar", "Drinks", 120m, "sweet-lassi"),
+            new("Mango Lassi", "Yoghurt blended with Alphonso mango", "Drinks", 150m, "mango-lassi"),
+            new("Gulab Jamun", "Milk dumplings soaked in rose syrup", "Desserts", 120m, "gulab-jamun"),
+            new("Pistachio Kulfi", "Slow-set Indian ice cream with pistachio", "Desserts", 130m, "kulfi"),
+            new("Masala Papad", "Roasted papad with onion, tomato and chilli", null, 60m, "masala-papad"),
+            new("Mint Raita", "Yoghurt with mint and roasted cumin", null, 80m, "mint-raita"),
+            new("Green Salad", "Cucumber, onion, tomato and lemon", null, 90m, "green-salad"),
+            new("Onion Pakora", "Crisp onion fritters", null, 110m, "onion-pakora"),
+        ];
+
+        private static readonly SampleDish[] ChaiMenu =
+        [
+            new("Masala Chai", "Spiced milk tea", "Drinks", 40m, "masala-chai"),
+            new("Filter Coffee", "South Indian coffee, strong and frothy", "Drinks", 60m, "filter-coffee"),
+            new("Cold Coffee", "Chilled coffee with milk and ice cream", "Drinks", 150m, "cold-coffee"),
+            new("Hot Chocolate", "Dark chocolate in hot milk", "Drinks", 140m, "hot-chocolate"),
+            new("Lemon Iced Tea", "Black tea with lemon and mint", "Drinks", 120m, "lemon-iced-tea"),
+            new("Mango Smoothie", "Seasonal mango with yoghurt", "Drinks", 160m, "mango-smoothie"),
+            new("Veg Sandwich", "Grilled vegetables on toast", "Snacks", 150m, "veg-sandwich"),
+            new("Paneer Sandwich", "Grilled cottage cheese and peppers on toast", "Snacks", 170m, "paneer-sandwich"),
+            new("Paneer Toast", "Spiced cottage cheese on buttered bread", "Snacks", 160m, "paneer-toast"),
+            new("Paneer Puff", "Flaky puff pastry with spiced cottage cheese", "Snacks", 80m, "paneer-puff"),
+            new("Paneer Wrap", "Cottage cheese, onion and lettuce in a tortilla", "Snacks", 190m, "paneer-wrap"),
+            new("Cheese Toast", "Melted cheese on toasted bread", "Snacks", 130m, "cheese-toast"),
+            new("Samosa", "Potato and pea samosa with mint chutney", "Snacks", 40m, "samosa"),
+            new("Vada Pav", "Spiced potato fritter in a bun", "Snacks", 50m, "vada-pav"),
+            new("Chocolate Brownie", "Warm brownie with chocolate sauce", "Desserts", 120m, "brownie"),
+            new("New York Cheesecake", "Baked cheesecake with berry compote", "Desserts", 220m, "cheesecake"),
+            new("Butter Cookies", "Pack of six crisp butter cookies", "Desserts", 90m, "butter-cookies"),
+            new("Bread Pakora", "Bread stuffed with spiced potato and fried", null, 60m, "bread-pakora"),
+            new("Chilli Potato", "Crisp potato tossed with green chilli and garlic", null, 140m, "chilli-potato"),
+            new("Fresh Fruit Bowl", "Seasonal fruit with honey and lemon", null, 180m, "fruit-bowl"),
+            new("Bottled Water", "500 ml still water", null, 30m, "bottled-water"),
+        ];
+
         public static async Task SeedAsync(ApplicationDbContext db, CancellationToken ct = default)
         {
             if (!await db.Restaurants.AnyAsync(ct))
@@ -49,35 +107,48 @@ namespace DineBook.Infrastructure.Database
                 await db.SaveChangesAsync(ct);
             }
 
-            if (await db.MenuItems.AnyAsync(ct))
-                return;
-
-            var spiceMenu = await db.Restaurants.Include(r => r.MenuCategories).SingleAsync(r => r.Name == "Spice Route", ct);
-            var chaiMenu = await db.Restaurants.Include(r => r.MenuCategories).SingleAsync(r => r.Name == "Chai & Co.", ct);
-
-            await AddDishAsync(db, spiceMenu, "Dal Makhani", "Slow-cooked black lentils", "Mains", 320m, "dal-makhani", ct);
-            await AddDishAsync(db, spiceMenu, "Paneer Tikka", "Char-grilled cottage cheese", "Starters", 280m, "paneer-tikka", ct);
-            await AddDishAsync(db, spiceMenu, "Garlic Naan", "Tandoor-baked bread", "Breads", 60m, "garlic-naan", ct);
-            await AddDishAsync(db, spiceMenu, "Sweet Lassi", "Chilled yoghurt drink", "Drinks", 120m, "sweet-lassi", ct);
-            await AddDishAsync(db, chaiMenu, "Masala Chai", "Spiced milk tea", "Drinks", 40m, "masala-chai", ct);
-            await AddDishAsync(db, chaiMenu, "Veg Sandwich", "Grilled vegetables on toast", "Snacks", 150m, "veg-sandwich", ct);
+            await SeedMenuAsync(db, "Spice Route", SpiceRouteMenu, ct);
+            await SeedMenuAsync(db, "Chai & Co.", ChaiMenu, ct);
         }
 
-        private static async Task AddDishAsync(
-            ApplicationDbContext db, Restaurant restaurant, string name, string description,
-            string categoryName, decimal price, string photoSeed, CancellationToken ct)
+        private static async Task SeedMenuAsync(ApplicationDbContext db, string restaurantName, IEnumerable<SampleDish> dishes, CancellationToken ct)
         {
-            // The category must be saved first: a dish is filed under the category's id
-            var category = restaurant.MenuCategories.FirstOrDefault(c => c.Name == categoryName);
-            if (category is null)
+            var restaurant = await db.Restaurants.Include(r => r.MenuCategories)
+                .SingleAsync(r => r.Name == restaurantName, ct);
+
+            // Every name already on this menu, removed dishes included, so a dish the staff removed is not added back
+            var existing = await db.MenuItems.AsNoTracking()
+                .Where(m => m.RestaurantId == restaurant.Id)
+                .Select(m => m.Name)
+                .ToListAsync(ct);
+
+            foreach (var dish in dishes)
             {
-                category = new MenuCategory(categoryName);
-                restaurant.AddMenuCategory(category);
-                await db.SaveChangesAsync(ct);
+                if (existing.Contains(dish.Name))
+                    continue;
+
+                await AddDishAsync(db, restaurant, dish, ct);
+            }
+        }
+
+        private static async Task AddDishAsync(ApplicationDbContext db, Restaurant restaurant, SampleDish dish, CancellationToken ct)
+        {
+            MenuCategory category = null;
+
+            if (!string.IsNullOrWhiteSpace(dish.Category))
+            {
+                category = restaurant.MenuCategories.FirstOrDefault(c => c.Name == dish.Category);
+                if (category is null)
+                {
+                    // The category must be saved first: a dish is filed under the category's id
+                    category = new MenuCategory(dish.Category);
+                    restaurant.AddMenuCategory(category);
+                    await db.SaveChangesAsync(ct);
+                }
             }
 
-            var imageUrl = $"https://picsum.photos/seed/{photoSeed}/400/300";
-            restaurant.AddMenuItem(category.Id, new MenuItem(name, description, price, imageUrl));
+            var imageUrl = $"https://picsum.photos/seed/{dish.PhotoSeed}/400/300";
+            restaurant.AddMenuItem(category?.Id, new MenuItem(dish.Name, dish.Description, dish.Price, imageUrl));
             await db.SaveChangesAsync(ct);
         }
     }

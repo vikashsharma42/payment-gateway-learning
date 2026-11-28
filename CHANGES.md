@@ -2,6 +2,32 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
+## Menu page and dish categories (latest)
+
+- The menu page shows a row of category chips with a photo from each category (the first dish's photo, or a letter). The chip for the section on screen is highlighted as the guest scrolls. Tapping a chip scrolls to its section.
+- Each category is a grid of dish cards with photo, name, description and price. Dishes without a category are listed last under "Other".
+- Dishes can have no category. `MenuItem.MenuCategoryId` is now optional. The admin and manager add-dish forms no longer require a category.
+- Each order line keeps the category it was ordered under (`OrderItem.CategoryName`). Later menu edits do not change past orders. Existing orders are filled in by the upgrade script.
+- The sample menus have 22 dishes for Spice Route and 21 for Chai & Co. They include several paneer dishes under different categories and some dishes without a category. The seeder adds dishes by name, so it works on an existing database.
+- Upgrade: run `Database/DB-Schema/menu-category-optional-migration.sql` once on existing databases.
+- Files: `Pages/Shared/_MenuGrid.cshtml`, `Pages/Restaurants/Menu.cshtml`, `wwwroot/js/menu-chips.js` (new), `wwwroot/css/site.css` (menu section), and the category files listed under the earlier entries.
+
+## One design system in one stylesheet (latest)
+
+- `wwwroot/css/site.css` is rebuilt as a single file. Design tokens (colours, radii, shadows, type) sit in `:root`; components follow in order. The earlier layers of override sections are gone, and so are the `!important` rules and the leftover `enhance.css` rules.
+- Every class used by the views, helpers and scripts is still defined. Classes for removed pages (`site-header`, `hero`, `product-card`, `location-pills`) are gone.
+- Gradients are removed from headers, title blocks, buttons and dish tiles. The accent colour is flat terracotta.
+- Tabs, outline buttons and links use the terracotta accent instead of Bootstrap's blue.
+- Small buttons have a fixed height, so their labels stay centred.
+- Visual changes are intentional. The layout and behaviour are not changed, but the views have not been re-checked page by page in a browser.
+
+## Phone country picker shows flags (latest)
+
+- The country picker in every phone field is now a searchable list with flag images. Type a country name or dial code ("uni", "+44") to filter it. The flags are the SVG files in `wwwroot/img/flags`, so they show on Windows too; the old emoji flags appeared as the letters "IN" there.
+- The country is still a `<select>` underneath, so the form submits the same values. Without JavaScript the plain select is shown.
+- Files: `Pages/Shared/_PhoneField.cshtml`, `wwwroot/js/phone-field.js`, `wwwroot/css/site.css` (end of file).
+- Tab links and outline buttons use the terracotta accent instead of Bootstrap's blue.
+
 ## Customer accounts belong to one restaurant (latest)
 
 - A customer signed in to one restaurant is a guest at every other restaurant. The header shows Orders and Profile only at the restaurant the account belongs to. Elsewhere it shows Create account and Sign in for that restaurant.

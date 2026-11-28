@@ -269,16 +269,27 @@ namespace DineBook.Domain.Entities
             target.AddMenuItem(item);
         }
 
-        public void AddMenuItem(long menuCategoryId, MenuItem menuItem)
+        // Pass null for a dish without a category. It is listed under "Other" on the menu.
+        public void AddMenuItem(long? menuCategoryId, MenuItem menuItem)
         {
             DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
 
-            var category = _menuCategories.FirstOrDefault(c => c.Id == menuCategoryId)
-                ?? throw new DomainException("Menu category not found.");
-
             menuItem.RestaurantId = Id;
-            menuItem.MenuCategoryId = category.Id;
-            category.AddMenuItem(menuItem);
+
+            if (menuCategoryId is null)
+            {
+                menuItem.MenuCategoryId = null;
+                menuItem.SetCategoryName(string.Empty);
+            }
+            else
+            {
+                var category = _menuCategories.FirstOrDefault(c => c.Id == menuCategoryId.Value)
+                    ?? throw new DomainException("Menu category not found.");
+
+                menuItem.MenuCategoryId = category.Id;
+                category.AddMenuItem(menuItem);
+            }
+
             _menuItems.Add(menuItem);
         }
 

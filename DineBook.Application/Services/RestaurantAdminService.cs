@@ -180,7 +180,8 @@ namespace DineBook.Application.Services
         {
             return await _db.MenuItems.AsNoTracking()
                 .Where(m => m.RestaurantId == restaurantId && m.DeletedAt == null)
-                .OrderBy(m => m.MenuCategory.Name)
+                .OrderBy(m => m.MenuCategoryId == null)
+                .ThenBy(m => m.MenuCategory.Name)
                 .ThenBy(m => m.Name)
                 .ToListAsync(ct);
         }
@@ -192,22 +193,29 @@ namespace DineBook.Application.Services
             var restaurant = await _db.Restaurants.Include(r => r.MenuCategories).FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
+            // The category is optional. A dish without one is listed under "Other".
             var categoryName = (category ?? string.Empty).Trim();
 
-            var menuCategory = restaurant.MenuCategories
-               .FirstOrDefault(c => c.Name == categoryName);
-
-            if (menuCategory is null)
+            long? categoryId = null;
+            if (categoryName.Length > 0)
             {
-                menuCategory = new MenuCategory(categoryName);
-                restaurant.AddMenuCategory(menuCategory);
+                var menuCategory = restaurant.MenuCategories
+                    .FirstOrDefault(c => c.Name == categoryName);
 
-                // Saved first so the category has its id
-                await _db.SaveChangesAsync(ct);
+                if (menuCategory is null)
+                {
+                    menuCategory = new MenuCategory(categoryName);
+                    restaurant.AddMenuCategory(menuCategory);
+
+                    // Saved first so the category has its id
+                    await _db.SaveChangesAsync(ct);
+                }
+
+                categoryId = menuCategory.Id;
             }
 
             var item = new MenuItem(name, description, price);
-            restaurant.AddMenuItem(menuCategory.Id, item);
+            restaurant.AddMenuItem(categoryId, item);
             await _db.SaveChangesAsync(ct);
 
             return item;

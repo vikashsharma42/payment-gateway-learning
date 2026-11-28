@@ -13,6 +13,9 @@ namespace DineBook.Infrastructure.Database.Configurations
             // UnitPrice is a Money value object, stored as UnitPrice_Amount and UnitPrice_Currency
             builder.OwnsOne(x => x.UnitPrice, a => ValueObjectMappings.MapMoney(a));
 
+            builder.Property(x => x.CategoryName).HasMaxLength(50);
+            builder.Ignore(x => x.DisplayCategory);
+
             // An item belongs to one order. Deleting the order removes its items.
             builder.HasOne(x => x.Order)
                 .WithMany(o => o.Items)

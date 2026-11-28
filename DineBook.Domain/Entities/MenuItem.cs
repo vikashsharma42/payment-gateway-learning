@@ -30,7 +30,8 @@ namespace DineBook.Domain.Entities
 
         public long RestaurantId { get; internal set; }
 
-        public long MenuCategoryId { get; internal set; }
+        // Null for a dish without a category. Such dishes are listed under "Other".
+        public long? MenuCategoryId { get; internal set; }
 
         public string Name { get; private set; }
 
@@ -38,6 +39,9 @@ namespace DineBook.Domain.Entities
 
         // Filled in from the menu category when the item is added
         public string Category { get; private set; }
+
+        // The category for display: "Other" when the dish has none
+        public string DisplayCategory => string.IsNullOrWhiteSpace(Category) ? "Other" : Category;
 
         public Money Price { get; private set; }
 

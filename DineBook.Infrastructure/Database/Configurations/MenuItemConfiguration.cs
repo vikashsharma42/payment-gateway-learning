@@ -26,6 +26,7 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.Ignore(x => x.IsDeleted);
+            builder.Ignore(x => x.DisplayCategory);
 
             builder.HasIndex(x => new { x.RestaurantId, x.IsAvailable });
         }

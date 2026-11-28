@@ -14,9 +14,9 @@ namespace DineBook.Web.Dtos
         [Display(Name = "Description")]
         public string ItemDescription { get; set; }
 
-        [Required(ErrorMessage = "Category is required.")]
+        // Optional: a dish without a category is listed under "Other"
         [StringLength(50)]
-        [Display(Name = "Category")]
+        [Display(Name = "Category (optional)")]
         public string ItemCategory { get; set; }
 
         [Range(0.01, 100000, ErrorMessage = "Price must be between 0.01 and 100000.")]

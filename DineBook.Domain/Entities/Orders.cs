@@ -73,7 +73,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<int>.Ensure(quantity).IsBetween(1, 20, $"Quantity for {menuItem.Name} must be between 1 and 20.");
             DomainValidation<int>.Ensure(_items.Count).IsLessThanOrEqualTo(29, "An order can have at most 30 different items.");
 
-            var item = new OrderItem(menuItem.Name, menuItem.Price, quantity, menuItem.ImageUrl);
+            var item = new OrderItem(menuItem.Name, menuItem.Price, quantity, menuItem.ImageUrl, menuItem.Category);
             item.MenuItemId = menuItem.Id;
             item.OrderId = Id;
             _items.Add(item);

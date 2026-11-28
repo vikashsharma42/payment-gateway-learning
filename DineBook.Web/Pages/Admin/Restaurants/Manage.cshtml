@@ -166,7 +166,7 @@
                                 {
                                     <tr>
                                         <td>@item.Name</td>
-                                        <td>@item.Category</td>
+                                        <td>@item.DisplayCategory</td>
                                         <td class="text-end">@Money.Inr(item.Price.Amount)</td>
                                         <td>
                                             @if (item.IsAvailable)
@@ -206,7 +206,7 @@
                         </div>
                         <div class="col-md-3">
                             <label asp-for="NewItem.ItemCategory" class="form-label"></label>
-                            <input asp-for="NewItem.ItemCategory" class="form-control" maxlength="50" placeholder="Mains" />
+                            <input asp-for="NewItem.ItemCategory" class="form-control" maxlength="50" placeholder="Mains (optional)" />
                         </div>
                         <div class="col-md-3">
                             <label asp-for="NewItem.ItemPrice" class="form-label"></label>

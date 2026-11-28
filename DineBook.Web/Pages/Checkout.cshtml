@@ -33,7 +33,7 @@
                         @foreach (var line in Model.Order.Items)
                         {
                             <tr>
-                                <td class="small text-muted">@line.MenuItem?.Category</td>
+                                <td class="small text-muted">@line.DisplayCategory</td>
                                 <td>@line.ItemName</td>
                                 <td class="text-end">@line.Quantity</td>
                                 <td class="text-end">@Money.Inr(line.UnitPrice.Amount)</td>

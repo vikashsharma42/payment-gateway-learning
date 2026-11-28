@@ -22,7 +22,8 @@ namespace DineBook.Application.Services
         {
             return await _db.MenuItems.AsNoTracking()
                 .Where(m => m.RestaurantId == restaurantId && m.IsAvailable && m.DeletedAt == null)
-                .OrderBy(m => m.MenuCategory.Name)
+                .OrderBy(m => m.MenuCategoryId == null)
+                .ThenBy(m => m.MenuCategory.Name)
                 .ThenBy(m => m.Name)
                 .ToListAsync(ct);
         }
