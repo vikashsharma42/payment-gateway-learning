@@ -2,9 +2,9 @@
     DineBook CREATE-ONLY schema script, matching the current Domain (DineBook.Domain)
     and the EF Core mapping (DineBook.Infrastructure/Database/Configurations).
 
-    Tables (10):
+    Tables (11):
       ApplicationUser, Restaurant, Location, Table, MenuCategory, MenuItem,
-      Reservation, Orders, OrderItem, Payment
+      Reservation, Orders, OrderItem, Payment, SecurityEvent
 
     Mapping notes:
     - Address (Location) and Money (MenuItem.Price, OrderItem.UnitPrice, Payment.Amount)
@@ -15,6 +15,8 @@
     - Orders.OrderNo is unique (for example ORD-20261126-K7Q2MX).
     - Tables are soft-deleted with IsDeleted; a removed label can be reused in the same location.
     - Customer details for a booking come from ApplicationUser (Reservation.ApplicationUserId).
+    - A Payment belongs to a food order (OrderId) or to a booking (ReservationId, the booking deposit).
+      AdvanceApplied is the deposit used on a food payment; RefundedAmount is the amount refunded so far.
 
     IMPORTANT:
     - Run this only against the DineBook database, on a database with none of these tables.
@@ -35,7 +37,7 @@ IF EXISTS
     SELECT 1 FROM sys.tables
     WHERE schema_id = SCHEMA_ID(N'dbo')
       AND name IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                   N'MenuItem', N'Reservation', N'Orders', N'OrderItem', N'Payment')
+                   N'MenuItem', N'Reservation', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 )
     THROW 51002, 'One or more DineBook tables already exist. Do not rerun this script on a partly created schema.', 1;
 
@@ -246,14 +248,19 @@ BEGIN TRY
         CONSTRAINT CK_OrderItem_Quantity CHECK (Quantity BETWEEN 1 AND 20)
     );
 
-    /* Payment (one Cashfree attempt for one food order). Amount is Money: Amount_Amount and Amount_Currency. */
+    /* Payment (one Cashfree attempt). A food payment has OrderId; a booking deposit has ReservationId and no order.
+       Amount is Money: Amount_Amount and Amount_Currency.
+       AdvanceApplied: deposit used on a food payment. RefundedAmount: amount refunded so far. */
     CREATE TABLE dbo.Payment
     (
         Id                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Payment PRIMARY KEY,
-        OrderId           BIGINT           NOT NULL,
+        OrderId           BIGINT           NULL,
+        ReservationId     BIGINT           NULL,
         PublicId          UNIQUEIDENTIFIER NOT NULL,
         Amount_Amount     DECIMAL(18,2)    NOT NULL,
         Amount_Currency   NVARCHAR(3)      NOT NULL,
+        AdvanceApplied    DECIMAL(18,2)    NOT NULL CONSTRAINT DF_Payment_AdvanceApplied DEFAULT (0),
+        RefundedAmount    DECIMAL(18,2)    NOT NULL CONSTRAINT DF_Payment_RefundedAmount DEFAULT (0),
         GatewayOrderId    NVARCHAR(100)    NOT NULL,
         PaymentSessionId  NVARCHAR(200)    NOT NULL,
         IdempotencyKey    NVARCHAR(64)     NOT NULL,
@@ -265,32 +272,35 @@ BEGIN TRY
         UpdatedDateTime   DATETIMEOFFSET   NOT NULL,
         UpdatedBy         NVARCHAR(256)    NULL,
         CONSTRAINT FK_Payment_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id),
+        CONSTRAINT FK_Payment_Reservation FOREIGN KEY (ReservationId) REFERENCES dbo.Reservation (Id),
+        CONSTRAINT CK_Payment_Target CHECK (OrderId IS NOT NULL OR ReservationId IS NOT NULL),
         CONSTRAINT CK_Payment_Amount CHECK (Amount_Amount > 0),
+        CONSTRAINT CK_Payment_AdvanceApplied CHECK (AdvanceApplied >= 0),
+        CONSTRAINT CK_Payment_RefundedAmount CHECK (RefundedAmount >= 0),
         CONSTRAINT CK_Payment_Status CHECK (Status IN (N'Pending', N'Paid', N'Failed', N'Refunded'))
     );
     CREATE UNIQUE INDEX IX_Payment_GatewayOrderId ON dbo.Payment (GatewayOrderId);
-    CREATE UNIQUE INDEX IX_Payment_IdempotencyKey ON dbo.Payment (IdempotencyKey);
+    CREATE UNIQUE INDEX IX_Payment_IdempotencyKey ON dbo.Payment (IdempotencyKey) WHERE IdempotencyKey IS NOT NULL;
 
-    -- Security events: suspected attacks, failed sign-ins and refused requests (risk scoring and the admin security log)
-    CREATE TABLE SecurityEvent (
+    /* Security events: suspected attacks, failed sign-ins and refused requests (risk scoring and the admin security log) */
+    CREATE TABLE dbo.SecurityEvent
+    (
         Id          BIGINT IDENTITY(1, 1) NOT NULL,
-        OccurredAt  DATETIMEOFFSET NOT NULL CONSTRAINT DF_SecurityEvents_OccurredAt DEFAULT SYSUTCDATETIME(),
-        Kind        NVARCHAR(40) NOT NULL,
-        Points      INT NOT NULL,
-        IpAddress   NVARCHAR(45) NOT NULL,
-        UserAgent   NVARCHAR(300) NOT NULL,
-        Method      NVARCHAR(10) NOT NULL,
-        Path        NVARCHAR(300) NOT NULL,
-        Subject     NVARCHAR(254) NOT NULL,
-        Detail      NVARCHAR(500) NOT NULL,
-        Blocked     BIT NOT NULL,
-        CONSTRAINT PK_SecurityEvents PRIMARY KEY (Id)
+        OccurredAt  DATETIMEOFFSET NOT NULL CONSTRAINT DF_SecurityEvent_OccurredAt DEFAULT SYSUTCDATETIME(),
+        Kind        NVARCHAR(40)   NOT NULL,
+        Points      INT            NOT NULL,
+        IpAddress   NVARCHAR(45)   NOT NULL,
+        UserAgent   NVARCHAR(300)  NOT NULL,
+        Method      NVARCHAR(10)   NOT NULL,
+        Path        NVARCHAR(300)  NOT NULL,
+        Subject     NVARCHAR(254)  NOT NULL,
+        Detail      NVARCHAR(500)  NOT NULL,
+        Blocked     BIT            NOT NULL,
+        CONSTRAINT PK_SecurityEvent PRIMARY KEY (Id)
     );
-    
-    CREATE NONCLUSTERED INDEX IX_SecurityEvents_IpAddress_OccurredAt ON SecurityEvents (IpAddress, OccurredAt);
-    CREATE NONCLUSTERED INDEX IX_SecurityEvents_Kind_Subject_OccurredAt ON SecurityEvents (Kind, Subject, OccurredAt);
-    CREATE NONCLUSTERED INDEX IX_SecurityEvents_OccurredAt ON SecurityEvents (OccurredAt);
-
+    CREATE NONCLUSTERED INDEX IX_SecurityEvent_IpAddress_OccurredAt ON dbo.SecurityEvent (IpAddress, OccurredAt);
+    CREATE NONCLUSTERED INDEX IX_SecurityEvent_Kind_Subject_OccurredAt ON dbo.SecurityEvent (Kind, Subject, OccurredAt);
+    CREATE NONCLUSTERED INDEX IX_SecurityEvent_OccurredAt ON dbo.SecurityEvent (OccurredAt);
 
     COMMIT TRANSACTION;
 END TRY
@@ -306,6 +316,6 @@ SELECT TABLE_SCHEMA, TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE = 'BASE TABLE'
   AND TABLE_NAME IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                     N'MenuItem', N'Reservation', N'Orders', N'OrderItem', N'Payment')
+                     N'MenuItem', N'Reservation', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 ORDER BY TABLE_NAME;
 GO
