@@ -8,7 +8,7 @@ namespace DineBook.Web.Infrastructure
     {
         [Required(ErrorMessage = "Enter your email.")]
         [EmailAddress(ErrorMessage = "Enter a valid email.")]
-        [StringLength(254)]
+        [StringLength(356)]
         [Display(Name = "Email")]
         public string Email { get; set; }
 

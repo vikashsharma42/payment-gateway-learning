@@ -92,7 +92,19 @@
         {
             <div class="card shadow-sm">
                 <div class="card-body p-4">
-                    <h2 id="checkout-heading" class="h5 mb-3">Your contact details</h2>
+                    <h2 id="checkout-heading" class="h5 mb-3">Confirm your details</h2>
+                    @if (Model.Account is not null)
+                    {
+                        <dl class="row small mb-2">
+                            <dt class="col-4 text-muted">Name</dt>
+                            <dd class="col-8">@Model.Account.FullName</dd>
+                            <dt class="col-4 text-muted">Email</dt>
+                            <dd class="col-8">@Model.Account.Email</dd>
+                            <dt class="col-4 text-muted">Phone</dt>
+                            <dd class="col-8">@PhoneDisplay.Show(Model.Account.CountryCode, Model.Account.Phone)</dd>
+                        </dl>
+                        <p class="small text-muted mb-4">These details come from your account. To change them, update your <a asp-page="/Restaurants/Profile" asp-route-slug="@Model.Slug">profile</a>.</p>
+                    }
 
                     <form method="post" data-submit-once>
                         <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
@@ -100,23 +112,7 @@
 
                         <input type="hidden" asp-for="Input.IdempotencyKey" />
 
-                        <div class="mb-3">
-                            <label asp-for="Input.Email" class="form-label"></label>
-                            <input asp-for="Input.Email" type="email" class="form-control form-control-lg"
-                                   placeholder="you@example.com" autocomplete="email" />
-                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Input.Phone" class="form-label"></label>
-                            <div class="input-group input-group-lg phone-field">
-                                @{ var phoneField = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                                <partial name="_PhoneField" model="phoneField" />
-                            </div>
-                        </div>
-
-
-                        <button type="submit" class="btn btn-brand btn-lg w-100">Continue to payment</button>
+                        <button type="submit" class="btn btn-brand btn-lg w-100" @(Model.Account is null ? "disabled" : "")>Continue to payment</button>
                     </form>
                 </div>
             </div>

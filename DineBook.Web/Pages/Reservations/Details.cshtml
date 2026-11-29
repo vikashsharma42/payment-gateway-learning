@@ -53,14 +53,6 @@
             <p class="small text-muted">Need a different number of guests, or want to add a note for the restaurant? Update it here. To change the date, time or table, cancel and book again.</p>
             <input type="hidden" name="Code" value="@Model.Reservation.Code" />
             <div class="row g-3">
-                <div class="col-12">
-                    <label class="form-label" for="change-phone">Phone number on this booking</label>
-                    <div class="input-group phone-field">
-                        @{ var phoneChange = new DineBook.Web.Models.PhoneFieldModel("change-phone", "Change.CountryCode", Model.Change.CountryCode, "Change.Phone", Model.Change.Phone, true); }
-                        <partial name="_PhoneField" model="phoneChange" />
-                    </div>
-                    <span asp-validation-for="Change.Phone" class="text-danger small"></span>
-                </div>
                 <div class="col-sm-4">
                     <label class="form-label" for="change-guests">Guests</label>
                     <input id="change-guests" asp-for="Change.Guests" type="number" min="1" max="10" class="form-control" />
@@ -90,13 +82,8 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="text-muted small">Enter the phone number on this booking to cancel it. Cancelling can't be undone.</p>
+                    <p class="text-muted small mb-0">Cancelling can't be undone.</p>
                     <input type="hidden" name="Code" value="@Model.Reservation.Code" />
-                    <label class="form-label" for="cancel-phone">Phone number on this booking</label>
-                    <div class="input-group phone-field">
-                        @{ var phoneCancel = new DineBook.Web.Models.PhoneFieldModel("cancel-phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                        <partial name="_PhoneField" model="phoneCancel" />
-                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep booking</button>
@@ -223,14 +210,6 @@ else if (isConfirmed)
                 </dl>
                 <p class="small text-muted mb-3">The final amount is calculated on the server when you place the order, and the booking advance is deducted from your bill.</p>
 
-                <div class="mb-3">
-                    <label class="form-label" for="OrderPhone">Phone number on this booking</label>
-                    <div class="input-group phone-field">
-                        @{ var phoneOrder = new DineBook.Web.Models.PhoneFieldModel("OrderPhone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                        <partial name="_PhoneField" model="phoneOrder" />
-                    </div>
-                </div>
-
                 <button type="submit" class="btn btn-brand btn-lg w-100" data-place-order disabled>Place order</button>
             </aside>
         </div>
@@ -254,27 +233,6 @@ else if (isConfirmed)
     </div>
 }
 
-@if (Model.CanPay)
-{
-    <form method="post" asp-page-handler="Pay" class="card shadow-sm mt-4" style="max-width: 36rem;" data-submit-once>
-        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-        <div class="card-body">
-            <h2 class="h6">Pay your bill</h2>
-            <p class="small text-muted">Pay for the food you ordered during this visit. Enter the phone number on this booking to see your bill.</p>
-            @if (Model.BookingAdvance > 0)
-            {
-                <p class="small mb-0">Your @Money.Inr(Model.BookingAdvance) booking advance is deducted from your food bill.</p>
-            }
-            <input type="hidden" name="Code" value="@Model.Reservation.Code" />
-            <div class="input-group phone-field">
-                @{ var phonePay = new DineBook.Web.Models.PhoneFieldModel("pay-phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                <partial name="_PhoneField" model="phonePay" />
-                <button type="submit" class="btn btn-brand">Show my orders</button>
-            </div>
-        </div>
-    </form>
-}
-
 @if (Model.PayableOrders.Count > 0)
 {
     <form method="post" asp-page-handler="PayOrder" class="card shadow-sm mt-4" style="max-width: 36rem;" data-submit-once>
@@ -282,8 +240,6 @@ else if (isConfirmed)
         <div class="card-body">
             <h2 class="h6">Choose an order to pay</h2>
             <input type="hidden" name="Code" value="@Model.Reservation.Code" />
-            <input type="hidden" name="Input.CountryCode" value="@Model.Input.CountryCode" />
-            <input type="hidden" name="Input.Phone" value="@Model.Input.Phone" />
 
             @foreach (var order in Model.PayableOrders)
             {

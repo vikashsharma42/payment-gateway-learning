@@ -64,9 +64,8 @@ namespace DineBook.Web.Pages.Restaurants
 
             try
             {
-                // The signed-in customer is the booking owner, so their own phone number is the proof the service asks for
-                var profile = await _customers.GetProfileAsync(UserId, ct);
-                await _reservations.CancelAsync(booking.Code, profile.Phone, ct);
+                // The signed-in customer owns this booking, so no phone number is asked again
+                await _reservations.CancelOwnBookingAsync(UserId, booking.Code, ct);
 
                 // The deposit, less the cancellation fee, goes back to the customer
                 var refund = await _payments.RefundCancelledBookingAsync(booking.Code, ct);

@@ -57,7 +57,7 @@ namespace DineBook.Web.Pages
             await _authentication.LogoutAsync();
 
             // The chosen staff location belongs to the session that is ending
-            Response.Cookies.Delete(DineBook.Web.Pages.Staff.IndexModel.LocationCookie);
+            Response.Cookies.Delete(Staff.IndexModel.LocationCookie);
 
             ToastSuccess("You have signed out.");
 

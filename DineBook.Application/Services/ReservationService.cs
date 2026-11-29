@@ -240,20 +240,18 @@ namespace DineBook.Application.Services
             return _db.Reservations.AsNoTracking().IgnoreQueryFilters().Include(r => r.Table).FirstOrDefaultAsync(r => r.Code == normalized, ct);
         }
 
-        public async Task<Reservation> CancelAsync(string code, string phone, CancellationToken ct = default)
+        // The booking, but only when this account owns it. Null for an unknown code or another customer's booking,
+        // so the two cases look the same to the caller.
+        public async Task<Reservation> FindOwnBookingAsync(long customerId, string code, CancellationToken ct = default)
         {
             var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
-            var normalizedPhone = ApplicationUser.NormalizePhone(phone);
+            if (string.IsNullOrEmpty(normalizedCode) || customerId <= 0)
+                return null;
 
-            var reservation = await _db.Reservations.Include(r => r.Customer)
-                .FirstOrDefaultAsync(r => r.Code == normalizedCode, ct)
-                ?? throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
-
-            // Same message for an unknown code and a wrong phone
-            if (reservation.Customer?.Phone != normalizedPhone)
-                throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
-
-            return await CancelAndNotifyAsync(reservation, ct);
+            return await _db.Reservations.AsNoTracking()
+                .IgnoreQueryFilters()
+                .Include(r => r.Table)
+                .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct);
         }
 
         // Cancel from a signed-in account. The account must own the booking; no phone number is asked again.
@@ -292,22 +290,17 @@ namespace DineBook.Application.Services
             return reservation;
         }
 
-        // Customer changes the party size and/or special requests. Same phone check as cancel.
+        // Signed-in customer changes the party size and/or special requests of their own booking.
         // A new party size picks a free table in the same location. The check and save run in a serializable transaction.
-        public async Task<Reservation> UpdateBookingAsync(string code, string phone, int guests, string specialRequests, CancellationToken ct = default)
+        public async Task<Reservation> UpdateOwnBookingAsync(long customerId, string code, int guests, string specialRequests, CancellationToken ct = default)
         {
             var policy = _options.ToPolicy();
             var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
-            var normalizedPhone = ApplicationUser.NormalizePhone(phone);
             var now = LocalNow();
 
             var reservation = await _db.Reservations.Include(r => r.Customer)
-                .FirstOrDefaultAsync(r => r.Code == normalizedCode, ct)
-                ?? throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
-
-            // Same message for an unknown code and a wrong phone
-            if (reservation.Customer?.Phone != normalizedPhone)
-                throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
+                .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct)
+                ?? throw new DomainException("We couldn't find that booking on your account.");
 
             var requests = (specialRequests ?? string.Empty).Trim();
             var partyChanged = guests != reservation.Guests;

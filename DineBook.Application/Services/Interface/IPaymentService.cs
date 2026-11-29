@@ -14,9 +14,9 @@ namespace DineBook.Application.Services.Interface
     {
         /// <summary>
         /// Returns the food orders of a booking that can be paid (not cancelled), with their items and payments.
-        /// The caller must give the booking's phone number. Throws when the booking or phone does not match.
+        /// The signed-in account must own the booking. Throws DomainException when it does not.
         /// </summary>
-        Task<IReadOnlyList<Orders>> GetPayableOrdersAsync(string reservationCode, string phone, CancellationToken ct = default);
+        Task<IReadOnlyList<Orders>> GetPayableOrdersAsync(long customerId, string reservationCode, CancellationToken ct = default);
 
         /// <summary>
         /// Creates a gateway order for one food order's server-side total and stores a pending Payment.

@@ -21,9 +21,9 @@ namespace DineBook.Application.Services
             _reservations = reservations;
         }
 
-        public async Task<Orders> PlaceOrderAsync(string reservationCode, string phone, IReadOnlyList<OrderItemRequest> items, CancellationToken ct = default)
+        public async Task<Orders> PlaceOrderAsync(long customerId, string reservationCode, IReadOnlyList<OrderItemRequest> items, CancellationToken ct = default)
         {
-            var reservation = await LoadBookingAsync(reservationCode, phone, ct);
+            var reservation = await LoadOwnBookingAsync(customerId, reservationCode, ct);
 
             if (items is null || items.Count == 0)
                 throw new DomainException("Choose at least one item.");
@@ -65,9 +65,9 @@ namespace DineBook.Application.Services
             return order;
         }
 
-        public async Task<IReadOnlyList<Orders>> GetOrdersAsync(string reservationCode, string phone, CancellationToken ct = default)
+        public async Task<IReadOnlyList<Orders>> GetOrdersAsync(long customerId, string reservationCode, CancellationToken ct = default)
         {
-            var reservation = await LoadBookingAsync(reservationCode, phone, ct);
+            var reservation = await LoadOwnBookingAsync(customerId, reservationCode, ct);
 
             return await _db.Orders.AsNoTracking()
                 .Where(o => o.ReservationId == reservation.Id)
@@ -97,24 +97,17 @@ namespace DineBook.Application.Services
                 .FirstOrDefaultAsync(o => o.Id == orderId && o.RestaurantId == restaurantId, ct)
             ?? throw new DomainException("Order not found.");
 
-        private async Task<Reservation> LoadBookingAsync(string code, string phone, CancellationToken ct)
+        // The booking, only when the signed-in account owns it. Any other code gets the same "not found" answer.
+        private async Task<Reservation> LoadOwnBookingAsync(long customerId, string code, CancellationToken ct)
         {
             var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
-            var normalizedPhone = ApplicationUser.NormalizePhone(phone);
 
-            if (string.IsNullOrWhiteSpace(normalizedCode) || string.IsNullOrWhiteSpace(normalizedPhone))
-                throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
+            var reservation = string.IsNullOrEmpty(normalizedCode) || customerId <= 0
+                ? null
+                : await _db.Reservations.AsNoTracking()
+                    .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct);
 
-            // The customer is needed to check the phone number. FindByCodeAsync does not load it.
-            var reservation = await _db.Reservations.AsNoTracking()
-                .Include(r => r.Customer)
-                .FirstOrDefaultAsync(r => r.Code == normalizedCode, ct);
-
-            // Same message for an unknown code and a wrong phone, so the code alone reveals nothing
-            if (reservation?.Customer is null || reservation.Customer.Phone != normalizedPhone)
-                throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
-
-            return reservation;
+            return reservation ?? throw new DomainException("We couldn't find that booking on your account.");
         }
     }
 }

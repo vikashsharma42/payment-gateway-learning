@@ -465,21 +465,19 @@ namespace DineBook.Application.Services
                 order.Restaurant?.LocationSlugFor(order.Reservation) ?? string.Empty);
         }
 
-        public async Task<IReadOnlyList<Orders>> GetPayableOrdersAsync(string reservationCode, string phone, CancellationToken ct = default)
+        public async Task<IReadOnlyList<Orders>> GetPayableOrdersAsync(long customerId, string reservationCode, CancellationToken ct = default)
         {
             var code = (reservationCode ?? string.Empty).Trim().ToUpperInvariant();
-            var normalizedPhone = ApplicationUser.NormalizePhone(phone);
 
-            if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(normalizedPhone))
-                throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
+            // Only the account that owns the booking can see or pay its bill
+            var reservation = string.IsNullOrEmpty(code) || customerId <= 0
+                ? null
+                : await _db.Reservations
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(r => r.Code == code && r.ApplicationUserId == customerId, ct);
 
-            var reservation = await _db.Reservations
-                .AsNoTracking()
-                .Include(r => r.Customer)
-                .FirstOrDefaultAsync(r => r.Code == code, ct);
-
-            if (reservation?.Customer is null || reservation.Customer.Phone != normalizedPhone)
-                throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
+            if (reservation is null)
+                throw new DomainException("We couldn't find that booking on your account.");
 
             var orders = await _db.Orders.AsNoTracking()
                 .Where(o => o.ReservationId == reservation.Id && o.Status != OrderStatus.Cancelled)

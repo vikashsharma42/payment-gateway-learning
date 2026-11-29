@@ -118,6 +118,8 @@ namespace DineBook.Web.Pages.Restaurants
             }
             catch (DomainException ex)
             {
+                // Shown next to the time list, so the guest sees which choice failed, and the times are reloaded
+                ModelState.AddModelError("Input.StartsAt", ex.Message);
                 ToastError(ex.Message);
                 await LoadSlotsAsync(ct);
                 return Page();

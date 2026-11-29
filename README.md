@@ -27,7 +27,7 @@ Restaurants are reached by their **slug** (for example `spice-garden`). Each res
 | `/{slug}/{locationSlug}` | Everyone | One location. |
 | `/{slug}/{locationSlug}/menu` | Everyone | The menu, grouped by category. |
 | `/{slug}/{locationSlug}/book` | Everyone to view; signed-in customers to book | Pick a day, party size and time, then confirm. Signed-out visitors see a sign-in prompt. |
-| `/{slug}/Reservations/{code}` | Anyone with the booking code and phone number | Booking details, change party size or special requests, cancel, pre-order food, pay. |
+| `/{slug}/Reservations/{code}` | Signed-in customer who owns the booking | Booking details, change party size or special requests, cancel, pre-order food, pay. No phone number is asked again. |
 | `/{slug}/Checkout/{id}` | Anyone with the order id | Pays one food order through Cashfree. |
 | `/{slug}/Login`, `/{slug}/Registration` | Everyone | Sign in and create a customer account at that restaurant. |
 | `/{slug}/Profile` | Signed-in customer | Edit name and phone. |
@@ -96,9 +96,9 @@ Open a restaurant by its slug, for example `https://localhost:7080/spice-garden`
 
 1. Open `/{slug}`, choose a location, and browse the menu.
 2. To book, sign in or create an account. Pick a day, a party size and a time, then confirm. You get a booking code. A guest cannot book a time that overlaps their own booking at that restaurant.
-3. On `/{slug}/Reservations/{code}` (with the phone number on the booking):
+3. On `/{slug}/Reservations/{code}` (signed in as the customer who owns the booking):
    - Change the party size or special requests. Changes and cancellations close **2 hours before the start time**.
-   - Cancel the booking in a confirmation popup (enter the phone number), subject to the same 2-hour cutoff.
+   - Cancel the booking in a confirmation popup, subject to the same 2-hour cutoff.
    - Pre-order food. Each order is placed in one action.
    - Pay the bill for the orders. This opens `/{slug}/Checkout/{id}`, which creates a Cashfree session.
 4. Cashfree returns to `/Payment/Result`, which confirms the status with Cashfree.
@@ -125,7 +125,7 @@ For a local Cashfree return or webhook, expose the site with ngrok and use the H
 
 ## 8. Known gaps
 
-- Changes, cancellations and pre-orders are checked by booking code and phone number, not by the signed-in account. Anyone with both can act on that booking.
+- The booking page is one page (day, guests, time, confirm). A summary card shows the choice as the guest picks a time, but there is no separate review page yet.
 - Menus are per restaurant. Bookings and tables are per location. Payments are per food order.
 - `appsettings.json` has `Admin:Email` and `Admin:Password` keys. Keep real values in user-secrets, and change any password that was ever stored in the file.
 - Not built: machine-learning anomaly detection, CAPTCHA (left out on request), alert emails for security events, confirmation emails for food orders, and reminder emails before a booking.

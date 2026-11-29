@@ -8,15 +8,16 @@ namespace DineBook.Application.Services.Interface
     public interface IFoodOrderService
     {
         /// <summary>
-        /// Places one order with many items for an active booking. The customer must give the booking's phone number.
+        /// Places one order with many items for an active booking. The signed-in account must own the booking.
         /// </summary>
         Task<Orders> PlaceOrderAsync(
+            long customerId,
             string reservationCode,
-            string phone,
             IReadOnlyList<OrderItemRequest> items,
             CancellationToken ct = default);
 
-        Task<IReadOnlyList<Orders>> GetOrdersAsync(string reservationCode, string phone, CancellationToken ct = default);
+        /// <summary>The food orders of a booking owned by the signed-in account.</summary>
+        Task<IReadOnlyList<Orders>> GetOrdersAsync(long customerId, string reservationCode, CancellationToken ct = default);
 
         /// <summary>Staff: the order has been delivered to the table.</summary>
         Task MarkServedAsync(long restaurantId, long orderId, CancellationToken ct = default);

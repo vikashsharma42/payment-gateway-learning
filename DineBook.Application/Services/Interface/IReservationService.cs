@@ -32,14 +32,16 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Null when no booking has this code.</summary>
         Task<Reservation> FindByCodeAsync(string code, CancellationToken ct = default);
 
-        /// <summary>Cancels a confirmed booking up to the cutoff before it starts. The phone number must match the booking's customer.</summary>
-        Task<Reservation> CancelAsync(string code, string phone, CancellationToken ct = default);
+        /// <summary>
+        /// The booking with this code, only when the signed-in account owns it. Null when the code is unknown or belongs to someone else.
+        /// </summary>
+        Task<Reservation> FindOwnBookingAsync(long customerId, string code, CancellationToken ct = default);
 
         /// <summary>Signed-in customer cancels their own booking up to the cutoff. The booking must belong to this account.</summary>
         Task<Reservation> CancelOwnBookingAsync(long customerId, string code, CancellationToken ct = default);
 
-        /// <summary>Customer changes the party size and/or special requests up to the cutoff. The phone number must match the booking's customer.</summary>
-        Task<Reservation> UpdateBookingAsync(string code, string phone, int guests, string specialRequests, CancellationToken ct = default);
+        /// <summary>Signed-in customer changes the party size and/or special requests of their own booking, up to the cutoff.</summary>
+        Task<Reservation> UpdateOwnBookingAsync(long customerId, string code, int guests, string specialRequests, CancellationToken ct = default);
 
         /// <summary>Staff: guests have arrived. The table becomes occupied.</summary>
         Task SeatAsync(long restaurantId, long reservationId, CancellationToken ct = default);

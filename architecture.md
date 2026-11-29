@@ -52,19 +52,19 @@ Domain has no framework or database references, except the security scoring, whi
 5. Save, then send the confirmation email. A failed email is logged and does not undo the booking.
 
 **Change or cancel a booking** (`ReservationService.UpdateBookingAsync`, `CancelAsync`)
-1. Check the booking code and phone number. An unknown code and a wrong phone give the same message.
+1. Check that the signed-in account owns the booking. Another account's booking is reported as not found.
 2. Refuse after the change deadline (2 hours before the start), with a message to call the restaurant.
 3. For a new party size, pick a table again in the same location, in a serializable transaction.
 4. Save, then send the cancellation email when cancelling.
 
 **Food order** (`FoodOrderService.PlaceOrderAsync`)
-1. Find the booking by code and check the phone number.
+1. Find the booking by code, only when the signed-in account owns it.
 2. Check that the booking still accepts food.
 3. Merge duplicate lines, load the items for this restaurant, and build the order.
 4. Save the order in one transaction.
 
 **Payment** (`PaymentService`)
-1. `/{slug}/Checkout/{id}` creates a Cashfree session for one order.
+1. `/{slug}/Checkout/{id}` creates a Cashfree session for one order. The payer's email and phone come from the signed-in account, never from the form.
 2. `/Payment/Result` confirms the status with Cashfree. `/Payment/Webhook` checks the signature and is exempt from the antiforgery check.
 3. A paid payment marks the order paid and sends a receipt email. Refunds send a refund email.
 

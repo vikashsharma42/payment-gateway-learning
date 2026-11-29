@@ -59,9 +59,12 @@ namespace DineBook.Web.Pages.Reservations
         [FromRoute]
         public string LocationSlug { get; set; } = string.Empty;
 
-        // Email, phone and the idempotency key (see CheckoutDto)
+        // The idempotency key (see CheckoutDto)
         [BindProperty]
         public CheckoutDto Input { get; set; } = new();
+
+        // The signed-in account. Its email and phone are used for the deposit, and shown on the form.
+        public ApplicationUser Account { get; private set; }
 
         public Restaurant Restaurant { get; private set; }
 
@@ -101,7 +104,7 @@ namespace DineBook.Web.Pages.Reservations
 
             Pending = ReadPending();
             Input.IdempotencyKey = Guid.NewGuid().ToString("N");
-            await PrefillFromAccountAsync(ct);
+            Account = await _customers.FindProfileAsync(UserId, ct);
             return Page();
         }
 
@@ -116,6 +119,9 @@ namespace DineBook.Web.Pages.Reservations
             if (!IsPayable())
                 return RedirectToPage("/Reservations/Details", new { slug = Slug, locationSlug = LocationSlug, code = Code });
 
+            // Loaded first so the form still shows the account details if the payment fails to start
+            Account = await _customers.FindProfileAsync(UserId, ct);
+
             if (!ModelState.IsValid)
             {
                 ToastError("Please check your details and try again.");
@@ -128,8 +134,12 @@ namespace DineBook.Web.Pages.Reservations
             try
             {
                 var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Payment/Result";
+
+                // The payer is the signed-in account, never typed values
+                var account = Account ?? throw new DomainException("Please sign in again.");
+
                 var session = await _payments.CreateDepositAsync(
-                    Code, Input.Email.Trim(), DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone), returnUrl, Input.IdempotencyKey, ct);
+                    Code, account.Email, account.Phone, returnUrl, Input.IdempotencyKey, ct);
 
                 var pending = new PendingDeposit(session.OrderId, session.PaymentSessionId, session.Amount, DateTimeOffset.UtcNow);
 
@@ -180,25 +190,6 @@ namespace DineBook.Web.Pages.Reservations
             return DateTimeOffset.UtcNow - pending.CreatedUtc > SessionLifetime ? null : pending;
         }
 
-        // Fills the form from the account. CreateDepositAsync still checks the typed email and phone match it.
-        private async Task PrefillFromAccountAsync(CancellationToken ct)
-        {
-            if (!string.IsNullOrEmpty(Input.Email) && !string.IsNullOrEmpty(Input.Phone))
-                return;
-
-            var account = await _customers.FindProfileAsync(UserId, ct);
-            if (account is null)
-                return;
-
-            if (string.IsNullOrEmpty(Input.Email))
-                Input.Email = account.Email;
-
-            if (string.IsNullOrEmpty(Input.Phone))
-            {
-                Input.CountryCode = account.CountryCode;
-                Input.Phone = DineBook.Domain.ValueObjects.PhoneNumbers.National(account.CountryCode, account.Phone);
-            }
-        }
     }
 
     public sealed record PendingDeposit(

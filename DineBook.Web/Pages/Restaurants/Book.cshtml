@@ -68,14 +68,16 @@
             {
                 <form method="post" data-submit-once data-slot-form class="booking-card card shadow-sm">
                     <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-                    <div class="card-body">
+
+                    <input type="hidden" name="Input.Date" value="@selectedDay.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="Input.Guests" value="@guests" />
+
+                    <!-- Step 1: choose the time and add any requests -->
+                    <div class="card-body" data-step="choose">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
-                        <input type="hidden" name="Input.Date" value="@selectedDay.ToString("yyyy-MM-dd")" />
-                        <input type="hidden" name="Input.Guests" value="@guests" />
-
                         <fieldset>
-                            <legend class="h6 mb-2">Choose a time</legend>
+                            <legend class="h6 mb-2">Step 1 of 2: choose a time</legend>
                             <div class="slot-list" role="radiogroup" aria-label="Available times">
                                 @foreach (var slot in Model.Slots)
                                 {
@@ -85,35 +87,63 @@
                                             @slot.ToString("h:mm tt")
                                         </span>
                                         <input type="radio" class="form-check-input slot-radio" name="Input.StartsAt"
-                                               id="slot-@slot.ToString("HHmm")" value="@slot.ToString("s")" required />
+                                               id="slot-@slot.ToString("HHmm")" value="@slot.ToString("s")" data-label="@slot.ToString("h:mm tt")" required />
                                     </label>
                                 }
                             </div>
-                            <span asp-validation-for="Input.StartsAt" class="text-danger small"></span>
+                            <span asp-validation-for="Input.StartsAt" class="text-danger small" data-slot-error></span>
                         </fieldset>
 
-                        <p class="mt-4 mb-3 small">We'll book this in the name of <strong>@Model.BookingName</strong>, using the phone number and email on your account.</p>
-
-                        @if (Model.BookingAdvance > 0)
-                        {
-                            <p class="mb-3 small text-muted">
-                                Pay a @Money.Inr(Model.BookingAdvance) deposit to secure your table. It is deducted from your food bill.
-                                If you cancel, @Money.Inr(Model.BookingAdvance - Model.CancellationFee) is refunded and @Money.Inr(Model.CancellationFee) is kept as a cancellation fee.
-                            </p>
-                        }
-
-                        <div class="mb-2">
+                        <div class="mt-4 mb-2">
                             <label asp-for="Input.SpecialRequests" class="form-label"></label>
                             <textarea asp-for="Input.SpecialRequests" class="form-control" rows="2" maxlength="200"></textarea>
                             <span asp-validation-for="Input.SpecialRequests" class="text-danger small"></span>
                         </div>
                     </div>
 
+                    <!-- Step 2: review before confirming. Hidden until the guest chooses Review booking. -->
+                    <div class="card-body" data-step="review" hidden>
+                        <h3 class="h6 mb-2">Step 2 of 2: review your booking</h3>
+
+                        <div class="booking-summary mb-3 p-3 rounded" aria-live="polite" data-booking-summary>
+                            <dl class="row small mb-0">
+                                <dt class="col-4 text-muted">Restaurant</dt>
+                                <dd class="col-8">@Model.Restaurant.Name, @Model.SelectedLocation.Name</dd>
+                                <dt class="col-4 text-muted">Date</dt>
+                                <dd class="col-8">@selectedDay.ToString("ddd, dd MMM yyyy")</dd>
+                                <dt class="col-4 text-muted">Guests</dt>
+                                <dd class="col-8">@guests</dd>
+                                <dt class="col-4 text-muted">Time</dt>
+                                <dd class="col-8" data-summary-time>Choose a time above</dd>
+                            </dl>
+                        </div>
+
+                        <p class="small mb-3">We'll book this in the name of <strong>@Model.BookingName</strong>, using the phone number and email on your account.</p>
+
+                        @if (Model.BookingAdvance > 0)
+                        {
+                            <p class="mb-0 small text-muted">
+                                Pay a @Money.Inr(Model.BookingAdvance) deposit to secure your table. It is deducted from your food bill.
+                                If you cancel, @Money.Inr(Model.BookingAdvance - Model.CancellationFee) is refunded and @Money.Inr(Model.CancellationFee) is kept as a cancellation fee.
+                            </p>
+                        }
+                    </div>
+
                     <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
-                        <button type="submit" class="btn btn-brand btn-lg w-100" data-confirm>Confirm booking</button>
+                        <div data-step="choose">
+                            <button type="button" class="btn btn-brand btn-lg w-100" data-next>Review booking</button>
+                        </div>
+                        <div class="d-flex gap-2" data-step="review" hidden>
+                            <button type="button" class="btn btn-outline-secondary btn-lg flex-fill" data-back>Back</button>
+                            <button type="submit" class="btn btn-brand btn-lg flex-fill" data-confirm>Confirm booking</button>
+                        </div>
                     </div>
                 </form>
             }
         }
     }
 </section>
+
+@section Scripts {
+    <script src="~/js/booking-summary.js" asp-append-version="true" defer></script>
+}

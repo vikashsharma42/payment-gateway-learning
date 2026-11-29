@@ -2,7 +2,21 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
-## Payment records, receipts, locked payments, ordering page (latest)
+## Booking access by account (latest)
+
+- **Owner-only booking pages:** `/{slug}/Reservations/{code}` (details, change, cancel, pre-order, pay) needs a signed-in customer who owns the booking. A visitor is sent to sign in. Another account's booking, or an unknown code, gives "not found". No phone number is asked again.
+- **Owner-scoped services:** `ReservationService.FindOwnBookingAsync` and `UpdateOwnBookingAsync` (new), with `CancelOwnBookingAsync` already there. The phone-based `CancelAsync(code, phone)` and `UpdateBookingAsync(code, phone, ...)` are removed. `FoodOrderService.PlaceOrderAsync` and `GetOrdersAsync` and `PaymentService.GetPayableOrdersAsync` take the customer id instead of the phone number. Each one checks that the account owns the booking.
+- **Pay step:** the "Show my orders" phone step is removed. Unpaid orders are listed on the booking page straight away.
+- **Deposit and checkout:** the payer's email and phone come from the account on the server. The typed email and phone fields are removed, and the account details are shown read-only with a link to the profile. `CheckoutDto` now holds only the idempotency key. The booking page never had a phone field.
+- **Removed:** `BookingPhoneDto`. `BookingChangeDto` has no phone field.
+- **Booking summary:** the booking page shows a summary card (restaurant, location, date, guests, chosen time). It updates as the guest picks a time, using `wwwroot/js/booking-summary.js`. The server still checks the slot on confirm.
+- **Bookings list:** cancel uses `CancelOwnBookingAsync`, so it no longer reads the phone number from the profile.
+- **Phone stays** on registration, the profile and the manager's restaurant details.
+- **Not compiled or tested here.** The environment has no .NET SDK and no NuGet access, so the build and the flows are unverified. Before merging: build the solution, then test change, cancel, pre-order, deposit and checkout as the owner, and as another customer (expect "not found").
+- **Migration:** none. No schema change.
+- Files: `DineBook.Application/Services/ReservationService.cs`, `FoodOrderService.cs`, `PaymentService.cs` and their interfaces; `DineBook.Web/Pages/Reservations/Details.cshtml(.cs)`, `Deposit.cshtml(.cs)`, `Pages/Checkout.cshtml(.cs)`, `Pages/Restaurants/Bookings.cshtml.cs`; `DineBook.Web/Dtos/CheckoutDto.cs`, `BookingChangeDto.cs`; `BookingPhoneDto.cs` (deleted); `architecture.md`, `README.md`.
+
+## Payment records, receipts, locked payments, ordering page
 
 - **Transaction details:** `Payment` stores the Cashfree transaction id (`cf_payment_id`), the payment method (`payment_group`, for example upi) and the paid time. They are read from Cashfree's `GET /orders/{id}/payments` when a payment is confirmed (webhook or status check). A payment confirmed before this change gets its details on its next status check. Settlements from the advance are recorded as "Booking advance".
 - **Receipts:** each paid order's details page shows a receipt (number, restaurant, order, total, advance applied, amount paid online, transaction id) with a Print button.

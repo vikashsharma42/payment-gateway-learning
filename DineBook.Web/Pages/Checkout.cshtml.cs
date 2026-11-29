@@ -2,6 +2,7 @@ using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
+using DineBook.Domain.Exceptions;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
@@ -58,12 +59,15 @@ namespace DineBook.Web.Pages
         // The location of this order's booking, used for links back to the booking
         public string BookingLocationSlug { get; private set; } = string.Empty;
 
-        // Email, phone and the idempotency key (see CheckoutDto)
+        // The idempotency key (see CheckoutDto). The payer details come from the account.
         [BindProperty]
         public CheckoutDto Input { get; set; } = new();
 
         // The food order being paid. Its items, categories and prices are shown as the bill.
         public Orders Order { get; private set; }
+
+        // The signed-in account. Its email and phone are used for the payment, and shown on the form.
+        public ApplicationUser Account { get; private set; }
 
         public string ReservationCode { get; private set; } = string.Empty;
 
@@ -97,7 +101,7 @@ namespace DineBook.Web.Pages
 
             Pending = ReadPending(Order.Id);
             Input.IdempotencyKey = Guid.NewGuid().ToString("N");
-            await PrefillFromAccountAsync(ct);
+            Account = await _customers.FindProfileAsync(UserId, ct);
             return Page();
         }
 
@@ -105,6 +109,9 @@ namespace DineBook.Web.Pages
         {
             if (!await LoadOrderAsync(id, ct))
                 return NotFound();
+
+            // Loaded first so the form still shows the account details if the payment fails to start
+            Account = await _customers.FindProfileAsync(UserId, ct);
 
             if (Order.Status == OrderStatus.Cancelled || Order.IsPaid)
                 return RedirectToSettled();
@@ -123,9 +130,11 @@ namespace DineBook.Web.Pages
                 // Built from configuration, never from the Host header
                 var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Payment/Result";
 
-                // The amount is read from the order inside PaymentService, never from the form
+                // The payer is the signed-in account, never typed values. The amount is read from the order inside PaymentService.
+                var account = Account ?? throw new DomainException("Please sign in again.");
+
                 var session = await _payments.CreateOrderAsync(
-                    Order.Id, Input.Email.Trim(), DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone), returnUrl, Input.IdempotencyKey, ct);
+                    Order.Id, account.Email, account.Phone, returnUrl, Input.IdempotencyKey, ct);
 
                 if (session is null)
                     return NotFound();
@@ -183,27 +192,6 @@ namespace DineBook.Web.Pages
             Credit = await _payments.AdvanceCreditAsync(Order, ct);
             AmountDue = Order.BillFor(Order.Restaurant).Total.Amount - Credit;
             return true;
-        }
-
-        // Fills the form from the account, so the customer does not retype details that already match the booking.
-        // CreateOrderAsync still checks that the typed email and phone match the account.
-        private async Task PrefillFromAccountAsync(CancellationToken ct)
-        {
-            if (!string.IsNullOrEmpty(Input.Email) && !string.IsNullOrEmpty(Input.Phone))
-                return;
-
-            var account = await _customers.FindProfileAsync(UserId, ct);
-            if (account is null)
-                return;
-
-            if (string.IsNullOrEmpty(Input.Email))
-                Input.Email = account.Email;
-
-            if (string.IsNullOrEmpty(Input.Phone))
-            {
-                Input.CountryCode = account.CountryCode;
-                Input.Phone = DineBook.Domain.ValueObjects.PhoneNumbers.National(account.CountryCode, account.Phone);
-            }
         }
 
         // A paid or cancelled order needs no checkout: show the booking instead
