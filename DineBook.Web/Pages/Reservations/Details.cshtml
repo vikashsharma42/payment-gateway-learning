@@ -116,61 +116,129 @@ else if (isConfirmed)
 
 @if (Model.CanOrderFood && Model.Menu.Count > 0)
 {
-    <form method="post" asp-page-handler="Order" class="card shadow-sm mt-4" style="max-width: 36rem;" data-submit-once>
-        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-        <div class="card-body">
-            <h2 class="h5">Pre-order your food</h2>
-            <p class="small text-muted">Choose your dishes now and we'll have them ready for you. Enter the phone number on this booking to continue.</p>
-            <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+    var categories = Model.Menu.GroupBy(i => i.DisplayCategory).ToList();
+    var taxText = Model.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var taxAttr = Model.Restaurant.TaxPercent.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var feeAttr = Model.Restaurant.SystemAccessFee.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var tableLabel = Model.Reservation.Table?.Label;
+    var location = Model.Restaurant.Locations.FirstOrDefault(l => l.Id == Model.Reservation.Table?.LocationId);
 
-            <div class="mb-3">
-                <label class="form-label" for="OrderPhone">Phone number on this booking</label>
-                <div class="input-group phone-field">
-                    @{ var phoneOrder = new DineBook.Web.Models.PhoneFieldModel("OrderPhone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                    <partial name="_PhoneField" model="phoneOrder" />
+    <form method="post" asp-page-handler="Order" class="menu-order" data-submit-once data-menu-order>
+        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+        <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+
+        <section class="menu-banner" aria-labelledby="menu-banner-title">
+            <div class="menu-banner-image" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
+            <div class="menu-banner-body">
+                <p class="menu-kicker">Pre-order for your visit</p>
+                <h2 id="menu-banner-title" class="menu-banner-title">@Model.Restaurant.Name</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.Restaurant.Description))
+                {
+                    <p class="menu-banner-desc">@Model.Restaurant.Description</p>
+                }
+                <ul class="menu-banner-meta">
+                    @if (location is not null)
+                    {
+                        <li>@DineBook.Web.Helpers.Icons.Svg("pin", 16)<span>@location.Name, @location.Address.City</span></li>
+                    }
+                    <li>@DineBook.Web.Helpers.Icons.Svg("calendar", 16)<span>Reservation <code>@Model.Reservation.Code</code></span></li>
+                    <li>@DineBook.Web.Helpers.Icons.Svg("tables", 16)<span>Table @(tableLabel ?? "to be assigned")</span></li>
+                    <li><span class="badge @StatusBadge.For(Model.Reservation.Status)">@Model.Reservation.Status</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <div class="menu-layout">
+            <div class="menu-main">
+                <div class="menu-toolbar">
+                    <nav class="cat-nav" aria-label="Menu categories">
+                        <a class="cat-chip is-active" href="#menu-top" data-cat="all">All items</a>
+                        @for (var i = 0; i < categories.Count; i++)
+                        {
+                            <a class="cat-chip" href="#cat-@i" data-cat="cat-@i">@categories[i].Key</a>
+                        }
+                    </nav>
+                    <input type="search" class="form-control menu-search" placeholder="Search dishes" aria-label="Search dishes" data-menu-search />
                 </div>
+
+                <div id="menu-top"></div>
+
+                @for (var i = 0; i < categories.Count; i++)
+                {
+                    <section class="menu-section" id="cat-@i" data-section>
+                        <h3 class="menu-section-title">@categories[i].Key</h3>
+                        <div class="menu-grid">
+                            @foreach (var item in categories[i])
+                            {
+                                <article class="menu-card" data-item data-id="@item.Id" data-name="@item.Name" data-price="@item.Price.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                    <div class="menu-card-media">
+                                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl" alt="@item.Name" width="400" height="300" loading="lazy" data-fallback />
+                                        }
+                                        else
+                                        {
+                                            <div class="dish-card-fallback" aria-hidden="true">@item.Name.Substring(0, 1).ToUpperInvariant()</div>
+                                        }
+                                    </div>
+                                    <div class="menu-card-body">
+                                        <h4 class="menu-card-name">@item.Name</h4>
+                                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                                        {
+                                            <p class="menu-card-desc">@item.Description</p>
+                                        }
+                                        <div class="menu-card-foot">
+                                            <span class="menu-card-price">@Money.Inr(item.Price.Amount)</span>
+                                            <span class="avail-badge">Available</span>
+                                        </div>
+                                        <div class="qty-control">
+                                            <button type="button" class="btn btn-brand btn-sm w-100" data-add>Add to cart</button>
+                                            <div class="qty-stepper" data-stepper hidden>
+                                                <button type="button" class="qty-btn" data-dec aria-label="Remove one @item.Name">−</button>
+                                                <span class="qty-value" data-qty aria-live="polite">0</span>
+                                                <button type="button" class="qty-btn" data-inc aria-label="Add one @item.Name">+</button>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" name="qty_@item.Id" value="0" data-qty-input />
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    </section>
+                }
             </div>
 
-            <table class="table align-middle mb-3">
-                <tbody>
-                    @{ string lastCategory = null; }
-                    @foreach (var item in Model.Menu)
-                    {
-                        if (item.DisplayCategory != lastCategory)
-                        {
-                            lastCategory = item.DisplayCategory;
-                            <tr class="table-light">
-                                <th colspan="3" scope="colgroup">@item.DisplayCategory</th>
-                            </tr>
-                        }
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center gap-3">
-                                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
-                                    {
-                                        <img class="dish-img" src="@item.ImageUrl" alt="" loading="lazy" style="width:48px;height:48px;flex-basis:48px;" />
-                                    }
-                                    else
-                                    {
-                                        <div class="dish-img dish-fallback" aria-hidden="true" style="width:48px;height:48px;flex-basis:48px;">@item.Name.Substring(0, 1).ToUpperInvariant()</div>
-                                    }
-                                    <div>
-                                        <div class="fw-semibold">@item.Name</div>
-                                        <div class="small text-muted">@item.Description</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="text-end">@Money.Inr(item.Price.Amount)</td>
-                            <td style="width: 6rem;">
-                                <input type="number" class="form-control form-control-sm" name="qty_@item.Id"
-                                       min="0" max="20" value="0" aria-label="Quantity of @item.Name" />
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+            <aside class="cart" id="cart" aria-label="Your cart" data-tax-percent="@taxAttr" data-access-fee="@feeAttr">
+                <div class="cart-head">
+                    <h2 class="cart-title">Your cart</h2>
+                    <span class="cart-count" data-cart-count>0 items</span>
+                </div>
+                <p class="cart-empty" data-cart-empty>Add dishes from the menu to start your order.</p>
+                <ul class="cart-list" data-cart-list></ul>
+                <dl class="cart-totals">
+                    <div><dt>Food subtotal</dt><dd data-subtotal>₹0.00</dd></div>
+                    <div><dt>Tax (@taxText%)</dt><dd data-tax>₹0.00</dd></div>
+                    <div><dt>System access fee</dt><dd data-fee>₹0.00</dd></div>
+                    <div class="cart-grand"><dt>Order total</dt><dd data-total>₹0.00</dd></div>
+                </dl>
+                <p class="small text-muted mb-3">The final amount is calculated on the server when you place the order, and the booking advance is deducted from your bill.</p>
 
-            <button type="submit" class="btn btn-brand w-100">Place order</button>
+                <div class="mb-3">
+                    <label class="form-label" for="OrderPhone">Phone number on this booking</label>
+                    <div class="input-group phone-field">
+                        @{ var phoneOrder = new DineBook.Web.Models.PhoneFieldModel("OrderPhone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
+                        <partial name="_PhoneField" model="phoneOrder" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-brand btn-lg w-100" data-place-order disabled>Place order</button>
+            </aside>
+        </div>
+
+        <div class="cart-mobile-bar" data-mobile-bar hidden>
+            <span data-mobile-count>0 items</span>
+            <strong data-mobile-total>₹0.00</strong>
+            <a class="btn btn-brand btn-sm" href="#cart">View cart</a>
         </div>
     </form>
 }
@@ -262,3 +330,8 @@ else if (isConfirmed)
 <div class="d-flex gap-2 mt-4">
     <a asp-page="/Restaurants/Index" asp-route-slug="@Model.Restaurant.Slug" class="btn btn-outline-secondary">Back to @Model.Restaurant.Name</a>
 </div>
+
+@section Scripts {
+    <script src="~/js/menu-cart.js" asp-append-version="true" defer></script>
+    <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
+}

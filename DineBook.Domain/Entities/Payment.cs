@@ -102,6 +102,15 @@ namespace DineBook.Domain.Entities
 
         public PaymentStatus Status { get; private set; }
 
+        // Cashfree payment id (the transaction id) and payment method (for example upi or credit_card).
+        // Set once the gateway confirms the payment. Null for a booking-advance settlement or when not yet known.
+        public string TransactionId { get; private set; }
+
+        public string PaymentMethod { get; private set; }
+
+        // When the payment was confirmed as paid
+        public DateTimeOffset? PaidDateTime { get; private set; }
+
         // Money already sent back to the customer (partial refunds, such as a deposit minus the cancellation fee)
         public decimal RefundedAmount { get; private set; }
 
@@ -123,8 +132,27 @@ namespace DineBook.Domain.Entities
 
             DomainValidation<PaymentStatus>.Ensure(Status).IsNotEqualTo(PaymentStatus.Refunded);
             Status = PaymentStatus.Paid;
+            PaidDateTime = DateTimeOffset.UtcNow;
             AddDomainEvent(new PaymentPaidEvent(Id, GatewayOrderId, CustomerEmail, Amount.Amount, DateTimeOffset.UtcNow));
             return true;
+        }
+
+        // Records the gateway's transaction id and payment method. Only for a paid payment. The first value recorded is kept.
+        public void RecordGatewayDetails(string transactionId, string paymentMethod)
+        {
+            DomainValidation<PaymentStatus>.Ensure(Status).IsEqualTo(PaymentStatus.Paid, "Only paid payments have a transaction.");
+
+            if (TransactionId is null && !string.IsNullOrWhiteSpace(transactionId))
+            {
+                DomainValidation<string>.Ensure(transactionId.Trim(), nameof(transactionId)).HasMaxLength(100);
+                TransactionId = transactionId.Trim();
+            }
+
+            if (PaymentMethod is null && !string.IsNullOrWhiteSpace(paymentMethod))
+            {
+                DomainValidation<string>.Ensure(paymentMethod.Trim(), nameof(paymentMethod)).HasMaxLength(50);
+                PaymentMethod = paymentMethod.Trim();
+            }
         }
 
         public void MarkAsFailed()

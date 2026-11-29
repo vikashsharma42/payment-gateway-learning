@@ -24,7 +24,10 @@ namespace DineBook.Application.Configuration
         public int SlotMinutes { get; set; } = 30;
 
         // Booking advance in rupees. Deducted from the food bill once per booking, at checkout.
-        public decimal BookingAdvance { get; set; } = 500m;
+        // Fresh bookings must pay an advance strictly greater than this amount (validated on the server)
+        public const decimal FreshBookingAdvanceMustExceed = 500m;
+
+        public decimal BookingAdvance { get; set; } = 600m;
 
         // Kept from the deposit when a booking is cancelled. The rest is refunded.
         public decimal CancellationFee { get; set; } = 100m;

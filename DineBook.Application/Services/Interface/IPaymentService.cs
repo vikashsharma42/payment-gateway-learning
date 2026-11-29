@@ -111,6 +111,12 @@ namespace DineBook.Application.Services.Interface
         /// This is the one place that decides the amounts shown to the customer and charged at checkout.
         /// </summary>
         Task<ReservationBill> GetReservationBillAsync(long reservationId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Marks an order paid from the booking advance alone, when the advance covers the whole order.
+        /// No Cashfree transaction is created. Throws DomainException when the advance does not cover the order.
+        /// </summary>
+        Task SettleFromAdvanceAsync(Guid orderPublicId, long customerId, CancellationToken ct = default);
     }
 
     public sealed record PaymentBookingLinks(string ReservationCode, string RestaurantSlug, string LocationSlug);
@@ -126,6 +132,7 @@ namespace DineBook.Application.Services.Interface
         decimal Total,
         decimal BookingAdvancePaid,
         decimal AdvanceApplied,
+        decimal AdvanceRemaining,
         decimal PreviousPayments,
         decimal Remaining,
         IReadOnlyList<ReservationOrderBill> Orders);

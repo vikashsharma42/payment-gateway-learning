@@ -15,6 +15,9 @@ namespace DineBook.Payments.Gateway
 
         Task<PaymentStatusResult> GetOrderStatusAsync(string orderId, CancellationToken ct = default);
 
+        // The successful payment of an order, or null when there is none yet
+        Task<PaidPaymentDetails> GetPaidPaymentAsync(string orderId, CancellationToken ct = default);
+
         // Refund ids must be unique per order. Reusing one returns an error, which makes retries safe.
         Task<RefundResult> CreateRefundAsync(
             string orderId,

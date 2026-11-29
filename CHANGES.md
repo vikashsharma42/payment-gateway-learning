@@ -2,6 +2,25 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
+## Payment records, receipts, locked payments, ordering page (latest)
+
+- **Transaction details:** `Payment` stores the Cashfree transaction id (`cf_payment_id`), the payment method (`payment_group`, for example upi) and the paid time. They are read from Cashfree's `GET /orders/{id}/payments` when a payment is confirmed (webhook or status check). A payment confirmed before this change gets its details on its next status check. Settlements from the advance are recorded as "Booking advance".
+- **Receipts:** each paid order's details page shows a receipt (number, restaurant, order, total, advance applied, amount paid online, transaction id) with a Print button.
+- **Concurrency:** checkout and "covered by advance" settlement both take a row lock on the booking (an update of the reservation row) inside a transaction, so the advance cannot be allocated twice. The idempotency check now runs under that lock. Both run inside the execution strategy, as the database requires.
+- **Ordering page** (booking page, pre-order): two columns on desktop (menu left, sticky cart right), a restaurant banner with the actual location, reservation, table and status, category chips with smooth scrolling, search, food cards with the dish's own photo, and Add / − / + controls. The cart shows the tax percentage and access fee from the restaurant. On phones the cart is a bottom bar. The server still calculates every total and checks availability.
+- **Not done:** a vegetarian indicator (the Domain has no such field); "popular" items (no such data); holding a fresh booking until its advance is captured (needs a new booking status and changes to table blocking).
+- **Migration:** `DB-Schema/payment-transaction-migration.sql` (adds TransactionId, PaymentMethod, PaidDateTime to Payment; safe to rerun).
+- Files: `Domain/Entities/Payment.cs`, `Infrastructure/.../PaymentConfiguration.cs`, `DB-Schema/ddd-domain-migration.sql`, `DB-Schema/payment-transaction-migration.sql` (new), `Payments/Gateway/PaymentResults.cs`, `Payments/Gateway/IPaymentGateway.cs`, `Payments/Cashfree/CashfreeGateway.cs`, `Application/Services/PaymentService.cs`, `Application/Services/Interface/IPaymentService.cs`, `Web/Pages/Restaurants/OrderDetails.cshtml`, `Web/Pages/Reservations/Details.cshtml`, `Web/wwwroot/js/menu-cart.js` (new), `Web/wwwroot/js/print.js` (new), `Web/wwwroot/css/site.css`.
+
+## One advance rule, per-order payments, fresh-booking floor (latest)
+
+- **Root cause of the ₹568.40 / ₹499.40 mismatch:** the bill allocated the booking advance across all orders, but checkout gave each order the full held advance on its own. The "Pay remaining balance" button also paid only the first order with a due amount, while the total covered all orders. Now `AllocateAdvance` is the only rule: paid orders keep what they used, orders with a payment in progress keep their hold, and the rest of the deposit goes to unpaid orders in order, never more than each bill. Checkout, the bill, the order page and the Cashfree charge all use it.
+- **Per-order payment:** every unpaid order has its own Pay now button. The combined reservation-wide button is removed.
+- **Covered by advance:** an order the advance fully covers is settled by "Covered by advance" (`SettleFromAdvanceAsync`), with no Cashfree transaction. It refuses while a payment for that order is in progress.
+- **Fresh bookings:** `CreateDepositAsync` refuses any advance not strictly greater than `DiningOptions.FreshBookingAdvanceMustExceed` (₹500). The default `BookingAdvance` is now ₹600. Existing deposits are untouched, because credit is taken from captured payments.
+- **Dashboard:** shows Advance credit left on each reservation.
+- Files: `Application/Configuration/DiningOptions.cs`, `Application/Services/Interface/IPaymentService.cs`, `Application/Services/PaymentService.cs`, `Web/Pages/Customer/Reservations.cshtml(.cs)`.
+
 ## Booking advance in the bill, and My dining (latest)
 
 - **Root cause:** the payment calculation was already right (`PaymentService.AdvanceCreditAsync` takes the held deposit once, and checkout charges the net amount). What was wrong was the amounts shown before checkout: the order page and the booking page showed the full bill, "Amount paid ₹0" and a Pay button for the full total, while checkout then deducted the ₹500.

@@ -25,7 +25,6 @@ else
         var booking = stay.Reservation;
         var bill = stay.Bill;
         var locationSlug = Model.LocationSlugFor(booking);
-        var next = Model.NextPayable(bill);
         var cancellable = Model.CanCancel(booking);
 
         <section class="card shadow-sm mb-4 dining-card" aria-labelledby="booking-@booking.Code">
@@ -46,6 +45,7 @@ else
                     <div><dt>Guests</dt><dd>@booking.Guests</dd></div>
                     <div><dt>Table</dt><dd>@(booking.Table?.Label ?? "To be assigned")</dd></div>
                     <div><dt>Advance paid</dt><dd>@DineBook.Web.Helpers.Money.Inr(bill.BookingAdvancePaid)</dd></div>
+                    <div><dt>Advance credit left</dt><dd>@DineBook.Web.Helpers.Money.Inr(bill.AdvanceRemaining)</dd></div>
                 </dl>
 
                 <div class="d-flex flex-wrap gap-2 mb-4">
@@ -80,7 +80,11 @@ else
                                 @foreach (var order in booking.FoodOrders.OrderBy(o => o.CreatedDateTime))
                                 {
                                     var line = Model.LineFor(bill, order);
-                                    var label = DineBook.Web.Helpers.OrderPaymentStatus.Label(order);
+                                    var label = line is not null && !line.IsPaid && line.AdvanceApplied > 0m && line.Due > 0m
+                                        ? "Partially paid"
+                                        : DineBook.Web.Helpers.OrderPaymentStatus.Label(order);
+                                    var payable = line is not null && !line.IsPaid && line.Due > 0m;
+                                    var coveredByAdvance = line is not null && !line.IsPaid && line.Due == 0m && line.AdvanceApplied > 0m;
                                     var collapseId = "order-" + order.PublicId.ToString("N");
                                     <tr>
                                         <td><code>@order.OrderNo</code></td>
@@ -91,6 +95,17 @@ else
                                         <td><span class="badge @StatusBadge.For(label)">@label</span></td>
                                         <td class="text-end text-nowrap">
                                             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="false" aria-controls="@collapseId">View details</button>
+                                            @if (payable)
+                                            {
+                                                <a class="btn btn-sm btn-brand ms-1" asp-page="/Checkout" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-id="@order.PublicId">Pay now @DineBook.Web.Helpers.Money.Inr(line.Due)</a>
+                                            }
+                                            else if (coveredByAdvance)
+                                            {
+                                                <form method="post" asp-page-handler="SettleAdvance" class="d-inline" data-submit-once>
+                                                    <input type="hidden" name="orderId" value="@order.PublicId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-success ms-1">Covered by advance</button>
+                                                </form>
+                                            }
                                         </td>
                                     </tr>
                                     <tr class="order-detail-row">
@@ -137,13 +152,6 @@ else
                                                             }
                                                         </tbody>
                                                     </table>
-                                                    @if (line is not null && !line.IsPaid && line.Due > 0m)
-                                                    {
-                                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                                            <span class="small text-muted">Due for this order: <strong>@DineBook.Web.Helpers.Money.Inr(line.Due)</strong></span>
-                                                            <a class="btn btn-sm btn-brand" asp-page="/Checkout" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-id="@order.PublicId">Pay this order</a>
-                                                        </div>
-                                                    }
                                                 </div>
                                             </div>
                                         </td>
@@ -164,16 +172,7 @@ else
                         <div class="bill-row bill-remaining"><span>Remaining balance</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Remaining)</span></div>
                     </div>
 
-                    @if (next is not null)
-                    {
-                        <a class="btn btn-brand btn-lg w-100 mt-3"
-                           asp-page="/Checkout"
-                           asp-route-slug="@booking.Restaurant.Slug"
-                           asp-route-locationSlug="@locationSlug"
-                           asp-route-id="@next.OrderPublicId">Pay remaining balance · @DineBook.Web.Helpers.Money.Inr(next.Due)</a>
-                        <p class="small text-muted text-center mt-2 mb-0">Paid securely through Cashfree. The booking advance has already been deducted.</p>
-                    }
-                    else if (bill.Total > 0m)
+                    @if (bill.Total > 0m && bill.Orders.All(o => o.IsPaid))
                     {
                         <p class="alert alert-success small mt-3 mb-0">All food for this visit is paid.</p>
                     }

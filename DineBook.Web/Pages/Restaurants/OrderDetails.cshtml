@@ -98,12 +98,21 @@
                         }
                         else
                         {
-                            <span>Online payment (Cashfree)</span>
+                            <span>@(Model.LatestPaid.PaymentMethod ?? "Online payment (Cashfree)")</span>
                         }
                     </dd>
 
                     <dt class="col-sm-5">Transaction ID</dt>
-                    <dd class="col-sm-7"><span class="text-muted">Not recorded</span></dd>
+                    <dd class="col-sm-7">
+                        @if (Model.LatestPaid?.TransactionId is not null)
+                        {
+                            <code class="small text-break">@Model.LatestPaid.TransactionId</code>
+                        }
+                        else
+                        {
+                            <span class="text-muted">@(Model.LatestPaid is null ? "—" : "Not yet confirmed by Cashfree")</span>
+                        }
+                    </dd>
 
                     <dt class="col-sm-5">Gateway reference</dt>
                     <dd class="col-sm-7">
@@ -125,10 +134,51 @@
                         }
                         else
                         {
-                            <span>@Model.LatestPaid.UpdatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</span>
+                            <span>@((Model.LatestPaid.PaidDateTime ?? Model.LatestPaid.UpdatedDateTime).LocalDateTime.ToString("dd MMM yyyy, HH:mm"))</span>
                         }
                     </dd>
                 </dl>
+            </div>
+        </section>
+
+        <section class="card shadow-sm mt-4 receipt" aria-labelledby="receipt-title">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 id="receipt-title" class="h5 mb-0">Payment receipt</h2>
+                    @if (Model.LatestPaid is not null)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-print>Print receipt</button>
+                    }
+                </div>
+                @if (Model.LatestPaid is null)
+                {
+                    <p class="text-muted mb-0">A receipt appears here once this order is paid.</p>
+                }
+                else
+                {
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-5">Receipt number</dt>
+                        <dd class="col-sm-7"><code>RCP-@Model.LatestPaid.PublicId.ToString("N").Substring(0, 10).ToUpperInvariant()</code></dd>
+
+                        <dt class="col-sm-5">Restaurant</dt>
+                        <dd class="col-sm-7">@restaurant.Name</dd>
+
+                        <dt class="col-sm-5">Order</dt>
+                        <dd class="col-sm-7"><code>@order.OrderNo</code></dd>
+
+                        <dt class="col-sm-5">Total for this order</dt>
+                        <dd class="col-sm-7">@Money.Inr(bill.Total.Amount)</dd>
+
+                        <dt class="col-sm-5">Booking advance applied</dt>
+                        <dd class="col-sm-7">@Money.Inr(Model.LatestPaid.AdvanceApplied)</dd>
+
+                        <dt class="col-sm-5">Paid online</dt>
+                        <dd class="col-sm-7">@Money.Inr(Model.LatestPaid.Amount.Amount)</dd>
+
+                        <dt class="col-sm-5">Transaction ID</dt>
+                        <dd class="col-sm-7">@(Model.LatestPaid.TransactionId ?? "Not yet confirmed by Cashfree")</dd>
+                    </dl>
+                }
             </div>
         </section>
     </div>
@@ -206,3 +256,7 @@
 <div class="mt-4">
     <a asp-page="/Customer/Reservations" class="btn btn-outline-secondary">Back to my dining</a>
 </div>
+
+@section Scripts {
+    <script src="~/js/print.js" asp-append-version="true" defer></script>
+}
