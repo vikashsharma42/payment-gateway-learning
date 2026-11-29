@@ -6,12 +6,12 @@
     var order = Model.Order;
     var restaurant = order.Restaurant;
     var bill = Model.Bill;
-    var canPay = !order.IsPaid && order.Status != OrderStatus.Cancelled && Model.Balance > 0m;
+    var canPay = !order.IsPaid && order.Status != OrderStatus.Cancelled && Model.Line is not null && Model.Line.Due > 0m;
 }
 
 <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a asp-page="/Restaurants/Orders" asp-route-slug="@restaurant.Slug">My orders</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Customer/Reservations">My dining</a></li>
         <li class="breadcrumb-item active" aria-current="page"><code>@order.OrderNo</code></li>
     </ol>
 </nav>
@@ -170,18 +170,24 @@
 
                     @if (bill.AccessFee.Amount > 0m)
                     {
-                        <dt class="col-7 fw-normal">System access fee</dt>
+                        <dt class="col-7 fw-normal">Other fees</dt>
                         <dd class="col-5 text-end">@Money.Inr(bill.AccessFee.Amount)</dd>
                     }
 
-                    <dt class="col-7 pt-2 border-top">Grand total</dt>
+                    <dt class="col-7 pt-2 border-top">Total bill</dt>
                     <dd class="col-5 text-end pt-2 border-top fw-semibold">@Money.Inr(bill.Total.Amount)</dd>
 
-                    <dt class="col-7 fw-normal">Amount paid</dt>
-                    <dd class="col-5 text-end">@Money.Inr(Model.Settled)</dd>
+                    @if (Model.Line is not null && Model.Line.AdvanceApplied > 0m)
+                    {
+                        <dt class="col-7 fw-normal">Booking advance applied</dt>
+                        <dd class="col-5 text-end">-@Money.Inr(Model.Line.AdvanceApplied)</dd>
+                    }
+
+                    <dt class="col-7 fw-normal">Paid online</dt>
+                    <dd class="col-5 text-end">@Money.Inr(Model.Line?.PaidOnline ?? 0m)</dd>
 
                     <dt class="col-7 fw-semibold">Remaining balance</dt>
-                    <dd class="col-5 text-end fw-semibold">@Money.Inr(Model.Balance)</dd>
+                    <dd class="col-5 text-end fw-semibold">@Money.Inr(Model.Line?.Due ?? bill.Total.Amount)</dd>
                 </dl>
 
                 @if (canPay)
@@ -190,7 +196,7 @@
                        asp-page="/Checkout"
                        asp-route-slug="@restaurant.Slug"
                        asp-route-locationSlug="@Model.LocationSlug"
-                       asp-route-id="@order.PublicId">Pay @Money.Inr(Model.Balance)</a>
+                       asp-route-id="@order.PublicId">Pay remaining balance · @Money.Inr(Model.Line.Due)</a>
                 }
             </div>
         </section>
@@ -198,5 +204,5 @@
 </div>
 
 <div class="mt-4">
-    <a asp-page="/Restaurants/Orders" asp-route-slug="@restaurant.Slug" class="btn btn-outline-secondary">Back to my orders</a>
+    <a asp-page="/Customer/Reservations" class="btn btn-outline-secondary">Back to my dining</a>
 </div>

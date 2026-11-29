@@ -243,7 +243,14 @@ else if (isConfirmed)
                         </tbody>
                     </table>
                     <div class="d-flex justify-content-between align-items-center">
-                        <strong>Total @Money.Inr(order.BillFor(Model.Restaurant).Total.Amount)</strong>
+                        @{ var dueLine = Model.OrderBill?.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId); }
+                    <div>
+                        <strong>Due @Money.Inr(dueLine?.Due ?? order.BillFor(Model.Restaurant).Total.Amount)</strong>
+                        @if (dueLine is not null && dueLine.AdvanceApplied > 0m)
+                        {
+                            <div class="small text-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking advance</div>
+                        }
+                    </div>
                         <button type="submit" name="orderId" value="@order.PublicId" class="btn btn-brand">Pay this order</button>
                     </div>
                 </div>

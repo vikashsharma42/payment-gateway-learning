@@ -220,6 +220,78 @@ namespace DineBook.Application.Services
             return refundable;
         }
 
+        public async Task<ReservationBill> GetReservationBillAsync(long reservationId, CancellationToken ct = default)
+        {
+            var orders = await _db.Orders.AsNoTracking().IgnoreQueryFilters()
+                .Include(o => o.Items)
+                .Include(o => o.Payments)
+                .Include(o => o.Restaurant)
+                .Where(o => o.ReservationId == reservationId && o.Status != OrderStatus.Cancelled)
+                .OrderBy(o => o.Id)
+                .AsSplitQuery()
+                .ToListAsync(ct);
+
+            // Only captured (Paid) deposits count. Deposit money already used by food is excluded.
+            var deposit = await DepositHeldAsync(reservationId, ct);
+            var used = await UsedAdvanceAsync(reservationId, ct);
+            var available = Math.Max(0m, deposit - used);
+            var now = DateTimeOffset.UtcNow;
+
+            var lines = new List<ReservationOrderBill>();
+            foreach (var order in orders)
+            {
+                var bill = order.BillFor(order.Restaurant);
+                var total = bill.Total.Amount;
+
+                var paidOnline = order.Payments.Where(p => p.Status == PaymentStatus.Paid).Sum(p => p.Amount.Amount);
+                var paidAdvance = order.Payments.Where(p => p.Status == PaymentStatus.Paid).Sum(p => p.AdvanceApplied);
+
+                decimal credit;
+                if (order.IsPaid)
+                {
+                    credit = paidAdvance;
+                }
+                else
+                {
+                    // An attempt still in progress already holds its advance (it is inside UsedAdvanceAsync)
+                    var live = order.Payments.FirstOrDefault(p =>
+                        p.Status == PaymentStatus.Pending && now - p.CreatedDateTime < SessionLifetime);
+
+                    if (live is not null)
+                    {
+                        credit = live.AdvanceApplied;
+                    }
+                    else
+                    {
+                        // Unpaid orders take the remaining deposit in order, never more than the bill
+                        credit = Math.Min(available, total);
+                        available -= credit;
+                    }
+                }
+
+                var due = order.IsPaid ? 0m : Math.Max(0m, total - credit);
+
+                lines.Add(new ReservationOrderBill(
+                    order.PublicId, order.Id, bill.Subtotal.Amount, bill.Tax.Amount, bill.AccessFee.Amount,
+                    total, credit, paidOnline, due, order.IsPaid));
+            }
+
+            var grandTotal = lines.Sum(l => l.Total);
+            var advanceApplied = lines.Sum(l => l.AdvanceApplied);
+            var previous = lines.Sum(l => l.PaidOnline);
+
+            return new ReservationBill(
+                lines.Sum(l => l.Subtotal),
+                lines.Sum(l => l.Tax),
+                lines.Sum(l => l.AccessFee),
+                grandTotal,
+                deposit,
+                advanceApplied,
+                previous,
+                Math.Max(0m, grandTotal - advanceApplied - previous),
+                lines);
+        }
+
         public async Task<PaymentBookingLinks> GetPaymentLinksAsync(string gatewayOrderId, CancellationToken ct = default)
         {
             var payment = await _db.Payments.AsNoTracking()

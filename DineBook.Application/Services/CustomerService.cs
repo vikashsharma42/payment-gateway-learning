@@ -65,6 +65,8 @@ namespace DineBook.Application.Services
                 .Include(r => r.Table)
                 .Include(r => r.Restaurant)
                 .ThenInclude(x => x.Locations)
+                .Include(r => r.FoodOrders).ThenInclude(o => o.Items).ThenInclude(i => i.MenuItem)
+                .Include(r => r.FoodOrders).ThenInclude(o => o.Payments)
                 .Where(r => r.ApplicationUserId == customerId)
                 .OrderByDescending(r => r.StartsAt)
                 .Take(MaxRows)

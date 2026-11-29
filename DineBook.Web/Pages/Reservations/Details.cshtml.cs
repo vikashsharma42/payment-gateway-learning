@@ -79,6 +79,9 @@ namespace DineBook.Web.Pages.Reservations
         // True when the deposit is still to be paid for this booking
         public bool NeedsDeposit { get; private set; }
 
+        // The consolidated bill, shown when the guest opens their orders (amounts due after the booking advance)
+        public ReservationBill OrderBill { get; private set; }
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
@@ -200,6 +203,9 @@ namespace DineBook.Web.Pages.Reservations
                     ToastSuccess("All food orders for this booking are already paid.");
 
                 await LoadAsync(ct);
+                if (Reservation is not null)
+                    OrderBill = await _payments.GetReservationBillAsync(Reservation.Id, ct);
+
                 return Page();
             }
             catch (DomainException ex)

@@ -1,96 +1,215 @@
 @page
 @model ReservationsModel
 @{
-    ViewData["Title"] = "My bookings";
+    ViewData["FullTitle"] = "My Dining | DineBook";
 }
 
 <div class="page-hero mb-4">
-    <h1 class="h2 mb-1">My bookings</h1>
-    <p class="text-muted mb-0">Your table reservations, their status and cancellations.</p>
+    <h1 class="h2 mb-1">My dining</h1>
+    <p class="text-muted mb-0">Your reservations, food orders and bills in one place.</p>
 </div>
 
-@if (Model.Bookings.Count == 0)
+@if (Model.Stays.Count == 0)
 {
     <div class="empty-state">
-        <p class="empty-state-icon" aria-hidden="true">📅</p>
-        <h2 class="h5 mb-1">No bookings yet</h2>
-        <p class="text-muted mb-0">When you book a table, it will show up here.</p>
+        <p class="empty-state-icon" aria-hidden="true">🍽️</p>
+        <h2 class="h5 mb-1">Nothing here yet</h2>
+        <p class="text-muted mb-3">When you book a table, it and any food you order will show up here.</p>
+        <a class="btn btn-brand" asp-page="/Directory">Find a restaurant</a>
     </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle table-hover bg-white shadow-sm mb-0">
-            <thead>
-                <tr>
-                    <th scope="col">Booking</th>
-                    <th scope="col">Restaurant</th>
-                    <th scope="col">When</th>
-                    <th scope="col">Guests</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var booking in Model.Bookings)
-                {
-                    var canCancel = Model.CanCancel(booking);
-                    <tr>
-                        <td><code>@booking.Code</code></td>
-                        <td>@booking.Restaurant.Name</td>
-                        <td>
-                            @booking.StartsAt.ToString("ddd, dd MMM yyyy") @booking.StartsAt.ToString("HH:mm")
-                        </td>
-                        <td>@booking.Guests</td>
-                        <td>
-                            <span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span>
-                            @if (booking.Status == DineBook.Domain.Enums.ReservationStatus.Cancelled)
-                            {
-                                <div class="small text-muted mt-1">Cancelled on @booking.UpdatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</div>
-                            }
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@booking.Restaurant.LocationSlugFor(booking)" asp-route-code="@booking.Code">View</a>
-                            @if (canCancel)
-                            {
-                                <button type="button" class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#cancel-@booking.Code">Cancel</button>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    @foreach (var booking in Model.Bookings)
+    @foreach (var stay in Model.Stays)
     {
-        if (!Model.CanCancel(booking))
-        {
-            continue;
-        }
+        var booking = stay.Reservation;
+        var bill = stay.Bill;
+        var locationSlug = Model.LocationSlugFor(booking);
+        var next = Model.NextPayable(bill);
+        var cancellable = Model.CanCancel(booking);
 
-        <div class="modal fade" id="cancel-@booking.Code" tabindex="-1" aria-labelledby="cancel-title-@booking.Code" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <form method="post" asp-page-handler="Cancel" class="modal-content" data-submit-once>
-                    <input type="hidden" name="code" value="@booking.Code" />
-                    <div class="modal-header">
-                        <h2 class="h5 modal-title" id="cancel-title-@booking.Code">Cancel this booking?</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <section class="card shadow-sm mb-4 dining-card" aria-labelledby="booking-@booking.Code">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h2 id="booking-@booking.Code" class="h4 mb-1">@booking.Restaurant.Name</h2>
+                        <p class="text-muted small mb-0">Reservation <code>@booking.Code</code></p>
                     </div>
-                    <div class="modal-body">
-                        <p class="mb-2">
-                            <strong>@booking.Restaurant.Name</strong>, @booking.StartsAt.ToString("ddd, dd MMM yyyy") at @booking.StartsAt.ToString("HH:mm"), @booking.Guests guest(s).
-                        </p>
-                        <p class="text-muted small mb-0">Cancelling can't be undone. Your table will be released for other guests.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span>
+                        <span class="badge @StatusBadge.For(stay.AdvanceStatus)">Advance @stay.AdvanceStatus.ToLowerInvariant()</span>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep booking</button>
-                        <button type="submit" class="btn btn-danger">Yes, cancel booking</button>
+                </div>
+
+                <dl class="dining-facts mb-3">
+                    <div><dt>When</dt><dd>@booking.StartsAt.ToString("ddd, dd MMM yyyy") at @booking.StartsAt.ToString("HH:mm")</dd></div>
+                    <div><dt>Guests</dt><dd>@booking.Guests</dd></div>
+                    <div><dt>Table</dt><dd>@(booking.Table?.Label ?? "To be assigned")</dd></div>
+                    <div><dt>Advance paid</dt><dd>@DineBook.Web.Helpers.Money.Inr(bill.BookingAdvancePaid)</dd></div>
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a class="btn btn-outline-primary btn-sm" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">View details</a>
+                    @if (cancellable)
+                    {
+                        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancel-@booking.Code">Cancel booking</button>
+                    }
+                </div>
+
+                <h3 class="h6 mb-2">Food orders</h3>
+                @if (booking.FoodOrders.Count == 0)
+                {
+                    <p class="text-muted small mb-0">No food orders yet. You can pre-order from your <a asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">booking page</a>.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Order</th>
+                                    <th scope="col">Ordered</th>
+                                    <th scope="col" class="text-end">Items</th>
+                                    <th scope="col" class="text-end">Total</th>
+                                    <th scope="col">Order status</th>
+                                    <th scope="col">Payment</th>
+                                    <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in booking.FoodOrders.OrderBy(o => o.CreatedDateTime))
+                                {
+                                    var line = Model.LineFor(bill, order);
+                                    var label = DineBook.Web.Helpers.OrderPaymentStatus.Label(order);
+                                    var collapseId = "order-" + order.PublicId.ToString("N");
+                                    <tr>
+                                        <td><code>@order.OrderNo</code></td>
+                                        <td>@order.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</td>
+                                        <td class="text-end">@order.Items.Sum(i => i.Quantity)</td>
+                                        <td class="text-end">@DineBook.Web.Helpers.Money.Inr(line?.Total ?? 0m)</td>
+                                        <td><span class="badge @StatusBadge.For(order.Status)">@order.Status</span></td>
+                                        <td><span class="badge @StatusBadge.For(label)">@label</span></td>
+                                        <td class="text-end text-nowrap">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="false" aria-controls="@collapseId">View details</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="order-detail-row">
+                                        <td colspan="7" class="p-0 border-0">
+                                            <div class="collapse" id="@collapseId">
+                                                <div class="order-detail">
+                                                    <table class="table align-middle mb-3">
+                                                        <thead>
+                                                            <tr>
+                                                                <th scope="col">Item</th>
+                                                                <th scope="col" class="text-end">Qty</th>
+                                                                <th scope="col" class="text-end">Unit price</th>
+                                                                <th scope="col" class="text-end">Subtotal</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var item in order.Items)
+                                                            {
+                                                                var imageUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? item.MenuItem?.ImageUrl : item.ImageUrl;
+                                                                <tr>
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center gap-3">
+                                                                            @if (!string.IsNullOrWhiteSpace(imageUrl))
+                                                                            {
+                                                                                <img class="dish-img" src="@imageUrl" alt="@item.ItemName" loading="lazy" width="56" height="56" data-fallback />
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <div class="dish-img dish-fallback" aria-hidden="true" style="width:56px;height:56px;flex-basis:56px;">@item.ItemName.Substring(0, 1).ToUpperInvariant()</div>
+                                                                            }
+                                                                            <div>
+                                                                                <div class="fw-semibold">@item.ItemName</div>
+                                                                                @if (!string.IsNullOrWhiteSpace(item.MenuItem?.Description))
+                                                                                {
+                                                                                    <div class="small text-muted">@item.MenuItem.Description</div>
+                                                                                }
+                                                                            </div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td class="text-end">@item.Quantity</td>
+                                                                    <td class="text-end">@DineBook.Web.Helpers.Money.Inr(item.UnitPrice.Amount)</td>
+                                                                    <td class="text-end">@DineBook.Web.Helpers.Money.Inr(item.LineTotal().Amount)</td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                    @if (line is not null && !line.IsPaid && line.Due > 0m)
+                                                    {
+                                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                                            <span class="small text-muted">Due for this order: <strong>@DineBook.Web.Helpers.Money.Inr(line.Due)</strong></span>
+                                                            <a class="btn btn-sm btn-brand" asp-page="/Checkout" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-id="@order.PublicId">Pay this order</a>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
                     </div>
-                </form>
+
+                    <h3 class="h6 mt-4 mb-2">Bill summary</h3>
+                    <div class="bill-summary">
+                        <div class="bill-row"><span>Food subtotal</span><span>@DineBook.Web.Helpers.Money.Inr(bill.FoodSubtotal)</span></div>
+                        <div class="bill-row"><span>Tax</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Tax)</span></div>
+                        <div class="bill-row"><span>Other fees</span><span>@DineBook.Web.Helpers.Money.Inr(bill.AccessFees)</span></div>
+                        <div class="bill-row bill-total"><span>Total bill</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Total)</span></div>
+                        <div class="bill-row"><span>Booking advance applied</span><span>-@DineBook.Web.Helpers.Money.Inr(bill.AdvanceApplied)</span></div>
+                        <div class="bill-row"><span>Previous additional payments</span><span>-@DineBook.Web.Helpers.Money.Inr(bill.PreviousPayments)</span></div>
+                        <div class="bill-row bill-remaining"><span>Remaining balance</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Remaining)</span></div>
+                    </div>
+
+                    @if (next is not null)
+                    {
+                        <a class="btn btn-brand btn-lg w-100 mt-3"
+                           asp-page="/Checkout"
+                           asp-route-slug="@booking.Restaurant.Slug"
+                           asp-route-locationSlug="@locationSlug"
+                           asp-route-id="@next.OrderPublicId">Pay remaining balance · @DineBook.Web.Helpers.Money.Inr(next.Due)</a>
+                        <p class="small text-muted text-center mt-2 mb-0">Paid securely through Cashfree. The booking advance has already been deducted.</p>
+                    }
+                    else if (bill.Total > 0m)
+                    {
+                        <p class="alert alert-success small mt-3 mb-0">All food for this visit is paid.</p>
+                    }
+                }
             </div>
-        </div>
+        </section>
+
+        @if (cancellable)
+        {
+            <div class="modal fade" id="cancel-@booking.Code" tabindex="-1" aria-labelledby="cancel-title-@booking.Code" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form method="post" asp-page-handler="Cancel" class="modal-content" data-submit-once>
+                        <input type="hidden" name="code" value="@booking.Code" />
+                        <div class="modal-header">
+                            <h2 class="h5 modal-title" id="cancel-title-@booking.Code">Cancel this booking?</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-2">
+                                <strong>@booking.Restaurant.Name</strong>, @booking.StartsAt.ToString("ddd, dd MMM yyyy") at @booking.StartsAt.ToString("HH:mm"), @booking.Guests guest(s).
+                            </p>
+                            <p class="text-muted small mb-0">Cancelling can't be undone. Your table will be released for other guests.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep booking</button>
+                            <button type="submit" class="btn btn-danger">Yes, cancel booking</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
     }
 
     <p class="small text-muted mt-3 mb-0">Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before a booking starts.</p>
+}
+
+@section Scripts {
+    <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
 }

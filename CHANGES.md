@@ -2,6 +2,16 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
+## Booking advance in the bill, and My dining (latest)
+
+- **Root cause:** the payment calculation was already right (`PaymentService.AdvanceCreditAsync` takes the held deposit once, and checkout charges the net amount). What was wrong was the amounts shown before checkout: the order page and the booking page showed the full bill, "Amount paid ₹0" and a Pay button for the full total, while checkout then deducted the ₹500.
+- **One consolidated bill:** `IPaymentService.GetReservationBillAsync(reservationId)` returns the food subtotal, tax, other fees, total bill, booking advance applied, previous payments and remaining balance, plus each order's due amount. It uses the Domain's `Restaurant.CalculateBill` and the existing deposit rules. The order page, the booking page and My dining all read from it.
+- **Final payment:** Remaining = Total bill − booking advance applied − previous payments. Captured deposits only. The advance is applied once: each unpaid order takes the held deposit in order, never more than its bill, and paid orders keep what they used.
+- **My dining** (`/Customer/Reservations`, title "My Dining | DineBook"): one card per reservation with its details, Cancel (when eligible), food orders as a table with expandable details (item image, quantity, unit price, subtotal), the combined bill summary, and Pay remaining balance. The separate My orders page now forwards to My dining. Navigation has one My dining entry.
+- **Booking page:** "Pay this order" shows the amount due after the advance.
+- **Limits:** each Cashfree payment settles one order, so "Pay remaining balance" pays the oldest unpaid order; a single payment across several orders needs a domain change. The per-order split follows order sequence; the reservation total is exact whatever order is paid first. A deposit larger than the whole bill is not refunded (existing behaviour, unchanged).
+- Files: `Application/Services/Interface/IPaymentService.cs`, `Application/Services/PaymentService.cs`, `Application/Services/CustomerService.cs`, `Web/Pages/Customer/Reservations.cshtml(.cs)`, `Web/Pages/Restaurants/OrderDetails.cshtml(.cs)`, `Web/Pages/Restaurants/Orders.cshtml(.cs)`, `Web/Pages/Reservations/Details.cshtml(.cs)`, `Web/Pages/Shared/_Layout.cshtml`, `Web/Pages/Shared/_RoleNav.cshtml`, `Web/wwwroot/css/site.css`.
+
 ## GUID order links, registration design, restaurant main page (latest)
 
 - **Order links use a GUID:** `/{restaurant}/Orders/{PublicId}` (list, details, pay, checkout). `Orders.PublicId` is a new GUID set when an order is created. The integer `Id` stays internal. Malformed GUIDs fail the route constraint (404); unknown or other customers' orders return 404.

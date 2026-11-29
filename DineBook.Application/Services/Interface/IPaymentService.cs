@@ -104,7 +104,42 @@ namespace DineBook.Application.Services.Interface
 
         /// <summary>The booking code and restaurant address of any payment, for the return page links.</summary>
         Task<PaymentBookingLinks> GetPaymentLinksAsync(string gatewayOrderId, CancellationToken ct = default);
+
+        /// <summary>
+        /// The consolidated bill of one reservation: every food order's bill (from the Domain's Restaurant.CalculateBill),
+        /// less the booking advance that is actually paid, less the online payments already made.
+        /// This is the one place that decides the amounts shown to the customer and charged at checkout.
+        /// </summary>
+        Task<ReservationBill> GetReservationBillAsync(long reservationId, CancellationToken ct = default);
     }
 
     public sealed record PaymentBookingLinks(string ReservationCode, string RestaurantSlug, string LocationSlug);
+
+    /// <summary>
+    /// Totals across the reservation's active food orders.
+    /// Remaining = Total - AdvanceApplied - PreviousPayments (never below zero).
+    /// </summary>
+    public sealed record ReservationBill(
+        decimal FoodSubtotal,
+        decimal Tax,
+        decimal AccessFees,
+        decimal Total,
+        decimal BookingAdvancePaid,
+        decimal AdvanceApplied,
+        decimal PreviousPayments,
+        decimal Remaining,
+        IReadOnlyList<ReservationOrderBill> Orders);
+
+    /// <summary>One food order's share of the reservation bill.</summary>
+    public sealed record ReservationOrderBill(
+        Guid OrderPublicId,
+        long OrderId,
+        decimal Subtotal,
+        decimal Tax,
+        decimal AccessFee,
+        decimal Total,
+        decimal AdvanceApplied,
+        decimal PaidOnline,
+        decimal Due,
+        bool IsPaid);
 }

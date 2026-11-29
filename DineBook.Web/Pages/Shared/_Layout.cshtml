@@ -10,7 +10,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] · DineBook</title>
+    <title>@(ViewData["FullTitle"] as string ?? ViewData["Title"] + " · DineBook")</title>
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="~/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
@@ -64,8 +64,7 @@
                         <a asp-page="/Restaurants/Index" asp-route-slug="@restaurantSlug">Home</a>
                         @if (User.Identity?.IsAuthenticated == true && role == "Customer")
                         {
-                            <a asp-page="/Customer/Reservations">Bookings</a>
-                            <a asp-page="/Restaurants/Orders" asp-route-slug="@restaurantSlug">Orders</a>
+                            <a asp-page="/Customer/Reservations">My dining</a>
                             <a asp-page="/Restaurants/Profile" asp-route-slug="@restaurantSlug">Profile</a>
                         }
                         else

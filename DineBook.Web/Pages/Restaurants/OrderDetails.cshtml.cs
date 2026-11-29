@@ -34,10 +34,8 @@ namespace DineBook.Web.Pages.Restaurants
 
         public Bill Bill { get; private set; }
 
-        // Money already settled (paid, including any booking advance used) and what is still owed
-        public decimal Settled { get; private set; }
-
-        public decimal Balance { get; private set; }
+        // This order's share of the reservation bill: booking advance applied, online payments, and what is still due
+        public ReservationOrderBill Line { get; private set; }
 
         // Label from OrderPaymentStatus: Paid, Pending, Refunded or Unpaid
         public string PaymentLabel { get; private set; } = string.Empty;
@@ -61,8 +59,9 @@ namespace DineBook.Web.Pages.Restaurants
 
             var restaurant = Order.Restaurant;
             Bill = Order.BillFor(restaurant);
-            Settled = Order.AmountSettled;
-            Balance = Order.BalanceDueFor(restaurant);
+
+            var reservationBill = await _payments.GetReservationBillAsync(Order.ReservationId, ct);
+            Line = reservationBill.Orders.FirstOrDefault(l => l.OrderPublicId == Id);
             PaymentLabel = OrderPaymentStatus.Label(Order);
             LocationSlug = restaurant.LocationSlugFor(Order.Reservation) ?? string.Empty;
 
