@@ -51,6 +51,15 @@ namespace DineBook.Domain.Entities
         // True once a payment for this order has succeeded. Needs Payments to be loaded.
         public bool IsPaid => _payments.Any(p => p.Status == PaymentStatus.Paid);
 
+        // Money already settled for this order: each paid payment plus the booking advance it used. Needs Payments to be loaded.
+        public decimal AmountSettled => _payments
+            .Where(p => p.Status == PaymentStatus.Paid)
+            .Sum(p => p.Amount.Amount + p.AdvanceApplied);
+
+        // Money still owed on the bill for this order. Zero once the order is paid. Needs Payments to be loaded.
+        public decimal BalanceDueFor(Restaurant restaurant) =>
+            Math.Max(0m, BillFor(restaurant).Total.Amount - AmountSettled);
+
         // What the guest pays for this order: items, GST and the restaurant's access fee
         public Bill BillFor(Restaurant restaurant)
         {

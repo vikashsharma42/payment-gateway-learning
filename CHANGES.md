@@ -2,6 +2,17 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
+## Customer bookings, orders table and sign-in after payment (latest)
+
+- **Sign-in after payment:** the sign-in cookie is now `SameSite=Lax` (it was `Strict`). The payment gateway returns the customer to `/Payment/Result` with a cross-site navigation, and browsers did not send a Strict cookie on that request, so the page showed "Sign in" after a successful payment. Antiforgery still protects form posts.
+- **My bookings:** a **Cancel** button (with a confirmation dialog) appears only when the booking is Confirmed and before the cutoff. It cancels the signed-in customer's own booking without asking for the phone number again, returns any deposit less the cancellation fee, and shows the cancellation date. Domain rules are unchanged (`Reservation.CanCustomerChange`).
+- **My orders:** a data table (order number, restaurant, booking, date, items, total, payment status, order status) with a **View details** link.
+- **Order details** (`/{restaurant}/Orders/{id}`): items with their images, description, quantity and unit price; bill summary (subtotal, GST, access fee, grand total, amount paid, remaining balance); payment information. Pay the balance from here when the order is unpaid.
+- **Domain (read-only additions, no rule change):** `Orders.AmountSettled` (paid payments plus the booking advance they used) and `Orders.BalanceDueFor(restaurant)`.
+- **Fixed:** `/Customer` redirected to a page that does not exist (`/Customer/Dashboard`); it now opens `/Customer/Reservations`.
+- **Not stored, shown as "Not recorded":** the Cashfree transaction id and the payment method. Storing them needs a column on `Payment`, which is a domain and database change.
+- Files: `Startup.cs`, `Domain/Entities/Orders.cs`, `Application/Services/ReservationService.cs`, `Interface/IReservationService.cs`, `CustomerService.cs`, `Web/Pages/Customer/Reservations.cshtml(.cs)`, `Web/Pages/Customer/Index.cshtml.cs`, `Web/Pages/Restaurants/Orders.cshtml(.cs)`, `Web/Pages/Restaurants/OrderDetails.cshtml(.cs)` (new), `Web/Helpers/OrderPaymentStatus.cs` (new), `Web/Helpers/StatusBadge.cs`.
+
 ## Location button, sign-in layout, header (latest)
 
 - The restaurant header shows the current location as a highlighted button. Tapping it opens the change-location popup. The separate "Change location" button is removed.

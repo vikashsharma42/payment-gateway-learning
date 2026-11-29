@@ -6,7 +6,7 @@
 
 <div class="page-hero mb-4">
     <h1 class="h2 mb-1">My bookings</h1>
-    <p class="text-muted mb-0">Your table reservations and their status.</p>
+    <p class="text-muted mb-0">Your table reservations, their status and cancellations.</p>
 </div>
 
 @if (Model.Bookings.Count == 0)
@@ -20,30 +20,77 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle table-hover bg-white shadow-sm">
+        <table class="table align-middle table-hover bg-white shadow-sm mb-0">
             <thead>
                 <tr>
+                    <th scope="col">Booking</th>
                     <th scope="col">Restaurant</th>
                     <th scope="col">When</th>
                     <th scope="col">Guests</th>
                     <th scope="col">Status</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var booking in Model.Bookings)
                 {
+                    var canCancel = Model.CanCancel(booking);
                     <tr>
+                        <td><code>@booking.Code</code></td>
                         <td>@booking.Restaurant.Name</td>
-                        <td>@booking.StartsAt.ToString("ddd, dd MMM yyyy") @booking.StartsAt.ToString("HH:mm")</td>
+                        <td>
+                            @booking.StartsAt.ToString("ddd, dd MMM yyyy") @booking.StartsAt.ToString("HH:mm")
+                        </td>
                         <td>@booking.Guests</td>
-                        <td><span class="badge text-bg-light border">@booking.Status</span></td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-outline-primary" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@booking.Restaurant.LocationSlugFor(booking)" asp-route-code="@booking.Code">Open</a>
+                        <td>
+                            <span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span>
+                            @if (booking.Status == DineBook.Domain.Enums.ReservationStatus.Cancelled)
+                            {
+                                <div class="small text-muted mt-1">Cancelled on @booking.UpdatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</div>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@booking.Restaurant.LocationSlugFor(booking)" asp-route-code="@booking.Code">View</a>
+                            @if (canCancel)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#cancel-@booking.Code">Cancel</button>
+                            }
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+
+    @foreach (var booking in Model.Bookings)
+    {
+        if (!Model.CanCancel(booking))
+        {
+            continue;
+        }
+
+        <div class="modal fade" id="cancel-@booking.Code" tabindex="-1" aria-labelledby="cancel-title-@booking.Code" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form method="post" asp-page-handler="Cancel" class="modal-content" data-submit-once>
+                    <input type="hidden" name="code" value="@booking.Code" />
+                    <div class="modal-header">
+                        <h2 class="h5 modal-title" id="cancel-title-@booking.Code">Cancel this booking?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-2">
+                            <strong>@booking.Restaurant.Name</strong>, @booking.StartsAt.ToString("ddd, dd MMM yyyy") at @booking.StartsAt.ToString("HH:mm"), @booking.Guests guest(s).
+                        </p>
+                        <p class="text-muted small mb-0">Cancelling can't be undone. Your table will be released for other guests.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep booking</button>
+                        <button type="submit" class="btn btn-danger">Yes, cancel booking</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+    <p class="small text-muted mt-3 mb-0">Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before a booking starts.</p>
 }

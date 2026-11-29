@@ -253,6 +253,25 @@ namespace DineBook.Application.Services
             if (reservation.Customer?.Phone != normalizedPhone)
                 throw new DomainException("We couldn't find a booking with that code and phone number. Please check them and try again.");
 
+            return await CancelAndNotifyAsync(reservation, ct);
+        }
+
+        // Cancel from a signed-in account. The account must own the booking; no phone number is asked again.
+        public async Task<Reservation> CancelOwnBookingAsync(long customerId, string code, CancellationToken ct = default)
+        {
+            var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
+
+            var reservation = await _db.Reservations.Include(r => r.Customer)
+                .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct)
+                ?? throw new DomainException("We couldn't find that booking on your account.");
+
+            return await CancelAndNotifyAsync(reservation, ct);
+        }
+
+        // The cutoff rule is checked by the domain. The email is sent only after the cancellation is saved,
+        // and a failed email never undoes it.
+        private async Task<Reservation> CancelAndNotifyAsync(Reservation reservation, CancellationToken ct)
+        {
             reservation.CancelByCustomer(LocalNow());
             await _db.SaveChangesAsync(ct);
 
@@ -261,7 +280,6 @@ namespace DineBook.Application.Services
                 .Select(r => r.Name)
                 .FirstOrDefaultAsync(ct);
 
-            // Sent only after the cancellation is saved
             await SendSafelyAsync(
                 new ReservationCancelledEmailModel(
                     reservation.CustomerEmail,

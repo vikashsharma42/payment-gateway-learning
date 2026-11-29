@@ -1,18 +1,26 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Domain.Enums;
+using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Restaurants
 {
-    // /{slug}/Orders: the signed-in customer's food orders at this restaurant
+    // One row of the orders table. The amounts come from the domain (Orders.BillFor, AmountSettled, BalanceDueFor).
+    public sealed record OrderRow(
+        Orders Order,
+        decimal Total,
+        decimal Settled,
+        decimal Balance,
+        string PaymentStatus,
+        int ItemCount);
+
+    // /{slug}/Orders: the signed-in customer's food orders at this restaurant, as a table
     public class OrdersModel : AppPageModel
     {
         private readonly ICustomerService _customers;
@@ -33,7 +41,7 @@ namespace DineBook.Web.Pages.Restaurants
         // Location used by the "Book a table" and "View menu" buttons when there are no orders yet
         public Location DefaultLocation { get; private set; }
 
-        public IReadOnlyList<Orders> Orders { get; private set; } = Array.Empty<Orders>();
+        public IReadOnlyList<OrderRow> Rows { get; private set; } = Array.Empty<OrderRow>();
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
@@ -48,7 +56,16 @@ namespace DineBook.Web.Pages.Restaurants
             DefaultLocation = Restaurant.ActiveLocations.FirstOrDefault(l => l.IsDefault)
                 ?? Restaurant.ActiveLocations.FirstOrDefault();
 
-            Orders = await _customers.GetRestaurantOrdersAsync(UserId, Restaurant.Id, ct);
+            var orders = await _customers.GetRestaurantOrdersAsync(UserId, Restaurant.Id, ct);
+            Rows = orders.Select(o => new OrderRow(
+                    o,
+                    o.BillFor(Restaurant).Total.Amount,
+                    o.AmountSettled,
+                    o.BalanceDueFor(Restaurant),
+                    OrderPaymentStatus.Label(o),
+                    o.Items.Sum(i => i.Quantity)))
+                .ToList();
+
             return Page();
         }
     }

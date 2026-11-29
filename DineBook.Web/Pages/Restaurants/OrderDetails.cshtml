@@ -1,0 +1,202 @@
+@page "/{slug}/Orders/{id:long}"
+@model OrderDetailsModel
+@using DineBook.Domain.Enums
+@{
+    ViewData["Title"] = "Order " + Model.Order.OrderNo + " · " + Model.Order.Restaurant.Name;
+    var order = Model.Order;
+    var restaurant = order.Restaurant;
+    var bill = Model.Bill;
+    var canPay = !order.IsPaid && order.Status != OrderStatus.Cancelled && Model.Balance > 0m;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-page="/Restaurants/Orders" asp-route-slug="@restaurant.Slug">My orders</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><code>@order.OrderNo</code></li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Order details</h1>
+        <p class="text-muted mb-0">@restaurant.Name</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>
+        <span class="badge @StatusBadge.For(Model.PaymentLabel)">@Model.PaymentLabel</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="card shadow-sm mb-4" aria-labelledby="items-title">
+            <div class="card-body">
+                <h2 id="items-title" class="h5 mb-3">Ordered items</h2>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Item</th>
+                                <th scope="col" class="text-end">Qty</th>
+                                <th scope="col" class="text-end">Unit price</th>
+                                <th scope="col" class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var line in order.Items)
+                            {
+                                // The image copied onto the order line; if that is empty, the current menu photo
+                                var imageUrl = string.IsNullOrWhiteSpace(line.ImageUrl) ? line.MenuItem?.ImageUrl : line.ImageUrl;
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            @if (!string.IsNullOrWhiteSpace(imageUrl))
+                                            {
+                                                <img class="dish-img" src="@imageUrl" alt="@line.ItemName" loading="lazy" style="width:64px;height:64px;flex-basis:64px;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="dish-img dish-fallback" aria-hidden="true" style="width:64px;height:64px;flex-basis:64px;">@line.ItemName.Substring(0, 1).ToUpperInvariant()</div>
+                                            }
+                                            <div>
+                                                <div class="fw-semibold">@line.ItemName</div>
+                                                @if (!string.IsNullOrWhiteSpace(line.MenuItem?.Description))
+                                                {
+                                                    <div class="small text-muted">@line.MenuItem.Description</div>
+                                                }
+                                                <div class="small text-muted">@line.DisplayCategory</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">@line.Quantity</td>
+                                    <td class="text-end">@Money.Inr(line.UnitPrice.Amount)</td>
+                                    <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="card shadow-sm" aria-labelledby="payment-title">
+            <div class="card-body">
+                <h2 id="payment-title" class="h5 mb-3">Payment information</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Payment status</dt>
+                    <dd class="col-sm-7"><span class="badge @StatusBadge.For(Model.PaymentLabel)">@Model.PaymentLabel</span></dd>
+
+                    <dt class="col-sm-5">Payment method</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.LatestPaid is null)
+                        {
+                            <span class="text-muted">Not paid yet</span>
+                        }
+                        else if (Model.LatestPaid.Amount.Amount == 0m)
+                        {
+                            <span>Booking advance</span>
+                        }
+                        else
+                        {
+                            <span>Online payment (Cashfree)</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-5">Transaction ID</dt>
+                    <dd class="col-sm-7"><span class="text-muted">Not recorded</span></dd>
+
+                    <dt class="col-sm-5">Gateway reference</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.LatestAttempt is null)
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                        else
+                        {
+                            <code class="small text-break">@Model.LatestAttempt.GatewayOrderId</code>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-5">Payment date</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.LatestPaid is null)
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                        else
+                        {
+                            <span>@Model.LatestPaid.UpdatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </section>
+    </div>
+
+    <aside class="col-lg-4">
+        <section class="card shadow-sm mb-4" aria-labelledby="order-title">
+            <div class="card-body">
+                <h2 id="order-title" class="h5 mb-3">Order information</h2>
+                <dl class="row mb-0 small">
+                    <dt class="col-5">Order number</dt>
+                    <dd class="col-7"><code>@order.OrderNo</code></dd>
+
+                    <dt class="col-5">Restaurant</dt>
+                    <dd class="col-7">@restaurant.Name</dd>
+
+                    <dt class="col-5">Booking reference</dt>
+                    <dd class="col-7">
+                        <a asp-page="/Reservations/Details" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@order.Reservation.Code"><code>@order.Reservation.Code</code></a>
+                    </dd>
+
+                    <dt class="col-5">Ordered on</dt>
+                    <dd class="col-7">@order.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</dd>
+
+                    <dt class="col-5">Order status</dt>
+                    <dd class="col-7"><span class="badge @StatusBadge.For(order.Status)">@order.Status</span></dd>
+                </dl>
+            </div>
+        </section>
+
+        <section class="card shadow-sm" aria-labelledby="bill-title">
+            <div class="card-body">
+                <h2 id="bill-title" class="h5 mb-3">Bill summary</h2>
+                <dl class="row mb-0">
+                    <dt class="col-7 fw-normal">Subtotal</dt>
+                    <dd class="col-5 text-end">@Money.Inr(bill.Subtotal.Amount)</dd>
+
+                    <dt class="col-7 fw-normal">@restaurant.TaxType (@restaurant.TaxPercent.ToString("0.##")%)</dt>
+                    <dd class="col-5 text-end">@Money.Inr(bill.Tax.Amount)</dd>
+
+                    @if (bill.AccessFee.Amount > 0m)
+                    {
+                        <dt class="col-7 fw-normal">System access fee</dt>
+                        <dd class="col-5 text-end">@Money.Inr(bill.AccessFee.Amount)</dd>
+                    }
+
+                    <dt class="col-7 pt-2 border-top">Grand total</dt>
+                    <dd class="col-5 text-end pt-2 border-top fw-semibold">@Money.Inr(bill.Total.Amount)</dd>
+
+                    <dt class="col-7 fw-normal">Amount paid</dt>
+                    <dd class="col-5 text-end">@Money.Inr(Model.Settled)</dd>
+
+                    <dt class="col-7 fw-semibold">Remaining balance</dt>
+                    <dd class="col-5 text-end fw-semibold">@Money.Inr(Model.Balance)</dd>
+                </dl>
+
+                @if (canPay)
+                {
+                    <a class="btn btn-brand w-100 mt-4"
+                       asp-page="/Checkout"
+                       asp-route-slug="@restaurant.Slug"
+                       asp-route-locationSlug="@Model.LocationSlug"
+                       asp-route-id="@order.Id">Pay @Money.Inr(Model.Balance)</a>
+                }
+            </div>
+        </section>
+    </aside>
+</div>
+
+<div class="mt-4">
+    <a asp-page="/Restaurants/Orders" asp-route-slug="@restaurant.Slug" class="btn btn-outline-secondary">Back to my orders</a>
+</div>

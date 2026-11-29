@@ -92,6 +92,7 @@ namespace DineBook.Application.Services
                 .Include(o => o.Reservation).ThenInclude(x => x.Table)
                 .Include(o => o.Items)
                 .Where(o => o.Reservation.ApplicationUserId == customerId && o.RestaurantId == restaurantId)
+                .Include(o => o.Payments)
                 .OrderByDescending(o => o.CreatedDateTime)
                 .Take(MaxRows)
                 .AsSplitQuery()

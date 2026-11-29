@@ -80,7 +80,12 @@ namespace DineBook.Web
                     options.Cookie.Name = "DineBook.Auth";
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                    options.Cookie.SameSite = SameSiteMode.Strict;
+
+                    // Lax, not Strict: the payment gateway sends the browser back to /Payment/Result with a
+                    // cross-site navigation, and browsers drop Strict cookies on that request, so the customer
+                    // looked signed out after paying. Lax still sends the cookie on top-level GET navigations
+                    // only; cross-site POSTs (CSRF) do not get it, and form posts are also checked by antiforgery.
+                    options.Cookie.SameSite = SameSiteMode.Lax;
                     options.Cookie.IsEssential = true;
 
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);

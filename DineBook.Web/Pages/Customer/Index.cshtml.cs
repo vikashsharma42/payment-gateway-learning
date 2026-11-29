@@ -7,6 +7,6 @@ namespace DineBook.Web.Pages.Customer
     // signed-out visitors are sent to sign in first. Then they land on the dashboard.
     public class IndexModel : PageModel
     {
-        public IActionResult OnGet() => RedirectToPage("/Customer/Dashboard");
+        public IActionResult OnGet() => RedirectToPage("/Customer/Reservations");
     }
 }

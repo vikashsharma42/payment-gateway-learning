@@ -35,6 +35,9 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Cancels a confirmed booking up to the cutoff before it starts. The phone number must match the booking's customer.</summary>
         Task<Reservation> CancelAsync(string code, string phone, CancellationToken ct = default);
 
+        /// <summary>Signed-in customer cancels their own booking up to the cutoff. The booking must belong to this account.</summary>
+        Task<Reservation> CancelOwnBookingAsync(long customerId, string code, CancellationToken ct = default);
+
         /// <summary>Customer changes the party size and/or special requests up to the cutoff. The phone number must match the booking's customer.</summary>
         Task<Reservation> UpdateBookingAsync(string code, string phone, int guests, string specialRequests, CancellationToken ct = default);
 
