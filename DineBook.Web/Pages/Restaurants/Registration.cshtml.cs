@@ -45,7 +45,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return NotFound();
 
             // Already signed in: nothing to register, so go to the restaurant
-            if (User.Identity?.IsAuthenticated == true)
+            if (IsAuthenticated)
                 return RedirectToPage("/Restaurants/Index", new { slug = Restaurant.Slug });
 
             return Page();

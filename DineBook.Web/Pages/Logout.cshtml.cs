@@ -3,7 +3,6 @@ using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System;
-using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages
@@ -19,7 +18,7 @@ namespace DineBook.Web.Pages
             _authentication = authentication;
         }
 
-        public bool IsSignedIn => User.Identity?.IsAuthenticated == true;
+        public bool IsSignedIn => IsAuthenticated;
 
         // Where "Stay signed in" goes: the dashboard for the role, or the restaurant for customers
         public string CancelPage { get; private set; }
@@ -28,10 +27,10 @@ namespace DineBook.Web.Pages
 
         public void OnGet()
         {
-            if (!Enum.TryParse<UserRole>(User.FindFirstValue(ClaimTypes.Role), out var role))
+            if (!IsAuthenticated)
                 return;
 
-            switch (role)
+            switch (CurrentUserRole)
             {
                 case UserRole.Admin:
                     CancelPage = "/Admin/Dashboard";
@@ -51,13 +50,13 @@ namespace DineBook.Web.Pages
         public async Task<IActionResult> OnPostAsync()
         {
             // Read before signing out: a customer returns to the restaurant they were using
-            var isCustomer = User.FindFirstValue(ClaimTypes.Role) == nameof(UserRole.Customer);
+            var isCustomer = IsAuthenticated && CurrentUserRole == UserRole.Customer;
             var slug = RestaurantCookie.Recall(Request);
 
             await _authentication.LogoutAsync();
 
             // The chosen staff location belongs to the session that is ending
-            Response.Cookies.Delete(Staff.IndexModel.LocationCookie);
+            Response.Cookies.Delete(DineBook.Web.Pages.Staff.IndexModel.LocationCookie);
 
             ToastSuccess("You have signed out.");
 

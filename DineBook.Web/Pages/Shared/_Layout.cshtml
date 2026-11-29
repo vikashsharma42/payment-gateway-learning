@@ -22,9 +22,9 @@
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
     @{
-        var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-        var isWorkspaceRole = User.Identity?.IsAuthenticated == true
-            && (role == "Staff" || role == "Manager" || role == "Admin");
+        var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
+        var isWorkspaceRole = DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User)
+            && (role == UserRole.Customer || role == UserRole.Manager || role == UserRole.Admin);
         var restaurantSlug = ViewContext.RouteData.Values["slug"] as string
             ?? DineBook.Web.Infrastructure.RestaurantCookie.Recall(Context.Request);
     }
@@ -62,7 +62,7 @@
                     @if (restaurantSlug is not null)
                     {
                         <a asp-page="/Restaurants/Index" asp-route-slug="@restaurantSlug">Home</a>
-                        @if (User.Identity?.IsAuthenticated == true && role == "Customer")
+                        @if (DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User) && role == UserRole.Customer)
                         {
                             <a asp-page="/Customer/Reservations">My dining</a>
                             <a asp-page="/Restaurants/Profile" asp-route-slug="@restaurantSlug">Profile</a>
@@ -75,12 +75,12 @@
                     else
                     {
                         <a asp-page="/Directory">Restaurants</a>
-                        @if (User.Identity?.IsAuthenticated != true)
+                        @if (!DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User))
                         {
                             <a asp-page="/Login">Sign in</a>
                         }
                     }
-                    @if (User.Identity?.IsAuthenticated == true)
+                    @if (DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User))
                     {
                         <button type="button" class="btn btn-link customer-signout" data-bs-toggle="modal" data-bs-target="#logout-modal">Sign out</button>
                     }
@@ -108,7 +108,7 @@
     <script src="~/js/ux.js" asp-append-version="true" defer></script>
     <script src="~/js/phone-field.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
-    @if (User.Identity?.IsAuthenticated == true)
+    @if (DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User))
     {
         <partial name="_LogoutModal" />
     }

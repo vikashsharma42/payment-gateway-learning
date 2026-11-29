@@ -1,8 +1,8 @@
 @{
     // The sidebar for staff, managers and admins. Each role sees only its own links.
     // Access itself is enforced by the folder policies in Startup and by each page.
-    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-    var name = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? User.Identity?.Name ?? "Account";
+    var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
+    var name = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User);
     var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
     if (initials.Length == 0) { initials = "?"; }
 
@@ -30,7 +30,7 @@
         <nav class="sidebar-scroll" aria-label="Main">
             @switch (role)
             {
-                case "Staff":
+                case UserRole.Staff:
                     <div class="nav-group">
                         <div class="nav-group-label">Service</div>
                         <a class="@Cls(IsActive("/Staff/Dashboard"))" aria-current="@Current(IsActive("/Staff/Dashboard"))" asp-page="/Staff/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
@@ -39,7 +39,7 @@
                     </div>
                     break;
 
-                case "Manager":
+                case UserRole.Manager:
                     <div class="nav-group">
                         <div class="nav-group-label">Overview</div>
                         <a class="@Cls(IsActive("/Manager/Dashboard"))" aria-current="@Current(IsActive("/Manager/Dashboard"))" asp-page="/Manager/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
@@ -56,7 +56,7 @@
                     </div>
                     break;
 
-                case "Admin":
+                case UserRole.Admin:
                     <div class="nav-group">
                         <div class="nav-group-label">Platform</div>
                         <a class="@Cls(IsActive("/Admin/Dashboard"))" aria-current="@Current(IsActive("/Admin/Dashboard"))" asp-page="/Admin/Dashboard">@Icons.Svg("dashboard") Dashboard</a>

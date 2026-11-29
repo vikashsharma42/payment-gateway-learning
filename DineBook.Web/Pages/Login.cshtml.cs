@@ -6,7 +6,6 @@ using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using System;
-using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -56,11 +55,9 @@ namespace DineBook.Web.Pages
                 ToastWarning("This account doesn't have access to that page. Try signing in with a different account.");
 
             // Already signed in: skip the form and go where this account belongs
-            if (User.Identity?.IsAuthenticated == true
-                && Enum.TryParse<UserRole>(User.FindFirstValue(ClaimTypes.Role), out var role)
-                && SignedInAccountBelongsHere(role))
+            if (IsAuthenticated && SignedInAccountBelongsHere(CurrentUserRole))
             {
-                return await AfterSignInAsync(role, UserClaimsFactory.RestaurantIdOf(User), ct) ?? Page();
+                return await AfterSignInAsync(CurrentUserRole, UserClaimsFactory.RestaurantIdOf(User), ct) ?? Page();
             }
 
             return Page();

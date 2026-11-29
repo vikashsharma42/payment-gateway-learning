@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -57,7 +56,7 @@ namespace DineBook.Web.Pages.Restaurants
         public DateOnly Today => DateOnly.FromDateTime(_reservations.LocalNow());
 
         // The booking is made in this account's name
-        public string BookingName => User.FindFirstValue(ClaimTypes.Name) ?? string.Empty;
+        public string BookingName => CurrentUserName;
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {

@@ -1,7 +1,7 @@
 @{
     // Each role sees only its own links. Access itself is enforced by the folder policies in Startup and by each page.
-    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-    var signedIn = User.Identity?.IsAuthenticated == true;
+    var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
+    var signedIn = DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User);
 
     // The restaurant in the address, or the one remembered from an earlier visit
     var slug = ViewContext.RouteData.Values["slug"] as string
@@ -12,7 +12,7 @@
     var accountHere = signedIn
                       && role == UserRole.Customer.ToString()
               && slug is not null
-                      && string.Equals(User.FindFirst(UserClaimsFactory.RestaurantSlugClaim)?.Value, slug, System.StringComparison.OrdinalIgnoreCase);
+                      && string.Equals(DineBook.Web.Infrastructure.CurrentUser.RestaurantSlug(User), slug, System.StringComparison.OrdinalIgnoreCase);
 
     var showHome = slug is not null && (!signedIn || role == "Customer");
 }

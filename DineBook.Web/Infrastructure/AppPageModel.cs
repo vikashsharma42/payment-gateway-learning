@@ -1,11 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using System.Security.Claims;
-using System.Text.Json;
 using DineBook.Application.Security;
 using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using System;
+using System.Globalization;
+using System.Security.Claims;
+using System.Text.Json;
 
 namespace DineBook.Web.Infrastructure
 {
@@ -13,16 +15,60 @@ namespace DineBook.Web.Infrastructure
     {
         private const string ToastKey = "Toast";
 
-        // The signed-in account's id (set from the cookie at sign-in). 0 when nobody is signed in.
-        protected long UserId =>
-            long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
+        protected long CurrentUserId { get; private set; }
+
+        protected string CurrentUserEmail { get; private set; }
+
+        protected string CurrentUserName { get; private set; }
+
+        protected UserRole CurrentUserRole { get; private set; }
+
+        protected bool IsAuthenticated { get; private set; }
+
+        protected bool IsAdmin => IsAuthenticated && CurrentUserRole == UserRole.Admin;
+
+        protected long UserId => CurrentUserId;
 
         // True only when the signed-in account is a customer registered with this restaurant.
         // The sign-in cookie covers the whole site, so being signed in elsewhere must not open this restaurant's pages.
         protected bool IsCustomerOf(long restaurantId) =>
-            User.Identity?.IsAuthenticated == true
-            && User.FindFirstValue(ClaimTypes.Role) == nameof(UserRole.Customer)
+            IsAuthenticated
+            && CurrentUserRole == UserRole.Customer
             && UserClaimsFactory.RestaurantIdOf(User) == restaurantId;
+
+        /// <summary>
+        /// Fills the current-user properties from the sign-in claims before the page handler runs.
+        /// Anonymous requests keep the empty defaults, so no claim is read as null.
+        /// </summary>
+        public override void OnPageHandlerExecuting(PageHandlerExecutingContext context)
+        {
+            base.OnPageHandlerExecuting(context);
+            LoadCurrentUser();
+        }
+
+        private void LoadCurrentUser()
+        {
+            IsAuthenticated = User.Identity?.IsAuthenticated == true;
+
+            if (!IsAuthenticated)
+            {
+                CurrentUserId = 0;
+                CurrentUserEmail = string.Empty;
+                CurrentUserName = string.Empty;
+                CurrentUserRole = default;
+                return;
+            }
+
+            CurrentUserId = long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
+                ? id
+                : 0;
+
+            CurrentUserEmail = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
+            CurrentUserName = $"{User.FindFirstValue(ClaimTypes.GivenName)} {User.FindFirstValue(ClaimTypes.Surname)}".Trim();
+            CurrentUserRole = Enum.TryParse<UserRole>(User.FindFirstValue(ClaimTypes.Role), out var role)
+                ? role
+                : default;
+        }
 
         protected void ToastSuccess(string message) => SetToast("success", message);
 
@@ -30,8 +76,7 @@ namespace DineBook.Web.Infrastructure
 
         protected void ToastWarning(string message) => SetToast("warning", message);
 
-        private void SetToast(string type, string message) =>
-            TempData[ToastKey] = JsonSerializer.Serialize(new ToastMessage(type, message));
+        private void SetToast(string type, string message) => TempData[ToastKey] = JsonSerializer.Serialize(new ToastMessage(type, message));
 
         // Where a signed-in user goes next. Every sign-in page uses this one rule.
         // A safe ReturnUrl wins. Admins go to their dashboard, staff and managers to the staff dashboard,
