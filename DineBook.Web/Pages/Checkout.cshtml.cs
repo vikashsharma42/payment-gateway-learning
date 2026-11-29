@@ -82,7 +82,7 @@ namespace DineBook.Web.Pages
                 ? "production"
                 : "sandbox";
 
-        public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
+        public async Task<IActionResult> OnGetAsync(Guid id, CancellationToken ct)
         {
             if (!await LoadOrderAsync(id, ct))
                 return NotFound();
@@ -95,13 +95,13 @@ namespace DineBook.Web.Pages
             if (Order.Status == OrderStatus.Cancelled || Order.IsPaid)
                 return RedirectToSettled();
 
-            Pending = ReadPending(id);
+            Pending = ReadPending(Order.Id);
             Input.IdempotencyKey = Guid.NewGuid().ToString("N");
             await PrefillFromAccountAsync(ct);
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(long id, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(Guid id, CancellationToken ct)
         {
             if (!await LoadOrderAsync(id, ct))
                 return NotFound();
@@ -125,7 +125,7 @@ namespace DineBook.Web.Pages
 
                 // The amount is read from the order inside PaymentService, never from the form
                 var session = await _payments.CreateOrderAsync(
-                    id, Input.Email.Trim(), DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone), returnUrl, Input.IdempotencyKey, ct);
+                    Order.Id, Input.Email.Trim(), DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone), returnUrl, Input.IdempotencyKey, ct);
 
                 if (session is null)
                     return NotFound();
@@ -138,7 +138,7 @@ namespace DineBook.Web.Pages
                 }
 
                 var pending = new PendingPayment(
-                    id, session.OrderId, session.PaymentSessionId, session.Amount, DateTimeOffset.UtcNow);
+                    Order.Id, session.OrderId, session.PaymentSessionId, session.Amount, DateTimeOffset.UtcNow);
 
                 // Post/Redirect/Get: a refresh shows this session instead of creating another payment
                 TempData[PendingKey] = JsonSerializer.Serialize(pending);
@@ -147,7 +147,7 @@ namespace DineBook.Web.Pages
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // Log the error, but never the email or phone
-                _logger.LogError(ex, "Failed to start payment for order {OrderId}", id);
+                _logger.LogError(ex, "Failed to start payment for order {OrderPublicId}", id);
                 ToastError("We couldn't start your payment. Please try again in a moment.");
                 return Page();
             }
@@ -168,7 +168,7 @@ namespace DineBook.Web.Pages
             return pending;
         }
 
-        private async Task<bool> LoadOrderAsync(long id, CancellationToken ct)
+        private async Task<bool> LoadOrderAsync(Guid id, CancellationToken ct)
         {
             // The service checks that the order belongs to this restaurant and this customer.
             // Anything else comes back as null, which the page shows as "not found".

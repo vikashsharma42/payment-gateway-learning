@@ -240,7 +240,7 @@ namespace DineBook.Application.Services
                     reservation.Restaurant?.LocationSlugFor(reservation) ?? string.Empty);
         }
 
-        public async Task<Orders> GetOrderForCustomerAsync(long orderId, string restaurantSlug, long customerId, CancellationToken ct = default)
+        public async Task<Orders> GetOrderForCustomerAsync(Guid orderPublicId, string restaurantSlug, long customerId, CancellationToken ct = default)
         {
             var order = await _db.Orders
                 .AsNoTracking()
@@ -251,7 +251,7 @@ namespace DineBook.Application.Services
                 .Include(o => o.Restaurant).ThenInclude(x => x.Locations)
                 .Include(o => o.Reservation).ThenInclude(x => x.Table)
                 .AsSingleQuery()
-                .FirstOrDefaultAsync(o => o.Id == orderId, ct);
+                .FirstOrDefaultAsync(o => o.PublicId == orderPublicId, ct);
 
             // The order must belong to this restaurant's address and to the signed-in owner of the booking.
             if (order is null

@@ -5,12 +5,73 @@
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
     var address = Model.SelectedLocation.Address;
     var phone = string.IsNullOrWhiteSpace(Model.SelectedLocation.Phone) ? Model.Restaurant.Phone : Model.SelectedLocation.Phone;
+    var description = string.IsNullOrWhiteSpace(Model.Restaurant.Description)
+        ? "Welcome to " + Model.Restaurant.Name + ". Reserve your table online and order ahead from our menu."
+        : Model.Restaurant.Description;
+    var hours = Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + Model.Restaurant.ClosesAt.ToString("h:mm tt");
 }
 
 <partial name="_RestaurantHeader" model="header" />
 
 @section HeaderLocation {
     @await Html.PartialAsync("_LocationPill", new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview"))
+}
+
+<section class="venue-hero" aria-labelledby="venue-title">
+    <div class="venue-hero-image" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
+    <div class="venue-hero-body">
+        <p class="venue-kicker">@Model.SelectedLocation.Name</p>
+        <h1 id="venue-title" class="venue-title">@Model.Restaurant.Name</h1>
+        <p class="venue-lede">@description</p>
+
+        <ul class="venue-facts">
+            <li>@DineBook.Web.Helpers.Icons.Svg("pin", 18)<span>@address.Street, @address.City, @address.State @address.ZipCode</span></li>
+            <li>@DineBook.Web.Helpers.Icons.Svg("clock", 18)<span>Open @hours</span></li>
+            @if (!string.IsNullOrWhiteSpace(phone))
+            {
+                <li>@DineBook.Web.Helpers.Icons.Svg("phone", 18)<span>@phone</span></li>
+            }
+        </ul>
+
+        <div class="venue-actions">
+            <a class="btn btn-brand btn-lg" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+            <a class="btn btn-outline-primary btn-lg" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
+        </div>
+    </div>
+</section>
+
+@if (Model.FeaturedItems.Count > 0)
+{
+    <section class="mb-5" aria-labelledby="dishes-title">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <h2 id="dishes-title" class="h3 mb-1">Featured dishes</h2>
+                <p class="text-muted mb-0">A taste of what the kitchen makes.</p>
+            </div>
+            <a class="link-brand" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
+                See the full menu @DineBook.Web.Helpers.Icons.Svg("arrow", 16)
+            </a>
+        </div>
+
+        <div class="dish-grid">
+            @foreach (var dish in Model.FeaturedItems)
+            {
+                <article class="dish-card">
+                    <div class="dish-card-media">
+                        <img src="@dish.ImageUrl" alt="@dish.Name" width="400" height="300" loading="lazy" data-fallback />
+                    </div>
+                    <div class="dish-card-body">
+                        <h3 class="dish-card-name">@dish.Name</h3>
+                        @if (!string.IsNullOrWhiteSpace(dish.Description))
+                        {
+                            <p class="dish-card-desc">@dish.Description</p>
+                        }
+                        <p class="dish-card-price">@DineBook.Web.Helpers.Money.Inr(dish.Price.Amount)</p>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
 }
 
 <section class="card shadow-sm mb-4" aria-labelledby="details-heading">
@@ -24,12 +85,11 @@
             <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(phone) ? "Not listed" : phone)</dd>
 
             <dt class="col-sm-3">Opening hours</dt>
-            <dd class="col-sm-9 text-muted">Not available yet.</dd>
+            <dd class="col-sm-9">@hours</dd>
         </dl>
     </div>
 </section>
 
-<div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-brand" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
-    <a class="btn btn-outline-primary" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
-</div>
+@section Scripts {
+    <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
+}

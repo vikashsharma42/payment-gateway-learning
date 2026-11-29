@@ -14,6 +14,10 @@ namespace DineBook.Infrastructure.Database.Configurations
             // Order numbers are unique across all orders
             builder.HasIndex(x => x.OrderNo).IsUnique();
 
+            // Customer-facing order id. Unique, and never the integer key.
+            builder.Property(x => x.PublicId).IsRequired();
+            builder.HasIndex(x => x.PublicId).IsUnique();
+
             // Many orders belong to one restaurant. Restrict: restaurants with orders are never deleted.
             builder.HasOne(x => x.Restaurant)
                 .WithMany()

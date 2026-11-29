@@ -2,6 +2,14 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
+## GUID order links, registration design, restaurant main page (latest)
+
+- **Order links use a GUID:** `/{restaurant}/Orders/{PublicId}` (list, details, pay, checkout). `Orders.PublicId` is a new GUID set when an order is created. The integer `Id` stays internal. Malformed GUIDs fail the route constraint (404); unknown or other customers' orders return 404.
+- **Upgrade (existing databases):** run `DB-Schema/orders-public-id-migration.sql` once. It adds the column, gives existing orders a GUID and adds a unique index. Fresh installs get the column from `ddd-domain-migration.sql`.
+- **Create account:** same split layout, illustration, icon fields and show/hide password as sign-in. Sign-in fields got the same icons and toggle.
+- **Restaurant main page** (`/{restaurant}/main`): hero with the restaurant's name, description, address, opening hours and phone from the database; Book a table and View menu; featured dishes with photos (live menu items that have a photo, up to six); the location details card now shows the real hours.
+- Files: `Domain/Entities/Orders.cs`, `Infrastructure/.../OrdersConfiguration.cs`, `DB-Schema/ddd-domain-migration.sql`, `DB-Schema/orders-public-id-migration.sql` (new), `Application/Services/PaymentService.cs`, `Interface/IPaymentService.cs`, `Web/Pages/Checkout.cshtml(.cs)`, `Web/Pages/Reservations/Details.cshtml(.cs)`, `Web/Pages/Restaurants/Orders.cshtml`, `Web/Pages/Restaurants/OrderDetails.cshtml(.cs)`, `Web/Pages/Restaurants/Registration.cshtml`, `Web/Pages/Restaurants/Location.cshtml(.cs)`, `Web/Pages/Shared/_SignInForm.cshtml`, `Web/Helpers/Icons.cs`, `Web/wwwroot/css/site.css`, `Web/wwwroot/js/password-toggle.js` (new), `Web/wwwroot/js/img-fallback.js` (new), `Web/wwwroot/img/auth/register.svg` (new), `Web/wwwroot/img/restaurant/hero.svg` (new).
+
 ## Customer bookings, orders table and sign-in after payment (latest)
 
 - **Sign-in after payment:** the sign-in cookie is now `SameSite=Lax` (it was `Strict`). The payment gateway returns the customer to `/Payment/Result` with a cross-site navigation, and browsers did not send a Strict cookie on that request, so the page showed "Sign in" after a successful payment. Antiforgery still protects form posts.

@@ -210,7 +210,7 @@ namespace DineBook.Web.Pages.Reservations
         }
 
         // Step 2: the guest chose one order. Its amount is read from the order on the checkout page.
-        public async Task<IActionResult> OnPostPayOrderAsync(long orderId, CancellationToken ct)
+        public async Task<IActionResult> OnPostPayOrderAsync(Guid orderId, CancellationToken ct)
         {
             if (!await BelongsToSlugAsync(ct))
                 return NotFound();
@@ -218,7 +218,7 @@ namespace DineBook.Web.Pages.Reservations
             try
             {
                 var orders = await _payments.GetPayableOrdersAsync(Code, DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone), ct);
-                if (!orders.Any(o => o.Id == orderId && !o.IsPaid))
+                if (!orders.Any(o => o.PublicId == orderId && !o.IsPaid))
                 {
                     ToastError("This order can't be paid right now.");
                     return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });

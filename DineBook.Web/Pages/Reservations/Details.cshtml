@@ -244,7 +244,7 @@ else if (isConfirmed)
                     </table>
                     <div class="d-flex justify-content-between align-items-center">
                         <strong>Total @Money.Inr(order.BillFor(Model.Restaurant).Total.Amount)</strong>
-                        <button type="submit" name="orderId" value="@order.Id" class="btn btn-brand">Pay this order</button>
+                        <button type="submit" name="orderId" value="@order.PublicId" class="btn btn-brand">Pay this order</button>
                     </div>
                 </div>
             }

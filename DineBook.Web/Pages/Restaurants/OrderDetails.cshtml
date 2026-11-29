@@ -1,4 +1,4 @@
-@page "/{slug}/Orders/{id:long}"
+@page "/{slug}/Orders/{id:guid}"
 @model OrderDetailsModel
 @using DineBook.Domain.Enums
 @{
@@ -190,7 +190,7 @@
                        asp-page="/Checkout"
                        asp-route-slug="@restaurant.Slug"
                        asp-route-locationSlug="@Model.LocationSlug"
-                       asp-route-id="@order.Id">Pay @Money.Inr(Model.Balance)</a>
+                       asp-route-id="@order.PublicId">Pay @Money.Inr(Model.Balance)</a>
                 }
             </div>
         </section>

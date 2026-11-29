@@ -1,4 +1,5 @@
 using DineBook.Domain.Entities;
+using System;
 using DineBook.Payments.Gateway;
 using System.Collections.Generic;
 using System.Threading;
@@ -59,7 +60,7 @@ namespace DineBook.Application.Services.Interface
         /// Returns null when the order is not at this restaurant or does not belong to this customer,
         /// so other people's bills are never revealed.
         /// </summary>
-        Task<Orders> GetOrderForCustomerAsync(long orderId, string restaurantSlug, long customerId, CancellationToken ct = default);
+        Task<Orders> GetOrderForCustomerAsync(Guid orderPublicId, string restaurantSlug, long customerId, CancellationToken ct = default);
 
         /// <summary>
         /// The booking code and restaurant address of a food order, for the "back to your booking" links.

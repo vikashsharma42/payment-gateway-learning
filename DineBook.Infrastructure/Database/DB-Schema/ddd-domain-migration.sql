@@ -216,6 +216,7 @@ BEGIN TRY
         ReservationId   BIGINT         NOT NULL,
         RestaurantId    BIGINT         NOT NULL,
         OrderNo         NVARCHAR(20)   NOT NULL,
+        PublicId        UNIQUEIDENTIFIER NOT NULL,
         Status          NVARCHAR(20)   NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NULL,
@@ -226,6 +227,7 @@ BEGIN TRY
         CONSTRAINT CK_Orders_Status CHECK (Status IN (N'Placed', N'Served', N'Cancelled'))
     );
     CREATE UNIQUE INDEX IX_Orders_OrderNo ON dbo.Orders (OrderNo);
+    CREATE UNIQUE INDEX IX_Orders_PublicId ON dbo.Orders (PublicId);
 
     /* OrderItem (one dish in an order). Name, price and photo are copied at ordering time. */
     CREATE TABLE dbo.OrderItem

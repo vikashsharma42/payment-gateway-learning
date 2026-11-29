@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,14 +10,19 @@ using DineBook.Web.Infrastructure;
 
 namespace DineBook.Web.Pages.Restaurants
 {
-    // /{slug}/{locationSlug}: details of one open location of a restaurant
+    // /{slug}/{locationSlug}: the restaurant's main page for one open location
     public class LocationModel : AppPageModel
     {
-        private readonly IReservationService _reservations;
+        // How many dishes the main page features
+        private const int FeaturedDishCount = 6;
 
-        public LocationModel(IReservationService reservations)
+        private readonly IReservationService _reservations;
+        private readonly IMenuService _menu;
+
+        public LocationModel(IReservationService reservations, IMenuService menu)
         {
             _reservations = reservations;
+            _menu = menu;
         }
 
         [BindProperty(SupportsGet = true)]
@@ -29,6 +35,9 @@ namespace DineBook.Web.Pages.Restaurants
 
         public Location SelectedLocation { get; private set; }
 
+        // Dishes with a photo, from the restaurant's live menu. Empty when none has one.
+        public IReadOnlyList<MenuItem> FeaturedItems { get; private set; } = Array.Empty<MenuItem>();
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
@@ -39,6 +48,12 @@ namespace DineBook.Web.Pages.Restaurants
                 .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
             if (SelectedLocation is null)
                 return NotFound();
+
+            var dishes = await _menu.GetAvailableItemsAsync(Restaurant.Id, ct);
+            FeaturedItems = dishes
+                .Where(d => !string.IsNullOrWhiteSpace(d.ImageUrl))
+                .Take(FeaturedDishCount)
+                .ToList();
 
             return Page();
         }

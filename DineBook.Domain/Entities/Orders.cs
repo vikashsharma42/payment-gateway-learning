@@ -17,7 +17,12 @@ namespace DineBook.Domain.Entities
         {
             Status = OrderStatus.Placed;
             OrderNo = OrderNumberHelper.Generate(DateTime.UtcNow);
+            PublicId = Guid.NewGuid();
         }
+
+        // Public identifier used in customer-facing URLs (for example /spice-route/Orders/{PublicId}).
+        // The integer Id stays internal, for the database relationships.
+        public Guid PublicId { get; private set; }
 
         public long ReservationId { get; internal set; }
 

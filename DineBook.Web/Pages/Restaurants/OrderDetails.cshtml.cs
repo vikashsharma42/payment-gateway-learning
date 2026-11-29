@@ -1,4 +1,5 @@
 using DineBook.Application.Services.Interface;
+using System;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Restaurants
 {
-    // /{slug}/Orders/{id}: one food order of the signed-in customer, with its items, bill and payment.
+    // /{slug}/Orders/{id:guid}: one food order of the signed-in customer, with its items, bill and payment.
     // The order must belong to this restaurant and to the signed-in account (checked in GetOrderForCustomerAsync).
     public class OrderDetailsModel : AppPageModel
     {
@@ -25,8 +26,9 @@ namespace DineBook.Web.Pages.Restaurants
         [FromRoute]
         public string Slug { get; set; } = string.Empty;
 
+        // The order's public GUID from the URL. A malformed value never reaches this page (route constraint).
         [FromRoute]
-        public long Id { get; set; }
+        public Guid Id { get; set; }
 
         public Orders Order { get; private set; }
 
