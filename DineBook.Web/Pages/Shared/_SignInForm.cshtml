@@ -1,18 +1,8 @@
 @model DineBook.Web.Pages.LoginModel
 
-<div class="card shadow-sm" style="max-width: 26rem;">
-    <div class="card-body p-4">
-        <form method="post" data-submit-once>
+<form method="post" data-submit-once class="auth-form">
             <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
-            @if (Model.Denied)
-            {
-                <div class="alert alert-warning" role="alert">This account doesn't have access to that page. Try signing in with a different account.</div>
-            }
-            @if (!string.IsNullOrEmpty(Model.Error))
-            {
-                <div class="alert alert-danger" role="alert">@Model.Error</div>
-            }
 
             <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
 
@@ -28,7 +18,5 @@
                 <span asp-validation-for="Input.Password" class="text-danger small"></span>
             </div>
 
-            <button type="submit" class="btn btn-brand w-100">Sign in</button>
+            <button type="submit" class="btn btn-brand btn-lg w-100">Sign in</button>
         </form>
-    </div>
-</div>

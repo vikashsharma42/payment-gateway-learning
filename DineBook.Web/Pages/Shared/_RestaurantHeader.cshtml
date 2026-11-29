@@ -10,16 +10,8 @@
     var locations = Model.Restaurant.Locations.OrderBy(l => l.Name).ToList();
 }
 
-<header class="mb-3">
-    <div class="page-hero d-flex flex-wrap justify-content-between align-items-start gap-3">
-        <div>
-            <h1 class="h2 mb-1">@Model.Restaurant.Name</h1>
-            <p class="text-muted mb-0">📍 @Model.SelectedLocation.Name · @Model.SelectedLocation.Address.City</p>
-        </div>
-        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#location-picker">
-            Change location
-        </button>
-    </div>
+<header class="restaurant-title mb-3">
+    <h1 class="h2 mb-0">@Model.Restaurant.Name</h1>
 </header>
 
 <div class="modal fade" id="location-picker" tabindex="-1" aria-labelledby="location-picker-title" aria-hidden="true">

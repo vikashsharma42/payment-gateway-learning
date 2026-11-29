@@ -2,6 +2,15 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
+## Location button, sign-in layout, header (latest)
+
+- The restaurant header shows the current location as a highlighted button. Tapping it opens the change-location popup. The separate "Change location" button is removed.
+- The restaurant sign-in page uses a split layout: the form on the left, a photo on the right. It has a "Sign up" link and a "Skip to menu" link. Sign-in is still email and password. Phone-code login would need backend changes and is not included.
+- The administrator sign-in keeps its card frame.
+- The sign-in picture is `DineBook.Web/wwwroot/img/auth/signin.svg`, an original illustration of a booked table and a food order. It replaces a third-party photo, which was removed for copyright reasons.
+- "Create account" is removed from the header. The "Sign up" link on the sign-in page still opens registration.
+- Files: `Pages/Shared/_RestaurantHeader.cshtml`, `Pages/Shared/_Layout.cshtml`, `Pages/Restaurants/Login.cshtml`, `Pages/Shared/_SignInForm.cshtml`, `Pages/Login.cshtml`, `wwwroot/css/site.css`.
+
 ## Menu page and dish categories (latest)
 
 - The menu page shows a row of category chips with a photo from each category (the first dish's photo, or a letter). The chip for the section on screen is highlighted as the guest scrolls. Tapping a chip scrolls to its section.
@@ -304,3 +313,9 @@ Known gaps are listed in [README.md](README.md) section 8.
 - **Specifications.** `ISpecification<T>` lives in the Domain layer. `PaymentByGatewayOrderIdSpecification` replaces the repeated gateway-id lambda in `PaymentService` (four places). `Matching()` applies a specification to an EF query in Infrastructure.
 - Not done yet (remaining Option C work): repositories and a unit of work, moving EF out of the other Application services (13 files), specifications for the reservation and order queries, domain events for security logging and reservation changes, and the read model for the staff and manager lists.
 - Not compiled. The project was not built, per your instruction. Syntax was checked by parsing only. Run `dotnet build` and fix any compile errors first.
+
+- Booking tables (manager and staff) show the customer phone with its dial code only. The emoji flag was removed because Windows shows it as two letters.
+
+- Sign-in errors (wrong email or password, too many attempts) and the "no access" notice now show as a toast at the top of the page, not as a red card in the form. The toast uses the same system as other messages. Files: `Pages/Login.cshtml.cs`, `Pages/Shared/_SignInForm.cshtml`, `Infrastructure/AppPageModel.cs` (new `ToastWarning`).
+
+- The restaurant location button now sits in the top header, between the DineBook logo and the menu links. The large card with the restaurant name is removed; the name is a plain title above the tabs. The button opens the same change-location popup. Files: `Pages/Shared/_LocationPill.cshtml` (new), `Pages/Shared/_RestaurantHeader.cshtml`, `Pages/Shared/_Layout.cshtml` (`HeaderLocation` section), `Pages/Restaurants/Location.cshtml`, `Menu.cshtml`, `Book.cshtml`, `wwwroot/css/site.css` (`.header-location`).

@@ -54,6 +54,10 @@
         <header class="customer-header">
             <div class="customer-header-inner">
                 <a class="brand" asp-page="/Directory">DineBook</a>
+                @if (IsSectionDefined("HeaderLocation"))
+                {
+                    <div class="header-location">@await RenderSectionAsync("HeaderLocation", required: false)</div>
+                }
                 <nav class="customer-nav" aria-label="Main navigation">
                     @if (restaurantSlug is not null)
                     {
@@ -66,7 +70,6 @@
                         }
                         else
                         {
-                            <a asp-page="/Restaurants/Registration" asp-route-slug="@restaurantSlug" class="btn-create-account">Create account</a>
                             <a asp-page="/Restaurants/Login" asp-route-slug="@restaurantSlug">Sign in</a>
                         }
                     }

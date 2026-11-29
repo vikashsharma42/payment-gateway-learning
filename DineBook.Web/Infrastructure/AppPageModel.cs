@@ -28,6 +28,8 @@ namespace DineBook.Web.Infrastructure
 
         protected void ToastError(string message) => SetToast("danger", message);
 
+        protected void ToastWarning(string message) => SetToast("warning", message);
+
         private void SetToast(string type, string message) =>
             TempData[ToastKey] = JsonSerializer.Serialize(new ToastMessage(type, message));
 

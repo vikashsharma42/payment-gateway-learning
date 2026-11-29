@@ -12,6 +12,10 @@
 
 <partial name="_RestaurantHeader" model="header" />
 
+@section HeaderLocation {
+    @await Html.PartialAsync("_LocationPill", new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "book"))
+}
+
 <section aria-labelledby="booking-heading" class="booking-panel">
     <h2 id="booking-heading" class="h4 mb-1">Book a table</h2>
     <p class="text-muted mb-4">@Model.SelectedLocation.Name</p>

@@ -249,18 +249,6 @@ a:hover {
     font-size: 1.05rem;
 }
 
-.customer-nav .btn-create-account {
-    padding: .55rem .95rem;
-    border-radius: var(--radius-sm);
-    background: var(--brand);
-    color: #fff;
-}
-
-.customer-nav .btn-create-account:hover {
-    background: var(--brand-hover);
-    color: #fff;
-}
-
 /* ---------- Forms ---------- */
 .form-label {
     margin-bottom: .35rem;
@@ -1239,6 +1227,125 @@ a[aria-current="true"].location-row {
 
     .menu-card:hover {
         transform: none;
+    }
+}
+
+/* ---------- Location button in the restaurant header ---------- */
+.location-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 1rem;
+    border: 1px solid var(--brand);
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.location-pill:hover {
+    background: #f6dfd4;
+}
+
+.location-pill-caret {
+    font-size: .8rem;
+}
+
+/* The location button in the customer header, between the brand and the nav */
+.header-location {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.header-location .location-pill {
+    font-size: .875rem;
+    padding: .35rem .8rem;
+    max-width: 100%;
+}
+
+.restaurant-title {
+    padding-top: .25rem;
+}
+
+/* ---------- Sign-in: form beside a photo ---------- */
+.auth-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.auth-form-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.auth-kicker {
+    margin: 0 0 .5rem;
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.auth-title {
+    margin: 0 0 .5rem;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.auth-title span {
+    color: var(--brand);
+}
+
+.auth-sub {
+    margin: 0 0 1.75rem;
+    color: var(--muted);
+}
+
+.auth-form {
+    max-width: 26rem;
+}
+
+.auth-switch,
+.auth-skip {
+    margin: 1.25rem 0 0;
+    color: var(--muted-strong);
+    font-size: .92rem;
+}
+
+.auth-skip {
+    margin-top: .5rem;
+}
+
+.auth-media {
+    background: var(--brand-tint) url('../img/auth/signin.svg') center / cover no-repeat;
+}
+
+.auth-card {
+    max-width: 26rem;
+}
+
+@media (max-width: 767.98px) {
+    .auth-split {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .auth-media {
+        display: none;
     }
 }
 

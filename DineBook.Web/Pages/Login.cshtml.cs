@@ -46,12 +46,14 @@ namespace DineBook.Web.Pages
         // The restaurant named in the URL. Null on /Login.
         public Restaurant Restaurant { get; private set; }
 
-        public string Error { get; private set; }
-
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadRestaurantAsync(ct))
                 return NotFound();
+
+            // Shown as a toast at the top of the page, like the other messages
+            if (Denied)
+                ToastWarning("This account doesn't have access to that page. Try signing in with a different account.");
 
             // Already signed in: skip the form and go where this account belongs
             if (User.Identity?.IsAuthenticated == true
@@ -82,7 +84,7 @@ namespace DineBook.Web.Pages
             {
                 await _security.RecordAsync(SecurityEventKind.LoginLocked, address, agent, Request.Method, path, email,
                     "Sign-in paused after repeated failures", true, ct);
-                Error = "Too many unsuccessful sign-in attempts. Please wait 15 minutes and try again.";
+                ToastError("Too many unsuccessful sign-in attempts. Please wait 15 minutes and try again.");
                 return Page();
             }
 
@@ -93,9 +95,9 @@ namespace DineBook.Web.Pages
             {
                 await _security.RecordAsync(SecurityEventKind.LoginFailed, address, agent, Request.Method, path, email,
                     "Wrong email or password", false, ct);
-                Error = Restaurant is null
+                ToastError(Restaurant is null
                     ? "That email or password is not correct for an administrator account."
-                    : "That email or password is not correct for this restaurant.";
+                    : "That email or password is not correct for this restaurant.");
                 return Page();
             }
 
