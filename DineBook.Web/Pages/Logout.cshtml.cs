@@ -1,34 +1,54 @@
 using DineBook.Application.Services.Interface;
+using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
+using DineBook.Domain.ValueObjects;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
-using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages
 {
     // The one sign-out for every role (admin, staff, manager, customer). Anyone may open it;
     // signing out when not signed in does nothing harmful.
+    //
+    // The restaurant comes from the address the user is on (the ?slug= value the sign-out form
+    // carries), not from a cookie. After sign-out the user lands on that restaurant's address,
+    // so signing out while viewing restaurant B returns them to B even if they were signed in to A.
     public class LogoutModel : AppPageModel
     {
         private readonly IWebAuthenticationService _authentication;
+        private readonly IReservationService _reservations;
 
-        public LogoutModel(IWebAuthenticationService authentication)
+        public LogoutModel(IWebAuthenticationService authentication, IReservationService reservations)
         {
             _authentication = authentication;
+            _reservations = reservations;
         }
 
         public bool IsSignedIn => IsAuthenticated;
 
-        // Where "Stay signed in" goes: the dashboard for the role, or the restaurant for customers
+        // Restaurant web address of the page the user signed out from. Empty on a page with no restaurant address.
+        [FromQuery]
+        public string Slug { get; set; }
+
+        // Where "Stay signed in" goes
         public string CancelPage { get; private set; }
 
         public string CancelSlug { get; private set; }
 
-        public void OnGet()
+        public async Task OnGetAsync(CancellationToken ct)
         {
             if (!IsAuthenticated)
                 return;
+
+            var restaurant = await ResolveRestaurantAsync(ct);
+            if (restaurant is not null)
+            {
+                CancelPage = "/Restaurants/Index";
+                CancelSlug = restaurant.Slug;
+                return;
+            }
 
             switch (CurrentUserRole)
             {
@@ -39,31 +59,38 @@ namespace DineBook.Web.Pages
                 case UserRole.Manager:
                     CancelPage = "/Staff/Dashboard";
                     break;
-                default:
-                    CancelSlug = RestaurantCookie.Recall(Request);
-                    if (CancelSlug is not null)
-                        CancelPage = "/Restaurants/Index";
-                    break;
             }
         }
 
-        public async Task<IActionResult> OnPostAsync()
+        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            // Read before signing out: a customer returns to the restaurant they were using
+            // Resolved before signing out, while the request still names the restaurant the user is viewing
             var isCustomer = IsAuthenticated && CurrentUserRole == UserRole.Customer;
-            var slug = RestaurantCookie.Recall(Request);
+            var restaurant = await ResolveRestaurantAsync(ct);
 
             await _authentication.LogoutAsync();
 
             // The chosen staff location belongs to the session that is ending
-            Response.Cookies.Delete(DineBook.Web.Pages.Staff.IndexModel.LocationCookie);
+            Response.Cookies.Delete(Staff.IndexModel.LocationCookie);
 
             ToastSuccess("You have signed out.");
 
-            if (isCustomer && slug is not null)
-                return RedirectToPage("/Restaurants/Index", new { slug });
+            // Customers return to the restaurant they were viewing; everyone else goes to the sign-in page
+            if (isCustomer && restaurant is not null)
+                return RedirectToPage("/Restaurants/Index", new { slug = restaurant.Slug });
 
             return RedirectToPage("/Login");
+        }
+
+        // The restaurant named by ?slug=, only when the address is well formed and the restaurant is open.
+        // Null otherwise, so a bad or stale value never sends the user to an unknown page.
+        private async Task<Restaurant> ResolveRestaurantAsync(CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(Slug) || !RestaurantSlug.IsValid(Slug))
+                return null;
+
+            var restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
+            return restaurant is { IsActive: true } ? restaurant : null;
         }
     }
 }

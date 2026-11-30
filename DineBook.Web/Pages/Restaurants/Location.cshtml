@@ -9,6 +9,7 @@
         ? "Welcome to " + Model.Restaurant.Name + ". Reserve your table online and order ahead from our menu."
         : Model.Restaurant.Description;
     var hours = Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + Model.Restaurant.ClosesAt.ToString("h:mm tt");
+    var otherLocations = Model.Restaurant.ActiveLocations.Where(l => l.Id != Model.SelectedLocation.Id).OrderBy(l => l.Name).ToList();
 }
 
 <partial name="_RestaurantHeader" model="header" />
@@ -20,7 +21,12 @@
 <section class="venue-hero" aria-labelledby="venue-title">
     <div class="venue-hero-image" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
     <div class="venue-hero-body">
-        <p class="venue-kicker">@Model.SelectedLocation.Name</p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <p class="venue-kicker mb-0">@Model.SelectedLocation.Name</p>
+            <span class="open-status @(Model.IsOpenNow ? "is-open" : "is-closed")">
+                <span class="open-status-dot" aria-hidden="true"></span>@Model.OpeningStatus
+            </span>
+        </div>
         <h1 id="venue-title" class="venue-title">@Model.Restaurant.Name</h1>
         <p class="venue-lede">@description</p>
 
@@ -38,6 +44,59 @@
             <a class="btn btn-outline-primary btn-lg" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
         </div>
     </div>
+</section>
+
+<!-- Quick booking: pick a day and party size, then see the free times -->
+<form method="get" class="quick-book card shadow-sm mb-5" aria-labelledby="quick-book-title"
+      asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
+    <div class="quick-book-text">
+        <h2 id="quick-book-title" class="h5 mb-1">Find a table</h2>
+        <p class="text-muted small mb-0">Choose a day and party size to see the times that are free.</p>
+    </div>
+    <div class="quick-book-fields">
+        <div>
+            <label class="form-label small mb-1" for="qb-date">Date</label>
+            <input id="qb-date" name="Input.Date" type="date" class="form-control"
+                   value="@Model.Today.ToString("yyyy-MM-dd")"
+                   min="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.LastBookableDay.ToString("yyyy-MM-dd")" required />
+        </div>
+        <div>
+            <label class="form-label small mb-1" for="qb-guests">Guests</label>
+            <input id="qb-guests" name="Input.Guests" type="number" inputmode="numeric" class="form-control"
+                   value="2" min="1" max="@Model.MaxGuests" required />
+        </div>
+        <button type="submit" class="btn btn-brand btn-lg">Check availability</button>
+    </div>
+</form>
+
+<section class="how-booking mb-5" aria-labelledby="how-title">
+    <h2 id="how-title" class="h4 mb-3">How booking works</h2>
+    <ol class="how-steps">
+        <li class="how-step card card-body shadow-sm">
+            <span class="how-step-num" aria-hidden="true">1</span>
+            <h3 class="h6 mb-1">Choose a time</h3>
+            <p class="text-muted small mb-0">Pick a day, your party size and a free time that suits you.</p>
+        </li>
+        <li class="how-step card card-body shadow-sm">
+            <span class="how-step-num" aria-hidden="true">2</span>
+            <h3 class="h6 mb-1">Secure it with a deposit</h3>
+            <p class="text-muted small mb-0">
+                @if (Model.BookingAdvance > 0)
+                {
+                    <span>A @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) deposit holds your table and is taken off your food bill.</span>
+                }
+                else
+                {
+                    <span>Your table is confirmed as soon as you book. No deposit is needed.</span>
+                }
+            </p>
+        </li>
+        <li class="how-step card card-body shadow-sm">
+            <span class="how-step-num" aria-hidden="true">3</span>
+            <h3 class="h6 mb-1">Order ahead, if you like</h3>
+            <p class="text-muted small mb-0">Pre-order from the menu on your booking, and pay the rest when you're done.</p>
+        </li>
+    </ol>
 </section>
 
 @if (Model.FeaturedItems.Count > 0)
@@ -74,21 +133,43 @@
     </section>
 }
 
-<section class="card shadow-sm mb-4" aria-labelledby="details-heading">
-    <div class="card-body">
-        <h2 id="details-heading" class="h5">Location details</h2>
-        <dl class="row mb-0">
-            <dt class="col-sm-3">Address</dt>
-            <dd class="col-sm-9">@address.Street, @address.City, @address.State @address.ZipCode, @address.Country</dd>
+<div class="row g-4 mb-4">
+    <section class="col-lg-7" aria-labelledby="details-heading">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 id="details-heading" class="h5 mb-3">Location details</h2>
+                <dl class="location-details mb-0">
+                    <div><dt>Address</dt><dd>@address.Street, @address.City, @address.State @address.ZipCode, @address.Country</dd></div>
+                    <div><dt>Phone</dt><dd>@(string.IsNullOrWhiteSpace(phone) ? "Not listed" : phone)</dd></div>
+                    <div><dt>Opening hours</dt><dd>@hours</dd></div>
+                </dl>
+            </div>
+        </div>
+    </section>
 
-            <dt class="col-sm-3">Phone</dt>
-            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(phone) ? "Not listed" : phone)</dd>
-
-            <dt class="col-sm-3">Opening hours</dt>
-            <dd class="col-sm-9">@hours</dd>
-        </dl>
-    </div>
-</section>
+    @if (otherLocations.Count > 0)
+    {
+        <section class="col-lg-5" aria-labelledby="other-title">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 id="other-title" class="h5 mb-3">Other locations</h2>
+                    <ul class="other-locations list-unstyled mb-0">
+                        @foreach (var other in otherLocations)
+                        {
+                            <li>
+                                <a class="other-location" asp-page="/Restaurants/Location" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@other.Slug">
+                                    <span class="fw-semibold">@other.Name</span>
+                                    <span class="small text-muted d-block">@other.Address.Street, @other.Address.City</span>
+                                    <span class="other-location-go" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("arrow", 16)</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </section>
+    }
+</div>
 
 @section Scripts {
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>

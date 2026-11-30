@@ -1,12 +1,15 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Restaurants
 {
@@ -18,18 +21,42 @@ namespace DineBook.Web.Pages.Restaurants
 
         private readonly IReservationService _reservations;
         private readonly IMenuService _menu;
+        private readonly IPaymentService _payments;
+        private readonly DiningOptions _dining;
 
-        public LocationModel(IReservationService reservations, IMenuService menu)
+        public LocationModel(
+            IReservationService reservations,
+            IMenuService menu,
+            IPaymentService payments,
+            IOptions<DiningOptions> dining)
         {
             _reservations = reservations;
             _menu = menu;
+            _payments = payments;
+            _dining = dining.Value;
         }
 
-        [BindProperty(SupportsGet = true)]
-        public string Slug { get; set; } = string.Empty;
+        // Restaurant local day, and the last day a table can be booked (for the quick-book form)
+        public DateOnly Today { get; private set; }
+
+        public DateOnly LastBookableDay => Today.AddDays(_dining.MaxAdvanceDays);
+
+        public int MaxGuests => _dining.MaxGuestsPerBooking;
+
+        public decimal BookingAdvance => _payments.BookingAdvance;
+
+        public decimal CancellationFee => _payments.CancellationFee;
+
+        // Whether the restaurant is open right now, and a short line such as "Open now · until 11:00 PM"
+        public bool IsOpenNow { get; private set; }
+
+        public string OpeningStatus { get; private set; }
 
         [BindProperty(SupportsGet = true)]
-        public string LocationSlug { get; set; } = string.Empty;
+        public string Slug { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public string LocationSlug { get; set; }
 
         public Restaurant Restaurant { get; private set; }
 
@@ -49,6 +76,10 @@ namespace DineBook.Web.Pages.Restaurants
             if (SelectedLocation is null)
                 return NotFound();
 
+            var now = _reservations.LocalNow();
+            Today = DateOnly.FromDateTime(now);
+            SetOpeningStatus(TimeOnly.FromDateTime(now));
+
             var dishes = await _menu.GetAvailableItemsAsync(Restaurant.Id, ct);
             FeaturedItems = dishes
                 .Where(d => !string.IsNullOrWhiteSpace(d.ImageUrl))
@@ -56,6 +87,27 @@ namespace DineBook.Web.Pages.Restaurants
                 .ToList();
 
             return Page();
+        }
+
+        // Compares times of day in restaurant local time, the same rule the booking checks use
+        private void SetOpeningStatus(TimeOnly time)
+        {
+            var opens = Restaurant.OpensAt;
+            var closes = Restaurant.ClosesAt;
+
+            if (time >= opens && time < closes)
+            {
+                IsOpenNow = true;
+                OpeningStatus = "Open now · until " + closes.ToString("h:mm tt", CultureInfo.InvariantCulture);
+            }
+            else if (time < opens)
+            {
+                OpeningStatus = "Opens at " + opens.ToString("h:mm tt", CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                OpeningStatus = "Closed for today";
+            }
         }
     }
 }

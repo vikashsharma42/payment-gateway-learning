@@ -1,3 +1,4 @@
+using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
@@ -5,6 +6,7 @@ using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,12 +22,17 @@ namespace DineBook.Web.Pages.Restaurants
     {
         private readonly IReservationService _reservations;
         private readonly IPaymentService _payments;
+        private readonly DiningOptions _dining;
 
-        public BookModel(IReservationService reservations, IPaymentService payments)
+        public BookModel(IReservationService reservations, IPaymentService payments, IOptions<DiningOptions> dining)
         {
             _reservations = reservations;
             _payments = payments;
+            _dining = dining.Value;
         }
+
+        // Largest party the restaurant takes, from configuration (drives the guest stepper)
+        public int MaxGuests => _dining.MaxGuestsPerBooking;
 
         // The booking advance, shown on the booking page
         public decimal BookingAdvance => _payments.BookingAdvance;
@@ -34,10 +41,10 @@ namespace DineBook.Web.Pages.Restaurants
 
         // Restaurant and location from the address
         [BindProperty(SupportsGet = true)]
-        public string Slug { get; set; } = string.Empty;
+        public string Slug { get; set; }
 
         [BindProperty(SupportsGet = true)]
-        public string LocationSlug { get; set; } = string.Empty;
+        public string LocationSlug { get; set; }
 
         // Day, party size, chosen time and requests (see BookingDto)
         [BindProperty(SupportsGet = true)]

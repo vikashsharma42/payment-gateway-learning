@@ -4,10 +4,15 @@
     ViewData["Title"] = Model.Restaurant.Name + " · Book a table";
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "book");
     var returnUrl = Url.Page("/Restaurants/Book", new { slug = Model.Restaurant.Slug, locationSlug = Model.SelectedLocation.Slug });
-    // Next seven days, shown as chips like the pickup schedule
+    // Next seven days, shown as chips
     var days = Enumerable.Range(0, 7).Select(i => Model.Today.AddDays(i)).ToList();
     var selectedDay = Model.Input.Date ?? Model.Today;
     var guests = Model.Input.Guests;
+    var slots = Model.Slots ?? new List<DateTime>();
+    // Times are grouped by part of the day so long lists are easy to scan
+    var afternoon = slots.Where(s => s.Hour < 17).ToList();
+    var evening = slots.Where(s => s.Hour >= 17).ToList();
+    var refund = Model.BookingAdvance - Model.CancellationFee;
 }
 
 <partial name="_RestaurantHeader" model="header" />
@@ -17,51 +22,80 @@
 }
 
 <section aria-labelledby="booking-heading" class="booking-panel">
-    <h2 id="booking-heading" class="h4 mb-1">Book a table</h2>
-    <p class="text-muted mb-4">@Model.SelectedLocation.Name</p>
+    <header class="booking-head mb-4">
+        <p class="booking-kicker mb-1">@Model.SelectedLocation.Name</p>
+        <h2 id="booking-heading" class="booking-title mb-1">Book a table</h2>
+        <p class="text-muted mb-0">Pick a day, your party size and a time. It takes about a minute.</p>
+    </header>
 
     @if (!Model.IsSignedIn)
     {
-        <div class="card card-body shadow-sm">
-            <p class="mb-3">Sign in to choose a time and book a table at @Model.Restaurant.Name.</p>
-            <a class="btn btn-brand" asp-page="/Restaurants/Login" asp-route-slug="@Model.Restaurant.Slug" asp-route-ReturnUrl="@returnUrl">Sign in to book</a>
+        <div class="card card-body shadow-sm booking-signin">
+            <h3 class="h6 mb-1">Sign in to book</h3>
+            <p class="text-muted small mb-3">Bookings are made in your account at @Model.Restaurant.Name, so you won't need to type your details again.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-brand" asp-page="/Restaurants/Login" asp-route-slug="@Model.Restaurant.Slug" asp-route-ReturnUrl="@returnUrl">Sign in</a>
+                <a class="btn btn-outline-secondary" asp-page="/Restaurants/Registration" asp-route-slug="@Model.Restaurant.Slug">Create account</a>
+            </div>
         </div>
     }
     else
     {
-        <h3 class="h6 mb-2">Choose a day</h3>
-        <nav class="date-chips mb-4" aria-label="Choose a day">
-            @foreach (var day in days)
-            {
-                var isSelected = day == selectedDay;
-                <a class="date-chip @(isSelected ? "is-active" : "")"
-                   href="?Input.Date=@day.ToString("yyyy-MM-dd")&amp;Input.Guests=@guests"
-                   aria-current="@(isSelected ? "date" : null)">
-                    <span class="date-chip-day">@(day == Model.Today ? "Today" : day.ToString("ddd"))</span>
-                    <span class="date-chip-date">@day.ToString("dd MMM")</span>
-                </a>
-            }
-        </nav>
+        <ol class="booking-steps mb-4" aria-label="Booking progress">
+            <li class="is-current" data-progress="choose"><span class="booking-steps-num">1</span><span>Time</span></li>
+            <li data-progress="review"><span class="booking-steps-num">2</span><span>Review</span></li>
+            <li data-progress="done"><span class="booking-steps-num">3</span><span>Deposit</span></li>
+        </ol>
 
-        <form method="get" class="d-flex flex-wrap gap-3 align-items-end mb-4">
-            <div>
-                <label class="form-label small mb-1" for="Date">Pick another date</label>
-                <input id="Date" name="Input.Date" type="date" class="form-control"
-                       value="@selectedDay.ToString("yyyy-MM-dd")" min="@Model.Today.ToString("yyyy-MM-dd")" />
+        <div class="card shadow-sm booking-filters mb-4">
+            <div class="card-body">
+                <h3 class="h6 mb-2">Day</h3>
+                <nav class="date-chips mb-3" aria-label="Choose a day">
+                    @foreach (var day in days)
+                    {
+                        var isSelected = day == selectedDay;
+                        <a class="date-chip @(isSelected ? "is-active" : "")"
+                           href="?Input.Date=@day.ToString("yyyy-MM-dd")&amp;Input.Guests=@guests"
+                           aria-current="@(isSelected ? "date" : null)">
+                            <span class="date-chip-day">@(day == Model.Today ? "Today" : day.ToString("ddd"))</span>
+                            <span class="date-chip-date">@day.ToString("dd MMM")</span>
+                        </a>
+                    }
+                </nav>
+
+                <form method="get" class="booking-filter-form" data-filter-form>
+                    <div class="booking-filter-date">
+                        <label class="form-label small mb-1" for="Date">Another date</label>
+                        <input id="Date" name="Input.Date" type="date" class="form-control"
+                               value="@selectedDay.ToString("yyyy-MM-dd")" min="@Model.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="booking-filter-guests">
+                        <span class="form-label small mb-1 d-block" id="guests-label">Guests</span>
+                        <div class="guest-stepper" role="group" aria-labelledby="guests-label">
+                            <button type="button" class="guest-step" data-guests-step="-1" aria-label="One fewer guest">&minus;</button>
+                            <input id="Guests" name="Input.Guests" type="number" inputmode="numeric"
+                                   min="1" max="@Model.MaxGuests" value="@guests" class="guest-count" />
+                            <button type="button" class="guest-step" data-guests-step="1" aria-label="One more guest">+</button>
+                        </div>
+                        <p class="form-text small mb-0">Up to @Model.MaxGuests guests online. Larger parties, please call.</p>
+                    </div>
+
+                    <button class="btn btn-brand booking-filter-submit" type="submit">Show times</button>
+                </form>
             </div>
-            <div>
-                <label class="form-label small mb-1" for="Guests">Number of guests</label>
-                <input id="Guests" name="Input.Guests" type="number" min="1" max="10" class="form-control" value="@guests" style="width: 6.5rem" />
-            </div>
-            <button class="btn btn-outline-primary" type="submit">Show available times</button>
-        </form>
+        </div>
 
         @if (Model.Input.Date is not null)
         {
-            if (Model.Slots.Count == 0)
+            if (slots.Count == 0)
             {
-                <div class="alert alert-warning" role="status">
-                    No tables are free for @guests guests on this day. Try another date or party size.
+                <div class="booking-empty card card-body text-center mb-4" role="status">
+                    <p class="h6 mb-1">No tables free for @guests on @selectedDay.ToString("ddd, dd MMM")</p>
+                    <p class="text-muted small mb-3">Try a smaller party, or another day.</p>
+                    <a class="btn btn-outline-primary btn-sm" href="?Input.Date=@selectedDay.AddDays(1).ToString("yyyy-MM-dd")&amp;Input.Guests=@guests">
+                        Try @selectedDay.AddDays(1).ToString("ddd, dd MMM")
+                    </a>
                 </div>
             }
             else
@@ -76,62 +110,67 @@
                     <div class="card-body" data-step="choose">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
-                        <fieldset>
-                            <legend class="h6 mb-2">Step 1 of 2: choose a time</legend>
-                            <div class="slot-list" role="radiogroup" aria-label="Available times">
-                                @foreach (var slot in Model.Slots)
-                                {
-                                    <label class="slot-row" for="slot-@slot.ToString("HHmm")">
-                                        <span class="slot-time">
-                                            <span class="slot-clock" aria-hidden="true">&#128339;</span>
-                                            @slot.ToString("h:mm tt")
-                                        </span>
-                                        <input type="radio" class="form-check-input slot-radio" name="Input.StartsAt"
-                                               id="slot-@slot.ToString("HHmm")" value="@slot.ToString("s")" data-label="@slot.ToString("h:mm tt")" required />
-                                    </label>
-                                }
-                            </div>
-                            <span asp-validation-for="Input.StartsAt" class="text-danger small" data-slot-error></span>
+                        <fieldset class="booking-times">
+                            <legend class="h6 mb-3">Choose a time on @selectedDay.ToString("dddd, dd MMMM")</legend>
+
+                            @if (afternoon.Count > 0)
+                            {
+                                <h4 class="time-group-title">Afternoon</h4>
+                                <partial name="_SlotGroup" model="afternoon" />
+                            }
+                            @if (evening.Count > 0)
+                            {
+                                <h4 class="time-group-title">Evening</h4>
+                                <partial name="_SlotGroup" model="evening" />
+                            }
+                            <span asp-validation-for="Input.StartsAt" class="text-danger small d-block mt-2" data-slot-error></span>
                         </fieldset>
 
-                        <div class="mt-4 mb-2">
+                        <div class="mt-4">
                             <label asp-for="Input.SpecialRequests" class="form-label"></label>
-                            <textarea asp-for="Input.SpecialRequests" class="form-control" rows="2" maxlength="200"></textarea>
-                            <span asp-validation-for="Input.SpecialRequests" class="text-danger small"></span>
+                            <textarea asp-for="Input.SpecialRequests" class="form-control" rows="2" maxlength="200"
+                                      aria-describedby="requests-count"></textarea>
+                            <div class="d-flex justify-content-between small mt-1">
+                                <span asp-validation-for="Input.SpecialRequests" class="text-danger"></span>
+                                <span id="requests-count" class="text-muted ms-auto" data-counter>0 / 200</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Step 2: review before confirming. Hidden until the guest chooses Review booking. -->
+                    <!-- Step 2: review before confirming. Hidden until the guest chooses Review. -->
                     <div class="card-body" data-step="review" hidden>
-                        <h3 class="h6 mb-2">Step 2 of 2: review your booking</h3>
+                        <h3 class="h6 mb-3" tabindex="-1">Review your booking</h3>
 
-                        <div class="booking-summary mb-3 p-3 rounded" aria-live="polite" data-booking-summary>
-                            <dl class="row small mb-0">
-                                <dt class="col-4 text-muted">Restaurant</dt>
-                                <dd class="col-8">@Model.Restaurant.Name, @Model.SelectedLocation.Name</dd>
-                                <dt class="col-4 text-muted">Date</dt>
-                                <dd class="col-8">@selectedDay.ToString("ddd, dd MMM yyyy")</dd>
-                                <dt class="col-4 text-muted">Guests</dt>
-                                <dd class="col-8">@guests</dd>
-                                <dt class="col-4 text-muted">Time</dt>
-                                <dd class="col-8" data-summary-time>Choose a time above</dd>
-                            </dl>
-                        </div>
-
-                        <p class="small mb-3">We'll book this in the name of <strong>@Model.BookingName</strong>, using the phone number and email on your account.</p>
+                        <dl class="booking-summary rounded mb-3" aria-live="polite" data-booking-summary>
+                            <div class="booking-summary-row"><dt>Restaurant</dt><dd>@Model.Restaurant.Name, @Model.SelectedLocation.Name</dd></div>
+                            <div class="booking-summary-row"><dt>Date</dt><dd>@selectedDay.ToString("ddd, dd MMM yyyy")</dd></div>
+                            <div class="booking-summary-row"><dt>Guests</dt><dd>@guests</dd></div>
+                            <div class="booking-summary-row"><dt>Time</dt><dd data-summary-time>Choose a time</dd></div>
+                        </dl>
 
                         @if (Model.BookingAdvance > 0)
                         {
-                            <p class="mb-0 small text-muted">
-                                Pay a @Money.Inr(Model.BookingAdvance) deposit to secure your table. It is deducted from your food bill.
-                                If you cancel, @Money.Inr(Model.BookingAdvance - Model.CancellationFee) is refunded and @Money.Inr(Model.CancellationFee) is kept as a cancellation fee.
-                            </p>
+                            <div class="deposit-box rounded p-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-baseline gap-3">
+                                    <span class="fw-semibold">Deposit to secure your table</span>
+                                    <span class="deposit-amount">@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</span>
+                                </div>
+                                <p class="small text-muted mb-0 mt-2">
+                                    Paid straight after you confirm, and deducted from your food bill.
+                                    If you cancel before the cutoff, @DineBook.Web.Helpers.Money.Inr(refund) is refunded and
+                                    @DineBook.Web.Helpers.Money.Inr(Model.CancellationFee) is kept as a cancellation fee.
+                                </p>
+                            </div>
                         }
+
+                        <p class="small text-muted mb-0">
+                            Booked in the name of <strong>@Model.BookingName</strong>, using the phone number and email on your account.
+                        </p>
                     </div>
 
                     <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
                         <div data-step="choose">
-                            <button type="button" class="btn btn-brand btn-lg w-100" data-next>Review booking</button>
+                            <button type="button" class="btn btn-brand btn-lg w-100" data-next>Continue to review</button>
                         </div>
                         <div class="d-flex gap-2" data-step="review" hidden>
                             <button type="button" class="btn btn-outline-secondary btn-lg flex-fill" data-back>Back</button>
