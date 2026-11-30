@@ -17,6 +17,8 @@ namespace DineBook.Web.Infrastructure
 
         protected long CurrentUserId { get; private set; }
 
+        protected long CurrentUserRestaurantId { get; private set; }
+
         protected string CurrentUserEmail { get; private set; }
 
         protected string CurrentUserName { get; private set; }
@@ -34,7 +36,7 @@ namespace DineBook.Web.Infrastructure
         protected bool IsCustomerOf(long restaurantId) =>
             IsAuthenticated
             && CurrentUserRole == UserRole.Customer
-            && UserClaimsFactory.RestaurantIdOf(User) == restaurantId;
+            && CurrentUserRestaurantId == restaurantId;
 
         /// <summary>
         /// Fills the current-user properties from the sign-in claims before the page handler runs.
@@ -53,15 +55,15 @@ namespace DineBook.Web.Infrastructure
             if (!IsAuthenticated)
             {
                 CurrentUserId = 0;
+                CurrentUserRestaurantId = 0;
                 CurrentUserEmail = string.Empty;
                 CurrentUserName = string.Empty;
                 CurrentUserRole = default;
                 return;
             }
 
-            CurrentUserId = long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
-                ? id
-                : 0;
+            CurrentUserId = long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : 0;
+            CurrentUserRestaurantId = long.TryParse(User.FindFirstValue(UserClaimsFactory.RestaurantIdClaim), NumberStyles.Integer, CultureInfo.InvariantCulture, out var restId) ? restId : 0;
 
             CurrentUserEmail = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
             CurrentUserName = $"{User.FindFirstValue(ClaimTypes.GivenName)} {User.FindFirstValue(ClaimTypes.Surname)}".Trim();

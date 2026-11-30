@@ -33,12 +33,5 @@ namespace DineBook.Application.Security
 
             return claims;
         }
-
-        // The restaurant in the user's cookie, or null for admins
-        public static long? RestaurantIdOf(ClaimsPrincipal principal)
-        {
-            var value = principal?.FindFirst(RestaurantIdClaim)?.Value;
-            return long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : null;
-        }
     }
 }

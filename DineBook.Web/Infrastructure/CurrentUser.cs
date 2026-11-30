@@ -1,6 +1,7 @@
 using DineBook.Application.Security;
 using DineBook.Domain.Enums;
 using System;
+using System.Globalization;
 using System.Security.Claims;
 
 namespace DineBook.Web.Infrastructure
@@ -24,5 +25,11 @@ namespace DineBook.Web.Infrastructure
         // The restaurant a customer account belongs to, from the sign-in claims. Null for other accounts.
         public static string RestaurantSlug(ClaimsPrincipal user) =>
             user.FindFirstValue(UserClaimsFactory.RestaurantSlugClaim);
+
+        // The restaurant id on the sign-in claims. Null for admins and anonymous visitors.
+        public static long? RestaurantId(ClaimsPrincipal user) =>
+            long.TryParse(user.FindFirstValue(UserClaimsFactory.RestaurantIdClaim), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
+                ? (long?)id
+                : null;
     }
 }

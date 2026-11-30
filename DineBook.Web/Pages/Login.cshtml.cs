@@ -1,11 +1,9 @@
-using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -57,7 +55,7 @@ namespace DineBook.Web.Pages
             // Already signed in: skip the form and go where this account belongs
             if (IsAuthenticated && SignedInAccountBelongsHere(CurrentUserRole))
             {
-                return await AfterSignInAsync(CurrentUserRole, UserClaimsFactory.RestaurantIdOf(User), ct) ?? Page();
+                return await AfterSignInAsync(CurrentUserRole, CurrentUserRestaurantId, ct) ?? Page();
             }
 
             return Page();
@@ -105,9 +103,7 @@ namespace DineBook.Web.Pages
         // A customer signed in to another restaurant stays on this restaurant's sign-in form,
         // so the address alone never shows another restaurant's pages.
         private bool SignedInAccountBelongsHere(UserRole role) =>
-            Restaurant is null
-            || role != UserRole.Customer
-            || UserClaimsFactory.RestaurantIdOf(User) == Restaurant.Id;
+            Restaurant is null || role != UserRole.Customer || CurrentUserRestaurantId == Restaurant.Id;
 
         // Null means there is nowhere to go, so the sign-in page stays.
         private async Task<IActionResult> AfterSignInAsync(UserRole role, long? restaurantId, CancellationToken ct)
