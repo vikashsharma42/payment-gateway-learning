@@ -1,31 +1,24 @@
+using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DineBook.Web.Pages
 {
-    // "/" lists restaurants that have at least one open location. Browsing needs no sign-in.
+    // "/" is not a directory any more. A signed-in customer goes straight to their own restaurant.
+    // Everyone else gets the "couldn't find a restaurant" page, which explains how to open a restaurant link.
     public class DirectoryModel : AppPageModel
     {
-        //private readonly IReservationService _reservations;
-
-        //public DirectoryModel(IReservationService reservations)
-        //{
-        //    _reservations = reservations;
-        //}
-
-        //public IReadOnlyList<Restaurant> Restaurants { get; private set; } = new List<Restaurant>();
-
-        //public async Task OnGetAsync(CancellationToken ct)
-        //{
-        //    Restaurants = (await _reservations.GetRestaurantsAsync(ct))
-        //        .Where(r => r.IsActive && r.ActiveLocations.Any())
-        //        .OrderBy(r => r.Name)
-        //        .ToList();
-        //}
-
         public IActionResult OnGetAsync()
         {
+            var role = CurrentUser.RoleName(User);
+            var slug = CurrentUser.RestaurantSlug(User);
+
+            if (role == UserRole.Customer && !string.IsNullOrWhiteSpace(slug))
+            {
+                return RedirectToPage("/Restaurants/Index", new { slug });
+            }
+
             Response.StatusCode = StatusCodes.Status404NotFound;
             return Page();
         }

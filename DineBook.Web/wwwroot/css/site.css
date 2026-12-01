@@ -3038,3 +3038,46 @@ html {
         transform: none;
     }
 }
+
+/* ==========================================================================
+   Layout fixes from review
+   ========================================================================== */
+
+/* Bootstrap makes .offcanvas-lg transparent on desktop with !important, which hid the
+   dark sidebar and left light text on a light page. The inner panel keeps the colour. */
+.app-sidebar .sidebar-panel {
+    background: #292521;
+}
+
+/* "Find a table": text and fields sit side by side on desktop (cards stack by default) */
+.quick-book {
+    flex-direction: row;
+}
+
+@media (max-width: 767.98px) {
+    .quick-book {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .quick-book-fields {
+        width: 100%;
+    }
+}
+
+/* Featured dishes: three across on desktop, so six dishes make two full rows */
+.dish-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 991.98px) {
+    .dish-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .dish-grid {
+        grid-template-columns: 1fr;
+    }
+}

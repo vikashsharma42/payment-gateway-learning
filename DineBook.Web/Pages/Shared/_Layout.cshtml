@@ -24,13 +24,20 @@
     @{
         var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
         var isWorkspaceRole = DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User)
-            && (role == UserRole.Customer || role == UserRole.Manager || role == UserRole.Admin);
+            && (role == UserRole.Manager || role == UserRole.Admin);
         var restaurantSlug = ViewContext.RouteData.Values["slug"] as string
             ?? DineBook.Web.Infrastructure.RestaurantCookie.Recall(Context.Request);
     }
 
     @if (isWorkspaceRole)
     {
+        @* Restaurant pages define a HeaderLocation section for the public header only.
+           The workspace has no such slot, so mark it ignored or Razor throws. *@
+        if (IsSectionDefined("HeaderLocation"))
+        {
+            IgnoreSection("HeaderLocation");
+        }
+
         <div class="app-layout">
             <partial name="_SidebarNav" />
             <div class="app-content">
