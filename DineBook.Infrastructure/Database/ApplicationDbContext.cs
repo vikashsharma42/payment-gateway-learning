@@ -23,7 +23,6 @@ namespace DineBook.Infrastructure.Database
 
         public DbSet<Reservation> Reservations { get; set; }
 
-        // Menu
         public DbSet<MenuCategory> MenuCategories { get; set; }
 
         public DbSet<MenuItem> MenuItems { get; set; }

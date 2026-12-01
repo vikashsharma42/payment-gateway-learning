@@ -39,7 +39,6 @@ namespace DineBook.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
-            // Razor Pages. Everything under /Admin needs the admin role, except sign-in and sign-out.
             services.AddHostedService<SecurityLogCleanupService>();
             services.AddRazorPages(options =>
             {
@@ -47,7 +46,6 @@ namespace DineBook.Web
                 options.Conventions.AllowAnonymousToPage("/Admin/Login");
                 options.Conventions.AllowAnonymousToPage("/Admin/Logout");
 
-                // Each dashboard is limited to its own role. Restaurant scope is checked on each page.
                 options.Conventions.AuthorizeFolder("/Customer", "CustomerOnly");
                 options.Conventions.AuthorizeFolder("/Staff", "StaffArea");
                 options.Conventions.AuthorizeFolder("/Manager", "ManagerOnly");
@@ -81,10 +79,6 @@ namespace DineBook.Web
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
-                    // Lax, not Strict: the payment gateway sends the browser back to /Payment/Result with a
-                    // cross-site navigation, and browsers drop Strict cookies on that request, so the customer
-                    // looked signed out after paying. Lax still sends the cookie on top-level GET navigations
-                    // only; cross-site POSTs (CSRF) do not get it, and form posts are also checked by antiforgery.
                     options.Cookie.SameSite = SameSiteMode.Lax;
                     options.Cookie.IsEssential = true;
 
@@ -183,11 +177,16 @@ namespace DineBook.Web
                 app.UseExceptionHandler("/Error/500");
                 app.UseStatusCodePagesWithReExecute("/Error/{0}");
 
-                // Configure cookie policies for security
+                // Configure cookie policies for security.
+                // MinimumSameSitePolicy is Lax, not Strict. A Strict minimum upgraded the DineBook.Auth cookie
+                // (set to Lax on purpose above) to Strict in production, so the browser dropped it on the
+                // cross-site return from Cashfree to /Payment/Result and the customer looked signed out.
+                // A Lax minimum never lowers a cookie: the antiforgery, staff and restaurant cookies that
+                // set Strict themselves stay Strict.
                 app.UseCookiePolicy(new CookiePolicyOptions
                 {
                     HttpOnly = HttpOnlyPolicy.Always,
-                    MinimumSameSitePolicy = SameSiteMode.Strict,
+                    MinimumSameSitePolicy = SameSiteMode.Lax,
                     Secure = CookieSecurePolicy.Always
                 });
 

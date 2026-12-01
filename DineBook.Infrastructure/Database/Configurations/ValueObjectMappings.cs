@@ -19,8 +19,7 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(a => a.ZipCode).HasColumnName("ZipCode").HasMaxLength(Address.MaxZipCodeLength).IsRequired();
         }
 
-        public static void MapMoney<TOwner>(OwnedNavigationBuilder<TOwner, Money> builder)
-            where TOwner : class
+        public static void MapMoney<TOwner>(OwnedNavigationBuilder<TOwner, Money> builder) where TOwner : class
         {
             builder.Property(m => m.Amount).HasPrecision(18, 2);
             builder.Property(m => m.Currency).HasMaxLength(3).IsRequired();

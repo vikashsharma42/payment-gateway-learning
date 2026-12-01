@@ -2,7 +2,15 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
-## Booking access by account (latest)
+## Admin secret out of source control, sign-in cookie after payment (latest)
+
+- **Phase 0, admin secret:** the `Admin` section in `DineBook.Web/appsettings.json` is blank. Set `Admin:Email` and `Admin:Password` with user-secrets (or `Admin__Email` and `Admin__Password` environment variables on a server). The old password is in git history and must be treated as public: rotate it. The seeder does not change an existing admin's password, so see [PHASE-0-SECRETS.md](PHASE-0-SECRETS.md) for rotation and the optional history rewrite.
+- **Phase 2, sign-in cookie:** in production, `UseCookiePolicy` used `MinimumSameSitePolicy = Strict`, which upgraded the `DineBook.Auth` cookie from Lax to Strict. Browsers then dropped it on the cross-site return from Cashfree to `/Payment/Result`, so the customer looked signed out after paying. The minimum is now Lax. Cookies that set Strict themselves (antiforgery, staff, restaurant) stay Strict. `HttpOnly` and `Secure` policies are unchanged.
+- **Not compiled or tested here** (no .NET SDK). Check: run with `ASPNETCORE_ENVIRONMENT=Production`, sign in, and confirm the `Set-Cookie` header for `DineBook.Auth` says `samesite=lax`; pay a sandbox deposit and confirm you are still signed in on the result page.
+- **Migration:** none.
+- Files: `DineBook.Web/appsettings.json`, `DineBook.Web/Startup.cs`, `PHASE-0-SECRETS.md` (new), `CHANGES.md`.
+
+## Booking access by account
 
 - **Owner-only booking pages:** `/{slug}/Reservations/{code}` (details, change, cancel, pre-order, pay) needs a signed-in customer who owns the booking. A visitor is sent to sign in. Another account's booking, or an unknown code, gives "not found". No phone number is asked again.
 - **Owner-scoped services:** `ReservationService.FindOwnBookingAsync` and `UpdateOwnBookingAsync` (new), with `CancelOwnBookingAsync` already there. The phone-based `CancelAsync(code, phone)` and `UpdateBookingAsync(code, phone, ...)` are removed. `FoodOrderService.PlaceOrderAsync` and `GetOrdersAsync` and `PaymentService.GetPayableOrdersAsync` take the customer id instead of the phone number. Each one checks that the account owns the booking.

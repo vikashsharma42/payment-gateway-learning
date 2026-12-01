@@ -1,6 +1,6 @@
 using DineBook.Domain.Abstractions;
-using DineBook.Domain.Events;
 using DineBook.Domain.Enums;
+using DineBook.Domain.Events;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
@@ -50,12 +50,6 @@ namespace DineBook.Domain.Entities
             Status = PaymentStatus.Pending;
         }
 
-        // Null for a booking deposit, which is not tied to a food order
-        public long? OrderId { get; internal set; }
-
-        // The booking this payment belongs to. Set for food payments and for deposits.
-        public long? ReservationId { get; internal set; }
-
         // Pays one booking's deposit, made when the booking is created. Not tied to a food order.
         public Payment(
             long reservationId,
@@ -83,6 +77,12 @@ namespace DineBook.Domain.Entities
         }
 
         public Guid PublicId { get; private set; }
+
+        // Null for a booking deposit, which is not tied to a food order
+        public long? OrderId { get; internal set; }
+
+        // The booking this payment belongs to. Set for food payments and for deposits.
+        public long? ReservationId { get; internal set; }
 
         public Money Amount { get; private set; }
 
