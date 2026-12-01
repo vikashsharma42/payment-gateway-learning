@@ -97,10 +97,11 @@
     }
 
     form.addEventListener('change', function (event) {
-        // RECONSTRUCTED: update the summary when a time is picked
-        var target = event.target;
-        if (target.classList && target.classList.contains('slot-radio')) {
+        if (event.target && event.target.classList.contains('slot-radio')) {
             showChosenTime();
+            if (slotError) {
+                slotError.textContent = '';
+            }
         }
     });
 
@@ -125,15 +126,10 @@
                 }
                 return;
             }
-            // RECONSTRUCTED: the rest of this branch
-            if (slotError) {
-                slotError.textContent = '';
-            }
+            showChosenTime();
             setStep(true);
-            return;
         }
 
-        // RECONSTRUCTED: the back button
         if (target.closest('[data-back]')) {
             setStep(false);
         }

@@ -832,450 +832,9 @@ a.card:hover {
     text-transform: uppercase;
 }
 
-/* ---------- Booking page ---------- */
-/* ==========================================================================
-   Booking and restaurant home refresh
-   ========================================================================== */
-
-/* ---------- Booking page ---------- */
 .booking-panel {
-    max-width: 46rem;
+    max-width: 36rem;
     margin: 0 auto;
-}
-
-.booking-kicker {
-    color: var(--brand);
-    font-size: .8rem;
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-}
-
-.booking-title {
-    font-size: 1.75rem;
-    font-weight: 700;
-    letter-spacing: -.01em;
-}
-
-/* Progress: Time -> Review -> Deposit */
-.booking-steps {
-    display: flex;
-    gap: .5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: none;
-}
-
-    .booking-steps li {
-        display: flex;
-        flex: 1 1 0;
-        align-items: center;
-        gap: .5rem;
-        padding: .5rem .25rem;
-        border-bottom: 3px solid var(--line);
-        color: var(--muted);
-        font-size: .875rem;
-        font-weight: 500;
-    }
-
-        .booking-steps li.is-current {
-            border-bottom-color: var(--brand);
-            color: var(--ink);
-            font-weight: 600;
-        }
-
-        .booking-steps li.is-done {
-            border-bottom-color: var(--success);
-            color: var(--success);
-        }
-
-.booking-steps-num {
-    display: inline-grid;
-    flex: 0 0 auto;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
-    background: var(--field);
-    font-size: .78rem;
-    font-weight: 600;
-}
-
-.booking-steps li.is-current .booking-steps-num {
-    border-color: var(--brand);
-    background: var(--brand);
-    color: #fff;
-}
-
-.booking-steps li.is-done .booking-steps-num {
-    border-color: var(--success);
-    background: var(--success);
-    color: #fff;
-}
-
-.booking-filters .card-body {
-    padding: 1.25rem;
-}
-
-.booking-filter-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 1rem;
-}
-
-.booking-filter-date {
-    flex: 1 1 12rem;
-}
-
-.booking-filter-guests {
-    flex: 0 0 auto;
-}
-
-.booking-filter-submit {
-    flex: 0 0 auto;
-    min-height: 2.75rem;
-    padding-inline: 1.25rem;
-}
-
-/* Guests: − count + */
-.guest-stepper {
-    display: inline-flex;
-    align-items: stretch;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--field);
-    overflow: hidden;
-}
-
-.guest-step {
-    width: 2.75rem;
-    border: 0;
-    background: var(--subtle);
-    color: var(--ink);
-    font-size: 1.25rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: background-color .15s ease, color .15s ease;
-}
-
-    .guest-step:hover:not(:disabled) {
-        background: var(--brand-soft);
-        color: var(--brand-hover);
-    }
-
-    .guest-step:disabled {
-        color: var(--line-strong);
-        cursor: not-allowed;
-    }
-
-    .guest-step:focus-visible,
-    .guest-count:focus-visible {
-        outline: 3px solid var(--brand);
-        outline-offset: -3px;
-    }
-
-.guest-count {
-    width: 3.5rem;
-    border: 0;
-    border-inline: 1px solid var(--line);
-    background: transparent;
-    color: var(--ink);
-    font-size: 1rem;
-    font-weight: 600;
-    text-align: center;
-    -moz-appearance: textfield;
-}
-
-    .guest-count::-webkit-outer-spin-button,
-    .guest-count::-webkit-inner-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-    }
-
-/* Times, grouped by part of the day */
-.booking-times legend {
-    float: none;
-    width: auto;
-}
-
-.time-group-title {
-    margin: 1rem 0 .5rem;
-    color: var(--muted-strong);
-    font-size: .8rem;
-    font-weight: 600;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-}
-
-    .time-group-title:first-of-type {
-        margin-top: 0;
-    }
-
-.time-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-    gap: .5rem;
-}
-
-.time-chip {
-    position: relative;
-    display: block;
-    margin: 0;
-    padding: .65rem .5rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--field);
-    color: var(--ink);
-    font-weight: 500;
-    text-align: center;
-    cursor: pointer;
-    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
-}
-
-    .time-chip:hover {
-        border-color: var(--brand);
-        background: var(--brand-tint);
-    }
-
-    .time-chip:has(.slot-radio:checked) {
-        border-color: var(--brand);
-        background: var(--brand);
-        color: #fff;
-        font-weight: 600;
-    }
-
-    .time-chip:focus-within {
-        outline: 3px solid var(--brand);
-        outline-offset: 2px;
-    }
-
-    /* The radio stays in the page for keyboards and screen readers; the chip is what is seen */
-    .time-chip .slot-radio {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: 0;
-        opacity: 0;
-        pointer-events: none;
-    }
-
-.booking-summary {
-    margin: 0;
-    padding: 1rem;
-    background: var(--subtle);
-}
-
-.booking-summary-row {
-    display: grid;
-    grid-template-columns: 6.5rem 1fr;
-    gap: .75rem;
-    padding: .35rem 0;
-    font-size: .95rem;
-}
-
-    .booking-summary-row + .booking-summary-row {
-        border-top: 1px solid var(--line);
-    }
-
-    .booking-summary-row dt {
-        margin: 0;
-        color: var(--muted);
-        font-weight: 500;
-    }
-
-    .booking-summary-row dd {
-        margin: 0;
-        font-weight: 600;
-    }
-
-.deposit-box {
-    border: 1px solid #f3d7c9;
-    background: var(--brand-tint);
-}
-
-.deposit-amount {
-    color: var(--brand-hover);
-    font-size: 1.25rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.booking-empty {
-    border-style: dashed;
-    background: var(--surface);
-}
-
-.booking-signin {
-    border-left: 4px solid var(--brand);
-}
-
-@media (max-width: 575.98px) {
-    .booking-filter-submit {
-        width: 100%;
-    }
-
-    .booking-filter-guests {
-        flex: 1 1 100%;
-    }
-
-    .time-grid {
-        grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
-    }
-}
-
-/* ---------- Restaurant home ---------- */
-.open-status {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    padding: .25rem .7rem;
-    border-radius: 999px;
-    font-size: .8rem;
-    font-weight: 600;
-}
-
-    .open-status.is-open {
-        background: var(--success-soft);
-        color: var(--success);
-    }
-
-    .open-status.is-closed {
-        background: var(--subtle);
-        color: var(--muted-strong);
-    }
-
-.open-status-dot {
-    width: .5rem;
-    height: .5rem;
-    border-radius: 50%;
-    background: currentColor;
-}
-
-.quick-book {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.25rem;
-    padding: 1.25rem 1.5rem;
-}
-
-.quick-book-text {
-    flex: 1 1 14rem;
-}
-
-.quick-book-fields {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: .75rem;
-}
-
-    .quick-book-fields > div:nth-child(1) {
-        width: 11rem;
-    }
-
-    .quick-book-fields > div:nth-child(2) {
-        width: 6rem;
-    }
-
-.how-steps {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: none;
-}
-
-.how-step {
-    position: relative;
-}
-
-.how-step-num {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    margin-bottom: .75rem;
-    border-radius: 50%;
-    background: var(--brand-soft);
-    color: var(--brand-hover);
-    font-weight: 700;
-}
-
-.location-details {
-    display: grid;
-    gap: .9rem;
-}
-
-    .location-details > div {
-        display: grid;
-        grid-template-columns: 8rem 1fr;
-        gap: .75rem;
-    }
-
-    .location-details dt {
-        color: var(--muted);
-        font-weight: 500;
-    }
-
-    .location-details dd {
-        margin: 0;
-        font-weight: 500;
-    }
-
-.other-locations li + li {
-    margin-top: .75rem;
-    padding-top: .75rem;
-    border-top: 1px solid var(--line);
-}
-
-.other-location {
-    position: relative;
-    display: block;
-    padding-right: 2rem;
-    color: var(--ink);
-    text-decoration: none;
-}
-
-    .other-location:hover {
-        color: var(--brand-hover);
-    }
-
-.other-location-go {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    transform: translateY(-50%);
-    color: var(--brand);
-}
-
-@media (max-width: 767.98px) {
-    .how-steps {
-        grid-template-columns: 1fr;
-    }
-
-    .quick-book-fields > div:nth-child(1),
-    .quick-book-fields > div:nth-child(2) {
-        flex: 1 1 8rem;
-        width: auto;
-    }
-
-    .quick-book-fields .btn {
-        flex: 1 1 100%;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .time-chip,
-    .guest-step {
-        transition: none;
-    }
 }
 
 .booking-card {
@@ -2898,5 +2457,584 @@ html {
     .card {
         box-shadow: none !important;
         border: 1px solid #999 !important;
+    }
+}
+
+/* ==========================================================================
+   Booking and restaurant home refresh
+   ========================================================================== */
+
+/* ---------- Booking page ---------- */
+.booking-panel {
+    max-width: 46rem;
+    margin: 0 auto;
+}
+
+.booking-kicker {
+    color: var(--brand);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.booking-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+/* Progress: Time -> Review -> Deposit */
+.booking-steps {
+    display: flex;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+}
+
+.booking-steps li {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .25rem;
+    border-bottom: 3px solid var(--line);
+    color: var(--muted);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.booking-steps li.is-current {
+    border-bottom-color: var(--brand);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.booking-steps li.is-done {
+    border-bottom-color: var(--success);
+    color: var(--success);
+}
+
+.booking-steps-num {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--field);
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.booking-steps li.is-current .booking-steps-num {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff;
+}
+
+.booking-steps li.is-done .booking-steps-num {
+    border-color: var(--success);
+    background: var(--success);
+    color: #fff;
+}
+
+.booking-filters .card-body {
+    padding: 1.25rem;
+}
+
+.booking-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.booking-filter-date {
+    flex: 1 1 12rem;
+}
+
+.booking-filter-guests {
+    flex: 0 0 auto;
+}
+
+.booking-filter-submit {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+}
+
+/* Guests: − count + */
+.guest-stepper {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--field);
+    overflow: hidden;
+}
+
+.guest-step {
+    width: 2.75rem;
+    border: 0;
+    background: var(--subtle);
+    color: var(--ink);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.guest-step:hover:not(:disabled) {
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+}
+
+.guest-step:disabled {
+    color: var(--line-strong);
+    cursor: not-allowed;
+}
+
+.guest-step:focus-visible,
+.guest-count:focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: -3px;
+}
+
+.guest-count {
+    width: 3.5rem;
+    border: 0;
+    border-inline: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+
+.guest-count::-webkit-outer-spin-button,
+.guest-count::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Times, grouped by part of the day */
+.booking-times legend {
+    float: none;
+    width: auto;
+}
+
+.time-group-title {
+    margin: 1rem 0 .5rem;
+    color: var(--muted-strong);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.time-group-title:first-of-type {
+    margin-top: 0;
+}
+
+.time-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: .5rem;
+}
+
+.time-chip {
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: .65rem .5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--field);
+    color: var(--ink);
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.time-chip:hover {
+    border-color: var(--brand);
+    background: var(--brand-tint);
+}
+
+.time-chip:has(.slot-radio:checked) {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff;
+    font-weight: 600;
+}
+
+.time-chip:focus-within {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+}
+
+/* The radio stays in the page for keyboards and screen readers; the chip is what is seen */
+.time-chip .slot-radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.booking-summary {
+    margin: 0;
+    padding: 1rem;
+    background: var(--subtle);
+}
+
+.booking-summary-row {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: .75rem;
+    padding: .35rem 0;
+    font-size: .95rem;
+}
+
+.booking-summary-row + .booking-summary-row {
+    border-top: 1px solid var(--line);
+}
+
+.booking-summary-row dt {
+    margin: 0;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.booking-summary-row dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.deposit-box {
+    border: 1px solid #f3d7c9;
+    background: var(--brand-tint);
+}
+
+.deposit-amount {
+    color: var(--brand-hover);
+    font-size: 1.25rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.booking-empty {
+    border-style: dashed;
+    background: var(--surface);
+}
+
+.booking-signin {
+    border-left: 4px solid var(--brand);
+}
+
+@media (max-width: 575.98px) {
+    .booking-filter-submit {
+        width: 100%;
+    }
+
+    .booking-filter-guests {
+        flex: 1 1 100%;
+    }
+
+    .time-grid {
+        grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+    }
+}
+
+/* ---------- Restaurant home ---------- */
+.open-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .7rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.open-status.is-open {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.open-status.is-closed {
+    background: var(--subtle);
+    color: var(--muted-strong);
+}
+
+.open-status-dot {
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.quick-book {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.quick-book-text {
+    flex: 1 1 14rem;
+}
+
+.quick-book-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+}
+
+.quick-book-fields > div:nth-child(1) {
+    width: 11rem;
+}
+
+.quick-book-fields > div:nth-child(2) {
+    width: 6rem;
+}
+
+.how-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+}
+
+.how-step {
+    position: relative;
+}
+
+.how-step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: .75rem;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+    font-weight: 700;
+}
+
+.location-details {
+    display: grid;
+    gap: .9rem;
+}
+
+.location-details > div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: .75rem;
+}
+
+.location-details dt {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.location-details dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+.other-locations li + li {
+    margin-top: .75rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--line);
+}
+
+.other-location {
+    position: relative;
+    display: block;
+    padding-right: 2rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.other-location:hover {
+    color: var(--brand-hover);
+}
+
+.other-location-go {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    color: var(--brand);
+}
+
+@media (max-width: 767.98px) {
+    .how-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-book-fields > div:nth-child(1),
+    .quick-book-fields > div:nth-child(2) {
+        flex: 1 1 8rem;
+        width: auto;
+    }
+
+    .quick-book-fields .btn {
+        flex: 1 1 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .time-chip,
+    .guest-step {
+        transition: none;
+    }
+}
+
+/* ==========================================================================
+   UX pass across the app: consistent focus, touch targets, images, feedback
+   ========================================================================== */
+
+/* Keyboard focus is always visible, and the same everywhere */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm, 6px);
+}
+
+/* Buttons feel responsive, and no longer jump around on press */
+.btn {
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease,
+                box-shadow .15s ease, transform .08s ease;
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn.disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* Touch targets are at least 44px tall on phones */
+@media (max-width: 767.98px) {
+    .btn {
+        min-height: 44px;
+    }
+
+    .btn-sm {
+        min-height: 38px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 44px;
+    }
+}
+
+/* Dish and menu photos: fixed 4:3 frame, filled edge to edge, with the illustration's
+   warm table colour behind it while it loads, so nothing flashes white */
+.dish-card-media,
+.menu-item-media {
+    aspect-ratio: 4 / 3;
+    background: #ead9c6;
+    overflow: hidden;
+}
+
+.dish-card-media img,
+.menu-item-media img,
+.dish-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dish-card {
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+@media (hover: hover) {
+    .dish-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(59, 42, 31, .12);
+    }
+}
+
+/* Empty states look the same on every page */
+.empty-state {
+    text-align: center;
+    padding: 2.5rem 1.25rem;
+    color: var(--muted);
+}
+
+.empty-state-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: .75rem;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+}
+
+/* Tables: readable on phones (scroll inside the card, never the page) */
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
+}
+
+.table > :not(caption) > * > * {
+    padding: .75rem .85rem;
+    vertical-align: middle;
+}
+
+.table thead th {
+    color: var(--muted-strong);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Form labels and helper text read clearly */
+.form-label {
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: .35rem;
+}
+
+.form-text {
+    color: var(--muted);
+}
+
+/* Reduce motion for people who ask for it */
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .dish-card,
+    .time-chip,
+    .guest-step {
+        transition: none !important;
+    }
+
+    .dish-card:hover {
+        transform: none;
     }
 }

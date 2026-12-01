@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of Chilli Potato">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ece1"/><stop offset="1" stop-color="#e9d6c2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="204" cy="170" rx="120" ry="31.200000000000003" fill="#3b2a1f" opacity=".16"/>
+  <ellipse cx="200" cy="160" rx="120" ry="60.0" fill="#fffdf9" stroke="#e7e1da" stroke-width="2"/>
+  <ellipse cx="200" cy="156" rx="84.0" ry="39.6" fill="#faf6f0"/>
+  <circle cx="191.9" cy="161.6" r="10.7" fill="#c9542d" opacity=".9"/>
+  <circle cx="191.8" cy="179.3" r="7.8" fill="#7a9e3c" opacity=".9"/>
+  <circle cx="195.9" cy="164.8" r="7.7" fill="#c9542d" opacity=".9"/>
+  <circle cx="166.6" cy="133.4" r="10.2" fill="#7a9e3c" opacity=".9"/>
+  <circle cx="222.9" cy="163.7" r="8.6" fill="#c9542d" opacity=".9"/>
+  <circle cx="226.2" cy="164.9" r="7.6" fill="#d9a441" opacity=".9"/>
+  <circle cx="256.4" cy="131.8" r="7.1" fill="#d9a441" opacity=".9"/>
+  <circle cx="216.9" cy="174.7" r="8.3" fill="#7a9e3c" opacity=".9"/>
+  <circle cx="258.2" cy="159.1" r="9.6" fill="#c9542d" opacity=".9"/>
+  <circle cx="115.8" cy="133.1" r="9.6" fill="#c9542d" opacity=".9"/>
+  <circle cx="284.6" cy="187.7" r="10.4" fill="#7a9e3c" opacity=".9"/>
+  <circle cx="158.2" cy="173.5" r="9.1" fill="#d9a441" opacity=".9"/>
+  <circle cx="126.9" cy="174.0" r="8.6" fill="#c9542d" opacity=".9"/>
+  <circle cx="180.7" cy="185.5" r="10.4" fill="#d9a441" opacity=".9"/>
+  <circle cx="151.3" cy="183.6" r="7.2" fill="#c9542d" opacity=".9"/>
+  <circle cx="281.7" cy="151.8" r="7.3" fill="#7a9e3c" opacity=".9"/>
+
+</svg>

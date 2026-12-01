@@ -147,7 +147,7 @@ namespace DineBook.Infrastructure.Database
                 }
             }
 
-            var imageUrl = $"https://picsum.photos/seed/{dish.PhotoSeed}/400/300";
+            var imageUrl = $"/img/dishes/{dish.PhotoSeed}.svg";
             restaurant.AddMenuItem(category?.Id, new MenuItem(dish.Name, dish.Description, dish.Price, imageUrl));
             await db.SaveChangesAsync(ct);
         }

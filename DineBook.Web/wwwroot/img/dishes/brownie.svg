@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of Chocolate Brownie">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8eee9"/><stop offset="1" stop-color="#ecd3c6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="204" cy="210" rx="110" ry="14" fill="#3b2a1f" opacity=".16"/>
+  <path d="M100 180 L160 100 L300 100 L240 180 Z" fill="#5a3322"/>
+  <path d="M100 180 L240 180 L240 210 L100 210 Z" fill="#5a3322" opacity=".85"/>
+  <path d="M240 180 L300 100 L300 130 L240 210 Z" fill="#5a3322" opacity=".7"/>
+  <path d="M120 136 q10 14 20 0 t20 0" fill="none" stroke="#f7f1e3" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <path d="M146 136 q10 14 20 0 t20 0" fill="none" stroke="#f7f1e3" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <path d="M172 136 q10 14 20 0 t20 0" fill="none" stroke="#f7f1e3" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <path d="M198 136 q10 14 20 0 t20 0" fill="none" stroke="#f7f1e3" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <path d="M224 136 q10 14 20 0 t20 0" fill="none" stroke="#f7f1e3" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <path d="M250 136 q10 14 20 0 t20 0" fill="none" stroke="#f7f1e3" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+
+</svg>

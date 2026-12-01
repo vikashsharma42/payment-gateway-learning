@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of Lemon Iced Tea">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3ea"/><stop offset="1" stop-color="#d9e5d2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="204" cy="264" rx="98.0" ry="8" fill="#3b2a1f" opacity=".16"/>
+  <path d="M130.0 70 L144.0 260 L256.0 260 L270.0 70 Z" fill="#ffffff" opacity=".55" stroke="#d9d2c9" stroke-width="2"/>
+  <path d="M139.8 123.2 L146.8 256 L253.2 256 L260.2 123.2 Z" fill="#c97b3a"/>
+  <path d="M132.8 111.8 L267.2 111.8 L263.0 123.2 L137.0 123.2 Z" fill="#f7d46b"/>
+  <rect x="169.2" y="142.2" width="19.6" height="16.8" rx="4" fill="#ffffff" opacity=".45" transform="rotate(-8 169.2 153.6)"/>
+  <rect x="197.2" y="142.2" width="19.6" height="16.8" rx="4" fill="#ffffff" opacity=".45" transform="rotate(0 197.2 153.6)"/>
+  <rect x="225.2" y="142.2" width="19.6" height="16.8" rx="4" fill="#ffffff" opacity=".45" transform="rotate(8 225.2 153.6)"/>
+  <rect x="216.8" y="-34.5" width="15.4" height="171.0" rx="5" fill="#e4572e" transform="rotate(12 216.8 70.0)"/>
+  <circle cx="232" cy="98" r="18" fill="#ffe27a" stroke="#f2c230" stroke-width="2"/>
+
+</svg>

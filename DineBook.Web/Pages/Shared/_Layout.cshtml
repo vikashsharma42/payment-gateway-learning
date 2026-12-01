@@ -31,12 +31,6 @@
 
     @if (isWorkspaceRole)
     {
-        @* Restaurant pages can define HeaderLocation; the workspace layout has no place for it *@
-        @if (IsSectionDefined("HeaderLocation"))
-        {
-            IgnoreSection("HeaderLocation");
-        }
-
         <div class="app-layout">
             <partial name="_SidebarNav" />
             <div class="app-content">
