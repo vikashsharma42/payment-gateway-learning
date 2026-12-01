@@ -3,12 +3,10 @@
 @{
     ViewData["Title"] = Model.Restaurant.Name + " · " + Model.SelectedLocation.Name;
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
-    var address = Model.SelectedLocation.Address;
     var phone = string.IsNullOrWhiteSpace(Model.SelectedLocation.Phone) ? Model.Restaurant.Phone : Model.SelectedLocation.Phone;
     var description = string.IsNullOrWhiteSpace(Model.Restaurant.Description)
         ? "Welcome to " + Model.Restaurant.Name + ". Reserve your table online and order ahead from our menu."
         : Model.Restaurant.Description;
-    var hours = Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + Model.Restaurant.ClosesAt.ToString("h:mm tt");
     var otherLocations = Model.Restaurant.ActiveLocations.Where(l => l.Id != Model.SelectedLocation.Id).OrderBy(l => l.Name).ToList();
 }
 
@@ -31,8 +29,8 @@
         <p class="venue-lede">@description</p>
 
         <ul class="venue-facts">
-            <li>@DineBook.Web.Helpers.Icons.Svg("pin", 18)<span>@address.Street, @address.City, @address.State @address.ZipCode</span></li>
-            <li>@DineBook.Web.Helpers.Icons.Svg("clock", 18)<span>Open @hours</span></li>
+            <li>@DineBook.Web.Helpers.Icons.Svg("pin", 18)<span><span>@Model.LocationAddress</span></span></li>
+            <li>@DineBook.Web.Helpers.Icons.Svg("clock", 18)<span>Open @Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + @Model.Restaurant.ClosesAt.ToString("h:mm tt");</span></li>
             @if (!string.IsNullOrWhiteSpace(phone))
             {
                 <li>@DineBook.Web.Helpers.Icons.Svg("phone", 18)<span>@phone</span></li>
@@ -139,9 +137,9 @@
             <div class="card-body">
                 <h2 id="details-heading" class="h5 mb-3">Location details</h2>
                 <dl class="location-details mb-0">
-                    <div><dt>Address</dt><dd>@address.Street, @address.City, @address.State @address.ZipCode, @address.Country</dd></div>
+                    <div><dt>Address</dt><dd>@Model.LocationAddress</dd></div>
                     <div><dt>Phone</dt><dd>@(string.IsNullOrWhiteSpace(phone) ? "Not listed" : phone)</dd></div>
-                    <div><dt>Opening hours</dt><dd>@hours</dd></div>
+                    <div><dt>Opening hours</dt><dd>@Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + @Model.Restaurant.ClosesAt.ToString("h:mm tt");</dd></div>
                 </dl>
             </div>
         </div>
