@@ -41,7 +41,7 @@ namespace DineBook.Web
         {
             // Razor Pages. Everything under /Admin needs the admin role, except sign-in and sign-out.
             services.AddHostedService<SecurityLogCleanupService>();
-            services.AddRazorPages(options =>
+            var razorPages = services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
                 options.Conventions.AllowAnonymousToPage("/Admin/Login");
@@ -53,6 +53,9 @@ namespace DineBook.Web
                 options.Conventions.AuthorizeFolder("/Staff", "StaffArea");
                 options.Conventions.AuthorizeFolder("/Manager", "ManagerOnly");
             });
+
+            if (_environment.IsDevelopment())
+                razorPages.AddRazorRuntimeCompilation();
 
             // Response caching is used by the error pages in production
             services.AddResponseCaching();

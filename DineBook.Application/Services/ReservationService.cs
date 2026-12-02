@@ -67,7 +67,7 @@ namespace DineBook.Application.Services
 
             // The public directory lists only restaurants with an open location. The admin list shows all of them.
             if (openOnly)
-                query = query.Where(r => r.IsActive && r.Locations.Any(l => l.IsActive));
+                query = query.Where(r => r.Status == RestaurantStatus.Active && r.Locations.Any(l => l.IsActive));
 
             return query
                 .OrderBy(r => r.Name)

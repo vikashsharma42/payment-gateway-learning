@@ -146,29 +146,6 @@
             </div>
         </div>
     </section>
-
-    @if (otherLocations.Count > 0)
-    {
-        <section class="col-lg-5" aria-labelledby="other-title">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h2 id="other-title" class="h5 mb-3">Other locations</h2>
-                    <ul class="other-locations list-unstyled mb-0">
-                        @foreach (var other in otherLocations)
-                        {
-                            <li>
-                                <a class="other-location" asp-page="/Restaurants/Location" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@other.Slug">
-                                    <span class="fw-semibold">@other.Name</span>
-                                    <span class="small text-muted d-block">@other.Address.Street, @other.Address.City</span>
-                                    <span class="other-location-go" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("arrow", 16)</span>
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
-            </div>
-        </section>
-    }
 </div>
 
 @section Scripts {
