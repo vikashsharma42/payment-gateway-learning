@@ -45,6 +45,7 @@ namespace DineBook.Web
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
                 options.Conventions.AllowAnonymousToPage("/Admin/Login");
+                options.Conventions.AllowAnonymousToPage("/Restaurants/LocationLogin");
                 options.Conventions.AllowAnonymousToPage("/Admin/Logout");
 
                 // Each dashboard is limited to its own role. Restaurant scope is checked on each page.
@@ -74,16 +75,16 @@ namespace DineBook.Web
                 .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
                 {
-                    // There is no single sign-in page. Administrators sign in at /admin/login, and customers, staff and
-                    // managers at /{slug}/{locationSlug}/login, so the address asked for decides where to send the visitor.
+                    // Sign-in addresses: /admin/login for administrators, /{restaurant}/{location}/login for everyone else.
+                    // See SignInRedirect for how a visitor without a session is sent to the right one.
                     options.Events.OnRedirectToLogin = context =>
                     {
-                        context.Response.Redirect(SignInAddress.For(context.Request, denied: false));
+                        context.Response.Redirect(SignInRedirect.Url(context.Request, denied: false));
                         return Task.CompletedTask;
                     };
                     options.Events.OnRedirectToAccessDenied = context =>
                     {
-                        context.Response.Redirect(SignInAddress.For(context.Request, denied: true));
+                        context.Response.Redirect(SignInRedirect.Url(context.Request, denied: true));
                         return Task.CompletedTask;
                     };
 

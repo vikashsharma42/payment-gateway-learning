@@ -76,7 +76,7 @@
                         }
                         else
                         {
-                            <a asp-page="/Restaurants/SignIn" asp-route-slug="@restaurantSlug">Sign in</a>
+                            <a asp-page="/Restaurants/Login" asp-route-slug="@restaurantSlug">Sign in</a>
                         }
                     }
                     else
@@ -84,7 +84,7 @@
                         <a asp-page="/Directory">Restaurants</a>
                         @if (!DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User))
                         {
-                            <a asp-page="/Admin/Login">Sign in</a>
+                            <a asp-page="/Admin/Login">Admin sign in</a>
                         }
                     }
                     @if (DineBook.Web.Infrastructure.CurrentUser.IsSignedIn(User))

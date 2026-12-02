@@ -237,7 +237,7 @@ namespace DineBook.Web.Pages.Reservations
 
             // Only customers of this restaurant can open a booking
             if (!IsCustomerOf(Restaurant.Id))
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
 
             // The account must own the booking. Another account's booking looks the same as a missing one.
             Reservation = await _reservations.FindOwnBookingAsync(UserId, Code, ct);

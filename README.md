@@ -30,13 +30,13 @@ Restaurants are reached by their **slug** (for example `spice-garden`). Each res
 | `/{slug}/{locationSlug}/Reservations/{code}` | Signed-in customer who owns the booking | Booking details, change party size or special requests, cancel, pre-order food, pay. No phone number is asked again. |
 | `/{slug}/{locationSlug}/Reservations/{code}/Deposit` | Signed-in customer of that restaurant | Pays the booking deposit that secures the table. The amount comes from the server. |
 | `/{slug}/{locationSlug}/Checkout/{id}` | Signed-in customer who owns the booking | Pays one food order through Cashfree. `{id}` is the order's public GUID. Another account's order gives "not found". |
-| `/{slug}/{locationSlug}/login` | Everyone | Sign in for **customers, staff and managers** of that restaurant. Customers land on that location's page; staff and managers land on the staff dashboard with that location selected. |
-| `/{slug}/Login` | Everyone | Forwards to the sign-in of the restaurant's default location. |
+| `/{slug}/{locationSlug}/Login` | Everyone | Sign-in for customers, staff and managers of that restaurant, from one of its locations (for example `/spice-garden/main/login`). A customer lands back on that location. |
+| `/{slug}/Login` | Everyone | Old address. Forwards to the restaurant's default location sign-in, keeping `ReturnUrl`. |
 | `/{slug}/Registration` | Everyone | Create a customer account at that restaurant. |
 | `/{slug}/Profile` | Signed-in customer | Edit name and phone. |
 | `/{slug}/Orders` | Signed-in customer | The customer's food orders at that restaurant. |
 | `/customer`, `/Customer/Reservations`, `/Customer/Payments` | Signed-in customer | The customer's home, bookings and payments. |
-| `/admin/login` | Administrators | The only sign-in for administrators. `/Login` forwards here. |
+| `/admin/login` | Administrators | Sign-in for administrators only. Administrators cannot sign in at a restaurant address, and customers, staff and managers cannot sign in here. |
 | `/Logout` | Signed-in users | Sign-out. Every Sign out button opens a confirmation popup ("Are you sure you want to logout?"). This page is the fallback. `/Admin/Logout` forwards here. |
 | `/Staff`, `/Staff/Dashboard`, `/Staff/Reservations`, `/Staff/Orders` | Staff and managers | Choose a location; seat, complete or mark no-show bookings; serve or cancel food orders. |
 | `/Manager/...` | Managers | Dashboard, bookings, orders, menu, tables, locations, restaurant details, and tax and access-fee rates. |

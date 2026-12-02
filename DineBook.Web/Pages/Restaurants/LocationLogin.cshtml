@@ -1,0 +1,19 @@
+@page "/{slug}/{locationSlug}/login"
+@model DineBook.Web.Pages.LoginModel
+@{
+    ViewData["Title"] = "Sign in · " + Model.Restaurant.Name + " · " + Model.Location.Name;
+}
+
+<div class="auth-split">
+    <div class="auth-form-panel">
+        <p class="auth-kicker">@Model.Restaurant.Name · @Model.Location.Name</p>
+        <h1 class="auth-title">Welcome to <span>@Model.Restaurant.Name</span></h1>
+        <p class="auth-sub">Sign in to manage your bookings and orders.</p>
+
+        <partial name="_SignInForm" model="Model" />
+
+        <p class="auth-switch">Don't have an account? <a asp-page="/Restaurants/Registration" asp-route-slug="@Model.Restaurant.Slug">Sign up</a></p>
+        <p class="auth-skip"><a asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Location.Slug">Skip to menu</a></p>
+    </div>
+    <div class="auth-media" aria-hidden="true"></div>
+</div>

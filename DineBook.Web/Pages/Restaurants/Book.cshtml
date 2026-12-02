@@ -34,7 +34,7 @@
             <h3 class="h6 mb-1">Sign in to book</h3>
             <p class="text-muted small mb-3">Bookings are made in your account at @Model.Restaurant.Name, so you won't need to type your details again.</p>
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-brand" asp-page="/Restaurants/Login" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-ReturnUrl="@returnUrl">Sign in</a>
+                <a class="btn btn-brand" asp-page="/Restaurants/LocationLogin" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug" asp-route-ReturnUrl="@returnUrl">Sign in</a>
                 <a class="btn btn-outline-secondary" asp-page="/Restaurants/Registration" asp-route-slug="@Model.Restaurant.Slug">Create account</a>
             </div>
         </div>
