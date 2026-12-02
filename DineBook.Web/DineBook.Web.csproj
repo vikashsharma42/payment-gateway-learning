@@ -17,4 +17,9 @@
     <ProjectReference Include="..\DineBook.Common\DineBook.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Build-time checks for sync-over-async (VSTHRD002) and async void (VSTHRD100, VSTHRD101). See .editorconfig. -->
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15" PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>

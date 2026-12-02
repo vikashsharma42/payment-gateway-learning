@@ -62,9 +62,7 @@ namespace DineBook.Web.Pages.Restaurants
 
         public Location SelectedLocation { get; private set; }
 
-        public string LocationAddress { get; set; }
-
-        // Dishes with a photo, from the restaurant's live menu. Empty when none has one.
+        // Dishes with a photo, from this location's live menu. Empty when none has one.
         public IReadOnlyList<MenuItem> FeaturedItems { get; private set; } = Array.Empty<MenuItem>();
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
@@ -78,21 +76,11 @@ namespace DineBook.Web.Pages.Restaurants
             if (SelectedLocation is null)
                 return NotFound();
 
-            LocationAddress = string.Join(", ",
-                new[]
-                {
-                    SelectedLocation.Address.Street,
-                    SelectedLocation.Address.City,
-                    SelectedLocation.Address.State,
-                    SelectedLocation.Address.Country,
-                    SelectedLocation.Address.ZipCode
-                }.Where(x => !string.IsNullOrWhiteSpace(x)));
-
             var now = _reservations.LocalNow();
             Today = DateOnly.FromDateTime(now);
             SetOpeningStatus(TimeOnly.FromDateTime(now));
 
-            var dishes = await _menu.GetAvailableItemsAsync(Restaurant.Id, ct);
+            var dishes = await _menu.GetAvailableItemsAsync(Restaurant.Id, SelectedLocation.Id, ct);
             FeaturedItems = dishes
                 .Where(d => !string.IsNullOrWhiteSpace(d.ImageUrl))
                 .Take(FeaturedDishCount)
@@ -107,13 +95,12 @@ namespace DineBook.Web.Pages.Restaurants
             var opens = Restaurant.OpensAt;
             var closes = Restaurant.ClosesAt;
 
-            IsOpenNow = closes > opens ? time >= opens && time < closes : time >= opens || time < closes;
-
-            if (IsOpenNow)
+            if (time >= opens && time < closes)
             {
+                IsOpenNow = true;
                 OpeningStatus = "Open now · until " + closes.ToString("h:mm tt", CultureInfo.InvariantCulture);
             }
-            else if (closes > opens && time < opens)
+            else if (time < opens)
             {
                 OpeningStatus = "Opens at " + opens.ToString("h:mm tt", CultureInfo.InvariantCulture);
             }

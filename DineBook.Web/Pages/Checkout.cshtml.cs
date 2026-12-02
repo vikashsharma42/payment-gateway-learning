@@ -151,7 +151,12 @@ namespace DineBook.Web.Pages
 
                 // Post/Redirect/Get: a refresh shows this session instead of creating another payment
                 TempData[PendingKey] = JsonSerializer.Serialize(pending);
-                return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, id });
+                return RedirectToPage(new
+                {
+                    slug = Slug,
+                    locationSlug = string.IsNullOrEmpty(BookingLocationSlug) ? LocationSlug : BookingLocationSlug,
+                    id
+                });
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

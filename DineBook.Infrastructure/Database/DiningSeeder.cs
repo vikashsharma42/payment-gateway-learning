@@ -113,42 +113,46 @@ namespace DineBook.Infrastructure.Database
 
         private static async Task SeedMenuAsync(ApplicationDbContext db, string restaurantName, IEnumerable<SampleDish> dishes, CancellationToken ct)
         {
-            var restaurant = await db.Restaurants.Include(r => r.MenuCategories)
+            var restaurant = await db.Restaurants.Include(r => r.Locations).Include(r => r.MenuCategories)
                 .SingleAsync(r => r.Name == restaurantName, ct);
 
-            // Every name already on this menu, removed dishes included, so a dish the staff removed is not added back
-            var existing = await db.MenuItems.AsNoTracking()
-                .Where(m => m.RestaurantId == restaurant.Id)
-                .Select(m => m.Name)
-                .ToListAsync(ct);
-
-            foreach (var dish in dishes)
+            // Each location has its own menu, so the sample dishes are added to every location
+            foreach (var location in restaurant.Locations)
             {
-                if (existing.Contains(dish.Name))
-                    continue;
+                // Every name already on this location's menu, removed dishes included, so a dish the staff removed is not added back
+                var existing = await db.MenuItems.AsNoTracking()
+                    .Where(m => m.LocationId == location.Id)
+                    .Select(m => m.Name)
+                    .ToListAsync(ct);
 
-                await AddDishAsync(db, restaurant, dish, ct);
+                foreach (var dish in dishes)
+                {
+                    if (existing.Contains(dish.Name))
+                        continue;
+
+                    await AddDishAsync(db, restaurant, location.Id, dish, ct);
+                }
             }
         }
 
-        private static async Task AddDishAsync(ApplicationDbContext db, Restaurant restaurant, SampleDish dish, CancellationToken ct)
+        private static async Task AddDishAsync(ApplicationDbContext db, Restaurant restaurant, long locationId, SampleDish dish, CancellationToken ct)
         {
             MenuCategory category = null;
 
             if (!string.IsNullOrWhiteSpace(dish.Category))
             {
-                category = restaurant.MenuCategories.FirstOrDefault(c => c.Name == dish.Category);
+                category = restaurant.MenuCategories.FirstOrDefault(c => c.LocationId == locationId && c.Name == dish.Category);
                 if (category is null)
                 {
                     // The category must be saved first: a dish is filed under the category's id
                     category = new MenuCategory(dish.Category);
-                    restaurant.AddMenuCategory(category);
+                    restaurant.AddMenuCategory(locationId, category);
                     await db.SaveChangesAsync(ct);
                 }
             }
 
             var imageUrl = $"/img/dishes/{dish.PhotoSeed}.svg";
-            restaurant.AddMenuItem(category?.Id, new MenuItem(dish.Name, dish.Description, dish.Price, imageUrl));
+            restaurant.AddMenuItem(locationId, category?.Id, new MenuItem(dish.Name, dish.Description, dish.Price, imageUrl));
             await db.SaveChangesAsync(ct);
         }
     }

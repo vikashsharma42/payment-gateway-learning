@@ -137,7 +137,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             try
             {
-                await _admin.AddMenuItemAsync(Id, NewItem.ItemName, NewItem.ItemDescription, NewItem.ItemCategory, NewItem.ItemPrice, ct);
+                await _admin.AddMenuItemAsync(Id, LocationId, NewItem.ItemName, NewItem.ItemDescription, NewItem.ItemCategory, NewItem.ItemPrice, ct);
                 ToastSuccess($"{NewItem.ItemName.Trim()} added to the menu.");
             }
             catch (DomainException ex)
@@ -208,7 +208,9 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 ? Array.Empty<Table>()
                 : Restaurant.TablesAt(SelectedLocation.Id).OrderBy(t => t.Label).ToList();
 
-            Menu = await _admin.GetMenuAsync(Id, ct);
+            Menu = SelectedLocation is null
+                ? Array.Empty<MenuItem>()
+                : await _admin.GetMenuAsync(Id, SelectedLocation.Id, ct);
             return true;
         }
     }

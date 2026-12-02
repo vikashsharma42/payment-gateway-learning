@@ -22,9 +22,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         [BindProperty]
         public RestaurantCreateDto Input { get; set; } = new();
 
-        public void OnGet()
-        {
-        }
+        public Task OnGetAsync(CancellationToken ct) => Task.CompletedTask;
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {

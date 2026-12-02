@@ -39,9 +39,17 @@ namespace DineBook.Application.Services
 
             var ids = merged.Select(m => m.MenuItemId).ToList();
 
-            // Items must belong to this booking's restaurant. Anything else is treated as not found.
+            // Each location has its own menu: items must be on the menu of the location this booking is at.
+            // The table is read without the soft-delete filter, because a booking keeps a table that was removed later.
+            var locationId = await _db.Tables.IgnoreQueryFilters()
+                .Where(t => t.Id == reservation.TableId)
+                .Select(t => t.LocationId)
+                .FirstAsync(ct);
+
+            // Anything else (another restaurant's or another location's dish) is treated as not found.
             var menu = await _db.MenuItems.AsNoTracking()
-                .Where(m => ids.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId && m.IsAvailable)
+                .Where(m => ids.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId
+                    && m.LocationId == locationId && m.IsAvailable && m.DeletedAt == null)
                 .ToDictionaryAsync(m => m.Id, ct);
 
             var order = new Orders();

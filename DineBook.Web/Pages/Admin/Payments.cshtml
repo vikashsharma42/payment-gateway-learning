@@ -25,6 +25,7 @@ else
                     <th scope="col">Customer email</th>
                     <th scope="col" class="text-end">Amount</th>
                     <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -43,10 +44,47 @@ else
                                 <span class="small text-muted ms-1">Refund @payment.RefundId</span>
                             }
                         </td>
+                        <td class="text-end">
+                            @if (PaymentsModel.CanRefund(payment))
+                            {
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#refund-modal"
+                                        data-order="@payment.GatewayOrderId"
+                                        data-amount="@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)">
+                                    @(string.IsNullOrEmpty(payment.RefundId) ? "Refund" : "Retry refund")
+                                </button>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
     <partial name="_Pager" model="Model.Payments" />
+
+    <div class="modal fade" id="refund-modal" tabindex="-1" aria-labelledby="refund-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="Refund" class="modal-content" data-submit-once>
+                <div class="modal-header">
+                    <h2 class="h5 modal-title" id="refund-title">Refund this payment?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">The full amount, <strong id="refund-amount"></strong>, goes back to the customer through Cashfree. This can't be undone.</p>
+                    <p class="text-muted small mb-0">The food order's own status is not changed. Refunding a payment for a booking deposit does not cancel the booking.</p>
+                    <input type="hidden" name="gatewayOrderId" id="refund-order" />
+                    <input type="hidden" name="pageNumber" value="@Model.Payments.Page" />
+                    <input type="hidden" name="pageSize" value="@Model.Payments.PageSize" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep payment</button>
+                    <button type="submit" class="btn btn-danger">Refund</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/admin-refund.js" asp-append-version="true" defer></script>
 }

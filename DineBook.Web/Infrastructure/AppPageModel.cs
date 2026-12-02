@@ -82,8 +82,8 @@ namespace DineBook.Web.Infrastructure
 
         // Where a signed-in user goes next. Every sign-in page uses this one rule.
         // A safe ReturnUrl wins. Admins go to their dashboard, staff and managers to the staff dashboard,
-        // and customers to their restaurant. Null means there is nowhere to go, so the caller keeps the sign-in page.
-        protected IActionResult RedirectAfterSignIn(UserRole role, string restaurantSlug, string returnUrl)
+        // and customers to the location they signed in at. Null means there is nowhere to go, so the caller keeps the sign-in page.
+        protected IActionResult RedirectAfterSignIn(UserRole role, string restaurantSlug, string locationSlug, string returnUrl)
         {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return LocalRedirect(returnUrl);
@@ -96,9 +96,12 @@ namespace DineBook.Web.Infrastructure
                 case UserRole.Manager:
                     return RedirectToPage("/Staff/Dashboard");
                 default:
-                    return string.IsNullOrEmpty(restaurantSlug)
-                        ? null
-                        : RedirectToPage("/Restaurants/Index", new { slug = restaurantSlug });
+                    if (string.IsNullOrEmpty(restaurantSlug))
+                        return null;
+
+                    return string.IsNullOrEmpty(locationSlug)
+                        ? RedirectToPage("/Restaurants/Index", new { slug = restaurantSlug })
+                        : RedirectToPage("/Restaurants/Location", new { slug = restaurantSlug, locationSlug });
             }
         }
 

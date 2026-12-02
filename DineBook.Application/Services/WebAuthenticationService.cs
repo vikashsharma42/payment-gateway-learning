@@ -71,8 +71,11 @@ namespace DineBook.Application.Services
             return user;
         }
 
-        public async Task LogoutAsync()
+        public async Task LogoutAsync(CancellationToken ct = default)
         {
+            // SignOutAsync takes no token, so honour cancellation before starting
+            ct.ThrowIfCancellationRequested();
+
             var context = _httpContextAccessor.HttpContext ?? throw new InvalidOperationException("HTTP context is unavailable.");
 
             await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

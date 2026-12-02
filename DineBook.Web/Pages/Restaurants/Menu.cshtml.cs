@@ -10,7 +10,7 @@ using DineBook.Web.Infrastructure;
 
 namespace DineBook.Web.Pages.Restaurants
 {
-    // /{slug}/{locationSlug}/menu: the dishes available at the restaurant
+    // /{slug}/{locationSlug}/menu: the dishes available at this location (each location has its own menu)
     public class MenuModel : AppPageModel
     {
         private readonly IReservationService _reservations;
@@ -45,7 +45,7 @@ namespace DineBook.Web.Pages.Restaurants
             if (SelectedLocation is null)
                 return NotFound();
 
-            Menu = await _menu.GetAvailableItemsAsync(Restaurant.Id, ct);
+            Menu = await _menu.GetAvailableItemsAsync(Restaurant.Id, SelectedLocation.Id, ct);
             return Page();
         }
     }

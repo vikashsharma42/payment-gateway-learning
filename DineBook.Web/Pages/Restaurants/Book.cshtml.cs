@@ -62,6 +62,9 @@ namespace DineBook.Web.Pages.Restaurants
 
         public DateOnly Today => DateOnly.FromDateTime(_reservations.LocalNow());
 
+        // The last day a table can be booked (the server enforces the same limit)
+        public DateOnly LastBookableDay => Today.AddDays(_dining.MaxAdvanceDays);
+
         // The booking is made in this account's name
         public string BookingName => CurrentUserName;
 
@@ -88,7 +91,7 @@ namespace DineBook.Web.Pages.Restaurants
             // Booking is for this restaurant's customers. Anyone else is sent to sign in here, then back to this page.
             IsSignedIn = IsCustomerOf(Restaurant.Id);
             if (!IsSignedIn)
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/Login", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
 
             Input.Date ??= Today;
 

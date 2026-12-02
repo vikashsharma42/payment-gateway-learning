@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin
 {
@@ -10,8 +12,10 @@ namespace DineBook.Web.Pages.Admin
     [AllowAnonymous]
     public class LogoutModel : PageModel
     {
-        public IActionResult OnGet() => RedirectToPage("/Logout");
+        public Task<IActionResult> OnGetAsync(CancellationToken ct) =>
+            Task.FromResult<IActionResult>(RedirectToPage("/Logout"));
 
-        public IActionResult OnPost() => RedirectToPagePreserveMethod("/Logout");
+        public Task<IActionResult> OnPostAsync(CancellationToken ct) =>
+            Task.FromResult<IActionResult>(RedirectToPagePreserveMethod("/Logout"));
     }
 }

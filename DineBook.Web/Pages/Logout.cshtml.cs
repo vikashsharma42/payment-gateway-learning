@@ -66,20 +66,26 @@ namespace DineBook.Web.Pages
         {
             // Resolved before signing out, while the request still names the restaurant the user is viewing
             var isCustomer = IsAuthenticated && CurrentUserRole == UserRole.Customer;
+            var isAdmin = IsAdmin;
+            var ownRestaurantSlug = CurrentUser.RestaurantSlug(User);
             var restaurant = await ResolveRestaurantAsync(ct);
 
-            await _authentication.LogoutAsync();
+            await _authentication.LogoutAsync(ct);
 
             // The chosen staff location belongs to the session that is ending
             Response.Cookies.Delete(Staff.IndexModel.LocationCookie);
 
             ToastSuccess("You have signed out.");
 
-            // Customers return to the restaurant they were viewing; everyone else goes to the sign-in page
+            // Customers return to the restaurant they were viewing. Administrators go to /admin/login.
+            // Staff and managers go to their own restaurant's sign-in.
             if (isCustomer && restaurant is not null)
                 return RedirectToPage("/Restaurants/Index", new { slug = restaurant.Slug });
 
-            return RedirectToPage("/Login");
+            if (!isAdmin && !string.IsNullOrEmpty(ownRestaurantSlug))
+                return RedirectToPage("/Restaurants/SignIn", new { slug = ownRestaurantSlug });
+
+            return RedirectToPage("/Admin/Login");
         }
 
         // The restaurant named by ?slug=, only when the address is well formed and the restaurant is open.

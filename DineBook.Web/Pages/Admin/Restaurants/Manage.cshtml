@@ -142,11 +142,12 @@
     <section class="col-lg-7" aria-labelledby="menu-heading">
         <div class="card shadow-sm">
             <div class="card-body">
-                <h2 id="menu-heading" class="h5">Menu</h2>
+                <h2 id="menu-heading" class="h5">Menu: @Model.SelectedLocation?.Name</h2>
+                <p class="small text-muted">Each location has its own menu. These dishes are shown, and can be ordered, only at this location.</p>
 
                 @if (Model.Menu.Count == 0)
                 {
-                    <p class="text-muted">The menu is empty. Add a dish below so customers can order.</p>
+                    <p class="text-muted">This location's menu is empty. Add a dish below so customers can order.</p>
                 }
                 else
                 {

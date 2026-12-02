@@ -176,10 +176,10 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
-        public async Task<IReadOnlyList<MenuItem>> GetMenuAsync(long restaurantId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<MenuItem>> GetMenuAsync(long restaurantId, long locationId, CancellationToken ct = default)
         {
             return await _db.MenuItems.AsNoTracking()
-                .Where(m => m.RestaurantId == restaurantId && m.DeletedAt == null)
+                .Where(m => m.RestaurantId == restaurantId && m.LocationId == locationId && m.DeletedAt == null)
                 .OrderBy(m => m.MenuCategoryId == null)
                 .ThenBy(m => m.MenuCategory.Name)
                 .ThenBy(m => m.Name)
@@ -187,11 +187,16 @@ namespace DineBook.Application.Services
         }
 
         public async Task<MenuItem> AddMenuItemAsync(
-            long restaurantId, string name, string description, string category, decimal price,
+            long restaurantId, long locationId, string name, string description, string category, decimal price,
             CancellationToken ct = default)
         {
-            var restaurant = await _db.Restaurants.Include(r => r.MenuCategories).FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
+            var restaurant = await _db.Restaurants.Include(r => r.Locations).Include(r => r.MenuCategories)
+                .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
+
+            // The location must be one of this restaurant's (a manager cannot add to another restaurant's location)
+            if (restaurant.Locations.All(l => l.Id != locationId))
+                throw new DomainException("Location not found.");
 
             // The category is optional. A dish without one is listed under "Other".
             var categoryName = (category ?? string.Empty).Trim();
@@ -200,12 +205,12 @@ namespace DineBook.Application.Services
             if (categoryName.Length > 0)
             {
                 var menuCategory = restaurant.MenuCategories
-                    .FirstOrDefault(c => c.Name == categoryName);
+                    .FirstOrDefault(c => c.LocationId == locationId && c.Name == categoryName);
 
                 if (menuCategory is null)
                 {
                     menuCategory = new MenuCategory(categoryName);
-                    restaurant.AddMenuCategory(menuCategory);
+                    restaurant.AddMenuCategory(locationId, menuCategory);
 
                     // Saved first so the category has its id
                     await _db.SaveChangesAsync(ct);
@@ -215,7 +220,7 @@ namespace DineBook.Application.Services
             }
 
             var item = new MenuItem(name, description, price);
-            restaurant.AddMenuItem(categoryId, item);
+            restaurant.AddMenuItem(locationId, categoryId, item);
             await _db.SaveChangesAsync(ct);
 
             return item;

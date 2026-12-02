@@ -2,7 +2,9 @@ namespace DineBook.Payments.Gateway
 {
     public record PaymentOrderResult(string OrderId, string PaymentSessionId, decimal Amount, string Currency);
 
-    public record PaymentStatusResult(string OrderId, string Status)
+    // OrderAmount and Currency are Cashfree's order_amount and order_currency. Callers compare them with the stored
+    // payment before marking it paid. Null when the gateway did not report them, which callers treat as a mismatch.
+    public record PaymentStatusResult(string OrderId, string Status, decimal? OrderAmount = null, string Currency = null)
     {
         public bool IsPaid => Status == "PAID";
     }

@@ -5,7 +5,7 @@ using System;
 
 namespace DineBook.Domain.Entities
 {
-    // A dish on one restaurant's menu. Orders copy the name and price, so later edits do not change past orders.
+    // A dish on one location's menu. Orders copy the name and price, so later edits do not change past orders.
     // Added through Restaurant.AddMenuItem.
     public class MenuItem : Entity, IAuditableEntity
     {
@@ -29,6 +29,9 @@ namespace DineBook.Domain.Entities
         }
 
         public long RestaurantId { get; internal set; }
+
+        // The location whose menu lists this dish. The same dish at another location is a separate row.
+        public long LocationId { get; internal set; }
 
         // Null for a dish without a category. Such dishes are listed under "Other".
         public long? MenuCategoryId { get; internal set; }
@@ -63,6 +66,8 @@ namespace DineBook.Domain.Entities
         public string UpdatedBy { get; set; }
 
         public virtual Restaurant Restaurant { get; private set; }
+
+        public virtual Location Location { get; private set; }
 
         public virtual MenuCategory MenuCategory { get; private set; }
 

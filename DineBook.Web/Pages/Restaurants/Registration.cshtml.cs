@@ -52,7 +52,7 @@ namespace DineBook.Web.Pages.Restaurants
         }
 
         // Live check while typing. GET, so it does not use up the sign-up rate limit.
-        public async Task<JsonResult> OnGetIsEmailAvailable(string email, CancellationToken ct)
+        public async Task<JsonResult> OnGetIsEmailAvailableAsync(string email, CancellationToken ct)
         {
             if (!await LoadRestaurantAsync(ct))
                 return new JsonResult(new { available = false });

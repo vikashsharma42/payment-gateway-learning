@@ -39,6 +39,7 @@ namespace DineBook.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
+            // Razor Pages. Everything under /Admin needs the admin role, except sign-in and sign-out.
             services.AddHostedService<SecurityLogCleanupService>();
             services.AddRazorPages(options =>
             {
@@ -46,6 +47,7 @@ namespace DineBook.Web
                 options.Conventions.AllowAnonymousToPage("/Admin/Login");
                 options.Conventions.AllowAnonymousToPage("/Admin/Logout");
 
+                // Each dashboard is limited to its own role. Restaurant scope is checked on each page.
                 options.Conventions.AuthorizeFolder("/Customer", "CustomerOnly");
                 options.Conventions.AuthorizeFolder("/Staff", "StaffArea");
                 options.Conventions.AuthorizeFolder("/Manager", "ManagerOnly");
@@ -72,13 +74,27 @@ namespace DineBook.Web
                 .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
                 {
-                    options.LoginPath = "/Login";
-                    options.AccessDeniedPath = "/Login?Denied=true";
+                    // There is no single sign-in page. Administrators sign in at /admin/login, and customers, staff and
+                    // managers at /{slug}/{locationSlug}/login, so the address asked for decides where to send the visitor.
+                    options.Events.OnRedirectToLogin = context =>
+                    {
+                        context.Response.Redirect(SignInAddress.For(context.Request, denied: false));
+                        return Task.CompletedTask;
+                    };
+                    options.Events.OnRedirectToAccessDenied = context =>
+                    {
+                        context.Response.Redirect(SignInAddress.For(context.Request, denied: true));
+                        return Task.CompletedTask;
+                    };
 
                     options.Cookie.Name = "DineBook.Auth";
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
+                    // Lax, not Strict: the payment gateway sends the browser back to /Payment/Result with a
+                    // cross-site navigation, and browsers drop Strict cookies on that request, so the customer
+                    // looked signed out after paying. Lax still sends the cookie on top-level GET navigations
+                    // only; cross-site POSTs (CSRF) do not get it, and form posts are also checked by antiforgery.
                     options.Cookie.SameSite = SameSiteMode.Lax;
                     options.Cookie.IsEssential = true;
 
@@ -162,8 +178,7 @@ namespace DineBook.Web
 
         public void Configure(IApplicationBuilder app)
         {
-            // Database scripts must already be applied
-            SeedDataAsync(app.ApplicationServices).GetAwaiter().GetResult();
+            // Seeding runs in Program.cs, awaited before the host starts. Database scripts must already be applied.
 
             if (_environment.IsDevelopment())
             {
@@ -247,7 +262,8 @@ namespace DineBook.Web
             context.Connection.RemoteIpAddress?.ToString()
             ?? "unknown";
 
-        private async Task SeedDataAsync(IServiceProvider services)
+        // Called by Program.cs before the host runs, so startup never blocks on the database
+        internal static async Task SeedDataAsync(IServiceProvider services, IHostEnvironment environment)
         {
             await using var scope = services.CreateAsyncScope();
 
@@ -255,7 +271,7 @@ namespace DineBook.Web
             await scope.ServiceProvider.GetRequiredService<AdminAccountSeeder>().SeedAsync();
 
             // Seed sample restaurants in development
-            if (_environment.IsDevelopment())
+            if (environment.IsDevelopment())
             {
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();

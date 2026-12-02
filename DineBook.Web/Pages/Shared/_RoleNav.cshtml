@@ -25,7 +25,7 @@
 @if (slug is not null && (!signedIn || (role == UserRole.Customer && !accountHere)))
 {
     <a class="link-light" asp-page="/Restaurants/Registration" asp-route-slug="@slug">Create account</a>
-    <a class="link-light" asp-page="/Restaurants/Login" asp-route-slug="@slug">Sign in</a>
+    <a class="link-light" asp-page="/Restaurants/SignIn" asp-route-slug="@slug">Sign in</a>
 }
 
 @if (signedIn)

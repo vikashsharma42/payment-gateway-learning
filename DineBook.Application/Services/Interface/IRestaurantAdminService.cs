@@ -44,11 +44,12 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Soft-deletes a table. Past bookings keep it; new bookings no longer use it.</summary>
         Task RemoveTableAsync(long restaurantId, long tableId, CancellationToken ct = default);
 
-        /// <summary>All active items for a restaurant, including unavailable ones.</summary>
-        Task<IReadOnlyList<MenuItem>> GetMenuAsync(long restaurantId, CancellationToken ct = default);
+        /// <summary>All active items on one location's menu, including unavailable ones.</summary>
+        Task<IReadOnlyList<MenuItem>> GetMenuAsync(long restaurantId, long locationId, CancellationToken ct = default);
 
+        /// <summary>Adds a dish to one location's menu. The location must belong to the restaurant.</summary>
         Task<MenuItem> AddMenuItemAsync(
-            long restaurantId, string name, string description, string category, decimal price,
+            long restaurantId, long locationId, string name, string description, string category, decimal price,
             CancellationToken ct = default);
 
         Task SetMenuItemAvailabilityAsync(long menuItemId, bool available, CancellationToken ct = default);

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.OutputCaching;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages
 {
@@ -13,7 +15,7 @@ namespace DineBook.Web.Pages
 
         public string ErrorDescription { get; set; }
 
-        public void OnGet(int statusCode)
+        public Task OnGetAsync(int statusCode, CancellationToken ct)
         {
             ErrorStatusCode = statusCode;
 
@@ -49,6 +51,8 @@ namespace DineBook.Web.Pages
                     ErrorDescription = "The server is not ready to handle the request. Common causes are a server that is down for maintenance or that is overloaded.";
                     break;
             }
+
+            return Task.CompletedTask;
         }
     }
 }

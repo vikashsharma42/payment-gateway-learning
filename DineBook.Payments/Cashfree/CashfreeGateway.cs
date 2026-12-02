@@ -108,8 +108,19 @@ namespace DineBook.Payments.Cashfree
                     if (res.IsSuccessStatusCode)
                     {
                         using var doc = JsonDocument.Parse(raw);
-                        var status = doc.RootElement.GetProperty("order_status").GetString() ?? "UNKNOWN";
-                        return new PaymentStatusResult(orderId, status);
+                        var root = doc.RootElement;
+                        var status = root.GetProperty("order_status").GetString() ?? "UNKNOWN";
+
+                        // order_amount is what Cashfree will collect. PaymentService checks it against the stored
+                        // amount, as the webhook does, so a PAID status alone never marks a payment paid.
+                        decimal? amount = root.TryGetProperty("order_amount", out var a) && a.ValueKind == JsonValueKind.Number
+                            ? a.GetDecimal()
+                            : null;
+                        var currency = root.TryGetProperty("order_currency", out var c) && c.ValueKind == JsonValueKind.String
+                            ? c.GetString()
+                            : null;
+
+                        return new PaymentStatusResult(orderId, status, amount, currency);
                     }
 
                     if (!IsTransient(res.StatusCode) || attempt == MaxStatusAttempts)

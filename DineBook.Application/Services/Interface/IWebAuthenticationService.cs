@@ -12,6 +12,6 @@ namespace DineBook.Application.Services.Interface
         /// </summary>
         Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default);
 
-        Task LogoutAsync();
+        Task LogoutAsync(CancellationToken ct = default);
     }
 }

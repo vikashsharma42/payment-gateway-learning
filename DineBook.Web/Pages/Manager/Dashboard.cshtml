@@ -23,7 +23,7 @@ else
             <div class="card card-body shadow-sm h-100"><div class="small text-muted">Tables</div><div class="fs-3 fw-semibold">@Model.TableCount</div></div>
         </div>
         <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Dishes</div><div class="fs-3 fw-semibold">@Model.DishCount</div></div>
+            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Dishes at @Model.Workspace.Current.Name</div><div class="fs-3 fw-semibold">@Model.DishCount</div></div>
         </div>
         <div class="col-6 col-lg">
             <div class="card card-body shadow-sm h-100"><div class="small text-muted">Bookings today</div><div class="fs-3 fw-semibold">@Model.TodayBookingCount</div></div>

@@ -39,6 +39,15 @@
     </div>
 </div>
 
+@if (Model.RefundDue)
+{
+    <form method="post" asp-page-handler="RetryRefund" class="alert alert-warning mt-4 d-flex flex-wrap align-items-center gap-3" style="max-width: 36rem;" data-submit-once>
+        <span class="small flex-grow-1">Your deposit refund has not gone through yet.</span>
+        <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+        <button type="submit" class="btn btn-sm btn-outline-dark">Retry refund</button>
+    </form>
+}
+
 @if (isConfirmed && Model.CanChange)
 {
     <div class="alert alert-light border small mt-4" style="max-width: 36rem;" role="note">

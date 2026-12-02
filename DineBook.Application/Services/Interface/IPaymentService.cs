@@ -80,6 +80,11 @@ namespace DineBook.Application.Services.Interface
         /// <summary>The part of the deposit kept when a booking is cancelled, in rupees.</summary>
         decimal CancellationFee { get; }
 
+        /// <summary>
+        /// True when a cancelled booking still has a deposit refund to send or confirm. Reads the database only; it never calls the gateway.
+        /// </summary>
+        Task<bool> IsDepositRefundDueAsync(string reservationCode, CancellationToken ct = default);
+
         /// <summary>Deposit paid for a booking and not yet refunded.</summary>
         Task<decimal> DepositHeldAsync(long reservationId, CancellationToken ct = default);
 

@@ -13,6 +13,7 @@
     - Enums are stored as text and protected by CHECK constraints.
     - Table.Location is the location name (free text copied from Location).
     - Orders.OrderNo is unique (for example ORD-20261126-K7Q2MX).
+    - Each location has its own menu: MenuCategory and MenuItem carry LocationId (a dish at two locations is two rows).
     - Tables are soft-deleted with IsDeleted; a removed label can be reused in the same location.
     - Customer details for a booking come from ApplicationUser (Reservation.ApplicationUserId).
     - A Payment belongs to a food order (OrderId) or to a booking (ReservationId, the booking deposit).
@@ -149,20 +150,23 @@ BEGIN TRY
     (
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_MenuCategory PRIMARY KEY,
         RestaurantId    BIGINT         NOT NULL,
+        LocationId      BIGINT         NOT NULL,
         Name            NVARCHAR(50)   NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NULL,
-        CONSTRAINT FK_MenuCategory_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id)
+        CONSTRAINT FK_MenuCategory_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
+        CONSTRAINT FK_MenuCategory_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id)
     );
-    CREATE UNIQUE INDEX IX_MenuCategory_Restaurant_Name ON dbo.MenuCategory (RestaurantId, Name);
+    CREATE UNIQUE INDEX IX_MenuCategory_Location_Name ON dbo.MenuCategory (LocationId, Name);
 
     /* MenuItem (dish). Price is Money: Price_Amount and Price_Currency. */
     CREATE TABLE dbo.MenuItem
     (
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_MenuItem PRIMARY KEY,
         RestaurantId    BIGINT         NOT NULL,
+        LocationId      BIGINT         NOT NULL,
         MenuCategoryId  BIGINT         NULL,
         Name            NVARCHAR(100)  NOT NULL,
         Description     NVARCHAR(300)  NULL,
@@ -177,10 +181,11 @@ BEGIN TRY
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NULL,
         CONSTRAINT FK_MenuItem_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
+        CONSTRAINT FK_MenuItem_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
         CONSTRAINT FK_MenuItem_MenuCategory FOREIGN KEY (MenuCategoryId) REFERENCES dbo.MenuCategory (Id),
         CONSTRAINT CK_MenuItem_Price CHECK (Price_Amount > 0 AND Price_Amount <= 100000)
     );
-    CREATE INDEX IX_MenuItem_Restaurant_Available ON dbo.MenuItem (RestaurantId, IsAvailable);
+    CREATE INDEX IX_MenuItem_Location_Available ON dbo.MenuItem (LocationId, IsAvailable);
 
     /* Reservation (booking). Guest name, phone and email are read from ApplicationUser. */
     CREATE TABLE dbo.Reservation

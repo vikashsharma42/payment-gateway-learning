@@ -3,6 +3,7 @@ using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages
 {
@@ -10,17 +11,17 @@ namespace DineBook.Web.Pages
     // Everyone else gets the "couldn't find a restaurant" page, which explains how to open a restaurant link.
     public class DirectoryModel : AppPageModel
     {
-        public IActionResult OnGetAsync(CancellationToken cancellationToken)
+        public Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
         {
             var slug = CurrentUser.RestaurantSlug(User);
 
             if (CurrentUserRole == UserRole.Customer && !string.IsNullOrWhiteSpace(slug))
             {
-                return RedirectToPage("/Restaurants/Index", new { slug });
+                return Task.FromResult<IActionResult>(RedirectToPage("/Restaurants/Index", new { slug }));
             }
 
             Response.StatusCode = StatusCodes.Status404NotFound;
-            return Page();
+            return Task.FromResult<IActionResult>(Page());
         }
     }
 }

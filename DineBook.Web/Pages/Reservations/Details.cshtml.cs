@@ -77,6 +77,9 @@ namespace DineBook.Web.Pages.Reservations
         // True when the deposit is still to be paid for this booking
         public bool NeedsDeposit { get; private set; }
 
+        // True when this cancelled booking still has a deposit refund to send or confirm
+        public bool RefundDue { get; private set; }
+
         // The consolidated bill, amounts due after the booking advance
         public ReservationBill OrderBill { get; private set; }
 
@@ -92,9 +95,9 @@ namespace DineBook.Web.Pages.Reservations
                 && !string.Equals(bookingLocation, LocationSlug, StringComparison.OrdinalIgnoreCase))
                 return RedirectToPage(new { slug = Slug, locationSlug = bookingLocation, code = Code });
 
-            // A cancelled booking's refund is retried here until it has gone through
-            if (Reservation.Status == ReservationStatus.Cancelled)
-                await _payments.RefundCancelledBookingAsync(Code, ct);
+            // Viewing never calls the gateway. If a cancelled booking's refund has not gone through, the page
+            // offers a "Retry refund" button (OnPostRetryRefundAsync).
+            RefundDue = await _payments.IsDepositRefundDueAsync(Code, ct);
 
             // The edit form starts with the current values
             Change.Guests = Reservation.Guests;
@@ -121,6 +124,29 @@ namespace DineBook.Web.Pages.Reservations
             catch (DomainException ex)
             {
                 ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
+        }
+
+        // Sends or confirms the deposit refund of a cancelled booking. The refund id is reused, so repeating it is safe.
+        public async Task<IActionResult> OnPostRetryRefundAsync(CancellationToken ct)
+        {
+            var denied = await LoadAsync(ct);
+            if (denied is not null)
+                return denied;
+
+            try
+            {
+                var refund = await _payments.RefundCancelledBookingAsync(Code, ct);
+                if (refund > 0m)
+                    ToastSuccess($"{Money.Inr(refund)} will be refunded to your original payment method.");
+                else
+                    ToastWarning("The refund is still being processed. Please check again later.");
+            }
+            catch (Exception ex) when (ex is DomainException or System.Net.Http.HttpRequestException or InvalidOperationException)
+            {
+                ToastError("We couldn't send your refund right now. Please try again in a moment.");
             }
 
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
@@ -211,7 +237,7 @@ namespace DineBook.Web.Pages.Reservations
 
             // Only customers of this restaurant can open a booking
             if (!IsCustomerOf(Restaurant.Id))
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/Login", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
 
             // The account must own the booking. Another account's booking looks the same as a missing one.
             Reservation = await _reservations.FindOwnBookingAsync(UserId, Code, ct);
@@ -223,7 +249,7 @@ namespace DineBook.Web.Pages.Reservations
 
             CanOrderFood = Reservation.AcceptsFoodOrders(_reservations.LocalNow());
             if (CanOrderFood)
-                Menu = await _menu.GetAvailableItemsAsync(Reservation.RestaurantId, ct);
+                Menu = await _menu.GetAvailableItemsAsync(Reservation.RestaurantId, Reservation.Table.LocationId, ct); // the booking's own location
 
             PayableOrders = await LoadPayableOrdersAsync(ct);
             if (PayableOrders.Count > 0)

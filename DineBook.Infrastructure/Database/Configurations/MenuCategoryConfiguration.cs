@@ -16,7 +16,14 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .HasForeignKey(x => x.RestaurantId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasIndex(x => new { x.RestaurantId, x.Name }).IsUnique();
+            // A category is on one location's menu. Deleting a location is blocked while it has menu categories.
+            builder.HasOne(x => x.Location)
+                .WithMany()
+                .HasForeignKey(x => x.LocationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Names are unique within one location's menu
+            builder.HasIndex(x => new { x.LocationId, x.Name }).IsUnique();
 
             builder.Navigation(nameof(MenuCategory.MenuItems)).UsePropertyAccessMode(PropertyAccessMode.Field);
         }

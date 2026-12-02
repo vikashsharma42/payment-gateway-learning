@@ -223,11 +223,18 @@ namespace DineBook.Domain.Entities
             return candidate;
         }
 
-        public void AddMenuCategory(MenuCategory menuCategory)
+        // Each location has its own menu: the category belongs to one of this restaurant's locations
+        public void AddMenuCategory(long locationId, MenuCategory menuCategory)
         {
             DomainValidation<MenuCategory>.Ensure(menuCategory).IsNotNull();
+            var location = FindLocation(locationId);
+
+            DomainValidation<bool>.Ensure(
+                _menuCategories.Any(c => c.LocationId == location.Id && string.Equals(c.Name, menuCategory.Name, StringComparison.OrdinalIgnoreCase)))
+                .IsFalse("This location already has a category with this name.");
 
             menuCategory.RestaurantId = Id;
+            menuCategory.LocationId = location.Id;
             _menuCategories.Add(menuCategory);
         }
 
@@ -253,7 +260,7 @@ namespace DineBook.Domain.Entities
             location.AddTable(table);
         }
 
-        // The item goes into one of this restaurant's categories, which also sets the item's category name.
+        // The item goes into another category of the same location, which also sets the item's category name.
         public void MoveMenuItem(long menuItemId, long menuCategoryId)
         {
             var item = _menuItems.FirstOrDefault(i => i.Id == menuItemId)
@@ -261,6 +268,7 @@ namespace DineBook.Domain.Entities
             var target = _menuCategories.FirstOrDefault(c => c.Id == menuCategoryId)
                 ?? throw new DomainException("Menu category not found.");
             DomainValidation<bool>.Ensure(item.IsDeleted).IsFalse("A removed menu item cannot be moved.");
+            DomainValidation<bool>.Ensure(target.LocationId == item.LocationId).IsTrue("A dish can only move to a category of its own location's menu.");
 
             var current = _menuCategories.FirstOrDefault(c => c.Id == item.MenuCategoryId);
             current?.RemoveMenuItem(item);
@@ -269,12 +277,15 @@ namespace DineBook.Domain.Entities
             target.AddMenuItem(item);
         }
 
-        // Pass null for a dish without a category. It is listed under "Other" on the menu.
-        public void AddMenuItem(long? menuCategoryId, MenuItem menuItem)
+        // Adds a dish to one location's menu. Pass null for a dish without a category; it is listed under "Other".
+        // The category, when given, must belong to the same location.
+        public void AddMenuItem(long locationId, long? menuCategoryId, MenuItem menuItem)
         {
             DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
+            var location = FindLocation(locationId);
 
             menuItem.RestaurantId = Id;
+            menuItem.LocationId = location.Id;
 
             if (menuCategoryId is null)
             {
@@ -283,7 +294,7 @@ namespace DineBook.Domain.Entities
             }
             else
             {
-                var category = _menuCategories.FirstOrDefault(c => c.Id == menuCategoryId.Value)
+                var category = _menuCategories.FirstOrDefault(c => c.Id == menuCategoryId.Value && c.LocationId == location.Id)
                     ?? throw new DomainException("Menu category not found.");
 
                 menuItem.MenuCategoryId = category.Id;

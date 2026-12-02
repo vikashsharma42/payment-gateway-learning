@@ -40,7 +40,8 @@ namespace DineBook.Web.Pages.Manager
 
             OpenLocationCount = Workspace.Locations.Count;
             TableCount = Workspace.Restaurant.Tables.Count;
-            DishCount = (await Admin.GetMenuAsync(restaurantId, ct)).Count;
+            // Each location has its own menu: the count is for the location being worked on
+            DishCount = (await Admin.GetMenuAsync(restaurantId, Workspace.Current.Id, ct)).Count;
 
             var bookings = await _work.GetRestaurantReservationsAsync(restaurantId, today, ct);
             TodayBookingCount = bookings.Count(b => b.StartsAt.Date == today);

@@ -64,6 +64,33 @@ namespace DineBook.Application.Services
                 .Where(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Paid)
                 .SumAsync(p => p.Amount.Amount - p.RefundedAmount, ct);
 
+        public async Task<bool> IsDepositRefundDueAsync(string reservationCode, CancellationToken ct = default)
+        {
+            var code = (reservationCode ?? string.Empty).Trim().ToUpperInvariant();
+            var reservation = await _db.Reservations.AsNoTracking().FirstOrDefaultAsync(r => r.Code == code, ct);
+            if (reservation is null || reservation.Status != ReservationStatus.Cancelled)
+                return false;
+
+            var deposit = await _db.Payments.AsNoTracking().FirstOrDefaultAsync(p =>
+                p.ReservationId == reservation.Id && p.OrderId == null && p.Status == PaymentStatus.Paid, ct);
+            if (deposit is null)
+                return false;
+
+            // Same rules as RefundCancelledBookingAsync: nothing is due once food used the deposit or the refund is done
+            if (await UsedAdvanceAsync(reservation.Id, ct) > 0m)
+                return false;
+
+            return deposit.Amount.Amount - deposit.RefundedAmount - _cancellationFee > 0m;
+        }
+
+        // Deposit that food orders may still use. A deposit with a refund requested or done is excluded, so checkout
+        // cannot spend money that is on its way back to the customer (see RefundCancelledBookingAsync).
+        private async Task<decimal> AdvanceAvailableAsync(long reservationId, CancellationToken ct) =>
+            await _db.Payments.AsNoTracking()
+                .Where(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Paid
+                    && p.RefundId == null)
+                .SumAsync(p => p.Amount.Amount - p.RefundedAmount, ct);
+
         // Deposit money already used for food: paid, refunded, or pending and still within the session lifetime
         private async Task<decimal> UsedAdvanceAsync(long reservationId, CancellationToken ct)
         {
@@ -137,7 +164,7 @@ namespace DineBook.Application.Services
         public async Task<decimal> AdvanceCreditAsync(Orders order, CancellationToken ct = default)
         {
             var orders = await LoadBillableOrdersAsync(order.ReservationId, ct);
-            var held = await DepositHeldAsync(order.ReservationId, ct);
+            var held = await AdvanceAvailableAsync(order.ReservationId, ct);
             var allocation = AllocateAdvance(orders, held, DateTimeOffset.UtcNow);
 
             return allocation.TryGetValue(order.Id, out var credit) ? credit : 0m;
@@ -151,14 +178,36 @@ namespace DineBook.Application.Services
                 throw new DomainException("A valid idempotency key is required.");
 
             var key = idempotencyKey.Trim();
+            var code = (reservationCode ?? string.Empty).Trim().ToUpperInvariant();
+            var reservationId = await _db.Reservations.AsNoTracking()
+                .Where(r => r.Code == code)
+                .Select(r => (long?)r.Id)
+                .FirstOrDefaultAsync(ct)
+                ?? throw new DomainException("Booking not found.");
+
+            // Deposits are decided under the same booking lock as checkout and refunds, so two parallel requests
+            // (double click, two tabs) cannot both create a Cashfree order for the deposit.
+            return await RunUnderReservationLockAsync(reservationId,
+                () => CreateDepositUnderLockAsync(reservationId, code, customerEmail, customerPhone, returnUrl, key, ct), ct);
+        }
+
+        private async Task<PaymentOrderResult> CreateDepositUnderLockAsync(
+            long reservationId, string code, string customerEmail, string customerPhone, string returnUrl,
+            string key, CancellationToken ct)
+        {
+            // Same key means the same payment, but only for this booking's deposit
             var existing = await _db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.IdempotencyKey == key, ct);
             if (existing is not null)
-                return ToResult(existing);
+            {
+                if (existing.ReservationId != reservationId || existing.OrderId is not null)
+                    throw new DomainException("This idempotency key was already used for another payment.");
 
-            var code = (reservationCode ?? string.Empty).Trim().ToUpperInvariant();
+                return ToResult(existing);
+            }
+
             var reservation = await _db.Reservations.AsNoTracking()
                 .Include(r => r.Customer)
-                .FirstOrDefaultAsync(r => r.Code == code, ct)
+                .FirstOrDefaultAsync(r => r.Id == reservationId, ct)
                 ?? throw new DomainException("Booking not found.");
 
             var customer = reservation.Customer
@@ -215,28 +264,20 @@ namespace DineBook.Application.Services
             if (reservation is null || reservation.Status != ReservationStatus.Cancelled)
                 return 0m;
 
-            // Tracked, so the refund id and refunded amount are saved
-            var deposit = await _db.Payments.FirstOrDefaultAsync(p =>
-                p.ReservationId == reservation.Id && p.OrderId == null && p.Status == PaymentStatus.Paid, ct);
-            if (deposit is null)
+            // Step 1, under the booking lock: decide whether a refund is due and store its refund id.
+            // Checkout takes the same lock. Once the refund id is stored, AdvanceAvailableAsync no longer counts the
+            // deposit, so checkout cannot spend it; and if checkout used it first, UsedAdvanceAsync sees that here.
+            // The id is committed before calling the gateway, so a retry reuses it and Cashfree rejects a duplicate.
+            var request = await RunUnderReservationLockAsync(reservation.Id,
+                () => PrepareDepositRefundAsync(reservation.Id, ct), ct);
+            if (request is null)
                 return 0m;
 
-            // Once food has been paid from the deposit, it is not refunded
-            if (await UsedAdvanceAsync(reservation.Id, ct) > 0m)
-                return 0m;
+            var deposit = request.Deposit;
+            var refundId = request.RefundId;
+            var refundable = request.Amount;
 
-            var refundable = Math.Max(0m, deposit.Amount.Amount - deposit.RefundedAmount - _cancellationFee);
-            if (refundable <= 0m)
-                return 0m;
-
-            // The refund id is stored before calling the gateway, so a retry reuses it
-            if (deposit.RefundId is null)
-            {
-                deposit.RecordRefundRequest($"rfnd_{Guid.NewGuid():N}");
-                await _db.SaveChangesAsync(ct);
-            }
-
-            var refundId = deposit.RefundId;
+            // Step 2, outside the lock: the gateway call
             RefundResult result;
             try
             {
@@ -254,19 +295,36 @@ namespace DineBook.Application.Services
                 return 0m;
             }
 
-            if (!result.IsSuccess)
+            // Step 3, under the lock again: record the outcome once. Two overlapping requests for the same refund id
+            // both reach here; the second sees the refund already recorded and sends no second email.
+            var recorded = await RunUnderReservationLockAsync(reservation.Id, async () =>
             {
-                if (result.Status == "CANCELLED")
+                await _db.Entry(deposit).ReloadAsync(ct);
+                if (deposit.RefundId != refundId)
+                    return false;
+
+                if (!result.IsSuccess)
                 {
-                    deposit.ClearRefundRequest();
-                    await _db.SaveChangesAsync(ct);
+                    if (result.Status == "CANCELLED")
+                    {
+                        deposit.ClearRefundRequest();
+                        await _db.SaveChangesAsync(ct);
+                    }
+
+                    return false;
                 }
 
-                return 0m;
-            }
+                if (deposit.RefundedAmount > 0m)
+                    return false; // already recorded by another request
 
-            deposit.RecordPartialRefund(refundable);
-            await _db.SaveChangesAsync(ct);
+                deposit.RecordPartialRefund(refundable);
+                await _db.SaveChangesAsync(ct);
+                return true;
+            }, ct);
+
+            if (!recorded)
+                return 0m;
+
             _logger.LogInformation("Deposit {GatewayOrderId} partly refunded ({Amount}) for booking {Code}",
                 deposit.GatewayOrderId, refundable, code);
 
@@ -276,11 +334,40 @@ namespace DineBook.Application.Services
             return refundable;
         }
 
+        private sealed record DepositRefundRequest(Payment Deposit, string RefundId, decimal Amount);
+
+        // Runs under the booking lock. Returns null when no refund is due.
+        private async Task<DepositRefundRequest> PrepareDepositRefundAsync(long reservationId, CancellationToken ct)
+        {
+            // Tracked, so the refund id and refunded amount are saved
+            var deposit = await _db.Payments.FirstOrDefaultAsync(p =>
+                p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Paid, ct);
+            if (deposit is null)
+                return null;
+
+            // Once food has been paid (or is being paid) from the deposit, it is not refunded
+            if (await UsedAdvanceAsync(reservationId, ct) > 0m)
+                return null;
+
+            var refundable = Math.Max(0m, deposit.Amount.Amount - deposit.RefundedAmount - _cancellationFee);
+            if (refundable <= 0m)
+                return null;
+
+            if (deposit.RefundId is null)
+            {
+                deposit.RecordRefundRequest($"rfnd_{Guid.NewGuid():N}");
+                await _db.SaveChangesAsync(ct);
+            }
+
+            return new DepositRefundRequest(deposit, deposit.RefundId, refundable);
+        }
+
         public async Task<ReservationBill> GetReservationBillAsync(long reservationId, CancellationToken ct = default)
         {
             var orders = await LoadBillableOrdersAsync(reservationId, ct);
-            var deposit = await DepositHeldAsync(reservationId, ct);
-            var allocation = AllocateAdvance(orders, deposit, DateTimeOffset.UtcNow);
+            var deposit = await DepositHeldAsync(reservationId, ct);       // shown as the advance paid
+            var available = await AdvanceAvailableAsync(reservationId, ct); // what food may use (same as checkout)
+            var allocation = AllocateAdvance(orders, available, DateTimeOffset.UtcNow);
 
             var lines = new List<ReservationOrderBill>();
             foreach (var order in orders)
@@ -307,7 +394,7 @@ namespace DineBook.Application.Services
                 grandTotal,
                 deposit,
                 advanceApplied,
-                Math.Max(0m, deposit - advanceApplied),
+                Math.Max(0m, available - advanceApplied),
                 previous,
                 Math.Max(0m, grandTotal - advanceApplied - previous),
                 lines);
@@ -322,19 +409,11 @@ namespace DineBook.Application.Services
                 .FirstOrDefaultAsync(ct)
                 ?? throw new DomainException("We couldn't find that order on your account.");
 
-            var strategy = _db.Database.CreateExecutionStrategy();
-            await strategy.ExecuteAsync(async () =>
+            await RunUnderReservationLockAsync(reservationId, async () =>
             {
-                await using var transaction = _db.Database.IsRelational()
-                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
-                    : null;
-
-                await LockReservationAsync(reservationId, ct);
                 await SettleUnderLockAsync(orderPublicId, customerId, ct);
-
-                if (transaction is not null)
-                    await transaction.CommitAsync(ct);
-            });
+                return true;
+            }, ct);
         }
 
         private async Task SettleUnderLockAsync(Guid orderPublicId, long customerId, CancellationToken ct)
@@ -359,7 +438,7 @@ namespace DineBook.Application.Services
                 throw new DomainException("A payment for this order is already in progress.");
 
             var orders = await LoadBillableOrdersAsync(order.ReservationId, ct);
-            var deposit = await DepositHeldAsync(order.ReservationId, ct);
+            var deposit = await AdvanceAvailableAsync(order.ReservationId, ct);
             var allocation = AllocateAdvance(orders, deposit, now);
 
             var total = order.BillFor(order.Restaurant).Total.Amount;
@@ -389,6 +468,28 @@ namespace DineBook.Application.Services
 
             await _db.Reservations.Where(r => r.Id == reservationId)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.UpdatedBy, r => r.UpdatedBy), ct);
+        }
+
+        // Runs work in a transaction that holds the booking's row lock (see LockReservationAsync), inside the
+        // execution strategy as the database requires. Deposit creation, checkout, settlement and deposit refunds
+        // all go through here, so payment decisions for one booking happen one at a time.
+        private async Task<T> RunUnderReservationLockAsync<T>(long reservationId, Func<Task<T>> work, CancellationToken ct)
+        {
+            var strategy = _db.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = _db.Database.IsRelational()
+                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
+                    : null;
+
+                await LockReservationAsync(reservationId, ct);
+                var result = await work();
+
+                if (transaction is not null)
+                    await transaction.CommitAsync(ct);
+
+                return result;
+            });
         }
 
         // Fills in the transaction id and method once the gateway confirms the payment. A failure here never undoes the payment.
@@ -511,22 +612,8 @@ namespace DineBook.Application.Services
                 return null;
 
             // Payments for one booking are decided one at a time: the advance each order uses cannot be taken twice.
-            var strategy = _db.Database.CreateExecutionStrategy();
-            return await strategy.ExecuteAsync(async () =>
-            {
-                await using var transaction = _db.Database.IsRelational()
-                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
-                    : null;
-
-                await LockReservationAsync(reservationId.Value, ct);
-
-                var result = await CreateOrderUnderLockAsync(orderId, customerEmail, customerPhone, returnUrl, key, ct);
-
-                if (transaction is not null)
-                    await transaction.CommitAsync(ct);
-
-                return result;
-            });
+            return await RunUnderReservationLockAsync(reservationId.Value,
+                () => CreateOrderUnderLockAsync(orderId, customerEmail, customerPhone, returnUrl, key, ct), ct);
         }
 
         private async Task<PaymentOrderResult> CreateOrderUnderLockAsync(
@@ -639,7 +726,9 @@ namespace DineBook.Application.Services
             try
             {
                 var remote = await _gateway.GetOrderStatusAsync(gatewayOrderId, ct);
-                if (remote.IsPaid)
+
+                // Same rule as the webhook: PAID is not enough, the amount must be the one we asked for
+                if (remote.IsPaid && IsExpectedAmount(payment, remote.OrderAmount, remote.Currency, "status check"))
                     await MarkPaidAsync(gatewayOrderId, ct);
             }
             catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
@@ -678,13 +767,8 @@ namespace DineBook.Application.Services
             }
 
             // The signature proves Cashfree sent it, not that the customer paid the right amount
-            if (paidAmount != payment.Amount.Amount)
-            {
-                _logger.LogError(
-                    "Amount mismatch for payment {GatewayOrderId}: expected {Expected}, webhook reported {Paid}",
-                    gatewayOrderId, payment.Amount.Amount, paidAmount);
+            if (!IsExpectedAmount(payment, paidAmount, currency: null, "webhook"))
                 return true; // signed, but never mark paid
-            }
 
             try
             {
@@ -701,9 +785,19 @@ namespace DineBook.Application.Services
         public async Task<bool> MarkPaidAsync(string gatewayOrderId, CancellationToken ct = default)
         {
             var payment = await _db.Payments.Matching(new PaymentByGatewayOrderIdSpecification(gatewayOrderId)).FirstOrDefaultAsync(ct);
-            if (payment is null || !payment.MarkAsPaid())
+            if (payment is null || payment.Status == PaymentStatus.Paid || payment.Status == PaymentStatus.Refunded)
                 return false;
 
+            // The Result page and the webhook can arrive together. Only the request whose conditional update
+            // changes the row goes on; the other stops here, so the receipt email is sent once.
+            if (!await TryClaimPaidAsync(payment, ct))
+            {
+                await _db.Entry(payment).ReloadAsync(ct); // show the stored (paid) status, not the stale one
+                _logger.LogInformation("Payment {GatewayOrderId} was already marked paid by another request", gatewayOrderId);
+                return false;
+            }
+
+            payment.MarkAsPaid(); // the database already says Paid; this updates the entity and raises the event
             await EnrichWithGatewayDetailsAsync(payment, ct);
             await _db.SaveChangesAsync(ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", gatewayOrderId);
@@ -713,6 +807,40 @@ namespace DineBook.Application.Services
             payment.ClearDomainEvents();
 
             return true;
+        }
+
+        // UPDATE ... SET Status = 'Paid' WHERE Id = @id AND Status NOT IN ('Paid', 'Refunded').
+        // True when this request made the change. Providers without ExecuteUpdate (in-memory tests) always win.
+        private async Task<bool> TryClaimPaidAsync(Payment payment, CancellationToken ct)
+        {
+            if (!_db.Database.IsRelational())
+                return true;
+
+            var now = DateTimeOffset.UtcNow;
+            var rows = await _db.Payments
+                .Where(p => p.Id == payment.Id && p.Status != PaymentStatus.Paid && p.Status != PaymentStatus.Refunded)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(p => p.Status, PaymentStatus.Paid)
+                    .SetProperty(p => p.PaidDateTime, (DateTimeOffset?)now)
+                    .SetProperty(p => p.UpdatedDateTime, now), ct);
+
+            return rows == 1;
+        }
+
+        // The amount (and currency, when the gateway reports one) must match what this payment asked for
+        private bool IsExpectedAmount(Payment payment, decimal? amount, string currency, string source)
+        {
+            var amountMatches = amount.HasValue && amount.Value == payment.Amount.Amount;
+            var currencyMatches = string.IsNullOrWhiteSpace(currency)
+                || string.Equals(currency, payment.Amount.Currency, StringComparison.OrdinalIgnoreCase);
+
+            if (amountMatches && currencyMatches)
+                return true;
+
+            _logger.LogError(
+                "Amount mismatch for payment {GatewayOrderId} ({Source}): expected {Expected} {ExpectedCurrency}, gateway reported {Paid} {PaidCurrency}",
+                payment.GatewayOrderId, source, payment.Amount.Amount, payment.Amount.Currency, amount, currency);
+            return false;
         }
 
         public async Task<Payment> RefundAsync(string gatewayOrderId, CancellationToken ct = default)
