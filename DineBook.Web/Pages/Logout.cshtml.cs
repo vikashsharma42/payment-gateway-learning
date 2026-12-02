@@ -4,6 +4,7 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -80,9 +81,16 @@ namespace DineBook.Web.Pages
             if (isCustomer && restaurant is not null)
                 return RedirectToPage("/Restaurants/Index", new { slug = restaurant.Slug });
 
-            // Staff and managers sign in at their restaurant's address, administrators at /admin/login
+            // Staff and managers sign in at their restaurant's default location, administrators at /admin/login
             if (!wasAdmin && restaurant is not null)
-                return RedirectToPage("/Restaurants/Login", new { slug = restaurant.Slug });
+            {
+                var location = restaurant.DefaultLocation is { IsActive: true } d
+                    ? d
+                    : restaurant.ActiveLocations.FirstOrDefault();
+
+                if (location is not null)
+                    return RedirectToPage("/Restaurants/LocationLogin", new { slug = restaurant.Slug, locationSlug = location.Slug });
+            }
 
             return wasAdmin ? RedirectToPage("/Admin/Login") : Redirect("/");
         }
