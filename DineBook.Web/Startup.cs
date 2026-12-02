@@ -274,8 +274,7 @@ namespace DineBook.Web
             // Seed sample restaurants in development
             if (environment.IsDevelopment())
             {
-                var db = scope.ServiceProvider
-                    .GetRequiredService<ApplicationDbContext>();
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
                 await DiningSeeder.SeedAsync(db);
             }
