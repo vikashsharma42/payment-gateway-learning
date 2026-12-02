@@ -1,32 +1,32 @@
-@model DineBook.Web.Pages.LoginModel
+@model LoginModel
 
 <form method="post" data-submit-once class="auth-form">
-            <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
-            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
 
-            <div class="mb-3">
-                <label asp-for="Input.Email" class="form-label"></label>
-                <div class="auth-field">
-                    <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("mail", 18)</span>
-                    <input asp-for="Input.Email" type="email" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
-                </div>
-                <span asp-validation-for="Input.Email" class="text-danger small"></span>
-            </div>
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label"></label>
+        <div class="auth-field">
+            <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("mail", 18)</span>
+            <input asp-for="Input.Email" type="email" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
+        </div>
+        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+    </div>
 
-            <div class="mb-3">
-                <label asp-for="Input.Password" class="form-label"></label>
-                <div class="auth-field has-toggle">
-                    <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span>
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
-                    <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
-                        <span class="auth-eye" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span>
-                        <span class="auth-eye-off" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
-                    </button>
-                </div>
-                <span asp-validation-for="Input.Password" class="text-danger small"></span>
-            </div>
+    <div class="mb-3">
+        <label asp-for="Input.Password" class="form-label"></label>
+        <div class="auth-field has-toggle">
+            <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span>
+            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+            <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
+                <span class="auth-eye" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span>
+                <span class="auth-eye-off" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
+            </button>
+        </div>
+        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+    </div>
 
-            <button type="submit" class="btn btn-brand btn-lg w-100">Sign in</button>
-        </form>
+    <button type="submit" class="btn btn-brand btn-lg w-100">Sign in</button>
+</form>

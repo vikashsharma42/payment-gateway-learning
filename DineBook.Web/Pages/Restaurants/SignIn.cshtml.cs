@@ -36,7 +36,7 @@ namespace DineBook.Web.Pages.Restaurants
             if (location is null)
                 return NotFound();
 
-            return RedirectToPage("/Restaurants/Login", new { slug = restaurant.Slug, locationSlug = location.Slug, ReturnUrl });
+            return RedirectToPage("/Restaurants/SignIn/", new { slug = restaurant.Slug, locationSlug = location.Slug, ReturnUrl });
         }
     }
 }

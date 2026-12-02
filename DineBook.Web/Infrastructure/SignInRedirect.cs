@@ -6,7 +6,7 @@ namespace DineBook.Web.Infrastructure
     // Where a visitor without access is sent to sign in. Used by the cookie handler for a missing session (denied: false)
     // and for an account that lacks the role (denied: true).
     //
-    //   /Admin/...                  -> /admin/login
+    //   /Admin/... -> /admin/login
     //   anything else, restaurant known -> /{restaurant}/login, which forwards to /{restaurant}/{location}/login
     //   anything else, restaurant unknown -> "/", the page that explains how to open a restaurant's address
     //
