@@ -13,31 +13,6 @@
     var isConfirmed = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed;
 }
 
-<h1 class="h2 mb-4">Your booking</h1>
-
-<div class="card shadow-sm" style="max-width: 36rem;">
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-5">Booking code</dt>
-            <dd class="col-7"><code class="fs-5">@Model.Reservation.Code</code></dd>
-
-            <dt class="col-5">Restaurant</dt>
-            <dd class="col-7">@(Model.Restaurant?.Name ?? "—")</dd>
-
-            <dt class="col-5">When</dt>
-            <dd class="col-7">@Model.Reservation.StartsAt.ToString("ddd, dd MMM yyyy") at @Model.Reservation.StartsAt.ToString("HH:mm")</dd>
-
-            <dt class="col-5">Guests</dt>
-            <dd class="col-7">@Model.Reservation.Guests</dd>
-
-            <dt class="col-5">Name</dt>
-            <dd class="col-7">@Model.Reservation.CustomerName</dd>
-
-            <dt class="col-5">Status</dt>
-            <dd class="col-7"><span class="badge @badge">@Model.Reservation.Status</span></dd>
-        </dl>
-    </div>
-</div>
 
 @if (Model.RefundDue)
 {
@@ -48,14 +23,52 @@
     </form>
 }
 
+<header class="booking-page-head mb-3">
+    <h1 class="h2 mb-0">Your booking</h1>
+    <span class="badge @badge">@Model.Reservation.Status</span>
+</header>
+
+<section class="card shadow-sm booking-summary mb-3" aria-labelledby="booking-summary-title">
+    <div class="card-body">
+        <div class="booking-summary-head">
+            <div>
+                <h2 id="booking-summary-title" class="h6 text-muted mb-1">Booking code</h2>
+                <code class="booking-code">@Model.Reservation.Code</code>
+            </div>
+            @if (isConfirmed && Model.CanChange)
+            {
+                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancel-booking-modal">Cancel booking</button>
+            }
+        </div>
+        <dl class="dining-facts mt-3 mb-0">
+            <div><dt>Restaurant</dt><dd>@(Model.Restaurant?.Name ?? "—")</dd></div>
+            <div><dt>When</dt><dd>@Model.Reservation.StartsAt.ToString("ddd, dd MMM yyyy") at @Model.Reservation.StartsAt.ToString("HH:mm")</dd></div>
+            <div><dt>Guests</dt><dd>@Model.Reservation.Guests</dd></div>
+            <div><dt>Name</dt><dd>@(string.IsNullOrWhiteSpace(Model.Reservation.CustomerName) ? "—" : Model.Reservation.CustomerName)</dd></div>
+        </dl>
+    </div>
+</section>
+
+
 @if (isConfirmed && Model.CanChange)
 {
-    <div class="alert alert-light border small mt-4" style="max-width: 36rem;" role="note">
+    <div class="alert alert-light border small mb-3" role="note">
         You can change or cancel this booking until <strong>@Model.Reservation.ChangeDeadline.ToString("ddd dd MMM, HH:mm")</strong>.
         After that time, please call the restaurant for help.
     </div>
+}
+else if (isConfirmed)
+{
+    <div class="alert alert-warning small mb-3" role="note">
+        Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before your booking starts.
+        For any change now, please call the restaurant.
+    </div>
+}
 
-    <form method="post" asp-page-handler="Update" class="card shadow-sm mt-3" style="max-width: 36rem;" data-submit-once>
+<div class="booking-grid">
+@if (isConfirmed && Model.CanChange)
+{
+    <form method="post" asp-page-handler="Update" class="card shadow-sm booking-change" data-submit-once>
         <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
         <div class="card-body">
             <h2 class="h6">Change your booking</h2>
@@ -64,7 +77,7 @@
             <div class="row g-3">
                 <div class="col-sm-4">
                     <label class="form-label" for="change-guests">Guests</label>
-                    <input id="change-guests" asp-for="Change.Guests" type="number" min="1" max="10" class="form-control" />
+                    <input id="change-guests" asp-for="Change.Guests" type="number" min="1" max="10" inputmode="numeric" class="form-control" />
                     <span asp-validation-for="Change.Guests" class="text-danger small"></span>
                 </div>
                 <div class="col-12">
@@ -74,15 +87,78 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end mt-3">
-                <button type="submit" class="btn-brand">Save changes</button>
+                <button type="submit" class="btn btn-brand">Save changes</button>
             </div>
         </div>
     </form>
+}
 
-    <div class="mt-3">
-        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancel-booking-modal">Cancel booking</button>
+@if (Model.NeedsDeposit)
+{
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h2 class="h6">Pay your booking deposit</h2>
+            <p class="small text-muted">Pay the @Money.Inr(Model.BookingAdvance) deposit to secure your table. It is deducted from your food bill.</p>
+            <a class="btn btn-brand" asp-page="/Reservations/Deposit" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-code="@Model.Reservation.Code">Pay @Money.Inr(Model.BookingAdvance)</a>
+        </div>
     </div>
+}
 
+@if (Model.PayableOrders.Count > 0)
+{
+    <form method="post" asp-page-handler="PayOrder" class="card shadow-sm mt-4" data-submit-once>
+        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="card-body">
+            <h2 class="h6">Choose an order to pay</h2>
+            <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+
+            @foreach (var order in Model.PayableOrders)
+            {
+                <div class="border-top pt-3 mt-3">
+                    <p class="small text-muted mb-2">Order <code>@order.OrderNo</code></p>
+                    <table class="table table-sm align-middle mb-2">
+                        <thead>
+                            <tr>
+                                <th scope="col">Category</th>
+                                <th scope="col">Item</th>
+                                <th scope="col" class="text-end">Qty</th>
+                                <th scope="col" class="text-end">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var line in order.Items)
+                            {
+                                <tr>
+                                    <td class="small text-muted">@line.DisplayCategory</td>
+                                    <td>@line.ItemName</td>
+                                    <td class="text-end">@line.Quantity</td>
+                                    <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <div class="d-flex justify-content-between align-items-center">
+                        @{ var dueLine = Model.OrderBill?.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId); }
+                    <div>
+                        <strong>Due @Money.Inr(dueLine?.Due ?? order.BillFor(Model.Restaurant).Total.Amount)</strong>
+                        @if (dueLine is not null && dueLine.AdvanceApplied > 0m)
+                        {
+                            <div class="small text-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking advance</div>
+                        }
+                    </div>
+                        <button type="submit" name="orderId" value="@order.PublicId" class="btn btn-brand">Pay this order</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </form>
+}
+
+</div>
+
+
+@if (isConfirmed && Model.CanChange)
+{
     <div class="modal fade" id="cancel-booking-modal" tabindex="-1" aria-labelledby="cancel-booking-title" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <form method="post" asp-page-handler="Cancel" class="modal-content" data-submit-once>
@@ -100,13 +176,6 @@
                 </div>
             </form>
         </div>
-    </div>
-}
-else if (isConfirmed)
-{
-    <div class="alert alert-warning small mt-4" style="max-width: 36rem;" role="note">
-        Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before your booking starts.
-        For any change now, please call the restaurant.
     </div>
 }
 
@@ -227,67 +296,6 @@ else if (isConfirmed)
             <span data-mobile-count>0 items</span>
             <strong data-mobile-total>₹0.00</strong>
             <a class="btn btn-brand btn-sm" href="#cart">View cart</a>
-        </div>
-    </form>
-}
-
-@if (Model.NeedsDeposit)
-{
-    <div class="card shadow-sm mt-4" style="max-width: 36rem;">
-        <div class="card-body">
-            <h2 class="h6">Pay your booking deposit</h2>
-            <p class="small text-muted">Pay the @Money.Inr(Model.BookingAdvance) deposit to secure your table. It is deducted from your food bill.</p>
-            <a class="btn btn-brand" asp-page="/Reservations/Deposit" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-code="@Model.Reservation.Code">Pay @Money.Inr(Model.BookingAdvance)</a>
-        </div>
-    </div>
-}
-
-@if (Model.PayableOrders.Count > 0)
-{
-    <form method="post" asp-page-handler="PayOrder" class="card shadow-sm mt-4" style="max-width: 36rem;" data-submit-once>
-        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-        <div class="card-body">
-            <h2 class="h6">Choose an order to pay</h2>
-            <input type="hidden" name="Code" value="@Model.Reservation.Code" />
-
-            @foreach (var order in Model.PayableOrders)
-            {
-                <div class="border-top pt-3 mt-3">
-                    <p class="small text-muted mb-2">Order <code>@order.OrderNo</code></p>
-                    <table class="table table-sm align-middle mb-2">
-                        <thead>
-                            <tr>
-                                <th scope="col">Category</th>
-                                <th scope="col">Item</th>
-                                <th scope="col" class="text-end">Qty</th>
-                                <th scope="col" class="text-end">Price</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var line in order.Items)
-                            {
-                                <tr>
-                                    <td class="small text-muted">@line.DisplayCategory</td>
-                                    <td>@line.ItemName</td>
-                                    <td class="text-end">@line.Quantity</td>
-                                    <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                    <div class="d-flex justify-content-between align-items-center">
-                        @{ var dueLine = Model.OrderBill?.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId); }
-                    <div>
-                        <strong>Due @Money.Inr(dueLine?.Due ?? order.BillFor(Model.Restaurant).Total.Amount)</strong>
-                        @if (dueLine is not null && dueLine.AdvanceApplied > 0m)
-                        {
-                            <div class="small text-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking advance</div>
-                        }
-                    </div>
-                        <button type="submit" name="orderId" value="@order.PublicId" class="btn btn-brand">Pay this order</button>
-                    </div>
-                </div>
-            }
         </div>
     </form>
 }
