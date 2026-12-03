@@ -1,7 +1,6 @@
 @page "/{slug}/{locationSlug}/login"
 @model LocationLoginModel
 @{
-    // Also reachable as /{slug}/login (no location), which signs in at the restaurant's default location. See Startup.cs.
     ViewData["Title"] = "Sign in · " + Model.Restaurant.Name + " · " + Model.Location.Name;
 }
 
