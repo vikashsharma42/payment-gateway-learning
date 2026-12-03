@@ -15,11 +15,7 @@ namespace DineBook.Application.Services
     /// The email and password come from configuration (Admin:Email and Admin:Password, for example
     /// in user-secrets). The password is stored only as a hash, produced by IPasswordHasher.
     /// </summary>
-    public sealed class AdminAccountSeeder(
-        ApplicationDbContext db,
-        IPasswordHasher hasher,
-        IConfiguration configuration,
-        ILogger<AdminAccountSeeder> logger)
+    public sealed class AdminAccountSeeder(ApplicationDbContext db, IPasswordHasher hasher, IConfiguration configuration, ILogger<AdminAccountSeeder> logger)
     {
         public async Task SeedAsync(CancellationToken ct = default)
         {

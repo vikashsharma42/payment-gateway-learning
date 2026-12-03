@@ -11,11 +11,11 @@ using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
 using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System;
-using System.Data;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
@@ -281,8 +281,7 @@ namespace DineBook.Application.Services
             RefundResult result;
             try
             {
-                result = await _gateway.CreateRefundAsync(
-                    deposit.GatewayOrderId, refundId, refundable, "Booking cancelled", ct);
+                result = await _gateway.CreateRefundAsync(deposit.GatewayOrderId, refundId, refundable, "Booking cancelled", ct);
             }
             catch (InvalidOperationException)
             {
