@@ -97,13 +97,26 @@ namespace DineBook.Application.Services
 
         public async Task<IReadOnlyList<RiskSummary>> GetTopRiskAsync(int take, CancellationToken ct = default)
         {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(take);
+
             var since = DateTimeOffset.UtcNow - RiskScoring.Window;
-            return await _db.SecurityEvents.AsNoTracking()
+            return await _db.SecurityEvents
+                .AsNoTracking()
                 .Where(e => e.OccurredAt >= since)
                 .GroupBy(e => e.IpAddress)
-                .Select(g => new RiskSummary(g.Key, g.Sum(e => e.Points), g.Max(e => e.OccurredAt)))
-                .OrderByDescending(r => r.Score)
+                .Select(g => new
+                {
+                    IpAddress = g.Key,
+                    Score = g.Sum(e => e.Points),
+                    LastOccurredAt = g.Max(e => e.OccurredAt)
+                })
+                .OrderByDescending(x => x.Score)
+                .ThenBy(x => x.IpAddress)
                 .Take(take)
+                .Select(x => new RiskSummary(
+                    x.IpAddress,
+                    x.Score,
+                    x.LastOccurredAt))
                 .ToListAsync(ct);
         }
 
