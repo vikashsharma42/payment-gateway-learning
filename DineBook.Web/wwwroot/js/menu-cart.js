@@ -1,4 +1,4 @@
-// Ordering page: the cart and the menu filters.
+// Ordering page: the cart. Category chips are handled by menu-chips.js.
 // The cart here only shows what the guest is choosing. The quantities are posted, and the server
 // checks availability and calculates every price and tax from the restaurant's settings.
 (function () {
@@ -13,6 +13,7 @@
     var MAX_QTY = 20; // the server allows 1 to 20 units per dish
     var taxPercent = parseFloat(cart.getAttribute('data-tax-percent')) || 0;
     var accessFee = parseFloat(cart.getAttribute('data-access-fee')) || 0;
+    var defaultImage = cart.getAttribute('data-default-image') || '';
     var selections = new Map(); // dish id -> { name, price, image, qty }
 
     var list = cart.querySelector('[data-cart-list]');
@@ -55,16 +56,18 @@
 
             var thumb = document.createElement('div');
             thumb.className = 'cart-thumb';
-            if (sel.image) {
-                var img = document.createElement('img');
-                img.src = sel.image;
-                img.alt = '';
-                img.width = 56;
-                img.height = 56;
-                thumb.appendChild(img);
-            } else {
-                thumb.textContent = sel.name.charAt(0).toUpperCase();
-            }
+            var img = document.createElement('img');
+            img.src = sel.image || defaultImage;
+            img.alt = '';
+            img.width = 56;
+            img.height = 56;
+            // A photo that fails to load shows the default image instead
+            img.addEventListener('error', function () {
+                if (defaultImage && img.getAttribute('src') !== defaultImage) {
+                    img.src = defaultImage;
+                }
+            }, { once: true });
+            thumb.appendChild(img);
 
             var info = document.createElement('div');
             info.className = 'cart-item-info';
@@ -172,29 +175,6 @@
         card.querySelector('[data-add]').addEventListener('click', function () { setQty(id, 1); });
         card.querySelector('[data-inc]').addEventListener('click', function () { change(id, 1); });
         card.querySelector('[data-dec]').addEventListener('click', function () { change(id, -1); });
-    });
-
-    // Search: hides dishes that do not match, keeps the quantities chosen
-    var search = document.querySelector('[data-menu-search]');
-    if (search) {
-        search.addEventListener('input', function () {
-            var term = search.value.trim().toLowerCase();
-            document.querySelectorAll('[data-item]').forEach(function (card) {
-                var text = (card.textContent || '').toLowerCase();
-                card.hidden = term !== '' && text.indexOf(term) === -1;
-            });
-            document.querySelectorAll('[data-section]').forEach(function (section) {
-                var visible = section.querySelectorAll('[data-item]:not([hidden])').length > 0;
-                section.hidden = !visible;
-            });
-        });
-    }
-
-    // Category chips: highlight the chosen one (the anchor scrolls smoothly, see site.css)
-    document.querySelectorAll('.cat-chip').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            document.querySelectorAll('.cat-chip').forEach(function (c) { c.classList.toggle('is-active', c === chip); });
-        });
     });
 
     render();

@@ -176,6 +176,8 @@
     var taxText = Model.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
     var taxAttr = Model.Restaurant.TaxPercent.ToString(System.Globalization.CultureInfo.InvariantCulture);
     var feeAttr = Model.Restaurant.SystemAccessFee.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    // Shown when a dish or category has no photo, or its photo fails to load
+    var defaultImage = Url.Content("~/img/dishes/default.svg");
 
     <form method="post" asp-page-handler="Order" class="menu-order" data-submit-once data-menu-order>
         <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
@@ -188,18 +190,22 @@
 
         <div class="menu-layout">
             <div class="menu-main">
-                <div class="menu-toolbar">
-                    <nav class="cat-nav" aria-label="Menu categories">
-                        <a class="cat-chip is-active" href="#menu-top" data-cat="all">All items</a>
+                <nav class="menu-chips menu-chips-sticky" aria-label="Menu categories">
+                    <ul class="menu-chip-list">
                         @for (var i = 0; i < categories.Count; i++)
                         {
-                            <a class="cat-chip" href="#cat-@i" data-cat="cat-@i">@categories[i].Key</a>
+                            var photo = categories[i].FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl;
+                            <li>
+                                <a class="menu-chip" href="#cat-@i">
+                                    <span class="menu-chip-media">
+                                        <img src="@(photo ?? defaultImage)" alt="" width="68" height="68" loading="lazy" data-fallback="@defaultImage" />
+                                    </span>
+                                    <span class="menu-chip-label">@categories[i].Key</span>
+                                </a>
+                            </li>
                         }
-                    </nav>
-                    <input type="search" class="form-control menu-search" placeholder="Search dishes" aria-label="Search dishes" data-menu-search />
-                </div>
-
-                <div id="menu-top"></div>
+                    </ul>
+                </nav>
 
                 @for (var i = 0; i < categories.Count; i++)
                 {
@@ -210,14 +216,15 @@
                             {
                                 <article class="menu-card" data-item data-id="@item.Id" data-name="@item.Name" data-price="@item.Price.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                                     <div class="menu-card-media">
-                                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
-                                        {
-                                            <img src="@item.ImageUrl" alt="@item.Name" width="400" height="300" loading="lazy" data-fallback />
-                                        }
-                                        else
-                                        {
-                                            <div class="dish-card-fallback" aria-hidden="true">@item.Name.Substring(0, 1).ToUpperInvariant()</div>
-                                        }
+                                        <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl)" alt="@item.Name" width="400" height="300" loading="lazy" data-fallback="@defaultImage" />
+                                        <div class="qty-control">
+                                            <button type="button" class="qty-add" data-add aria-label="Add @item.Name to cart">+</button>
+                                            <div class="qty-stepper" data-stepper hidden>
+                                                <button type="button" class="qty-btn" data-dec aria-label="Remove one @item.Name">−</button>
+                                                <span class="qty-value" data-qty aria-live="polite">0</span>
+                                                <button type="button" class="qty-btn" data-inc aria-label="Add one @item.Name">+</button>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="menu-card-body">
                                         <h4 class="menu-card-name">@item.Name</h4>
@@ -225,17 +232,7 @@
                                         {
                                             <p class="menu-card-desc">@item.Description</p>
                                         }
-                                        <div class="menu-card-foot">
-                                            <span class="menu-card-price">@Money.Inr(item.Price.Amount)</span>
-                                                                                    </div>
-                                        <div class="qty-control">
-                                            <button type="button" class="btn btn-brand btn-sm w-100" data-add>Add to cart</button>
-                                            <div class="qty-stepper" data-stepper hidden>
-                                                <button type="button" class="qty-btn" data-dec aria-label="Remove one @item.Name">−</button>
-                                                <span class="qty-value" data-qty aria-live="polite">0</span>
-                                                <button type="button" class="qty-btn" data-inc aria-label="Add one @item.Name">+</button>
-                                            </div>
-                                        </div>
+                                        <p class="menu-card-price">@Money.Inr(item.Price.Amount)</p>
                                         <input type="hidden" name="qty_@item.Id" value="0" data-qty-input />
                                     </div>
                                 </article>
@@ -245,7 +242,7 @@
                 }
             </div>
 
-            <aside class="cart" id="cart" aria-label="Your cart" data-tax-percent="@taxAttr" data-access-fee="@feeAttr">
+            <aside class="cart" id="cart" aria-label="Your cart" data-tax-percent="@taxAttr" data-access-fee="@feeAttr" data-default-image="@defaultImage">
                 <div class="cart-head">
                     <h2 class="cart-title">Your cart</h2>
                     <span class="cart-count" data-cart-count>0 items</span>
@@ -274,5 +271,6 @@
 
 @section Scripts {
     <script src="~/js/menu-cart.js" asp-append-version="true" defer></script>
+    <script src="~/js/menu-chips.js" asp-append-version="true" defer></script>
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
 }

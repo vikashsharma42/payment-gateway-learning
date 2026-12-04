@@ -2,7 +2,16 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
-## Booking and payment UI/UX (latest)
+## Menu and pre-order card layout (latest)
+
+- **Menu page and pre-order section** now share one look: round category chips on top, an accent-coloured heading per category, and a card grid. The pre-order cards have a round **+** on the photo that becomes a − / count / + stepper once a dish is added. The cart is unchanged.
+- **No search box.** It is removed from the pre-order section (and its code from `menu-cart.js`); the old pill-style category bar is replaced by the chips, which use `menu-chips.js` (highlights the section on screen). On the pre-order page the chip row stays at the top while scrolling.
+- **Default image:** a dish or category with no photo, or whose photo fails to load, shows `wwwroot/img/dishes/default.svg` (menu, pre-order, chips, cart thumbnails, location page). `img-fallback.js` swaps a failed `img[data-fallback]` to that image; the letter tile is only a last resort if the default also fails.
+- **Not changed:** services, entities, DineBook.API, DineBook.Tests. No migration.
+- **Not compiled or tested here** (no .NET SDK). The card, chip and + button layout was checked in a browser on static markup with `site.css`. Check: menu and pre-order pages with a dish that has no image, one with a broken image URL, adding and removing dishes, the cart totals, chip highlight on scroll, narrow phone width.
+- Files: `Pages/Shared/_MenuGrid.cshtml`, `Pages/Restaurants/Menu.cshtml`, `Pages/Restaurants/Location.cshtml`, `Pages/Reservations/Details.cshtml`, `wwwroot/js/menu-cart.js`, `img-fallback.js`, `wwwroot/css/site.css`.
+
+## Booking and payment UI/UX
 
 - **Fixed:** Book page showed the buttons of both steps at once (`d-flex` overrode `hidden`). Changing guests or date now hides the old times until Show times is selected. Booking details showed an empty Name (`FindOwnBookingAsync` now includes the customer). The payment result header uses the payment's restaurant.
 - **Redesigned:** Book, Deposit, Payment result (deposit and food wording differ), Booking details, and My dining (upcoming first, then past and cancelled; Pay deposit button).
