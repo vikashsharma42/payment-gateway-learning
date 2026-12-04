@@ -2,8 +2,10 @@
     // Marks an email input as taken when an account already uses it.
     // Inputs opt in with data-check-url="<handler url>". Optional data-check-scope="<selector of the
     // restaurant select>" limits the check to that restaurant. The server still checks on submit.
-    // Each answer is remembered for this page, and a newer check cancels one still in flight.
-    var answers = Object.create(null);
+    // Each request is sent once per page: a finished answer is kept, and a request still in flight is shared
+    // by every caller that asks for the same address.
+    var answers = Object.create(null);   // url -> true when the email is free
+    var inFlight = Object.create(null);  // url -> promise of the answer
 
     function clearFeedback(input) {
         input.classList.remove('is-invalid');
@@ -26,6 +28,34 @@
         return select ? '&restaurantId=' + encodeURIComponent(select.value) : '';
     }
 
+    // Resolves to true (free), false (taken), or null (no answer). Never sends the same address twice.
+    function lookup(url) {
+        if (Object.prototype.hasOwnProperty.call(answers, url)) {
+            return Promise.resolve(answers[url]);
+        }
+        if (inFlight[url]) {
+            return inFlight[url];
+        }
+
+        var request = fetch(url, {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' }
+        })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                delete inFlight[url];
+                if (!data) return null;
+                answers[url] = !!data.available;
+                return answers[url];
+            }, function () {
+                delete inFlight[url];
+                return null; // the server checks again on submit
+            });
+
+        inFlight[url] = request;
+        return request;
+    }
+
     function check(input) {
         var value = input.value.trim();
         clearFeedback(input);
@@ -33,29 +63,12 @@
 
         var url = input.dataset.checkUrl + '&email=' + encodeURIComponent(value) + restaurantParam(input);
 
-        if (Object.prototype.hasOwnProperty.call(answers, url)) {
-            if (!answers[url]) showTaken(input);
-            return;
-        }
-
-        if (input._checkController) input._checkController.abort();
-        var controller = typeof AbortController === 'function' ? new AbortController() : null;
-        input._checkController = controller;
-
-        fetch(url, {
-            credentials: 'same-origin',
-            headers: { 'Accept': 'application/json' },
-            signal: controller ? controller.signal : undefined
-        })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (data) {
-                if (!data) return;
-                answers[url] = !!data.available;
-                // Ignore a reply for an email the user has already changed
-                if (data.available || input.value.trim() !== value) return;
+        lookup(url).then(function (available) {
+            // Ignore a reply for an email the user has already changed
+            if (available === false && input.value.trim() === value) {
                 showTaken(input);
-            })
-            .catch(function () { /* cancelled, or the server checks again on submit */ });
+            }
+        });
     }
 
     document.querySelectorAll('input[data-check-url]').forEach(function (input) {

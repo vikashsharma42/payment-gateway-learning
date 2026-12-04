@@ -3364,3 +3364,45 @@ html {
     content-visibility: auto;
     contain-intrinsic-size: auto 720px;
 }
+
+/* ---------- Admin user search suggestions ---------- */
+.suggest-panel {
+    position: absolute;
+    z-index: 1050;
+    top: 100%;
+    right: 0;
+    left: 0;
+    margin-top: .25rem;
+    padding: .35rem;
+    max-height: 22rem;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    box-shadow: var(--shadow-md);
+}
+
+.suggest-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.suggest-item {
+    display: block;
+    width: 100%;
+    padding: .5rem .65rem;
+    border: 0;
+    border-radius: .4rem;
+    background: none;
+    text-align: left;
+}
+
+.suggest-item:hover,
+.suggest-item:focus-visible {
+    background: var(--brand-tint);
+}
+
+.suggest-status {
+    padding: .35rem .65rem;
+}

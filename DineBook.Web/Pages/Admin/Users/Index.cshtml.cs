@@ -7,6 +7,7 @@ using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
@@ -64,6 +65,30 @@ namespace DineBook.Web.Pages.Admin.Users
         {
             HttpContext.Response.Headers["Cache-Control"] = "no-store";
             return new JsonResult(new { available = await _registration.IsEmailAvailableAsync(email, restaurantId, ct) });
+        }
+
+        // Live suggestions for the search box (GET, JSON). One page at a time, so a large user list is never sent whole.
+        // Terms under two characters match almost everyone, so they are not searched.
+        public async Task<JsonResult> OnGetSearchAsync(string term, int page, int pageSize, CancellationToken ct)
+        {
+            HttpContext.Response.Headers["Cache-Control"] = "no-store";
+
+            var search = (term ?? string.Empty).Trim();
+            if (search.Length < 2)
+            {
+                return new JsonResult(new { items = Array.Empty<object>(), page = 1, totalPages = 1, hasNext = false });
+            }
+
+            var result = await _registration.GetUsersAsync(search, Math.Max(page, 1), Math.Clamp(pageSize, 1, 20), ct);
+            var items = result.Items.Select(u => new
+            {
+                id = u.Id,
+                name = u.FullName,
+                email = u.Email,
+                role = u.Role.ToString()
+            });
+
+            return new JsonResult(new { items, page = result.Page, totalPages = result.TotalPages, hasNext = result.HasNext });
         }
 
         public async Task<IActionResult> OnPostCreateAsync([FromQuery] UserSearchQuery query, CancellationToken ct)
