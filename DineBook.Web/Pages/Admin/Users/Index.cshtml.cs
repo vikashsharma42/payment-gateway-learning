@@ -62,6 +62,7 @@ namespace DineBook.Web.Pages.Admin.Users
         // Live check while typing in the popup (GET, same as the sign-up page)
         public async Task<JsonResult> OnGetIsEmailAvailableAsync(string email, long? restaurantId, CancellationToken ct)
         {
+            HttpContext.Response.Headers["Cache-Control"] = "no-store";
             return new JsonResult(new { available = await _registration.IsEmailAvailableAsync(email, restaurantId, ct) });
         }
 

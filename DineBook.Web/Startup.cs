@@ -7,6 +7,7 @@ using DineBook.Email;
 using DineBook.Infrastructure.Database;
 using DineBook.Infrastructure.DependencyInjection;
 using DineBook.Payments.DependencyInjection;
+using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -15,11 +16,15 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using System.Threading.Tasks;
@@ -59,6 +64,25 @@ namespace DineBook.Web
 
             // Response caching is used by the error pages in production
             services.AddResponseCaching();
+
+            // Brotli for clients that accept it, Gzip for the rest. Static files (CSS, JavaScript, SVG, fonts) carry
+            // no secrets, so they are compressed over HTTPS as well. HTML pages are not compressed by default:
+            // a compressed page that carries an antiforgery token can leak it (the BREACH attack). Set
+            // Compression:CompressHtmlOverHttps to true only where that risk is accepted, or where a reverse proxy
+            // terminates TLS and compresses pages itself.
+            var compressHtmlOverHttps = _configuration.GetValue<bool>("Compression:CompressHtmlOverHttps");
+            services.AddResponseCompression(options =>
+            {
+                options.EnableForHttps = true;
+
+                // Providers are tried in order, so Brotli is preferred whenever the client accepts it
+                options.Providers.Add<BrotliCompressionProvider>();
+                options.Providers.Add<GzipCompressionProvider>();
+                options.MimeTypes = ResponseCompressionDefaults.MimeTypes
+                    .Where(type => compressHtmlOverHttps || !string.Equals(type, "text/html", StringComparison.OrdinalIgnoreCase))
+                    .ToArray();
+            });
+            services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
 
             // Short-lived cache for the per-address risk checks
             services.AddMemoryCache();
@@ -166,6 +190,9 @@ namespace DineBook.Web
             // HTTP Context Accessor
             services.AddHttpContextAccessor();
 
+            // Picture markup for photos (AVIF and WebP sources, responsive sizes)
+            services.AddSingleton<ResponsiveImage>();
+
             // Web-specific Cookie Authentication Service
             services.AddScoped<IWebAuthenticationService, WebAuthenticationService>();
             services.AddScoped<ICurrentUserProvider, HttpContextCurrentUserProvider>();
@@ -231,12 +258,17 @@ namespace DineBook.Web
             // Attack detection, scanner and probe refusal, and per-address risk checks before any page runs
             app.UseMiddleware<SecurityMiddleware>();
             app.UseHttpsRedirection();
-            // Images, CSS and JavaScript are cached in the browser for one hour
+
+            // Compresses responses (Brotli, else Gzip) for clients that accept them. Runs before static files.
+            app.UseResponseCompression();
+            // Static files: versioned CSS and JavaScript are cached for a year, images and fonts for a day,
+            // everything else for an hour (see CacheControlFor)
             app.UseStaticFiles(new StaticFileOptions
             {
+                ContentTypeProvider = StaticContentTypes(),
                 OnPrepareResponse = context =>
                 {
-                    context.Context.Response.Headers["Cache-Control"] = "public, max-age=3600";
+                    context.Context.Response.Headers["Cache-Control"] = CacheControlFor(context.Context.Request);
                 }
             });
             app.UseRouting();
@@ -252,6 +284,32 @@ namespace DineBook.Web
             {
                 endpoints.MapRazorPages();
             });
+        }
+
+        // Files with a version in the query (asp-append-version adds ?v=<hash>) change name whenever their content
+        // changes, so browsers may keep them for a year. Images and fonts keep their names, so a day is safe.
+        private static string CacheControlFor(HttpRequest request)
+        {
+            if (request.Query.ContainsKey("v"))
+            {
+                return "public, max-age=31536000, immutable";
+            }
+
+            var path = request.Path.Value ?? string.Empty;
+            if (path.StartsWith("/img/", StringComparison.Ordinal) || path.StartsWith("/fonts/", StringComparison.Ordinal))
+            {
+                return "public, max-age=86400";
+            }
+
+            return "public, max-age=3600";
+        }
+
+        // The static file server does not know the AVIF type by default
+        private static FileExtensionContentTypeProvider StaticContentTypes()
+        {
+            var provider = new FileExtensionContentTypeProvider();
+            provider.Mappings[".avif"] = "image/avif";
+            return provider;
         }
 
         // Per-account key for signed-in visitors, otherwise the client address

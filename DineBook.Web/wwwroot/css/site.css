@@ -3263,3 +3263,104 @@ html {
         justify-content: flex-start;
     }
 }
+
+/* ---------- Performance: loading placeholders, image wrappers, rendering cost ---------- */
+
+/* Shimmer for images that are still loading. Shown only when scripts are on (html.js, set by boot.js), so a page
+   without scripts shows its photos as they are. The placeholder keeps the box size, so nothing moves when a photo arrives. */
+@keyframes skeleton-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+.js .media-skel {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--brand-tint);
+    isolation: isolate;
+}
+
+.js .media-skel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, 0) 70%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.3s linear infinite;
+    pointer-events: none;
+}
+
+.js .media-skel.is-loaded::before {
+    display: none;
+}
+
+.js .media-skel img {
+    opacity: 0;
+    transition: opacity .35s ease, transform .4s ease;
+}
+
+.js .media-skel.is-loaded img {
+    opacity: 1;
+}
+
+/* Generic skeleton blocks for content that is still loading: <div class="skeleton skeleton-card"> and
+   <div class="skeleton skeleton-line is-wide"></div> */
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--brand-tint);
+    border-radius: var(--radius-md, .5rem);
+}
+
+.skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, 0) 70%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.3s linear infinite;
+}
+
+.skeleton-line {
+    height: .9rem;
+    margin-bottom: .6rem;
+}
+
+.skeleton-line.is-wide {
+    width: 75%;
+}
+
+.skeleton-line.is-short {
+    width: 40%;
+}
+
+.skeleton-card {
+    min-height: 15rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .media-skel::before,
+    .skeleton::after {
+        animation: none;
+    }
+
+    .js .media-skel img {
+        transition: none;
+    }
+}
+
+/* Picture wrappers fill the same box as the image they replace */
+.menu-chip-media picture,
+.menu-card-media picture,
+.dish-card-media picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The browser skips rendering menu sections that are off screen. The reserved height keeps the scroll position steady. */
+.menu-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+}

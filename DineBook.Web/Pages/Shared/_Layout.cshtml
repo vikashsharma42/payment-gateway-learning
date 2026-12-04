@@ -6,11 +6,13 @@
     var celebrate = TempData["Celebrate"] as string == "1";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["FullTitle"] as string ?? ViewData["Title"] + " · DineBook")</title>
+    <script src="~/js/boot.js" asp-append-version="true"></script>
+    <link rel="preload" href="~/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="~/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
@@ -110,6 +112,7 @@
 
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true" defer></script>
     <script src="~/js/app.js" asp-append-version="true" defer></script>
+    <script src="~/js/media-reveal.js" asp-append-version="true" defer></script>
     <script src="~/js/celebrate.js" asp-append-version="true" defer></script>
     <script src="~/js/ux.js" asp-append-version="true" defer></script>
     <script src="~/js/phone-field.js" asp-append-version="true" defer></script>

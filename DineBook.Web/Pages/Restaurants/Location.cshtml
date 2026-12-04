@@ -1,5 +1,6 @@
 @page "/{slug}/{locationSlug}"
 @model LocationModel
+@inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
     ViewData["Title"] = Model.Restaurant.Name + " · " + Model.SelectedLocation.Name;
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
@@ -116,8 +117,8 @@
             @foreach (var dish in Model.FeaturedItems)
             {
                 <article class="dish-card">
-                    <div class="dish-card-media">
-                        <img src="@dish.ImageUrl" alt="@dish.Name" width="400" height="300" loading="lazy" data-fallback="@Url.Content("~/img/dishes/default.svg")" />
+                    <div class="dish-card-media media-skel">
+                        @Images.Render(dish.ImageUrl, dish.Name, 400, 300, null, Url.Content("~/img/dishes/default.svg"), false, "(min-width: 768px) 25vw, 50vw")
                     </div>
                     <div class="dish-card-body">
                         <h3 class="dish-card-name">@dish.Name</h3>

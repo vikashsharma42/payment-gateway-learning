@@ -57,6 +57,7 @@ namespace DineBook.Web.Pages.Restaurants
             if (!await LoadRestaurantAsync(ct))
                 return new JsonResult(new { available = false });
 
+            HttpContext.Response.Headers["Cache-Control"] = "no-store";
             return new JsonResult(new { available = await _registration.IsEmailAvailableAsync(email, Restaurant.Id, ct) });
         }
 

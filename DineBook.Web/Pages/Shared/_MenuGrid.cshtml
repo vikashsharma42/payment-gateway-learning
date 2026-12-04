@@ -1,4 +1,5 @@
 @model System.Collections.Generic.IReadOnlyList<DineBook.Domain.Entities.MenuItem>
+@inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
     // One section per category, in menu order. Dishes without a category come last, under "Other".
     var sections = Model.GroupBy(m => m.DisplayCategory)
@@ -22,8 +23,8 @@ else
                 var photo = category.FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl;
                 <li>
                     <a class="menu-chip" href="#menu-section-@i">
-                        <span class="menu-chip-media">
-                            <img src="@(photo ?? defaultImage)" alt="" width="68" height="68" loading="lazy" data-fallback="@defaultImage" />
+                        <span class="menu-chip-media media-skel">
+                            @Images.Render(photo ?? defaultImage, "", 68, 68, null, defaultImage, false, "68px")
                         </span>
                         <span class="menu-chip-label">@category.Key</span>
                     </a>
@@ -40,9 +41,11 @@ else
             <div class="menu-grid">
                 @foreach (var item in category)
                 {
+                    // The first dish on the page is the most likely largest paint, so it loads without waiting
+                    var eager = i == 0 && item == category.First();
                     <article class="menu-card">
-                        <div class="menu-card-media">
-                            <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl)" alt="@item.Name" width="400" height="300" loading="lazy" data-fallback="@defaultImage" />
+                        <div class="menu-card-media media-skel">
+                            @Images.Render(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl, item.Name, 400, 300, null, defaultImage, eager, "(min-width: 768px) 210px, 45vw")
                         </div>
                         <div class="menu-card-body">
                             <h3 class="menu-card-name">@item.Name</h3>

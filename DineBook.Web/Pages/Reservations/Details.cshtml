@@ -1,5 +1,6 @@
 @page "/{slug}/{locationSlug}/Reservations/{code}"
 @model DetailsModel
+@inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
     ViewData["Title"] = "Your booking";
 
@@ -197,8 +198,8 @@
                             var photo = categories[i].FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl;
                             <li>
                                 <a class="menu-chip" href="#menu-section-@i">
-                                    <span class="menu-chip-media">
-                                        <img src="@(photo ?? defaultImage)" alt="" width="68" height="68" loading="lazy" data-fallback="@defaultImage" />
+                                    <span class="menu-chip-media media-skel">
+                                        @Images.Render(photo ?? defaultImage, "", 68, 68, null, defaultImage, false, "68px")
                                     </span>
                                     <span class="menu-chip-label">@categories[i].Key</span>
                                 </a>
@@ -215,8 +216,8 @@
                             @foreach (var item in categories[i])
                             {
                                 <article class="menu-card" data-item data-id="@item.Id" data-name="@item.Name" data-price="@item.Price.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                                    <div class="menu-card-media">
-                                        <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl)" alt="@item.Name" width="400" height="300" loading="lazy" data-fallback="@defaultImage" />
+                                    <div class="menu-card-media media-skel">
+                                        @Images.Render(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl, item.Name, 400, 300, null, defaultImage, false, "(min-width: 768px) 210px, 45vw")
                                         <div class="qty-control">
                                             <button type="button" class="qty-add" data-add aria-label="Add @item.Name to cart">+</button>
                                             <div class="qty-stepper" data-stepper hidden>

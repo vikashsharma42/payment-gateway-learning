@@ -2,6 +2,9 @@
     // Marks an email input as taken when an account already uses it.
     // Inputs opt in with data-check-url="<handler url>". Optional data-check-scope="<selector of the
     // restaurant select>" limits the check to that restaurant. The server still checks on submit.
+    // Each answer is remembered for this page, and a newer check cancels one still in flight.
+    var answers = Object.create(null);
+
     function clearFeedback(input) {
         input.classList.remove('is-invalid');
         var old = input.parentElement.querySelector('[data-email-feedback]');
@@ -28,17 +31,31 @@
         clearFeedback(input);
         if (!value || input.validity.typeMismatch) return;
 
-        fetch(input.dataset.checkUrl + '&email=' + encodeURIComponent(value) + restaurantParam(input), {
+        var url = input.dataset.checkUrl + '&email=' + encodeURIComponent(value) + restaurantParam(input);
+
+        if (Object.prototype.hasOwnProperty.call(answers, url)) {
+            if (!answers[url]) showTaken(input);
+            return;
+        }
+
+        if (input._checkController) input._checkController.abort();
+        var controller = typeof AbortController === 'function' ? new AbortController() : null;
+        input._checkController = controller;
+
+        fetch(url, {
             credentials: 'same-origin',
-            headers: { 'Accept': 'application/json' }
+            headers: { 'Accept': 'application/json' },
+            signal: controller ? controller.signal : undefined
         })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (data) {
+                if (!data) return;
+                answers[url] = !!data.available;
                 // Ignore a reply for an email the user has already changed
-                if (!data || data.available || input.value.trim() !== value) return;
+                if (data.available || input.value.trim() !== value) return;
                 showTaken(input);
             })
-            .catch(function () { /* the server checks again on submit */ });
+            .catch(function () { /* cancelled, or the server checks again on submit */ });
     }
 
     document.querySelectorAll('input[data-check-url]').forEach(function (input) {
