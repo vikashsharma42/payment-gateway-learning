@@ -1115,7 +1115,6 @@ a[aria-current="true"].location-row {
 
 .menu-section {
     margin-bottom: 2rem;
-    scroll-margin-top: 1rem;
 }
 
 .menu-section-title {
@@ -2028,7 +2027,6 @@ html {
 
 .menu-section {
     margin-bottom: 2rem;
-    scroll-margin-top: 8rem;
 }
 
 .menu-section[hidden],
@@ -2168,12 +2166,22 @@ html {
     color: #fff;
 }
 
+/* Category chips stay at the top while the menu scrolls. menu-chips.js sets --menu-nav-h (the bar's height)
+   so a section stops just below the bar instead of under it. */
 .menu-chips-sticky {
     position: sticky;
     top: 0;
     z-index: 5;
     padding-top: .5rem;
     background: var(--bg, #f7f3ee);
+}
+
+.card .menu-chips-sticky {
+    background: var(--surface);
+}
+
+.menu-section {
+    scroll-margin-top: calc(var(--menu-nav-h, 0px) + 1rem);
 }
 
 .qty-stepper {

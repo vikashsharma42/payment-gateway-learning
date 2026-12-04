@@ -196,7 +196,7 @@
                         {
                             var photo = categories[i].FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl;
                             <li>
-                                <a class="menu-chip" href="#cat-@i">
+                                <a class="menu-chip" href="#menu-section-@i">
                                     <span class="menu-chip-media">
                                         <img src="@(photo ?? defaultImage)" alt="" width="68" height="68" loading="lazy" data-fallback="@defaultImage" />
                                     </span>
@@ -209,7 +209,7 @@
 
                 @for (var i = 0; i < categories.Count; i++)
                 {
-                    <section class="menu-section" id="cat-@i" data-section>
+                    <section class="menu-section" id="menu-section-@i" data-section>
                         <h3 class="menu-section-title">@categories[i].Key</h3>
                         <div class="menu-grid">
                             @foreach (var item in categories[i])

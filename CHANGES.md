@@ -2,7 +2,17 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
-## Menu and pre-order card layout (latest)
+## Sticky menu navigation (latest)
+
+- **Chip bar stays at the top** on the menu page and the pre-order section (`menu-chips-sticky`).
+- **Click a chip:** smooth scroll to its section, stopping just below the bar; the URL hash becomes `#menu-section-N` (`history.replaceState`, so no jump and no extra back-button entries). Opening a link with that hash scrolls to the section.
+- **Scrolling:** the chip of the section under the bar is highlighted and kept in view in the chip row (only the row scrolls sideways). The highlight pauses while a chip-click scroll runs, so it does not flicker through the chips in between. The last chip is highlighted at the page bottom.
+- **Offset:** `menu-chips.js` writes the bar's height to `--menu-nav-h` (also on resize); `.menu-section` uses it for `scroll-margin-top`. The fixed 8rem/1rem margins are removed.
+- **Pre-order ids** changed from `cat-N` to `menu-section-N`, same as the menu page. Reduced-motion users get an instant scroll.
+- **Not compiled or run in the app.** Checked in a browser on static markup at 1000px and 390px wide. Check on the real pages: chip click, scroll up and down, hash link, the cart still sticky beside the menu.
+- Files: `wwwroot/js/menu-chips.js`, `wwwroot/css/site.css`, `Pages/Shared/_MenuGrid.cshtml`, `Pages/Reservations/Details.cshtml`.
+
+## Menu and pre-order card layout
 
 - **Menu page and pre-order section** now share one look: round category chips on top, an accent-coloured heading per category, and a card grid. The pre-order cards have a round **+** on the photo that becomes a − / count / + stepper once a dish is added. The cart is unchanged.
 - **No search box.** It is removed from the pre-order section (and its code from `menu-cart.js`); the old pill-style category bar is replaced by the chips, which use `menu-chips.js` (highlights the section on screen). On the pre-order page the chip row stays at the top while scrolling.
