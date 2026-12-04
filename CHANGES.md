@@ -5,7 +5,7 @@
 ## Sticky menu navigation (latest)
 
 - **Chip bar stays at the top** on the menu page and the pre-order section (`menu-chips-sticky`).
-- **Click a chip:** smooth scroll to its section, stopping just below the bar; the URL hash becomes `#menu-section-N` (`history.replaceState`, so no jump and no extra back-button entries). Opening a link with that hash scrolls to the section.
+- **Click a chip:** smooth scroll to its section, stopping just below the bar. The URL is never changed: no `#menu-section-N` hash is written, and the page does not scroll on load.
 - **Scrolling:** the chip of the section under the bar is highlighted and kept in view in the chip row (only the row scrolls sideways). The highlight pauses while a chip-click scroll runs, so it does not flicker through the chips in between. The last chip is highlighted at the page bottom.
 - **Offset:** `menu-chips.js` writes the bar's height to `--menu-nav-h` (also on resize); `.menu-section` uses it for `scroll-margin-top`. The fixed 8rem/1rem margins are removed.
 - **Pre-order ids** changed from `cat-N` to `menu-section-N`, same as the menu page. Reduced-motion users get an instant scroll.

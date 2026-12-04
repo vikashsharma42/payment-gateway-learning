@@ -1,5 +1,5 @@
 // Menu page and pre-order section: sticky category chips.
-// - Tapping a chip smoothly scrolls to its section, just below the sticky chip bar, and updates the URL hash.
+// - Tapping a chip smoothly scrolls to its section, just below the sticky chip bar. The URL is never changed.
 // - While scrolling, the chip of the section on screen is highlighted and kept in view inside the chip row.
 // No inline scripts (CSP).
 (function () {
@@ -88,13 +88,6 @@
         });
     }
 
-    function setHash(id) {
-        // replaceState changes the address without the browser jumping to the anchor or adding history entries
-        if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '#' + id);
-        }
-    }
-
     function scrollToSection(section, smooth) {
         var top = section.getBoundingClientRect().top + window.scrollY - offset();
         window.scrollTo({ top: Math.max(0, top), behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
@@ -117,9 +110,9 @@
             if (!section) {
                 return;
             }
+            // The default anchor jump is cancelled so the address bar keeps the page's own URL
             event.preventDefault();
             setActive(id);
-            setHash(id);
             lockSpy();
             scrollToSection(section, true);
         });
@@ -137,12 +130,6 @@
 
     measureBar();
 
-    // Opened with a hash (e.g. #menu-section-3): go to that section once the bar is measured
-    var initial = window.location.hash ? document.getElementById(window.location.hash.substring(1)) : null;
-    if (initial && sections.indexOf(initial) !== -1) {
-        setActive(initial.id);
-        scrollToSection(initial, false);
-    } else {
-        setActive(sections[0].id);
-    }
+    // Start from wherever the page is scrolled to; the page is never scrolled on load
+    setActive(currentSection().id);
 })();
