@@ -9,8 +9,20 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Payment> builder)
         {
             builder.ToTable(nameof(Payment));
-            builder.Property(x => x.Amount).HasPrecision(18, 2);
-            builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
+
+            // Amount is a Money value object, stored as Amount_Amount and Amount_Currency
+            builder.OwnsOne(x => x.Amount, a => ValueObjectMappings.MapMoney(a));
+            builder.Property(x => x.AdvanceApplied).HasPrecision(18, 2);
+            builder.Property(x => x.RefundedAmount).HasPrecision(18, 2);
+            builder.Property(x => x.TransactionId).HasMaxLength(100);
+            builder.Property(x => x.PaymentMethod).HasMaxLength(50);
+
+            // A booking deposit has no food order, so the booking is linked directly
+            builder.HasOne<Reservation>()
+                .WithMany()
+                .HasForeignKey(x => x.ReservationId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Many payment attempts can belong to one order. Restrict: a paid order is never deleted with its payments.
             builder.HasOne(x => x.Order)

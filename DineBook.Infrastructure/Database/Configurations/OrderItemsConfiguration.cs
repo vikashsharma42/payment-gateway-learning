@@ -9,11 +9,16 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<OrderItem> builder)
         {
             builder.ToTable(nameof(OrderItem));
-            builder.Property(x => x.UnitPrice).HasPrecision(10, 2);
+
+            // UnitPrice is a Money value object, stored as UnitPrice_Amount and UnitPrice_Currency
+            builder.OwnsOne(x => x.UnitPrice, a => ValueObjectMappings.MapMoney(a));
+
+            builder.Property(x => x.CategoryName).HasMaxLength(50);
+            builder.Ignore(x => x.DisplayCategory);
 
             // An item belongs to one order. Deleting the order removes its items.
             builder.HasOne(x => x.Order)
-                .WithMany(nameof(Orders.Items))
+                .WithMany(o => o.Items)
                 .HasForeignKey(x => x.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
 
@@ -22,6 +27,7 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .WithMany()
                 .HasForeignKey(x => x.MenuItemId)
                 .OnDelete(DeleteBehavior.Restrict);
+
         }
     }
 }

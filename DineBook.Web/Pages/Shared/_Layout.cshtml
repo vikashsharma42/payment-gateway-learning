@@ -1,47 +1,105 @@
 @{
     // Set by AppPageModel and read once per request
     var toastJson = TempData["Toast"] as string;
+
+    // Set by the pages after an order or payment is complete (see Details and Payment/Result)
+    var celebrate = TempData["Celebrate"] as string == "1";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] · DineBook</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <title>@(ViewData["FullTitle"] as string ?? ViewData["Title"] + " · DineBook")</title>
+    <script src="~/js/boot.js" asp-append-version="true"></script>
+    <link rel="preload" href="~/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <meta name="theme-color" content="#9a3412" />
 </head>
-<body>
+<body data-celebrate="@celebrate.ToString().ToLowerInvariant()">
     <a class="skip-link" href="#main">Skip to content</a>
+    <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
-    <header class="site-header py-3">
-        <div class="container d-flex align-items-center justify-content-between">
-            <a class="brand" asp-page="/Index">DineBook</a>
-            <nav class="d-flex align-items-center gap-3">
-                <a class="link-light" asp-page="/Index">Restaurants</a>
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <a class="link-light" asp-page="/Admin/Index">Admin</a>
-                    }
-                    <form method="post" asp-page="/Admin/Logout" class="d-inline">
-                        <button type="submit" class="btn btn-link link-light p-0 text-decoration-none">Sign out</button>
-                    </form>
-                }
-                else
-                {
-                    <a class="link-light" asp-page="/Registration">Create account</a>
-                    <a class="link-light" asp-page="/Login">Sign in</a>
-                }
-                <span class="secure-badge">Secure checkout</span>
-            </nav>
+    @{
+        var role = CurrentUser.RoleName(User);
+        var isWorkspaceRole = CurrentUser.IsSignedIn(User) && (role == UserRole.Manager || role == UserRole.Admin);
+        var restaurantSlug = ViewContext.RouteData.Values["slug"] as string
+            ?? ViewData["RestaurantSlug"] as string
+            ?? RestaurantCookie.Recall(Context.Request);
+    }
+
+    @if (isWorkspaceRole)
+    {
+        @* Restaurant pages define a HeaderLocation section for the public header only.
+           The workspace has no such slot, so mark it ignored or Razor throws. *@
+        if (IsSectionDefined("HeaderLocation"))
+        {
+            IgnoreSection("HeaderLocation");
+        }
+
+        <div class="app-layout">
+            <partial name="_SidebarNav" />
+            <div class="app-content">
+                <header class="workspace-topbar">
+                    <button class="btn btn-menu d-lg-none" type="button" data-bs-toggle="offcanvas"
+                            data-bs-target="#app-sidebar" aria-controls="app-sidebar" aria-label="Open navigation">
+                        <span class="menu-icon" aria-hidden="true">☰</span>
+                        <span>Menu</span>
+                    </button>
+                    <span class="topbar-context">DineBook workspace</span>
+                    <span class="secure-badge">Secure workspace</span>
+                </header>
+                <main id="main" class="workspace-main page-stagger">
+                    @RenderBody()
+                </main>
+            </div>
         </div>
-    </header>
-
-    <main id="main" class="container py-4 py-md-5">
-        @RenderBody()
-    </main>
+    }
+    else
+    {
+        <header class="customer-header">
+            <div class="customer-header-inner">
+                <a class="brand" asp-page="/Directory">DineBook</a>
+                @if (IsSectionDefined("HeaderLocation"))
+                {
+                    <div class="header-location">@await RenderSectionAsync("HeaderLocation", required: false)</div>
+                }
+                <nav class="customer-nav" aria-label="Main navigation">
+                    @if (restaurantSlug is not null)
+                    {
+                        <a asp-page="/Restaurants/Index" asp-route-slug="@restaurantSlug">Home</a>
+                        @if (CurrentUser.IsSignedIn(User) && role == UserRole.Customer)
+                        {
+                            <a asp-page="/Customer/Reservations">My dining</a>
+                            <a asp-page="/Restaurants/Profile" asp-route-slug="@restaurantSlug">Profile</a>
+                        }
+                        else
+                        {
+                            <a asp-page="/Restaurants/Login" asp-route-slug="@restaurantSlug">Sign in</a>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-page="/Directory">Restaurants</a>
+                        @if (!CurrentUser.IsSignedIn(User))
+                        {
+                            <a asp-page="/Admin/Login">Admin sign in</a>
+                        }
+                    }
+                    @if (CurrentUser.IsSignedIn(User))
+                    {
+                        <button type="button" class="btn btn-link customer-signout" data-bs-toggle="modal" data-bs-target="#logout-modal">Sign out</button>
+                    }
+                </nav>
+            </div>
+        </header>
+        <main id="main" class="container customer-main py-4 py-md-5 page-stagger">
+            @RenderBody()
+        </main>
+    }
 
     <footer class="site-footer">
         <div class="container d-flex flex-wrap justify-content-between gap-2">
@@ -50,11 +108,18 @@
         </div>
     </footer>
 
-    <div id="toast-host" class="toast-container position-fixed top-0 end-0 p-3"
-         data-toast="@toastJson"></div>
+    <div id="toast-host" class="toast-container position-fixed top-0 end-0 p-3" data-toast="@toastJson"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true" defer></script>
     <script src="~/js/app.js" asp-append-version="true" defer></script>
+    <script src="~/js/media-reveal.js" asp-append-version="true" defer></script>
+    <script src="~/js/celebrate.js" asp-append-version="true" defer></script>
+    <script src="~/js/ux.js" asp-append-version="true" defer></script>
+    <script src="~/js/phone-field.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
+    @if (CurrentUser.IsSignedIn(User))
+    {
+        <partial name="_LogoutModal" />
+    }
 </body>
 </html>

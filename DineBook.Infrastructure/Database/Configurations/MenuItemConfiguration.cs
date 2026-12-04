@@ -10,6 +10,9 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(MenuItem));
 
+            // Price is a Money value object, stored as Price_Amount and Price_Currency
+            builder.OwnsOne(x => x.Price, a => ValueObjectMappings.MapMoney(a));
+
             // Many dishes belong to one category. A category is never deleted while it has dishes.
             builder.HasOne(x => x.MenuCategory)
                 .WithMany(c => c.MenuItems)
@@ -22,10 +25,16 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .HasForeignKey(x => x.RestaurantId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Removed dishes are soft-deleted: hidden from the menu, but kept for past orders
-            builder.HasQueryFilter(x => !x.IsDeleted);
+            // A dish is on one location's menu. Deleting a location is blocked while it has dishes.
+            builder.HasOne(x => x.Location)
+                .WithMany()
+                .HasForeignKey(x => x.LocationId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasIndex(x => new { x.RestaurantId, x.IsAvailable });
+            builder.Ignore(x => x.IsDeleted);
+            builder.Ignore(x => x.DisplayCategory);
+
+            builder.HasIndex(x => new { x.LocationId, x.IsAvailable });
         }
     }
 }

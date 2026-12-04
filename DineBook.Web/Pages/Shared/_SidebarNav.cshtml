@@ -1,0 +1,81 @@
+@{
+    // The sidebar for staff, managers and admins. Each role sees only its own links.
+    // Access itself is enforced by the folder policies in Startup and by each page.
+    var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
+    var name = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User);
+    var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    if (initials.Length == 0) { initials = "?"; }
+
+    // The page the visitor is on, for example "/Manager/Tables"
+    var current = (ViewContext.RouteData.Values["page"] as string) ?? string.Empty;
+
+    // An item is active on its own page, or on any page below its folder when `section` is given
+    bool IsActive(string page, string section = null) =>
+        string.Equals(current, page, StringComparison.OrdinalIgnoreCase)
+        || (section is not null && current.StartsWith(section, StringComparison.OrdinalIgnoreCase));
+
+    string Cls(bool active) => active ? "side-link is-active" : "side-link";
+    string Current(bool active) => active ? "page" : null;
+}
+
+<aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-label="Sidebar">
+    <div class="sidebar-panel">
+        <div class="sidebar-brand d-flex align-items-center justify-content-between">
+            <a class="brand" asp-page="/Directory">
+                <span class="brand-mark">@Icons.Svg("utensils", 16)</span>DineBook
+            </a>
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close menu"></button>
+        </div>
+
+        <nav class="sidebar-scroll" aria-label="Main">
+            @switch (role)
+            {
+                case UserRole.Staff:
+                    <div class="nav-group">
+                        <div class="nav-group-label">Service</div>
+                        <a class="@Cls(IsActive("/Staff/Dashboard"))" aria-current="@Current(IsActive("/Staff/Dashboard"))" asp-page="/Staff/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
+                        <a class="@Cls(IsActive("/Staff/Reservations"))" aria-current="@Current(IsActive("/Staff/Reservations"))" asp-page="/Staff/Reservations">@Icons.Svg("calendar") Bookings</a>
+                        <a class="@Cls(IsActive("/Staff/Orders"))" aria-current="@Current(IsActive("/Staff/Orders"))" asp-page="/Staff/Orders">@Icons.Svg("orders") Orders</a>
+                    </div>
+                    break;
+
+                case UserRole.Manager:
+                    <div class="nav-group">
+                        <div class="nav-group-label">Overview</div>
+                        <a class="@Cls(IsActive("/Manager/Dashboard"))" aria-current="@Current(IsActive("/Manager/Dashboard"))" asp-page="/Manager/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
+                        <a class="@Cls(IsActive("/Manager/Reservations"))" aria-current="@Current(IsActive("/Manager/Reservations"))" asp-page="/Manager/Reservations">@Icons.Svg("calendar") Bookings</a>
+                        <a class="@Cls(IsActive("/Manager/Orders"))" aria-current="@Current(IsActive("/Manager/Orders"))" asp-page="/Manager/Orders">@Icons.Svg("orders") Orders</a>
+                    </div>
+                    <div class="nav-group">
+                        <div class="nav-group-label">Restaurant</div>
+                        <a class="@Cls(IsActive("/Manager/Restaurant"))" aria-current="@Current(IsActive("/Manager/Restaurant"))" asp-page="/Manager/Restaurant">@Icons.Svg("store") Details</a>
+                        <a class="@Cls(IsActive("/Manager/Locations"))" aria-current="@Current(IsActive("/Manager/Locations"))" asp-page="/Manager/Locations">@Icons.Svg("pin") Locations</a>
+                        <a class="@Cls(IsActive("/Manager/Tables"))" aria-current="@Current(IsActive("/Manager/Tables"))" asp-page="/Manager/Tables">@Icons.Svg("tables") Tables</a>
+                        <a class="@Cls(IsActive("/Manager/Menu"))" aria-current="@Current(IsActive("/Manager/Menu"))" asp-page="/Manager/Menu">@Icons.Svg("menu") Menu</a>
+                        <a class="@Cls(IsActive("/Manager/Restaurant/Charges"))" aria-current="@Current(IsActive("/Manager/Restaurant/Charges"))" asp-page="/Manager/Restaurant/Charges">@Icons.Svg("percent") Charges</a>
+                    </div>
+                    break;
+
+                case UserRole.Admin:
+                    <div class="nav-group">
+                        <div class="nav-group-label">Platform</div>
+                        <a class="@Cls(IsActive("/Admin/Dashboard"))" aria-current="@Current(IsActive("/Admin/Dashboard"))" asp-page="/Admin/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
+                        <a class="@Cls(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" aria-current="@Current(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" asp-page="/Admin/Restaurants/Index">@Icons.Svg("store") Restaurants</a>
+                        <a class="@Cls(IsActive("/Admin/Users/Index", "/Admin/Users"))" aria-current="@Current(IsActive("/Admin/Users/Index", "/Admin/Users"))" asp-page="/Admin/Users/Index">@Icons.Svg("users") Users</a>
+                        <a class="@Cls(IsActive("/Admin/Payments"))" aria-current="@Current(IsActive("/Admin/Payments"))" asp-page="/Admin/Payments">@Icons.Svg("card") Payments</a>
+                        <a class="@Cls(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" aria-current="@Current(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" asp-page="/Admin/Monitoring/Index">@Icons.Svg("shield") Security</a>
+                    </div>
+                    break;
+            }
+        </nav>
+
+        <div class="sidebar-user">
+            <span class="avatar" aria-hidden="true">@initials</span>
+            <div class="min-w-0">
+                <div class="sidebar-user-name">@name</div>
+                <div class="sidebar-user-role">@role</div>
+            </div>
+            <button type="button" class="sidebar-signout" data-bs-toggle="modal" data-bs-target="#logout-modal" aria-label="Sign out" title="Sign out">@Icons.Svg("logout")</button>
+        </div>
+    </div>
+</aside>

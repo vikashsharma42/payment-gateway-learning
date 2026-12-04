@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of Paneer Sandwich">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ece1"/><stop offset="1" stop-color="#e9d6c2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="204" cy="220" rx="150" ry="14" fill="#3b2a1f" opacity=".16"/>
+  <path d="M90 202 L310 202 L200 82 Z" fill="#f0d09a" stroke="#d8b98f" stroke-width="2"/>
+  <path d="M130 182 L270 182 L200 112 Z" fill="#f5a94b"/>
+  <path d="M96 216 L304 216 L200 96 Z" fill="#f0d09a" stroke="#d8b98f" stroke-width="2"/>
+  <path d="M134 196 L266 196 L200 126 Z" fill="#f5a94b"/>
+
+</svg>

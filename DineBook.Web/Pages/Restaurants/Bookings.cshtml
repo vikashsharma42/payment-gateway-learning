@@ -1,0 +1,89 @@
+@page "/{slug}/Bookings"
+@model BookingsModel
+@{
+    ViewData["Title"] = "My bookings · " + Model.Restaurant.Name;
+}
+
+<div class="page-hero mb-4">
+    <h1>My bookings</h1>
+    <p class="text-muted mb-0">@Model.Restaurant.Name</p>
+</div>
+
+@if (Model.Bookings.Count == 0)
+{
+    <div class="empty-state">
+        <p class="empty-state-icon" aria-hidden="true">@Icons.Svg("calendar")</p>
+        <h2 class="h5 mb-1">No bookings yet</h2>
+        <p class="text-muted mb-3">When you book a table at @Model.Restaurant.Name, it will show up here.</p>
+        <a class="btn btn-brand" asp-page="/Restaurants/Index" asp-route-slug="@Model.Restaurant.Slug">Book a table</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle table-hover bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th scope="col">Code</th>
+                    <th scope="col">When</th>
+                    <th scope="col">Table</th>
+                    <th scope="col">Guests</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model.Bookings)
+                {
+                    <tr>
+                        <td><code>@booking.Code</code></td>
+                        <td>@booking.StartsAt.ToString("ddd, dd MMM yyyy") @booking.StartsAt.ToString("HH:mm")</td>
+                        <td>@(booking.Table?.Label ?? "-")</td>
+                        <td>@booking.Guests</td>
+                        <td><span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary"
+                               asp-page="/Reservations/Details"
+                               asp-route-slug="@Model.Restaurant.Slug"
+                               asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(booking)"
+                               asp-route-code="@booking.Code">Open</a>
+
+                            @if (Model.CanCancel(booking))
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#cancel-modal-@booking.Id">Cancel</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="small text-muted">
+        Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before your booking starts.
+    </p>
+
+    @foreach (var booking in Model.Bookings.Where(Model.CanCancel))
+    {
+        <div class="modal fade" id="cancel-modal-@booking.Id" tabindex="-1" aria-labelledby="cancel-title-@booking.Id" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form method="post" asp-page-handler="Cancel" asp-route-slug="@Model.Restaurant.Slug" class="modal-content" data-submit-once>
+                    <input type="hidden" name="code" value="@booking.Code" />
+                    <div class="modal-header">
+                        <h2 class="h5 modal-title" id="cancel-title-@booking.Id">Cancel this booking?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-1"><strong>@booking.StartsAt.ToString("ddd, dd MMM yyyy HH:mm")</strong> · @booking.Guests guest(s)</p>
+                        <p class="text-muted small mb-0">Cancelling can't be undone. Any deposit is refunded less the cancellation fee.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep booking</button>
+                        <button type="submit" class="btn btn-danger">Cancel booking</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+}

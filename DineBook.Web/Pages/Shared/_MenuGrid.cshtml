@@ -1,0 +1,63 @@
+@model System.Collections.Generic.IReadOnlyList<DineBook.Domain.Entities.MenuItem>
+@inject DineBook.Web.Helpers.ResponsiveImage Images
+@{
+    // One section per category, in menu order. Dishes without a category come last, under "Other".
+    var sections = Model.GroupBy(m => m.DisplayCategory)
+        .OrderBy(g => g.Key == "Other" ? 1 : 0)
+        .ToList();
+    // Shown when a dish or category has no photo, or its photo fails to load
+    var defaultImage = Url.Content("~/img/dishes/default.svg");
+}
+
+@if (sections.Count == 0)
+{
+    <p class="text-muted mb-0">No dishes are on the menu right now.</p>
+}
+else
+{
+    <nav class="menu-chips menu-chips-sticky" aria-label="Menu categories">
+        <ul class="menu-chip-list">
+            @for (var i = 0; i < sections.Count; i++)
+            {
+                var category = sections[i];
+                var photo = category.FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl;
+                <li>
+                    <a class="menu-chip" href="#menu-section-@i">
+                        <span class="menu-chip-media media-skel">
+                            @Images.Render(photo ?? defaultImage, "", 68, 68, null, defaultImage, false, "68px")
+                        </span>
+                        <span class="menu-chip-label">@category.Key</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+
+    @for (var i = 0; i < sections.Count; i++)
+    {
+        var category = sections[i];
+        <section id="menu-section-@i" class="menu-section" aria-labelledby="menu-section-@(i)-title">
+            <h2 id="menu-section-@(i)-title" class="menu-section-title">@category.Key</h2>
+            <div class="menu-grid">
+                @foreach (var item in category)
+                {
+                    // The first dish on the page is the most likely largest paint, so it loads without waiting
+                    var eager = i == 0 && item == category.First();
+                    <article class="menu-card">
+                        <div class="menu-card-media media-skel">
+                            @Images.Render(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl, item.Name, 400, 300, null, defaultImage, eager, "(min-width: 768px) 210px, 45vw")
+                        </div>
+                        <div class="menu-card-body">
+                            <h3 class="menu-card-name">@item.Name</h3>
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p class="menu-card-desc">@item.Description</p>
+                            }
+                            <p class="menu-card-price">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</p>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+}

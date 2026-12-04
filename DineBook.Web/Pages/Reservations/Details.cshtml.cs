@@ -9,11 +9,14 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Web.Dtos;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
 
 namespace DineBook.Web.Pages.Reservations
 {
+    // One booking, for the account that owns it: details, change, cancel, pre-order and pay.
+    // The signed-in account is the proof, so no phone number is asked again.
     [EnableRateLimiting("checkout")]
     public class DetailsModel : AppPageModel
     {
@@ -34,74 +37,160 @@ namespace DineBook.Web.Pages.Reservations
             _payments = payments;
         }
 
+        // The restaurant's web address. A booking opens only under its own restaurant.
+        [BindProperty(SupportsGet = true)]
+        public string Slug { get; set; } = string.Empty;
+
         [BindProperty(SupportsGet = true)]
         public string Code { get; set; } = string.Empty;
 
-        // Only used by the cancel form
-        [BindProperty]
-        public string Phone { get; set; } = string.Empty;
+        // The location in the address. The booking's own location is the one that counts (see OnGetAsync).
+        [BindProperty(SupportsGet = true)]
+        public string LocationSlug { get; set; } = string.Empty;
 
-        // Only used by the food order form
+        // The edit form: party size and special requests
         [BindProperty]
-        public string OrderPhone { get; set; } = string.Empty;
+        public BookingChangeDto Change { get; set; } = new();
 
-        // Only used by the pay form
-        [BindProperty]
-        public string PayPhone { get; set; } = string.Empty;
+        public Restaurant Restaurant { get; private set; }
 
         public Reservation Reservation { get; private set; }
 
-        // Unpaid orders of this booking, loaded after the guest enters the booking phone number
-        public IReadOnlyList<Orders> PayableOrders { get; private set; } = Array.Empty<Orders>();
+        // Customers can change or cancel until the cutoff before the start time
+        public bool CanChange => Reservation is not null && Reservation.CanCustomerChange(_reservations.LocalNow());
 
         // Guests can pay once the booking is not cancelled or missed
         public bool CanPay => Reservation is not null
             && Reservation.Status != ReservationStatus.Cancelled
             && Reservation.Status != ReservationStatus.NoShow;
 
-        public Restaurant Restaurant { get; private set; }
+        // Unpaid food orders of this booking
+        public IReadOnlyList<Orders> PayableOrders { get; private set; } = Array.Empty<Orders>();
 
         public IReadOnlyList<MenuItem> Menu { get; private set; } = Array.Empty<MenuItem>();
 
         public bool CanOrderFood { get; private set; }
 
+        // The booking advance, shown as a deduction from the food bill
+        public decimal BookingAdvance => _payments.BookingAdvance;
+
+        // True when the deposit is still to be paid for this booking
+        public bool NeedsDeposit { get; private set; }
+
+        // True when this cancelled booking still has a deposit refund to send or confirm
+        public bool RefundDue { get; private set; }
+
+        // The consolidated bill, amounts due after the booking advance
+        public ReservationBill OrderBill { get; private set; }
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(Code))
-                return RedirectToPage("/Index");
+            var denied = await LoadAsync(ct);
+            if (denied is not null)
+                return denied;
 
-            if (!await LoadAsync(ct))
-                return NotFound();
+            // The booking's own location decides its address: a wrong location in the URL is corrected
+            var bookingLocation = Restaurant.LocationSlugFor(Reservation);
+            if (!string.IsNullOrEmpty(bookingLocation)
+                && !string.Equals(bookingLocation, LocationSlug, StringComparison.OrdinalIgnoreCase))
+                return RedirectToPage(new { slug = Slug, locationSlug = bookingLocation, code = Code });
+
+            // Viewing never calls the gateway. If a cancelled booking's refund has not gone through, the page
+            // offers a "Retry refund" button (OnPostRetryRefundAsync).
+            RefundDue = await _payments.IsDepositRefundDueAsync(Code, ct);
+
+            // The edit form starts with the current values
+            Change.Guests = Reservation.Guests;
+            Change.SpecialRequests = Reservation.SpecialRequests;
 
             return Page();
         }
 
-        public async Task<IActionResult> OnPostCancelAsync(CancellationToken ct)
+        // Changes the party size or special requests. Shows the form again with the messages when the input is invalid.
+        public async Task<IActionResult> OnPostUpdateAsync(CancellationToken ct)
         {
+            var denied = await LoadAsync(ct);
+            if (denied is not null)
+                return denied;
+
+            if (!ModelState.IsValid)
+                return Page();
+
             try
             {
-                await _reservations.CancelAsync(Code, Phone, ct);
-                ToastSuccess("Your booking has been cancelled.");
+                await _reservations.UpdateOwnBookingAsync(UserId, Code, Change.Guests, Change.SpecialRequests ?? string.Empty, ct);
+                ToastSuccess("Your booking has been updated.");
             }
             catch (DomainException ex)
             {
                 ToastError(ex.Message);
             }
 
-            return RedirectToPage(new { code = Code });
+            return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
+        }
+
+        // Sends or confirms the deposit refund of a cancelled booking. The refund id is reused, so repeating it is safe.
+        public async Task<IActionResult> OnPostRetryRefundAsync(CancellationToken ct)
+        {
+            var denied = await LoadAsync(ct);
+            if (denied is not null)
+                return denied;
+
+            try
+            {
+                var refund = await _payments.RefundCancelledBookingAsync(Code, ct);
+                if (refund > 0m)
+                    ToastSuccess($"{Money.Inr(refund)} will be refunded to your original payment method.");
+                else
+                    ToastWarning("The refund is still being processed. Please check again later.");
+            }
+            catch (Exception ex) when (ex is DomainException or System.Net.Http.HttpRequestException or InvalidOperationException)
+            {
+                ToastError("We couldn't send your refund right now. Please try again in a moment.");
+            }
+
+            return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
+        }
+
+        public async Task<IActionResult> OnPostCancelAsync(CancellationToken ct)
+        {
+            var denied = await LoadAsync(ct);
+            if (denied is not null)
+                return denied;
+
+            try
+            {
+                await _reservations.CancelOwnBookingAsync(UserId, Code, ct);
+
+                // The deposit, less the cancellation fee, goes back to the customer
+                var refund = await _payments.RefundCancelledBookingAsync(Code, ct);
+                ToastSuccess(refund > 0
+                    ? $"Your booking has been cancelled. {Money.Inr(refund)} will be refunded."
+                    : "Your booking has been cancelled.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }
 
         // Reads one quantity per menu item from the form (named qty_{id}) and places them as one order
         public async Task<IActionResult> OnPostOrderAsync(CancellationToken ct)
         {
-            var reservation = await _reservations.FindByCodeAsync(Code, ct);
-            if (reservation is null)
-                return NotFound();
+            var denied = await LoadAsync(ct);
+            if (denied is not null)
+                return denied;
 
-            var menu = await _menu.GetAvailableItemsAsync(reservation.RestaurantId, ct);
+            if (!CanOrderFood)
+            {
+                ToastError("You can order food while your booking is active.");
+                return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
+            }
 
             var selections = new List<OrderItemRequest>();
-            foreach (var item in menu)
+            foreach (var item in Menu)
             {
                 var raw = Request.Form["qty_" + item.Id].ToString();
                 if (int.TryParse(raw, out var quantity) && quantity > 0)
@@ -110,72 +199,80 @@ namespace DineBook.Web.Pages.Reservations
 
             try
             {
-                var order = await _orders.PlaceOrderAsync(Code, OrderPhone, selections, ct);
-                ToastSuccess($"Order placed: {order.Items.Count} item(s), total {Money.Inr(order.Total())}.");
+                var order = await _orders.PlaceOrderAsync(UserId, Code, selections, ct);
+                ToastSuccess($"Order {order.OrderNo} placed with {order.Items.Count} item(s).");
+                TempData["Celebrate"] = "1";
             }
             catch (DomainException ex)
             {
                 ToastError(ex.Message);
             }
 
-            return RedirectToPage(new { code = Code });
+            return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }
 
-        // Step 1: the guest proves the booking with the phone number, then picks which order to pay
-        public async Task<IActionResult> OnPostPayAsync(CancellationToken ct)
+        // The guest chose one order to pay. Its amount is read from the order on the checkout page.
+        public async Task<IActionResult> OnPostPayOrderAsync(Guid orderId, CancellationToken ct)
         {
-            try
-            {
-                var orders = await _payments.GetPayableOrdersAsync(Code, PayPhone, ct);
-                PayableOrders = orders.Where(o => !o.IsPaid).ToList();
+            var denied = await LoadAsync(ct);
+            if (denied is not null)
+                return denied;
 
-                if (PayableOrders.Count == 0)
-                    ToastSuccess("All food orders for this booking are already paid.");
-
-                await LoadAsync(ct);
-                return Page();
-            }
-            catch (DomainException ex)
+            if (!PayableOrders.Any(o => o.PublicId == orderId))
             {
-                ToastError(ex.Message);
-                return RedirectToPage(new { code = Code });
+                ToastError("This order can't be paid right now.");
+                return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
             }
+
+            return RedirectToPage("/Checkout", new { slug = Slug, locationSlug = LocationSlug, id = orderId });
         }
 
-        // Step 2: the guest chose one order. Its amount is read from the order on the checkout page.
-        public async Task<IActionResult> OnPostPayOrderAsync(long orderId, CancellationToken ct)
+        // Loads the restaurant and this account's booking. Returns null when the page can be used,
+        // otherwise the response to send: sign-in for a visitor, not found for an unknown or someone else's booking.
+        private async Task<IActionResult> LoadAsync(CancellationToken ct)
         {
-            try
-            {
-                var orders = await _payments.GetPayableOrdersAsync(Code, PayPhone, ct);
-                if (!orders.Any(o => o.Id == orderId && !o.IsPaid))
-                {
-                    ToastError("That order cannot be paid.");
-                    return RedirectToPage(new { code = Code });
-                }
+            Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
+            if (Restaurant is null || !Restaurant.IsActive)
+                return NotFound();
 
-                return RedirectToPage("/Checkout", new { id = orderId });
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-                return RedirectToPage(new { code = Code });
-            }
-        }
+            // Only customers of this restaurant can open a booking
+            if (!IsCustomerOf(Restaurant.Id))
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
 
-        private async Task<bool> LoadAsync(CancellationToken ct)
-        {
-            Reservation = await _reservations.FindByCodeAsync(Code, ct);
-            if (Reservation is null)
-                return false;
+            // The account must own the booking. Another account's booking looks the same as a missing one.
+            Reservation = await _reservations.FindOwnBookingAsync(UserId, Code, ct);
+            if (Reservation is null || Reservation.RestaurantId != Restaurant.Id)
+                return NotFound();
 
-            Restaurant = await _reservations.GetRestaurantAsync(Reservation.RestaurantId, ct);
+            NeedsDeposit = CanPay && BookingAdvance > 0m
+                && await _payments.DepositHeldAsync(Reservation.Id, ct) == 0m;
 
             CanOrderFood = Reservation.AcceptsFoodOrders(_reservations.LocalNow());
             if (CanOrderFood)
-                Menu = await _menu.GetAvailableItemsAsync(Reservation.RestaurantId, ct);
+                Menu = await _menu.GetAvailableItemsAsync(Reservation.RestaurantId, Reservation.Table.LocationId, ct); // the booking's own location
 
-            return true;
+            PayableOrders = await LoadPayableOrdersAsync(ct);
+            if (PayableOrders.Count > 0)
+                OrderBill = await _payments.GetReservationBillAsync(Reservation.Id, ct);
+
+            return null;
+        }
+
+        // Unpaid orders of this booking. An empty booking has nothing to pay, which is not an error here.
+        private async Task<IReadOnlyList<Orders>> LoadPayableOrdersAsync(CancellationToken ct)
+        {
+            if (!CanPay)
+                return Array.Empty<Orders>();
+
+            try
+            {
+                var orders = await _payments.GetPayableOrdersAsync(UserId, Code, ct);
+                return orders.Where(o => !o.IsPaid).ToList();
+            }
+            catch (DomainException)
+            {
+                return Array.Empty<Orders>();
+            }
         }
     }
 }

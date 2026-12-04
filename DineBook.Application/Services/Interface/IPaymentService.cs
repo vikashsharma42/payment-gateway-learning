@@ -1,6 +1,7 @@
 using DineBook.Domain.Entities;
-using System.Collections.Generic;
+using System;
 using DineBook.Payments.Gateway;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,9 +14,9 @@ namespace DineBook.Application.Services.Interface
     {
         /// <summary>
         /// Returns the food orders of a booking that can be paid (not cancelled), with their items and payments.
-        /// The caller must give the booking's phone number. Throws when the booking or phone does not match.
+        /// The signed-in account must own the booking. Throws DomainException when it does not.
         /// </summary>
-        Task<IReadOnlyList<Orders>> GetPayableOrdersAsync(string reservationCode, string phone, CancellationToken ct = default);
+        Task<IReadOnlyList<Orders>> GetPayableOrdersAsync(long customerId, string reservationCode, CancellationToken ct = default);
 
         /// <summary>
         /// Creates a gateway order for one food order's server-side total and stores a pending Payment.
@@ -53,5 +54,104 @@ namespace DineBook.Application.Services.Interface
         /// Returns null when the order does not exist.
         /// </summary>
         Task<Payment> RefundAsync(string gatewayOrderId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Returns one food order for the signed-in customer, with its items, payments, restaurant and booking.
+        /// Returns null when the order is not at this restaurant or does not belong to this customer,
+        /// so other people's bills are never revealed.
+        /// </summary>
+        Task<Orders> GetOrderForCustomerAsync(Guid orderPublicId, string restaurantSlug, long customerId, CancellationToken ct = default);
+
+        /// <summary>
+        /// The booking code and restaurant address of a food order, for the "back to your booking" links.
+        /// Returns null when the order does not exist.
+        /// </summary>
+        Task<PaymentBookingLinks> GetBookingLinksAsync(long orderId, CancellationToken ct = default);
+
+        /// <summary>The booking advance in rupees, from configuration (Dining:BookingAdvance).</summary>
+        decimal BookingAdvance { get; }
+
+        /// <summary>
+        /// How much of the booking advance is applied to this food order's bill: the advance still
+        /// unused for the booking, capped at the bill. Counts paid, refunded and recent pending payments.
+        /// </summary>
+        Task<decimal> AdvanceCreditAsync(Orders order, CancellationToken ct = default);
+
+        /// <summary>The part of the deposit kept when a booking is cancelled, in rupees.</summary>
+        decimal CancellationFee { get; }
+
+        /// <summary>
+        /// True when a cancelled booking still has a deposit refund to send or confirm. Reads the database only; it never calls the gateway.
+        /// </summary>
+        Task<bool> IsDepositRefundDueAsync(string reservationCode, CancellationToken ct = default);
+
+        /// <summary>Deposit paid for a booking and not yet refunded.</summary>
+        Task<decimal> DepositHeldAsync(long reservationId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Creates the gateway order for a booking's deposit and stores a pending deposit payment.
+        /// Same key returns the same payment. Throws when the booking is not active or the deposit is paid.
+        /// </summary>
+        Task<PaymentOrderResult> CreateDepositAsync(
+            string reservationCode,
+            string customerEmail,
+            string customerPhone,
+            string returnUrl,
+            string idempotencyKey,
+            CancellationToken ct = default);
+
+        /// <summary>
+        /// Refunds the deposit minus the cancellation fee after a booking is cancelled. Returns the amount
+        /// refunded now (0 when nothing is due, food was already paid from it, or the gateway is unavailable).
+        /// Safe to call again: a failed refund is retried.
+        /// </summary>
+        Task<decimal> RefundCancelledBookingAsync(string reservationCode, CancellationToken ct = default);
+
+        /// <summary>The booking code and restaurant address of any payment, for the return page links.</summary>
+        Task<PaymentBookingLinks> GetPaymentLinksAsync(string gatewayOrderId, CancellationToken ct = default);
+
+        /// <summary>
+        /// The consolidated bill of one reservation: every food order's bill (from the Domain's Restaurant.CalculateBill),
+        /// less the booking advance that is actually paid, less the online payments already made.
+        /// This is the one place that decides the amounts shown to the customer and charged at checkout.
+        /// </summary>
+        Task<ReservationBill> GetReservationBillAsync(long reservationId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Marks an order paid from the booking advance alone, when the advance covers the whole order.
+        /// No Cashfree transaction is created. Throws DomainException when the advance does not cover the order.
+        /// </summary>
+        Task SettleFromAdvanceAsync(Guid orderPublicId, long customerId, CancellationToken ct = default);
     }
+
+    public sealed record PaymentBookingLinks(string ReservationCode, string RestaurantSlug, string LocationSlug);
+
+    /// <summary>
+    /// Totals across the reservation's active food orders.
+    /// Remaining = Total - AdvanceApplied - PreviousPayments (never below zero).
+    /// </summary>
+    public sealed record ReservationBill(
+        decimal FoodSubtotal,
+        decimal Tax,
+        decimal AccessFees,
+        decimal Total,
+        decimal BookingAdvancePaid,
+        decimal AdvanceApplied,
+        decimal AdvanceRemaining,
+        decimal PreviousPayments,
+        decimal Remaining,
+        IReadOnlyList<ReservationOrderBill> Orders);
+
+    /// <summary>One food order's share of the reservation bill.</summary>
+    public sealed record ReservationOrderBill(
+        Guid OrderPublicId,
+        long OrderId,
+        decimal Subtotal,
+        decimal Tax,
+        decimal AccessFee,
+        decimal Total,
+        decimal AdvanceApplied,
+        decimal PaidOnline,
+        decimal Due,
+        bool IsPaid);
 }

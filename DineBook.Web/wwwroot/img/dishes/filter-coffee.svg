@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of Filter Coffee">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ece1"/><stop offset="1" stop-color="#e9d6c2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="206" cy="254" rx="112.5" ry="9" fill="#3b2a1f" opacity=".16"/>
+  <path d="M273.0 167.5 q63.0 0 63.0 38.5 q0 35.2 -63.0 33.0" fill="none" stroke="#f3ece2" stroke-width="18.0"/>
+  <path d="M125.0 140 L134.0 250 Q200 256 266.0 250 L275.0 140 Z" fill="#f3ece2"/>
+  <ellipse cx="200" cy="140" rx="75.0" ry="15.0" fill="#ffffff"/>
+  <ellipse cx="200" cy="141" rx="71.0" ry="12.0" fill="#5b3a24"/>
+  <path d="M170.0 126 q-8 -10 0 -20 q8 -10 0 -20" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+  <path d="M200.0 126 q-8 -10 0 -20 q8 -10 0 -20" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+  <path d="M230.0 126 q-8 -10 0 -20 q8 -10 0 -20" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+
+</svg>

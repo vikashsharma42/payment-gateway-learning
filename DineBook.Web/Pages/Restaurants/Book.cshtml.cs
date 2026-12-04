@@ -1,89 +1,99 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
+using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
+using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Restaurants
 {
+    // /{slug}/{locationSlug}/book: booking for signed-in accounts.
+    // Visitors who are signed out are sent to sign in, then back to this page.
     [EnableRateLimiting("checkout")]
     public class BookModel : AppPageModel
     {
         private readonly IReservationService _reservations;
+        private readonly IPaymentService _payments;
+        private readonly DiningOptions _dining;
 
-        public BookModel(IReservationService reservations)
+        public BookModel(IReservationService reservations, IPaymentService payments, IOptions<DiningOptions> dining)
         {
             _reservations = reservations;
+            _payments = payments;
+            _dining = dining.Value;
         }
 
+        // Largest party the restaurant takes, from configuration (drives the guest stepper)
+        public int MaxGuests => _dining.MaxGuestsPerBooking;
+
+        // The booking advance, shown on the booking page
+        public decimal BookingAdvance => _payments.BookingAdvance;
+
+        public decimal CancellationFee => _payments.CancellationFee;
+
+        // Restaurant and location from the address
         [BindProperty(SupportsGet = true)]
-        public long Id { get; set; }
+        public string Slug { get; set; }
 
         [BindProperty(SupportsGet = true)]
-        public DateOnly? Date { get; set; }
+        public string LocationSlug { get; set; }
 
+        // Day, party size, chosen time and requests (see BookingDto)
         [BindProperty(SupportsGet = true)]
-        [Range(1, 10, ErrorMessage = "Party size must be between 1 and 10.")]
-        public int Guests { get; set; } = 2;
-
-        // Chosen slot. Posted as "yyyy-MM-ddTHH:mm:ss" from the time buttons.
-        [BindProperty]
-        [Required(ErrorMessage = "Please choose a time.")]
-        public DateTime StartsAt { get; set; }
-
-        [BindProperty]
-        [Required(ErrorMessage = "Name is required.")]
-        [StringLength(100)]
-        [Display(Name = "Name")]
-        public string CustomerName { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Required(ErrorMessage = "Phone is required.")]
-        [RegularExpression(@"^\+?[0-9 ]{10,15}$", ErrorMessage = "Enter a valid phone number.")]
-        [Display(Name = "Phone")]
-        public string CustomerPhone { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Required(ErrorMessage = "Email is required.")]
-        [EmailAddress]
-        [Display(Name = "Email")]
-        public string CustomerEmail { get; set; } = string.Empty;
-
-        [BindProperty]
-        [StringLength(200)]
-        [Display(Name = "Special requests (optional)")]
-        public string SpecialRequests { get; set; } = string.Empty;
+        public BookingDto Input { get; set; } = new();
 
         public Restaurant Restaurant { get; private set; }
 
-        public IReadOnlyList<DateTime> Slots { get; private set; } = Array.Empty<DateTime>();
+        // The open location this booking page is for
+        public Location SelectedLocation { get; private set; }
+
+        public IReadOnlyList<DateTime> Slots { get; private set; }
+
+        // True only for a customer of this restaurant. Being signed in at another restaurant does not count.
+        public bool IsSignedIn { get; private set; }
 
         public DateOnly Today => DateOnly.FromDateTime(_reservations.LocalNow());
 
+        // The last day a table can be booked (the server enforces the same limit)
+        public DateOnly LastBookableDay => Today.AddDays(_dining.MaxAdvanceDays);
+
+        // The booking is made in this account's name
+        public string BookingName => CurrentUserName;
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            Restaurant = await _reservations.GetRestaurantAsync(Id, ct);
-            if (Restaurant is null)
+            if (!await LoadAsync(ct))
                 return NotFound();
 
-            Date ??= Today;
-            await LoadSlotsAsync(ct);
+            IsSignedIn = IsCustomerOf(Restaurant.Id);
+            if (IsSignedIn)
+            {
+                Input.Date ??= Today;
+                await LoadSlotsAsync(ct);
+            }
+
             return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            Restaurant = await _reservations.GetRestaurantAsync(Id, ct);
-            if (Restaurant is null)
+            if (!await LoadAsync(ct))
                 return NotFound();
 
-            Date ??= Today;
+            // Booking is for this restaurant's customers. Anyone else is sent to sign in here, then back to this page.
+            IsSignedIn = IsCustomerOf(Restaurant.Id);
+            if (!IsSignedIn)
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
+
+            Input.Date ??= Today;
 
             if (!ModelState.IsValid)
             {
@@ -95,36 +105,56 @@ namespace DineBook.Web.Pages.Restaurants
             try
             {
                 var reservation = await _reservations.BookAsync(new BookingRequest(
-                    Id,
-                    StartsAt,
-                    Guests,
-                    CustomerName.Trim(),
-                    CustomerPhone.Trim(),
-                    CustomerEmail.Trim(),
-                    (SpecialRequests ?? string.Empty).Trim()),
+                    Restaurant.Id,
+                    UserId,
+                    Input.StartsAt,
+                    Input.Guests,
+                    (Input.SpecialRequests ?? string.Empty).Trim(),
+                    SelectedLocation.Id),
                     ct);
 
-                ToastSuccess("Your table is booked.");
+                // The deposit secures the table, so the customer pays it straight after booking
+                if (_payments.BookingAdvance > 0m)
+                {
+                    ToastSuccess("Your booking is created. Pay the deposit to secure your table.");
+                    return RedirectToPage("/Reservations/Deposit", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
+                }
+
+                ToastSuccess("Your table is booked. See you soon!");
 
                 // Post/Redirect/Get: a refresh does not book again
-                return RedirectToPage("/Reservations/Details", new { code = reservation.Code });
+                return RedirectToPage("/Reservations/Details", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
             }
             catch (DomainException ex)
             {
+                // Shown next to the time list, so the guest sees which choice failed, and the times are reloaded
+                ModelState.AddModelError("Input.StartsAt", ex.Message);
                 ToastError(ex.Message);
                 await LoadSlotsAsync(ct);
                 return Page();
             }
         }
 
+        // Loads the restaurant from its slug and the open location from its slug. False when either is not found.
+        private async Task<bool> LoadAsync(CancellationToken ct)
+        {
+            Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
+            if (Restaurant is null || !Restaurant.IsActive)
+                return false;
+
+            SelectedLocation = Restaurant.ActiveLocations
+                .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
+            return SelectedLocation is not null;
+        }
+
         private async Task LoadSlotsAsync(CancellationToken ct)
         {
-            if (Date is null)
+            if (Input.Date is null || Restaurant is null)
                 return;
 
             try
             {
-                Slots = await _reservations.GetAvailableSlotsAsync(Id, Date.Value, Guests, ct);
+                Slots = await _reservations.GetAvailableSlotsAsync(Restaurant.Id, Input.Date.Value, Input.Guests, SelectedLocation?.Id, ct);
             }
             catch (DomainException ex)
             {

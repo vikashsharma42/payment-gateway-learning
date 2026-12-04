@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of Samosa">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ece1"/><stop offset="1" stop-color="#e9d6c2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="204" cy="170" rx="120" ry="31.200000000000003" fill="#3b2a1f" opacity=".16"/>
+  <ellipse cx="200" cy="160" rx="120" ry="60.0" fill="#fffdf9" stroke="#e7e1da" stroke-width="2"/>
+  <ellipse cx="200" cy="156" rx="84.0" ry="39.6" fill="#faf6f0"/>
+  <circle cx="139.7" cy="166.6" r="13.2" fill="#c77d1f" opacity=".9"/>
+  <circle cx="261.8" cy="183.4" r="12.4" fill="#e9b44c" opacity=".9"/>
+  <circle cx="143.0" cy="157.5" r="13.9" fill="#d9962b" opacity=".9"/>
+  <circle cx="176.8" cy="160.8" r="10.3" fill="#d9962b" opacity=".9"/>
+  <circle cx="275.9" cy="166.9" r="12.2" fill="#e9b44c" opacity=".9"/>
+  <circle cx="248.7" cy="150.8" r="12.2" fill="#c77d1f" opacity=".9"/>
+  <circle cx="207.2" cy="166.9" r="13.2" fill="#c77d1f" opacity=".9"/>
+  <circle cx="114.2" cy="169.5" r="10.4" fill="#d9962b" opacity=".9"/>
+  <circle cx="191.6" cy="158.9" r="11.7" fill="#c77d1f" opacity=".9"/>
+  <circle cx="137.2" cy="165.2" r="12.3" fill="#d9962b" opacity=".9"/>
+  <circle cx="123.4" cy="139.1" r="13.4" fill="#e9b44c" opacity=".9"/>
+  <circle cx="245.9" cy="170.7" r="12.9" fill="#e9b44c" opacity=".9"/>
+  <circle cx="122.8" cy="159.4" r="12.8" fill="#c77d1f" opacity=".9"/>
+  <circle cx="146.2" cy="179.7" r="14.4" fill="#c77d1f" opacity=".9"/>
+
+</svg>

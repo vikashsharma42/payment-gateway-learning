@@ -1,5 +1,6 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
+using DineBook.Domain.ValueObjects;
 using System;
 
 namespace DineBook.Domain.Entities
@@ -8,28 +9,42 @@ namespace DineBook.Domain.Entities
     // Added through Orders.AddOrderItem.
     public class OrderItem : Entity, IAuditableEntity
     {
-        public OrderItem(long menuItemId, string itemName, decimal unitPrice, int quantity)
+        // Required by EF Core
+        private OrderItem()
         {
-            DomainValidation<long>.Ensure(menuItemId, "Menu item").IsGreaterThan(0);
+        }
+
+        public OrderItem(string itemName, Money unitPrice, int quantity, string imageUrl = null, string categoryName = null)
+        {
             DomainValidation<string>.Ensure(itemName, "Item name").IsNotNullOrWhiteSpace();
-            DomainValidation<decimal>.Ensure(unitPrice, "Unit price").IsGreaterThan(0);
+            DomainValidation<Money>.Ensure(unitPrice, "Unit price").IsNotNull();
+            DomainValidation<decimal>.Ensure(unitPrice.Amount, "Unit price").IsGreaterThan(0);
             DomainValidation<int>.Ensure(quantity).IsGreaterThanOrEqualTo(1);
 
-            MenuItemId = menuItemId;
             ItemName = itemName.Trim();
             UnitPrice = unitPrice;
             Quantity = quantity;
+            ImageUrl = NormalizeImage(imageUrl);
+            CategoryName = NormalizeCategory(categoryName);
         }
 
-        public long OrderId { get; private set; }
+        public long OrderId { get; internal set; }
 
-        public long MenuItemId { get; private set; }
+        public long MenuItemId { get; internal set; }
 
         public string ItemName { get; private set; }
 
-        public decimal UnitPrice { get; private set; }
+        public Money UnitPrice { get; private set; }
 
         public int Quantity { get; private set; }
+
+        public string ImageUrl { get; private set; }
+
+        // The category the dish was ordered under. Copied like the name and price, so later menu edits do not change it.
+        public string CategoryName { get; private set; }
+
+        // "Other" when the dish had no category
+        public string DisplayCategory => string.IsNullOrWhiteSpace(CategoryName) ? "Other" : CategoryName;
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -43,6 +58,22 @@ namespace DineBook.Domain.Entities
 
         public virtual MenuItem MenuItem { get; private set; }
 
-        public decimal LineTotal() => UnitPrice * Quantity;
+        public Money LineTotal() => UnitPrice.Multiply(Quantity);
+
+        private static string NormalizeCategory(string categoryName)
+        {
+            var value = (categoryName ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(value, nameof(categoryName)).HasMaxLength(50);
+
+            return value.Length == 0 ? null : value;
+        }
+
+        private static string NormalizeImage(string imageUrl)
+        {
+            var value = (imageUrl ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(value, nameof(imageUrl)).HasMaxLength(100);
+
+            return value.Length == 0 ? null : value;
+        }
     }
 }

@@ -1,3 +1,4 @@
+using DineBook.Application.Paging;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -6,7 +7,6 @@ using DineBook.Domain.Exceptions;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,42 +28,38 @@ namespace DineBook.Application.Services
             _hasher = hasher;
         }
 
-        public async Task<AccountSession> RegisterCustomerAsync(CustomerRegistrationRequest request, CancellationToken ct = default)
+        public async Task<ApplicationUser> RegisterCustomerAsync(CustomerRegistrationRequest request, CancellationToken ct = default)
         {
+            // A customer registers with one active restaurant and can then book at any of its locations
+            var restaurantOpen = await _db.Restaurants.AnyAsync(
+                r => r.Id == request.RestaurantId && r.Status == RestaurantStatus.Active, ct);
+            if (!restaurantOpen)
+                throw new DomainException("Choose a restaurant to register with.");
+
             var email = ApplicationUser.NormalizeEmail(request.Email);
-            await EnsureEmailFreeAsync(email, ct);
+            await EnsureEmailFreeAsync(email, request.RestaurantId, ct);
 
-            // Validates and normalizes the phone (digits only)
-            var phone = Customer.NormalizePhone(request.Phone);
-            var fullName = $"{request.FirstName} {request.LastName}".Trim();
+            // Stored form: dial code + national number, digits only. The web layer resolves what the guest typed.
+            var phone = ApplicationUser.NormalizePhone(request.Phone);
 
-            // A guest who booked before may already exist with this phone
-            var guest = await _db.Customers.FirstOrDefaultAsync(c => c.Phone == phone, ct);
-            if (guest?.ApplicationUserId is not null)
-                throw new DomainException("An account already exists for this phone number.");
+            // Phone is unique per restaurant, so the same number can register at another restaurant
+            if (await _db.Users.AnyAsync(u => u.RestaurantId == request.RestaurantId && u.Phone == phone, ct))
+                throw new DomainException("An account already exists for this phone number at this restaurant.");
 
-            var user = new ApplicationUser(email, _hasher.Hash(request.Password), request.FirstName, request.LastName, UserRole.Customer);
+            var user = new ApplicationUser(
+                email,
+                _hasher.Hash(request.Password),
+                request.FirstName,
+                request.LastName,
+                UserRole.Customer,
+                request.CountryCode,
+                phone,
+                request.RestaurantId);
+
             _db.Users.Add(user);
             await SaveAsync(ct);
 
-            if (guest is null)
-            {
-                guest = new Customer(fullName, phone, email);
-                _db.Customers.Add(guest);
-            }
-            else
-            {
-                guest.UpdateContact(fullName, email);
-            }
-
-            guest.LinkUser(user.Id);
-            await SaveAsync(ct);
-            return Ok();
-        }
-
-        private AccountSession Ok()
-        {
-            throw new NotImplementedException();
+            return user;
         }
 
         public async Task<ApplicationUser> CreateStaffUserAsync(StaffUserRequest request, CancellationToken ct = default)
@@ -72,37 +68,76 @@ namespace DineBook.Application.Services
                 throw new DomainException("Choose Staff, Manager or Admin.");
 
             var email = ApplicationUser.NormalizeEmail(request.Email);
-            await EnsureEmailFreeAsync(email, ct);
 
-            var user = new ApplicationUser(email, _hasher.Hash(request.Password), request.FirstName, request.LastName, request.Role);
+            // Staff and managers must work at a restaurant. Admins are not tied to one.
+            var restaurantId = request.Role == UserRole.Admin ? (long?)null : request.RestaurantId;
+            if (restaurantId is null && request.Role != UserRole.Admin)
+                throw new DomainException("Choose the restaurant for this staff member.");
+
+            if (restaurantId is not null && !await _db.Restaurants.AnyAsync(r => r.Id == restaurantId.Value, ct))
+                throw new DomainException("Restaurant not found.");
+
+            await EnsureEmailFreeAsync(email, restaurantId, ct);
+
+            // Staff phone is optional, so it is not asked for here
+            var user = new ApplicationUser(
+                email,
+                _hasher.Hash(request.Password),
+                request.FirstName,
+                request.LastName,
+                request.Role,
+                countryCode: DineBook.Domain.Enums.CountryRules.Default,
+                phone: null,
+                restaurantId);
+
             _db.Users.Add(user);
             await SaveAsync(ct);
 
             return user;
         }
 
-        public async Task<IReadOnlyList<ApplicationUser>> GetUsersAsync(CancellationToken ct = default)
+        public Task<PagedResult<ApplicationUser>> GetUsersAsync(string search, int page, int pageSize, CancellationToken ct = default)
         {
-            return await _db.Users.AsNoTracking()
+            var term = (search ?? string.Empty).Trim();
+
+            var query = _db.Users.AsNoTracking().AsQueryable();
+            if (term.Length > 0)
+            {
+                query = query.Where(u =>
+                    u.Email.Contains(term) ||
+                    u.FirstName.Contains(term) ||
+                    u.LastName.Contains(term) ||
+                    (u.Phone != null && u.Phone.Contains(term)));
+            }
+
+            // Stable order so that paging never repeats or skips a user
+            return query
                 .OrderBy(u => u.Role)
                 .ThenBy(u => u.FirstName)
-                .ToListAsync(ct);
+                .ThenBy(u => u.Id)
+                .ToPagedAsync(page, pageSize, ct);
         }
 
-        public async Task<bool> IsEmailAvailableAsync(string email, CancellationToken ct = default)
+        public async Task<bool> IsEmailAvailableAsync(string email, long? restaurantId, CancellationToken ct = default)
         {
             var normalized = ApplicationUser.NormalizeEmail(email);
             if (normalized.Length == 0)
                 return true; // nothing to check yet; the form's required rule handles empty input
 
-            return !await _db.Users.AnyAsync(u => u.Email == normalized, ct);
+            return !await EmailTakenAsync(normalized, restaurantId, ct);
         }
 
-        private async Task EnsureEmailFreeAsync(string email, CancellationToken ct)
+        private async Task EnsureEmailFreeAsync(string email, long? restaurantId, CancellationToken ct)
         {
-            if (await _db.Users.AnyAsync(u => u.Email == email, ct))
-                throw new DomainException("An account with this email already exists.");
+            if (await EmailTakenAsync(email, restaurantId, ct))
+                throw new DomainException("An account with this email already exists at this restaurant.");
         }
+
+        // Email is unique per restaurant. Admins (no restaurant) are checked against other admins only.
+        private Task<bool> EmailTakenAsync(string email, long? restaurantId, CancellationToken ct) =>
+            restaurantId is null
+                ? _db.Users.AnyAsync(u => u.Email == email && u.RestaurantId == null, ct)
+                : _db.Users.AnyAsync(u => u.Email == email && u.RestaurantId == restaurantId.Value, ct);
 
         // A concurrent sign-up can take the same email or phone between the check and the save
         private async Task SaveAsync(CancellationToken ct)

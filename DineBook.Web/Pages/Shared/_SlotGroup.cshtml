@@ -1,0 +1,13 @@
+@model IEnumerable<DateTime>
+@* One group of start times (afternoon or evening), shown as selectable time chips. The radios share one name, so only one time can be chosen. *@
+<div class="time-grid" role="radiogroup">
+    @foreach (var slot in Model)
+    {
+        var id = "slot-" + slot.ToString("HHmm");
+        <label class="time-chip" for="@id">
+            <input type="radio" class="slot-radio" name="Input.StartsAt" id="@id"
+                   value="@slot.ToString("s")" data-label="@slot.ToString("h:mm tt")" required />
+            <span>@slot.ToString("h:mm tt")</span>
+        </label>
+    }
+</div>

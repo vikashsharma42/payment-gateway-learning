@@ -1,4 +1,4 @@
-@page "{id:long}"
+@page "/{slug}/{locationSlug}/Checkout/{id:guid}"
 @model CheckoutModel
 @{
     ViewData["Title"] = "Checkout";
@@ -6,7 +6,6 @@
 
 <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a asp-page="/Index">Restaurants</a></li>
         <li class="breadcrumb-item active" aria-current="page">Checkout</li>
     </ol>
 </nav>
@@ -18,7 +17,7 @@
         <div class="card shadow-sm summary-sticky">
             <div class="card-body">
                 <h2 class="h5">Your bill</h2>
-                <p class="text-muted small mb-3">@Model.RestaurantName · booking <code>@Model.ReservationCode</code></p>
+                <p class="text-muted small mb-3">@Model.RestaurantName · booking <code>@Model.ReservationCode</code> · order <code>@Model.Order.OrderNo</code></p>
 
                 <table class="table table-sm align-middle mb-0">
                     <thead>
@@ -34,11 +33,11 @@
                         @foreach (var line in Model.Order.Items)
                         {
                             <tr>
-                                <td class="small text-muted">@line.MenuItem?.Category</td>
+                                <td class="small text-muted">@line.DisplayCategory</td>
                                 <td>@line.ItemName</td>
                                 <td class="text-end">@line.Quantity</td>
-                                <td class="text-end">@Money.Inr(line.UnitPrice)</td>
-                                <td class="text-end">@Money.Inr(line.LineTotal())</td>
+                                <td class="text-end">@Money.Inr(line.UnitPrice.Amount)</td>
+                                <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
                             </tr>
                         }
                     </tbody>
@@ -46,8 +45,20 @@
 
                 <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
                     <span>Total</span>
-                    <strong class="price">@Money.Inr(Model.Order.Total())</strong>
+                    <strong class="price">@Money.Inr(Model.Order.BillFor(Model.Order.Restaurant).Total.Amount)</strong>
                 </div>
+
+                @if (Model.Credit > 0)
+                {
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span>Booking advance</span>
+                        <span>-@Money.Inr(Model.Credit)</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span>Amount due</span>
+                        <strong class="price">@Money.Inr(Model.AmountDue)</strong>
+                    </div>
+                }
 
                 <ul class="trust-list">
                     <li>Payment handled by Cashfree</li>
@@ -73,7 +84,7 @@
                     </button>
 
                     <p id="payError" class="text-danger small mt-2 mb-0" role="alert"></p>
-                    <p class="small text-muted mt-3 mb-0">You will be taken to a secure payment page.</p>
+                    <p class="small text-muted mt-3 mb-0">You'll be taken to a secure payment page to finish.</p>
                 </div>
             </div>
         }
@@ -81,29 +92,27 @@
         {
             <div class="card shadow-sm">
                 <div class="card-body p-4">
-                    <h2 id="checkout-heading" class="h5 mb-3">Your details</h2>
+                    <h2 id="checkout-heading" class="h5 mb-3">Confirm your details</h2>
+                    @if (Model.Account is not null)
+                    {
+                        <dl class="row small mb-2">
+                            <dt class="col-4 text-muted">Name</dt>
+                            <dd class="col-8">@Model.Account.FullName</dd>
+                            <dt class="col-4 text-muted">Email</dt>
+                            <dd class="col-8">@Model.Account.Email</dd>
+                            <dt class="col-4 text-muted">Phone</dt>
+                            <dd class="col-8">@PhoneDisplay.Show(Model.Account.CountryCode, Model.Account.Phone)</dd>
+                        </dl>
+                        <p class="small text-muted mb-4">These details come from your account. To change them, update your <a asp-page="/Restaurants/Profile" asp-route-slug="@Model.Slug">profile</a>.</p>
+                    }
 
                     <form method="post" data-submit-once>
+                        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
-                        <input type="hidden" asp-for="IdempotencyKey" />
+                        <input type="hidden" asp-for="Input.IdempotencyKey" />
 
-                        <div class="mb-3">
-                            <label asp-for="Email" class="form-label"></label>
-                            <input asp-for="Email" type="email" class="form-control form-control-lg"
-                                   placeholder="you@example.com" autocomplete="email" />
-                            <span asp-validation-for="Email" class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Phone" class="form-label"></label>
-                            <input asp-for="Phone" type="tel" class="form-control form-control-lg"
-                                   placeholder="+91 9999999999" autocomplete="tel" inputmode="tel" />
-                            <span asp-validation-for="Phone" class="text-danger small"></span>
-                        </div>
-
-
-                        <button type="submit" class="btn btn-brand btn-lg w-100">Continue to payment</button>
+                        <button type="submit" class="btn btn-brand btn-lg w-100" @(Model.Account is null ? "disabled" : "")>Continue to payment</button>
                     </form>
                 </div>
             </div>

@@ -3,49 +3,40 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
     // One table booking, identified by a short code. It holds a table for its duration and collects the food ordered for it.
+    // The guest's name, phone and email are read from the customer account, not copied here.
     public class Reservation : Entity, IAuditableEntity
     {
-        public const int CodeLength = 8;
-        public const int MinDurationMinutes = 30;
-        public const int MaxSpecialRequestsLength = 200;
+        // Required by EF Core
+        private Reservation()
+        {
+        }
 
-        private const int MinPhoneDigits = 10;
-        private const int MaxPhoneDigits = 15;
-
+        // The customer must be a saved Customer account. Restaurant.AddReservation checks it is registered with that restaurant.
         public Reservation(
             string code,
-            long restaurantId,
-            long tableId,
-            string customerName,
-            string customerPhone,
-            string customerEmail,
+            ApplicationUser customer,
             int guests,
             DateTime startsAt,
             int durationMinutes,
             string specialRequests)
         {
-            DomainValidation<string>.Ensure(code).HasLength(CodeLength, "Booking code must be 8 characters.");
-            DomainValidation<string>.Ensure(customerName).IsNotNullOrWhiteSpace("Name is required.");
-            DomainValidation<string>.Ensure(customerPhone)
-                .IsPhoneNumber(MinPhoneDigits, MaxPhoneDigits, "Enter a valid phone number.");
-            DomainValidation<string>.Ensure(customerEmail).IsEmail("A valid email is required.");
+            DomainValidation<ApplicationUser>.Ensure(customer, nameof(customer)).IsNotNull();
+            DomainValidation<bool>.Ensure(customer.Role == UserRole.Customer).IsTrue("Only customers can book a table.");
+            DomainValidation<bool>.Ensure(customer.IsActive).IsTrue("This account is inactive.");
+            DomainValidation<long>.Ensure(customer.Id, nameof(customer)).IsGreaterThan(0, "Save the customer before booking.");
+
+            DomainValidation<string>.Ensure(code).HasLength(8, "Booking code must be 8 characters.");
             DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
-            DomainValidation<int>.Ensure(durationMinutes)
-                .IsGreaterThanOrEqualTo(MinDurationMinutes, "A booking must last at least 30 minutes.");
-            DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests))
-                .HasMaxLength(MaxSpecialRequestsLength, "Special requests can be at most 200 characters.");
+            DomainValidation<int>.Ensure(durationMinutes).IsGreaterThanOrEqualTo(30, "A booking must last at least 30 minutes.");
+            DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests)).HasMaxLength(200, "Special requests can be at most 200 characters.");
 
             Code = code;
-            RestaurantId = restaurantId;
-            TableId = tableId;
-            CustomerName = customerName.Trim();
-            CustomerPhone = NormalizePhone(customerPhone);
-            CustomerEmail = customerEmail.Trim().ToLowerInvariant();
+            Customer = customer;
+            ApplicationUserId = customer.Id;
             Guests = guests;
             StartsAt = startsAt;
             DurationMinutes = durationMinutes;
@@ -56,19 +47,11 @@ namespace DineBook.Domain.Entities
         // Booking code the customer uses to view or cancel the booking
         public string Code { get; private set; }
 
-        public long RestaurantId { get; private set; }
+        public long RestaurantId { get; internal set; }
 
-        // The guest who booked, when known. The contact details below stay as they were at booking time.
-        public long? CustomerId { get; private set; }
+        public long ApplicationUserId { get; private set; }
 
-        public long TableId { get; private set; }
-
-        public string CustomerName { get; private set; }
-
-        // Stored as digits only
-        public string CustomerPhone { get; private set; }
-
-        public string CustomerEmail { get; private set; }
+        public long TableId { get; internal set; }
 
         public int Guests { get; private set; }
 
@@ -91,17 +74,23 @@ namespace DineBook.Domain.Entities
 
         public DateTime EndsAt => StartsAt.AddMinutes(DurationMinutes);
 
+        // Guest details come from the customer account
+        public string CustomerName => Customer?.FullName;
+
+        public string CustomerPhone => Customer?.Phone;
+
+        public Country? CustomerCountryCode => Customer?.CountryCode;
+
+        public string CustomerEmail => Customer?.Email;
+
         public virtual Restaurant Restaurant { get; private set; }
 
-        public virtual Customer Customer { get; private set; }
+        public virtual ApplicationUser Customer { get; private set; }
 
-        public virtual RestaurantTable Table { get; private set; }
+        public virtual Table Table { get; private set; }
 
         private readonly List<Orders> _foodOrders = [];
         public IReadOnlyCollection<Orders> FoodOrders => _foodOrders.AsReadOnly();
-
-        public static string NormalizePhone(string phone) =>
-            new string((phone ?? string.Empty).Where(char.IsDigit).ToArray());
 
         public void Seat() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.Seated, "Only confirmed reservations can be seated.");
 
@@ -109,17 +98,44 @@ namespace DineBook.Domain.Entities
 
         public void MarkNoShow() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.NoShow, "Only confirmed reservations can be marked as no-show.");
 
-        // The phone number is the second factor: the code alone cannot cancel a booking.
-        public void Cancel(string phoneProvided)
-        {
-            DomainValidation<string>.Ensure(NormalizePhone(phoneProvided), nameof(phoneProvided))
-                .IsEqualTo(CustomerPhone, "Phone number does not match this booking.");
+        public void Cancel() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.Cancelled, "Only confirmed reservations can be cancelled.");
 
-            MoveFrom(ReservationStatus.Confirmed, ReservationStatus.Cancelled, "Only confirmed reservations can be cancelled.");
+        // Customers can change or cancel while the booking is confirmed and before the cutoff
+        public DateTime ChangeDeadline => StartsAt - ReservationRules.CustomerChangeCutoff;
+
+        public bool CanCustomerChange(DateTime nowLocal) =>
+            Status == ReservationStatus.Confirmed && nowLocal < ChangeDeadline;
+
+        public void EnsureCustomerCanChange(DateTime nowLocal) =>
+            DomainValidation<bool>.Ensure(CanCustomerChange(nowLocal)).IsTrue(CutoffMessage);
+
+        public void CancelByCustomer(DateTime nowLocal)
+        {
+            EnsureCustomerCanChange(nowLocal);
+            Cancel();
         }
 
-        public bool MatchesPhone(string phone) =>
-            !string.IsNullOrWhiteSpace(phone) && NormalizePhone(phone) == CustomerPhone;
+        // The service passes a table that is free for the slot and seats the new party size
+        public void ChangeParty(int guests, Table table, DateTime nowLocal)
+        {
+            EnsureCustomerCanChange(nowLocal);
+            DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
+            DomainValidation<Table>.Ensure(table, nameof(table)).IsNotNull();
+            DomainValidation<bool>.Ensure(table.Capacity >= guests).IsTrue("That table is too small for this party.");
+
+            Guests = guests;
+            TableId = table.Id;
+        }
+
+        public void ChangeSpecialRequests(string specialRequests, DateTime nowLocal)
+        {
+            EnsureCustomerCanChange(nowLocal);
+            DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests)).HasMaxLength(200, "Special requests can be at most 200 characters.");
+            SpecialRequests = (specialRequests ?? string.Empty).Trim();
+        }
+
+        private static string CutoffMessage =>
+            $"Changes and cancellations close {ReservationRules.CustomerChangeCutoff.TotalHours:0} hours before your booking starts. Please call the restaurant for help.";
 
         // Food can be ordered while the booking is still active (confirmed or seated, before it ends)
         public bool AcceptsFoodOrders(DateTime nowLocal) =>
@@ -129,27 +145,16 @@ namespace DineBook.Domain.Entities
         public void AddFoodOrder(Orders order, DateTime nowLocal)
         {
             DomainValidation<Orders>.Ensure(order, "Order").IsNotNull();
+            DomainValidation<bool>.Ensure(AcceptsFoodOrders(nowLocal)).IsTrue("You can order food while your booking is active.");
 
-            DomainValidation<bool>.Ensure(AcceptsFoodOrders(nowLocal))
-                .IsTrue("Food can only be ordered while your booking is active.");
-            DomainValidation<long>.Ensure(order.RestaurantId, nameof(order)).IsEqualTo(RestaurantId);
-
-            order.AssignReservation(Id);
+            order.RestaurantId = RestaurantId;
+            order.ReservationId = Id;
             _foodOrders.Add(order);
-        }
-
-        // Called by Customer.AddReservation
-        internal void AssignCustomer(Customer customer)
-        {
-            Customer = customer;
-            // A new customer has no id yet. EF Core fills the foreign key when both are saved together.
-            CustomerId = customer.Id == 0 ? null : customer.Id;
         }
 
         private void MoveFrom(ReservationStatus expected, ReservationStatus next, string message)
         {
             DomainValidation<ReservationStatus>.Ensure(Status).IsEqualTo(expected, message);
-
             Status = next;
         }
     }

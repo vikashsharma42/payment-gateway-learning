@@ -1,33 +1,21 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using DineBook.Application.Services.Interface;
-using DineBook.Web.Infrastructure;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin
 {
+    // Kept so old links and forms still work. Sign-out for every role is the shared /Logout page.
+    // A POST keeps its method on the redirect (308), so the sign-out really runs. Any role may use it,
+    // because the folder rule would otherwise block staff and managers with an old form.
+    [AllowAnonymous]
     public class LogoutModel : PageModel
     {
-        private readonly IAccountService _accounts;
+        public Task<IActionResult> OnGetAsync(CancellationToken ct) =>
+            Task.FromResult<IActionResult>(RedirectToPage("/Logout"));
 
-        public LogoutModel(IAccountService accounts)
-        {
-            _accounts = accounts;
-        }
-
-        public async Task<IActionResult> OnPostAsync()
-        {
-            // Only a signed-in user has sessions to end. The cookies are cleared either way.
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                var refreshToken = Request.Cookies[AuthCookies.RefreshName] ?? string.Empty;
-                await _accounts.LogoutAsync(User.FindFirstValue(JwtRegisteredClaimNames.Jti), refreshToken);
-            }
-
-            AuthCookies.Clear(Response);
-            return RedirectToPage("/Index");
-        }
+        public Task<IActionResult> OnPostAsync(CancellationToken ct) =>
+            Task.FromResult<IActionResult>(RedirectToPagePreserveMethod("/Logout"));
     }
 }

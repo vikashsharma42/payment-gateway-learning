@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of New York Cheesecake">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8eee9"/><stop offset="1" stop-color="#ecd3c6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="204" cy="222" rx="130" ry="14" fill="#3b2a1f" opacity=".16"/>
+  <path d="M80 200 L300 200 L320 144 L100 144 Z" fill="#f8e7bd"/>
+  <path d="M80 200 L100 144 L100 110 L80 146 Z" fill="#d7b98e"/>
+  <path d="M100 144 L320 144 L320 110 L100 110 Z" fill="#f6c1b6"/>
+  <circle cx="130" cy="130" r="7" fill="#c2185b"/>
+  <circle cx="154" cy="130" r="7" fill="#c2185b"/>
+  <circle cx="178" cy="130" r="7" fill="#c2185b"/>
+  <circle cx="202" cy="130" r="7" fill="#c2185b"/>
+  <circle cx="226" cy="130" r="7" fill="#c2185b"/>
+  <circle cx="250" cy="130" r="7" fill="#c2185b"/>
+  <circle cx="274" cy="130" r="7" fill="#c2185b"/>
+
+</svg>

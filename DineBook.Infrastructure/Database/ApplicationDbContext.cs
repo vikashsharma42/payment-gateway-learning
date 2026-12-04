@@ -1,6 +1,5 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Entities;
-using DineBook.Infrastructure.Database.Security;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Threading;
@@ -15,15 +14,12 @@ namespace DineBook.Infrastructure.Database
         // Identity and sessions
         public DbSet<ApplicationUser> Users { get; set; }
 
-        public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
-
-        // Guests
-        public DbSet<Customer> Customers { get; set; }
-
         // Restaurants, tables and reservations
         public DbSet<Restaurant> Restaurants { get; set; }
 
-        public DbSet<RestaurantTable> RestaurantTables { get; set; }
+        public DbSet<Location> RestaurantLocations { get; set; }
+
+        public DbSet<Table> Tables { get; set; }
 
         public DbSet<Reservation> Reservations { get; set; }
 
@@ -38,6 +34,9 @@ namespace DineBook.Infrastructure.Database
         public DbSet<OrderItem> OrderItems { get; set; }
 
         public DbSet<Payment> Payments { get; set; }
+
+        // Security events (failed sign-ins, blocked attacks, probes) for the security log and risk scores
+        public DbSet<SecurityEvent> SecurityEvents { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

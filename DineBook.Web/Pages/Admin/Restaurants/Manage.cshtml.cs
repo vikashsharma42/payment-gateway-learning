@@ -1,13 +1,14 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
+using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
@@ -25,36 +26,30 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         [BindProperty(SupportsGet = true)]
         public long Id { get; set; }
 
-        // Add-table form
+        // The location whose tables are shown. Set from the query string (?LocationId=) or from the form.
+        [BindProperty(SupportsGet = true)]
+        public long LocationId { get; set; }
+
+        // Each form on this page has its own DTO. Their field names are prefixed by the property name.
         [BindProperty]
-        [Required(ErrorMessage = "Table label is required.")]
-        [StringLength(20)]
-        public string TableLabel { get; set; } = string.Empty;
+        public NewLocationDto NewLocation { get; set; } = new();
 
         [BindProperty]
-        [Range(1, 20, ErrorMessage = "Capacity must be between 1 and 20.")]
-        public int TableCapacity { get; set; } = 2;
-
-        // Add-menu-item form
-        [BindProperty]
-        [Required(ErrorMessage = "Item name is required.")]
-        [StringLength(100)]
-        public string ItemName { get; set; } = string.Empty;
+        public NewTableDto NewTable { get; set; } = new();
 
         [BindProperty]
-        [StringLength(300)]
-        public string ItemDescription { get; set; } = string.Empty;
+        public NewMenuItemDto NewItem { get; set; } = new();
 
+        // Bill charges form. Range is checked by the domain (UpdateCharges), so a bad value shows as a toast.
         [BindProperty]
-        [Required(ErrorMessage = "Category is required.")]
-        [StringLength(50)]
-        public string ItemCategory { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Range(0.01, 100000, ErrorMessage = "Price must be between 0.01 and 100000.")]
-        public decimal ItemPrice { get; set; }
+        public RestaurantChargesDto Rates { get; set; } = new();
 
         public Restaurant Restaurant { get; private set; }
+
+        // The location shown below. Always one of the restaurant's locations once loaded.
+        public Location SelectedLocation { get; private set; }
+
+        public IReadOnlyList<Table> SelectedTables { get; private set; } = Array.Empty<Table>();
 
         public IReadOnlyList<MenuItem> Menu { get; private set; } = Array.Empty<MenuItem>();
 
@@ -66,51 +61,108 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAddTableAsync(CancellationToken ct)
+        public async Task<IActionResult> OnPostAddLocationAsync(CancellationToken ct)
         {
-            // Both forms share this page, so the other form's fields must not fail this one
-            RemoveItemFormErrors();
+            ValidateOnly("NewLocation");
 
             if (!ModelState.IsValid)
             {
-                ToastError("Check the table details and try again.");
+                ToastError("Please check the location details and try again.");
                 return await ReloadAsync(ct);
             }
 
             try
             {
-                await _admin.AddTableAsync(Id, TableLabel.Trim(), TableCapacity, ct);
-                ToastSuccess($"Table {TableLabel.Trim()} added.");
+                var location = await _admin.AddLocationAsync(Id, new AddLocationRequest(
+                    NewLocation.Name, NewLocation.Street, NewLocation.City, NewLocation.State,
+                    NewLocation.Country, NewLocation.ZipCode, NewLocation.Phone), ct);
+
+                ToastSuccess($"{location.Name} added. Add its tables next.");
+                return RedirectToPage(new { id = Id, locationId = location.Id });
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+                return await ReloadAsync(ct);
+            }
+        }
+
+        public async Task<IActionResult> OnPostSetLocationActiveAsync(long targetLocationId, bool active, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.SetLocationActiveAsync(Id, targetLocationId, active, ct);
+                ToastSuccess(active ? "Location reopened." : "Location closed for staff and new bookings.");
             }
             catch (DomainException ex)
             {
                 ToastError(ex.Message);
             }
 
-            return RedirectToPage(new { id = Id });
+            return RedirectToPage(new { id = Id, locationId = targetLocationId });
+        }
+
+        public async Task<IActionResult> OnPostAddTableAsync(CancellationToken ct)
+        {
+            ValidateOnly("NewTable");
+
+            if (!ModelState.IsValid)
+            {
+                ToastError("Please check the table details and try again.");
+                return await ReloadAsync(ct);
+            }
+
+            try
+            {
+                await _admin.AddTableAsync(Id, LocationId, NewTable.TableLabel.Trim(), NewTable.TableCapacity, ct);
+                ToastSuccess($"Table {NewTable.TableLabel.Trim()} added.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id, locationId = LocationId });
         }
 
         public async Task<IActionResult> OnPostAddItemAsync(CancellationToken ct)
         {
-            RemoveTableFormErrors();
+            ValidateOnly("NewItem");
 
             if (!ModelState.IsValid)
             {
-                ToastError("Check the menu item details and try again.");
+                ToastError("Please check the menu item details and try again.");
                 return await ReloadAsync(ct);
             }
 
             try
             {
-                await _admin.AddMenuItemAsync(Id, ItemName, ItemDescription, ItemCategory, ItemPrice, ct);
-                ToastSuccess($"{ItemName.Trim()} added to the menu.");
+                await _admin.AddMenuItemAsync(Id, LocationId, NewItem.ItemName, NewItem.ItemDescription, NewItem.ItemCategory, NewItem.ItemPrice, ct);
+                ToastSuccess($"{NewItem.ItemName.Trim()} added to the menu.");
             }
             catch (DomainException ex)
             {
                 ToastError(ex.Message);
             }
 
-            return RedirectToPage(new { id = Id });
+            return RedirectToPage(new { id = Id, locationId = LocationId });
+        }
+
+        public async Task<IActionResult> OnPostChargesAsync(CancellationToken ct)
+        {
+            ValidateOnly("Rates");
+
+            try
+            {
+                await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
+                ToastSuccess("Charges saved. New bills at this restaurant use these rates.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id, locationId = LocationId });
         }
 
         public async Task<IActionResult> OnPostToggleItemAsync(long itemId, bool available, CancellationToken ct)
@@ -125,21 +177,14 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 ToastError(ex.Message);
             }
 
-            return RedirectToPage(new { id = Id });
+            return RedirectToPage(new { id = Id, locationId = LocationId });
         }
 
-        private void RemoveItemFormErrors()
+        // Only the submitted form is validated. The other forms are bound too, but their errors must not block this one.
+        private void ValidateOnly(string form)
         {
-            ModelState.Remove(nameof(ItemName));
-            ModelState.Remove(nameof(ItemDescription));
-            ModelState.Remove(nameof(ItemCategory));
-            ModelState.Remove(nameof(ItemPrice));
-        }
-
-        private void RemoveTableFormErrors()
-        {
-            ModelState.Remove(nameof(TableLabel));
-            ModelState.Remove(nameof(TableCapacity));
+            foreach (var key in ModelState.Keys.Where(k => !k.StartsWith(form + ".", StringComparison.Ordinal)).ToList())
+                ModelState.Remove(key);
         }
 
         private async Task<IActionResult> ReloadAsync(CancellationToken ct)
@@ -153,7 +198,19 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             if (Restaurant is null)
                 return false;
 
-            Menu = await _admin.GetMenuAsync(Id, ct);
+            // Show the requested location, or the first open one when none is asked for
+            SelectedLocation = Restaurant.Locations.FirstOrDefault(l => l.Id == LocationId)
+                ?? Restaurant.Locations.OrderBy(l => l.Id).FirstOrDefault(l => l.IsActive)
+                ?? Restaurant.Locations.OrderBy(l => l.Id).FirstOrDefault();
+            LocationId = SelectedLocation?.Id ?? 0;
+
+            SelectedTables = SelectedLocation is null
+                ? Array.Empty<Table>()
+                : Restaurant.TablesAt(SelectedLocation.Id).OrderBy(t => t.Label).ToList();
+
+            Menu = SelectedLocation is null
+                ? Array.Empty<MenuItem>()
+                : await _admin.GetMenuAsync(Id, SelectedLocation.Id, ct);
             return true;
         }
     }

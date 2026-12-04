@@ -11,6 +11,13 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.ToTable(nameof(Orders));
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
+            // Order numbers are unique across all orders
+            builder.HasIndex(x => x.OrderNo).IsUnique();
+
+            // Customer-facing order id. Unique, and never the integer key.
+            builder.Property(x => x.PublicId).IsRequired();
+            builder.HasIndex(x => x.PublicId).IsUnique();
+
             // Many orders belong to one restaurant. Restrict: restaurants with orders are never deleted.
             builder.HasOne(x => x.Restaurant)
                 .WithMany()
@@ -25,6 +32,8 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             builder.Navigation(nameof(Orders.Items)).UsePropertyAccessMode(PropertyAccessMode.Field);
             builder.Navigation(nameof(Orders.Payments)).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+            builder.Ignore(x => x.IsPaid);
         }
     }
 }

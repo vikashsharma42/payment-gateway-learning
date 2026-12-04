@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of Gulab Jamun">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8eee9"/><stop offset="1" stop-color="#ecd3c6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="204" cy="236.0" rx="108.0" ry="24.0" fill="#3b2a1f" opacity=".16"/>
+  <path d="M80 170 Q80 278.0 200 278.0 Q320 278.0 320 170 Z" fill="#fffdf9" stroke="#e7e1da" stroke-width="2"/>
+  <ellipse cx="200" cy="170" rx="120" ry="43.199999999999996" fill="#fffdf9" stroke="#e7e1da" stroke-width="2"/>
+  <ellipse cx="200" cy="172" rx="98.39999999999999" ry="31.200000000000003" fill="#c4762a"/>
+  <circle cx="194.8" cy="152.4" r="12.6" fill="#6b2f0d" opacity=".9"/>
+  <circle cx="130.9" cy="158.1" r="15.6" fill="#7a3b12" opacity=".9"/>
+  <circle cx="176.8" cy="177.2" r="14.8" fill="#6b2f0d" opacity=".9"/>
+  <circle cx="183.1" cy="167.0" r="13.8" fill="#6b2f0d" opacity=".9"/>
+  <circle cx="189.2" cy="143.4" r="12.2" fill="#7a3b12" opacity=".9"/>
+  <circle cx="200.9" cy="176.6" r="14.4" fill="#6b2f0d" opacity=".9"/>
+  <circle cx="183.7" cy="168.8" r="12.4" fill="#8d4a18" opacity=".9"/>
+  <circle cx="158.7" cy="145.9" r="15.2" fill="#7a3b12" opacity=".9"/>
+  <circle cx="238.2" cy="176.1" r="13.6" fill="#8d4a18" opacity=".9"/>
+
+</svg>

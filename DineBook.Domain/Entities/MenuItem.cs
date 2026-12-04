@@ -1,14 +1,20 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
+using DineBook.Domain.ValueObjects;
 using System;
 
 namespace DineBook.Domain.Entities
 {
-    // A dish on one restaurant's menu. Orders copy the name and price, so later edits do not change past orders.
+    // A dish on one location's menu. Orders copy the name and price, so later edits do not change past orders.
     // Added through Restaurant.AddMenuItem.
     public class MenuItem : Entity, IAuditableEntity
     {
-        public MenuItem(string name, string description, decimal price)
+        // Required by EF Core
+        private MenuItem()
+        {
+        }
+
+        public MenuItem(string name, string description, decimal price, string imageUrl = null)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
@@ -16,30 +22,40 @@ namespace DineBook.Domain.Entities
 
             Name = name.Trim();
             Description = (description ?? string.Empty).Trim();
-            Price = price;
+            Price = Money.Create(price);
             Category = string.Empty;
+            ImageUrl = NormalizeImage(imageUrl);
             IsAvailable = true;
         }
 
-        public long RestaurantId { get; private set; }
+        public long RestaurantId { get; internal set; }
 
-        public long MenuCategoryId { get; private set; }
+        // The location whose menu lists this dish. The same dish at another location is a separate row.
+        public long LocationId { get; internal set; }
+
+        // Null for a dish without a category. Such dishes are listed under "Other".
+        public long? MenuCategoryId { get; internal set; }
 
         public string Name { get; private set; }
 
         public string Description { get; private set; }
 
-        // Name of the category, copied so listings and past orders read it without a join
+        // Filled in from the menu category when the item is added
         public string Category { get; private set; }
 
-        public decimal Price { get; private set; }
+        // The category for display: "Other" when the dish has none
+        public string DisplayCategory => string.IsNullOrWhiteSpace(Category) ? "Other" : Category;
 
-        // Unavailable items cannot be ordered, but they stay on record
+        public Money Price { get; private set; }
+
+        public string ImageUrl { get; private set; }
+
         public bool IsAvailable { get; private set; }
 
-        public bool IsDeleted { get; private set; }
-
+        // Set by Remove. Removed items stay in past orders, but are not offered on the menu.
         public DateTimeOffset? DeletedAt { get; private set; }
+
+        public bool IsDeleted => DeletedAt is not null;
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -51,30 +67,54 @@ namespace DineBook.Domain.Entities
 
         public virtual Restaurant Restaurant { get; private set; }
 
+        public virtual Location Location { get; private set; }
+
         public virtual MenuCategory MenuCategory { get; private set; }
+
+        public void UpdateDetails(string name, string description)
+        {
+            DomainValidation<bool>.Ensure(IsDeleted).IsFalse("A removed menu item cannot be changed.");
+            DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
+            DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
+
+            Name = name.Trim();
+            Description = (description ?? string.Empty).Trim();
+        }
 
         public void ChangePrice(decimal price)
         {
             EnsurePrice(price);
-
-            Price = price;
+            Price = Money.Create(price);
         }
 
-        public void SetAvailability(bool available) => IsAvailable = available;
+        public void ChangeImage(string imageUrl) => ImageUrl = NormalizeImage(imageUrl);
 
-        // Soft delete: the item leaves the menu, but past orders still point at it
-        public void Delete()
+        public void SetAvailability(bool available)
+        {
+            DomainValidation<bool>.Ensure(IsDeleted).IsFalse("A removed menu item cannot be changed.");
+
+            IsAvailable = available;
+        }
+
+        // Soft delete: the item is hidden from the menu and can no longer be ordered
+        public void Remove()
         {
             if (IsDeleted)
                 return;
 
-            IsDeleted = true;
-            IsAvailable = false;
             DeletedAt = DateTimeOffset.UtcNow;
+            IsAvailable = false;
         }
 
-        // Called by MenuCategory when the item is added to it
         internal void SetCategoryName(string categoryName) => Category = categoryName;
+
+        private static string NormalizeImage(string imageUrl)
+        {
+            var value = (imageUrl ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(value, nameof(imageUrl)).HasMaxLength(100);
+
+            return value.Length == 0 ? null : value;
+        }
 
         private static void EnsurePrice(decimal price) =>
             DomainValidation<decimal>.Ensure(price)

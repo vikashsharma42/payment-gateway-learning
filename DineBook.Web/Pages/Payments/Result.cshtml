@@ -1,0 +1,72 @@
+@page "/Payment/Result"
+@model ResultModel
+@{
+    ViewData["Title"] = "Payment status";
+
+    // A booking deposit is not tied to a food order, so its wording and next step differ
+    var isDeposit = Model.CurrentOrder.OrderId is null;
+    var status = Model.CurrentOrder.Status;
+    var hasBooking = !string.IsNullOrEmpty(Model.RestaurantSlug);
+
+    // The header links need the restaurant, and this address has no slug in it
+    if (hasBooking)
+    {
+        ViewData["RestaurantSlug"] = Model.RestaurantSlug;
+    }
+
+    var (tone, symbol, headline, detail) = status switch
+    {
+        PaymentStatus.Paid => ("success", "✓", "Payment received",
+            isDeposit ? "Your deposit is paid and your table is secured." : "Thank you. Your food order is paid."),
+        PaymentStatus.Refunded => ("muted", "↺", "Payment refunded",
+            "The refund has been issued. Banks can take several days to show it on your statement."),
+        PaymentStatus.Failed => ("danger", "!", "Payment didn't go through",
+            "The payment wasn't completed, so your booking hasn't changed. You can try again."),
+        _ => ("warning", "…", "Waiting for confirmation",
+            "We haven't heard back from the payment provider yet. This usually takes a minute. Please don't pay again; check the status first.")
+    };
+}
+
+<div class="flow-panel">
+    @if (isDeposit && status == PaymentStatus.Paid)
+    {
+        <partial name="_BookingSteps" model="4" />
+    }
+
+    <section class="card shadow-sm result-card result-@tone">
+        <div class="card-body p-4 p-md-5 text-center">
+            <div class="result-icon" aria-hidden="true">@symbol</div>
+            <div role="status" aria-live="polite">
+                <h1 class="h3 mb-2">@headline</h1>
+                <p class="text-muted mb-0">@detail</p>
+            </div>
+            <p class="result-amount">@Money.Inr(Model.CurrentOrder.Amount.Amount)</p>
+
+            <dl class="receipt">
+                <div><dt>For</dt><dd>@(isDeposit ? "Booking deposit" : "Food order")</dd></div>
+                <div><dt>Status</dt><dd>@status</dd></div>
+                @if (hasBooking)
+                {
+                    <div><dt>Booking code</dt><dd><code>@Model.ReservationCode</code></dd></div>
+                }
+                <div><dt>Order reference</dt><dd class="text-break"><code>@Model.CurrentOrder.GatewayOrderId</code></dd></div>
+            </dl>
+
+            <div class="d-grid gap-2 mt-4">
+                @if (status == PaymentStatus.Pending)
+                {
+                    <a asp-page="/Payments/Result" asp-route-order_id="@Model.Query.OrderId" class="btn btn-brand btn-lg">Check status again</a>
+                }
+                else if (status == PaymentStatus.Failed && isDeposit && hasBooking)
+                {
+                    <a asp-page="/Reservations/Deposit" asp-route-slug="@Model.RestaurantSlug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@Model.ReservationCode" class="btn btn-brand btn-lg">Try payment again</a>
+                }
+                @if (hasBooking)
+                {
+                    <a asp-page="/Reservations/Details" asp-route-slug="@Model.RestaurantSlug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@Model.ReservationCode" class="btn @(status == PaymentStatus.Paid ? "btn-brand btn-lg" : "btn-outline-secondary")">View your booking</a>
+                    <a asp-page="/Customer/Reservations" class="btn btn-link">Go to My dining</a>
+                }
+            </div>
+        </div>
+    </section>
+</div>

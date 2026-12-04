@@ -9,21 +9,19 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Reservation> builder)
         {
             builder.ToTable(nameof(Reservation));
-            builder.HasIndex(x => x.Code).IsUnique();
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
-            // Restrict, not cascade: a restaurant and its tables both lead here, and SQL Server
-            // rejects two cascade paths to the same row. Reservations are kept for history.
+            // Many bookings belong to one restaurant
             builder.HasOne(x => x.Restaurant)
-                .WithMany()
+                .WithMany(r => r.Reservations)
                 .HasForeignKey(x => x.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Optional link to the guest record. Customers are kept for history.
+            // The guest is a customer account. Name, phone and email are read from it.
             builder.HasOne(x => x.Customer)
-                .WithMany(c => c.Reservations)
-                .HasForeignKey(x => x.CustomerId)
-                .OnDelete(DeleteBehavior.Restrict);
+               .WithMany()
+               .HasForeignKey(x => x.ApplicationUserId)
+               .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Table)
                 .WithMany()
@@ -34,7 +32,11 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             builder.HasIndex(x => new { x.RestaurantId, x.StartsAt });
 
+            // Computed from other columns, not stored
             builder.Ignore(x => x.EndsAt);
+            builder.Ignore(x => x.CustomerName);
+            builder.Ignore(x => x.CustomerPhone);
+            builder.Ignore(x => x.CustomerEmail);
         }
     }
 }

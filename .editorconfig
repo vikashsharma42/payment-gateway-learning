@@ -310,3 +310,25 @@ dotnet_diagnostic.SKEXP0070.severity = none
 dotnet_diagnostic.IDE0058.severity = suggestion
 dotnet_diagnostic.IDE0060.severity = suggestion
 dotnet_diagnostic.CA1724.severity = none
+
+# Async analyzer (Microsoft.VisualStudio.Threading.Analyzers, referenced by DineBook.Web)
+# The rules that guard against blocking on async code are errors. A known exception is suppressed in code
+# with #pragma warning disable VSTHRD002 and a reason, never turned off here.
+dotnet_diagnostic.VSTHRD002.severity = error
+dotnet_diagnostic.VSTHRD100.severity = error
+dotnet_diagnostic.VSTHRD101.severity = error
+# Other rules are advice only, or are about Visual Studio extensions (JoinableTaskFactory, UI thread) and do not apply to a web site
+dotnet_diagnostic.VSTHRD103.severity = suggestion
+dotnet_diagnostic.VSTHRD110.severity = suggestion
+dotnet_diagnostic.VSTHRD200.severity = suggestion
+dotnet_diagnostic.VSTHRD001.severity = none
+dotnet_diagnostic.VSTHRD003.severity = none
+dotnet_diagnostic.VSTHRD004.severity = none
+dotnet_diagnostic.VSTHRD010.severity = none
+dotnet_diagnostic.VSTHRD011.severity = none
+dotnet_diagnostic.VSTHRD012.severity = none
+dotnet_diagnostic.VSTHRD105.severity = none
+dotnet_diagnostic.VSTHRD108.severity = none
+dotnet_diagnostic.VSTHRD109.severity = none
+dotnet_diagnostic.VSTHRD111.severity = none
+dotnet_diagnostic.VSTHRD114.severity = suggestion

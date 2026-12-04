@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a dish">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ece1"/><stop offset="1" stop-color="#e9d6c2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#fff8ef" stop-opacity=".55"/><stop offset="1" stop-color="#fff8ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#t)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <ellipse cx="204" cy="170" rx="120" ry="31.200000000000003" fill="#3b2a1f" opacity=".16"/>
+  <ellipse cx="200" cy="160" rx="120" ry="60.0" fill="#fffdf9" stroke="#e7e1da" stroke-width="2"/>
+  <ellipse cx="200" cy="156" rx="84.0" ry="39.6" fill="#faf6f0"/>
+  <circle cx="182.7" cy="133.2" r="6.7" fill="#c8a27a" opacity=".9"/>
+  <circle cx="134.0" cy="126.8" r="8.9" fill="#c8a27a" opacity=".9"/>
+  <circle cx="278.9" cy="149.4" r="7.7" fill="#c8a27a" opacity=".9"/>
+  <circle cx="252.7" cy="166.1" r="9.3" fill="#c8a27a" opacity=".9"/>
+  <circle cx="137.4" cy="159.0" r="9.4" fill="#7bbf4a" opacity=".9"/>
+  <circle cx="124.9" cy="162.1" r="8.7" fill="#c8a27a" opacity=".9"/>
+  <circle cx="194.4" cy="144.5" r="7.1" fill="#c8a27a" opacity=".9"/>
+  <circle cx="186.5" cy="142.3" r="9.7" fill="#c8a27a" opacity=".9"/>
+  <circle cx="193.2" cy="172.4" r="8.4" fill="#c8a27a" opacity=".9"/>
+  <circle cx="174.4" cy="134.1" r="9.7" fill="#c8a27a" opacity=".9"/>
+
+</svg>

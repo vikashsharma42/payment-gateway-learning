@@ -67,6 +67,32 @@ namespace DineBook.Payments.Cashfree
             return new PaymentOrderResult(orderId, sessionId, amount, "INR");
         }
 
+        // GET /orders/{id}/payments: the first successful payment's cf_payment_id and payment_group
+        public async Task<PaidPaymentDetails> GetPaidPaymentAsync(string orderId, CancellationToken ct = default)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}/payments");
+            AddHeaders(req);
+
+            using var res = await _http.SendAsync(req, ct);
+            var raw = await res.Content.ReadAsStringAsync(ct);
+            if (!res.IsSuccessStatusCode)
+                throw new InvalidOperationException($"Cashfree get payments failed: {raw}");
+
+            using var doc = JsonDocument.Parse(raw);
+            foreach (var payment in doc.RootElement.EnumerateArray())
+            {
+                var status = payment.TryGetProperty("payment_status", out var s) ? s.GetString() : null;
+                if (status != "SUCCESS")
+                    continue;
+
+                var id = payment.TryGetProperty("cf_payment_id", out var idEl) ? idEl.ToString() : null;
+                var group = payment.TryGetProperty("payment_group", out var g) ? g.GetString() : null;
+                return new PaidPaymentDetails(id, group);
+            }
+
+            return null;
+        }
+
         public async Task<PaymentStatusResult> GetOrderStatusAsync(string orderId, CancellationToken ct = default)
         {
             for (var attempt = 1; ; attempt++)
@@ -82,8 +108,19 @@ namespace DineBook.Payments.Cashfree
                     if (res.IsSuccessStatusCode)
                     {
                         using var doc = JsonDocument.Parse(raw);
-                        var status = doc.RootElement.GetProperty("order_status").GetString() ?? "UNKNOWN";
-                        return new PaymentStatusResult(orderId, status);
+                        var root = doc.RootElement;
+                        var status = root.GetProperty("order_status").GetString() ?? "UNKNOWN";
+
+                        // order_amount is what Cashfree will collect. PaymentService checks it against the stored
+                        // amount, as the webhook does, so a PAID status alone never marks a payment paid.
+                        decimal? amount = root.TryGetProperty("order_amount", out var a) && a.ValueKind == JsonValueKind.Number
+                            ? a.GetDecimal()
+                            : null;
+                        var currency = root.TryGetProperty("order_currency", out var c) && c.ValueKind == JsonValueKind.String
+                            ? c.GetString()
+                            : null;
+
+                        return new PaymentStatusResult(orderId, status, amount, currency);
                     }
 
                     if (!IsTransient(res.StatusCode) || attempt == MaxStatusAttempts)

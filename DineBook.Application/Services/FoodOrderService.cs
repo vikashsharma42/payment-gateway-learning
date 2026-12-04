@@ -21,16 +21,15 @@ namespace DineBook.Application.Services
             _reservations = reservations;
         }
 
-        public async Task<Orders> PlaceOrderAsync(
-            string reservationCode,
-            string phone,
-            IReadOnlyList<OrderItemRequest> items,
-            CancellationToken ct = default)
+        public async Task<Orders> PlaceOrderAsync(long customerId, string reservationCode, IReadOnlyList<OrderItemRequest> items, CancellationToken ct = default)
         {
-            var reservation = await LoadBookingAsync(reservationCode, phone, ct);
+            var reservation = await LoadOwnBookingAsync(customerId, reservationCode, ct);
 
             if (items is null || items.Count == 0)
                 throw new DomainException("Choose at least one item.");
+
+            if (items.Any(i => i.Quantity <= 0))
+                throw new DomainException("Quantity must be greater than zero.");
 
             // The same item sent twice (for example from two form rows) is merged before validation
             var merged = items
@@ -40,21 +39,33 @@ namespace DineBook.Application.Services
 
             var ids = merged.Select(m => m.MenuItemId).ToList();
 
-            // Items must belong to this booking's restaurant. Anything else is treated as not found.
+            // Each location has its own menu: items must be on the menu of the location this booking is at.
+            // The table is read without the soft-delete filter, because a booking keeps a table that was removed later.
+            var locationId = await _db.Tables.IgnoreQueryFilters()
+                .Where(t => t.Id == reservation.TableId)
+                .Select(t => t.LocationId)
+                .FirstAsync(ct);
+
+            // Anything else (another restaurant's or another location's dish) is treated as not found.
             var menu = await _db.MenuItems.AsNoTracking()
-                .Where(m => ids.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId)
+                .Where(m => ids.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId
+                    && m.LocationId == locationId && m.IsAvailable && m.DeletedAt == null)
                 .ToDictionaryAsync(m => m.Id, ct);
 
-            var order = new Orders(reservation.RestaurantId);
+            var order = new Orders();
+
+            // The booking checks that it still accepts food and sets the order's restaurant and reservation.
+            // This must run before the items are added, because Orders.AddOrderItem checks each item
+            // against the order's restaurant.
+            reservation.AddFoodOrder(order, _reservations.LocalNow());
+
             foreach (var request in merged)
             {
-                // Missing items stay null here; the order reports them as not found
-                menu.TryGetValue(request.MenuItemId, out var item);
+                if (!menu.TryGetValue(request.MenuItemId, out var item))
+                    throw new DomainException("One or more selected menu items are unavailable.");
+
                 order.AddOrderItem(item, request.Quantity);
             }
-
-            // The booking checks that it still accepts food
-            reservation.AddFoodOrder(order, _reservations.LocalNow());
 
             _db.Orders.Add(order);
             await _db.SaveChangesAsync(ct);
@@ -62,26 +73,49 @@ namespace DineBook.Application.Services
             return order;
         }
 
-        public async Task<IReadOnlyList<Orders>> GetOrdersAsync(string reservationCode, string phone, CancellationToken ct = default)
+        public async Task<IReadOnlyList<Orders>> GetOrdersAsync(long customerId, string reservationCode, CancellationToken ct = default)
         {
-            var reservation = await LoadBookingAsync(reservationCode, phone, ct);
+            var reservation = await LoadOwnBookingAsync(customerId, reservationCode, ct);
 
             return await _db.Orders.AsNoTracking()
-                .Include(o => o.Items)
                 .Where(o => o.ReservationId == reservation.Id)
+                .Include(o => o.Items)
                 .OrderBy(o => o.CreatedDateTime)
                 .ToListAsync(ct);
         }
 
-        private async Task<Reservation> LoadBookingAsync(string code, string phone, CancellationToken ct)
+        public async Task MarkServedAsync(long restaurantId, long orderId, CancellationToken ct = default)
         {
-            var reservation = await _reservations.FindByCodeAsync(code, ct);
+            var order = await LoadStaffOrderAsync(restaurantId, orderId, ct);
 
-            // Same message for an unknown code and a wrong phone, so the code alone reveals nothing
-            if (reservation is null || !reservation.MatchesPhone(phone))
-                throw new DomainException("We could not find a booking with those details.");
+            order.MarkServed();
+            await _db.SaveChangesAsync(ct);
+        }
 
-            return reservation;
+        public async Task CancelOrderAsync(long restaurantId, long orderId, CancellationToken ct = default)
+        {
+            var order = await LoadStaffOrderAsync(restaurantId, orderId, ct);
+
+            order.Cancel();
+            await _db.SaveChangesAsync(ct);
+        }
+
+        private async Task<Orders> LoadStaffOrderAsync(long restaurantId, long orderId, CancellationToken ct) =>
+            await _db.Orders.Include(o => o.Payments)
+                .FirstOrDefaultAsync(o => o.Id == orderId && o.RestaurantId == restaurantId, ct)
+            ?? throw new DomainException("Order not found.");
+
+        // The booking, only when the signed-in account owns it. Any other code gets the same "not found" answer.
+        private async Task<Reservation> LoadOwnBookingAsync(long customerId, string code, CancellationToken ct)
+        {
+            var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
+
+            var reservation = string.IsNullOrEmpty(normalizedCode) || customerId <= 0
+                ? null
+                : await _db.Reservations.AsNoTracking()
+                    .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct);
+
+            return reservation ?? throw new DomainException("We couldn't find that booking on your account.");
         }
     }
 }
