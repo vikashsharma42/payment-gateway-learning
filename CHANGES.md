@@ -2,7 +2,13 @@
 
 > Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
 
-## Sign-in addresses (latest)
+## Booking and payment UI/UX (latest)
+
+- **Fixed:** Book page showed the buttons of both steps at once (`d-flex` overrode `hidden`). Changing guests or date now hides the old times until Show times is selected. Booking details showed an empty Name (`FindOwnBookingAsync` now includes the customer). The payment result header uses the payment's restaurant.
+- **Redesigned:** Book, Deposit, Payment result (deposit and food wording differ), Booking details, and My dining (upcoming first, then past and cancelled; Pay deposit button).
+- **Not compiled or tested here** (no .NET SDK, no database).
+
+## Sign-in addresses
 
 - **Customers, staff and managers sign in at `/{restaurantSlug}/{locationSlug}/login`** (page `Restaurants/LocationLogin`). The restaurant must be active and the location must be one of its open locations, otherwise "not found". A customer returns to that location after signing in (or to `ReturnUrl`).
 - **Administrators sign in at `/admin/login`** (page `Admin/Login`, now the real page instead of a redirect). The shared `/Login` page is removed. Both pages use the same `LoginModel`: with no restaurant in the address it signs in administrators only; with one it signs in that restaurant's accounts only.

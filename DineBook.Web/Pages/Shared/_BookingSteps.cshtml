@@ -1,0 +1,15 @@
+@model int
+@* Booking progress: 1 Time, 2 Review, 3 Deposit. The model is the current step; 4 means all are done.
+   booking-summary.js moves between steps 1 and 2 using data-progress. *@
+@{
+    var steps = new[] { ("choose", "Time"), ("review", "Review"), ("done", "Deposit") };
+}
+<ol class="booking-steps mb-4" aria-label="Booking progress">
+    @for (var i = 0; i < steps.Length; i++)
+    {
+        var number = i + 1;
+        <li class="@(number < Model ? "is-done" : number == Model ? "is-current" : "")" data-progress="@steps[i].Item1" aria-current="@(number == Model ? "step" : null)">
+            <span class="booking-steps-num">@number</span><span>@steps[i].Item2</span>
+        </li>
+    }
+</ol>

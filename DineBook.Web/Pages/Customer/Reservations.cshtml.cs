@@ -51,6 +51,14 @@ namespace DineBook.Web.Pages.Customer
         // Whether the Cancel button is offered: confirmed and before the cutoff. The domain makes the final check.
         public bool CanCancel(Reservation booking) => booking.CanCustomerChange(_reservations.LocalNow());
 
+        // The deposit amount, for the "Pay deposit" button
+        public decimal BookingAdvance => _payments.BookingAdvance;
+
+        // Still to come or in progress: confirmed or seated, and not yet over
+        public bool IsUpcoming(Reservation booking) =>
+            (booking.Status == ReservationStatus.Confirmed || booking.Status == ReservationStatus.Seated)
+            && booking.EndsAt > _reservations.LocalNow();
+
         // The restaurant location slug for the links of this booking
         public string LocationSlugFor(Reservation booking) => booking.Restaurant?.LocationSlugFor(booking) ?? string.Empty;
 

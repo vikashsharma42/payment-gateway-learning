@@ -70,12 +70,6 @@ html {
     scroll-behavior: smooth;
 }
 
-/* [hidden] must always win. Utility classes such as .d-flex were overriding it,
-   which left the booking review buttons on screen during the first step. */
-[hidden] {
-    display: none !important;
-}
-
 body {
     display: flex;
     flex-direction: column;
@@ -503,7 +497,9 @@ a:hover {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    width: min(100% - 2rem, 1200px);
     min-height: 66px;
+    margin: 0 auto;
 }
 
 .customer-nav {
@@ -841,9 +837,8 @@ a.card:hover {
     margin: 0 auto;
 }
 
-/* Visible overflow lets the footer below stick to the bottom of the screen while the times scroll */
 .booking-card {
-    overflow: visible;
+    overflow: hidden;
     border-radius: var(--radius-lg);
 }
 
@@ -1637,7 +1632,7 @@ main > * {
     .customer-header-inner {
         flex-direction: column;
         align-items: flex-start;
-        padding-block: .85rem;
+        padding: .85rem 0;
     }
 
     .customer-nav {
@@ -2333,7 +2328,6 @@ html {
 }
 
 .cart-item-controls {
-    grid-column: 2;
     display: flex;
     align-items: center;
     gap: .35rem;
@@ -2745,38 +2739,6 @@ html {
     border-left: 4px solid var(--brand);
 }
 
-/* Footer: one primary action, a line that says what is chosen, and it stays in view while the form scrolls */
-.booking-footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    padding: .85rem 1.25rem 1.1rem;
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-}
-
-.booking-footer-hint {
-    margin: 0 0 .6rem;
-    color: var(--muted);
-    font-size: .875rem;
-    text-align: center;
-}
-
-.booking-footer-hint.is-ready {
-    color: var(--ink);
-    font-weight: 600;
-}
-
-.booking-actions {
-    display: flex;
-    gap: .5rem;
-}
-
-.booking-actions .btn {
-    flex: 1 1 0;
-}
-
 @media (max-width: 575.98px) {
     .booking-filter-submit {
         width: 100%;
@@ -3121,124 +3083,199 @@ html {
 }
 
 /* ==========================================================================
-   Your booking and phone ordering
-   Summary first, actions in two columns on a wide screen, and compact dish rows on a phone.
+   Booking flow, payment result and My dining
    ========================================================================== */
 
-/* ---------- Your booking: heading and summary ---------- */
-.booking-page-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .5rem .75rem;
+/* The hidden attribute always wins, even over Bootstrap's d-flex and d-grid */
+[hidden] {
+    display: none !important;
 }
 
-.booking-summary-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
+.flow-panel {
+    max-width: 36rem;
+    margin: 0 auto;
 }
 
-.booking-summary-head .h6 {
-    margin-bottom: .2rem;
+.booking-actions {
+    padding: 0 1rem 1rem;
+    background: transparent;
+    border: 0;
+}
+
+.booking-stale {
+    border-style: dashed;
+}
+
+.fact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1rem;
+}
+
+.fact-grid dt,
+.receipt dt {
+    color: var(--muted);
     font-size: .78rem;
+    font-weight: 500;
+}
+
+.fact-grid dd {
+    margin: 0;
     font-weight: 600;
-    letter-spacing: .05em;
+}
+
+.pay-amount {
+    font-size: 1.75rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.pay-terms {
+    margin: .5rem 0 0;
+    padding-left: 1.1rem;
+    color: var(--muted-strong);
+    font-size: .875rem;
+}
+
+/* Payment result */
+.result-card {
+    border-top: 4px solid var(--tone);
+}
+
+.result-success { --tone: var(--success); --tone-soft: var(--success-soft); }
+.result-warning { --tone: var(--warning); --tone-soft: var(--warning-soft); }
+.result-danger  { --tone: var(--danger);  --tone-soft: var(--danger-soft); }
+.result-muted   { --tone: var(--muted-strong); --tone-soft: var(--subtle); }
+
+.result-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: var(--tone-soft);
+    color: var(--tone);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.result-amount {
+    margin: 1rem 0;
+    font-size: 2.25rem;
+    font-weight: 750;
+}
+
+.receipt {
+    margin: 0;
+    padding: .25rem 1rem;
+    border-radius: var(--radius);
+    background: var(--subtle);
+    text-align: left;
+}
+
+.receipt > div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: .75rem;
+    align-items: baseline;
+    padding: .6rem 0;
+}
+
+.receipt > div + div {
+    border-top: 1px solid var(--line);
+}
+
+.receipt dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* Booking details */
+.back-link {
+    display: inline-block;
+    margin-bottom: .75rem;
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.callout-card {
+    border-left: 4px solid var(--brand);
+}
+
+.preorder-head {
+    margin: 2.5rem 0 .5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+}
+
+/* My dining */
+.dining-group {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 1.75rem 0 .75rem;
+    font-size: 1.05rem;
+}
+
+.dining-group span {
+    padding: .05rem .55rem;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+    font-size: .8rem;
+}
+
+.dining-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: center;
+}
+
+.date-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 4.25rem;
+    padding: .5rem 0;
+    border-radius: var(--radius);
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.2;
     text-transform: uppercase;
 }
 
-.booking-code {
-    color: var(--brand-hover);
-    font-size: 1.3rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    background: none;
-    padding: 0;
+.date-block strong {
+    font-size: 1.6rem;
 }
 
-/* Change form, deposit and pay-order cards: one column on a phone, two on a wide screen */
-.booking-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    align-items: start;
-    margin-bottom: 2.5rem;
+.dining-card.is-past .date-block {
+    background: var(--subtle);
+    color: var(--muted-strong);
 }
 
-.booking-grid > .card {
-    margin: 0;
+.dining-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
 }
 
-@media (min-width: 992px) {
-    .booking-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 767.98px) {
+    .dining-top {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: .9rem;
+        align-items: start;
     }
 
-    .booking-grid > :only-child {
+    .dining-actions {
         grid-column: 1 / -1;
-    }
-}
-
-/* ---------- Phone: dishes as compact rows, full-width search ---------- */
-@media (max-width: 575.98px) {
-    .booking-summary .card-body {
-        padding: 1rem;
-    }
-
-    .booking-summary-head .btn {
-        width: 100%;
-    }
-
-    .booking-code {
-        font-size: 1.15rem;
-    }
-
-    .menu-search {
-        max-width: none;
-    }
-
-    .menu-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: .75rem;
-    }
-
-    .menu-card {
-        flex-direction: row;
-        border-radius: var(--radius);
-    }
-
-    .menu-card:hover {
-        transform: none;
-    }
-
-    .menu-card-media {
-        flex: 0 0 104px;
-        width: 104px;
-        aspect-ratio: auto;
-        align-self: stretch;
-    }
-
-    .menu-card-body {
-        min-width: 0;
-        padding: .7rem .8rem .8rem;
-        gap: .3rem;
-    }
-
-    .menu-card-name {
-        font-size: .95rem;
-    }
-
-    .menu-card-desc {
-        -webkit-line-clamp: 1;
-    }
-
-    .menu-card-foot {
-        margin-top: 0;
-    }
-
-    .qty-control {
-        margin-top: auto;
+        justify-content: flex-start;
     }
 }

@@ -4,71 +4,72 @@
     ViewData["Title"] = "Booking deposit · " + Model.Restaurant.Name;
 }
 
-<div class="page-hero mb-4">
-    <h1 class="h2 mb-1">Secure your table</h1>
-    <p class="text-muted mb-0">@Model.Restaurant.Name · Booking <code>@Model.Code</code></p>
-</div>
+<div class="flow-panel">
+    <partial name="_BookingSteps" model="3" />
 
-<div class="row g-4">
-    <aside class="col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span>Booking deposit</span>
-                    <strong>@Money.Inr(Model.Amount)</strong>
-                </div>
-                <p class="small text-muted mt-3 mb-0">
-                    The deposit is deducted from your food bill. If you cancel, @Money.Inr(Model.Refund) is refunded
-                    and @Money.Inr(Model.CancellationFee) is kept as a cancellation fee.
-                </p>
-            </div>
+    <header class="mb-4">
+        <h1 class="h2 mb-1">Secure your table</h1>
+        <p class="text-muted mb-0">One last step: pay the deposit for your booking.</p>
+    </header>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body p-4">
+            <h2 class="h6 mb-3">@Model.Restaurant.Name</h2>
+            <dl class="fact-grid mb-0">
+                <div><dt>Date</dt><dd>@Model.Reservation.StartsAt.ToString("ddd, dd MMM yyyy")</dd></div>
+                <div><dt>Time</dt><dd>@Model.Reservation.StartsAt.ToString("h:mm tt")</dd></div>
+                <div><dt>Guests</dt><dd>@Model.Reservation.Guests</dd></div>
+                <div><dt>Booking code</dt><dd><code>@Model.Code</code></dd></div>
+            </dl>
         </div>
-    </aside>
+    </div>
 
-    <section class="col-lg-7" aria-labelledby="deposit-heading">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                @if (Model.Pending is not null)
-                {
-                    <h2 id="deposit-heading" class="h5">Ready to pay</h2>
-                    <p class="text-muted small mb-1">Payment reference</p>
-                    <p><code>@Model.Pending.OrderId</code></p>
-
-                    <button id="payBtn" type="button" class="btn btn-success btn-lg w-100"
-                            data-session="@Model.Pending.SessionId"
-                            data-mode="@Model.CashfreeMode">
-                        Pay @Money.Inr(Model.Pending.Amount)
-                    </button>
-
-                    <p id="payError" class="text-danger small mt-2 mb-0" role="alert"></p>
-                    <p class="small text-muted mt-3 mb-0">You'll be taken to a secure payment page to finish.</p>
-                }
-                else
-                {
-                    <h2 id="deposit-heading" class="h5 mb-3">Confirm your details</h2>
-                    @if (Model.Account is not null)
-                    {
-                        <dl class="row small mb-2">
-                            <dt class="col-4 text-muted">Name</dt>
-                            <dd class="col-8">@Model.Account.FullName</dd>
-                            <dt class="col-4 text-muted">Email</dt>
-                            <dd class="col-8">@Model.Account.Email</dd>
-                            <dt class="col-4 text-muted">Phone</dt>
-                            <dd class="col-8">@PhoneDisplay.Show(Model.Account.CountryCode, Model.Account.Phone)</dd>
-                        </dl>
-                        <p class="small text-muted mb-4">These details come from your account. To change them, update your <a asp-page="/Restaurants/Profile" asp-route-slug="@Model.Slug">profile</a>.</p>
-                    }
-
-                    <form method="post" data-submit-once>
-                        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
-
-                        <input type="hidden" asp-for="Input.IdempotencyKey" />
-
-                        <button type="submit" class="btn btn-brand btn-lg w-100" @(Model.Account is null ? "disabled" : "")>Continue to payment</button>
-                    </form>
-                }
+    <section class="card shadow-sm" aria-labelledby="deposit-heading">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-baseline gap-3">
+                <span class="fw-semibold">Booking deposit</span>
+                <span class="pay-amount">@Money.Inr(Model.Amount)</span>
             </div>
+            <ul class="pay-terms">
+                <li>Deducted from your food bill.</li>
+                <li>If you cancel before the cutoff, @Money.Inr(Model.Refund) is refunded and @Money.Inr(Model.CancellationFee) is kept as a fee.</li>
+            </ul>
+            <hr />
+            @if (Model.Pending is not null)
+            {
+                <h2 id="deposit-heading" class="visually-hidden">Ready to pay</h2>
+                <button id="payBtn" type="button" class="btn btn-brand btn-lg w-100"
+                        data-session="@Model.Pending.SessionId"
+                        data-mode="@Model.CashfreeMode">
+                    Pay @Money.Inr(Model.Pending.Amount) securely
+                </button>
+                <p id="payError" class="text-danger small mt-2 mb-0" role="alert"></p>
+                <p class="small text-muted text-center mt-3 mb-1">You'll finish on Cashfree's secure payment page.</p>
+                <p class="small text-muted text-center text-break mb-0">Reference: @Model.Pending.OrderId</p>
+            }
+            else
+            {
+                <h2 id="deposit-heading" class="h6 mb-3">Confirm your details</h2>
+                @if (Model.Account is not null)
+                {
+                    <dl class="row small mb-2">
+                        <dt class="col-3 text-muted">Name</dt>
+                        <dd class="col-9">@Model.Account.FullName</dd>
+                        <dt class="col-3 text-muted">Email</dt>
+                        <dd class="col-9 text-break">@Model.Account.Email</dd>
+                        <dt class="col-3 text-muted">Phone</dt>
+                        <dd class="col-9">@PhoneDisplay.Show(Model.Account.CountryCode, Model.Account.Phone)</dd>
+                    </dl>
+                    <p class="small text-muted mb-4">To change these, update your <a asp-page="/Restaurants/Profile" asp-route-slug="@Model.Slug">profile</a>.</p>
+                }
+
+                <form method="post" data-submit-once>
+                    <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                    <input type="hidden" asp-for="Input.IdempotencyKey" />
+                    <button type="submit" class="btn btn-brand btn-lg w-100" disabled="@(Model.Account is null)">Continue to payment</button>
+                </form>
+            }
         </div>
     </section>
 </div>

@@ -251,6 +251,7 @@ namespace DineBook.Application.Services
             return await _db.Reservations.AsNoTracking()
                 .IgnoreQueryFilters()
                 .Include(r => r.Table)
+                .Include(r => r.Customer)
                 .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct);
         }
 

@@ -41,13 +41,9 @@
     }
     else
     {
-        <ol class="booking-steps mb-4" aria-label="Booking progress">
-            <li class="is-current" data-progress="choose"><span class="booking-steps-num">1</span><span>Time</span></li>
-            <li data-progress="review"><span class="booking-steps-num">2</span><span>Review</span></li>
-            <li data-progress="done"><span class="booking-steps-num">3</span><span>Deposit</span></li>
-        </ol>
+        <partial name="_BookingSteps" model="1" />
 
-        <div class="card shadow-sm booking-filters mb-4" data-filter-card>
+        <div class="card shadow-sm booking-filters mb-4">
             <div class="card-body">
                 <h3 class="h6 mb-2">Day</h3>
                 <nav class="date-chips mb-3" aria-label="Choose a day">
@@ -86,11 +82,16 @@
             </div>
         </div>
 
+        <div class="booking-stale card card-body text-center mb-4" role="status" data-stale-notice hidden>
+            <p class="h6 mb-1">Your date or party size changed</p>
+            <p class="text-muted small mb-0">Select <strong>Show times</strong> to see what is free.</p>
+        </div>
+
         @if (Model.Input.Date is not null)
         {
             if (slots.Count == 0)
             {
-                <div class="booking-empty card card-body text-center mb-4" role="status">
+                <div class="booking-empty card card-body text-center mb-4" role="status" data-results>
                     <p class="h6 mb-1">No tables free for @guests on @selectedDay.ToString("ddd, dd MMM")</p>
                     <p class="text-muted small mb-3">Try a smaller party, or another day.</p>
                     <a class="btn btn-outline-primary btn-sm" href="?Input.Date=@selectedDay.AddDays(1).ToString("yyyy-MM-dd")&amp;Input.Guests=@guests">
@@ -100,9 +101,7 @@
             }
             else
             {
-                <form method="post" data-submit-once data-slot-form class="booking-card card shadow-sm"
-                      data-date-label="@selectedDay.ToString("ddd, dd MMM")"
-                      data-guests-label="@(guests == 1 ? "1 guest" : guests + " guests")">
+                <form method="post" data-submit-once data-slot-form data-results class="booking-card card shadow-sm">
                     <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
 
                     <input type="hidden" name="Input.Date" value="@selectedDay.ToString("yyyy-MM-dd")" />
@@ -148,6 +147,7 @@
                             <div class="booking-summary-row"><dt>Date</dt><dd>@selectedDay.ToString("ddd, dd MMM yyyy")</dd></div>
                             <div class="booking-summary-row"><dt>Guests</dt><dd>@guests</dd></div>
                             <div class="booking-summary-row"><dt>Time</dt><dd data-summary-time>Choose a time</dd></div>
+                            <div class="booking-summary-row" data-summary-notes-row hidden><dt>Requests</dt><dd class="text-break" data-summary-notes></dd></div>
                         </dl>
 
                         @if (Model.BookingAdvance > 0)
@@ -170,14 +170,19 @@
                         </p>
                     </div>
 
-                    <div class="booking-footer">
+                    <div class="card-footer booking-actions">
                         <div data-step="choose">
-                            <p class="booking-footer-hint" data-footer-hint>Pick a time to continue</p>
                             <button type="button" class="btn btn-brand btn-lg w-100" data-next>Continue to review</button>
+                            @if (Model.BookingAdvance > 0)
+                            {
+                                <p class="small text-muted text-center mt-2 mb-0">A @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) deposit secures your table and comes off your food bill.</p>
+                            }
                         </div>
-                        <div class="booking-actions" data-step="review" hidden>
-                            <button type="button" class="btn btn-outline-secondary btn-lg" data-back>Back</button>
-                            <button type="submit" class="btn btn-brand btn-lg" data-confirm>Confirm booking</button>
+                        <div data-step="review" hidden>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-lg" data-back>Back</button>
+                                <button type="submit" class="btn btn-brand btn-lg flex-grow-1" data-confirm>@(Model.BookingAdvance > 0 ? "Confirm and continue to deposit" : "Confirm booking")</button>
+                            </div>
                         </div>
                     </div>
                 </form>

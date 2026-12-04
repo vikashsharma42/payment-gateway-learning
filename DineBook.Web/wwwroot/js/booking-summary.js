@@ -1,27 +1,12 @@
-// Booking page: pick a day, party size and time, review, then confirm.
-// Changing the day or party size refreshes the times straight away (the page still works without this script).
-// The server checks every rule on confirm; this script only makes the page quicker and clearer to use.
+// Booking page: a two-step flow (choose a time, then review), the guest stepper and the notes counter.
+// The server still checks every rule on confirm, so this script only makes the page easier to use.
 (function () {
     'use strict';
 
-    // ---- Day and party size (outside the slot form) ----
+    // ---- Guest stepper (outside the slot form) ----
     var filterForm = document.querySelector('[data-filter-form]');
-    var refreshTimer = null;
-
-    // Waits briefly so a run of + / - clicks produces one page load, not several
-    function scheduleRefresh(delay) {
-        if (!filterForm || typeof filterForm.requestSubmit !== 'function') {
-            return;
-        }
-        window.clearTimeout(refreshTimer);
-        refreshTimer = window.setTimeout(function () {
-            filterForm.requestSubmit();
-        }, delay);
-    }
-
     if (filterForm) {
         var guestInput = filterForm.querySelector('.guest-count');
-        var dateInput = filterForm.querySelector('input[type="date"]');
         var stepButtons = filterForm.querySelectorAll('[data-guests-step]');
 
         var minGuests = guestInput ? parseInt(guestInput.min, 10) || 1 : 1;
@@ -48,23 +33,33 @@
                 var step = parseInt(button.dataset.guestsStep, 10);
                 guestInput.value = clampGuests(parseInt(guestInput.value, 10) + step);
                 refreshStepButtons();
-                scheduleRefresh(500);
             });
         });
 
         guestInput.addEventListener('change', function () {
             guestInput.value = clampGuests(parseInt(guestInput.value, 10));
             refreshStepButtons();
-            scheduleRefresh(500);
         });
 
-        if (dateInput) {
-            dateInput.addEventListener('change', function () {
-                scheduleRefresh(0);
-            });
-        }
-
         refreshStepButtons();
+
+        // Times on screen belong to the date and party size the page was loaded with.
+        // When either changes, hide them so an out-of-date booking cannot be reviewed.
+        var dateInput = filterForm.querySelector('input[type="date"]');
+        var loaded = guestInput.value + '|' + (dateInput ? dateInput.value : '');
+        var notice = document.querySelector('[data-stale-notice]');
+        var results = document.querySelector('[data-results]');
+        var checkStale = function () {
+            if (!notice || !results) {
+                return;
+            }
+            var stale = loaded !== guestInput.value + '|' + (dateInput ? dateInput.value : '');
+            notice.hidden = !stale;
+            results.hidden = stale;
+        };
+        filterForm.addEventListener('input', checkStale);
+        filterForm.addEventListener('change', checkStale);
+        stepButtons.forEach(function (button) { button.addEventListener('click', checkStale); });
     }
 
     // ---- Time selection and the two steps ----
@@ -73,36 +68,27 @@
         return;
     }
 
-    var filterCard = document.querySelector('[data-filter-card]');
     var timeOutput = form.querySelector('[data-summary-time]');
-    var footerHint = form.querySelector('[data-footer-hint]');
     var slotError = form.querySelector('[data-slot-error]');
     var chooseSteps = form.querySelectorAll('[data-step="choose"]');
     var reviewSteps = form.querySelectorAll('[data-step="review"]');
     var progressItems = document.querySelectorAll('[data-progress]');
     var notes = form.querySelector('textarea');
     var counter = form.querySelector('[data-counter]');
-    var dateLabel = form.dataset.dateLabel || '';
-    var guestsLabel = form.dataset.guestsLabel || '';
 
     function chosenRadio() {
         return form.querySelector('.slot-radio:checked');
     }
 
-    // Shows the chosen time in the review and in the footer line, e.g. "Tue, 08 Dec · 7:00 PM · 2 guests"
+    var nextButton = form.querySelector('[data-next]');
+
     function showChosenTime() {
         var chosen = chosenRadio();
-        var label = chosen && chosen.dataset.label ? chosen.dataset.label : '';
-
-        if (timeOutput) {
-            timeOutput.textContent = label || 'Choose a time';
+        if (nextButton) {
+            nextButton.textContent = chosen ? 'Continue with ' + chosen.dataset.label : 'Continue to review';
         }
-
-        if (footerHint) {
-            footerHint.textContent = label
-                ? [dateLabel, label, guestsLabel].filter(Boolean).join(' · ')
-                : 'Pick a time to continue';
-            footerHint.classList.toggle('is-ready', Boolean(label));
+        if (timeOutput) {
+            timeOutput.textContent = chosen && chosen.dataset.label ? chosen.dataset.label : 'Choose a time';
         }
     }
 
@@ -118,11 +104,6 @@
         chooseSteps.forEach(function (el) { el.hidden = reviewing; });
         reviewSteps.forEach(function (el) { el.hidden = !reviewing; });
         setProgress(reviewing);
-
-        // The day and party size are changed before the review. Hiding them there avoids a reload that would lose it.
-        if (filterCard) {
-            filterCard.hidden = reviewing;
-        }
 
         var heading = form.querySelector(reviewing ? '[data-step="review"] h3' : '[data-step="choose"] legend');
         if (heading) {
@@ -169,6 +150,11 @@
                 return;
             }
             showChosenTime();
+            var notesRow = form.querySelector('[data-summary-notes-row]');
+            if (notes && notesRow) {
+                notesRow.hidden = notes.value.trim() === '';
+                form.querySelector('[data-summary-notes]').textContent = notes.value.trim();
+            }
             setStep(true);
         }
 

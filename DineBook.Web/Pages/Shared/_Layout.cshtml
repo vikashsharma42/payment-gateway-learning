@@ -24,7 +24,9 @@
     @{
         var role = CurrentUser.RoleName(User);
         var isWorkspaceRole = CurrentUser.IsSignedIn(User) && (role == UserRole.Manager || role == UserRole.Admin);
-        var restaurantSlug = ViewContext.RouteData.Values["slug"] as string ?? RestaurantCookie.Recall(Context.Request);
+        var restaurantSlug = ViewContext.RouteData.Values["slug"] as string
+            ?? ViewData["RestaurantSlug"] as string
+            ?? RestaurantCookie.Recall(Context.Request);
     }
 
     @if (isWorkspaceRole)
@@ -57,7 +59,7 @@
     else
     {
         <header class="customer-header">
-            <div class="container customer-header-inner">
+            <div class="customer-header-inner">
                 <a class="brand" asp-page="/Directory">DineBook</a>
                 @if (IsSectionDefined("HeaderLocation"))
                 {
