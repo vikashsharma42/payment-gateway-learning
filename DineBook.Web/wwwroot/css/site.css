@@ -487,7 +487,11 @@ a:hover {
 }
 
 /* ---------- Layout: customer pages ---------- */
+/* The main navbar stays at the top; menu-chips.js sets --menu-top to its height so the category bar sits right below it */
 .customer-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
 }
@@ -2166,11 +2170,11 @@ html {
     color: #fff;
 }
 
-/* Category chips stay at the top while the menu scrolls. menu-chips.js sets --menu-nav-h (the bar's height)
-   so a section stops just below the bar instead of under it. */
+/* Category chips stay under the main navbar while the menu scrolls. menu-chips.js sets --menu-top (the navbar's height)
+   and --menu-nav-h (navbar + bar), so a section stops just below both instead of under them. */
 .menu-chips-sticky {
     position: sticky;
-    top: 0;
+    top: var(--menu-top, 0px);
     z-index: 5;
     padding-top: .5rem;
     background: var(--bg, #f7f3ee);

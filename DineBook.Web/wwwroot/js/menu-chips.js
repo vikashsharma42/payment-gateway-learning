@@ -18,13 +18,23 @@
     var lockTimer = 0;
     var ticking = false;
 
-    // The bar's height changes with the screen size; sections use it for their scroll offset (see site.css)
+    // The main navbar (sticky, see site.css) sits above the chip bar. Both heights change with the screen size.
+    var navbar = document.querySelector('.customer-header');
+
+    function navbarHeight() {
+        return navbar ? navbar.offsetHeight : 0;
+    }
+
+    // --menu-top: where the chip bar sticks (just below the navbar)
+    // --menu-nav-h: the whole stuck stack, used by sections for their scroll offset (see site.css)
     function measureBar() {
-        document.documentElement.style.setProperty('--menu-nav-h', bar.offsetHeight + 'px');
+        var top = navbarHeight();
+        document.documentElement.style.setProperty('--menu-top', top + 'px');
+        document.documentElement.style.setProperty('--menu-nav-h', (top + bar.offsetHeight) + 'px');
     }
 
     function offset() {
-        return bar.offsetHeight + 16;
+        return navbarHeight() + bar.offsetHeight + 16;
     }
 
     // Moves only the chip row sideways, so the page itself does not move
