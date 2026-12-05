@@ -12,9 +12,16 @@ namespace DineBook.Domain.Entities
         // Customers can change or cancel a booking until this long before it starts
         public static readonly TimeSpan CustomerChangeCutoff = TimeSpan.FromHours(2);
 
-        // Confirmed and seated bookings hold a table. Cancelled and no-shows do not.
+        // Confirmed and seated bookings hold a table. Cancelled, no-shows and bookings awaiting the deposit do not.
         public static bool IsBlocking(ReservationStatus status) =>
             status == ReservationStatus.Confirmed || status == ReservationStatus.Seated;
+
+        // A booking awaiting its deposit can be paid for this long after it was made. After that it no longer counts
+        // for the guest's other bookings and can no longer be paid.
+        public static readonly TimeSpan DepositWindow = TimeSpan.FromMinutes(30);
+
+        public static bool IsDepositWindowOpen(DateTimeOffset createdUtc, DateTimeOffset nowUtc) =>
+            nowUtc - createdUtc < DepositWindow;
 
         public static bool Overlaps(DateTime startA, int durationA, DateTime startB, int durationB) =>
             startA < startB.AddMinutes(durationB) && startB < startA.AddMinutes(durationA);

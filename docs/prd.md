@@ -53,6 +53,9 @@ This file describes what the app does today, checked against the code (audit of 
 
 Flow details: [architecture.md](architecture.md). Addresses: [api.md](api.md).
 
+### Performance monitoring
+- Administrators see Core Web Vitals (LCP, INP, CLS), FCP, TTFB, page load time, API timings and failure rates, and script errors from real visitors, with a date range, a route filter and a metric to rank pages by. Visitors are not identified. See [security.md](security.md).
+
 ## Status
 
 | Area | Status | Notes |
@@ -60,6 +63,7 @@ Flow details: [architecture.md](architecture.md). Addresses: [api.md](api.md).
 | Restaurants, locations, per-location menus and tables | Implemented | |
 | Table booking, change, cancel, deposit, cancellation refund | Implemented | Refund retry button when Cashfree could not be reached |
 | Food pre-order and Cashfree payment, advance settlement | Implemented | |
+| Real user monitoring and performance dashboard | Built, not yet verified | Code written and the browser script tested with Node. The .NET build, the SQL script and the dashboard were not run in the agent environment. See [testing.md](testing.md). |
 | Admin refund of a whole payment | Implemented, limited | Does not change the food order's status or cancel a booking. A refunded food payment makes its order unpaid again (an order counts as paid while it has a Paid payment) |
 | Email notifications | Implemented | Off by default |
 | Security monitoring, risk scoring, sign-in limits, admin unblock | Implemented | Counts are kept per server (see below) |

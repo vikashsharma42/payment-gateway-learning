@@ -1,6 +1,5 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Domain.Exceptions;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -62,21 +61,14 @@ namespace DineBook.Web.Pages.Restaurants
             if (booking is null || booking.ApplicationUserId != UserId || booking.RestaurantId != Restaurant.Id)
                 return NotFound();
 
-            try
-            {
-                // The signed-in customer owns this booking, so no phone number is asked again
-                await _reservations.CancelOwnBookingAsync(UserId, booking.Code, ct);
+            // The signed-in customer owns this booking, so no phone number is asked again
+            await _reservations.CancelOwnBookingAsync(UserId, booking.Code, ct);
 
-                // The deposit, less the cancellation fee, goes back to the customer
-                var refund = await _payments.RefundCancelledBookingAsync(booking.Code, ct);
-                ToastSuccess(refund > 0
-                    ? $"Your booking has been cancelled. {Money.Inr(refund)} will be refunded."
-                    : "Your booking has been cancelled.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            // The deposit, less the cancellation fee, goes back to the customer
+            var refund = await _payments.RefundCancelledBookingAsync(booking.Code, ct);
+            ToastSuccess(refund > 0
+                ? $"Your booking has been cancelled. {Money.Inr(refund)} will be refunded."
+                : "Your booking has been cancelled.");
 
             return RedirectToPage(new { slug = Slug });
         }

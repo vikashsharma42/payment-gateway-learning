@@ -89,15 +89,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public async Task<IActionResult> OnPostSetLocationActiveAsync(long targetLocationId, bool active, CancellationToken ct)
         {
-            try
-            {
-                await _admin.SetLocationActiveAsync(Id, targetLocationId, active, ct);
-                ToastSuccess(active ? "Location reopened." : "Location closed for staff and new bookings.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _admin.SetLocationActiveAsync(Id, targetLocationId, active, ct);
+            ToastSuccess(active ? "Location reopened." : "Location closed for staff and new bookings.");
 
             return RedirectToPage(new { id = Id, locationId = targetLocationId });
         }
@@ -112,15 +105,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 return await ReloadAsync(ct);
             }
 
-            try
-            {
-                await _admin.AddTableAsync(Id, LocationId, NewTable.TableLabel.Trim(), NewTable.TableCapacity, ct);
-                ToastSuccess($"Table {NewTable.TableLabel.Trim()} added.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _admin.AddTableAsync(Id, LocationId, NewTable.TableLabel.Trim(), NewTable.TableCapacity, ct);
+            ToastSuccess($"Table {NewTable.TableLabel.Trim()} added.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }
@@ -135,15 +121,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 return await ReloadAsync(ct);
             }
 
-            try
-            {
-                await _admin.AddMenuItemAsync(Id, LocationId, NewItem.ItemName, NewItem.ItemDescription, NewItem.ItemCategory, NewItem.ItemPrice, ct);
-                ToastSuccess($"{NewItem.ItemName.Trim()} added to the menu.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _admin.AddMenuItemAsync(Id, LocationId, NewItem.ItemName, NewItem.ItemDescription, NewItem.ItemCategory, NewItem.ItemPrice, ct);
+            ToastSuccess($"{NewItem.ItemName.Trim()} added to the menu.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }
@@ -152,30 +131,16 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             ValidateOnly("Rates");
 
-            try
-            {
-                await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
-                ToastSuccess("Charges saved. New bills at this restaurant use these rates.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
+            ToastSuccess("Charges saved. New bills at this restaurant use these rates.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }
 
         public async Task<IActionResult> OnPostToggleItemAsync(long itemId, bool available, CancellationToken ct)
         {
-            try
-            {
-                await _admin.SetMenuItemAvailabilityAsync(itemId, available, ct);
-                ToastSuccess(available ? "Item is available again." : "Item hidden from customers.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _admin.SetMenuItemAvailabilityAsync(itemId, available, ct);
+            ToastSuccess(available ? "Item is available again." : "Item hidden from customers.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }

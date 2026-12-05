@@ -116,15 +116,8 @@ namespace DineBook.Web.Pages.Reservations
             if (!ModelState.IsValid)
                 return Page();
 
-            try
-            {
-                await _reservations.UpdateOwnBookingAsync(UserId, Code, Change.Guests, Change.SpecialRequests ?? string.Empty, ct);
-                ToastSuccess("Your booking has been updated.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _reservations.UpdateOwnBookingAsync(UserId, Code, Change.Guests, Change.SpecialRequests ?? string.Empty, ct);
+            ToastSuccess("Your booking has been updated.");
 
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }
@@ -158,20 +151,13 @@ namespace DineBook.Web.Pages.Reservations
             if (denied is not null)
                 return denied;
 
-            try
-            {
-                await _reservations.CancelOwnBookingAsync(UserId, Code, ct);
+            await _reservations.CancelOwnBookingAsync(UserId, Code, ct);
 
-                // The deposit, less the cancellation fee, goes back to the customer
-                var refund = await _payments.RefundCancelledBookingAsync(Code, ct);
-                ToastSuccess(refund > 0
-                    ? $"Your booking has been cancelled. {Money.Inr(refund)} will be refunded."
-                    : "Your booking has been cancelled.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            // The deposit, less the cancellation fee, goes back to the customer
+            var refund = await _payments.RefundCancelledBookingAsync(Code, ct);
+            ToastSuccess(refund > 0
+                ? $"Your booking has been cancelled. {Money.Inr(refund)} will be refunded."
+                : "Your booking has been cancelled.");
 
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }
@@ -197,16 +183,9 @@ namespace DineBook.Web.Pages.Reservations
                     selections.Add(new OrderItemRequest(item.Id, quantity));
             }
 
-            try
-            {
-                var order = await _orders.PlaceOrderAsync(UserId, Code, selections, ct);
-                ToastSuccess($"Order {order.OrderNo} placed with {order.Items.Count} item(s).");
-                TempData["Celebrate"] = "1";
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            var order = await _orders.PlaceOrderAsync(UserId, Code, selections, ct);
+            ToastSuccess($"Order {order.OrderNo} placed with {order.Items.Count} item(s).");
+            TempData["Celebrate"] = "1";
 
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }

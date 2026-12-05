@@ -49,11 +49,19 @@ namespace DineBook.Web.Pages.Payments
 
             switch (CurrentOrder.Status)
             {
+                case PaymentStatus.Paid when CurrentOrder.OrderId is null:
+                    // A deposit: the booking is confirmed only after the table check (see PaymentService)
+                    ToastSuccess("Deposit paid. Check My dining for your booking status.");
+                    break;
                 case PaymentStatus.Paid:
                     ToastSuccess("Payment successful. Thank you for your order.");
 
                     // Shown on this page, so the bubbles play now rather than on a later visit
                     TempData["Celebrate"] = "1";
+                    break;
+                case PaymentStatus.Pending when CurrentOrder.OrderId is null:
+                    // Left the payment screen without paying: the table is not booked until the deposit is paid
+                    ToastWarning("The deposit was not paid, so your table is not booked yet. Pay the deposit to confirm it.");
                     break;
                 case PaymentStatus.Failed:
                     ToastError("Payment was not completed. You can try again.");

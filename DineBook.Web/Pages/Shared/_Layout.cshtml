@@ -1,9 +1,16 @@
+@inject Microsoft.Extensions.Options.IOptions<DineBook.Application.Configuration.MonitoringOptions> RumOptions
 @{
     // Set by AppPageModel and read once per request
     var toastJson = TempData["Toast"] as string;
 
     // Set by the pages after an order or payment is complete (see Details and Payment/Result)
     var celebrate = TempData["Celebrate"] as string == "1";
+
+    // Real user monitoring (wwwroot/js/rum.js). Off when monitoring is disabled or sampling is zero.
+    // The page route comes from the router, so it never contains record ids or query strings.
+    var rumOn = RumOptions.Value.Enabled && RumOptions.Value.SampleRate > 0;
+    var rumRate = rumOn ? RumOptions.Value.SampleRate.ToString(System.Globalization.CultureInfo.InvariantCulture) : "0";
+    var rumRoute = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
 }
 <!DOCTYPE html>
 <html lang="en" class="no-js">
@@ -13,13 +20,12 @@
     <title>@(ViewData["FullTitle"] as string ?? ViewData["Title"] + " · DineBook")</title>
     <script src="~/js/boot.js" asp-append-version="true"></script>
     <link rel="preload" href="~/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="~/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <meta name="theme-color" content="#9a3412" />
 </head>
-<body data-celebrate="@celebrate.ToString().ToLowerInvariant()">
+<body data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
@@ -116,6 +122,10 @@
     <script src="~/js/celebrate.js" asp-append-version="true" defer></script>
     <script src="~/js/ux.js" asp-append-version="true" defer></script>
     <script src="~/js/phone-field.js" asp-append-version="true" defer></script>
+    @if (rumOn)
+    {
+        <script src="~/js/rum.js" asp-append-version="true" defer></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
     @if (CurrentUser.IsSignedIn(User))
     {

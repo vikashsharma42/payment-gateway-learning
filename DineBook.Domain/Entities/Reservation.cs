@@ -100,6 +100,17 @@ namespace DineBook.Domain.Entities
 
         public void Cancel() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.Cancelled, "Only confirmed reservations can be cancelled.");
 
+        // A new booking that needs a deposit waits for it. It holds no table and is not confirmed until the deposit is paid.
+        public void AwaitDeposit() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.PendingPayment, "Only a new booking can wait for its deposit.");
+
+        // The deposit is paid and the table is still free
+        public void ConfirmDeposit() => MoveFrom(ReservationStatus.PendingPayment, ReservationStatus.Confirmed, "Only a booking waiting for its deposit can be confirmed.");
+
+        // The deposit was never paid, or the table went to someone else. The booking is released without being confirmed.
+        public void ReleaseUnpaid() => MoveFrom(ReservationStatus.PendingPayment, ReservationStatus.Cancelled, "Only a booking waiting for its deposit can be released.");
+
+        public bool IsAwaitingDeposit => Status == ReservationStatus.PendingPayment;
+
         // Customers can change or cancel while the booking is confirmed and before the cutoff
         public DateTime ChangeDeadline => StartsAt - ReservationRules.CustomerChangeCutoff;
 
@@ -109,8 +120,17 @@ namespace DineBook.Domain.Entities
         public void EnsureCustomerCanChange(DateTime nowLocal) =>
             DomainValidation<bool>.Ensure(CanCustomerChange(nowLocal)).IsTrue(CutoffMessage);
 
+        // A booking awaiting its deposit can be cancelled at any time: nothing was confirmed or paid
+        public bool CanCustomerCancel(DateTime nowLocal) => IsAwaitingDeposit || CanCustomerChange(nowLocal);
+
         public void CancelByCustomer(DateTime nowLocal)
         {
+            if (IsAwaitingDeposit)
+            {
+                ReleaseUnpaid();
+                return;
+            }
+
             EnsureCustomerCanChange(nowLocal);
             Cancel();
         }

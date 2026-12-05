@@ -22,6 +22,9 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .HasForeignKey(x => x.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Items are loaded with their order (split queries filter by OrderId)
+            builder.HasIndex(x => x.OrderId);
+
             // An item refers to a menu item. Menu items are never deleted while they have orders.
             builder.HasOne(x => x.MenuItem)
                 .WithMany()

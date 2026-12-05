@@ -1,0 +1,222 @@
+[
+ {
+  "seed": "paneer-tikka",
+  "name": "Paneer Tikka",
+  "category": "Starters"
+ },
+ {
+  "seed": "paneer-pakora",
+  "name": "Paneer Pakora",
+  "category": "Starters"
+ },
+ {
+  "seed": "paneer-bhurji",
+  "name": "Paneer Bhurji",
+  "category": "Starters"
+ },
+ {
+  "seed": "paneer-butter-masala",
+  "name": "Paneer Butter Masala",
+  "category": "Mains"
+ },
+ {
+  "seed": "palak-paneer",
+  "name": "Palak Paneer",
+  "category": "Mains"
+ },
+ {
+  "seed": "dal-makhani",
+  "name": "Dal Makhani",
+  "category": "Mains"
+ },
+ {
+  "seed": "veg-biryani",
+  "name": "Veg Biryani",
+  "category": "Rice"
+ },
+ {
+  "seed": "jeera-rice",
+  "name": "Jeera Rice",
+  "category": "Rice"
+ },
+ {
+  "seed": "paneer-kathi-roll",
+  "name": "Paneer Kathi Roll",
+  "category": "Rolls"
+ },
+ {
+  "seed": "soya-tikka-roll",
+  "name": "Soya Tikka Roll",
+  "category": "Rolls"
+ },
+ {
+  "seed": "paneer-paratha",
+  "name": "Paneer Paratha",
+  "category": "Breads"
+ },
+ {
+  "seed": "garlic-naan",
+  "name": "Garlic Naan",
+  "category": "Breads"
+ },
+ {
+  "seed": "butter-naan",
+  "name": "Butter Naan",
+  "category": "Breads"
+ },
+ {
+  "seed": "tandoori-roti",
+  "name": "Tandoori Roti",
+  "category": "Breads"
+ },
+ {
+  "seed": "sweet-lassi",
+  "name": "Sweet Lassi",
+  "category": "Drinks"
+ },
+ {
+  "seed": "mango-lassi",
+  "name": "Mango Lassi",
+  "category": "Drinks"
+ },
+ {
+  "seed": "gulab-jamun",
+  "name": "Gulab Jamun",
+  "category": "Desserts"
+ },
+ {
+  "seed": "kulfi",
+  "name": "Pistachio Kulfi",
+  "category": "Desserts"
+ },
+ {
+  "seed": "masala-papad",
+  "name": "Masala Papad",
+  "category": ""
+ },
+ {
+  "seed": "mint-raita",
+  "name": "Mint Raita",
+  "category": ""
+ },
+ {
+  "seed": "green-salad",
+  "name": "Green Salad",
+  "category": ""
+ },
+ {
+  "seed": "onion-pakora",
+  "name": "Onion Pakora",
+  "category": ""
+ },
+ {
+  "seed": "masala-chai",
+  "name": "Masala Chai",
+  "category": "Drinks"
+ },
+ {
+  "seed": "filter-coffee",
+  "name": "Filter Coffee",
+  "category": "Drinks"
+ },
+ {
+  "seed": "cold-coffee",
+  "name": "Cold Coffee",
+  "category": "Drinks"
+ },
+ {
+  "seed": "hot-chocolate",
+  "name": "Hot Chocolate",
+  "category": "Drinks"
+ },
+ {
+  "seed": "lemon-iced-tea",
+  "name": "Lemon Iced Tea",
+  "category": "Drinks"
+ },
+ {
+  "seed": "mango-smoothie",
+  "name": "Mango Smoothie",
+  "category": "Drinks"
+ },
+ {
+  "seed": "veg-sandwich",
+  "name": "Veg Sandwich",
+  "category": "Snacks"
+ },
+ {
+  "seed": "paneer-sandwich",
+  "name": "Paneer Sandwich",
+  "category": "Snacks"
+ },
+ {
+  "seed": "paneer-toast",
+  "name": "Paneer Toast",
+  "category": "Snacks"
+ },
+ {
+  "seed": "paneer-puff",
+  "name": "Paneer Puff",
+  "category": "Snacks"
+ },
+ {
+  "seed": "paneer-wrap",
+  "name": "Paneer Wrap",
+  "category": "Snacks"
+ },
+ {
+  "seed": "cheese-toast",
+  "name": "Cheese Toast",
+  "category": "Snacks"
+ },
+ {
+  "seed": "samosa",
+  "name": "Samosa",
+  "category": "Snacks"
+ },
+ {
+  "seed": "vada-pav",
+  "name": "Vada Pav",
+  "category": "Snacks"
+ },
+ {
+  "seed": "brownie",
+  "name": "Chocolate Brownie",
+  "category": "Desserts"
+ },
+ {
+  "seed": "cheesecake",
+  "name": "New York Cheesecake",
+  "category": "Desserts"
+ },
+ {
+  "seed": "butter-cookies",
+  "name": "Butter Cookies",
+  "category": "Desserts"
+ },
+ {
+  "seed": "bread-pakora",
+  "name": "Bread Pakora",
+  "category": ""
+ },
+ {
+  "seed": "chilli-potato",
+  "name": "Chilli Potato",
+  "category": ""
+ },
+ {
+  "seed": "fruit-bowl",
+  "name": "Fresh Fruit Bowl",
+  "category": ""
+ },
+ {
+  "seed": "bottled-water",
+  "name": "Bottled Water",
+  "category": ""
+ },
+ {
+  "seed": "default",
+  "name": "Dish",
+  "category": ""
+ }
+]

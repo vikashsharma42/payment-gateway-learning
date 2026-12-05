@@ -9,8 +9,12 @@
         DineBook.Domain.Enums.ReservationStatus.Confirmed => "text-bg-success",
         DineBook.Domain.Enums.ReservationStatus.Seated => "text-bg-primary",
         DineBook.Domain.Enums.ReservationStatus.Completed => "text-bg-secondary",
+        DineBook.Domain.Enums.ReservationStatus.PendingPayment => "text-bg-warning",
         _ => "text-bg-danger"
     };
+    var statusLabel = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment
+        ? "Awaiting deposit"
+        : Model.Reservation.Status.ToString();
     var isConfirmed = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed;
 }
 
@@ -18,7 +22,7 @@
 
 <header class="d-flex flex-wrap align-items-center gap-3 mb-4">
     <h1 class="h2 mb-0">Your booking</h1>
-    <span class="badge @badge">@Model.Reservation.Status</span>
+    <span class="badge @badge">@statusLabel</span>
 </header>
 
 <div class="row g-4 align-items-start">
@@ -178,7 +182,7 @@
     var taxAttr = Model.Restaurant.TaxPercent.ToString(System.Globalization.CultureInfo.InvariantCulture);
     var feeAttr = Model.Restaurant.SystemAccessFee.ToString(System.Globalization.CultureInfo.InvariantCulture);
     // Shown when a dish or category has no photo, or its photo fails to load
-    var defaultImage = Url.Content("~/img/dishes/default.svg");
+    var defaultImage = Url.Content("~/img/dishes/default.webp");
 
     <form method="post" asp-page-handler="Order" class="menu-order" data-submit-once data-menu-order>
         <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>

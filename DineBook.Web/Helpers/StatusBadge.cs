@@ -8,7 +8,7 @@ namespace DineBook.Web.Helpers
         {
             "Confirmed" or "Paid" or "Served" or "Completed" => "text-bg-success",
             "Seated" => "text-bg-primary",
-            "Pending" or "Placed" or "Unpaid" => "text-bg-warning",
+            "Pending" or "PendingPayment" or "Placed" or "Unpaid" => "text-bg-warning",
             "Cancelled" or "Failed" or "NoShow" => "text-bg-danger",
             _ => "text-bg-light"
         };

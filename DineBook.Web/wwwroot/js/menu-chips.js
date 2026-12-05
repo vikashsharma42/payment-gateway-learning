@@ -1,6 +1,9 @@
 // Menu page and pre-order section: sticky category chips.
 // - Tapping a chip smoothly scrolls to its section, just below the sticky chip bar. The URL is never changed.
 // - While scrolling, the chip of the section on screen is highlighted and kept in view inside the chip row.
+//   Section positions are measured when the layout changes (resize, or a size change seen by a
+//   ResizeObserver), not on every scroll frame. A scroll frame only compares the cached positions with
+//   the scroll position, so it does not force the browser to lay out the page.
 // No inline scripts (CSP).
 (function () {
     'use strict';
@@ -17,6 +20,8 @@
     var lockUntil = 0;     // while a chip-click scroll is running, the scroll spy stays quiet
     var lockTimer = 0;
     var ticking = false;
+    var lineOffset = 0;    // distance from the top of the window to the line where a section becomes current
+    var tops = [];         // each section's top in page coordinates (cached, see measure)
 
     // The main navbar (sticky, see site.css) sits above the chip bar. Both heights change with the screen size.
     var navbar = document.querySelector('.customer-header');
@@ -25,16 +30,21 @@
         return navbar ? navbar.offsetHeight : 0;
     }
 
+    function offset() {
+        return navbarHeight() + bar.offsetHeight + 16;
+    }
+
+    // Reads the layout once and keeps the results. Runs on load, on resize and when a size changes.
     // --menu-top: where the chip bar sticks (just below the navbar)
     // --menu-nav-h: the whole stuck stack, used by sections for their scroll offset (see site.css)
-    function measureBar() {
+    function measure() {
         var top = navbarHeight();
         document.documentElement.style.setProperty('--menu-top', top + 'px');
         document.documentElement.style.setProperty('--menu-nav-h', (top + bar.offsetHeight) + 'px');
-    }
-
-    function offset() {
-        return navbarHeight() + bar.offsetHeight + 16;
+        lineOffset = offset() + 8;
+        tops = sections.map(function (section) {
+            return section.getBoundingClientRect().top + window.scrollY;
+        });
     }
 
     // Moves only the chip row sideways, so the page itself does not move
@@ -69,24 +79,30 @@
         });
     }
 
-    // The current section is the last one whose top has passed under the bar
+    // The current section is the last one whose top has passed under the bar.
+    // Uses the cached positions only: no layout read.
     function currentSection() {
-        var line = offset() + 8;
-        var current = sections[0];
-        for (var i = 0; i < sections.length; i++) {
-            if (sections[i].getBoundingClientRect().top <= line) {
-                current = sections[i];
+        var line = window.scrollY + lineOffset;
+        var index = 0;
+        for (var i = 0; i < tops.length; i++) {
+            if (tops[i] <= line) {
+                index = i;
             } else {
                 break;
             }
         }
         // At the very bottom the last section can be too short to reach the line
         if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-            current = sections[sections.length - 1];
+            index = sections.length - 1;
         }
-        return current;
+        return sections[index];
     }
 
+    function syncToScroll() {
+        setActive(currentSection().id);
+    }
+
+    // One update per animation frame while scrolling
     function onScroll() {
         if (ticking || Date.now() < lockUntil) {
             return;
@@ -94,7 +110,7 @@
         ticking = true;
         window.requestAnimationFrame(function () {
             ticking = false;
-            setActive(currentSection().id);
+            syncToScroll();
         });
     }
 
@@ -109,7 +125,7 @@
         window.clearTimeout(lockTimer);
         lockTimer = window.setTimeout(function () {
             lockUntil = 0;
-            onScroll();
+            syncToScroll();
         }, 1250);
     }
 
@@ -131,14 +147,28 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('scrollend', function () {
         lockUntil = 0;
-        onScroll();
+        syncToScroll();
     });
     window.addEventListener('resize', function () {
-        measureBar();
-        onScroll();
+        measure();
+        syncToScroll();
     });
 
-    measureBar();
+    // A section, the chip bar or the navbar changes size (images loading, text wrapping, a new breakpoint):
+    // positions are measured again. Browsers without ResizeObserver still measure on resize and scrollend.
+    if ('ResizeObserver' in window) {
+        var observer = new ResizeObserver(function () {
+            measure();
+            syncToScroll();
+        });
+        sections.forEach(function (section) { observer.observe(section); });
+        observer.observe(bar);
+        if (navbar) {
+            observer.observe(navbar);
+        }
+    }
+
+    measure();
 
     // Start from wherever the page is scrolled to; the page is never scrolled on load
     setActive(currentSection().id);

@@ -6,6 +6,7 @@ namespace DineBook.Domain.Enums
         Seated,
         Completed,
         Cancelled,
-        NoShow
+        NoShow,
+        PendingPayment
     }
 }

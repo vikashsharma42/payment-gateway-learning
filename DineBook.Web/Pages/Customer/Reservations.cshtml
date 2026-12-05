@@ -60,7 +60,7 @@ else
                             }
                             else
                             {
-                                <span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span>
+                                <span class="badge @StatusBadge.For(booking.Status)">@(booking.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "Awaiting deposit" : booking.Status.ToString())</span>
                             }
                             @if (needsDeposit)
                             {

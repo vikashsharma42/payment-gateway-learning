@@ -123,9 +123,15 @@ namespace DineBook.Application.Services
         public async Task<SecuritySummary> GetSummaryAsync(CancellationToken ct = default)
         {
             var since = DateTimeOffset.UtcNow.AddHours(-24);
-            var total = await _db.SecurityEvents.AsNoTracking().CountAsync(e => e.OccurredAt >= since, ct);
-            var blocked = await _db.SecurityEvents.AsNoTracking().CountAsync(e => e.OccurredAt >= since && e.Blocked, ct);
-            return new SecuritySummary(total, blocked);
+
+            // Both counts in one query: one scan of the last 24 hours instead of two
+            var counts = await _db.SecurityEvents.AsNoTracking()
+                .Where(e => e.OccurredAt >= since)
+                .GroupBy(_ => 1)
+                .Select(g => new { Total = g.Count(), Blocked = g.Sum(e => e.Blocked ? 1 : 0) })
+                .FirstOrDefaultAsync(ct);
+
+            return new SecuritySummary(counts?.Total ?? 0, counts?.Blocked ?? 0);
         }
     }
 }

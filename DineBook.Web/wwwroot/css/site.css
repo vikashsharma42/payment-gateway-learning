@@ -1320,7 +1320,7 @@ a[aria-current="true"].location-row {
 }
 
 .auth-media {
-    background: var(--brand-tint) url('../img/auth/signin.svg') center / cover no-repeat;
+    background: var(--brand-tint) url('../img/auth/signin.webp') center / cover no-repeat;
 }
 
 .auth-card {
@@ -1403,7 +1403,11 @@ a[aria-current="true"].location-row {
 }
 
 .auth-media--register {
-    background: var(--brand-tint) url('../img/auth/register.svg') center / cover no-repeat;
+    background: var(--brand-tint) url('../img/auth/register.webp') center / cover no-repeat;
+}
+
+.auth-media--admin {
+    background: var(--brand-tint) url('../img/auth/admin-login.webp') center / cover no-repeat;
 }
 
 @media (max-width: 767.98px) {
@@ -1703,7 +1707,7 @@ main > * {
 
 .venue-hero-image {
     min-height: 340px;
-    background: var(--brand-tint) url('../img/restaurant/hero.svg') center / cover no-repeat;
+    background: var(--brand-tint) var(--venue-image, url('../img/restaurant/hero.webp')) center / cover no-repeat;
 }
 
 .venue-hero-body {
@@ -1956,7 +1960,7 @@ html {
 
 .menu-banner-image {
     min-height: 220px;
-    background: var(--brand-tint) url('../img/restaurant/hero.svg') center / cover no-repeat;
+    background: var(--brand-tint) url('../img/restaurant/hero.webp') center / cover no-repeat;
 }
 
 .menu-banner-body {
@@ -3405,4 +3409,34 @@ html {
 
 .suggest-status {
     padding: .35rem .65rem;
+}
+
+/* Placeholder rows while the first page loads (user-search.js) */
+.suggest-skel {
+    padding: .5rem .65rem;
+}
+
+.skel-line {
+    display: block;
+    width: 55%;
+    height: .75rem;
+    border-radius: .25rem;
+    background: var(--line);
+    animation: suggest-pulse 1.2s ease-in-out infinite;
+}
+
+.skel-line-short {
+    width: 35%;
+    margin-top: .4rem;
+}
+
+@keyframes suggest-pulse {
+    0%, 100% { opacity: .45; }
+    50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skel-line {
+        animation: none;
+    }
 }

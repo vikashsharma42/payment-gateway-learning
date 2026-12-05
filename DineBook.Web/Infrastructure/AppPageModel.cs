@@ -76,6 +76,9 @@ namespace DineBook.Web.Infrastructure
 
         protected void ToastError(string message) => SetToast("danger", message);
 
+        // Used by DomainErrorPageFilter: a business rule refused the post, so its message becomes the toast
+        public void ReportBusinessRule(string message) => ToastError(message);
+
         protected void ToastWarning(string message) => SetToast("warning", message);
 
         private void SetToast(string type, string message) => TempData[ToastKey] = JsonSerializer.Serialize(new ToastMessage(type, message));

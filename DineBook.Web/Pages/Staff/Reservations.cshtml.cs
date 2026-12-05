@@ -62,19 +62,12 @@ namespace DineBook.Web.Pages.Staff
         // Checks the booking is at this location, runs the action, then shows the result
         private async Task<IActionResult> ActAsync(long reservationId, Func<long, Task> action, string success, CancellationToken ct)
         {
-            try
-            {
-                var workspace = await _staffLocations.GetWorkspaceAsync(UserId, ReadCookieLocationId(), ct)
-                    ?? throw new DomainException("You are not assigned to a restaurant.");
+            var workspace = await _staffLocations.GetWorkspaceAsync(UserId, ReadCookieLocationId(), ct)
+                ?? throw new DomainException("You are not assigned to a restaurant.");
 
-                await _work.EnsureReservationAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, reservationId, ct);
-                await action(workspace.Restaurant.Id);
-                ToastSuccess(success);
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _work.EnsureReservationAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, reservationId, ct);
+            await action(workspace.Restaurant.Id);
+            ToastSuccess(success);
 
             return RedirectToPage(new { Query.Page, Query.PageSize });
         }

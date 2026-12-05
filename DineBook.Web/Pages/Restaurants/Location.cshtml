@@ -1,5 +1,6 @@
 @page "/{slug}/{locationSlug}"
 @model LocationModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
     ViewData["Title"] = Model.Restaurant.Name + " · " + Model.SelectedLocation.Name;
@@ -20,7 +21,12 @@
 }
 
 <section class="venue-hero" aria-labelledby="venue-title">
-    <div class="venue-hero-image" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
+    @{
+        // One picture per restaurant, named by its slug (wwwroot/img/restaurant/<slug>.webp). Shared hero otherwise.
+        var heroPath = "/img/restaurant/" + Model.Restaurant.Slug + ".webp";
+        var heroUrl = Env.WebRootFileProvider.GetFileInfo(heroPath).Exists ? heroPath : "/img/restaurant/hero.webp";
+    }
+    <div class="venue-hero-image" style="--venue-image: url('@heroUrl');" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
     <div class="venue-hero-body">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
             <p class="venue-kicker mb-0">@Model.SelectedLocation.Name</p>
@@ -118,7 +124,7 @@
             {
                 <article class="dish-card">
                     <div class="dish-card-media media-skel">
-                        @Images.Render(dish.ImageUrl, dish.Name, 400, 300, null, Url.Content("~/img/dishes/default.svg"), false, "(min-width: 768px) 25vw, 50vw")
+                        @Images.Render(dish.ImageUrl, dish.Name, 400, 300, null, Url.Content("~/img/dishes/default.webp"), false, "(min-width: 768px) 25vw, 50vw")
                     </div>
                     <div class="dish-card-body">
                         <h3 class="dish-card-name">@dish.Name</h3>

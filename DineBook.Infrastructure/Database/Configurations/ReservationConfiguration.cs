@@ -32,6 +32,9 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             builder.HasIndex(x => new { x.RestaurantId, x.StartsAt });
 
+            // One customer's bookings (CustomerService, used by My dining)
+            builder.HasIndex(x => x.ApplicationUserId);
+
             // Computed from other columns, not stored
             builder.Ignore(x => x.EndsAt);
             builder.Ignore(x => x.CustomerName);

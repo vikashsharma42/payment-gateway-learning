@@ -29,6 +29,7 @@
 - Scores are cached for 30 seconds per server.
 
 **Headers and hosting**
+- Cache-Control on pages that do not set their own: signed-in responses get `no-store`, anonymous ones `private, no-cache` (`SecurityHeaders.cs`). Pages that set their own header keep it, and static files keep the header set in `Startup.cs`. Shared caches never store a page.
 - Security headers on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Cross-Origin-Opener-Policy: same-origin`. HSTS and the cookie policy (Lax minimum, HttpOnly, Secure) are production only.
 - Content-Security-Policy is enforced (also in Development, which only adds local `localhost` connections). Scripts come only from the site itself and `https://sdk.cashfree.com` (Bootstrap is served from `wwwroot/lib`). Inline styles are allowed. Images: self, any `https:` and `data:`. `connect-src` and `frame-src` allow `*.cashfree.com`; `form-action` allows self and `*.cashfree.com`; `frame-ancestors` is none.
 - Data Protection keys go to `DataProtection:KeysPath` when set, so cookies work across servers. When it is not set, keys are not saved to a shared folder.
@@ -42,6 +43,20 @@
 **Logs and retention**
 - `SecurityEvents` keeps 30 days. A background job deletes older events every six hours.
 - Emails never log the recipient address. Email errors are logged with the subject only.
+- Unhandled exceptions are logged once by `GlobalExceptionHandler` with the exception type, method, request path and trace id. The query string and the request body are not logged. The stack trace goes to the server log only.
+- Errors shown to a visitor never include an exception message, a stack trace, a SQL error or a gateway response body. JSON errors use ProblemDetails with a fixed title and detail; the only text from an exception shown to a visitor is the message of a `DomainException`, which is written for the user.
+- The trace id in an error response is the ASP.NET request identifier. It is not a session or a user identifier.
+
+## Real user monitoring (privacy and controls)
+
+- Collected in the visitor's browser: Core Web Vitals (LCP, INP, CLS), FCP, TTFB, page load time, API request timings and status, and uncaught script errors. Source: `wwwroot/js/rum.js`.
+- Never collected: passwords, tokens, cookies, storage, form values, query strings (except the `handler` name of a same-site request), and record ids (booking codes and numbers are masked in endpoint paths). Page routes come from the server.
+- Not sent when Do Not Track is on. Only a sample of page views is measured (`Monitoring:SampleRate`).
+- Error messages: cut to 300 characters, and the server removes web and e-mail addresses. Stack traces are never sent. Script names are file names only.
+- `POST /Telemetry/Collect` is anonymous and exempt from the antiforgery token, because a beacon cannot send one. It accepts only JSON, only from the same site (`Origin`), caps the body at 16 KB, checks every value on the server, and is rate limited per address. Nothing a visitor sends can change any record other than a performance row.
+- The dashboard `/Admin/Performance` is under the `/Admin` folder rule, so only administrators can read it. It shows no visitor identity, no address and no session.
+- Samples are hard-deleted after `Monitoring:RetentionDays` (default 30).
+- Telemetry is not a security log: a failed write is logged without its message, and a telemetry failure never changes the page a visitor sees.
 
 ## Authorization and permissions
 

@@ -62,6 +62,13 @@ namespace DineBook.Web
             if (_environment.IsDevelopment())
                 razorPages.AddRazorRuntimeCompilation();
 
+            // A refused business rule on a form post becomes a toast and a redirect.
+            razorPages.AddMvcOptions(options => options.Filters.Add<DomainErrorPageFilter>());
+
+            // ProblemDetails for JSON requests, and the one place where unhandled exceptions are logged (see GlobalExceptionHandler)
+            services.AddProblemDetails();
+            services.AddExceptionHandler<GlobalExceptionHandler>();
+
             // Response caching is used by the error pages in production
             services.AddResponseCaching();
 
@@ -160,6 +167,20 @@ namespace DineBook.Web
                             })
                         : RateLimitPartition.GetNoLimiter("read"));
 
+                // Browser performance samples (Pages/Telemetry/Collect). A page view sends at most a few batches,
+                // so this is generous per address, and it limits abuse of the endpoint.
+                options.AddPolicy("telemetry", context =>
+                    context.Request.Method == HttpMethods.Post
+                        ? RateLimitPartition.GetFixedWindowLimiter(
+                            "ip:" + ClientKey(context),
+                            _ => new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit = 300,
+                                Window = TimeSpan.FromMinutes(1),
+                                QueueLimit = 0
+                            })
+                        : RateLimitPartition.GetNoLimiter("read"));
+
                 // Bookings, orders, cancel and payment, per signed-in account (or per address when anonymous).
                 // A customer can retry a failed payment straight away.
                 options.AddPolicy("checkout", context =>
@@ -199,6 +220,9 @@ namespace DineBook.Web
 
             // Site configuration
             services.AddSiteOptions(_configuration);
+
+            // Real user monitoring settings (Monitoring section)
+            services.AddMonitoringOptions(_configuration);
 
             // Dining configuration
             services.AddDiningOptions(_configuration);

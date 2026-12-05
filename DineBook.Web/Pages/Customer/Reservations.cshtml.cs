@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
-using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
 
 namespace DineBook.Web.Pages.Customer
@@ -37,10 +36,13 @@ namespace DineBook.Web.Pages.Customer
         {
             var bookings = await _customers.GetReservationsAsync(UserId, ct);
 
+            // All bills in one batch. Calling the bill once per booking cost several queries for each booking.
+            var bills = await _payments.GetReservationBillsAsync(bookings.Select(b => b.Id).ToList(), ct);
+
             var stays = new List<DiningReservation>();
             foreach (var booking in bookings)
             {
-                var bill = await _payments.GetReservationBillAsync(booking.Id, ct);
+                var bill = bills[booking.Id];
                 stays.Add(new DiningReservation(booking, bill, AdvanceStatus(booking, bill)));
             }
 
@@ -48,15 +50,16 @@ namespace DineBook.Web.Pages.Customer
             return Page();
         }
 
-        // Whether the Cancel button is offered: confirmed and before the cutoff. The domain makes the final check.
-        public bool CanCancel(Reservation booking) => booking.CanCustomerChange(_reservations.LocalNow());
+        // Whether the Cancel button is offered: confirmed and before the cutoff, or still awaiting its deposit. The domain makes the final check.
+        public bool CanCancel(Reservation booking) => booking.CanCustomerCancel(_reservations.LocalNow());
 
         // The deposit amount, for the "Pay deposit" button
         public decimal BookingAdvance => _payments.BookingAdvance;
 
-        // Still to come or in progress: confirmed or seated, and not yet over
+        // Still to come or in progress: confirmed, seated or awaiting the deposit (which must still be paid), and not yet over
         public bool IsUpcoming(Reservation booking) =>
-            (booking.Status == ReservationStatus.Confirmed || booking.Status == ReservationStatus.Seated)
+            (booking.Status == ReservationStatus.Confirmed || booking.Status == ReservationStatus.Seated
+                || booking.Status == ReservationStatus.PendingPayment)
             && booking.EndsAt > _reservations.LocalNow();
 
         // The restaurant location slug for the links of this booking
@@ -81,15 +84,8 @@ namespace DineBook.Web.Pages.Customer
         // Marks an order paid from the booking advance alone, when the advance covers all of it (no Cashfree payment)
         public async Task<IActionResult> OnPostSettleAdvanceAsync(Guid orderId, CancellationToken ct)
         {
-            try
-            {
-                await _payments.SettleFromAdvanceAsync(orderId, UserId, ct);
-                ToastSuccess("This order is covered by your booking advance. No payment needed.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _payments.SettleFromAdvanceAsync(orderId, UserId, ct);
+            ToastSuccess("This order is covered by your booking advance. No payment needed.");
 
             return RedirectToPage();
         }
@@ -97,19 +93,12 @@ namespace DineBook.Web.Pages.Customer
         // Cancels one of the signed-in customer's bookings, then returns any deposit (less the cancellation fee)
         public async Task<IActionResult> OnPostCancelAsync(string code, CancellationToken ct)
         {
-            try
-            {
-                await _reservations.CancelOwnBookingAsync(UserId, code, ct);
+            await _reservations.CancelOwnBookingAsync(UserId, code, ct);
 
-                var refund = await _payments.RefundCancelledBookingAsync(code, ct);
-                ToastSuccess(refund > 0
-                    ? $"Your booking has been cancelled. {DineBook.Web.Helpers.Money.Inr(refund)} will be refunded."
-                    : "Your booking has been cancelled.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            var refund = await _payments.RefundCancelledBookingAsync(code, ct);
+            ToastSuccess(refund > 0
+                ? $"Your booking has been cancelled. {DineBook.Web.Helpers.Money.Inr(refund)} will be refunded."
+                : "Your booking has been cancelled.");
 
             return RedirectToPage();
         }

@@ -18,6 +18,10 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.PublicId).IsRequired();
             builder.HasIndex(x => x.PublicId).IsUnique();
 
+            // Orders of one booking (bill, checkout, customer and staff pages), and a restaurant's orders by time
+            builder.HasIndex(x => x.ReservationId);
+            builder.HasIndex(x => new { x.RestaurantId, x.CreatedDateTime });
+
             // Many orders belong to one restaurant. Restrict: restaurants with orders are never deleted.
             builder.HasOne(x => x.Restaurant)
                 .WithMany()

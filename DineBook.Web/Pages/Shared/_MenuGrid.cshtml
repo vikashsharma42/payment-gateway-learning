@@ -6,7 +6,7 @@
         .OrderBy(g => g.Key == "Other" ? 1 : 0)
         .ToList();
     // Shown when a dish or category has no photo, or its photo fails to load
-    var defaultImage = Url.Content("~/img/dishes/default.svg");
+    var defaultImage = Url.Content("~/img/dishes/default.webp");
 }
 
 @if (sections.Count == 0)

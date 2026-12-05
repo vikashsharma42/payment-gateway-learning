@@ -31,6 +31,8 @@ Restaurants are reached by their **slug** (for example `spice-garden`). Each res
 | `/Manager/Dashboard`, `/Manager/Reservations`, `/Manager/Orders`, `/Manager/Menu`, `/Manager/Tables`, `/Manager/Locations`, `/Manager/Restaurant`, `/Manager/Restaurant/Charges` | Managers (`ManagerOnly`) | Dashboard, bookings, orders, menu, tables, locations, restaurant details, and tax and access-fee rates. |
 | `/Admin`, `/Admin/Dashboard`, `/Admin/Restaurants`, `/Admin/Restaurants/New`, `/Admin/Restaurants/Manage/{id}` | Administrators (`AdminOnly`) | Restaurants, locations, tables, menu and bill charges. `Manage` takes `?locationId=` to pick the location tab. The route is `.../Manage/{id}` (the page template `{id:long}` sits under the `Manage` page name), not `/Admin/Restaurants/{id}`. |
 | `/Admin/Users`, `/Admin/Payments`, `/Admin/Monitoring` | Administrators | Users (paged), payments (paged) with a **Refund** button on paid payments, and the security log with risky addresses. |
+| `/Admin/Performance` | Administrators | Real user monitoring dashboard: Core Web Vitals, page and API timings, script errors, with date, route and metric filters. Files: `Pages/Admin/Performance/Index.cshtml`. |
+| `/Telemetry/Collect` | Anonymous (JSON POST only) | Receives browser performance batches from `wwwroot/js/rum.js`. See the Telemetry endpoint section. Files: `Pages/Telemetry/Collect.cshtml`. |
 | `/Payment/Result`, `/Payment/Webhook` | Cashfree (anonymous) | Payment return page, and the server-to-server webhook. Files: `Pages/Payments/Result.cshtml`, `Webhook.cshtml` (explicit routes `/Payment/...`, folder name is `Payments`). |
 
 Lists in the staff, manager and admin areas are paged (20 rows by default).
@@ -94,6 +96,34 @@ Example (shape only): `{"type":"PAYMENT_SUCCESS_WEBHOOK","data":{"order":{"order
 | `/Admin/Payments` | `Refund` (`gatewayOrderId`) |
 | `/Admin/Monitoring` | `Unblock` (`ipAddress`) |
 
+## Telemetry endpoint
+
+`POST /Telemetry/Collect` takes one JSON batch from the browser (`Content-Type: application/json`). It is sent with `navigator.sendBeacon`, or with `fetch` as a fallback. The response is `204 No Content` when the batch is well formed, even if the database write fails (the failure is logged by exception type only).
+
+| Field | Type | Rule |
+|-------|------|------|
+| `page` | object or null | One per page view, sent when the page is first hidden or closed |
+| `page.route` | string | Page route, for example `/Restaurants/Index`. Letters, digits, `/`, `.`, `_`, `-`; up to 200 characters |
+| `page.device` | string | `mobile` or `desktop`; anything else is stored as `other` |
+| `page.navigation` | string | `navigate`, `reload`, `back_forward`, `prerender`; anything else is `other` |
+| `page.lcp`, `page.inp`, `page.fcp`, `page.ttfb`, `page.navigationMs` | number or null | Milliseconds, 0 to 120000. Out of range or not finite: dropped (stored as null) |
+| `page.cls` | number or null | Score, 0 to 10 |
+| `api` | array, up to 25 | `endpoint` (path, ids masked), `handler` (letters, digits, `_`, up to 60), `method` (`GET` or `POST`), `status` (0 to 599; 0 = no response), `durationMs` (0 to 120000) |
+| `errors` | array, up to 10 | `route`, `message` (up to 300 characters after cleaning), `source` (file name only) |
+
+Other fields are ignored. Invalid values are dropped one at a time; the rest of the batch is kept.
+
+| Case | Status |
+|------|--------|
+| Monitoring disabled (`Monitoring:Enabled` false) | 404 |
+| Content type is not JSON, or `Origin` is not this site | 403 |
+| Body larger than 16 KB | 413 |
+| Body is not valid JSON or is `null` | 400 |
+| Rate limit exceeded (`telemetry` policy) | 429 |
+| Accepted (stored, or storage failed and was logged) | 204 |
+
+Errors on this endpoint are ProblemDetails (`application/problem+json`) with a `traceId`: 400, 403, 404 and 413 as in the table above. `GET /Telemetry/Collect` returns 404. No antiforgery token is used: the beacon cannot send one. The checks above (JSON only, same-site `Origin`, size cap, field checks, rate limit) take its place. See [security.md](security.md).
+
 ## Request fields
 
 | Form (class) | Fields and rules |
@@ -126,10 +156,26 @@ Handler parameters without a class:
 
 ## Responses and errors
 
+**Error responses for JSON requests** (`Accept: application/json`) use ProblemDetails (RFC 9457). Every one carries a `traceId`, which is the request's trace identifier. Quote it when reporting a problem; it appears in the server log.
+
+| Exception | Status | `title` and `detail` |
+|-----------|--------|----------------------|
+| `DomainException` (a business rule refused the request) | 422 | "The request was refused", with the rule's message |
+| `DbUpdateConcurrencyException` (the row changed meanwhile) | 409 | "The data was changed by someone else" |
+| Anything else | 500 | "An unexpected error occurred". No exception text, no stack trace |
+
+Pages (`Accept` is HTML) keep the error page: `/Error/500` for an unhandled exception, and the status-code pages for 404 and the others. The error page shows no exception details.
+
+**Validation errors.** Razor Pages show validation messages next to the fields (`ModelState`) and return the same page with the typed values. The JSON handlers (`IsEmailAvailable`, `Search`) keep their 200 responses, because the scripts in `wwwroot/js` depend on them; they do not return ValidationProblemDetails.
+
+
 | Case | Result |
 |------|--------|
 | Success | Redirect with a toast |
 | Invalid input or business rule | Page again with errors, or redirect with an error toast |
+| Business rule refused on a form post (any page that does not catch it itself) | Redirect to the same page with an error toast |
+| Unhandled error on a JSON request | 500 ProblemDetails (see below) |
+| Unhandled error on a page | Error page (`/Error/500`) |
 | Unknown record or another account's record | 404 |
 | Filled honeypot, injection pattern | 400 |
 | Scanner tool, critical-risk address | 403 |
@@ -141,6 +187,7 @@ Handler parameters without a class:
 - Rate limits (POST only, 429, fixed one-minute window), set with `[EnableRateLimiting]`:
   - `auth`, 20/min per address: `/admin/login`, `/{slug}/{locationSlug}/login`, `/{slug}/Registration`.
   - `checkout`, 30/min per signed-in user (per address when signed out): `/{slug}/{locationSlug}/book`, `.../Reservations/{code}`, `.../Reservations/{code}/Deposit`, `.../Checkout/{id}`, `/Customer/Reservations`.
+  - `telemetry`, 300/min per address: `/Telemetry/Collect`.
   - Not limited: `/{slug}/Bookings` cancel, `/{slug}/Profile`, `/Payment/Webhook`, staff, manager and admin pages.
 - Lists use `?Page=` (from 1) and `?PageSize=` (1-100, default 20).
 

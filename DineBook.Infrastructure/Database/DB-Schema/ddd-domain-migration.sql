@@ -209,10 +209,11 @@ BEGIN TRY
         CONSTRAINT FK_Reservation_Table FOREIGN KEY (TableId) REFERENCES dbo.[Table] (Id),
         CONSTRAINT CK_Reservation_Guests CHECK (Guests >= 1),
         CONSTRAINT CK_Reservation_Duration CHECK (DurationMinutes >= 30),
-        CONSTRAINT CK_Reservation_Status CHECK (Status IN (N'Confirmed', N'Seated', N'Completed', N'Cancelled', N'NoShow'))
+        CONSTRAINT CK_Reservation_Status CHECK (Status IN (N'Confirmed', N'Seated', N'Completed', N'Cancelled', N'NoShow', N'PendingPayment'))
     );
     CREATE UNIQUE INDEX IX_Reservation_Code ON dbo.Reservation (Code);
     CREATE INDEX IX_Reservation_Restaurant_StartsAt ON dbo.Reservation (RestaurantId, StartsAt);
+    CREATE INDEX IX_Reservation_ApplicationUserId ON dbo.Reservation (ApplicationUserId);
 
     /* Orders (food order for one booking). OrderNo is created by OrderNumberHelper. */
     CREATE TABLE dbo.Orders
@@ -233,6 +234,8 @@ BEGIN TRY
     );
     CREATE UNIQUE INDEX IX_Orders_OrderNo ON dbo.Orders (OrderNo);
     CREATE UNIQUE INDEX IX_Orders_PublicId ON dbo.Orders (PublicId);
+    CREATE INDEX IX_Orders_ReservationId ON dbo.Orders (ReservationId);
+    CREATE INDEX IX_Orders_Restaurant_CreatedDateTime ON dbo.Orders (RestaurantId, CreatedDateTime);
 
     /* OrderItem (one dish in an order). Name, price and photo are copied at ordering time. */
     CREATE TABLE dbo.OrderItem
@@ -255,6 +258,7 @@ BEGIN TRY
         CONSTRAINT CK_OrderItem_UnitPrice CHECK (UnitPrice_Amount > 0),
         CONSTRAINT CK_OrderItem_Quantity CHECK (Quantity BETWEEN 1 AND 20)
     );
+    CREATE INDEX IX_OrderItem_OrderId ON dbo.OrderItem (OrderId);
 
     /* Payment (one Cashfree attempt). A food payment has OrderId; a booking deposit has ReservationId and no order.
        Amount is Money: Amount_Amount and Amount_Currency.
@@ -292,6 +296,8 @@ BEGIN TRY
     );
     CREATE UNIQUE INDEX IX_Payment_GatewayOrderId ON dbo.Payment (GatewayOrderId);
     CREATE UNIQUE INDEX IX_Payment_IdempotencyKey ON dbo.Payment (IdempotencyKey) WHERE IdempotencyKey IS NOT NULL;
+    CREATE INDEX IX_Payment_OrderId ON dbo.Payment (OrderId);
+    CREATE INDEX IX_Payment_ReservationId ON dbo.Payment (ReservationId);
 
     /* Security events: suspected attacks, failed sign-ins and refused requests (risk scoring and the admin security log) */
     CREATE TABLE dbo.SecurityEvent
@@ -312,6 +318,51 @@ BEGIN TRY
     CREATE NONCLUSTERED INDEX IX_SecurityEvent_IpAddress_OccurredAt ON dbo.SecurityEvent (IpAddress, OccurredAt);
     CREATE NONCLUSTERED INDEX IX_SecurityEvent_Kind_Subject_OccurredAt ON dbo.SecurityEvent (Kind, Subject, OccurredAt);
     CREATE NONCLUSTERED INDEX IX_SecurityEvent_OccurredAt ON dbo.SecurityEvent (OccurredAt);
+
+     CREATE TABLE dbo.PageViewMetric (
+        Id              BIGINT         IDENTITY(1,1) NOT NULL,
+        Route           NVARCHAR(200)  NOT NULL,
+        DeviceClass     NVARCHAR(10)   NOT NULL,
+        NavigationType  NVARCHAR(20)   NOT NULL,
+        Lcp             FLOAT          NULL,
+        Inp             FLOAT          NULL,
+        Cls             FLOAT          NULL,
+        Fcp             FLOAT          NULL,
+        Ttfb            FLOAT          NULL,
+        NavigationMs    FLOAT          NULL,
+        OccurredAt      DATETIME2(3)   NOT NULL,
+        CONSTRAINT PK_PageViewMetric PRIMARY KEY (Id),
+        CONSTRAINT CK_PageViewMetric_DeviceClass CHECK (DeviceClass IN (N'mobile', N'desktop', N'other')),
+        CONSTRAINT CK_PageViewMetric_NavigationType CHECK (NavigationType IN (N'navigate', N'reload', N'back_forward', N'prerender', N'other'))
+     );
+     CREATE NONCLUSTERED INDEX IX_PageViewMetric_OccurredAt ON dbo.PageViewMetric (OccurredAt);
+    CREATE NONCLUSTERED INDEX IX_PageViewMetric_Route_OccurredAt ON dbo.PageViewMetric (Route, OccurredAt);
+
+     CREATE TABLE dbo.ApiCallMetric (
+        Id           BIGINT         IDENTITY(1,1) NOT NULL,
+        Endpoint     NVARCHAR(200)  NOT NULL,
+        Handler      NVARCHAR(60)   NULL,
+        Method       NVARCHAR(10)   NOT NULL,
+        StatusCode   INT            NOT NULL,
+        DurationMs   FLOAT          NOT NULL,
+        Failed       BIT            NOT NULL,
+        OccurredAt   DATETIME2(3)   NOT NULL,
+        CONSTRAINT PK_ApiCallMetric PRIMARY KEY (Id),
+        CONSTRAINT CK_ApiCallMetric_Method CHECK (Method IN (N'GET', N'POST'))
+    );
+    CREATE NONCLUSTERED INDEX IX_ApiCallMetric_OccurredAt ON dbo.ApiCallMetric (OccurredAt);
+    CREATE NONCLUSTERED INDEX IX_ApiCallMetric_Endpoint_OccurredAt ON dbo.ApiCallMetric (Endpoint, OccurredAt);
+
+     CREATE TABLE dbo.ClientScriptError (
+        Id          BIGINT         IDENTITY(1,1) NOT NULL,
+        Route       NVARCHAR(200)  NOT NULL,
+        Message     NVARCHAR(300)  NOT NULL,
+        Source      NVARCHAR(200)  NULL,
+        OccurredAt  DATETIME2(3)   NOT NULL,
+        CONSTRAINT PK_ClientScriptError PRIMARY KEY (Id)
+    );
+    CREATE NONCLUSTERED INDEX IX_ClientScriptError_OccurredAt ON dbo.ClientScriptError (OccurredAt);
+    CREATE NONCLUSTERED INDEX IX_ClientScriptError_Route_OccurredAt ON dbo.ClientScriptError (Route, OccurredAt);
 
     COMMIT TRANSACTION;
 END TRY

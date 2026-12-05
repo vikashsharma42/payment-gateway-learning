@@ -39,6 +39,13 @@ Read database.md (and the SQL script plus the entity's EF configuration) when th
 ## When the API doc is required
 Read api.md when the task adds, renames or removes a page route, a `?handler=`, a form field, a JSON response, a status code, a rate limit, or the Cashfree callbacks. This project has no REST API project; "API" means Razor Pages and JSON handlers in `DineBook.Web`.
 
+## Build rule (standing)
+
+- **Agents do not run `dotnet build`, `npm` builds or any other compile step, in any task.** Only the developer builds, on their own localhost Mac or Windows machine, the solution and the frontend with it.
+- Still test what changed: run JavaScript with `node --check` (and in a browser where it helps), and check the backend by reading the code.
+- Put "Built: No" in every change record (`changelog.md`), and list the manual tests in `testing.md` that the developer runs after their build.
+- Report that the build was not run. Never say a build passed unless the developer says so.
+
 ## Work steps
 1. Restate the task in one line. Ask if it is unclear or could destroy data.
 2. Check `git status` and `git diff --stat` first. Note existing uncommitted changes; they are the user's.
@@ -70,7 +77,7 @@ Read api.md when the task adds, renames or removes a page route, a `?handler=`, 
 - Do not edit generated or ignored files (`bin/`, `obj/`, `.vs/`, `*.user`).
 
 ## Verify before you finish
-1. Code change: `dotnet build` (warnings are errors in most projects), then the matching manual test in testing.md. There is no automated test project. If you cannot run it, say so; never claim an untested change works.
+1. Code change: the developer runs `dotnet build` on their localhost Mac (warnings are errors in most projects; see testing.md Step 1). The build rule above applies: agents never run the build, and the report says it was not run. Then do the matching manual test in testing.md, or say it was not run. There is no automated test project. Never claim an unbuilt or untested change works.
 2. Doc change: check that every file, folder, class, route and setting you wrote exists (`grep` or open it); check relative links resolve; check you did not state the same fact in two docs.
 3. Run `git diff --stat` and read `git diff`. Every changed file must belong to the task. Remove accidental changes yourself only if you made them.
 4. Report what was not verified.

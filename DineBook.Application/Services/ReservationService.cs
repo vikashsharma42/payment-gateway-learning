@@ -180,10 +180,13 @@ namespace DineBook.Application.Services
                     ct);
 
                 // One booking per time for this guest. Overlapping bookings at any location of this restaurant are refused too.
+                // A booking still awaiting its deposit counts only inside the deposit window; after that it is stale
+                var pendingSince = DateTimeOffset.UtcNow - ReservationRules.DepositWindow;
                 var guestBookings = await _db.Reservations.AsNoTracking()
                     .Where(r => r.ApplicationUserId == customer.Id
                                 && r.RestaurantId == restaurant.Id
-                                && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated)
+                                && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
+                                    || (r.Status == ReservationStatus.PendingPayment && r.CreatedDateTime >= pendingSince))
                                 && r.StartsAt >= request.StartsAt - LookBack
                                 && r.StartsAt < request.StartsAt.AddMinutes(policy.DurationMinutes))
                     .ToListAsync(ct);
@@ -207,6 +210,10 @@ namespace DineBook.Application.Services
                     policy.DurationMinutes,
                     request.SpecialRequests);
 
+                // With a deposit, the booking waits for payment. It is confirmed, and the table is kept, only when the deposit is paid.
+                if (_options.BookingAdvance > 0m)
+                    newReservation.AwaitDeposit();
+
                 // The restaurant checks the table and that the customer is registered with it
                 restaurant.AddReservation(table.Id, newReservation);
 
@@ -219,6 +226,10 @@ namespace DineBook.Application.Services
 
                 reservation = newReservation;
             });
+
+            // A booking awaiting its deposit is confirmed, and emailed, only when the deposit is paid (see PaymentService)
+            if (reservation.Status != ReservationStatus.Confirmed)
+                return reservation;
 
             // Sent only after the booking is saved
             await SendSafelyAsync(
@@ -271,8 +282,14 @@ namespace DineBook.Application.Services
         // and a failed email never undoes it.
         private async Task<Reservation> CancelAndNotifyAsync(Reservation reservation, CancellationToken ct)
         {
+            // A booking that was never confirmed gets no cancellation email: the customer never received a confirmation
+            var wasConfirmed = reservation.Status == ReservationStatus.Confirmed;
+
             reservation.CancelByCustomer(LocalNow());
             await _db.SaveChangesAsync(ct);
+
+            if (!wasConfirmed)
+                return reservation;
 
             var restaurantName = await _db.Restaurants.AsNoTracking()
                 .Where(r => r.Id == reservation.RestaurantId)

@@ -38,6 +38,13 @@ namespace DineBook.Infrastructure.Database
         // Security events (failed sign-ins, blocked attacks, probes) for the security log and risk scores
         public DbSet<SecurityEvent> SecurityEvents { get; set; }
 
+        // Real user monitoring: browser performance samples (see docs/database.md, Performance monitoring)
+        public DbSet<PageViewMetric> PageViewMetrics { get; set; }
+
+        public DbSet<ApiCallMetric> ApiCallMetrics { get; set; }
+
+        public DbSet<ClientScriptError> ClientScriptErrors { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

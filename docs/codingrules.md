@@ -25,7 +25,8 @@ Settings come from `.editorconfig` and `DineBook.Web.csproj`; the rest are conve
 - Entities: validate in the constructor with `DomainValidation<T>.Ensure(...)`, private setters, throw `DomainException` through it. Add children through the parent.
 - Business rules go in Domain or Application, not in pages. Pages call service interfaces and do not read the database directly.
 - Every handler is `async Task` and takes a `CancellationToken`. Today's one exception is the synchronous `IActionResult OnGet()` in `Admin/Login.cshtml.cs`. A handler that only redirects returns `Task.FromResult`.
-- Catch `DomainException` in pages and show it as a toast or model error. Redirect after a successful POST.
+- Business rules: a `DomainException` that a POST handler does not catch is shown by `DomainErrorPageFilter` as a toast, and the page redirects to itself (Post/Redirect/Get). Do not write `catch (DomainException) { ToastError(...) }` for that. Catch `DomainException` in a handler only when the page must show something else: the form again with the typed values (`Page()`), field errors, or a reload of the data.
+- Do not catch exceptions just to log them: `GlobalExceptionHandler` logs every unhandled exception once. Catch only where the code can recover, must roll back a transaction, retry, clean up, or translate an exception into a domain message (for example a unique-key violation).
 - Pages inherit `AppPageModel` (manager pages `ManagerPageModel`). Exceptions today: `Payments/Webhook`, `Admin/Logout` and `Error` derive from `PageModel`.
 - Read-only queries use `AsNoTracking()`.
 - No inline scripts (CSP). Put JavaScript in `wwwroot/js`. Styles go in `wwwroot/css/site.css`.

@@ -151,7 +151,7 @@ namespace DineBook.Infrastructure.Database
                 }
             }
 
-            var imageUrl = $"/img/dishes/{dish.PhotoSeed}.svg";
+            var imageUrl = $"/img/dishes/{dish.PhotoSeed}.webp";
             restaurant.AddMenuItem(locationId, category?.Id, new MenuItem(dish.Name, dish.Description, dish.Price, imageUrl));
             await db.SaveChangesAsync(ct);
         }

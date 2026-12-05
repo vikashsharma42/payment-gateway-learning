@@ -14,6 +14,7 @@
 dotnet restore
 dotnet build
 ```
+**The developer builds this solution on their own localhost Mac.** Changes made by an AI agent are not built in the agent environment; the change record in [changelog.md](changelog.md) says whether a build was run. Until the developer's build passes, treat a change as unbuilt.
 
 ### Step 2: Create the database
 Scripts are in `DineBook.Infrastructure/Database/DB-Schema/`:
@@ -66,6 +67,7 @@ HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 | `Proxy:TrustForwardedHeaders` | Set to `true` only behind a trusted reverse proxy, so client addresses come from `X-Forwarded-For` |
 
 `Dining` also has `BookingAdvance` (default 600; allowed 0-10000) and `CancellationFee` (default 100; 0 up to `BookingAdvance`). `DiningOptions.FreshBookingAdvanceMustExceed` (500) is declared but not used anywhere, so the comment saying the advance is validated against it is not true of the code.
+`Monitoring` section | `Enabled` (default `true`), `SampleRate` (0 to 1, default `1.0`: measure every page view, for development; use a lower value on a busy server, for example `0.2` through the environment variable `Monitoring__SampleRate`), `RetentionDays` (1 to 365, default 30). Invalid values stop the application at startup.
 `Compression:CompressHtmlOverHttps` (default `false`) turns on HTML compression over HTTPS; leave it off unless a proxy handles it (see [architecture.md](architecture.md)).
 
 ## Automated tests
@@ -73,6 +75,51 @@ HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 This solution has **no test project**, and none is needed for now (owner decision). Older changelog entries mention `DineBook.Tests` and `DineBook.API`; neither is in this code.
 The check available today is `dotnet build`: `DineBook.Application`, `Domain`, `Infrastructure`, `Payments` and `Web` treat warnings as errors and enforce code style (`DineBook.Common` and `DineBook.Email` do not). The documentation audit of 2026-12-05 had no .NET SDK, so the build and every manual test below were **not run** by it.
 `DineBook.Email/README.txt` is out of date (it mentions `DineBook.API`, an `Admin:ApiKey` that no code reads, and a manual project reference that already exists); follow this file instead.
+
+## Network checks (manual)
+
+Run these against the published site (not `localhost` when a proxy sits in front). They need a server, so they were not run by the documentation audit.
+
+- Compression: `curl -sI -H "Accept-Encoding: br, gzip" https://<host>/css/site.css` must show `content-encoding: br`. Run again with `Accept-Encoding: gzip` only and expect `gzip`. Also check an SVG such as `/img/dishes/samosa.svg`. There must be exactly one `content-encoding` line. If one appears twice or a proxy adds its own, turn the proxy's compression off (see [architecture.md](architecture.md)).
+- Cache: `curl -sI https://<host>/css/site.css?v=<hash>` must show `max-age=31536000, immutable`. A signed-in page (for example `/Customer/Reservations`, with a cookie) must show `Cache-Control: no-store`. An anonymous page such as `/Directory` must show `private, no-cache`. `/Admin/Users` keeps its own `no-store`.
+
+## Real user monitoring (local)
+
+Needs the database scripts first: run `DB-Schema/performance-monitoring.sql` once on an existing DineBook database (it creates `PageViewMetric`, `ApiCallMetric` and `ClientScriptError` and does nothing if they exist). Fresh databases need it too.
+
+**Automated check (no server, no database):** `node DineBook.Web/tools/test-rum.js` runs the browser script in Node with a stub browser and prints the number of tests passed. It covers sampling, Do Not Track, the payload fields, masking, failed requests, duplicate errors and the Core Web Vitals calculations (LCP, FCP, CLS, INP). It does not run in a real browser.
+
+**Manual check (Chrome or Edge):**
+1. Run the site (`Development`). Open the Network tab and filter on `Collect`.
+2. Open a restaurant page, then a few other pages. Each page view sends one `POST /Telemetry/Collect` when the tab is hidden or closed: switch to another tab, or close the tab, to see it. The request type is `beacon` (or `fetch`) and the response is `204`.
+3. Open the request's Payload. Check that it has `page.route` with no query string, no booking code, no e-mail address and no token. Check that the Cookie and form fields are not in it.
+4. Use the page and then hide the tab. Compare `page.lcp` with the LCP entry in the Performance panel (Largest Contentful Paint) and `page.cls` with the Layout Shift total. Expect them to match within a few milliseconds. (Chrome's own numbers may differ slightly, because the page sends its values when hidden.)
+5. Turn on Do Not Track (`chrome://settings/cookies`, "Send a Do Not Track request"). Reload: no `Collect` request is sent.
+6. Sign in as an administrator, open `/Admin/Performance`, and check that the overview, the page list and the recent views show the page views from steps 1 and 2. The averages should be the mean of the values in the recent views table.
+7. Check the database: `SELECT TOP 20 * FROM dbo.PageViewMetric ORDER BY Id DESC;` (also `ApiCallMetric`, `ClientScriptError`). Route values must have no ids.
+8. Try bad requests: `curl -i -X POST https://localhost:7080/Telemetry/Collect -H "Content-Type: application/json" -H "Origin: https://evil.test" -d "{}"` must return `403`. The same request with `Origin: https://localhost:7080` and `-d "{not json"` must return `400`. A body above 16 KB must return `413`.
+
+Not yet run by the agent: the .NET build, the SQL script, the browser steps above, the dashboard, and the rate limit. See the changelog entry for the date.
+
+## Pictures (local)
+
+1. **Database (existing databases only):** run `DB-Schema/image-update.sql` once. It changes stored dish paths from `.svg` to `.webp`. It is safe to re-run; the last SELECT must show 0 and 0.
+2. **Placeholder pictures:** the WebP files are generated placeholders (a colour, a shape and the dish name), not photographs. To regenerate them, run `python3 tools/make-images.py` from the `DineBook.Web` folder (needs Pillow: `pip install pillow`).
+3. **Real photographs:** save a JPEG or PNG with the same name as the dish or restaurant, for example `wwwroot/img/dishes/samosa.jpg`, `wwwroot/img/restaurant/spice-route.jpg`. Then run `tools/optimize-images.sh` (needs ImageMagick) to create the `-400` and `-800` copies. Then convert the original to WebP if you want one file per name (the site looks for `<name>.webp`). Restaurant pictures are looked up by slug: `spice-route`, `chai-co`, and any new restaurant's slug.
+4. **Check the pages:** sign-in (`/{restaurant}/{location}/login`) and register (`/{restaurant}/Registration`) must show different pictures; administrator sign-in (`/admin/login`) shows the dashboard picture; a restaurant's Location page shows its own picture (or the shared hero when it has none); a menu shows a dish picture for each dish, and the default picture when a dish has none.
+5. **Flag icons (still SVG):** the phone field uses `img/flags/<code>.svg`. To change them to GIF on a Mac with `librsvg` (`brew install librsvg`): `for f in wwwroot/img/flags/*.svg; do rsvg-convert -w 40 -h 30 "$f" -o "${f%.svg}.gif"; done`, then change `phone-field.js` to `'.gif'`, check the phone field on the registration page, and delete the SVG flags.
+
+## Errors and validation (manual)
+
+There is no test project (see Automated tests). After your build, check these by hand:
+
+1. **Refused business rule on a form post.** Sign in as a customer, open a booking that is inside the two-hour change window, and try to change its party size. Expected: you stay on the booking page, a red toast shows the rule's message, the address bar has no `handler=` parameter, and there is no error page.
+2. **Refused rule on a staff post.** Sign in as a staff member and try an action on an order that another location owns (for example by editing `locationId` in the URL). Expected: a toast, and a redirect to the same staff page.
+3. **Form that must stay open.** Submit the registration form with a phone number already used at the restaurant. Expected: the same form with the typed values and the field message, not a redirect.
+4. **JSON errors.** `curl -i -H "Accept: application/json" "https://localhost:7080/Admin/Users?handler=IsEmailAvailable"` (no email, signed out) still returns 200 with `{"available":...}`. A JSON request that hits an unhandled error returns the ProblemDetails shape: `Content-Type: application/problem+json`, a `traceId`, and no stack trace. To check the shape without a real fault, use a temporary local change that throws in one handler, and revert it before any commit.
+5. **Telemetry errors.** `curl -i -X POST https://localhost:7080/Telemetry/Collect -H "Content-Type: application/json" -H "Origin: https://evil.test" -d "{}"` returns 403 with a ProblemDetails body and a `traceId`. The same request with `Origin: https://localhost:7080` and `-d "{not json"` returns 400.
+6. **Logs.** The unhandled error (step 4) is logged once, with the trace id, method and path. The line has no query string and no request body.
+7. **Error page.** A missing page (`/Error/404` path or an unknown record) still shows the styled error page, with no exception text.
 
 ## Manual feature tests
 
@@ -85,14 +132,23 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 | Admin sign-in | `/admin/login` | Admin enters; a customer is refused |
 | Booking | `/{slug}/{locationSlug}/book`: date, guests, time | Booking code, then deposit page |
 | Overlap | Book the same time twice | Second is refused |
-| Deposit | Pay with the test card | Result page shows paid |
+| Deposit | Pay with the test card | Result page shows paid; the booking becomes Confirmed and the confirmation email is sent |
+| Deposit not paid | Book a table, then leave the payment screen (or cancel it) and open `/Customer/Reservations` | Booking shows "Awaiting deposit", is not Confirmed, no confirmation email; the table is not taken; Result page warns that the table is not booked |
+| Deposit paid late | Book, wait more than 30 minutes, then open the deposit page | Refused: the booking was not paid in time |
+| Cancel awaiting deposit | Book, do not pay, cancel from My dining | Booking becomes Cancelled, no refund (nothing was paid), no cancellation email |
+| Deposit for a taken table | Book the same table and time as another guest, both pay the deposit, the second to pay | The second booking is not confirmed, its deposit is refunded in full, and a refund email is sent |
 | Change or cancel | Booking details, more than 2 hours ahead, then less | First allowed, second refused |
 | Cancel refund | Cancel a paid booking | Deposit less fee refunded, or Retry refund button |
 | Food order and checkout | Pre-order, then pay | Order paid, advance applied |
+| Pre-order cart | On a booking's details page, add two dishes, then use + / − on a row, Remove, and the card + / − | Only the changed dish's row updates; count, subtotal, tax, fee, total and the mobile bar match; quantity stops at 20; rows stay in the order the dishes were first chosen; a dish at 0 has no row |
+| Admin dashboard | Sign in as an admin, open `/Admin/Dashboard` | Counts (restaurants, active, users, customers, bookings today, placed orders) match the database; each recent list shows up to 10 rows, newest first |
+| Admin user search | Admin Users page: type two or more letters, then pick a result | Three grey placeholder rows show while loading, then the results; with the server failing, the panel shows "Suggestions are unavailable right now." and no rows; a newer search ignores an older reply |
 | Ownership | Open another customer's booking or checkout address | Not found |
 | Staff | `/Staff`: choose location, seat, serve, complete | Statuses change |
 | Manager | `/Manager/Menu`, `/Manager/Tables`, `/Manager/Locations` | Changes apply to that restaurant only |
 | Admin refund | `/Admin/Payments`, Refund | Payment becomes refunded |
 | Brute force | 5 wrong passwords for one account | Account paused for 15 minutes |
+| My dining bills | Sign in as a customer with two or more bookings (some with food orders, one with a paid deposit), open `/Customer/Reservations` | Every booking shows the same advance, paid, remaining and due amounts as before the 2026-12-05 change |
+| Security summary | Sign in as an admin, open `/Admin/Monitoring` | The 24-hour total and blocked counts match the security log for the same day |
 | Content-Security-Policy | Run checkout after any script or frame change | No blocked scripts in browser console |
 | Old sign-in address | Open `/{slug}/login` (and a link that points at it, such as the header "Sign in" or the redirect after opening `/Customer` signed out) | By static analysis this has no page and fails; expected result once fixed: forwards to the location sign-in. Not run |

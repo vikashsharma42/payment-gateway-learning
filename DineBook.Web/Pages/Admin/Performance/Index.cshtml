@@ -1,0 +1,314 @@
+@page
+@model DineBook.Web.Pages.Admin.Performance.IndexModel
+@{
+    ViewData["Title"] = "Admin · Performance";
+
+    // Units are shown with every value. A missing value is a dash, not zero.
+    string Ms(double? value) => value is null ? "—" : Math.Round(value.Value).ToString("0", CultureInfo.InvariantCulture) + " ms";
+    string Score(double? value) => value is null ? "—" : value.Value.ToString("0.000", CultureInfo.InvariantCulture);
+    string Rate(int calls, int failures) => calls == 0 ? "—" : (100.0 * failures / calls).ToString("0.0", CultureInfo.InvariantCulture) + " %";
+    string Stamp(DateTime utc) => utc.ToString("dd MMM HH:mm", CultureInfo.InvariantCulture) + " UTC";
+
+    double? Pick(PageSummary page) => Model.Metric switch
+    {
+        "INP" => page.Inp,
+        "CLS" => page.Cls,
+        "FCP" => page.Fcp,
+        "TTFB" => page.Ttfb,
+        "NAV" => page.NavigationMs,
+        _ => page.Lcp
+    };
+
+    var pages = Model.Overview.Pages;
+    var maxTrend = Model.Trend.Where(t => t.Lcp is not null).Select(t => t.Lcp.Value).DefaultIfEmpty(0).Max();
+}
+
+<h1 class="h2 mb-1">Performance</h1>
+<p class="text-muted mb-2">
+    Measured in visitors' browsers (real user monitoring). Averages, in milliseconds except CLS. Dates are UTC.
+    Samples are kept for the retention period in Monitoring settings. Local tests are not shown here.
+</p>
+
+<form method="get" class="row g-2 align-items-end mb-4" role="search">
+    <div class="col-6 col-md-2">
+        <label class="form-label small" for="perf-from">From</label>
+        <input id="perf-from" class="form-control form-control-sm" type="date" name="From" value="@Model.FromDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small" for="perf-to">To</label>
+        <input id="perf-to" class="form-control form-control-sm" type="date" name="To" value="@Model.ToDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+    </div>
+    <div class="col-12 col-md-3">
+        <label class="form-label small" for="perf-route">Page route</label>
+        <input id="perf-route" class="form-control form-control-sm" type="text" name="Route" maxlength="200" placeholder="All pages, for example /Restaurants/Index" value="@Model.Query.Route" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small" for="perf-metric">Rank pages by</label>
+        <select id="perf-metric" class="form-select form-select-sm" name="Metric">
+            @foreach (var option in new[] { ("LCP", "LCP (ms)"), ("INP", "INP (ms)"), ("CLS", "CLS (score)"), ("FCP", "FCP (ms)"), ("TTFB", "TTFB (ms)"), ("NAV", "Page load (ms)") })
+            {
+                <option value="@option.Item1" selected="@(option.Item1 == Model.Metric)">@option.Item2</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-auto">
+        <button class="btn btn-sm btn-primary">Apply</button>
+    </div>
+</form>
+
+<h2 class="h5">Overview</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Page views measured</div><div class="fs-3 fw-semibold">@pages.Views</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">LCP, average</div><div class="fs-3 fw-semibold">@Ms(pages.Lcp)</div><div class="small text-muted">Largest Contentful Paint</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">INP, average</div><div class="fs-3 fw-semibold">@Ms(pages.Inp)</div><div class="small text-muted">Interaction to Next Paint</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">CLS, average</div><div class="fs-3 fw-semibold">@Score(pages.Cls)</div><div class="small text-muted">Cumulative Layout Shift (score)</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">FCP, average</div><div class="fs-3 fw-semibold">@Ms(pages.Fcp)</div><div class="small text-muted">First Contentful Paint</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">TTFB, average</div><div class="fs-3 fw-semibold">@Ms(pages.Ttfb)</div><div class="small text-muted">Time to first byte</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">API calls, average</div><div class="fs-3 fw-semibold">@Ms(Model.Overview.Api.AverageMs)</div><div class="small text-muted">@Model.Overview.Api.Calls calls measured</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">API failure rate</div><div class="fs-3 fw-semibold">@Rate(Model.Overview.Api.Calls, Model.Overview.Api.Failures)</div><div class="small text-muted">No response, or status 400 and above. @Model.Overview.ClientErrors script errors</div></div></div>
+</div>
+
+<h2 class="h5">Daily trend</h2>
+@if (Model.Trend.Count == 0)
+{
+    <p class="text-muted">No samples in this range.</p>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table align-middle bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th scope="col">Day (UTC)</th>
+                    <th scope="col" class="text-end">Views</th>
+                    <th scope="col" style="min-width: 12rem;">LCP, average</th>
+                    <th scope="col" class="text-end">INP</th>
+                    <th scope="col" class="text-end">TTFB</th>
+                    <th scope="col" class="text-end">API calls</th>
+                    <th scope="col" class="text-end">API average</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var day in Model.Trend)
+                {
+                    var width = maxTrend > 0 && day.Lcp is not null ? Math.Round(day.Lcp.Value / maxTrend * 100, 1) : 0;
+                    <tr>
+                        <td>@day.Day.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</td>
+                        <td class="text-end">@day.Views</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="flex-grow-1 bg-light rounded" style="height: 8px;" aria-hidden="true">
+                                    <div class="bg-primary rounded h-100" style="width: @(width.ToString(CultureInfo.InvariantCulture))%;"></div>
+                                </div>
+                                <span class="small text-nowrap">@Ms(day.Lcp)</span>
+                            </div>
+                        </td>
+                        <td class="text-end">@Ms(day.Inp)</td>
+                        <td class="text-end">@Ms(day.Ttfb)</td>
+                        <td class="text-end">@day.ApiCalls</td>
+                        <td class="text-end">@Ms(day.ApiAverageMs)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <h2 class="h5">Slowest pages (by @Model.Metric)</h2>
+        @if (Model.SlowestPages.Count == 0)
+        {
+            <p class="text-muted">No pages with this measure in the range.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle bg-white shadow-sm">
+                    <thead><tr><th scope="col">Page</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">@Model.Metric</th></tr></thead>
+                    <tbody>
+                        @foreach (var page in Model.SlowestPages)
+                        {
+                            <tr><td><code>@(page.Route)</code></td><td class="text-end">@(page.Views)</td><td class="text-end">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5">Fastest pages (by @Model.Metric)</h2>
+        @if (Model.FastestPages.Count == 0)
+        {
+            <p class="text-muted">No pages with this measure in the range.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle bg-white shadow-sm">
+                    <thead><tr><th scope="col">Page</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">@Model.Metric</th></tr></thead>
+                    <tbody>
+                        @foreach (var page in Model.FastestPages)
+                        {
+                            <tr><td><code>@(page.Route)</code></td><td class="text-end">@(page.Views)</td><td class="text-end">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<h2 class="h5">Core Web Vitals and timings by page</h2>
+@if (Model.PageRows.Count == 0)
+{
+    <p class="text-muted">No page views in this range.</p>
+}
+else
+{
+    <p class="small text-muted">Up to 200 pages with the most views. Averages of each measure.</p>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm align-middle bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th scope="col">Page</th>
+                    <th scope="col" class="text-end">Views</th>
+                    <th scope="col" class="text-end">LCP</th>
+                    <th scope="col" class="text-end">INP</th>
+                    <th scope="col" class="text-end">CLS</th>
+                    <th scope="col" class="text-end">FCP</th>
+                    <th scope="col" class="text-end">TTFB</th>
+                    <th scope="col" class="text-end">Page load</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var page in Model.PageRows)
+                {
+                    <tr>
+                        <td><code>@(page.Route)</code></td>
+                        <td class="text-end">@(page.Views)</td>
+                        <td class="text-end">@(Ms(page.Lcp))</td>
+                        <td class="text-end">@(Ms(page.Inp))</td>
+                        <td class="text-end">@(Score(page.Cls))</td>
+                        <td class="text-end">@(Ms(page.Fcp))</td>
+                        <td class="text-end">@(Ms(page.Ttfb))</td>
+                        <td class="text-end">@(Ms(page.NavigationMs))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5">API requests</h2>
+<p class="small text-muted">Time from the request until the response headers arrive, measured in the browser. Not filtered by page route.</p>
+@if (Model.SlowestApis.Count == 0)
+{
+    <p class="text-muted">No API requests in this range.</p>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-sm align-middle bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th scope="col">Endpoint</th>
+                    <th scope="col">Handler</th>
+                    <th scope="col" class="text-end">Calls</th>
+                    <th scope="col" class="text-end">Average</th>
+                    <th scope="col" class="text-end">Failures</th>
+                    <th scope="col" class="text-end">Failure rate</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var api in Model.SlowestApis)
+                {
+                    <tr>
+                        <td><code>@api.Endpoint</code></td>
+                        <td>@(api.Handler ?? "—")</td>
+                        <td class="text-end">@api.Calls</td>
+                        <td class="text-end">@Ms(api.AverageMs)</td>
+                        <td class="text-end">@api.Failures</td>
+                        <td class="text-end">@Rate(api.Calls, api.Failures)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5">Recent page views</h2>
+@if (Model.RecentViews.TotalCount == 0)
+{
+    <p class="text-muted">No page views in this range.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th scope="col">When</th>
+                    <th scope="col">Page</th>
+                    <th scope="col">Device</th>
+                    <th scope="col">Navigation</th>
+                    <th scope="col" class="text-end">LCP</th>
+                    <th scope="col" class="text-end">INP</th>
+                    <th scope="col" class="text-end">CLS</th>
+                    <th scope="col" class="text-end">FCP</th>
+                    <th scope="col" class="text-end">TTFB</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var view in Model.RecentViews.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap">@Stamp(view.OccurredAt)</td>
+                        <td><code>@view.Route</code></td>
+                        <td>@view.DeviceClass</td>
+                        <td>@view.NavigationType</td>
+                        <td class="text-end">@Ms(view.Lcp)</td>
+                        <td class="text-end">@Ms(view.Inp)</td>
+                        <td class="text-end">@Score(view.Cls)</td>
+                        <td class="text-end">@Ms(view.Fcp)</td>
+                        <td class="text-end">@Ms(view.Ttfb)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="Model.RecentViews" />
+}
+
+<h2 class="h5 mt-4">Recent script errors</h2>
+<p class="small text-muted">Uncaught JavaScript errors. Web addresses and e-mail addresses are removed from the message.</p>
+@if (Model.RecentErrors.Count == 0)
+{
+    <p class="text-muted">No script errors in this range.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th scope="col">When</th>
+                    <th scope="col">Page</th>
+                    <th scope="col">Message</th>
+                    <th scope="col">Script</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var error in Model.RecentErrors)
+                {
+                    <tr>
+                        <td class="text-nowrap">@Stamp(error.OccurredAt)</td>
+                        <td><code>@error.Route</code></td>
+                        <td>@error.Message</td>
+                        <td>@(error.Source ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

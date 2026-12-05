@@ -28,6 +28,15 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 | Use cases | `DineBook.Application/Services` (interfaces in `Services/Interface`) |
 | Domain events (dispatcher, subscriber, handler) | `DineBook.Domain/Events` (event), `DineBook.Application/Events` |
 | Password hashing, claims | `DineBook.Application/Security` |
+| Real user monitoring: browser script | `DineBook.Web/wwwroot/js/rum.js` |
+| Real user monitoring: telemetry endpoint | `DineBook.Web/Pages/Telemetry` |
+| Real user monitoring: validation and queries | `DineBook.Application/Services/PerformanceService.cs` |
+| Real user monitoring: performance dashboard | `DineBook.Web/Pages/Admin/Performance` |
+| Real user monitoring: browser test (Node) | `DineBook.Web/tools/test-rum.js` |
+| Errors: global handler, page filter for business rules | `DineBook.Web/Infrastructure/GlobalExceptionHandler.cs`, `DomainErrorPageFilter.cs` |
+| Picture files (WebP): dishes, restaurants, sign-in pictures | `DineBook.Web/wwwroot/img/dishes`, `img/restaurant`, `img/auth` |
+| Picture generator (placeholders, dish list) | `DineBook.Web/tools/make-images.py`, `tools/dish-list.json` |
+| Picture path update for existing databases | `DineBook.Infrastructure/Database/DB-Schema/image-update.sql` |
 | Booking (`Dining`) and `Site` settings, validated at startup | `DineBook.Application/Configuration` |
 | DbContext, seeders | `DineBook.Infrastructure/Database` |
 | Table mappings | `DineBook.Infrastructure/Database/Configurations` |

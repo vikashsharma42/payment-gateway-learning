@@ -37,6 +37,10 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.HasIndex(x => x.IdempotencyKey)
                 .IsUnique()
                 .HasFilter("[IdempotencyKey] IS NOT NULL");
+
+            // Payments of one food order, and of one booking's deposit (bill, advance and refund queries)
+            builder.HasIndex(x => x.OrderId);
+            builder.HasIndex(x => x.ReservationId);
         }
     }
 }

@@ -2,6 +2,196 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Exception handling and validation: one place for unhandled errors, business rules on a shared filter (2026-12-05)
+
+- **Built:** No. Not compiled in the agent environment. The developer builds on their own machine and runs the steps in testing.md, "Errors and validation (manual)".
+- **Tests:** none executed. The repository has no automated test project (owner decision, testing.md), so the checks are manual. Static checks done: every new type's namespace is imported, brace and parenthesis counts balance in all changed files, and every page that lost a catch derives from `AppPageModel`.
+- **Behaviour:**
+  - A refused business rule on a form post now shows its message as a toast and redirects to the same page (without the `handler=` parameter). Before, 15 pages did this with their own `catch`; the page now looks the same, and the address bar no longer shows `handler=`.
+  - An unhandled error on a JSON request returns ProblemDetails with a `traceId`, not an HTML page. An unhandled error on a page still shows the error page.
+  - Telemetry errors (400, 403, 404, 413) are ProblemDetails with a `traceId`.
+  - Each unhandled exception is logged once, with the trace id, method and path. Before, `UseExceptionHandler` logged nothing for JSON requests.
+- **Changed:**
+  1. **`Infrastructure/GlobalExceptionHandler.cs` (new).** `IExceptionHandler`. Logs once; JSON requests get ProblemDetails (422 for `DomainException`, 409 for `DbUpdateConcurrencyException`, 500 otherwise, with fixed text); other requests return false to the error page. An aborted request is not reported.
+  2. **`Infrastructure/DomainErrorPageFilter.cs` (new).** `IPageFilter`, registered with `AddMvcOptions`. Handles a `DomainException` that escapes a POST handler: toast, redirect to the same page. GET is never handled, so no redirect loop.
+  3. **`Infrastructure/AppPageModel.cs`.** `ReportBusinessRule(message)`, used by the filter.
+  4. **`Startup.cs`.** `AddMvcOptions(... DomainErrorPageFilter)`, `AddProblemDetails()`, `AddExceptionHandler<GlobalExceptionHandler>()`, and the `Microsoft.AspNetCore.Diagnostics` using.
+  5. **15 redundant `catch (DomainException ex) { ToastError(ex.Message); }` blocks removed**, in `Pages/Staff/Index`, `Staff/Orders`, `Staff/Dashboard`, `Staff/Reservations`, `Customer/Reservations` (2), `Admin/Restaurants/Manage` (5), `Reservations/Details` (3) and `Restaurants/Bookings` (1). The handler bodies are unchanged apart from the indentation.
+  6. **`Pages/Telemetry/Collect.cshtml.cs`.** Error answers use `ProblemAnswer(status, title)` with a `traceId`.
+  7. **Docs:** api.md (responses and errors, ProblemDetails table), architecture.md (errors and validation, four layers), security.md (what is logged and shown), codingrules.md (catch policy), testing.md (manual checks), projectstructure.md.
+- **Intentional catches kept (39 `catch` sites in the code, reviewed):**
+  - *Pages that show the form again (`Page()`) or set field errors:* `Restaurants/Registration`, `Restaurants/Profile`, `Restaurants/Book` (2), `Admin/Restaurants/New`, `Reservations/Deposit`, `Admin/Users/Index`. These keep the typed values, which a filter cannot do.
+  - *Pages that show a toast and reload data:* `Manager/ManagerPageModel.RunAsync` (shared helper with a computed return route), `Admin/Restaurants/Manage` (reload after a failed add), `Admin/Payments` (refund, two catches).
+  - *Recovery from the payment gateway:* `Reservations/Details` (refund retry), `Admin/Payments` (refund unreachable, safe to retry), `Deposit` and `Checkout` (log, show a message), `Application/PaymentService` (8: refund id reused on a repeat, Cashfree unreachable, status read after a failure, webhook change that cannot be applied, deposit refund after an unconfirmed booking, email best-effort), `Payments/CashfreeGateway` (retry on a network blip).
+  - *Best-effort side effects, so a saved change is never undone:* `ReservationService` and `PaymentService` (email), `PaymentPaidEmailHandler` (receipt), `DomainEventDispatcher` (one subscriber's failure does not stop the others).
+  - *Translation of a unique-key violation into a domain message:* `RegistrationService`, `RestaurantAdminService`, `CustomerService` (`DbUpdateException`).
+  - *Security and telemetry, which must not block the page:* `SecurityMiddleware` (2), `Telemetry/Collect` (413 and 400 mapping; a failed save is logged, answered 204), `SecurityLogCleanupService` (retry each run).
+  - *Parsing:* `Application/Security/PasswordHasher` (`FormatException` means a wrong hash).
+  - *Customer order list:* `Reservations/Details` returns an empty list when a `DomainException` is thrown while reading orders.
+- **Not changed, and why:**
+  - *No controllers exist.* The app is Razor Pages. The JSON endpoints are page handlers, and the scripts in `wwwroot/js` expect 200 responses from them, so they keep their contracts. Changing `IsEmailAvailable` or `Search` to 400 ValidationProblemDetails would need changes to `email-availability.js` and `user-search.js` first.
+  - *No generic `ModelState` filter.* Several handlers load page data after the check and before `Page()`, so a filter that returns early would show an empty page. The explicit checks stay.
+  - *Development keeps the developer exception page*, by design, so ProblemDetails appear in production and staging only.
+- **Measured:** nothing. No server, database or browser in the agent environment.
+- **Not verified:** the C# build and the analyzer rules (`TreatWarningsAsErrors`, `latest-all`); whether `DomainErrorPageFilter` runs for page handlers (the Razor Pages `IPageFilter` path, to be confirmed in testing step 1); the ProblemDetails shape on a real 500; the trace id format behind a proxy.
+- **Open items:** an automated test project (xUnit) would cover the filter, the handler and the validation rules. It needs an owner decision and a package, so it is not added here.
+- **Files:** `DineBook.Web/Infrastructure/GlobalExceptionHandler.cs` (new), `DineBook.Web/Infrastructure/DomainErrorPageFilter.cs` (new), `DineBook.Web/Infrastructure/AppPageModel.cs`, `DineBook.Web/Startup.cs`, `DineBook.Web/Pages/Telemetry/Collect.cshtml.cs`, `DineBook.Web/Pages/Staff/Index.cshtml.cs`, `DineBook.Web/Pages/Staff/Orders.cshtml.cs`, `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs`, `DineBook.Web/Pages/Staff/Reservations.cshtml.cs`, `DineBook.Web/Pages/Customer/Reservations.cshtml.cs`, `DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml.cs`, `DineBook.Web/Pages/Reservations/Details.cshtml.cs`, `DineBook.Web/Pages/Restaurants/Bookings.cshtml.cs`, `docs/api.md`, `docs/architecture.md`, `docs/codingrules.md`, `docs/security.md`, `docs/testing.md`, `docs/projectstructure.md`, `docs/changelog.md`.
+
+---
+
+## Pictures: WebP, named by dish and restaurant, own sign-in pictures (2026-12-05)
+
+- **Built:** No. Not compiled in the agent environment. The developer builds on their own machine and runs the steps in testing.md, "Pictures (local)".
+- **Behaviour:** dish, restaurant, sign-in, register and administrator sign-in pictures are WebP. Each dish picture is named after its dish (`img/dishes/<photo name>.webp`), each restaurant's Location page uses `img/restaurant/<slug>.webp` when it exists and the shared `hero.webp` otherwise. Login, register and administrator sign-in each have their own picture. The administrator sign-in page now has a picture panel, like the other sign-in pages.
+- **Changed:**
+  1. **SVG removed from pictures.** 47 SVG picture files were deleted, after a WebP was made for each: 44 dish files (including `default`), `auth/signin`, `auth/register` and `restaurant/hero`. The SVG favicon (`favicon.svg`) was deleted and its link removed from the shared layout; `favicon.ico` remains. The `image/svg+xml` compression addition in `Startup.cs` was removed.
+  2. **New WebP files.** Created by `DineBook.Web/tools/make-images.py`: 44 dish files (names taken from `DiningSeeder.cs`, list in `tools/dish-list.json`), 3 auth files (`signin`, `register`, `admin-login`, new), 3 restaurant files (`hero`, `spice-route`, `chai-co`).
+  3. **References updated.** `DiningSeeder` builds `.webp` paths for new databases. `site.css` uses WebP for the auth and hero backgrounds, adds `.auth-media--admin`, and reads a per-restaurant hero through `--venue-image`. `Location.cshtml` chooses the restaurant's picture by slug (checked in the web root). The default dish image is `default.webp` in `_MenuGrid`, `Details` and `Location`. `Admin/Login.cshtml` now uses the auth split layout with the admin picture.
+  4. **Database.** `DB-Schema/image-update.sql` changes `MenuItem.ImageUrl` and `OrderItem.ImageUrl` from `.svg` to `.webp` for `/img/dishes/` paths only. Idempotent, in a transaction.
+- **Not done, and why:**
+  - **Real photographs are not included.** The pictures are generated placeholders (colour, shape and the dish or restaurant name). No photographs were available in the agent environment and none were downloaded. To use real photos, follow testing.md, "Pictures (local)". The name is the link, so the same file names work.
+  - **Flag icons are still SVG** (24 files, `img/flags/`). They use large path sets, and no SVG renderer is available in the agent environment, so they could not be converted. The conversion command and the one-line change are in testing.md.
+  - **Inline icons are not picture files** (`Icons.Svg`, drawn inline in the HTML). They are unchanged.
+- **Tests run:**
+  - `python3 tools/make-images.py`: ran, wrote 50 WebP files. Two samples viewed at full size (a dish card and the administrator sign-in picture). Not yet checked at the size they are shown on the pages.
+  - Text search of the project's own files: no remaining references to the removed SVG pictures, except the flag icons above.
+  - Not run: the .NET build, the SQL script, the pages in a browser, and the layout on a phone.
+- **Not verified:** the pages and the sign-in, register and administrator sign-in layouts in a browser; the per-restaurant hero (it only changes when a file named after a restaurant's slug exists); the database script on a real database.
+- **Files:** `DineBook.Web/tools/make-images.py`, `DineBook.Web/tools/dish-list.json`, `DineBook.Web/wwwroot/img/dishes/*.webp`, `DineBook.Web/wwwroot/img/auth/*.webp`, `DineBook.Web/wwwroot/img/restaurant/*.webp`, `DineBook.Web/wwwroot/css/site.css`, `DineBook.Web/Pages/Admin/Login.cshtml`, `DineBook.Web/Pages/Restaurants/Location.cshtml`, `DineBook.Web/Pages/Shared/_MenuGrid.cshtml`, `DineBook.Web/Pages/Reservations/Details.cshtml`, `DineBook.Web/Pages/Shared/_Layout.cshtml`, `DineBook.Web/Startup.cs`, `DineBook.Infrastructure/Database/DiningSeeder.cs`, `DineBook.Infrastructure/Database/DB-Schema/image-update.sql`, `docs/architecture.md`, `docs/database.md`, `docs/projectstructure.md`, `docs/testing.md`, `docs/changelog.md`.
+
+---
+
+## Real user monitoring and performance dashboard (2026-12-05)
+
+- **Built:** No. The .NET SDK, SQL Server and a browser are not in the agent environment, so nothing was compiled, migrated, or run in a browser. What was run: the browser script with Node (see Tests). What was checked by reading: the C# and Razor code (usings, types, DTO names against the JSON the script sends). The developer runs `dotnet build`, the SQL script, and the steps in testing.md, "Real user monitoring (local)".
+- **Behaviour:** new. Browser performance samples are collected for each sampled page view, stored, and shown to administrators. No existing page, route, or payment flow changed. The layout adds two data attributes to `<body>` and one deferred script, only when monitoring is on.
+- **Changed:**
+  1. **Browser collector (`wwwroot/js/rum.js`).** Observers for LCP, FCP, CLS and INP (`PerformanceObserver`), navigation timing for TTFB and page load, a wrapper around `fetch` that times same-site requests and records their status (the wrapper does not read response bodies), and listeners for uncaught errors and unhandled rejections. One batch per page view, sent with `sendBeacon` when the page is first hidden or closed. API timings and errors are buffered and sent every 60 seconds. Sampling is decided once per page view (`Monitoring:SampleRate`). Nothing is sent with Do Not Track on. Duplicate errors are not sent twice.
+  2. **Telemetry endpoint (`Pages/Telemetry/Collect`).** `POST` only, anonymous, `[IgnoreAntiforgeryToken]`, with the checks in security.md: JSON only, same-site `Origin`, 16 KB cap, field checks, and a `telemetry` rate limit of 300 per minute per address. Returns 204 for a well-formed batch, even when the write fails. Logs the exception type only.
+  3. **Validation (`PerformanceService.RecordAsync`).** Each value is checked on its own: routes and paths against a pattern, handlers against letters and digits, methods against GET and POST, status 0 to 599, timings 0 to 120000 ms, CLS 0 to 10, and error text cut to 300 characters with web and e-mail addresses removed. Batch lists are capped at 25 API calls and 10 errors.
+  4. **Storage.** Three tables: `PageViewMetric`, `ApiCallMetric`, `ClientScriptError`. Entities, EF configurations, DbSets, and `DB-Schema/performance-monitoring.sql` (idempotent). No EF migration, as the project does not use them.
+  5. **Dashboard (`/Admin/Performance`).** Overview averages, daily trend, slowest and fastest pages by a chosen metric, a page table, an API table (slowest endpoints, failure rate), paged recent page views, and the 20 latest script errors. Date range (default 7 days, up to 90) and route filter. Averages only: the 75th-percentile values that Core Web Vitals assessments use are not computed.
+  6. **Retention.** `SecurityLogCleanupService` also deletes samples older than `Monitoring:RetentionDays` (default 30), every six hours.
+  7. **Options (`Monitoring` section).** `Enabled`, `SampleRate` (0 to 1), `RetentionDays` (1 to 365), validated at startup.
+- **Tests run:**
+  - `node --check DineBook.Web/wwwroot/js/rum.js`: syntax OK.
+  - `node DineBook.Web/tools/test-rum.js`: 14 tests passed (Node 22, stub browser, real script). Covers: no run without the attribute; no run with Do Not Track on, or with sampling at 0; one page payload per view; route only; masking of ids and of query values; cross-site and telemetry requests not timed; a failed request recorded as status 0 with the error still reaching the caller; LCP after input ignored; FCP; CLS session windows and input exclusion; INP slowest interaction; duplicate and opaque script errors dropped; errors sent without addresses.
+  - Not run: the .NET build, unit or integration tests, the SQL script, the endpoint, the dashboard, the rate limit, and any browser test.
+- **Measured:** no server or database figures, because neither runs here. `rum.js` is 12,072 bytes raw, 3,781 bytes gzip and 3,213 bytes Brotli at maximum quality (zlib). The server compresses static files at Brotli's Fastest level, so the served size is a little larger than the Brotli figure. Per page view the script sends one `sendBeacon` when the page is hidden. A 60-second timer sends only when there is data.
+- **Not verified:** the C# build and the analyzer rules (`TreatWarningsAsErrors` with `latest-all`). Only a build can show warnings. Real browser behaviour of the observers. Dashboard results on real data. The rate limit. Whether the production proxy forwards `Origin` and `Host` unchanged (the endpoint compares them).
+- **Known limits:**
+  - A page that stays open without being hidden is not reported until it is hidden or closed.
+  - The values are the browser's own, not the Chrome User Experience Report, so they will not match Google's field data.
+  - Server-side database query counts and times are not collected in this step. Only the browser's view of API response time is.
+  - `database-creation.sql` does not list `SecurityEvent`, so it is already behind the incremental scripts. This step does not change it: the performance tables are in `performance-monitoring.sql`.
+- **Files:** `DineBook.Web/wwwroot/js/rum.js`, `DineBook.Web/tools/test-rum.js`, `DineBook.Web/Pages/Telemetry/Collect.cshtml`, `DineBook.Web/Pages/Telemetry/Collect.cshtml.cs`, `DineBook.Web/Pages/Admin/Performance/Index.cshtml`, `DineBook.Web/Pages/Admin/Performance/Index.cshtml.cs`, `DineBook.Web/Dtos/TelemetryBatchDto.cs`, `DineBook.Web/Dtos/PerformanceQuery.cs`, `DineBook.Web/Pages/Shared/_Layout.cshtml`, `DineBook.Web/Pages/Shared/_SidebarNav.cshtml`, `DineBook.Web/Startup.cs`, `DineBook.Web/Infrastructure/SecurityLogCleanupService.cs`, `DineBook.Web/appsettings.json`, `DineBook.Application/Services/PerformanceService.cs`, `DineBook.Application/Services/Interface/IPerformanceService.cs`, `DineBook.Application/Configuration/MonitoringOptions.cs`, `DineBook.Application/Configuration/MonitoringOptionsRegistration.cs`, `DineBook.Application/DependencyInjection/IServiceCollectionExtensions.cs`, `DineBook.Domain/Entities/PageViewMetric.cs`, `DineBook.Domain/Entities/ApiCallMetric.cs`, `DineBook.Domain/Entities/ClientScriptError.cs`, `DineBook.Infrastructure/Database/ApplicationDbContext.cs`, `DineBook.Infrastructure/Database/Configurations/PageViewMetricConfiguration.cs`, `DineBook.Infrastructure/Database/Configurations/ApiCallMetricConfiguration.cs`, `DineBook.Infrastructure/Database/Configurations/ClientScriptErrorConfiguration.cs`, `DineBook.Infrastructure/Database/DB-Schema/performance-monitoring.sql`, and the docs `api.md`, `database.md`, `security.md`, `architecture.md`, `projectstructure.md`, `prd.md`, `testing.md`.
+
+---
+
+## Network and infrastructure performance: compression, cache headers, dependencies (2026-12-05)
+
+- **Built:** No. The .NET SDK is not in the agent environment, so nothing was compiled. The developer runs `dotnet build` on the Mac, then the Network checks in testing.md on the server.
+- **Behaviour:** SVG responses are now compressed. Signed-in pages and anonymous pages now get a default `Cache-Control` where they had none. No page, route, form or payment flow changed.
+- **Changed:**
+  1. **SVG compression (`Startup.cs`).** The framework's default compressible types do not include `image/svg+xml`. It is added, so the 72 SVG files (dish artwork, icons, favicon) are compressed. Measured with zlib: 257,979 bytes raw, 68,237 bytes Brotli, 68,646 bytes Gzip.
+  2. **Default Cache-Control for dynamic pages (`SecurityHeaders.cs`).** A response that sets no `Cache-Control` gets `no-store` when the visitor is signed in (shared restaurant terminals keep no copy) and `private, no-cache` otherwise. Responses that set their own header (`/Admin/Users`, `/Restaurants/Registration`) are unchanged, and static files keep the headers from `Startup.CacheControlFor`.
+  3. **Unused package removed (`DineBook.Infrastructure.csproj`).** `SixLabors.ImageSharp` 3.1.12 had no references in any `.cs` or `.cshtml` file. Nothing else depended on it. Removed.
+- **Checked, no change needed:**
+  - Brotli and Gzip are already registered, Brotli first, and run before static files. Fonts (`woff2`) and images are not in the compressible list.
+  - Versioned CSS and JavaScript (`asp-append-version`) are cached for a year, `/img/` and `/fonts/` for a day, the rest for an hour.
+  - Every local JavaScript file is referenced by at least one page. Every NuGet package other than ImageSharp is used (`Microsoft.Extensions.Http`, `Options.ConfigurationExtensions`, `Configuration.Abstractions`, `EntityFrameworkCore.SqlServer`, `RuntimeCompilation` for development, the analyzers).
+  - There are no npm packages (no `package.json`), so there is nothing to prune on that side.
+  - Third-party scripts: only the Cashfree SDK (`sdk.cashfree.com`) is loaded, and only on the checkout and deposit pages, with `defer`. It is payment-critical and stays where it is. Nothing else is loaded from another origin.
+  - Local scripts are `defer` except `boot.js` (346 bytes, sync in the head on purpose so the page class is set before first paint).
+  - Pages are server-rendered Razor Pages. No framework is involved, so no SSR or SSG change is needed.
+- **Measured (zlib, not the server):** The JavaScript and CSS files were not changed, so their sizes are the same as before. For reference, `site.css` 66,738 bytes raw, 12,738 gzip, 14,082 Brotli. `bootstrap.min.css` 232,803 raw, 30,665 gzip, 33,206 Brotli. `bootstrap.bundle.min.js` 80,721 raw, 23,799 gzip, 24,464 Brotli.
+- **Not done, and why:** no minification or bundling. The project has no build pipeline for it, and adding one would be a new architecture. No tree-shaking of `site.css` or Bootstrap: no tool is in the repo, and removing rules without a visual check is risky. No SRI on the Cashfree SDK: the SDK version changes on the vendor's side, so a fixed hash would break payments. No CDN: the site is not behind one in the repo, and authenticated pages must not be cached at the edge.
+- **Files:** `DineBook.Web/Startup.cs`, `DineBook.Web/Infrastructure/SecurityHeaders.cs`, `DineBook.Infrastructure/DineBook.Infrastructure.csproj`, `docs/architecture.md`, `docs/security.md`, `docs/testing.md`, `docs/changelog.md`.
+- **Not verified:** the .NET build, the `Content-Encoding` and `Cache-Control` headers on a running server, and the pages' behaviour with the new headers. Hosting and proxy settings are not in this repo, so a proxy that compresses on its own would double-compress; the Network checks in testing.md are how to see that.
+
+---
+
+## Remaining bottlenecks: cart totals, admin dashboard queries (2026-12-05)
+
+- **Built:** No. Not built in the agent environment. The developer builds the solution and the frontend on their localhost Mac (`dotnet build`) and runs the manual tests Pre-order cart and Admin dashboard in testing.md before release. Backend code was checked by reading it, not compiled. The JavaScript was run in headless Chromium (see Measured).
+- **Behaviour:** unchanged. Same counts, same recent lists (the newest 10 of each), same cart totals and limits.
+- **Changed:**
+  1. **Cart totals (`menu-cart.js`).** The count and subtotal are now running totals, updated by each quantity change, instead of a loop over every chosen dish on each change. Money is kept in whole paise, so repeated additions and removals cannot drift from the rupee amounts the server calculates.
+  2. **Admin dashboard counts (`PlatformMonitorService.GetStatsAsync`).** Six sequential counts became four queries: restaurants (total and active) and users (total and customers) each come from one grouped query. Bookings today and placed orders are still single counts.
+  3. **Admin dashboard lists (`PlatformMonitorService`, `IPlatformMonitorService`, `Admin/Dashboard`).** The dashboard loaded 50 rows per list (with restaurants, items and payments) and kept 10 in C#. The query now takes exactly the rows shown (`take` = 10), capped at `MaxRows` (50) by the service, so each list loads 10 rows.
+- **Measured:**
+  - Cart: the same 35 browser steps as the original `menu-cart.js` (git HEAD) gave identical DOM after every step (0 differences), including the 99.99 and 180.50 prices. Final cart: subtotal 2,399.81 + tax 431.97 + fee 10.00 = 2,841.78.
+  - Search: loaded, failed and cached states were rechecked after the change, with the same results as before.
+  - Backend: not measured (no build, no database in the agent environment). Expected effect: 6 to 4 count queries on the dashboard; 50 to 10 rows loaded for each recent list.
+- **Files:** `DineBook.Web/wwwroot/js/menu-cart.js`, `DineBook.Application/Services/PlatformMonitorService.cs`, `DineBook.Application/Services/Interface/IPlatformMonitorService.cs`, `DineBook.Web/Pages/Admin/Dashboard.cshtml.cs`, `docs/testing.md`, `docs/changelog.md`.
+- **Not verified:** the .NET build, and the dashboard against a real database.
+- **Still open:** other full-entity loads on customer and staff pages (for example `PaymentService` and `CustomerService` list queries) were not reviewed in this step.
+
+## Front-end rendering: pre-order cart and admin user search (2026-12-05)
+
+- **Built:** No. The .NET solution was not built in the agent environment. The developer builds on their localhost Mac (`dotnet build`) and runs the manual tests Pre-order cart and Admin user search in testing.md before release. The JavaScript was checked with `node --check` and run in headless Chromium (see Measured).
+- **Behaviour:** unchanged for guests and staff. Same totals, same limit of 1 to 20 per dish, same default-image fallback, same search rules (2 characters, 300 ms wait, 8 per page). Nothing is shown before the server answers, so there are no optimistic updates.
+- **Changed:**
+  1. **Pre-order cart (`menu-cart.js`).** Before, every change emptied the cart list and rebuilt every row, with new elements, image, error listener and buttons, and each change searched the page for the dish card. Now a dish's row is built once, when the dish is first chosen. Later changes update only that row's quantity and line total. A row is removed when its quantity reaches 0, and a new row is put in the order the dishes were chosen. The card controls are looked up once at start-up. Cart thumbnails also use `decoding="async"`.
+  2. **Admin user search (`user-search.js`, `site.css`).** While the first page loads, three placeholder rows (`.suggest-skel`, hidden from assistive technology) keep the panel's size, and the panel is `aria-busy` until the reply arrives. A page already answered for the same term is shown at once, without placeholders. A failed request empties the panel, so no placeholder or old row is left. The status line still says "Searching…" for screen readers. The placeholders pulse; the animation stops under `prefers-reduced-motion`.
+  3. **Menu chips (`menu-chips.js`).** The chip for the section under the sticky bar was found by measuring every section on each scroll frame. Now the section positions are read once and again only when the layout changes (resize, or a size change seen by a `ResizeObserver`); each scroll frame compares the cached positions with the scroll position. Chip clicks, the bottom-of-page rule and the highlight in gaps between sections are unchanged.
+- **Measured (headless Chromium, harness pages that copy the real markup; the harness is not kept in the repo):**
+  - Cart: the original `menu-cart.js` (git HEAD) and the new one were run through the same 35 steps (adds, +, −, Remove, the cap at 20, re-adding a dish, changing order). The DOM matched after every step (0 differences). Totals were checked by hand (for example, the final cart in the test: subtotal 2,399.81 + 18% tax 431.97 + 10.00 fee = 2,841.78).
+  - Row identity: after two other dishes changed, the existing rows were the same elements, so they were updated, not rebuilt.
+  - Search: loading (3 placeholders, panel busy, "Searching…"), loaded (results, placeholders removed, busy cleared), failed (no rows, "Suggestions are unavailable right now."), an older reply ignored while a newer term loads, and a cached term shown without placeholders (checked after the reply, not during the flash).
+  - Thumbnails: a photo that cannot load falls back to the default image.
+  - Menu chips: the original and new scripts were compared at 111 scroll positions (forward and back sweeps, gaps between sections, the short last section, a chip click, a resize). The highlighted chip matched at every position. Layout reads during 60 scroll steps: 318 before, 6 after.
+- **Images:** no change beyond `decoding="async"` on the cart thumbnails. These were already in place and were checked in the code: AVIF/WebP `<picture>` with srcset, explicit width and height, the first dish eager with high fetch priority, the others `loading="lazy"`, deferred scripts.
+- **Not changed, and why:** list virtualization (the server already pages long lists to 200 rows or fewer, and the cart holds only the dishes chosen); optimistic updates for orders, payments, bookings and staff actions (a wrong temporary state there could show a price, table or status that the server then rejects).
+- **Files:** `DineBook.Web/wwwroot/js/menu-cart.js`, `DineBook.Web/wwwroot/js/user-search.js`, `DineBook.Web/wwwroot/js/menu-chips.js`, `DineBook.Web/wwwroot/css/site.css`, `docs/architecture.md`, `docs/testing.md`, `docs/changelog.md`.
+- **Not verified:** the .NET build, and the real pages on a server with Bootstrap and the real data (the harness reproduced the markup, not the full page).
+- **Remaining bottlenecks (front end):** none open after the 2026-12-05 cart and dashboard entry above.
+
+## A booking is confirmed only when its deposit is paid (2026-12-05)
+
+- **Built:** No. Not built or run in the agent environment. The developer builds on their localhost Mac (`dotnet build`) and runs the new manual tests in testing.md before release.
+- **Behaviour before:** a booking was confirmed and emailed at once, and held the table, even if the deposit was never paid.
+- **Behaviour now:** when a deposit is required (`Dining:BookingAdvance` above 0), a new booking is saved as `PendingPayment`. It holds no table, sends no confirmation email, cannot take food orders and cannot be seated.
+  1. **Paid:** the deposit is marked paid (Result page, webhook or status check). Under the booking lock, `PaymentService.ConfirmPaidDepositAsync` checks that the table is still free. If it is, the booking is confirmed and the confirmation email is sent.
+  2. **Not paid:** the customer leaves the payment screen, or the payment fails. The booking stays `Awaiting deposit` and the customer can pay again or cancel it from My dining. The Result page warns that the table is not booked yet.
+  3. **Table taken meanwhile:** if another booking took the table, or the customer cancelled while paying, the booking is released and the deposit is refunded in full (`RefundAsync`, refund email). A cancellation fee is not charged in this case.
+  4. **Late payment:** after 30 minutes (`ReservationRules.DepositWindow`) the deposit page refuses the payment, and a pending booking no longer blocks that guest's other bookings at the same time.
+  5. **Cancel while pending:** no refund and no cancellation email, because nothing was paid or confirmed.
+- **Files:** `DineBook.Domain` (`ReservationStatus.PendingPayment`, `Reservation.AwaitDeposit/ConfirmDeposit/ReleaseUnpaid/CanCustomerCancel`, `ReservationRules.DepositWindow`), `ReservationService` (`BookAsync`, `CancelAndNotifyAsync`), `PaymentService` (`MarkPaidAsync`, `GetOrderStatusAsync`, `CreateDepositUnderLockAsync`, `ConfirmPaidDepositAsync`, `DecideDepositAsync`, `TableTakenAsync`), Web pages (My dining, booking details, Result page) and `StatusBadge`. The SQL check constraint `CK_Reservation_Status` now allows `PendingPayment`.
+- **Existing databases:** the check constraint is changed in the create script only. Run this once on a database created before this change:
+  ```sql
+  ALTER TABLE dbo.Reservation DROP CONSTRAINT CK_Reservation_Status;
+  ALTER TABLE dbo.Reservation ADD CONSTRAINT CK_Reservation_Status CHECK (Status IN (N'Confirmed', N'Seated', N'Completed', N'Cancelled', N'NoShow', N'PendingPayment'));
+  ```
+- **Known limits:** two customers can both book the same free table while both bookings wait for their deposits. The first deposit to be paid takes the table; the second is refunded. The availability list does not show a waiting booking as taken.
+- **Not verified:** the build, the manual tests in testing.md, and the Cashfree sandbox flow end to end.
+
+## Backend and database performance (2026-12-05)
+
+- **Built:** No. This change was not built or run in the agent environment. The developer builds the solution on their localhost Mac (`dotnet build`) and runs the manual tests in testing.md (My dining bills, Security summary) before release.
+- **Behaviour:** unchanged. Routes, pages, amounts, the advance rule (`PaymentService.AllocateAdvance`) and the security rules are the same. Only the number of queries, the indexes and the retry policy changed.
+- **Changed:**
+  1. **N+1 on My dining.** `Customer/Reservations` called `GetReservationBillAsync` once per booking, about five queries each. New `IPaymentService.GetReservationBillsAsync` loads the orders and deposit sums for all bookings in a fixed number of queries. The single-booking bill uses the same code (`BuildBill`).
+  2. **Missing indexes.** SQL Server does not index foreign keys, and these columns are filtered on by the customer, bill, advance and refund queries without an index: `Reservation.ApplicationUserId`, `Orders.ReservationId`, `Orders.(RestaurantId, CreatedDateTime)`, `OrderItem.OrderId`, `Payment.OrderId`, `Payment.ReservationId`. Added to `ddd-domain-migration.sql` and to the EF configurations (`ReservationConfiguration`, `OrdersConfiguration`, `OrderItemsConfiguration`, `PaymentConfiguration`).
+  3. **Security summary.** `SecurityService.GetSummaryAsync` read the last 24 hours twice (total and blocked). It now makes one query.
+  4. **Retry policy.** `EnableRetryOnFailure` was 10 tries with a 30 s delay cap, so a database outage could hold one web request for minutes. It is now 3 tries with a 5 s cap. Every transaction already runs inside `CreateExecutionStrategy`, so retries stay safe.
+- **Existing databases:** the new indexes are in the create script only. A database created before this change needs them added once, by hand:
+  ```sql
+  CREATE INDEX IX_Reservation_ApplicationUserId ON dbo.Reservation (ApplicationUserId);
+  CREATE INDEX IX_Orders_ReservationId ON dbo.Orders (ReservationId);
+  CREATE INDEX IX_Orders_Restaurant_CreatedDateTime ON dbo.Orders (RestaurantId, CreatedDateTime);
+  CREATE INDEX IX_OrderItem_OrderId ON dbo.OrderItem (OrderId);
+  CREATE INDEX IX_Payment_OrderId ON dbo.Payment (OrderId);
+  CREATE INDEX IX_Payment_ReservationId ON dbo.Payment (ReservationId);
+  ```
+- **Checked, not changed:**
+  - Cashfree (20 s) and Brevo (15 s) clients already have timeouts and use `IHttpClientFactory`. Only status reads retry (3 attempts). Order creation and refunds are not retried, to avoid duplicate charges.
+  - `DbContext` is scoped, and SQL connection pooling is the ADO.NET default. `AddDbContextPool` was not adopted: it needs a review of the context's constructor and state.
+  - One `DbContext` cannot run queries in parallel (`Task.WhenAll` on it is not allowed). The admin dashboard counts therefore stay sequential.
+  - Staff and admin lists still load whole entities, including `ApplicationUser.PasswordHash` through `Include(r => r.Customer)`. Moving them to DTO projections changes page models, so it is left for a later change.
+  - `FoodOrderService.PlaceOrderAsync` reads the table's location in a separate query. Merging it would change a query that ignores the soft-delete filter, so it is left as is.
+- **Not verified:** the build, the manual tests in testing.md, the runtime query counts, and whether SQL Server uses the new indexes (check the execution plans after the change).
+
 ## Documentation audit against the code (2026-12-05)
 
 - **Method:** every documentation file was compared with the source (routes and handlers, `Startup`, security code, services, entities, EF configuration, SQL script, options, project files). No .NET SDK was available, so nothing was built or run.

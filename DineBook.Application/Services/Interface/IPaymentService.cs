@@ -118,6 +118,12 @@ namespace DineBook.Application.Services.Interface
         Task<ReservationBill> GetReservationBillAsync(long reservationId, CancellationToken ct = default);
 
         /// <summary>
+        /// The same bills for several reservations, loaded in a fixed number of queries instead of several per reservation.
+        /// Use this for a list of bookings. Every requested reservation has an entry (empty bill when it has no orders).
+        /// </summary>
+        Task<IReadOnlyDictionary<long, ReservationBill>> GetReservationBillsAsync(IReadOnlyCollection<long> reservationIds, CancellationToken ct = default);
+
+        /// <summary>
         /// Marks an order paid from the booking advance alone, when the advance covers the whole order.
         /// No Cashfree transaction is created. Throws DomainException when the advance does not cover the order.
         /// </summary>
