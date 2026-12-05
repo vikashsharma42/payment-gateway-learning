@@ -73,6 +73,8 @@
                 {
                     <div class="header-location">@await RenderSectionAsync("HeaderLocation", required: false)</div>
                 }
+                @if (ViewData["HideHeaderNav"] is not true)
+                {
                 <nav class="customer-nav" aria-label="Main navigation">
                     @if (restaurantSlug is not null)
                     {
@@ -100,6 +102,7 @@
                         <button type="button" class="btn btn-link customer-signout" data-bs-toggle="modal" data-bs-target="#logout-modal">Sign out</button>
                     }
                 </nav>
+                }
             </div>
         </header>
         <main id="main" class="container customer-main py-4 py-md-5 page-stagger">

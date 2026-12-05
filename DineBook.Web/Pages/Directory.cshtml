@@ -2,10 +2,11 @@
 @model DirectoryModel
 @{
     ViewData["Title"] = "Find your restaurant";
+    ViewData["HideHeaderNav"] = true;
 }
 
 <section class="page-hero text-center py-5 px-3 mb-4" aria-labelledby="directory-title">
-    <p class="error-code mb-2" aria-hidden="true">404</p>
+    <p class="text-muted small text-uppercase fw-semibold mb-2">Link not recognised</p>
     <h1 id="directory-title" class="h3 mb-2">We couldn't find a restaurant at this address</h1>
     <p class="text-muted mx-auto mb-0" style="max-width: 34rem;">
         Each restaurant on DineBook has its own address, for example <code>/spice-route/main</code>.

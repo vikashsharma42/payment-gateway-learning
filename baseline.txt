@@ -4,6 +4,7 @@ Task 1: party bookings and table sizes (changes against the original snapshot).
 Task 2: location booking settings (LocationSetting).
 Task 3: MaxCombinedTables as a location setting.
 Task 4: ParseSizes returns ReadOnlyCollection<int>.
+Task 5: not-found page shows no header navigation or 404 label.
 Built: No for all tasks (no build or test was run).
 
 Path                                                                                       Status    Changes
@@ -41,6 +42,7 @@ DineBook.Web/Helpers/StatusBadge.cs                                             
 DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml                                         Modified        2
 DineBook.Web/Pages/Customer/Reservations.cshtml                                            Modified        1
 DineBook.Web/Pages/Customer/Reservations.cshtml.cs                                         Modified        1
+DineBook.Web/Pages/Directory.cshtml                                                        Modified        2
 DineBook.Web/Pages/Manager/Reservations.cshtml                                             Modified        1
 DineBook.Web/Pages/Manager/Reservations.cshtml.cs                                          Modified        1
 DineBook.Web/Pages/Manager/Tables.cshtml                                                   Modified        3
@@ -50,6 +52,7 @@ DineBook.Web/Pages/Restaurants/Book.cshtml                                      
 DineBook.Web/Pages/Restaurants/Book.cshtml.cs                                              Modified        2
 DineBook.Web/Pages/Restaurants/Location.cshtml                                             Modified        2
 DineBook.Web/Pages/Restaurants/Location.cshtml.cs                                          Modified        2
+DineBook.Web/Pages/Shared/_Layout.cshtml                                                   Modified        2
 baseline.txt                                                                               Created         0
 docs/agents.md                                                                             Modified        1
 docs/api.md                                                                                Modified        3
@@ -59,4 +62,4 @@ docs/database.md                                                                
 docs/prd.md                                                                                Modified        2
 docs/testing.md                                                                            Modified        3
 
-Total files: 50
+Total files: 52
