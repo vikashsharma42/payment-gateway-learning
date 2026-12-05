@@ -99,7 +99,7 @@ namespace DineBook.Web.Pages.Reservations
             if (!IsCustomerOf(Restaurant.Id))
                 return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
 
-            if (!IsPayable())
+            if (!IsPayable() || await _payments.DepositHeldAsync(Reservation.Id, ct) > 0m)
                 return RedirectToPage("/Reservations/Details", new { slug = Slug, locationSlug = LocationSlug, code = Code });
 
             Pending = ReadPending();
@@ -141,7 +141,7 @@ namespace DineBook.Web.Pages.Reservations
                 var session = await _payments.CreateDepositAsync(
                     Code, account.Email, account.Phone, returnUrl, Input.IdempotencyKey, ct);
 
-                var pending = new PendingDeposit(session.OrderId, session.PaymentSessionId, session.Amount, DateTimeOffset.UtcNow);
+                var pending = new PendingDeposit(Reservation.Code, session.OrderId, session.PaymentSessionId, session.Amount, DateTimeOffset.UtcNow);
 
                 // Post/Redirect/Get: a refresh shows this session instead of creating another payment
                 TempData[PendingKey] = JsonSerializer.Serialize(pending);
@@ -184,7 +184,8 @@ namespace DineBook.Web.Pages.Reservations
                 return null;
 
             var pending = JsonSerializer.Deserialize<PendingDeposit>(json);
-            if (pending is null)
+            // A session belongs to one booking: never offer it on another booking's deposit page
+            if (pending is null || !string.Equals(pending.BookingCode, Reservation.Code, StringComparison.Ordinal))
                 return null;
 
             return DateTimeOffset.UtcNow - pending.CreatedUtc > SessionLifetime ? null : pending;
@@ -193,6 +194,7 @@ namespace DineBook.Web.Pages.Reservations
     }
 
     public sealed record PendingDeposit(
+        string BookingCode,
         string OrderId,
         string SessionId,
         decimal Amount,

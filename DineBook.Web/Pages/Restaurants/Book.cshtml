@@ -22,10 +22,20 @@
 }
 
 <section aria-labelledby="booking-heading" class="booking-panel">
-    <header class="booking-head mb-4">
-        <p class="booking-kicker mb-1">@Model.SelectedLocation.Name</p>
-        <h2 id="booking-heading" class="booking-title mb-1">Book a table</h2>
-        <p class="text-muted mb-0">Pick a day, your party size and a time. It takes about a minute.</p>
+    <header class="booking-hero mb-4" style="--venue-image: @DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), "/img/restaurant/hero.webp");">
+        <div>
+            <p class="booking-kicker mb-1">@Model.Restaurant.Name · @Model.SelectedLocation.Name</p>
+            <h2 id="booking-heading" class="booking-title mb-1">Book a table</h2>
+            <p class="mb-0">Pick a day, your party size and a time.</p>
+            <ul class="booking-perks">
+                <li>Free times update as you choose</li>
+                <li>Review before you confirm</li>
+                @if (Model.BookingAdvance > 0)
+                {
+                    <li>Deposit comes off your bill</li>
+                }
+            </ul>
+        </div>
     </header>
 
     @if (!Model.IsSignedIn)
@@ -74,17 +84,17 @@
                                    min="1" max="@Model.MaxGuests" value="@guests" class="guest-count" />
                             <button type="button" class="guest-step" data-guests-step="1" aria-label="One more guest">+</button>
                         </div>
-                        <p class="form-text small mb-0">Up to @Model.MaxGuests guests online. Larger parties, please call.</p>
+                        <p class="form-text small mb-0">Up to @Model.OnlineMaxGuests guests book straight away. Parties of @(Model.OnlineMaxGuests + 1) to @Model.MaxGuests are sent to the restaurant to confirm.</p>
                     </div>
 
-                    <button class="btn btn-brand booking-filter-submit" type="submit">Show times</button>
+                    <button class="btn btn-brand booking-filter-submit" type="submit" data-filter-submit>Show times</button>
                 </form>
             </div>
         </div>
 
         <div class="booking-stale card card-body text-center mb-4" role="status" data-stale-notice hidden>
             <p class="h6 mb-1">Your date or party size changed</p>
-            <p class="text-muted small mb-0">Select <strong>Show times</strong> to see what is free.</p>
+            <p class="text-muted small mb-0" data-stale-text>Select <strong>Show times</strong> to see what is free.</p>
         </div>
 
         @if (Model.Input.Date is not null)
@@ -189,6 +199,7 @@
             }
         }
     }
+    <p class="photo-credit mt-3 mb-0">Photos: <a href="https://commons.wikimedia.org/" rel="noopener noreferrer" target="_blank">Wikimedia Commons</a> contributors. Illustrative only.</p>
 </section>
 
 @section Scripts {

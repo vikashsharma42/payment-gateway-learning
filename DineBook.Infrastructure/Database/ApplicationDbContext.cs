@@ -23,6 +23,9 @@ namespace DineBook.Infrastructure.Database
 
         public DbSet<Reservation> Reservations { get; set; }
 
+        // The tables a booking holds (more than one for a combined party)
+        public DbSet<ReservationTable> ReservationTables { get; set; }
+
         // Menu
         public DbSet<MenuCategory> MenuCategories { get; set; }
 

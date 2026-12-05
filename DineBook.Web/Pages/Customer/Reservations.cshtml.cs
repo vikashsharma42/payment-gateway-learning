@@ -56,10 +56,10 @@ namespace DineBook.Web.Pages.Customer
         // The deposit amount, for the "Pay deposit" button
         public decimal BookingAdvance => _payments.BookingAdvance;
 
-        // Still to come or in progress: confirmed, seated or awaiting the deposit (which must still be paid), and not yet over
+        // Still to come or in progress: confirmed, seated, or awaiting the deposit or the restaurant's confirmation, and not yet over
         public bool IsUpcoming(Reservation booking) =>
             (booking.Status == ReservationStatus.Confirmed || booking.Status == ReservationStatus.Seated
-                || booking.Status == ReservationStatus.PendingPayment)
+                || booking.Status == ReservationStatus.PendingPayment || booking.Status == ReservationStatus.AwaitingManagerConfirmation)
             && booking.EndsAt > _reservations.LocalNow();
 
         // The restaurant location slug for the links of this booking

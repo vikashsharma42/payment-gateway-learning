@@ -20,31 +20,10 @@
     <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Active</div><div class="fs-3 fw-semibold">@Model.Stats.ActiveRestaurants</div></div></div>
     <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Accounts</div><div class="fs-3 fw-semibold">@Model.Stats.Users</div></div></div>
     <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Customers</div><div class="fs-3 fw-semibold">@Model.Stats.Customers</div></div></div>
-    <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Bookings today</div><div class="fs-3 fw-semibold">@Model.Stats.BookingsToday</div></div></div>
     <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Orders to serve</div><div class="fs-3 fw-semibold">@Model.Stats.PlacedOrders</div></div></div>
 </div>
 
 <div class="row g-4">
-    <section class="col-lg-6" aria-labelledby="bookings-heading">
-        <h2 id="bookings-heading" class="h5">Latest bookings</h2>
-        @if (Model.RecentBookings.Count == 0)
-        {
-            <p class="text-muted">No bookings yet.</p>
-        }
-        else
-        {
-            <ul class="list-group shadow-sm">
-                @foreach (var booking in Model.RecentBookings)
-                {
-                    <li class="list-group-item d-flex justify-content-between">
-                        <span><strong>@booking.Restaurant.Name</strong> <span class="text-muted small">· @booking.StartsAt.ToString("dd MMM HH:mm") · @booking.Guests guests</span></span>
-                        <span class="badge text-bg-light border">@booking.Status</span>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-
     <section class="col-lg-6" aria-labelledby="orders-heading">
         <h2 id="orders-heading" class="h5">Latest orders</h2>
         @if (Model.RecentOrders.Count == 0)

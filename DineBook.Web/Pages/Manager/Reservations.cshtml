@@ -35,10 +35,31 @@ else
                         <td>@booking.StartsAt.ToString("ddd dd MMM") @booking.StartsAt.ToString("HH:mm")</td>
                         <td>@booking.CustomerName<div class="small text-muted">@PhoneDisplay.Show(booking.CustomerCountryCode, booking.CustomerPhone)</div></td>
                         <td>@booking.Table?.Location · @booking.Table?.Label</td>
-                        <td>@booking.Guests</td>
+                        <td>
+                            @booking.Guests
+                            @if (booking.Kind != DineBook.Domain.Enums.ReservationKind.Standard)
+                            {
+                                <span class="badge text-bg-info ms-1">@(booking.Kind == DineBook.Domain.Enums.ReservationKind.FamilyParty ? "Family party" : "Large party")</span>
+                            }
+                        </td>
                         <td><span class="badge text-bg-light border">@booking.Status</span></td>
                         <td class="text-end">
                             <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                @if (booking.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation)
+                                {
+                                    <form method="post" asp-page-handler="ConfirmParty" data-submit-once>
+                                        <input type="hidden" name="reservationId" value="@booking.Id" />
+                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
+                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
+                                        <button class="btn btn-sm btn-brand">Confirm party</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="DeclineParty" data-submit-once>
+                                        <input type="hidden" name="reservationId" value="@booking.Id" />
+                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
+                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
+                                        <button class="btn btn-sm btn-outline-danger">Decline</button>
+                                    </form>
+                                }
                                 @if (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed)
                                 {
                                     <form method="post" asp-page-handler="Seat" data-submit-once>

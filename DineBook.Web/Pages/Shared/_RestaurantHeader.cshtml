@@ -7,6 +7,7 @@
         "book" => "/Restaurants/Book",
         _ => "/Restaurants/Location"
     };
+    var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
     var locations = Model.Restaurant.Locations.OrderBy(l => l.Name).ToList();
 }
 
@@ -80,8 +81,11 @@
         <a class="nav-link @(Model.ActiveTab == "menu" ? "active" : "")" aria-current="@(Model.ActiveTab == "menu" ? "page" : null)"
            asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Menu</a>
     </li>
-    <li class="nav-item">
-        <a class="nav-link @(Model.ActiveTab == "book" ? "active" : "")" aria-current="@(Model.ActiveTab == "book" ? "page" : null)"
-           asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
-    </li>
+    @if (canBook)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.ActiveTab == "book" ? "active" : "")" aria-current="@(Model.ActiveTab == "book" ? "page" : null)"
+               asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+        </li>
+    }
 </ul>

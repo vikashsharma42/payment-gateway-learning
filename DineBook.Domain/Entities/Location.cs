@@ -3,11 +3,19 @@ using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
     public class Location : Entity, IAuditableEntity
     {
+        // Table sizes a new location offers for standard tables. The manager can change them per location.
+        public const string DefaultTableCapacities = "1,2,4,6,8,10";
+
+        // A location offers at most this many standard table sizes
+        private const int MaxTableSizes = 10;
+
         private Location()
         {
             // EF Core constructor
@@ -24,6 +32,7 @@ namespace DineBook.Domain.Entities
             Address = address;
             Phone = (phone ?? string.Empty).Trim();
             IsActive = true;
+            TableCapacities = DefaultTableCapacities;
         }
 
         public long RestaurantId { get; internal set; }
@@ -39,6 +48,15 @@ namespace DineBook.Domain.Entities
         public string Phone { get; private set; }
 
         public bool IsActive { get; private set; }
+
+        // Stored as "1,2,4,6,8,10": the seat counts a standard table at this location may have
+        public string TableCapacities { get; private set; }
+
+        // The sizes parsed from TableCapacities (not stored)
+        public IReadOnlyList<int> AllowedTableCapacities =>
+            TableCapacities.Split(',').Select(s => int.Parse(s, CultureInfo.InvariantCulture)).ToList().AsReadOnly();
+
+        public bool AllowsTableCapacity(int capacity) => AllowedTableCapacities.Contains(capacity);
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -71,6 +89,19 @@ namespace DineBook.Domain.Entities
 
             Address = address;
             Phone = trimmedPhone;
+        }
+
+        // Replaces the standard table sizes. Sizes are kept in ascending order. The restaurant checks existing tables first.
+        internal void SetTableCapacities(IEnumerable<int> sizes)
+        {
+            var list = sizes?.ToList() ?? new List<int>();
+            DomainValidation<int>.Ensure(list.Count).IsBetween(1, MaxTableSizes, $"Choose between 1 and {MaxTableSizes} table sizes.");
+            DomainValidation<bool>.Ensure(list.Distinct().Count() == list.Count).IsTrue("Each table size can be listed only once.");
+
+            foreach (var size in list)
+                DomainValidation<int>.Ensure(size).IsBetween(1, Table.MaxSeats, $"Table sizes must be between 1 and {Table.MaxSeats} guests.");
+
+            TableCapacities = string.Join(",", list.OrderBy(s => s));
         }
 
         internal void SetSlug(string slug)

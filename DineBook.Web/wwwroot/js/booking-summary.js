@@ -57,6 +57,29 @@
             notice.hidden = !stale;
             results.hidden = stale;
         };
+        // Reload the times shortly after a change, so there is no extra "Show times" press.
+        // The wait groups quick stepper presses into one request. The button stays for the case of no script.
+        var submitButton = filterForm.querySelector('[data-filter-submit]');
+        var staleText = document.querySelector('[data-stale-text]');
+        var timer = 0;
+        var scheduleReload = function () {
+            window.clearTimeout(timer);
+            var changed = loaded !== guestInput.value + '|' + (dateInput ? dateInput.value : '');
+            if (changed && filterForm.requestSubmit && filterForm.checkValidity()) {
+                timer = window.setTimeout(function () { filterForm.requestSubmit(); }, 900);
+            }
+        };
+        if (filterForm.requestSubmit) {
+            if (submitButton) {
+                submitButton.hidden = true;
+            }
+            if (staleText) {
+                staleText.textContent = 'Updating free times…';
+            }
+        }
+        filterForm.addEventListener('change', scheduleReload);
+        stepButtons.forEach(function (button) { button.addEventListener('click', scheduleReload); });
+
         filterForm.addEventListener('input', checkStale);
         filterForm.addEventListener('change', checkStale);
         stepButtons.forEach(function (button) { button.addEventListener('click', checkStale); });

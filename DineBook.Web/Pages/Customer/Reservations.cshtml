@@ -60,7 +60,7 @@ else
                             }
                             else
                             {
-                                <span class="badge @StatusBadge.For(booking.Status)">@(booking.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "Awaiting deposit" : booking.Status.ToString())</span>
+                                <span class="badge @StatusBadge.For(booking.Status)">@(booking.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "Awaiting deposit" : booking.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation ? "Awaiting confirmation" : booking.Status.ToString())</span>
                             }
                             @if (needsDeposit)
                             {
@@ -167,7 +167,7 @@ else
                                                                         <div class="d-flex align-items-center gap-3">
                                                                             @if (!string.IsNullOrWhiteSpace(imageUrl))
                                                                             {
-                                                                                <img class="dish-img" src="@imageUrl" alt="@item.ItemName" loading="lazy" width="56" height="56" data-fallback />
+                                                                                <img class="dish-img" src="@DineBook.Web.Helpers.RealPhotos.Dish(imageUrl)" alt="@item.ItemName" loading="lazy" width="56" height="56" data-fallback />
                                                                             }
                                                                             else
                                                                             {

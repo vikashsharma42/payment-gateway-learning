@@ -41,7 +41,7 @@ namespace DineBook.Web.Pages.Restaurants
 
         public DateOnly LastBookableDay => Today.AddDays(_dining.MaxAdvanceDays);
 
-        public int MaxGuests => _dining.MaxGuestsPerBooking;
+        public int MaxGuests => _dining.MaxPartyGuests;
 
         public decimal BookingAdvance => _payments.BookingAdvance;
 

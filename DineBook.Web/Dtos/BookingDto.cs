@@ -9,7 +9,8 @@ namespace DineBook.Web.Dtos
         // Day to show slots for. Set by the date picker (query string) and kept by the form (hidden field)
         public DateOnly? Date { get; set; }
 
-        [Range(1, 10, ErrorMessage = "Please choose between 1 and 10 guests.")]
+        // Upper limit of the party sizes the restaurant takes. Parties above the online limit need the restaurant's confirmation.
+        [Range(1, 40, ErrorMessage = "Please choose between 1 and 40 guests.")]
         public int Guests { get; set; } = 2;
 
         // Chosen slot. Posted as "yyyy-MM-ddTHH:mm:ss" from the time buttons.

@@ -3,6 +3,7 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
@@ -22,7 +23,8 @@ namespace DineBook.Domain.Entities
             int guests,
             DateTime startsAt,
             int durationMinutes,
-            string specialRequests)
+            string specialRequests,
+            ReservationKind kind = ReservationKind.Standard)
         {
             DomainValidation<ApplicationUser>.Ensure(customer, nameof(customer)).IsNotNull();
             DomainValidation<bool>.Ensure(customer.Role == UserRole.Customer).IsTrue("Only customers can book a table.");
@@ -33,6 +35,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
             DomainValidation<int>.Ensure(durationMinutes).IsGreaterThanOrEqualTo(30, "A booking must last at least 30 minutes.");
             DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests)).HasMaxLength(200, "Special requests can be at most 200 characters.");
+            DomainValidation<bool>.Ensure(Enum.IsDefined(kind)).IsTrue("Unknown booking kind.");
 
             Code = code;
             Customer = customer;
@@ -41,6 +44,7 @@ namespace DineBook.Domain.Entities
             StartsAt = startsAt;
             DurationMinutes = durationMinutes;
             SpecialRequests = (specialRequests ?? string.Empty).Trim();
+            Kind = kind;
             Status = ReservationStatus.Confirmed;
         }
 
@@ -51,7 +55,11 @@ namespace DineBook.Domain.Entities
 
         public long ApplicationUserId { get; private set; }
 
+        // The main table: the first table of HeldTables
         public long TableId { get; internal set; }
+
+        // Standard, large party or family party. Decides the rules (see ReservationRules.KindFor).
+        public ReservationKind Kind { get; private set; }
 
         public int Guests { get; private set; }
 
@@ -89,6 +97,12 @@ namespace DineBook.Domain.Entities
 
         public virtual Table Table { get; private set; }
 
+        // Every table this booking holds. A party can hold several combined tables.
+        private readonly List<ReservationTable> _heldTables = [];
+        public IReadOnlyCollection<ReservationTable> HeldTables => _heldTables.AsReadOnly();
+
+        public IEnumerable<long> HeldTableIds => _heldTables.Select(h => h.TableId);
+
         private readonly List<Orders> _foodOrders = [];
         public IReadOnlyCollection<Orders> FoodOrders => _foodOrders.AsReadOnly();
 
@@ -102,6 +116,17 @@ namespace DineBook.Domain.Entities
 
         // A new booking that needs a deposit waits for it. It holds no table and is not confirmed until the deposit is paid.
         public void AwaitDeposit() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.PendingPayment, "Only a new booking can wait for its deposit.");
+
+        // A large party's booking waits for the restaurant to confirm it. Its tables are held meanwhile.
+        public void AwaitManagerConfirmation() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.AwaitingManagerConfirmation, "Only a new booking can wait for the restaurant to confirm it.");
+
+        // The manager confirms the party
+        public void ConfirmRequest() => MoveFrom(ReservationStatus.AwaitingManagerConfirmation, ReservationStatus.Confirmed, "Only a booking waiting for the restaurant to confirm it can be confirmed.");
+
+        // The manager declines the party, or the customer cancels it. Its tables are released.
+        public void CancelRequest() => MoveFrom(ReservationStatus.AwaitingManagerConfirmation, ReservationStatus.Cancelled, "Only a booking waiting for the restaurant to confirm it can be cancelled.");
+
+        public bool IsAwaitingManagerConfirmation => Status == ReservationStatus.AwaitingManagerConfirmation;
 
         // The deposit is paid and the table is still free
         public void ConfirmDeposit() => MoveFrom(ReservationStatus.PendingPayment, ReservationStatus.Confirmed, "Only a booking waiting for its deposit can be confirmed.");
@@ -121,7 +146,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(CanCustomerChange(nowLocal)).IsTrue(CutoffMessage);
 
         // A booking awaiting its deposit can be cancelled at any time: nothing was confirmed or paid
-        public bool CanCustomerCancel(DateTime nowLocal) => IsAwaitingDeposit || CanCustomerChange(nowLocal);
+        public bool CanCustomerCancel(DateTime nowLocal) => IsAwaitingDeposit || IsAwaitingManagerConfirmation || CanCustomerChange(nowLocal);
 
         public void CancelByCustomer(DateTime nowLocal)
         {
@@ -131,20 +156,39 @@ namespace DineBook.Domain.Entities
                 return;
             }
 
+            if (IsAwaitingManagerConfirmation)
+            {
+                CancelRequest();
+                return;
+            }
+
             EnsureCustomerCanChange(nowLocal);
             Cancel();
         }
 
-        // The service passes a table that is free for the slot and seats the new party size
+        // The service passes a table that is free for the slot and seats the new party size. Only standard bookings change party.
         public void ChangeParty(int guests, Table table, DateTime nowLocal)
         {
             EnsureCustomerCanChange(nowLocal);
+            DomainValidation<bool>.Ensure(Kind == ReservationKind.Standard).IsTrue("To change a party of 11 or more, please call the restaurant.");
             DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
             DomainValidation<Table>.Ensure(table, nameof(table)).IsNotNull();
             DomainValidation<bool>.Ensure(table.Capacity >= guests).IsTrue("That table is too small for this party.");
 
             Guests = guests;
-            TableId = table.Id;
+            HoldTables(new[] { table });
+        }
+
+        // Replaces the held tables. The first table becomes the main table. Called by Restaurant.AddReservation and ChangeParty.
+        internal void HoldTables(IReadOnlyList<Table> tables)
+        {
+            DomainValidation<bool>.Ensure(tables.Count > 0).IsTrue("A booking needs at least one table.");
+
+            _heldTables.Clear();
+            foreach (var table in tables)
+                _heldTables.Add(new ReservationTable(table));
+
+            TableId = tables[0].Id;
         }
 
         public void ChangeSpecialRequests(string specialRequests, DateTime nowLocal)

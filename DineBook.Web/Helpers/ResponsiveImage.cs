@@ -44,6 +44,14 @@ namespace DineBook.Web.Helpers
                 return HtmlString.Empty;
             }
 
+            // A sample drawing is swapped for its real photo. The drawing becomes the fallback.
+            var photo = RealPhotos.Dish(src);
+            if (!string.Equals(photo, src, StringComparison.Ordinal))
+            {
+                fallback = src;
+                src = photo;
+            }
+
             var encoder = HtmlEncoder.Default;
             var html = new StringBuilder();
             var convertible = IsConvertible(src);

@@ -36,24 +36,35 @@ else
                 {
                     <tr>
                         <td>
-                            <form method="post" asp-page-handler="Rename" class="d-flex gap-2" data-submit-once>
+                            <form method="post" asp-page-handler="Rename" class="d-flex gap-2 align-items-center" data-submit-once>
                                 <input type="hidden" name="tableId" value="@table.Id" />
                                 <input name="label" class="form-control form-control-sm" value="@table.Label" maxlength="20" aria-label="Label of table @table.Label" required />
                                 <button class="btn btn-sm btn-outline-primary">Rename</button>
+                                @if (table.IsPrivateDining)
+                                {
+                                    <span class="badge text-bg-info text-nowrap">Private room</span>
+                                }
                             </form>
                         </td>
                         <td>
                             <form method="post" asp-page-handler="Capacity" class="d-flex gap-2" data-submit-once>
                                 <input type="hidden" name="tableId" value="@table.Id" />
-                                <input name="capacity" type="number" min="1" max="20" class="form-control form-control-sm" style="max-width: 6rem;" value="@table.Capacity" aria-label="Seats for table @table.Label" required />
+                                <input name="capacity" type="number" min="1" max="40" class="form-control form-control-sm" style="max-width: 6rem;" value="@table.Capacity" aria-label="Seats for table @table.Label" required />
                                 <button class="btn btn-sm btn-outline-primary">Save</button>
                             </form>
                         </td>
                         <td>
-                            <form method="post" asp-page-handler="Remove" data-submit-once>
-                                <input type="hidden" name="tableId" value="@table.Id" />
-                                <button class="btn btn-sm btn-outline-danger">Remove</button>
-                            </form>
+                            <div class="d-flex flex-wrap gap-1">
+                                <form method="post" asp-page-handler="Private" data-submit-once>
+                                    <input type="hidden" name="tableId" value="@table.Id" />
+                                    <input type="hidden" name="isPrivateDining" value="@(table.IsPrivateDining ? "false" : "true")" />
+                                    <button class="btn btn-sm btn-outline-secondary">@(table.IsPrivateDining ? "Make standard" : "Make private room")</button>
+                                </form>
+                                <form method="post" asp-page-handler="Remove" data-submit-once>
+                                    <input type="hidden" name="tableId" value="@table.Id" />
+                                    <button class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 }
@@ -61,23 +72,53 @@ else
         </table>
     </div>
 
-    <div class="card shadow-sm" style="max-width: 32rem;">
-        <div class="card-body p-4">
-            <h2 class="h5">Add a table to @Model.Workspace.Current.Name</h2>
-            <form method="post" asp-page-handler="Add" class="row g-2 align-items-end" data-submit-once>
-                <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
-                <div class="col-sm-6">
-                    <label class="form-label" for="new-label">Label</label>
-                    <input id="new-label" name="label" class="form-control" maxlength="20" required />
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5">Add a table to @Model.Workspace.Current.Name</h2>
+                    <form method="post" asp-page-handler="Add" class="row g-2 align-items-end" data-submit-once>
+                        <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
+                        <div class="col-sm-6">
+                            <label class="form-label" for="new-label">Label</label>
+                            <input id="new-label" name="label" class="form-control" maxlength="20" required />
+                        </div>
+                        <div class="col-sm-3">
+                            <label class="form-label" for="new-capacity">Seats</label>
+                            <input id="new-capacity" name="capacity" type="number" min="1" max="40" value="2" class="form-control" required />
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-brand w-100">Add</button>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="new-private" name="privateDining" value="true" />
+                                <label class="form-check-label" for="new-private">Private dining room (any size up to 40)</label>
+                            </div>
+                            <div class="form-text">A standard table must seat one of the table sizes below.</div>
+                        </div>
+                    </form>
                 </div>
-                <div class="col-sm-3">
-                    <label class="form-label" for="new-capacity">Seats</label>
-                    <input id="new-capacity" name="capacity" type="number" min="1" max="20" value="2" class="form-control" required />
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5">Table sizes at @Model.Workspace.Current.Name</h2>
+                    <p class="small text-muted">Standard tables seat one of these numbers of guests, separated by commas.</p>
+                    <form method="post" asp-page-handler="Sizes" class="row g-2 align-items-end" data-submit-once>
+                        <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
+                        <div class="col-sm-9">
+                            <label class="form-label" for="table-sizes">Seats per table</label>
+                            <input id="table-sizes" name="sizes" class="form-control" value="@Model.Workspace.Current.TableCapacities" maxlength="100" required />
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-outline-primary w-100">Save</button>
+                        </div>
+                    </form>
                 </div>
-                <div class="col-sm-3">
-                    <button type="submit" class="btn btn-brand w-100">Add</button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 }

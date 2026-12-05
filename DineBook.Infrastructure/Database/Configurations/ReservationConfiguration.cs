@@ -9,7 +9,8 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Reservation> builder)
         {
             builder.ToTable(nameof(Reservation));
-            builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
+            builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(40).IsRequired();
+            builder.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20).IsRequired();
 
             // Many bookings belong to one restaurant
             builder.HasOne(x => x.Restaurant)
@@ -29,6 +30,7 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.Navigation(nameof(Reservation.FoodOrders)).UsePropertyAccessMode(PropertyAccessMode.Field);
+            builder.Navigation(nameof(Reservation.HeldTables)).UsePropertyAccessMode(PropertyAccessMode.Field);
 
             builder.HasIndex(x => new { x.RestaurantId, x.StartsAt });
 
@@ -37,6 +39,7 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // Computed from other columns, not stored
             builder.Ignore(x => x.EndsAt);
+            builder.Ignore(x => x.HeldTableIds);
             builder.Ignore(x => x.CustomerName);
             builder.Ignore(x => x.CustomerPhone);
             builder.Ignore(x => x.CustomerEmail);

@@ -158,6 +158,12 @@ namespace DineBook.Web.Pages
                     id
                 });
             }
+            catch (DomainException ex)
+            {
+                // A refused rule has a message the customer can act on
+                ToastError(ex.Message);
+                return Page();
+            }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // Log the error, but never the email or phone

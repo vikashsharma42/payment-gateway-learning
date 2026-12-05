@@ -931,6 +931,7 @@ namespace DineBook.Application.Services
         {
             var booking = await _db.Reservations
                 .Include(r => r.Customer)
+                .Include(r => r.HeldTables)
                 .FirstOrDefaultAsync(r => r.Id == reservationId, ct)
                 ?? throw new DomainException("Booking not found.");
 
@@ -961,9 +962,12 @@ namespace DineBook.Application.Services
         private async Task<bool> TableTakenAsync(Reservation booking, CancellationToken ct)
         {
             var end = booking.StartsAt.AddMinutes(booking.DurationMinutes);
+            var tableIds = booking.HeldTables.Select(h => h.TableId).ToList();
             var others = await _db.Reservations.AsNoTracking()
-                .Where(r => r.RestaurantId == booking.RestaurantId && r.TableId == booking.TableId && r.Id != booking.Id
-                    && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated)
+                .Where(r => r.RestaurantId == booking.RestaurantId && r.Id != booking.Id
+                    && r.HeldTables.Any(h => tableIds.Contains(h.TableId))
+                    && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
+                        || r.Status == ReservationStatus.AwaitingManagerConfirmation)
                     && r.StartsAt >= booking.StartsAt.AddDays(-1) && r.StartsAt < end)
                 .Select(r => new { r.StartsAt, r.DurationMinutes })
                 .ToListAsync(ct);

@@ -54,5 +54,11 @@ namespace DineBook.Web.Pages.Manager
 
         public Task<IActionResult> OnPostNoShowAsync(long reservationId, CancellationToken ct) =>
             RunAsync(ws => _reservations.MarkNoShowAsync(ws.Restaurant.Id, reservationId, ct), "Marked as no-show.", ct);
+
+        public Task<IActionResult> OnPostConfirmPartyAsync(long reservationId, CancellationToken ct) =>
+            RunAsync(ws => _reservations.ConfirmPartyRequestAsync(ws.Restaurant.Id, reservationId, ct), "Party confirmed. The guest has been emailed.", ct);
+
+        public Task<IActionResult> OnPostDeclinePartyAsync(long reservationId, CancellationToken ct) =>
+            RunAsync(ws => _reservations.DeclinePartyRequestAsync(ws.Restaurant.Id, reservationId, ct), "Party declined. Its tables are released.", ct);
     }
 }

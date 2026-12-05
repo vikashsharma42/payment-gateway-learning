@@ -52,7 +52,7 @@
                                         <div class="d-flex align-items-center gap-3">
                                             @if (!string.IsNullOrWhiteSpace(imageUrl))
                                             {
-                                                <img class="dish-img" src="@imageUrl" alt="@line.ItemName" loading="lazy" style="width:64px;height:64px;flex-basis:64px;" />
+                                                <img class="dish-img" src="@DineBook.Web.Helpers.RealPhotos.Dish(imageUrl)" alt="@line.ItemName" loading="lazy" style="width:64px;height:64px;flex-basis:64px;" />
                                             }
                                             else
                                             {

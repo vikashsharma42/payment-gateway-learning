@@ -107,8 +107,10 @@ namespace DineBook.Application.Services
         public async Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(long restaurantId, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default)
         {
             var policy = _options.ToPolicy();
-            if (guests < 1 || guests > policy.MaxGuests)
-                throw new DomainException($"Please choose between 1 and {policy.MaxGuests} guests for your party.");
+            if (guests < 1 || guests > policy.MaxPartyGuests)
+                throw new DomainException($"Please choose between 1 and {policy.MaxPartyGuests} guests for your party.");
+
+            var kind = ReservationRules.KindFor(guests, policy);
 
             var restaurant = await GetRestaurantAsync(restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
@@ -137,7 +139,7 @@ namespace DineBook.Application.Services
                 if (start < now.AddMinutes(policy.MinNoticeMinutes))
                     continue;
 
-                if (ReservationRules.PickTable(tables, existing, guests, start, policy.DurationMinutes) is not null)
+                if (ReservationRules.PickTables(tables, existing, guests, start, policy.DurationMinutes, kind).Count > 0)
                     slots.Add(start);
             }
 
@@ -160,6 +162,7 @@ namespace DineBook.Application.Services
             ReservationRules.EnsureBookable(restaurant, policy, request.Guests, request.StartsAt, LocalNow());
             EnsureLocationOpen(restaurant, request.LocationId);
             var tables = TablesFor(restaurant, request.LocationId);
+            var kind = ReservationRules.KindFor(request.Guests, policy);
 
             Reservation reservation = null;
 
@@ -186,6 +189,7 @@ namespace DineBook.Application.Services
                     .Where(r => r.ApplicationUserId == customer.Id
                                 && r.RestaurantId == restaurant.Id
                                 && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
+                                    || r.Status == ReservationStatus.AwaitingManagerConfirmation
                                     || (r.Status == ReservationStatus.PendingPayment && r.CreatedDateTime >= pendingSince))
                                 && r.StartsAt >= request.StartsAt - LookBack
                                 && r.StartsAt < request.StartsAt.AddMinutes(policy.DurationMinutes))
@@ -194,13 +198,18 @@ namespace DineBook.Application.Services
                 if (guestBookings.Any(r => ReservationRules.Overlaps(r.StartsAt, r.DurationMinutes, request.StartsAt, policy.DurationMinutes)))
                     throw new DomainException("You already have a booking at this time. Check your bookings before booking again.");
 
-                var table = ReservationRules.PickTable(
+                var pickedTables = ReservationRules.PickTables(
                     tables,
                     existing,
                     request.Guests,
                     request.StartsAt,
-                    policy.DurationMinutes)
-                    ?? throw new DomainException("Sorry, no table is free at that time for your party size. Please try another time.");
+                    policy.DurationMinutes,
+                    kind);
+
+                if (pickedTables.Count == 0)
+                    throw new DomainException(kind == ReservationKind.Standard
+                        ? "Sorry, no table is free at that time for your party size. Please try another time."
+                        : $"Sorry, we can't seat a party of {request.Guests} at that time. Please try another time or call the restaurant.");
 
                 var newReservation = new Reservation(
                     await NewCodeAsync(ct),
@@ -208,14 +217,19 @@ namespace DineBook.Application.Services
                     request.Guests,
                     request.StartsAt,
                     policy.DurationMinutes,
-                    request.SpecialRequests);
+                    request.SpecialRequests,
+                    kind);
 
-                // With a deposit, the booking waits for payment. It is confirmed, and the table is kept, only when the deposit is paid.
-                if (_options.BookingAdvance > 0m)
+                // With a deposit, a standard booking waits for payment. It is confirmed, and the table is kept, only when the deposit is paid.
+                if (kind == ReservationKind.Standard && _options.BookingAdvance > 0m)
                     newReservation.AwaitDeposit();
 
-                // The restaurant checks the table and that the customer is registered with it
-                restaurant.AddReservation(table.Id, newReservation);
+                // A party of 11 or more waits for the restaurant to confirm it. Its tables are held meanwhile. No deposit.
+                if (kind != ReservationKind.Standard)
+                    newReservation.AwaitManagerConfirmation();
+
+                // The restaurant checks the tables and that the customer is registered with it
+                restaurant.AddReservation(pickedTables.Select(t => t.Id), newReservation);
 
                 _db.Reservations.Add(newReservation);
 
@@ -316,7 +330,7 @@ namespace DineBook.Application.Services
             var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
             var now = LocalNow();
 
-            var reservation = await _db.Reservations.Include(r => r.Customer)
+            var reservation = await _db.Reservations.Include(r => r.Customer).Include(r => r.HeldTables)
                 .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct)
                 ?? throw new DomainException("We couldn't find that booking on your account.");
 
@@ -330,6 +344,10 @@ namespace DineBook.Application.Services
 
             reservation.EnsureCustomerCanChange(now);
 
+            if (partyChanged && reservation.Kind != ReservationKind.Standard)
+                throw new DomainException("To change a party of 11 or more, please call the restaurant.");
+
+            // Online changes are limited to the online party size
             if (partyChanged && (guests < 1 || guests > policy.MaxGuests))
                 throw new DomainException($"Please choose between 1 and {policy.MaxGuests} guests for your party.");
 
@@ -359,7 +377,8 @@ namespace DineBook.Application.Services
                     // The booking's own table must not count as taken by itself
                     var others = existing.Where(r => r.Id != reservation.Id).ToList();
 
-                    var table = ReservationRules.PickTable(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes)
+                    var table = ReservationRules.PickTables(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes, ReservationKind.Standard)
+                        .FirstOrDefault()
                         ?? throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");
 
                     reservation.ChangeParty(guests, table, now);
@@ -381,23 +400,78 @@ namespace DineBook.Application.Services
             ChangeStatusAsync(restaurantId, reservationId, r =>
             {
                 r.Seat();
-                r.Table.Occupy();
+
+                // A party seated across combined tables occupies all of them
+                foreach (var held in r.HeldTables)
+                    held.Table.Occupy();
             }, ct);
 
         public Task CompleteAsync(long restaurantId, long reservationId, CancellationToken ct = default) =>
             ChangeStatusAsync(restaurantId, reservationId, r =>
             {
                 r.Complete();
-                r.Table.Release();
+
+                foreach (var held in r.HeldTables)
+                    held.Table.Release();
             }, ct);
 
         public Task MarkNoShowAsync(long restaurantId, long reservationId, CancellationToken ct = default) =>
             ChangeStatusAsync(restaurantId, reservationId, r => r.MarkNoShow(), ct);
 
+        // Manager confirms a party of 11 or more. Its tables were held when it was asked for, so only the status changes.
+        public async Task ConfirmPartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default)
+        {
+            var reservation = await LoadPartyRequestAsync(restaurantId, reservationId, ct);
+            reservation.ConfirmRequest();
+            await _db.SaveChangesAsync(ct);
+
+            var restaurantName = await RestaurantNameAsync(restaurantId, ct);
+            await SendSafelyAsync(
+                new ReservationConfirmedEmailModel(
+                    reservation.CustomerEmail,
+                    reservation.CustomerName,
+                    restaurantName,
+                    reservation.Code,
+                    reservation.StartsAt,
+                    reservation.Guests),
+                ct);
+        }
+
+        // Manager declines a party of 11 or more. Its tables are released.
+        public async Task DeclinePartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default)
+        {
+            var reservation = await LoadPartyRequestAsync(restaurantId, reservationId, ct);
+            reservation.CancelRequest();
+            await _db.SaveChangesAsync(ct);
+
+            var restaurantName = await RestaurantNameAsync(restaurantId, ct);
+            await SendSafelyAsync(
+                new ReservationCancelledEmailModel(
+                    reservation.CustomerEmail,
+                    reservation.CustomerName,
+                    restaurantName,
+                    reservation.Code,
+                    reservation.StartsAt),
+                ct);
+        }
+
+        private async Task<Reservation> LoadPartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct) =>
+            await _db.Reservations.Include(r => r.Customer)
+                .FirstOrDefaultAsync(r => r.Id == reservationId && r.RestaurantId == restaurantId, ct)
+            ?? throw new DomainException("Booking not found.");
+
+        private async Task<string> RestaurantNameAsync(long restaurantId, CancellationToken ct) =>
+            await _db.Restaurants.AsNoTracking()
+                .Where(r => r.Id == restaurantId)
+                .Select(r => r.Name)
+                .FirstOrDefaultAsync(ct)
+            ?? "your restaurant";
+
         private async Task ChangeStatusAsync(long restaurantId, long reservationId, Action<Reservation> change, CancellationToken ct)
         {
             // Tables removed since the booking are still needed to seat, release or close it
-            var reservation = await _db.Reservations.IgnoreQueryFilters().Include(r => r.Table)
+            var reservation = await _db.Reservations.IgnoreQueryFilters()
+                .Include(r => r.HeldTables).ThenInclude(h => h.Table)
                 .FirstOrDefaultAsync(r => r.Id == reservationId && r.RestaurantId == restaurantId, ct)
                 ?? throw new DomainException("Booking not found.");
 
@@ -408,10 +482,12 @@ namespace DineBook.Application.Services
         private Task<List<Reservation>> LoadBlockingAsync(
             long restaurantId, DateTime from, DateTime to, CancellationToken ct) =>
             _db.Reservations
+                .Include(r => r.HeldTables)
                 .Where(r => r.RestaurantId == restaurantId
                             && r.StartsAt >= from
                             && r.StartsAt < to
-                            && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated))
+                            && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
+                                || r.Status == ReservationStatus.AwaitingManagerConfirmation))
                 .ToListAsync(ct);
 
         private async Task<string> NewCodeAsync(CancellationToken ct)

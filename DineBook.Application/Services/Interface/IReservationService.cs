@@ -44,6 +44,12 @@ namespace DineBook.Application.Services.Interface
         Task<Reservation> UpdateOwnBookingAsync(long customerId, string code, int guests, string specialRequests, CancellationToken ct = default);
 
         /// <summary>Staff: guests have arrived. The table becomes occupied.</summary>
+        /// <summary>Manager: confirms a party of 11 or more. Its tables are already held.</summary>
+        Task ConfirmPartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default);
+
+        /// <summary>Manager: declines a party of 11 or more and releases its tables.</summary>
+        Task DeclinePartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default);
+
         Task SeatAsync(long restaurantId, long reservationId, CancellationToken ct = default);
 
         /// <summary>Staff: the visit is over. The table is released.</summary>

@@ -6,5 +6,7 @@ namespace DineBook.Domain.Entities
         int MinNoticeMinutes,
         int MaxAdvanceDays,
         int DurationMinutes,
-        int SlotMinutes);
+        int SlotMinutes,
+        int MaxPartyGuests,
+        int FamilyPartyMinGuests);
 }

@@ -7,15 +7,21 @@ namespace DineBook.Domain.Entities
 {
     // A table inside one location of a restaurant. Added through Restaurant.AddTable, which keeps labels unique per location.
     // Removal is a soft delete, so past bookings keep their table.
+    // A standard table seats one of its location's table sizes (Location.AllowedTableCapacities). A private dining room
+    // can seat any number up to MaxSeats, and is offered to family parties.
     public class Table : Entity, IAuditableEntity
     {
-        public Table(string label, int capacity)
+        // Largest party a single table or private room can seat. A family party can be up to this size.
+        public const int MaxSeats = 40;
+
+        public Table(string label, int capacity, bool isPrivateDining = false)
         {
             DomainValidation<string>.Ensure(label).IsNotNullOrWhiteSpace().HasMaxLength(20);
-            DomainValidation<int>.Ensure(capacity).IsBetween(1, 20, "Table capacity must be between 1 and 20 guests.");
+            DomainValidation<int>.Ensure(capacity).IsBetween(1, MaxSeats, $"Table capacity must be between 1 and {MaxSeats} guests.");
 
             Label = label.Trim();
             Capacity = capacity;
+            IsPrivateDining = isPrivateDining;
             Location = string.Empty;
             Status = TableStatus.Available;
         }
@@ -28,6 +34,9 @@ namespace DineBook.Domain.Entities
         public string Label { get; private set; }
 
         public int Capacity { get; private set; }
+
+        // True for a private dining room. Family parties are seated here first.
+        public bool IsPrivateDining { get; private set; }
 
         // Name of the location this table is at. Set by Restaurant.AddTable.
         public string Location { get; private set; }
@@ -80,11 +89,15 @@ namespace DineBook.Domain.Entities
                 Status = TableStatus.Available;
         }
 
+        // The size rule for standard tables is checked by Restaurant.ChangeTableCapacity, which knows the location
         public void ChangeCapacity(int capacity)
         {
-            DomainValidation<int>.Ensure(capacity).IsBetween(1, 20, "Table capacity must be between 1 and 20 guests.");
+            DomainValidation<int>.Ensure(capacity).IsBetween(1, MaxSeats, $"Table capacity must be between 1 and {MaxSeats} guests.");
             Capacity = capacity;
         }
+
+        // Called by Restaurant.SetTablePrivateDining, which checks the size rule first
+        internal void SetPrivateDining(bool value) => IsPrivateDining = value;
 
         // Called by Location.Rename so the copied location name stays current
         internal void SetLocationName(string name) => Location = name;

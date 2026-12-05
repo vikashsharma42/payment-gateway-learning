@@ -250,6 +250,9 @@ namespace DineBook.Domain.Entities
             var location = _locations.FirstOrDefault(l => l.Id == locationId)
                 ?? throw new DomainException("Location not found.");
 
+            DomainValidation<bool>.Ensure(table.IsPrivateDining || location.AllowsTableCapacity(table.Capacity))
+                .IsTrue($"Tables at this location seat {string.Join(", ", location.AllowedTableCapacities)}. A private dining room can seat any number up to {Table.MaxSeats}.");
+
             DomainValidation<bool>.Ensure(
                 _tables.Any(t => t.LocationId == location.Id && string.Equals(t.Label, table.Label, StringComparison.OrdinalIgnoreCase)))
                 .IsFalse("A table with this label already exists at this location.");
@@ -304,20 +307,67 @@ namespace DineBook.Domain.Entities
             _menuItems.Add(menuItem);
         }
 
-        // The table must belong to this restaurant, and the customer must be registered with this restaurant
-        public void AddReservation(long tableId, Reservation reservation)
+        // Tables for a standard booking or a party: they must belong to this restaurant, be in service, be at one location
+        // and together seat the party. The first table is the main table. The customer must be registered with this restaurant.
+        public void AddReservation(IEnumerable<long> tableIds, Reservation reservation)
         {
             DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
 
-            var table = _tables.FirstOrDefault(t => t.Id == tableId)
-                ?? throw new DomainException("Table not found.");
-            DomainValidation<bool>.Ensure(table.IsActive).IsTrue("This table is out of service.");
+            var tables = tableIds.Select(id => _tables.FirstOrDefault(t => t.Id == id)
+                ?? throw new DomainException("Table not found.")).ToList();
+
+            DomainValidation<bool>.Ensure(tables.Count > 0).IsTrue("A booking needs at least one table.");
+            DomainValidation<bool>.Ensure(tables.All(t => t.IsActive)).IsTrue("This table is out of service.");
+            DomainValidation<bool>.Ensure(tables.All(t => t.LocationId == tables[0].LocationId)).IsTrue("Tables for one booking must be at the same location.");
+            DomainValidation<bool>.Ensure(tables.Sum(t => t.Capacity) >= reservation.Guests).IsTrue("Those tables cannot seat this party.");
             DomainValidation<bool>.Ensure(reservation.Customer?.RestaurantId == Id)
                 .IsTrue("You can only book at restaurants you are registered with.");
 
             reservation.RestaurantId = Id;
-            reservation.TableId = tableId;
+            reservation.HoldTables(tables);
             _reservations.Add(reservation);
+        }
+
+        // Changes the seats of a table. A standard table must keep one of its location's sizes; a private room can take any size.
+        public void ChangeTableCapacity(long tableId, int capacity)
+        {
+            var table = _tables.FirstOrDefault(t => t.Id == tableId)
+                ?? throw new DomainException("Table not found.");
+            var location = FindLocation(table.LocationId);
+
+            DomainValidation<bool>.Ensure(table.IsPrivateDining || location.AllowsTableCapacity(capacity))
+                .IsTrue($"Tables at this location seat {string.Join(", ", location.AllowedTableCapacities)}. A private dining room can seat any number up to {Table.MaxSeats}.");
+
+            table.ChangeCapacity(capacity);
+        }
+
+        // Turns a table into a private dining room or back. A standard table must still have one of its location's sizes.
+        public void SetTablePrivateDining(long tableId, bool isPrivateDining)
+        {
+            var table = _tables.FirstOrDefault(t => t.Id == tableId)
+                ?? throw new DomainException("Table not found.");
+
+            if (!isPrivateDining)
+            {
+                var location = FindLocation(table.LocationId);
+                DomainValidation<bool>.Ensure(location.AllowsTableCapacity(table.Capacity))
+                    .IsTrue($"A table seating {table.Capacity} is not one of this location's table sizes. Change its seats first.");
+            }
+
+            table.SetPrivateDining(isPrivateDining);
+        }
+
+        // Replaces the standard table sizes of one location. Existing standard tables must keep a listed size.
+        public void SetLocationTableCapacities(long locationId, IEnumerable<int> sizes)
+        {
+            var location = FindLocation(locationId);
+            var newSizes = sizes?.ToList() ?? new List<int>();
+
+            var stranded = _tables.FirstOrDefault(t => t.LocationId == locationId && !t.IsPrivateDining && !newSizes.Contains(t.Capacity));
+            DomainValidation<bool>.Ensure(stranded is null)
+                .IsTrue(stranded is null ? string.Empty : $"Table {stranded.Label} seats {stranded.Capacity}. Keep that size in the list, or change the table's seats first.");
+
+            location.SetTableCapacities(newSizes);
         }
     }
 }

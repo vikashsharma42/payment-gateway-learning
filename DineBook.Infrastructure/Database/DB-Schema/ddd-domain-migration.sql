@@ -38,7 +38,7 @@ IF EXISTS
     SELECT 1 FROM sys.tables
     WHERE schema_id = SCHEMA_ID(N'dbo')
       AND name IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                   N'MenuItem', N'Reservation', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                   N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 )
     THROW 51002, 'One or more DineBook tables already exist. Do not rerun this script on a partly created schema.', 1;
 
@@ -109,6 +109,7 @@ BEGIN TRY
         IsDefault       BIT            NOT NULL CONSTRAINT DF_Location_IsDefault DEFAULT (0),
         Phone           NVARCHAR(15)   NULL,
         IsActive        BIT            NOT NULL,
+        TableCapacities NVARCHAR(100)  NOT NULL CONSTRAINT DF_Location_TableCapacities DEFAULT (N'1,2,4,6,8,10'),
         Street          NVARCHAR(200)  NOT NULL,
         City            NVARCHAR(100)  NOT NULL,
         State           NVARCHAR(100)  NOT NULL,
@@ -130,6 +131,7 @@ BEGIN TRY
         LocationId      BIGINT         NOT NULL,
         Label           NVARCHAR(20)   NOT NULL,
         Capacity        INT            NOT NULL,
+        IsPrivateDining BIT            NOT NULL CONSTRAINT DF_Table_IsPrivateDining DEFAULT (0),
         Location        NVARCHAR(100)  NOT NULL,
         Status          NVARCHAR(20)   NOT NULL,
         IsDeleted       BIT            NOT NULL,
@@ -140,7 +142,7 @@ BEGIN TRY
         UpdatedBy       NVARCHAR(256)  NULL,
         CONSTRAINT FK_Table_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
         CONSTRAINT FK_Table_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
-        CONSTRAINT CK_Table_Capacity CHECK (Capacity BETWEEN 1 AND 20),
+        CONSTRAINT CK_Table_Capacity CHECK (Capacity BETWEEN 1 AND 40),
         CONSTRAINT CK_Table_Status CHECK (Status IN (N'Available', N'Occupied', N'OutOfService'))
     );
     CREATE UNIQUE INDEX IX_Table_Location_Label ON dbo.[Table] (LocationId, Label) WHERE IsDeleted = 0;
@@ -199,7 +201,8 @@ BEGIN TRY
         StartsAt          DATETIME2(7)   NOT NULL,
         DurationMinutes   INT            NOT NULL,
         SpecialRequests   NVARCHAR(200)  NULL,
-        Status            NVARCHAR(20)   NOT NULL,
+        Status            NVARCHAR(40)   NOT NULL,
+        Kind              NVARCHAR(20)   NOT NULL CONSTRAINT DF_Reservation_Kind DEFAULT (N'Standard'),
         CreatedDateTime   DATETIMEOFFSET NOT NULL,
         CreatedBy         NVARCHAR(256)  NULL,
         UpdatedDateTime   DATETIMEOFFSET NOT NULL,
@@ -209,11 +212,24 @@ BEGIN TRY
         CONSTRAINT FK_Reservation_Table FOREIGN KEY (TableId) REFERENCES dbo.[Table] (Id),
         CONSTRAINT CK_Reservation_Guests CHECK (Guests >= 1),
         CONSTRAINT CK_Reservation_Duration CHECK (DurationMinutes >= 30),
-        CONSTRAINT CK_Reservation_Status CHECK (Status IN (N'Confirmed', N'Seated', N'Completed', N'Cancelled', N'NoShow', N'PendingPayment'))
+        CONSTRAINT CK_Reservation_Status CHECK (Status IN (N'Confirmed', N'Seated', N'Completed', N'Cancelled', N'NoShow', N'PendingPayment', N'AwaitingManagerConfirmation')),
+        CONSTRAINT CK_Reservation_Kind CHECK (Kind IN (N'Standard', N'LargeParty', N'FamilyParty'))
     );
     CREATE UNIQUE INDEX IX_Reservation_Code ON dbo.Reservation (Code);
     CREATE INDEX IX_Reservation_Restaurant_StartsAt ON dbo.Reservation (RestaurantId, StartsAt);
     CREATE INDEX IX_Reservation_ApplicationUserId ON dbo.Reservation (ApplicationUserId);
+
+    /* ReservationTable: the tables a booking holds. A party can hold combined tables. TableId on Reservation is the main table. */
+    CREATE TABLE dbo.ReservationTable
+    (
+        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ReservationTable PRIMARY KEY,
+        ReservationId   BIGINT NOT NULL,
+        TableId         BIGINT NOT NULL,
+        CONSTRAINT FK_ReservationTable_Reservation FOREIGN KEY (ReservationId) REFERENCES dbo.Reservation (Id) ON DELETE CASCADE,
+        CONSTRAINT FK_ReservationTable_Table FOREIGN KEY (TableId) REFERENCES dbo.[Table] (Id)
+    );
+    CREATE UNIQUE INDEX IX_ReservationTable_Reservation_Table ON dbo.ReservationTable (ReservationId, TableId);
+    CREATE INDEX IX_ReservationTable_TableId ON dbo.ReservationTable (TableId);
 
     /* Orders (food order for one booking). OrderNo is created by OrderNumberHelper. */
     CREATE TABLE dbo.Orders
@@ -378,6 +394,6 @@ SELECT TABLE_SCHEMA, TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE = 'BASE TABLE'
   AND TABLE_NAME IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                     N'MenuItem', N'Reservation', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                     N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 ORDER BY TABLE_NAME;
 GO

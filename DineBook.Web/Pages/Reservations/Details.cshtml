@@ -10,11 +10,14 @@
         DineBook.Domain.Enums.ReservationStatus.Seated => "text-bg-primary",
         DineBook.Domain.Enums.ReservationStatus.Completed => "text-bg-secondary",
         DineBook.Domain.Enums.ReservationStatus.PendingPayment => "text-bg-warning",
+        DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation => "text-bg-warning",
         _ => "text-bg-danger"
     };
     var statusLabel = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment
         ? "Awaiting deposit"
-        : Model.Reservation.Status.ToString();
+        : Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation
+            ? "Awaiting restaurant confirmation"
+            : Model.Reservation.Status.ToString();
     var isConfirmed = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed;
 }
 
@@ -60,6 +63,13 @@
                     <h2 class="h6">Pay your booking deposit</h2>
                     <p class="small text-muted">Pay the @Money.Inr(Model.BookingAdvance) deposit to secure your table. It is deducted from your food bill.</p>
                     <a class="btn btn-brand btn-lg w-100" asp-page="/Reservations/Deposit" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-code="@Model.Reservation.Code">Pay @Money.Inr(Model.BookingAdvance)</a>
+                    @if (Model.Reservation.IsAwaitingDeposit)
+                    {
+                        <form method="post" asp-page-handler="Cancel" class="text-center mt-2" data-submit-once>
+                            <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+                            <button type="submit" class="btn btn-link link-danger btn-sm">Cancel this unpaid booking</button>
+                        </form>
+                    }
                 </div>
             </div>
         }

@@ -2,6 +2,46 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Party bookings, table sizes and private dining rooms (2026-12-05)
+
+- **Built:** No.
+- Table sizes are set per location (default `1,2,4,6,8,10`, stored in `Location.TableCapacities`). A standard table must seat one of them. Manager Tables page: "Table sizes" form; changing a size that a standard table uses is refused.
+- Private dining rooms: a table marked as a private room (`Table.IsPrivateDining`) can seat any number up to 40 and is offered first to family parties. Not limited to the table sizes.
+- Online booking stays at `Dining:MaxGuestsPerBooking` (10). Parties of 11 to 19 are large parties and parties from `Dining:FamilyPartyMinGuests` (20) up to `Dining:MaxPartyGuests` (40) are family parties. Both need manager confirmation (status `AwaitingManagerConfirmation`): their tables are held, no deposit is taken, and the manager confirms or declines on `/Manager/Reservations`. Confirm emails the guest; decline releases the tables.
+- A party can hold combined tables (up to 4) when no single table fits. `ReservationTable` holds every table of a booking; `Reservation.TableId` stays the main table. Blocking checks, seating and completion use all held tables.
+- Schema: new `ReservationTable`, `Reservation.Kind`, `Table.IsPrivateDining`, `Location.TableCapacities`, status `AwaitingManagerConfirmation`, and the table capacity check is now 1-40. Existing databases: run `DineBook.Infrastructure/Database/DB-Schema/party-bookings-upgrade.sql` once.
+- Not done: a confirmed large party cannot change its size online (the customer is told to call); a party is not split across two locations; the guest gets no email until the manager confirms.
+- Manual test: see `testing.md` (Booking rows, and the Dining settings line).
+
+## Admin menu management; booking for customers only (2026-12-05)
+
+- **Built:** No.
+- Admin restaurant page: add and rename menu categories; edit a dish's name, description, price and category.
+- Admin, manager and staff accounts see no "Book a table" links and are redirected from the booking page. Staff and manager booking management is unchanged.
+- Admin dashboard no longer shows bookings.
+- Manual test: as admin add a restaurant, location, category and dish, change its price, rename and move it; open a booking address as admin, manager and staff; book as a customer.
+
+## Booking and payment flow fixes (2026-12-05)
+
+- **Built:** No. Found by reading the code.
+- Deposit page: a pending payment session is now tied to its booking, so it can no longer show on another booking's page. A booking whose deposit is paid goes to its details page.
+- Checkout: a refused business rule shows its own message instead of the generic payment error.
+- Booking details: a booking awaiting its deposit can be cancelled.
+- Manual test: start a deposit for booking A, open booking B's deposit page (no pay button for A); cancel an unpaid booking; open the deposit address of a paid booking.
+
+## Seeder: tables for larger parties (2026-12-05)
+
+- **Built:** No.
+- Sample locations had too few large tables (largest: 4 or 6 seats), so bigger parties found no free table. The development seeder now adds G1-G5 (4, 4, 6, 8, 10 seats) to each sample location, on new and existing databases.
+- Manual test: restart in Development, then check free times for 4, 6, 8 and 10 guests at each location.
+
+## Booking page redesign and real photos (2026-12-05)
+
+- **Built:** No. `node --check` on `booking-summary.js` only.
+- Booking page: photo header, restyled day chips, sticky action bar, free times reload automatically after a day or party-size change.
+- Real Wikimedia Commons photos for 11 sample dishes and the restaurant pictures, with the old artwork as fallback ([image-credits.md](image-credits.md)). No database change.
+- Manual test: open a booking page, change guests and date, check times reload; book through to deposit; check photos load and credits.
+
 ## Exception handling and validation: one place for unhandled errors, business rules on a shared filter (2026-12-05)
 
 - **Built:** No. Not compiled in the agent environment. The developer builds on their own machine and runs the steps in testing.md, "Errors and validation (manual)".

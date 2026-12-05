@@ -71,6 +71,16 @@ namespace DineBook.Infrastructure.Database
             new("Bottled Water", "500 ml still water", null, 30m, "bottled-water"),
         ];
 
+        // Larger sample tables, so every location can take any party size up to the default online limit of 10
+        private static readonly (string Label, int Capacity)[] GroupTables =
+        [
+            ("G1", 4),
+            ("G2", 4),
+            ("G3", 6),
+            ("G4", 8),
+            ("G5", 10),
+        ];
+
         public static async Task SeedAsync(ApplicationDbContext db, CancellationToken ct = default)
         {
             if (!await db.Restaurants.AnyAsync(ct))
@@ -107,8 +117,35 @@ namespace DineBook.Infrastructure.Database
                 await db.SaveChangesAsync(ct);
             }
 
+            await SeedGroupTablesAsync(db, "Spice Route", ct);
+            await SeedGroupTablesAsync(db, "Chai & Co.", ct);
+
             await SeedMenuAsync(db, "Spice Route", SpiceRouteMenu, ct);
             await SeedMenuAsync(db, "Chai & Co.", ChaiMenu, ct);
+        }
+
+        // Runs on new and existing databases. A label already used at a location is skipped, removed tables included,
+        // so running again adds nothing and a table the staff removed is not added back.
+        private static async Task SeedGroupTablesAsync(ApplicationDbContext db, string restaurantName, CancellationToken ct)
+        {
+            var restaurant = await db.Restaurants.Include(r => r.Locations).Include(r => r.Tables)
+                .SingleAsync(r => r.Name == restaurantName, ct);
+
+            foreach (var location in restaurant.Locations)
+            {
+                var existing = await db.Tables.IgnoreQueryFilters().AsNoTracking()
+                    .Where(t => t.LocationId == location.Id)
+                    .Select(t => t.Label)
+                    .ToListAsync(ct);
+
+                foreach (var (label, capacity) in GroupTables)
+                {
+                    if (!existing.Contains(label, StringComparer.OrdinalIgnoreCase))
+                        restaurant.AddTable(location.Id, new Table(label, capacity));
+                }
+            }
+
+            await db.SaveChangesAsync(ct);
         }
 
         private static async Task SeedMenuAsync(ApplicationDbContext db, string restaurantName, IEnumerable<SampleDish> dishes, CancellationToken ct)

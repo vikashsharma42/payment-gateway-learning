@@ -61,7 +61,7 @@ HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 | `Site:PublicBaseUrl` | Base address used for the payment return URL |
 | `Admin:Email`, `Admin:Password` | First admin account. Blank in `appsettings.json`. Set both in user-secrets (or `Admin__Email` and `Admin__Password` on a server). |
 | `Cashfree:AppId`, `Cashfree:SecretKey`, `Cashfree:Environment`, `Cashfree:ApiVersion` | Payment gateway (`sandbox` or `production`) |
-| `Dining` section | `TimeZoneId` (default Asia/Kolkata, must exist on the server), `MaxGuestsPerBooking` (10; allowed 1-50), `MinNoticeMinutes` (60; 0-10080), `MaxAdvanceDays` (30; 1-365; also the last day the booking date picker allows), `DefaultDurationMinutes` (90; 30-300), `SlotMinutes` (30; 5-120) |
+| `Dining` section | `TimeZoneId` (default Asia/Kolkata, must exist on the server), `MaxGuestsPerBooking` (10; allowed 1-50), `MaxPartyGuests` (40; up to 40, at least `MaxGuestsPerBooking`), `FamilyPartyMinGuests` (20; above `MaxGuestsPerBooking`), `MinNoticeMinutes` (60; 0-10080), `MaxAdvanceDays` (30; 1-365; also the last day the booking date picker allows), `DefaultDurationMinutes` (90; 30-300), `SlotMinutes` (30; 5-120) |
 | `Email` section | `Enabled`, `SenderEmail`, `SenderName`. `Email:ApiKey` goes in user-secrets. |
 | `DataProtection:KeysPath` | Folder that every server can reach, so sign-in cookies work across servers. Keys are saved only when this is set. |
 | `Proxy:TrustForwardedHeaders` | Set to `true` only behind a trusted reverse proxy, so client addresses come from `X-Forwarded-For` |
@@ -131,6 +131,10 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 | Register and sign in | `/{slug}/Registration`, then `/{slug}/{locationSlug}/login` | Customer lands on the location |
 | Admin sign-in | `/admin/login` | Admin enters; a customer is refused |
 | Booking | `/{slug}/{locationSlug}/book`: date, guests, time | Booking code, then deposit page |
+| Large party | Book 12 guests on a day with enough free tables | Booking shows "Awaiting confirmation", no deposit page; `/Manager/Reservations` shows Confirm party and Decline; Confirm sends the confirmation email and makes it Confirmed |
+| Family party | Book 25 guests; with a private room marked on `/Manager/Tables`, the room is used first | `/Manager/Reservations` shows a "Family party" badge; Decline releases the tables |
+| Table sizes | `/Manager/Tables`: save sizes `1,2,4,6,8,10`; try seats 3 on a standard table; mark a table as a private room and give it 20 seats | Standard table at 3 seats is refused; the private room is accepted |
+| Upgrade script | Run `DB-Schema/party-bookings-upgrade.sql` once on a copy of an existing database | Each existing booking has one `ReservationTable` row; re-running changes nothing |
 | Overlap | Book the same time twice | Second is refused |
 | Deposit | Pay with the test card | Result page shows paid; the booking becomes Confirmed and the confirmation email is sent |
 | Deposit not paid | Book a table, then leave the payment screen (or cancel it) and open `/Customer/Reservations` | Booking shows "Awaiting deposit", is not Confirmed, no confirmation email; the table is not taken; Result page warns that the table is not booked |

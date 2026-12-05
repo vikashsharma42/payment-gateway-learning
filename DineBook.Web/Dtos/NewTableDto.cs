@@ -10,7 +10,7 @@ namespace DineBook.Web.Dtos
         [Display(Name = "Table label")]
         public string TableLabel { get; set; }
 
-        [Range(1, 20, ErrorMessage = "Capacity must be between 1 and 20.")]
+        [Range(1, 40, ErrorMessage = "Capacity must be between 1 and 40.")]
         [Display(Name = "Seats")]
         public int TableCapacity { get; set; } = 2;
     }

@@ -1,6 +1,7 @@
 using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
@@ -32,7 +33,10 @@ namespace DineBook.Web.Pages.Restaurants
         }
 
         // Largest party the restaurant takes, from configuration (drives the guest stepper)
-        public int MaxGuests => _dining.MaxGuestsPerBooking;
+        public int MaxGuests => _dining.MaxPartyGuests;
+
+        // Largest party booked straight away online. Bigger parties wait for the restaurant to confirm them.
+        public int OnlineMaxGuests => _dining.MaxGuestsPerBooking;
 
         // The booking advance, shown on the booking page
         public decimal BookingAdvance => _payments.BookingAdvance;
@@ -68,10 +72,22 @@ namespace DineBook.Web.Pages.Restaurants
         // The booking is made in this account's name
         public string BookingName => CurrentUserName;
 
+        private bool IsTeamAccount => IsAuthenticated && CurrentUserRole != UserRole.Customer;
+
+        private IActionResult RedirectTeamAccount()
+        {
+            ToastWarning("Table booking is for customer accounts.");
+            return RedirectAfterSignIn(CurrentUserRole, null, null);
+        }
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
                 return NotFound();
+
+            // Booking is for customers. Admin, manager and staff accounts go to their own dashboard.
+            if (IsTeamAccount)
+                return RedirectTeamAccount();
 
             IsSignedIn = IsCustomerOf(Restaurant.Id);
             if (IsSignedIn)
@@ -87,6 +103,10 @@ namespace DineBook.Web.Pages.Restaurants
         {
             if (!await LoadAsync(ct))
                 return NotFound();
+
+            // Booking is for customers. Admin, manager and staff accounts go to their own dashboard.
+            if (IsTeamAccount)
+                return RedirectTeamAccount();
 
             // Booking is for this restaurant's customers. Anyone else is sent to sign in here, then back to this page.
             IsSignedIn = IsCustomerOf(Restaurant.Id);
@@ -114,10 +134,17 @@ namespace DineBook.Web.Pages.Restaurants
                     ct);
 
                 // The deposit secures the table, so the customer pays it straight after booking
-                if (_payments.BookingAdvance > 0m)
+                if (reservation.IsAwaitingDeposit)
                 {
                     ToastSuccess("Your booking is created. Pay the deposit to secure your table.");
                     return RedirectToPage("/Reservations/Deposit", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
+                }
+
+                // A party of 11 or more is confirmed by the restaurant. Its tables are held until then.
+                if (reservation.IsAwaitingManagerConfirmation)
+                {
+                    ToastSuccess("Your request is sent. The restaurant will confirm your party shortly.");
+                    return RedirectToPage("/Reservations/Details", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
                 }
 
                 ToastSuccess("Your table is booked. See you soon!");

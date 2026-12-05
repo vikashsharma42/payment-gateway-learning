@@ -38,11 +38,32 @@ namespace DineBook.Application.Services.Interface
 
         Task RenameTableAsync(long restaurantId, long tableId, string label, CancellationToken ct = default);
 
-        /// <summary>Changes how many guests a table seats (1 to 20).</summary>
+        /// <summary>Adds a private dining room. It can seat any number up to 40 and is offered to family parties.</summary>
+        Task<Table> AddPrivateDiningRoomAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default);
+
+        /// <summary>Replaces the standard table sizes of one location, for example 1, 2, 4, 6, 8, 10.</summary>
+        Task SetLocationTableCapacitiesAsync(long restaurantId, long locationId, IReadOnlyList<int> sizes, CancellationToken ct = default);
+
+        /// <summary>Turns a table into a private dining room, or back into a standard table.</summary>
+        Task SetTablePrivateDiningAsync(long restaurantId, long tableId, bool isPrivateDining, CancellationToken ct = default);
+
+        /// <summary>Changes how many guests a table seats. A standard table must keep one of its location's sizes.</summary>
         Task ChangeTableCapacityAsync(long restaurantId, long tableId, int capacity, CancellationToken ct = default);
 
         /// <summary>Soft-deletes a table. Past bookings keep it; new bookings no longer use it.</summary>
         Task RemoveTableAsync(long restaurantId, long tableId, CancellationToken ct = default);
+
+        /// <summary>The categories of one location's menu, by name.</summary>
+        Task<IReadOnlyList<MenuCategory>> GetMenuCategoriesAsync(long restaurantId, long locationId, CancellationToken ct = default);
+
+        /// <summary>Adds an empty category to one location's menu.</summary>
+        Task AddMenuCategoryAsync(long restaurantId, long locationId, string name, CancellationToken ct = default);
+
+        /// <summary>Renames a category. Its dishes show the new name.</summary>
+        Task RenameMenuCategoryAsync(long restaurantId, long categoryId, string name, CancellationToken ct = default);
+
+        /// <summary>Moves a dish to another category of the same location.</summary>
+        Task MoveMenuItemAsync(long restaurantId, long menuItemId, long categoryId, CancellationToken ct = default);
 
         /// <summary>All active items on one location's menu, including unavailable ones.</summary>
         Task<IReadOnlyList<MenuItem>> GetMenuAsync(long restaurantId, long locationId, CancellationToken ct = default);

@@ -53,6 +53,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public IReadOnlyList<MenuItem> Menu { get; private set; } = Array.Empty<MenuItem>();
 
+        public IReadOnlyList<MenuCategory> Categories { get; private set; } = Array.Empty<MenuCategory>();
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
@@ -137,6 +139,42 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }
 
+        public async Task<IActionResult> OnPostAddCategoryAsync(string categoryName, CancellationToken ct)
+        {
+            ModelState.Clear();
+            await _admin.AddMenuCategoryAsync(Id, LocationId, categoryName, ct);
+            ToastSuccess("Category added.");
+
+            return RedirectToPage(new { id = Id, locationId = LocationId });
+        }
+
+        public async Task<IActionResult> OnPostRenameCategoryAsync(long categoryId, string categoryName, CancellationToken ct)
+        {
+            ModelState.Clear();
+            await _admin.RenameMenuCategoryAsync(Id, categoryId, categoryName, ct);
+            ToastSuccess("Category renamed.");
+
+            return RedirectToPage(new { id = Id, locationId = LocationId });
+        }
+
+        // Name, description and price of a dish, and optionally another category. The photo is kept.
+        public async Task<IActionResult> OnPostUpdateItemAsync(long itemId, string name, string description, decimal price, long? categoryId, CancellationToken ct)
+        {
+            // A price that is not a number binds as zero, which the domain refuses
+            ModelState.Clear();
+
+            var item = (await _admin.GetMenuAsync(Id, LocationId, ct)).FirstOrDefault(i => i.Id == itemId)
+                ?? throw new DomainException("That dish is not on this location's menu.");
+
+            await _admin.UpdateMenuItemAsync(Id, itemId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(), price, item.ImageUrl, ct);
+
+            if (categoryId is long target && target != item.MenuCategoryId)
+                await _admin.MoveMenuItemAsync(Id, itemId, target, ct);
+
+            ToastSuccess("Dish saved.");
+            return RedirectToPage(new { id = Id, locationId = LocationId });
+        }
+
         public async Task<IActionResult> OnPostToggleItemAsync(long itemId, bool available, CancellationToken ct)
         {
             await _admin.SetMenuItemAvailabilityAsync(itemId, available, ct);
@@ -176,6 +214,10 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             Menu = SelectedLocation is null
                 ? Array.Empty<MenuItem>()
                 : await _admin.GetMenuAsync(Id, SelectedLocation.Id, ct);
+
+            Categories = SelectedLocation is null
+                ? Array.Empty<MenuCategory>()
+                : await _admin.GetMenuCategoriesAsync(Id, SelectedLocation.Id, ct);
             return true;
         }
     }

@@ -5,6 +5,7 @@
 @{
     ViewData["Title"] = Model.Restaurant.Name + " · " + Model.SelectedLocation.Name;
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
+    var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
     var address = Model.SelectedLocation.Address;
     var phone = string.IsNullOrWhiteSpace(Model.SelectedLocation.Phone) ? Model.Restaurant.Phone : Model.SelectedLocation.Phone;
     var description = string.IsNullOrWhiteSpace(Model.Restaurant.Description)
@@ -26,7 +27,7 @@
         var heroPath = "/img/restaurant/" + Model.Restaurant.Slug + ".webp";
         var heroUrl = Env.WebRootFileProvider.GetFileInfo(heroPath).Exists ? heroPath : "/img/restaurant/hero.webp";
     }
-    <div class="venue-hero-image" style="--venue-image: url('@heroUrl');" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
+    <div class="venue-hero-image" style="--venue-image: @DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), heroUrl);" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
     <div class="venue-hero-body">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
             <p class="venue-kicker mb-0">@Model.SelectedLocation.Name</p>
@@ -47,12 +48,17 @@
         </ul>
 
         <div class="venue-actions">
-            <a class="btn btn-brand btn-lg" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+            @if (canBook)
+            {
+                <a class="btn btn-brand btn-lg" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+            }
             <a class="btn btn-outline-primary btn-lg" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
         </div>
     </div>
 </section>
 
+@if (canBook)
+{
 <!-- Quick booking: pick a day and party size, then see the free times -->
 <form method="get" class="quick-book card shadow-sm mb-5" aria-labelledby="quick-book-title"
       asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
@@ -105,6 +111,7 @@
         </li>
     </ol>
 </section>
+}
 
 @if (Model.FeaturedItems.Count > 0)
 {

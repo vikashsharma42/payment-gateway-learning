@@ -1320,7 +1320,7 @@ a[aria-current="true"].location-row {
 }
 
 .auth-media {
-    background: var(--brand-tint) url('../img/auth/signin.webp') center / cover no-repeat;
+    background: url('https://commons.wikimedia.org/wiki/Special:FilePath/Lalitha_Mahal_Palace_%2C_Mysore_-_The_Ball_Room_converted_to_a_restaurant_in_the_Palace_07.jpg?width=1280') center / cover no-repeat, var(--brand-tint) url('../img/auth/signin.webp') center / cover no-repeat;
 }
 
 .auth-card {
@@ -1403,7 +1403,7 @@ a[aria-current="true"].location-row {
 }
 
 .auth-media--register {
-    background: var(--brand-tint) url('../img/auth/register.webp') center / cover no-repeat;
+    background: url('https://commons.wikimedia.org/wiki/Special:FilePath/Shahi_paneer.jpg?width=960') center / cover no-repeat, var(--brand-tint) url('../img/auth/register.webp') center / cover no-repeat;
 }
 
 .auth-media--admin {
@@ -1960,7 +1960,7 @@ html {
 
 .menu-banner-image {
     min-height: 220px;
-    background: var(--brand-tint) url('../img/restaurant/hero.webp') center / cover no-repeat;
+    background: url('https://commons.wikimedia.org/wiki/Special:FilePath/Panir_Tikka_Indian_cheese_grilled.jpg?width=960') center / cover no-repeat, var(--brand-tint) url('../img/restaurant/hero.webp') center / cover no-repeat;
 }
 
 .menu-banner-body {
@@ -3440,3 +3440,65 @@ html {
         animation: none;
     }
 }
+
+/* ---------- Booking page ---------- */
+.booking-panel { max-width: 44rem; }
+
+.booking-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 15rem;
+    padding: 1.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: #3b2a22 var(--venue-image) center / cover no-repeat;
+    color: #fff;
+}
+
+.booking-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(20, 12, 8, .85), rgba(20, 12, 8, .15) 75%);
+}
+
+.booking-hero > div { position: relative; }
+.booking-hero .booking-kicker, .booking-hero .booking-title { color: #fff; }
+.booking-hero .booking-title { font-size: clamp(1.6rem, 5vw, 2.25rem); }
+
+.booking-perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.booking-perks li {
+    padding: .25rem .75rem;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .3);
+    font-size: .8rem;
+}
+
+.booking-filters, .booking-card { border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.booking-panel .date-chip { min-width: 5rem; padding: .7rem .9rem; border-radius: 1rem; }
+.booking-panel .date-chip.is-active,
+.booking-panel .date-chip.is-active .date-chip-date { background: var(--brand); border-color: var(--brand); color: #fff; }
+.booking-panel .date-chip.is-active .date-chip-date { background: transparent; }
+
+/* Kept visible while the time list scrolls. overflow must be visible for sticky to work. */
+.booking-card { overflow: visible; }
+.booking-card .booking-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: var(--field);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    box-shadow: 0 -8px 20px rgba(0, 0, 0, .06);
+}
+
+.photo-credit { color: var(--muted); font-size: .75rem; text-align: right; }
