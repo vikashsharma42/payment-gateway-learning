@@ -7,13 +7,11 @@ using System.Linq;
 namespace DineBook.Domain.Entities
 {
     // Pure booking rules. No database access, so they can be tested directly.
+    // Party sizes and table seats come from the location's LocationBookingPolicy, passed in by the caller.
     public static class ReservationRules
     {
         // Customers can change or cancel a booking until this long before it starts
         public static readonly TimeSpan CustomerChangeCutoff = TimeSpan.FromHours(2);
-
-        // A large party may hold at most this many combined tables
-        public const int MaxCombinedTables = 4;
 
         // Confirmed, seated and awaiting-confirmation bookings hold their tables. Cancelled, no-shows and bookings awaiting the deposit do not.
         public static bool IsBlocking(ReservationStatus status) =>
@@ -31,21 +29,16 @@ namespace DineBook.Domain.Entities
         public static bool Overlaps(DateTime startA, int durationA, DateTime startB, int durationB) =>
             startA < startB.AddMinutes(durationB) && startB < startA.AddMinutes(durationA);
 
-        // Parties up to the online limit are standard. Above it the restaurant confirms the booking.
-        public static ReservationKind KindFor(int guests, ReservationPolicy policy) =>
-            guests <= policy.MaxGuests ? ReservationKind.Standard
-            : guests >= policy.FamilyPartyMinGuests ? ReservationKind.FamilyParty
-            : ReservationKind.LargeParty;
-
         public static void EnsureBookable(
             Restaurant restaurant,
             ReservationPolicy policy,
+            LocationBookingPolicy bookingPolicy,
             int guests,
             DateTime startsAt,
             DateTime nowLocal)
         {
             DomainValidation<bool>.Ensure(restaurant.IsActive).IsTrue("Sorry, this restaurant isn't taking bookings right now.");
-            DomainValidation<int>.Ensure(guests).IsBetween(1, policy.MaxPartyGuests, $"Please choose between 1 and {policy.MaxPartyGuests} guests for your party.");
+            bookingPolicy.EnsureGuests(guests);
             DomainValidation<DateTime>.Ensure(startsAt).IsGreaterThanOrEqualTo(nowLocal.AddMinutes(policy.MinNoticeMinutes), $"Please book at least {policy.MinNoticeMinutes} minutes ahead so we can get your table ready.");
             DomainValidation<DateTime>.Ensure(startsAt.Date, nameof(startsAt)).IsLessThanOrEqualTo(nowLocal.Date.AddDays(policy.MaxAdvanceDays), $"You can book up to {policy.MaxAdvanceDays} days ahead.");
             DomainValidation<bool>.Ensure(restaurant.IsOpenFor(startsAt, policy.DurationMinutes)).IsTrue("Sorry, the restaurant is closed at that time. Please choose another time.");
@@ -61,7 +54,8 @@ namespace DineBook.Domain.Entities
             int guests,
             DateTime startsAt,
             int durationMinutes,
-            ReservationKind kind)
+            ReservationKind kind,
+            int maxCombinedTables)
         {
             var blocking = existing.Where(r => IsBlocking(r.Status)).ToList();
 
@@ -93,7 +87,7 @@ namespace DineBook.Domain.Entities
 
             foreach (var table in shared.OrderByDescending(t => t.Capacity).ThenBy(t => t.Label, StringComparer.OrdinalIgnoreCase))
             {
-                if (seats >= guests || chosen.Count == MaxCombinedTables)
+                if (seats >= guests || chosen.Count == maxCombinedTables)
                     break;
 
                 chosen.Add(table);

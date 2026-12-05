@@ -58,7 +58,7 @@ namespace DineBook.Domain.Entities
         // The main table: the first table of HeldTables
         public long TableId { get; internal set; }
 
-        // Standard, large party or family party. Decides the rules (see ReservationRules.KindFor).
+        // Standard, large party or family party. Decides the rules (see LocationBookingPolicy.KindFor).
         public ReservationKind Kind { get; private set; }
 
         public int Guests { get; private set; }

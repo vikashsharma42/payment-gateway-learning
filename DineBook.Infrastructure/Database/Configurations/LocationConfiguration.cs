@@ -15,10 +15,6 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             builder.OwnsOne(x => x.Address, a => ValueObjectMappings.MapAddress(a));
 
-            // Standard table sizes, for example "1,2,4,6,8,10". The parsed list is computed, not stored.
-            builder.Property(x => x.TableCapacities).HasMaxLength(100).IsRequired();
-            builder.Ignore(x => x.AllowedTableCapacities);
-
             // Many locations belong to one restaurant. Deleting a restaurant removes its locations.
             builder.HasOne(x => x.Restaurant)
                  .WithMany(r => r.Locations)
@@ -26,6 +22,10 @@ namespace DineBook.Infrastructure.Database.Configurations
                  .OnDelete(DeleteBehavior.Cascade);
 
             builder.Navigation(nameof(Location.Tables))
+              .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+            // Booking settings are rows in LocationSetting
+            builder.Navigation(nameof(Location.Settings))
               .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }

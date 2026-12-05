@@ -1,6 +1,6 @@
 namespace DineBook.Domain.Enums
 {
-    // What kind of booking this is. Set from the party size (see ReservationRules.KindFor).
+    // What kind of booking this is. Set from the party size (see LocationBookingPolicy.KindFor).
     public enum ReservationKind
     {
         // Up to the online limit. Booked straight away on one table.

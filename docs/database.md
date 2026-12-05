@@ -15,7 +15,8 @@ A schema change needs both that script and the EF configuration in `Database/Con
 
 - **Restaurant**: Name str(100), Slug str(60), OpensAt time, ClosesAt time, Status str(20), Phone str(15)?, Description str(500)?, TaxPercent dec(5,2), SystemAccessFee dec(18,2), TaxType str(20). Defaults for a new restaurant: tax 18, access fee 10
 - **ApplicationUser**: Email str(254), PasswordHash str(500), FirstName str(100), LastName str(100), Role str(20), CountryCode str(2), Phone str(15)?, RestaurantId long?, IsActive bool
-- **Location**: RestaurantId long, Name str(100), Slug str(60), IsDefault bool, Phone str(15)?, IsActive bool, TableCapacities str(100) (standard table sizes, for example `1,2,4,6,8,10`), Street str(200), City str(100), State str(100), Country str(100), ZipCode str(20)
+- **Location**: RestaurantId long, Name str(100), Slug str(60), IsDefault bool, Phone str(15)?, IsActive bool, Street str(200), City str(100), State str(100), Country str(100), ZipCode str(20)
+- **LocationSetting**: LocationId long, Name str(50), SettingValue int (at least 1). The booking limits of one location. Names: `MaxGuestsPerBooking`, `FamilyPartyMinGuests`, `MaxPartyGuests`, `PrivateDiningMinSeats`, `PrivateDiningMaxSeats`, `MaxCombinedTables` (one row each), and `TableSize` (one row per standard table size, for example 1, 2, 4, 6, 8, 10). Unique (LocationId, Name) for every name except TableSize. Deleting a location deletes its settings.
 - **Table**: RestaurantId long, LocationId long, Label str(20), Capacity int, IsPrivateDining bool (a private dining room), Location str(100), Status str(20), IsDeleted bool, DeletedAt dto?
 - **MenuCategory**: RestaurantId long, LocationId long, Name str(50)
 - **MenuItem**: RestaurantId long, LocationId long, MenuCategoryId long?, Name str(100), Description str(300)?, Category str(50)?, Price_Amount dec(18,2), Price_Currency str(3), ImageUrl str(100)? (a path such as `/img/dishes/samosa.webp`; WebP from the 2026-12-05 image update, see `DB-Schema/image-update.sql`), IsAvailable bool, DeletedAt dto?
@@ -79,9 +80,9 @@ erDiagram
 | ApplicationUser.Role | Customer, Staff, Manager, Admin (Admin has no RestaurantId, others must) |
 | Restaurant.Status | Active, Inactive |
 | Restaurant.TaxPercent / SystemAccessFee | 0-28 / 0-500 |
-| Table.Capacity / Status | 1-40 (a standard table has one of its location's sizes; a private room any size) / Available, Occupied, OutOfService |
-| Location.TableCapacities | 1-10 sizes, each 1-40, listed once |
-| Reservation.Kind | Standard, LargeParty, FamilyParty |
+| Table.Capacity / Status | Capacity at least 1 (CHECK). The seat range per location is in LocationSetting (Domain) / Available, Occupied, OutOfService |
+| LocationSetting.SettingValue / Name | at least 1 (CHECK); Name one of the six names (CHECK); one row per name except TableSize (filtered unique index). The limits fit together (Domain: LocationBookingPolicy.Create) |
+| Reservation.Kind / Guests | Guests at least 1; Kind Standard, LargeParty or FamilyParty (CHECK). The party-size ranges per location are checked in the Domain (LocationBookingPolicy.KindFor) |
 | MenuItem.Price_Amount | above 0, up to 100000 |
 | Reservation.Guests / DurationMinutes / Status | at least 1 / at least 30 / Confirmed, Seated, Completed, Cancelled, NoShow, PendingPayment, AwaitingManagerConfirmation |
 | Orders.Status | Placed, Served, Cancelled |

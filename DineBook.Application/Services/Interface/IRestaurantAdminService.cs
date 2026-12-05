@@ -42,7 +42,7 @@ namespace DineBook.Application.Services.Interface
         Task<Table> AddPrivateDiningRoomAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default);
 
         /// <summary>Replaces the standard table sizes of one location, for example 1, 2, 4, 6, 8, 10.</summary>
-        Task SetLocationTableCapacitiesAsync(long restaurantId, long locationId, IReadOnlyList<int> sizes, CancellationToken ct = default);
+        Task SetLocationBookingPolicyAsync(long restaurantId, long locationId, LocationBookingPolicy policy, CancellationToken ct = default);
 
         /// <summary>Turns a table into a private dining room, or back into a standard table.</summary>
         Task SetTablePrivateDiningAsync(long restaurantId, long tableId, bool isPrivateDining, CancellationToken ct = default);

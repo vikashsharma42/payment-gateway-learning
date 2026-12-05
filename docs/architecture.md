@@ -147,3 +147,16 @@ Telemetry (`/Telemetry/Collect`) answers its own errors as ProblemDetails, becau
 `Web` -> `Application`, `Infrastructure`, `Common`. `Application` -> `Common`, `Domain`, `Infrastructure`, `Payments`, `Email`. `Infrastructure` -> `Domain`. `Domain` -> `Common`. `Payments` and `Email` reference no other DineBook project. `Web` also uses `Domain` and `Payments`/`Email` types through `Application`.
 
 Related: [security.md](security.md) (sign-in, authorization), [database.md](database.md), [projectstructure.md](projectstructure.md).
+
+## Party bookings
+
+- `Reservation` is the aggregate root: status, duration, party size and kind (`Standard`, `LargeParty`, `FamilyParty`).
+- `ReservationTable` links a reservation to every table it holds. `Reservation.TableId` is the main table.
+- Tables are `Table` rows. A private dining room is a `Table` with `IsPrivateDining`, not a separate entity.
+- Booking limits belong to each location and are stored in `LocationSetting` (one row per limit; table sizes one row per size). `Location` exposes them as a `LocationBookingPolicy` value object (`Location.GetBookingPolicy`). The Domain has no database access; Application loads the location with its settings and passes the policy in.
+- `LocationBookingPolicy` decides the kind of a party (`KindFor`), checks the party size (`EnsureGuests`, `EnsureOnlineGuests`) and checks whether a table fits (`AllowsTable`: a private room in its seat range, a standard table in the location's sizes).
+- `MaxCombinedTables` is a location setting (the most tables a large or family party may combine). It is loaded with the policy and passed to `ReservationRules.PickTables` by slot search, booking creation and party changes. It is not a code constant.
+- `ReservationRules.EnsureBookable` and `PickTables` take the location's policy; `Restaurant.AddTable`, `ChangeTableCapacity`, `SetTablePrivateDining`, `SetLocationBookingPolicy` and `AddReservation` check it.
+- A location with no saved settings refuses bookings with a clear message (`GetBookingPolicy` throws). Nothing falls back to a value in code or in `Dining`.
+- SQL keeps only general checks (seats at least 1, guests at least 1, known kinds). Per-location ranges are not in SQL, because they change per location.
+- Large and family parties hold their tables when requested (`AwaitingManagerConfirmation`). The manager confirms or declines. Confirming does not re-check availability, because the tables are already held.

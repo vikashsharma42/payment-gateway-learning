@@ -1,0 +1,62 @@
+DineBook baseline: files changed by development tasks
+Solution root: DineBook.slnx. Counts are the number of development tasks that changed the file.
+Task 1: party bookings and table sizes (changes against the original snapshot).
+Task 2: location booking settings (LocationSetting).
+Task 3: MaxCombinedTables as a location setting.
+Task 4: ParseSizes returns ReadOnlyCollection<int>.
+Built: No for all tasks (no build or test was run).
+
+Path                                                                                       Status    Changes
+--------------------------------------------------------------------------------------------------------------
+DineBook.Application/Configuration/DiningOptions.cs                                        Modified        1
+DineBook.Application/Configuration/DiningOptionsRegistration.cs                            Modified        1
+DineBook.Application/Services/Interface/IReservationService.cs                             Modified        2
+DineBook.Application/Services/Interface/IRestaurantAdminService.cs                         Modified        2
+DineBook.Application/Services/PaymentService.cs                                            Modified        1
+DineBook.Application/Services/ReservationService.cs                                        Modified        3
+DineBook.Application/Services/RestaurantAdminService.cs                                    Modified        2
+DineBook.Application/Services/StaffLocationService.cs                                      Modified        2
+DineBook.Domain/Entities/Location.cs                                                       Modified        3
+DineBook.Domain/Entities/LocationBookingPolicy.cs                                          Created         2
+DineBook.Domain/Entities/LocationSetting.cs                                                Created         2
+DineBook.Domain/Entities/Reservation.cs                                                    Modified        2
+DineBook.Domain/Entities/ReservationPolicy.cs                                              Modified        1
+DineBook.Domain/Entities/ReservationRules.cs                                               Modified        3
+DineBook.Domain/Entities/ReservationTable.cs                                               Created         0
+DineBook.Domain/Entities/Restaurant.cs                                                     Modified        2
+DineBook.Domain/Entities/Table.cs                                                          Modified        2
+DineBook.Domain/Enums/ReservationKind.cs                                                   Created         1
+DineBook.Domain/Enums/ReservationStatus.cs                                                 Modified        1
+DineBook.Infrastructure/Database/ApplicationDbContext.cs                                   Modified        1
+DineBook.Infrastructure/Database/Configurations/LocationConfiguration.cs                   Modified        2
+DineBook.Infrastructure/Database/Configurations/LocationSettingConfiguration.cs            Created         1
+DineBook.Infrastructure/Database/Configurations/ReservationConfiguration.cs                Modified        1
+DineBook.Infrastructure/Database/Configurations/ReservationTableConfiguration.cs           Created         0
+DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql                        Modified        3
+DineBook.Infrastructure/Database/DB-Schema/party-bookings-upgrade.sql                      Created         2
+DineBook.Infrastructure/Database/DiningSeeder.cs                                           Modified        3
+DineBook.Web/Dtos/BookingDto.cs                                                            Modified        2
+DineBook.Web/Dtos/NewTableDto.cs                                                           Modified        2
+DineBook.Web/Helpers/StatusBadge.cs                                                        Modified        1
+DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml                                         Modified        2
+DineBook.Web/Pages/Customer/Reservations.cshtml                                            Modified        1
+DineBook.Web/Pages/Customer/Reservations.cshtml.cs                                         Modified        1
+DineBook.Web/Pages/Manager/Reservations.cshtml                                             Modified        1
+DineBook.Web/Pages/Manager/Reservations.cshtml.cs                                          Modified        1
+DineBook.Web/Pages/Manager/Tables.cshtml                                                   Modified        3
+DineBook.Web/Pages/Manager/Tables.cshtml.cs                                                Modified        4
+DineBook.Web/Pages/Reservations/Details.cshtml                                             Modified        1
+DineBook.Web/Pages/Restaurants/Book.cshtml                                                 Modified        2
+DineBook.Web/Pages/Restaurants/Book.cshtml.cs                                              Modified        2
+DineBook.Web/Pages/Restaurants/Location.cshtml                                             Modified        2
+DineBook.Web/Pages/Restaurants/Location.cshtml.cs                                          Modified        2
+baseline.txt                                                                               Created         0
+docs/agents.md                                                                             Modified        1
+docs/api.md                                                                                Modified        3
+docs/architecture.md                                                                       Modified        3
+docs/changelog.md                                                                          Modified        3
+docs/database.md                                                                           Modified        3
+docs/prd.md                                                                                Modified        2
+docs/testing.md                                                                            Modified        3
+
+Total files: 50

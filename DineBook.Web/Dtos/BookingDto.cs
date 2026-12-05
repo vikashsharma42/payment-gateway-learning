@@ -10,7 +10,7 @@ namespace DineBook.Web.Dtos
         public DateOnly? Date { get; set; }
 
         // Upper limit of the party sizes the restaurant takes. Parties above the online limit need the restaurant's confirmation.
-        [Range(1, 40, ErrorMessage = "Please choose between 1 and 40 guests.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please choose at least 1 guest.")]
         public int Guests { get; set; } = 2;
 
         // Chosen slot. Posted as "yyyy-MM-ddTHH:mm:ss" from the time buttons.

@@ -99,12 +99,18 @@ namespace DineBook.Infrastructure.Database
                 await db.SaveChangesAsync(ct);
 
                 // Locations have ids now, so tables can be placed at them
-                var spice = await db.Restaurants.Include(r => r.Locations).SingleAsync(r => r.Name == "Spice Route", ct);
-                var chaiCo = await db.Restaurants.Include(r => r.Locations).SingleAsync(r => r.Name == "Chai & Co.", ct);
+                var spice = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Settings).SingleAsync(r => r.Name == "Spice Route", ct);
+                var chaiCo = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Settings).SingleAsync(r => r.Name == "Chai & Co.", ct);
 
                 var main = spice.Locations.Single(l => l.Name == "Main").Id;
                 var south = spice.Locations.Single(l => l.Name == "South").Id;
                 var chaiMain = chaiCo.Locations.Single(l => l.Name == "Main").Id;
+
+                // Sample booking limits, saved explicitly for each sample location
+                var seedPolicy = LocationBookingPolicy.Create(10, 20, 40, 20, 40, 4, [1, 2, 4, 6, 8, 10]);
+                spice.SetLocationBookingPolicy(main, seedPolicy);
+                spice.SetLocationBookingPolicy(south, seedPolicy);
+                chaiCo.SetLocationBookingPolicy(chaiMain, seedPolicy);
 
                 spice.AddTable(main, new Table("T1", 2));
                 spice.AddTable(main, new Table("T2", 2));
@@ -128,7 +134,7 @@ namespace DineBook.Infrastructure.Database
         // so running again adds nothing and a table the staff removed is not added back.
         private static async Task SeedGroupTablesAsync(ApplicationDbContext db, string restaurantName, CancellationToken ct)
         {
-            var restaurant = await db.Restaurants.Include(r => r.Locations).Include(r => r.Tables)
+            var restaurant = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Settings).Include(r => r.Tables)
                 .SingleAsync(r => r.Name == restaurantName, ct);
 
             foreach (var location in restaurant.Locations)
@@ -150,7 +156,7 @@ namespace DineBook.Infrastructure.Database
 
         private static async Task SeedMenuAsync(ApplicationDbContext db, string restaurantName, IEnumerable<SampleDish> dishes, CancellationToken ct)
         {
-            var restaurant = await db.Restaurants.Include(r => r.Locations).Include(r => r.MenuCategories)
+            var restaurant = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Settings).Include(r => r.MenuCategories)
                 .SingleAsync(r => r.Name == restaurantName, ct);
 
             // Each location has its own menu, so the sample dishes are added to every location

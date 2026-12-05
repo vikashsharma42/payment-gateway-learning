@@ -3,92 +3,121 @@
 Work like a disciplined developer: read little, change little, verify, report honestly.
 Documentation lives in `docs/` (this folder). The root `AGENTS.md` only points here.
 
-## Reading order (save tokens)
+## Reading order
+
 1. This file.
-2. Only the docs listed for your task below. In a long doc, search the headings and read just the section needed. **Never read every doc, and never read the whole repository or zip, for a small task.**
-3. Only the source files for that task (folders in the table below).
-4. Not in the docs: search for the name (class, route, column) and open only matching files.
-5. Zip or archive: list it, then extract single files. Widen only when steps 1-4 failed, and say why.
+2. Only the docs for your task (table below). In long docs, search the headings and read the section you need.
+3. Only the source files for that task.
+4. Never read the whole repository or zip for a small task.
 
-Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fonts`, and `changelog-archive.md` unless the task is about them. Do not re-read a file you already have.
+Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fonts`, and `changelog-archive.md` unless the task is about them.
 
-## Task to documents and folders
-| Task | Read first | Then inspect (source) |
-|------|-----------|-----------------------|
-| New feature or behaviour change | prd.md, architecture.md, projectstructure.md, codingrules.md | The service and entity involved (`Application/Services`, `Domain/Entities`), then the page |
-| Page, route, form, JSON, webhook | api.md, codingrules.md, security.md | `DineBook.Web/Pages/<Area>`, the matching `Dtos/` class |
-| UI, CSS, JavaScript | projectstructure.md, codingrules.md | `Pages/Shared`, `wwwroot/css/site.css`, `wwwroot/js` (no inline scripts: CSP) |
-| Table, column, query | database.md, architecture.md | `Domain/Entities`, `Infrastructure/Database/Configurations`, `DB-Schema/ddd-domain-migration.sql` |
-| Sign-in, roles, secrets, rate limits | security.md, api.md | `Web/Startup.cs`, `Web/Infrastructure`, the page's `[Authorize]`/`[EnableRateLimiting]` |
-| Payment, refund, booking money | architecture.md (Main flows), security.md, api.md | `Application/Services/PaymentService.cs`, `DineBook.Payments` |
-| Email | architecture.md, testing.md (Configuration) | `DineBook.Email`, `Application/Events` |
-| Bug fix | projectstructure.md, then the doc for that area; testing.md | The failing page, its service, the entity |
-| Run, setup, test | testing.md | `appsettings.json`, `Properties/launchSettings.json` |
-| "Where is X?" | projectstructure.md | Only the folder it names |
-| History, why something is so | changelog.md, then search changelog-archive.md | `git log -- <path>` |
-| Docs-only task | The doc being changed, plus the source it describes | Nothing else |
+| Task | Read first |
+|------|-----------|
+| New feature or business rule | prd.md, architecture.md, projectstructure.md, codingrules.md |
+| Page, route, form, JSON, webhook | api.md, codingrules.md, security.md |
+| Table, column, constraint, query | database.md, architecture.md |
+| Sign-in, roles, secrets, rate limits | security.md, api.md |
+| Payment, refund, booking money | architecture.md, security.md, api.md |
+| Email | architecture.md, testing.md |
+| Bug fix | projectstructure.md, then the doc for that area |
+| Run, setup, test | testing.md |
+| Docs-only change | The doc being changed, plus the source it describes |
 
-## When to go to the source code
-- Always, before you change code: open the file you will edit, and the interface it implements.
-- Always, before you state a fact in a doc: confirm it in the source (route in `@page`, handler names `OnPost*Async`, constants, `Startup.cs`, SQL script). Never document an assumption, a plan or an old changelog line as current.
-- When a doc and the code disagree: see the last section.
+## Domain-driven design rules
 
-## When the database doc is required
-Read database.md (and the SQL script plus the entity's EF configuration) when the task adds or changes a table, column, key, index, check constraint, enum value, money field, or a query that depends on them. A schema change needs the SQL script **and** the EF configuration; there are no EF migrations. Not needed for text, CSS, or page-only changes.
+- Domain is the single source of truth for business rules.
+- Never duplicate business rules in Razor Pages, controllers, or infrastructure.
+- Keep Domain independent of EF Core, ASP.NET Core, and external services.
+- Application orchestrates use cases; Infrastructure implements interfaces.
+- Never bypass entity methods to modify domain state directly.
+- Keep EF Core configurations aligned with Domain constructors, properties, relationships, and invariants.
 
-## When the API doc is required
-Read api.md when the task adds, renames or removes a page route, a `?handler=`, a form field, a JSON response, a status code, a rate limit, or the Cashfree callbacks. This project has no REST API project; "API" means Razor Pages and JSON handlers in `DineBook.Web`.
+## Database safety
 
-## Build rule (standing)
+- Never execute destructive SQL scripts or modify existing production data.
+- Never assume a CREATE-ONLY script is an update script.
+- Check SQL constraints, indexes, foreign keys, nullability, and EF mappings together.
+- Preserve existing data when proposing schema changes. Upgrade scripts check existing rows before adding a constraint, and stop if any row would break it.
+- Provide separate CREATE and ALTER scripts when appropriate.
+- Never introduce EF migrations; this project uses SQL scripts.
+- Never hardcode a limit in SQL that the `Dining` configuration can change. Check the limit in Domain, and keep SQL checks to invariants that never change.
 
-- **Agents do not run `dotnet build`, `npm` builds or any other compile step, in any task.** Only the developer builds, on their own localhost Mac or Windows machine, the solution and the frontend with it.
-- Still test what changed: run JavaScript with `node --check` (and in a browser where it helps), and check the backend by reading the code.
-- Put "Built: No" in every change record (`changelog.md`), and list the manual tests in `testing.md` that the developer runs after their build.
-- Report that the build was not run. Never say a build passed unless the developer says so.
+## Error handling
 
-## Work steps
-1. Restate the task in one line. Ask if it is unclear or could destroy data.
-2. Check `git status` and `git diff --stat` first. Note existing uncommitted changes; they are the user's.
-3. Read the docs above.
-4. Name the files you will change before changing them.
-5. Make the smallest change.
-6. Verify (see below).
-7. Update the docs the change affects (table below) and add a changelog.md entry at the top.
-8. Report briefly: files changed, what was checked, what was not. State each fact in one doc only; link elsewhere.
+- Use centralized exception-handling middleware for unexpected exceptions.
+- Never add repetitive try-catch blocks without a specific recovery requirement.
+- Use ModelState validation consistently for Razor Pages.
+- Business rule failures are `DomainException`s, shown by `DomainErrorPageFilter` (see codingrules.md).
+- Never swallow exceptions or return success after a failed operation.
+- Log unexpected exceptions with appropriate context, without sensitive data.
+
+## Security
+
+- Validate authorization on the server for every protected operation.
+- Never trust RestaurantId, LocationId, UserId, prices, or payment amounts supplied by clients.
+- Enforce restaurant and location ownership at the application/domain boundary.
+- Protect against IDOR, CSRF, SQL injection, and over-posting.
+- Never expose passwords, tokens, payment secrets, or internal exception details.
+
+## Task workflow
+
+1. Restate the task in one line.
+2. If requirements are unclear, ask one focused question before implementation.
+3. If the task involves destructive or irreversible operations, explain the impact and obtain explicit approval.
+4. Never assume permission to delete, overwrite, or migrate existing data.
+5. Check `git status` and `git diff --stat` first. Existing uncommitted changes belong to the user.
+6. Name the files you will change before changing them.
+7. Make the smallest change. No unrelated renames, reformatting, or line-ending changes.
+8. Verify (see below), then update the docs the change affects.
+
+## Build rule
+
+- Agents do not run `dotnet build`, npm builds, or any other compile step, in any task.
+- Only the developer builds, on their own machine.
+- Check JavaScript with `node --check`, and check backend code by reading it.
+- Put "Built: No" in every changelog entry and list the manual tests in `testing.md`.
 
 ## Docs to update after a change
+
 | You changed | Update |
 |-------------|--------|
-| Feature, rule, default, status of a feature | prd.md (and architecture.md if a flow changes) |
-| Flow, pattern, layer, background job, pipeline order | architecture.md |
-| Table, column, key, check, delete behaviour | database.md |
-| Folder, project, file responsibility, project reference | projectstructure.md |
-| Route, handler, form field, JSON, status code, rate limit | api.md |
-| Naming, build rule, convention | codingrules.md |
-| Sign-in, roles, cookies, headers, secrets, limits | security.md |
-| Setup step, setting key, script, manual test | testing.md |
+| Feature, rule, default | prd.md (architecture.md if a flow changes) |
+| Flow, pattern, layer | architecture.md |
+| Table, column, key, check constraint | database.md |
+| Folder, project, file responsibility | projectstructure.md |
+| Route, handler, form field, JSON, rate limit | api.md |
+| Naming, convention | codingrules.md |
+| Sign-in, roles, secrets, limits | security.md |
+| Setup, setting key, script, manual test | testing.md |
 | Anything above | changelog.md (new entry at the top, newest first) |
-| Reading rules or doc names | this file and the table in `../README.md` |
-
-## Avoid unrelated modifications
-- Touch only files named in your plan. No drive-by renames, reformatting, line-ending or encoding changes, and no "tidying" of neighbouring code.
-- In a docs task, change only `docs/`, `README.md` and `AGENTS.md`. Do not change source code to match a doc.
-- Keep each file's line endings and encoding. Do not stage or commit files you did not change.
-- Do not edit generated or ignored files (`bin/`, `obj/`, `.vs/`, `*.user`).
-
-## Verify before you finish
-1. Code change: the developer runs `dotnet build` on their localhost Mac (warnings are errors in most projects; see testing.md Step 1). The build rule above applies: agents never run the build, and the report says it was not run. Then do the matching manual test in testing.md, or say it was not run. There is no automated test project. Never claim an unbuilt or untested change works.
-2. Doc change: check that every file, folder, class, route and setting you wrote exists (`grep` or open it); check relative links resolve; check you did not state the same fact in two docs.
-3. Run `git diff --stat` and read `git diff`. Every changed file must belong to the task. Remove accidental changes yourself only if you made them.
-4. Report what was not verified.
 
 ## Do not
-- Change, reformat, rename or delete files unrelated to the task.
-- Discard uncommitted work, rewrite git history, run `drop-schema.sql` or push without being asked.
+
+- Change, rename, or delete files unrelated to the task.
+- Discard uncommitted work, rewrite git history, run `drop-schema.sql`, or push without being asked.
 - Commit or push without being asked.
 - Add secrets to any file.
-- Weaken security checks, payment amount checks or build rules to make something pass.
-- Mark something Implemented in the docs unless you saw it in the code.
+- Weaken security checks, payment amount checks, or build rules to make something pass.
+- Mark a feature Implemented in the docs unless you saw it in the code.
+
+## Final report
+
+Every task ends with this report, concise and factual:
+
+1. Task summary
+2. Files changed
+3. Changes implemented
+4. Verification performed
+5. Manual tests required
+6. Build status: Built: No
+7. Known issues or unverified assumptions
+
+Rules for the report:
+- Never claim tests passed unless they were actually executed.
+- Never claim a build passed.
+- Mention existing user modifications only when relevant.
 
 ## When docs and code disagree
-The code is what runs. Do not guess: investigate, report the difference, fix the doc if it is part of your task, and ask before changing code to match a doc. Record real defects in changelog.md under the date, as "Code and documentation discrepancies".
+
+The code is what runs. Investigate, report the difference, and ask before changing code to match a doc. Record real defects in changelog.md under the date, as "Code and documentation discrepancies".

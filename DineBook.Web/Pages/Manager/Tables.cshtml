@@ -49,7 +49,7 @@ else
                         <td>
                             <form method="post" asp-page-handler="Capacity" class="d-flex gap-2" data-submit-once>
                                 <input type="hidden" name="tableId" value="@table.Id" />
-                                <input name="capacity" type="number" min="1" max="40" class="form-control form-control-sm" style="max-width: 6rem;" value="@table.Capacity" aria-label="Seats for table @table.Label" required />
+                                <input name="capacity" type="number" min="1" class="form-control form-control-sm" style="max-width: 6rem;" value="@table.Capacity" aria-label="Seats for table @table.Label" required />
                                 <button class="btn btn-sm btn-outline-primary">Save</button>
                             </form>
                         </td>
@@ -85,7 +85,7 @@ else
                         </div>
                         <div class="col-sm-3">
                             <label class="form-label" for="new-capacity">Seats</label>
-                            <input id="new-capacity" name="capacity" type="number" min="1" max="40" value="2" class="form-control" required />
+                            <input id="new-capacity" name="capacity" type="number" min="1" value="2" class="form-control" required />
                         </div>
                         <div class="col-sm-3">
                             <button type="submit" class="btn btn-brand w-100">Add</button>
@@ -93,7 +93,7 @@ else
                         <div class="col-12">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="new-private" name="privateDining" value="true" />
-                                <label class="form-check-label" for="new-private">Private dining room (any size up to 40)</label>
+                                <label class="form-check-label" for="new-private">Private dining room (seats per booking settings)</label>
                             </div>
                             <div class="form-text">A standard table must seat one of the table sizes below.</div>
                         </div>
@@ -105,16 +105,40 @@ else
         <div class="col-lg-6">
             <div class="card shadow-sm h-100">
                 <div class="card-body p-4">
-                    <h2 class="h5">Table sizes at @Model.Workspace.Current.Name</h2>
-                    <p class="small text-muted">Standard tables seat one of these numbers of guests, separated by commas.</p>
-                    <form method="post" asp-page-handler="Sizes" class="row g-2 align-items-end" data-submit-once>
+                    <h2 class="h5">Booking settings at @Model.Workspace.Current.Name</h2>
+                    <p class="small text-muted">Each location sets its own limits and table sizes. Bookings and tables here follow these numbers.</p>
+                    <form method="post" asp-page-handler="Settings" class="row g-2 align-items-end" data-submit-once>
                         <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
-                        <div class="col-sm-9">
-                            <label class="form-label" for="table-sizes">Seats per table</label>
-                            <input id="table-sizes" name="sizes" class="form-control" value="@Model.Workspace.Current.TableCapacities" maxlength="100" required />
+                        <div class="col-sm-6">
+                            <label class="form-label" for="max-online">Guests booked straight away online</label>
+                            <input id="max-online" name="maxGuestsPerBooking" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxGuestsPerBooking" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="family-min">Family party from (guests)</label>
+                            <input id="family-min" name="familyPartyMinGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.FamilyPartyMinGuests" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="max-party">Largest party (guests)</label>
+                            <input id="max-party" name="maxPartyGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxPartyGuests" required />
                         </div>
                         <div class="col-sm-3">
-                            <button type="submit" class="btn btn-outline-primary w-100">Save</button>
+                            <label class="form-label" for="private-min">Private room: fewest seats</label>
+                            <input id="private-min" name="privateDiningMinSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMinSeats" required />
+                        </div>
+                        <div class="col-sm-3">
+                            <label class="form-label" for="private-max">Private room: most seats</label>
+                            <input id="private-max" name="privateDiningMaxSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMaxSeats" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="max-combined">Most tables a large party may combine</label>
+                            <input id="max-combined" name="maxCombinedTables" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxCombinedTables" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="table-sizes">Standard table sizes (guests, separated by commas)</label>
+                            <input id="table-sizes" name="sizes" class="form-control" value="@(Model.CurrentPolicy is null ? string.Empty : string.Join(", ", Model.CurrentPolicy.TableSizes))" maxlength="100" required />
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-outline-primary">Save booking settings</button>
                         </div>
                     </form>
                 </div>

@@ -122,11 +122,11 @@ namespace DineBook.Application.Services
             return table;
         }
 
-        public async Task SetLocationTableCapacitiesAsync(long restaurantId, long locationId, IReadOnlyList<int> sizes, CancellationToken ct = default)
+        public async Task SetLocationBookingPolicyAsync(long restaurantId, long locationId, LocationBookingPolicy policy, CancellationToken ct = default)
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            restaurant.SetLocationTableCapacities(locationId, sizes);
+            restaurant.SetLocationBookingPolicy(locationId, policy);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -256,7 +256,7 @@ namespace DineBook.Application.Services
         // The restaurant with its locations, categories and dishes, for category changes
         private async Task<Restaurant> LoadMenuAsync(long restaurantId, CancellationToken ct) =>
             await _db.Restaurants
-                .Include(r => r.Locations)
+                .Include(r => r.Locations).ThenInclude(l => l.Settings)
                 .Include(r => r.MenuCategories).ThenInclude(c => c.MenuItems)
                 .Include(r => r.MenuItems)
                 .AsSplitQuery()
@@ -267,7 +267,7 @@ namespace DineBook.Application.Services
             long restaurantId, long locationId, string name, string description, string category, decimal price,
             CancellationToken ct = default)
         {
-            var restaurant = await _db.Restaurants.Include(r => r.Locations).Include(r => r.MenuCategories)
+            var restaurant = await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Settings).Include(r => r.MenuCategories)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
@@ -323,7 +323,7 @@ namespace DineBook.Application.Services
             Address.Create(street, city, state, country, zipCode);
 
         private async Task<Restaurant> LoadRestaurantAsync(long restaurantId, CancellationToken ct) =>
-            await _db.Restaurants.Include(r => r.Locations).Include(r => r.Tables)
+            await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Settings).Include(r => r.Tables)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
             ?? throw new DomainException("Restaurant not found.");
 

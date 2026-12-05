@@ -4,6 +4,7 @@ using DineBook.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Manager
 {
-    // Tables of one location: add, rename, change seats, mark private dining rooms, set the table sizes, and remove
+    // Tables of one location: add, rename, change seats, mark private dining rooms, save the location's booking settings, and remove
     public class TablesModel : ManagerPageModel
     {
         public TablesModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
@@ -21,11 +22,17 @@ namespace DineBook.Web.Pages.Manager
 
         public IReadOnlyList<Table> Tables { get; private set; } = Array.Empty<Table>();
 
+        // The booking settings of the current location. Null until the manager saves them.
+        public LocationBookingPolicy CurrentPolicy { get; private set; }
+
         public async Task<IActionResult> OnGetAsync(long? locationId, CancellationToken ct)
         {
             await LoadWorkspaceAsync(locationId, ct);
             if (Workspace is not null)
+            {
                 Tables = Workspace.Restaurant.TablesAt(Workspace.Current.Id).OrderBy(t => t.Label).ToList();
+                CurrentPolicy = Workspace.Current.TryGetBookingPolicy();
+            }
 
             return Page();
         }
@@ -56,10 +63,31 @@ namespace DineBook.Web.Pages.Manager
                 isPrivateDining ? "Marked as a private dining room." : "Marked as a standard table.",
                 ct);
 
-        public Task<IActionResult> OnPostSizesAsync(long locationId, string sizes, CancellationToken ct) =>
+        // The location's own limits and table sizes. Nothing here is shared with other locations.
+        public Task<IActionResult> OnPostSettingsAsync(
+            long locationId,
+            int maxGuestsPerBooking,
+            int familyPartyMinGuests,
+            int maxPartyGuests,
+            int privateDiningMinSeats,
+            int privateDiningMaxSeats,
+            int maxCombinedTables,
+            string sizes,
+            CancellationToken ct) =>
             RunAsync(
-                ws => Admin.SetLocationTableCapacitiesAsync(ws.Restaurant.Id, locationId, ParseSizes(sizes), ct),
-                "Table sizes saved.",
+                ws => Admin.SetLocationBookingPolicyAsync(
+                    ws.Restaurant.Id,
+                    locationId,
+                    LocationBookingPolicy.Create(
+                        maxGuestsPerBooking,
+                        familyPartyMinGuests,
+                        maxPartyGuests,
+                        privateDiningMinSeats,
+                        privateDiningMaxSeats,
+                        maxCombinedTables,
+                        ParseSizes(sizes)),
+                    ct),
+                "Booking settings saved.",
                 ct);
 
         public Task<IActionResult> OnPostRemoveAsync(long tableId, CancellationToken ct) =>
@@ -69,7 +97,7 @@ namespace DineBook.Web.Pages.Manager
                 ct);
 
         // "1, 2, 4, 6" to a list of sizes. Text that is not whole numbers is refused here.
-        private static IReadOnlyList<int> ParseSizes(string text)
+        private static ReadOnlyCollection<int> ParseSizes(string text)
         {
             var parts = (text ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var sizes = new List<int>();
@@ -82,7 +110,7 @@ namespace DineBook.Web.Pages.Manager
                 sizes.Add(size);
             }
 
-            return sizes;
+            return sizes.AsReadOnly();
         }
     }
 }

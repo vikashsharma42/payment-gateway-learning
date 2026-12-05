@@ -76,7 +76,7 @@
         <div>
             <label class="form-label small mb-1" for="qb-guests">Guests</label>
             <input id="qb-guests" name="Input.Guests" type="number" inputmode="numeric" class="form-control"
-                   value="2" min="1" max="@Model.MaxGuests" required />
+                   value="2" min="1" max="@Model.Policy.MaxPartyGuests" required />
         </div>
         <button type="submit" class="btn btn-brand btn-lg">Check availability</button>
     </div>

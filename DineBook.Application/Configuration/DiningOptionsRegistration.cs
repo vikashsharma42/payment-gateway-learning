@@ -1,4 +1,3 @@
-using DineBook.Domain.Entities;
 using System;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,12 +15,6 @@ namespace DineBook.Application.Configuration
                 .Bind(configuration.GetSection(DiningOptions.SectionName))
                 .Validate(o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZoneId, out _),
                     "Dining:TimeZoneId is not a valid time zone.")
-                .Validate(o => o.MaxGuestsPerBooking >= 1 && o.MaxGuestsPerBooking <= 50,
-                    "Dining:MaxGuestsPerBooking must be between 1 and 50.")
-                .Validate(o => o.MaxPartyGuests >= o.MaxGuestsPerBooking && o.MaxPartyGuests <= Table.MaxSeats,
-                    $"Dining:MaxPartyGuests must be between Dining:MaxGuestsPerBooking and {Table.MaxSeats}.")
-                .Validate(o => o.FamilyPartyMinGuests > o.MaxGuestsPerBooking && o.FamilyPartyMinGuests <= o.MaxPartyGuests,
-                    "Dining:FamilyPartyMinGuests must be above Dining:MaxGuestsPerBooking and at most Dining:MaxPartyGuests.")
                 .Validate(o => o.MinNoticeMinutes >= 0 && o.MinNoticeMinutes <= 7 * 24 * 60,
                     "Dining:MinNoticeMinutes must be between 0 and 10080.")
                 .Validate(o => o.MaxAdvanceDays >= 1 && o.MaxAdvanceDays <= 365,

@@ -24,6 +24,8 @@ namespace DineBook.Application.Services.Interface
         Task<Restaurant> GetRestaurantBySlugAsync(string slug, CancellationToken ct = default);
 
         /// <summary>Start times on a day that still have a free table for the party size.</summary>
+
+        Task<LocationBookingPolicy> GetBookingPolicyAsync(long restaurantId, long? locationId, CancellationToken ct = default);
         Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(long restaurantId, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default);
 
         /// <summary>Books the best-fit free table for a registered customer. Throws DomainException when the request breaks a rule.</summary>

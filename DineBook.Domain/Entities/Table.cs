@@ -7,17 +7,13 @@ namespace DineBook.Domain.Entities
 {
     // A table inside one location of a restaurant. Added through Restaurant.AddTable, which keeps labels unique per location.
     // Removal is a soft delete, so past bookings keep their table.
-    // A standard table seats one of its location's table sizes (Location.AllowedTableCapacities). A private dining room
-    // can seat any number up to MaxSeats, and is offered to family parties.
+    // Seat rules come from the location's booking settings (LocationBookingPolicy), checked by Restaurant.
     public class Table : Entity, IAuditableEntity
     {
-        // Largest party a single table or private room can seat. A family party can be up to this size.
-        public const int MaxSeats = 40;
-
         public Table(string label, int capacity, bool isPrivateDining = false)
         {
             DomainValidation<string>.Ensure(label).IsNotNullOrWhiteSpace().HasMaxLength(20);
-            DomainValidation<int>.Ensure(capacity).IsBetween(1, MaxSeats, $"Table capacity must be between 1 and {MaxSeats} guests.");
+            EnsureCapacity(capacity);
 
             Label = label.Trim();
             Capacity = capacity;
@@ -89,15 +85,19 @@ namespace DineBook.Domain.Entities
                 Status = TableStatus.Available;
         }
 
-        // The size rule for standard tables is checked by Restaurant.ChangeTableCapacity, which knows the location
+        // The seat rule for this location is checked by Restaurant.ChangeTableCapacity
         public void ChangeCapacity(int capacity)
         {
-            DomainValidation<int>.Ensure(capacity).IsBetween(1, MaxSeats, $"Table capacity must be between 1 and {MaxSeats} guests.");
+            EnsureCapacity(capacity);
             Capacity = capacity;
         }
 
-        // Called by Restaurant.SetTablePrivateDining, which checks the size rule first
+        // Called by Restaurant.SetTablePrivateDining, which checks the location's rule first
         internal void SetPrivateDining(bool value) => IsPrivateDining = value;
+
+        // Seats are always at least one. The upper and lower limits per location are in LocationBookingPolicy.
+        private static void EnsureCapacity(int capacity) =>
+            DomainValidation<int>.Ensure(capacity).IsGreaterThan(0, "A table seats at least 1 guest.");
 
         // Called by Location.Rename so the copied location name stays current
         internal void SetLocationName(string name) => Location = name;

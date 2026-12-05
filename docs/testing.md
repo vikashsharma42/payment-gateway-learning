@@ -61,7 +61,7 @@ HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 | `Site:PublicBaseUrl` | Base address used for the payment return URL |
 | `Admin:Email`, `Admin:Password` | First admin account. Blank in `appsettings.json`. Set both in user-secrets (or `Admin__Email` and `Admin__Password` on a server). |
 | `Cashfree:AppId`, `Cashfree:SecretKey`, `Cashfree:Environment`, `Cashfree:ApiVersion` | Payment gateway (`sandbox` or `production`) |
-| `Dining` section | `TimeZoneId` (default Asia/Kolkata, must exist on the server), `MaxGuestsPerBooking` (10; allowed 1-50), `MaxPartyGuests` (40; up to 40, at least `MaxGuestsPerBooking`), `FamilyPartyMinGuests` (20; above `MaxGuestsPerBooking`), `MinNoticeMinutes` (60; 0-10080), `MaxAdvanceDays` (30; 1-365; also the last day the booking date picker allows), `DefaultDurationMinutes` (90; 30-300), `SlotMinutes` (30; 5-120) |
+| `Dining` section | `TimeZoneId` (default Asia/Kolkata, must exist on the server), `MinNoticeMinutes` (60; 0-10080), `MaxAdvanceDays` (30; 1-365; also the last day the booking date picker allows), `DefaultDurationMinutes` (90; 30-300), `SlotMinutes` (30; 5-120) |
 | `Email` section | `Enabled`, `SenderEmail`, `SenderName`. `Email:ApiKey` goes in user-secrets. |
 | `DataProtection:KeysPath` | Folder that every server can reach, so sign-in cookies work across servers. Keys are saved only when this is set. |
 | `Proxy:TrustForwardedHeaders` | Set to `true` only behind a trusted reverse proxy, so client addresses come from `X-Forwarded-For` |
@@ -133,8 +133,8 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 | Booking | `/{slug}/{locationSlug}/book`: date, guests, time | Booking code, then deposit page |
 | Large party | Book 12 guests on a day with enough free tables | Booking shows "Awaiting confirmation", no deposit page; `/Manager/Reservations` shows Confirm party and Decline; Confirm sends the confirmation email and makes it Confirmed |
 | Family party | Book 25 guests; with a private room marked on `/Manager/Tables`, the room is used first | `/Manager/Reservations` shows a "Family party" badge; Decline releases the tables |
-| Table sizes | `/Manager/Tables`: save sizes `1,2,4,6,8,10`; try seats 3 on a standard table; mark a table as a private room and give it 20 seats | Standard table at 3 seats is refused; the private room is accepted |
-| Upgrade script | Run `DB-Schema/party-bookings-upgrade.sql` once on a copy of an existing database | Each existing booking has one `ReservationTable` row; re-running changes nothing |
+| Booking settings per location | `/Manager/Tables` at Location A: online 10, family from 20, largest 40, private rooms 20-40, sizes `1, 2, 4, 6, 8, 10`. At Location B: online 12, family from 22, largest 30, private rooms 20-30, sizes `2, 3, 5, 8`. Set maximum combined tables to 4 at A and 2 at B. Then seat 3 on a standard table at each; mark a 12-seat table as a private room at A; try 25 guests at B | At A, seats 3 is refused and the 12-seat private room is refused. At B, seats 3 is accepted. A party of 11 at B is Standard (no confirmation); at A it is a large party. 25 at B is a family party and is accepted; 31 at B is refused (largest party 30) |
+| Upgrade script | Run `DB-Schema/party-bookings-upgrade.sql` once on a copy of an existing database | Each existing booking has one `ReservationTable` row. Each location has its `LocationSetting` rows (limits 10/20/40/20-40, plus its old sizes). `Location.TableCapacities` is gone. Re-running changes nothing |
 | Overlap | Book the same time twice | Second is refused |
 | Deposit | Pay with the test card | Result page shows paid; the booking becomes Confirmed and the confirmation email is sent |
 | Deposit not paid | Book a table, then leave the payment screen (or cancel it) and open `/Customer/Reservations` | Booking shows "Awaiting deposit", is not Confirmed, no confirmation email; the table is not taken; Result page warns that the table is not booked |
@@ -156,3 +156,19 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 | Security summary | Sign in as an admin, open `/Admin/Monitoring` | The 24-hour total and blocked counts match the security log for the same day |
 | Content-Security-Policy | Run checkout after any script or frame change | No blocked scripts in browser console |
 | Old sign-in address | Open `/{slug}/login` (and a link that points at it, such as the header "Sign in" or the redirect after opening `/Customer` signed out) | By static analysis this has no page and fails; expected result once fixed: forwards to the location sign-in. Not run |
+
+## Automated tests required (not added yet)
+
+This tree has no test project, so these are not written or run. Add them with the test project when it exists. Each case uses two locations with different limits and table sizes, for example A (online 10, family from 20, largest 40, private 20-40, sizes 1, 2, 4, 6, 8, 10) and B (online 12, family from 22, largest 30, private 20-30, sizes 2, 3, 5, 8).
+
+- `LocationBookingPolicy.Create` refuses inconsistent limits: online at or above the family minimum, largest party below the family minimum, private minimum above maximum, empty or repeated sizes, and sizes below 1.
+- `KindFor` at A: 10 is Standard, 11 is LargeParty, 20 is FamilyParty. At B: 12 is Standard, 11 is Standard, 22 is FamilyParty.
+- `EnsureGuests` at B refuses 31 and accepts 30. At A it refuses 41.
+- `AllowsTable` at B: 3 seats is accepted for a standard table and refused for a private room. At A, 3 seats is refused for a standard table.
+- `Location.GetBookingPolicy` throws a clear message for a location with no settings, and for one missing a single limit or all table sizes.
+- `Restaurant.AddTable` at B accepts a 3-seat table and refuses it at A. Changing A's settings does not change B's bookings or tables.
+- `Restaurant.SetLocationBookingPolicy` refuses a new policy that strands an existing table at that location only.
+- `ReservationRules.PickTables` at B (maximum 2 combined tables), for a party of 12 with no table of 12 or more, combines at most 2 tables and otherwise refuses. At A (maximum 4) the same party combines up to 4 tables.
+- `Location.GetBookingPolicy` throws when `MaxCombinedTables` is missing or below 1, and `LocationBookingPolicy.Create` refuses 0.
+- `ReservationService.BookAsync` for a location with no settings is refused and creates no reservation.
+

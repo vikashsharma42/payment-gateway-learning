@@ -5,13 +5,15 @@
 ## Party bookings, table sizes and private dining rooms (2026-12-05)
 
 - **Built:** No.
-- Table sizes are set per location (default `1,2,4,6,8,10`, stored in `Location.TableCapacities`). A standard table must seat one of them. Manager Tables page: "Table sizes" form; changing a size that a standard table uses is refused.
-- Private dining rooms: a table marked as a private room (`Table.IsPrivateDining`) can seat any number up to 40 and is offered first to family parties. Not limited to the table sizes.
-- Online booking stays at `Dining:MaxGuestsPerBooking` (10). Parties of 11 to 19 are large parties and parties from `Dining:FamilyPartyMinGuests` (20) up to `Dining:MaxPartyGuests` (40) are family parties. Both need manager confirmation (status `AwaitingManagerConfirmation`): their tables are held, no deposit is taken, and the manager confirms or declines on `/Manager/Reservations`. Confirm emails the guest; decline releases the tables.
-- A party can hold combined tables (up to 4) when no single table fits. `ReservationTable` holds every table of a booking; `Reservation.TableId` stays the main table. Blocking checks, seating and completion use all held tables.
-- Schema: new `ReservationTable`, `Reservation.Kind`, `Table.IsPrivateDining`, `Location.TableCapacities`, status `AwaitingManagerConfirmation`, and the table capacity check is now 1-40. Existing databases: run `DineBook.Infrastructure/Database/DB-Schema/party-bookings-upgrade.sql` once.
+- Party sizes are set per location: the online limit, the family party minimum and the largest party (`LocationSetting`). Guests above the online limit need manager confirmation (status `AwaitingManagerConfirmation`); from the family party minimum the party is a family party. Their tables are held, no deposit is taken, and the manager confirms or declines on `/Manager/Reservations`. Confirm emails the guest; decline releases the tables.
+- The most tables a large or family party may combine is set per location (`MaxCombinedTables`, default 4 for migrated locations). It was a code constant before.
+- Table sizes and private room seats are set per location in `LocationSetting` (one row per size, plus the private range). Manager Tables page: "Booking settings" form. Nothing is hardcoded in code or in `Dining`; a location with no saved settings takes no bookings until its manager saves them.
+- Private dining rooms (`Table.IsPrivateDining`) seat the location's private range (`PrivateDiningMinSeats` to `PrivateDiningMaxSeats`) and are offered first to family parties. They are not limited to the table sizes.
+- A party can hold combined tables (up to 4) when no single table fits. `ReservationTable` holds every table of a booking; `Reservation.TableId` is the main table. Blocking checks, seating and completion use all held tables.
+- Schema: new `LocationSetting` and `ReservationTable`; new `Reservation.Kind`, `Table.IsPrivateDining`, status `AwaitingManagerConfirmation`. CHECK rules are general only: seats at least 1, guests at least 1, known kinds. Existing databases: run `DineBook.Infrastructure/Database/DB-Schema/party-bookings-upgrade.sql` once. It copies the old `Location.TableCapacities` sizes into `LocationSetting`, gives each location the limits that were in force (10 / 20 / 40 / 20-40), then drops that column. It stops with no change if an existing row breaks a general rule.
+- Not automated yet: no test project exists in this tree. Required tests are listed in testing.md (two locations with different limits and sizes).
 - Not done: a confirmed large party cannot change its size online (the customer is told to call); a party is not split across two locations; the guest gets no email until the manager confirms.
-- Manual test: see `testing.md` (Booking rows, and the Dining settings line).
+- Manual test: see `testing.md` (Booking rows).
 
 ## Admin menu management; booking for customers only (2026-12-05)
 

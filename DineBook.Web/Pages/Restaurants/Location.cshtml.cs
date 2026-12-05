@@ -41,7 +41,8 @@ namespace DineBook.Web.Pages.Restaurants
 
         public DateOnly LastBookableDay => Today.AddDays(_dining.MaxAdvanceDays);
 
-        public int MaxGuests => _dining.MaxPartyGuests;
+        // Booking limits of this location, saved by its manager
+        public LocationBookingPolicy Policy { get; private set; }
 
         public decimal BookingAdvance => _payments.BookingAdvance;
 
@@ -75,6 +76,8 @@ namespace DineBook.Web.Pages.Restaurants
                 .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
             if (SelectedLocation is null)
                 return NotFound();
+
+            Policy = await _reservations.GetBookingPolicyAsync(Restaurant.Id, SelectedLocation.Id, ct);
 
             var now = _reservations.LocalNow();
             Today = DateOnly.FromDateTime(now);

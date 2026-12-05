@@ -88,7 +88,7 @@ Example (shape only): `{"type":"PAYMENT_SUCCESS_WEBHOOK","data":{"order":{"order
 | `/Staff/Reservations`, `/Manager/Reservations` | `Seat`, `Complete`, `NoShow`; manager only: `ConfirmParty`, `DeclineParty` |
 | `/Staff/Orders`, `/Manager/Orders` | `Serve`, `Cancel` |
 | `/Manager/Menu` | `Add`, `Update`, `Availability`, `Remove` |
-| `/Manager/Tables` | `Add`, `Rename`, `Capacity`, `Private`, `Sizes`, `Remove` |
+| `/Manager/Tables` | `Add`, `Rename`, `Capacity`, `Private`, `Settings`, `Remove` |
 | `/Manager/Locations` | `Add`, `Default`, `Slug`, `Toggle` |
 | `/Manager/Restaurant`, `/Manager/Restaurant/Charges`, `/Admin/Restaurants/New` | default |
 | `/Admin/Restaurants/Manage/{id}` | `AddLocation`, `SetLocationActive`, `AddTable`, `AddItem`, `ToggleItem`, `Charges` |
@@ -132,16 +132,16 @@ Errors on this endpoint are ProblemDetails (`application/problem+json`) with a `
 | Registration (`CustomerRegistrationDto`) | FirstName, LastName (required, 100), Email (254), CountryCode, Phone (4-20 digits/spaces, optional `+`), Password (12-128), ConfirmPassword (must match) |
 | Profile (`CustomerProfileDto`) | FirstName, LastName, CountryCode, Phone |
 | Booking (`BookingDto`) | Date, Guests (1-40), StartsAt (required), SpecialRequests (200) |
-| Booking change (`BookingChangeDto`) | Guests (1-10), SpecialRequests (200) |
+| Booking change (`BookingChangeDto`) | Guests (at least 1; the location's online limit applies), SpecialRequests (200) |
 | New restaurant (`RestaurantCreateDto`) | Name, LocationName, City, State, Country (100), Street (200), ZipCode (20), OpensAt, ClosesAt |
 | New location (`NewLocationDto`) | Name, City, State, Country (100), Street (200), ZipCode (20), Phone? (15) |
 | Restaurant details (`RestaurantDetailsDto`) | Phone (required, 15), Description? (500) |
 | Charges (`RestaurantChargesDto`) | TaxPercent (0-100), SystemAccessFee (0-10000); domain allows 0-28 and 0-500 |
-| New table (`NewTableDto`) | TableLabel (20), TableCapacity (1-40) |
+| New table (`NewTableDto`) | TableLabel (20), TableCapacity (at least 1; the location's table sizes or private range apply) |
 | New menu item (`NewMenuItemDto`) | ItemName (100), ItemDescription? (300), ItemCategory? (50), ItemPrice (0.01-100000) |
 | New user (`StaffUserCreateDto`) | FirstName, LastName, Email, Password (12-128), Role, RestaurantId (for Staff, Manager) |
 
-Guest limit: the booking forms accept 1-40 guests. `Dining:MaxGuestsPerBooking` (default 10) is the online limit; larger parties are requests for manager confirmation. `Dining:MaxPartyGuests` (default 40) is the most guests accepted.
+Guest limits are per location (`LocationSetting`, saved on `/Manager/Tables`). Up to `MaxGuestsPerBooking` book straight away; larger parties up to `MaxPartyGuests` need manager confirmation. The booking pages and the server refuse anything outside the location's limits.
 
 Handler parameters without a class:
 
@@ -150,7 +150,7 @@ Handler parameters without a class:
 | Reservations `Seat`, `Complete`, `NoShow` | `reservationId` |
 | Staff and manager orders `Serve`, `Cancel` | `orderId` |
 | `/Manager/Menu` | `locationId` always; `Add`: name, description, category, price; `Update`: menuItemId, name, description, price, imageUrl; `Availability`: menuItemId, available; `Remove`: menuItemId |
-| `/Manager/Tables` | `Add`: locationId, label, capacity, privateDining; `Rename`: tableId, label; `Capacity`: tableId, capacity; `Private`: tableId, isPrivateDining; `Sizes`: locationId, sizes (for example `1,2,4,6,8,10`); `Remove`: tableId |
+| `/Manager/Tables` | `Add`: locationId, label, capacity, privateDining; `Rename`: tableId, label; `Capacity`: tableId, capacity; `Private`: tableId, isPrivateDining; `Settings`: locationId, maxGuestsPerBooking, familyPartyMinGuests, maxPartyGuests, privateDiningMinSeats, privateDiningMaxSeats, maxCombinedTables, sizes (for example `1, 2, 4, 6, 8, 10`); `Remove`: tableId |
 | `/Manager/Locations` | `Toggle`: locationId, active; `Default`: locationId; `Slug`: locationId, slug |
 | `/Admin/Restaurants/Manage/{id}` | `SetLocationActive`: targetLocationId, active; `ToggleItem`: itemId, available |
 

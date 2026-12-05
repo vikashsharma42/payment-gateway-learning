@@ -38,7 +38,7 @@ IF EXISTS
     SELECT 1 FROM sys.tables
     WHERE schema_id = SCHEMA_ID(N'dbo')
       AND name IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                   N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                   N'LocationSetting', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 )
     THROW 51002, 'One or more DineBook tables already exist. Do not rerun this script on a partly created schema.', 1;
 
@@ -109,7 +109,6 @@ BEGIN TRY
         IsDefault       BIT            NOT NULL CONSTRAINT DF_Location_IsDefault DEFAULT (0),
         Phone           NVARCHAR(15)   NULL,
         IsActive        BIT            NOT NULL,
-        TableCapacities NVARCHAR(100)  NOT NULL CONSTRAINT DF_Location_TableCapacities DEFAULT (N'1,2,4,6,8,10'),
         Street          NVARCHAR(200)  NOT NULL,
         City            NVARCHAR(100)  NOT NULL,
         State           NVARCHAR(100)  NOT NULL,
@@ -123,7 +122,22 @@ BEGIN TRY
         CONSTRAINT UQ_Location_Restaurant_Slug UNIQUE (RestaurantId, Slug)
     );
 
-    /* Table (seats at one location). Labels are unique per location among active (not removed) tables. */
+    /* LocationSetting: booking limits of one location. Each limit is one row; table sizes are one row per size (TableSize).
+       The Domain checks that the limits fit together. The database checks only that values are at least 1. */
+    CREATE TABLE dbo.LocationSetting
+    (
+        Id           BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationSetting PRIMARY KEY,
+        LocationId   BIGINT         NOT NULL,
+        Name         NVARCHAR(50)   NOT NULL,
+        SettingValue INT            NOT NULL,
+        CONSTRAINT FK_LocationSetting_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id) ON DELETE CASCADE,
+        CONSTRAINT CK_LocationSetting_Value CHECK (SettingValue >= 1),
+        CONSTRAINT CK_LocationSetting_Name CHECK (Name IN (N'MaxGuestsPerBooking', N'FamilyPartyMinGuests', N'MaxPartyGuests', N'PrivateDiningMinSeats', N'PrivateDiningMaxSeats', N'MaxCombinedTables', N'TableSize'))
+    );
+    CREATE UNIQUE INDEX UX_LocationSetting_Single ON dbo.LocationSetting (LocationId, Name) WHERE Name <> N'TableSize';
+    CREATE INDEX IX_LocationSetting_LocationId ON dbo.LocationSetting (LocationId);
+
+    /* Table (seats at one location). Labels are unique per location among active (not removed) tables. The seat range is per location (LocationSetting). */
     CREATE TABLE dbo.[Table]
     (
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Table PRIMARY KEY,
@@ -142,7 +156,7 @@ BEGIN TRY
         UpdatedBy       NVARCHAR(256)  NULL,
         CONSTRAINT FK_Table_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
         CONSTRAINT FK_Table_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
-        CONSTRAINT CK_Table_Capacity CHECK (Capacity BETWEEN 1 AND 40),
+        CONSTRAINT CK_Table_Capacity CHECK (Capacity >= 1),
         CONSTRAINT CK_Table_Status CHECK (Status IN (N'Available', N'Occupied', N'OutOfService'))
     );
     CREATE UNIQUE INDEX IX_Table_Location_Label ON dbo.[Table] (LocationId, Label) WHERE IsDeleted = 0;
@@ -394,6 +408,6 @@ SELECT TABLE_SCHEMA, TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE = 'BASE TABLE'
   AND TABLE_NAME IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                     N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                     N'LocationSetting', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 ORDER BY TABLE_NAME;
 GO

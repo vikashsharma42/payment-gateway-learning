@@ -1,26 +1,21 @@
 using DineBook.Domain.Abstractions;
+using DineBook.Domain.Exceptions;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
     public class Location : Entity, IAuditableEntity
     {
-        // Table sizes a new location offers for standard tables. The manager can change them per location.
-        public const string DefaultTableCapacities = "1,2,4,6,8,10";
-
-        // A location offers at most this many standard table sizes
-        private const int MaxTableSizes = 10;
-
         private Location()
         {
             // EF Core constructor
         }
 
+        // A new location has no booking settings. The manager saves them (ApplyBookingPolicy) before it takes bookings.
         public Location(string name, Address address, string phone)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace("Location name is required.").HasMaxLength(100);
@@ -32,7 +27,6 @@ namespace DineBook.Domain.Entities
             Address = address;
             Phone = (phone ?? string.Empty).Trim();
             IsActive = true;
-            TableCapacities = DefaultTableCapacities;
         }
 
         public long RestaurantId { get; internal set; }
@@ -49,15 +43,6 @@ namespace DineBook.Domain.Entities
 
         public bool IsActive { get; private set; }
 
-        // Stored as "1,2,4,6,8,10": the seat counts a standard table at this location may have
-        public string TableCapacities { get; private set; }
-
-        // The sizes parsed from TableCapacities (not stored)
-        public IReadOnlyList<int> AllowedTableCapacities =>
-            TableCapacities.Split(',').Select(s => int.Parse(s, CultureInfo.InvariantCulture)).ToList().AsReadOnly();
-
-        public bool AllowsTableCapacity(int capacity) => AllowedTableCapacities.Contains(capacity);
-
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -70,6 +55,35 @@ namespace DineBook.Domain.Entities
 
         private readonly List<Table> _tables = [];
         public virtual IReadOnlyCollection<Table> Tables => _tables.AsReadOnly();
+
+        // Booking settings of this location (LocationSetting rows)
+        private readonly List<LocationSetting> _settings = [];
+        public virtual IReadOnlyCollection<LocationSetting> Settings => _settings.AsReadOnly();
+
+        // The booking limits of this location. Throws when they have not been saved, so a booking never uses limits the manager did not set.
+        public LocationBookingPolicy GetBookingPolicy() =>
+            TryGetBookingPolicy()
+            ?? throw new DomainException($"{Name} has no booking limits yet. Save its booking settings first.");
+
+        // The booking limits, or null when any setting is missing
+        public LocationBookingPolicy TryGetBookingPolicy()
+        {
+            var maxOnline = SettingOrNull(LocationSettingNames.MaxGuestsPerBooking);
+            var familyMin = SettingOrNull(LocationSettingNames.FamilyPartyMinGuests);
+            var maxParty = SettingOrNull(LocationSettingNames.MaxPartyGuests);
+            var privateMin = SettingOrNull(LocationSettingNames.PrivateDiningMinSeats);
+            var privateMax = SettingOrNull(LocationSettingNames.PrivateDiningMaxSeats);
+            var combined = SettingOrNull(LocationSettingNames.MaxCombinedTables);
+            var sizes = _settings
+                .Where(s => s.Name == LocationSettingNames.TableSize)
+                .Select(s => s.SettingValue)
+                .ToList();
+
+            if (maxOnline is null || familyMin is null || maxParty is null || privateMin is null || privateMax is null || combined is null || sizes.Count == 0)
+                return null;
+
+            return LocationBookingPolicy.Create(maxOnline.Value, familyMin.Value, maxParty.Value, privateMin.Value, privateMax.Value, combined.Value, sizes);
+        }
 
         public void Rename(string name)
         {
@@ -91,17 +105,22 @@ namespace DineBook.Domain.Entities
             Phone = trimmedPhone;
         }
 
-        // Replaces the standard table sizes. Sizes are kept in ascending order. The restaurant checks existing tables first.
-        internal void SetTableCapacities(IEnumerable<int> sizes)
+        // Saves the booking limits and table sizes. The restaurant checks the location's tables against them first.
+        internal void ApplyBookingPolicy(LocationBookingPolicy policy)
         {
-            var list = sizes?.ToList() ?? new List<int>();
-            DomainValidation<int>.Ensure(list.Count).IsBetween(1, MaxTableSizes, $"Choose between 1 and {MaxTableSizes} table sizes.");
-            DomainValidation<bool>.Ensure(list.Distinct().Count() == list.Count).IsTrue("Each table size can be listed only once.");
+            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
 
-            foreach (var size in list)
-                DomainValidation<int>.Ensure(size).IsBetween(1, Table.MaxSeats, $"Table sizes must be between 1 and {Table.MaxSeats} guests.");
+            SetSetting(LocationSettingNames.MaxGuestsPerBooking, policy.MaxGuestsPerBooking);
+            SetSetting(LocationSettingNames.FamilyPartyMinGuests, policy.FamilyPartyMinGuests);
+            SetSetting(LocationSettingNames.MaxPartyGuests, policy.MaxPartyGuests);
+            SetSetting(LocationSettingNames.PrivateDiningMinSeats, policy.PrivateDiningMinSeats);
+            SetSetting(LocationSettingNames.PrivateDiningMaxSeats, policy.PrivateDiningMaxSeats);
+            SetSetting(LocationSettingNames.MaxCombinedTables, policy.MaxCombinedTables);
 
-            TableCapacities = string.Join(",", list.OrderBy(s => s));
+            // Table sizes are one row each, so the list is replaced as a whole
+            _settings.RemoveAll(s => s.Name == LocationSettingNames.TableSize);
+            foreach (var size in policy.TableSizes)
+                _settings.Add(new LocationSetting(LocationSettingNames.TableSize, size));
         }
 
         internal void SetSlug(string slug)
@@ -121,6 +140,18 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<Table>.Ensure(table).IsNotNull();
             _tables.Add(table);
+        }
+
+        private int? SettingOrNull(string name) =>
+            _settings.FirstOrDefault(s => s.Name == name)?.SettingValue;
+
+        private void SetSetting(string name, int value)
+        {
+            var existing = _settings.FirstOrDefault(s => s.Name == name);
+            if (existing is null)
+                _settings.Add(new LocationSetting(name, value));
+            else
+                existing.ChangeValue(value);
         }
     }
 }

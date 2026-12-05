@@ -32,11 +32,8 @@ namespace DineBook.Web.Pages.Restaurants
             _dining = dining.Value;
         }
 
-        // Largest party the restaurant takes, from configuration (drives the guest stepper)
-        public int MaxGuests => _dining.MaxPartyGuests;
-
-        // Largest party booked straight away online. Bigger parties wait for the restaurant to confirm them.
-        public int OnlineMaxGuests => _dining.MaxGuestsPerBooking;
+        // Booking limits of the chosen location, saved by its manager (drives the guest stepper and the help text)
+        public LocationBookingPolicy Policy { get; private set; }
 
         // The booking advance, shown on the booking page
         public decimal BookingAdvance => _payments.BookingAdvance;
@@ -171,7 +168,11 @@ namespace DineBook.Web.Pages.Restaurants
 
             SelectedLocation = Restaurant.ActiveLocations
                 .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
-            return SelectedLocation is not null;
+            if (SelectedLocation is null)
+                return false;
+
+            Policy = await _reservations.GetBookingPolicyAsync(Restaurant.Id, SelectedLocation.Id, ct);
+            return true;
         }
 
         private async Task LoadSlotsAsync(CancellationToken ct)

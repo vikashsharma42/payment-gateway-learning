@@ -24,8 +24,8 @@ This file describes what the app does today, checked against the code (audit of 
 
 ### Table booking
 - The customer picks a day, party size and time. The smallest free table that fits is chosen.
-- Parties of 11 or more (large parties, and family parties from 20) are requests: their tables are held, and the restaurant's manager confirms or declines them. A family party prefers a private dining room, then combined tables. No deposit is taken for these requests.
-- Defaults (`Dining` section): 10 guests online (`MaxGuestsPerBooking`), up to 40 with a request (`MaxPartyGuests`), family parties from 20 (`FamilyPartyMinGuests`), 60 minutes notice, 30 days ahead, 90 minute duration, 30 minute slots, time zone Asia/Kolkata.
+- Parties above the location's online limit are requests: their tables are held, and the restaurant's manager confirms or declines them. A family party prefers a private dining room, then combined tables. No deposit is taken for these requests.
+- Party sizes are set per location by its manager (Tables page, booking settings): the online limit, the family party minimum and the largest party. Two locations can use different numbers. `Dining` section defaults (not party sizes): 60 minutes notice, 30 days ahead, 90 minute duration, 30 minute slots, time zone Asia/Kolkata.
 - A guest cannot hold two overlapping bookings at the same restaurant.
 - Change (party size, special requests) and cancel close 2 hours before the start.
 
@@ -81,6 +81,6 @@ Flow details: [architecture.md](architecture.md). Addresses: [api.md](api.md).
 ## Limits to know
 
 - Menus, bookings and tables are per location. Tax and access-fee rates, and the opening hours, are per restaurant. Payments are per food order (or per booking deposit).
-- The booking forms accept 1 to 40 guests. Standard tables seat the table sizes set for each location (default 1, 2, 4, 6, 8, 10); private dining rooms seat any number up to 40.
+- The booking forms accept guests up to the chosen location's largest party. Standard tables seat the location's table sizes; private dining rooms seat the location's private range. Each location saves these in its own booking settings.
 - Security counts and the 30-second risk cache are kept per server. Behind a load balancer, limits apply slightly differently on each server.
 - The Content-Security-Policy is enforced. Check checkout (Cashfree) in a browser after any change to scripts or frames.

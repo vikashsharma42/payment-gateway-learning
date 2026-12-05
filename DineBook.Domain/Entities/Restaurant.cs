@@ -250,8 +250,8 @@ namespace DineBook.Domain.Entities
             var location = _locations.FirstOrDefault(l => l.Id == locationId)
                 ?? throw new DomainException("Location not found.");
 
-            DomainValidation<bool>.Ensure(table.IsPrivateDining || location.AllowsTableCapacity(table.Capacity))
-                .IsTrue($"Tables at this location seat {string.Join(", ", location.AllowedTableCapacities)}. A private dining room can seat any number up to {Table.MaxSeats}.");
+            var policy = location.GetBookingPolicy();
+            DomainValidation<bool>.Ensure(policy.AllowsTable(table.IsPrivateDining, table.Capacity)).IsTrue(policy.TableRule);
 
             DomainValidation<bool>.Ensure(
                 _tables.Any(t => t.LocationId == location.Id && string.Equals(t.Label, table.Label, StringComparison.OrdinalIgnoreCase)))
@@ -320,6 +320,12 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(tables.All(t => t.IsActive)).IsTrue("This table is out of service.");
             DomainValidation<bool>.Ensure(tables.All(t => t.LocationId == tables[0].LocationId)).IsTrue("Tables for one booking must be at the same location.");
             DomainValidation<bool>.Ensure(tables.Sum(t => t.Capacity) >= reservation.Guests).IsTrue("Those tables cannot seat this party.");
+
+            // The party size and its kind follow the limits of the location the tables are at
+            var bookingPolicy = FindLocation(tables[0].LocationId).GetBookingPolicy();
+            bookingPolicy.EnsureGuests(reservation.Guests);
+            DomainValidation<bool>.Ensure(reservation.Kind == bookingPolicy.KindFor(reservation.Guests))
+                .IsTrue("This booking's party kind does not match the limits of its location.");
             DomainValidation<bool>.Ensure(reservation.Customer?.RestaurantId == Id)
                 .IsTrue("You can only book at restaurants you are registered with.");
 
@@ -335,8 +341,8 @@ namespace DineBook.Domain.Entities
                 ?? throw new DomainException("Table not found.");
             var location = FindLocation(table.LocationId);
 
-            DomainValidation<bool>.Ensure(table.IsPrivateDining || location.AllowsTableCapacity(capacity))
-                .IsTrue($"Tables at this location seat {string.Join(", ", location.AllowedTableCapacities)}. A private dining room can seat any number up to {Table.MaxSeats}.");
+            var policy = location.GetBookingPolicy();
+            DomainValidation<bool>.Ensure(policy.AllowsTable(table.IsPrivateDining, capacity)).IsTrue(policy.TableRule);
 
             table.ChangeCapacity(capacity);
         }
@@ -347,27 +353,24 @@ namespace DineBook.Domain.Entities
             var table = _tables.FirstOrDefault(t => t.Id == tableId)
                 ?? throw new DomainException("Table not found.");
 
-            if (!isPrivateDining)
-            {
-                var location = FindLocation(table.LocationId);
-                DomainValidation<bool>.Ensure(location.AllowsTableCapacity(table.Capacity))
-                    .IsTrue($"A table seating {table.Capacity} is not one of this location's table sizes. Change its seats first.");
-            }
+            var policy = FindLocation(table.LocationId).GetBookingPolicy();
+            DomainValidation<bool>.Ensure(policy.AllowsTable(isPrivateDining, table.Capacity))
+                .IsTrue($"A table seating {table.Capacity} does not fit that kind of table here. {policy.TableRule}");
 
             table.SetPrivateDining(isPrivateDining);
         }
 
-        // Replaces the standard table sizes of one location. Existing standard tables must keep a listed size.
-        public void SetLocationTableCapacities(long locationId, IEnumerable<int> sizes)
+        // Saves the booking limits and table sizes of one location. Its existing tables must still fit the new limits.
+        public void SetLocationBookingPolicy(long locationId, LocationBookingPolicy policy)
         {
             var location = FindLocation(locationId);
-            var newSizes = sizes?.ToList() ?? new List<int>();
+            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
 
-            var stranded = _tables.FirstOrDefault(t => t.LocationId == locationId && !t.IsPrivateDining && !newSizes.Contains(t.Capacity));
+            var stranded = _tables.FirstOrDefault(t => t.LocationId == locationId && !policy.AllowsTable(t.IsPrivateDining, t.Capacity));
             DomainValidation<bool>.Ensure(stranded is null)
-                .IsTrue(stranded is null ? string.Empty : $"Table {stranded.Label} seats {stranded.Capacity}. Keep that size in the list, or change the table's seats first.");
+                .IsTrue(stranded is null ? string.Empty : $"Table {stranded.Label} seats {stranded.Capacity}, which these settings do not allow. Change its seats first.");
 
-            location.SetTableCapacities(newSizes);
+            location.ApplyBookingPolicy(policy);
         }
     }
 }
