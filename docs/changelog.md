@@ -1,8 +1,20 @@
-# Changes
+# Changelog
 
-> Entries below are a history of each change. Where a later entry changes an earlier one, the later entry applies. The current behaviour is in [README.md](README.md) and [architecture.md](architecture.md).
+> Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`).
 
-## Sticky menu navigation (latest)
+## Documentation updated with owner notes
+
+- Admin password reported changed; the long rotation steps in `security.md` are replaced by a short note.
+- Recorded: new database, so no old migration scripts; no automated tests for now; API project planned later.
+- No source code changed.
+
+## Documentation moved to `docs/`
+
+- Added `docs/`: prd, architecture, database, projectstructure, api, codingrules, security, testing, changelog, agents. Root `AGENTS.md` points to `docs/agents.md`.
+- Moved: `architecture.md` (security and authorization parts to `security.md`), `CHANGES.md` (now this file), `PHASE-0-SECRETS.md` (into `security.md`), and `README.md` details into the files above.
+- No source code changed.
+
+## Sticky menu navigation
 
 - **Navbar and chip bar stick together:** the customer header is `position: sticky; top: 0`, and the chip bar (`menu-chips-sticky`) sticks just below it (`--menu-top`, set by `menu-chips.js` from the header's height). Section scroll offsets include both bars (`--menu-nav-h`).
 - **Click a chip:** smooth scroll to its section, stopping just below the bar. The URL is never changed: no `#menu-section-N` hash is written, and the page does not scroll on load.
@@ -76,7 +88,7 @@
 
 ## Admin secret out of source control, sign-in cookie after payment
 
-- **Phase 0, admin secret:** the `Admin` section in `DineBook.Web/appsettings.json` is blank. Set `Admin:Email` and `Admin:Password` with user-secrets (or `Admin__Email` and `Admin__Password` environment variables on a server). The old password is in git history and must be treated as public: rotate it. The seeder does not change an existing admin's password, so see [PHASE-0-SECRETS.md](PHASE-0-SECRETS.md) for rotation and the optional history rewrite.
+- **Phase 0, admin secret:** the `Admin` section in `DineBook.Web/appsettings.json` is blank. Set `Admin:Email` and `Admin:Password` with user-secrets (or `Admin__Email` and `Admin__Password` environment variables on a server). The old password is in git history and must be treated as public: rotate it. The seeder does not change an existing admin's password, so see [PHASE-0-SECRETS.md](security.md) for rotation and the optional history rewrite.
 - **Phase 2, sign-in cookie:** in production, `UseCookiePolicy` used `MinimumSameSitePolicy = Strict`, which upgraded the `DineBook.Auth` cookie from Lax to Strict. Browsers then dropped it on the cross-site return from Cashfree to `/Payment/Result`, so the customer looked signed out after paying. The minimum is now Lax. Cookies that set Strict themselves (antiforgery, staff, restaurant) stay Strict. `HttpOnly` and `Secure` policies are unchanged.
 - **Not compiled or tested here** (no .NET SDK). Check: run with `ASPNETCORE_ENVIRONMENT=Production`, sign in, and confirm the `Set-Cookie` header for `DineBook.Auth` says `samesite=lax`; pay a sandbox deposit and confirm you are still signed in on the result page.
 - **Migration:** none.
@@ -106,7 +118,7 @@
 - **Migration:** `DB-Schema/payment-transaction-migration.sql` (adds TransactionId, PaymentMethod, PaidDateTime to Payment; safe to rerun).
 - Files: `Domain/Entities/Payment.cs`, `Infrastructure/.../PaymentConfiguration.cs`, `DB-Schema/ddd-domain-migration.sql`, `DB-Schema/payment-transaction-migration.sql` (new), `Payments/Gateway/PaymentResults.cs`, `Payments/Gateway/IPaymentGateway.cs`, `Payments/Cashfree/CashfreeGateway.cs`, `Application/Services/PaymentService.cs`, `Application/Services/Interface/IPaymentService.cs`, `Web/Pages/Restaurants/OrderDetails.cshtml`, `Web/Pages/Reservations/Details.cshtml`, `Web/wwwroot/js/menu-cart.js` (new), `Web/wwwroot/js/print.js` (new), `Web/wwwroot/css/site.css`.
 
-## One advance rule, per-order payments, fresh-booking floor (latest)
+## One advance rule, per-order payments, fresh-booking floor
 
 - **Root cause of the ₹568.40 / ₹499.40 mismatch:** the bill allocated the booking advance across all orders, but checkout gave each order the full held advance on its own. The "Pay remaining balance" button also paid only the first order with a due amount, while the total covered all orders. Now `AllocateAdvance` is the only rule: paid orders keep what they used, orders with a payment in progress keep their hold, and the rest of the deposit goes to unpaid orders in order, never more than each bill. Checkout, the bill, the order page and the Cashfree charge all use it.
 - **Per-order payment:** every unpaid order has its own Pay now button. The combined reservation-wide button is removed.
@@ -115,7 +127,7 @@
 - **Dashboard:** shows Advance credit left on each reservation.
 - Files: `Application/Configuration/DiningOptions.cs`, `Application/Services/Interface/IPaymentService.cs`, `Application/Services/PaymentService.cs`, `Web/Pages/Customer/Reservations.cshtml(.cs)`.
 
-## Booking advance in the bill, and My dining (latest)
+## Booking advance in the bill, and My dining
 
 - **Root cause:** the payment calculation was already right (`PaymentService.AdvanceCreditAsync` takes the held deposit once, and checkout charges the net amount). What was wrong was the amounts shown before checkout: the order page and the booking page showed the full bill, "Amount paid ₹0" and a Pay button for the full total, while checkout then deducted the ₹500.
 - **One consolidated bill:** `IPaymentService.GetReservationBillAsync(reservationId)` returns the food subtotal, tax, other fees, total bill, booking advance applied, previous payments and remaining balance, plus each order's due amount. It uses the Domain's `Restaurant.CalculateBill` and the existing deposit rules. The order page, the booking page and My dining all read from it.
@@ -125,7 +137,7 @@
 - **Limits:** each Cashfree payment settles one order, so "Pay remaining balance" pays the oldest unpaid order; a single payment across several orders needs a domain change. The per-order split follows order sequence; the reservation total is exact whatever order is paid first. A deposit larger than the whole bill is not refunded (existing behaviour, unchanged).
 - Files: `Application/Services/Interface/IPaymentService.cs`, `Application/Services/PaymentService.cs`, `Application/Services/CustomerService.cs`, `Web/Pages/Customer/Reservations.cshtml(.cs)`, `Web/Pages/Restaurants/OrderDetails.cshtml(.cs)`, `Web/Pages/Restaurants/Orders.cshtml(.cs)`, `Web/Pages/Reservations/Details.cshtml(.cs)`, `Web/Pages/Shared/_Layout.cshtml`, `Web/Pages/Shared/_RoleNav.cshtml`, `Web/wwwroot/css/site.css`.
 
-## GUID order links, registration design, restaurant main page (latest)
+## GUID order links, registration design, restaurant main page
 
 - **Order links use a GUID:** `/{restaurant}/Orders/{PublicId}` (list, details, pay, checkout). `Orders.PublicId` is a new GUID set when an order is created. The integer `Id` stays internal. Malformed GUIDs fail the route constraint (404); unknown or other customers' orders return 404.
 - **Upgrade (existing databases):** run `DB-Schema/orders-public-id-migration.sql` once. It adds the column, gives existing orders a GUID and adds a unique index. Fresh installs get the column from `ddd-domain-migration.sql`.
@@ -133,7 +145,7 @@
 - **Restaurant main page** (`/{restaurant}/main`): hero with the restaurant's name, description, address, opening hours and phone from the database; Book a table and View menu; featured dishes with photos (live menu items that have a photo, up to six); the location details card now shows the real hours.
 - Files: `Domain/Entities/Orders.cs`, `Infrastructure/.../OrdersConfiguration.cs`, `DB-Schema/ddd-domain-migration.sql`, `DB-Schema/orders-public-id-migration.sql` (new), `Application/Services/PaymentService.cs`, `Interface/IPaymentService.cs`, `Web/Pages/Checkout.cshtml(.cs)`, `Web/Pages/Reservations/Details.cshtml(.cs)`, `Web/Pages/Restaurants/Orders.cshtml`, `Web/Pages/Restaurants/OrderDetails.cshtml(.cs)`, `Web/Pages/Restaurants/Registration.cshtml`, `Web/Pages/Restaurants/Location.cshtml(.cs)`, `Web/Pages/Shared/_SignInForm.cshtml`, `Web/Helpers/Icons.cs`, `Web/wwwroot/css/site.css`, `Web/wwwroot/js/password-toggle.js` (new), `Web/wwwroot/js/img-fallback.js` (new), `Web/wwwroot/img/auth/register.svg` (new), `Web/wwwroot/img/restaurant/hero.svg` (new).
 
-## Customer bookings, orders table and sign-in after payment (latest)
+## Customer bookings, orders table and sign-in after payment
 
 - **Sign-in after payment:** the sign-in cookie is now `SameSite=Lax` (it was `Strict`). The payment gateway returns the customer to `/Payment/Result` with a cross-site navigation, and browsers did not send a Strict cookie on that request, so the page showed "Sign in" after a successful payment. Antiforgery still protects form posts.
 - **My bookings:** a **Cancel** button (with a confirmation dialog) appears only when the booking is Confirmed and before the cutoff. It cancels the signed-in customer's own booking without asking for the phone number again, returns any deposit less the cancellation fee, and shows the cancellation date. Domain rules are unchanged (`Reservation.CanCustomerChange`).
@@ -144,7 +156,7 @@
 - **Not stored, shown as "Not recorded":** the Cashfree transaction id and the payment method. Storing them needs a column on `Payment`, which is a domain and database change.
 - Files: `Startup.cs`, `Domain/Entities/Orders.cs`, `Application/Services/ReservationService.cs`, `Interface/IReservationService.cs`, `CustomerService.cs`, `Web/Pages/Customer/Reservations.cshtml(.cs)`, `Web/Pages/Customer/Index.cshtml.cs`, `Web/Pages/Restaurants/Orders.cshtml(.cs)`, `Web/Pages/Restaurants/OrderDetails.cshtml(.cs)` (new), `Web/Helpers/OrderPaymentStatus.cs` (new), `Web/Helpers/StatusBadge.cs`.
 
-## Location button, sign-in layout, header (latest)
+## Location button, sign-in layout, header
 
 - The restaurant header shows the current location as a highlighted button. Tapping it opens the change-location popup. The separate "Change location" button is removed.
 - The restaurant sign-in page uses a split layout: the form on the left, a photo on the right. It has a "Sign up" link and a "Skip to menu" link. Sign-in is still email and password. Phone-code login would need backend changes and is not included.
@@ -153,7 +165,7 @@
 - "Create account" is removed from the header. The "Sign up" link on the sign-in page still opens registration.
 - Files: `Pages/Shared/_RestaurantHeader.cshtml`, `Pages/Shared/_Layout.cshtml`, `Pages/Restaurants/Login.cshtml`, `Pages/Shared/_SignInForm.cshtml`, `Pages/Login.cshtml`, `wwwroot/css/site.css`.
 
-## Menu page and dish categories (latest)
+## Menu page and dish categories
 
 - The menu page shows a row of category chips with a photo from each category (the first dish's photo, or a letter). The chip for the section on screen is highlighted as the guest scrolls. Tapping a chip scrolls to its section.
 - Each category is a grid of dish cards with photo, name, description and price. Dishes without a category are listed last under "Other".
@@ -163,7 +175,7 @@
 - Upgrade: run `Database/DB-Schema/menu-category-optional-migration.sql` once on existing databases.
 - Files: `Pages/Shared/_MenuGrid.cshtml`, `Pages/Restaurants/Menu.cshtml`, `wwwroot/js/menu-chips.js` (new), `wwwroot/css/site.css` (menu section), and the category files listed under the earlier entries.
 
-## One design system in one stylesheet (latest)
+## One design system in one stylesheet
 
 - `wwwroot/css/site.css` is rebuilt as a single file. Design tokens (colours, radii, shadows, type) sit in `:root`; components follow in order. The earlier layers of override sections are gone, and so are the `!important` rules and the leftover `enhance.css` rules.
 - Every class used by the views, helpers and scripts is still defined. Classes for removed pages (`site-header`, `hero`, `product-card`, `location-pills`) are gone.
@@ -172,14 +184,14 @@
 - Small buttons have a fixed height, so their labels stay centred.
 - Visual changes are intentional. The layout and behaviour are not changed, but the views have not been re-checked page by page in a browser.
 
-## Phone country picker shows flags (latest)
+## Phone country picker shows flags
 
 - The country picker in every phone field is now a searchable list with flag images. Type a country name or dial code ("uni", "+44") to filter it. The flags are the SVG files in `wwwroot/img/flags`, so they show on Windows too; the old emoji flags appeared as the letters "IN" there.
 - The country is still a `<select>` underneath, so the form submits the same values. Without JavaScript the plain select is shown.
 - Files: `Pages/Shared/_PhoneField.cshtml`, `wwwroot/js/phone-field.js`, `wwwroot/css/site.css` (end of file).
 - Tab links and outline buttons use the terracotta accent instead of Bootstrap's blue.
 
-## Customer accounts belong to one restaurant (latest)
+## Customer accounts belong to one restaurant
 
 - A customer signed in to one restaurant is a guest at every other restaurant. The header shows Orders and Profile only at the restaurant the account belongs to. Elsewhere it shows Create account and Sign in for that restaurant.
 - The sign-in cookie now records the account's restaurant address (`restaurant_slug` claim). Accounts signed in before this change must sign in again to get the claim.
@@ -192,21 +204,21 @@
 - The home address (`/`) for an unknown restaurant now explains how to find a restaurant, with three steps. It keeps its 404 status.
 - The restaurant list on the home page is still commented out in `Directory.cshtml.cs`. Enabling it makes every open restaurant browsable without sign-in, so it is left as a product decision.
 
-## Location in every booking, deposit and checkout address (latest)
+## Location in every booking, deposit and checkout address
 
 - Booking, deposit and checkout addresses now include the location, like the menu and book pages: `/{restaurant}/{location}/Reservations/{code}`, `/{restaurant}/{location}/Reservations/{code}/Deposit` and `/{restaurant}/{location}/Checkout/{id}`. The old addresses without the location no longer exist; bookmarks to them will show "Not Found".
 - The booking's own location is the one that counts. If the address has a different location, the page redirects to the correct one.
 - Every link and redirect to these pages passes the location: the book page, the booking page and its pay button, the deposit page, checkout, the payment result, my bookings, and the orders page.
 - The booking, order and payment lookups now load the booking's table and the restaurant's locations to find the location slug. No database change.
 
-## Theme applied to all customer pages (latest)
+## Theme applied to all customer pages
 
 - Error page rewritten in the site theme: a status-specific explanation and a link back home. The old Metronic markup and its missing background image are removed.
 - Restaurant home, menu, administrator sign-in, payment status, my payments and my bookings use the site's `page-hero`, `card` and new `empty-state` / `status-banner` styles.
 - Payment status shows a banner for each state (paid, waiting, failed, refunded) with wording that matches the state. Waiting payments still offer Check again.
 - New classes are added at the end of `wwwroot/css/enhance.css`. No existing rules changed.
 
-## Customer country and phone format (latest)
+## Customer country and phone format
 
 - **Country on every customer account:** `ApplicationUser.CountryCode` (ISO alpha-2, for example `IN`). Registration asks for the country first. The country sets the flag, the dial code, the number of digits and the grouping.
 - **Stored phone:** the dial code plus the national number, digits only (`919876543210`). Lookups use the same form, so a booking phone matches whether it was typed as `98765 43210` or `+91 98765 43210`.
@@ -220,7 +232,7 @@
 - **Not built here:** no .NET SDK in this environment. Run `dotnet build` and apply the migration before testing.
 - **To check:** the phone sent to Cashfree is now the full number with the dial code (for example `919876543210`). Confirm the sandbox accepts it.
 
-## Indian flag on phone numbers (latest)
+## Indian flag on phone numbers
 
 - Customer phone numbers are shown with the Indian flag and +91, for example `🇮🇳 +91 98765 43210`. This applies to the staff and manager booking lists.
 - Every customer phone box now has a `🇮🇳 +91` prefix and expects the 10-digit number (placeholder `98765 43210`). This covers registration, profile, checkout, the booking deposit page, and the change, cancel, pre-order and pay forms on the booking page. The browser autofills the national number (`autocomplete="tel-national"`).
@@ -229,7 +241,7 @@
 - Files: `Helpers/IndianPhone.cs` (new), `Pages/Restaurants/Registration.cshtml`, `Pages/Restaurants/Profile.cshtml`, `Pages/Checkout.cshtml`, `Pages/Reservations/Deposit.cshtml`, `Pages/Reservations/Details.cshtml`, `Pages/Staff/Reservations.cshtml`, `Pages/Manager/Reservations.cshtml`.
 - Not built here: no .NET SDK in this environment. Run `dotnet build` before release.
 
-## Location picker (latest)
+## Location picker
 
 - The restaurant header has a **Change location** button. It opens a picker that lists every location of the restaurant with its address and an Open or Closed badge, and an arrow on each open location.
 - Closed locations are shown but cannot be selected. The location being viewed is marked "Viewing".
@@ -237,19 +249,19 @@
 - Files: `Pages/Shared/_RestaurantHeader.cshtml`, `wwwroot/css/site.css` (location picker section).
 - Not included: the "Use current location" button and the delivery or pickup badges. Locations do not store coordinates or delivery settings yet.
 
-## Table booking look (latest)
+## Table booking look
 
 - The booking page follows the pickup-schedule design: a row of day chips for the next seven days, a scrollable list of times with a radio on each row, and a Confirm button that stays grey until a time is chosen.
 - Form field names are unchanged (`Input.Date`, `Input.Guests`, `Input.StartsAt`), so the server code is unchanged.
 - Files: `Pages/Restaurants/Book.cshtml`, `wwwroot/css/site.css` (booking section), `wwwroot/js/ux.js`.
 
-## Animated pages (latest)
+## Animated pages
 
 - Sections of every page appear one after another (a short stagger), so the main content of each page enters in steps.
 - A thin progress bar at the top of the window moves while a link or form is loading, and finishes when the next page shows. It is driven by `wwwroot/js/ux.js`.
 - Both effects are turned off for people who ask their device for reduced motion.
 
-## Pagination (latest)
+## Pagination
 
 - **Shared paging:** `DineBook.Application/Paging` has `PagedResult<T>` (items, page, page size, total) and `ToPagedAsync()`. Each page is one count and one `Skip/Take` query in SQL Server, not a load of every row.
 - **Query values:** `PageQuery` (`Page`, `PageSize`) is the base of the DTOs for paged lists. `UserSearchQuery` inherits it, so the search and the page number travel together.
@@ -262,7 +274,7 @@
 - **Fixed:** `Pages/Admin/Restaurants/Index.cshtml.cs` was in the public `DineBook.Web.Pages` namespace, so the admin route ran the public page model. It now lives in `DineBook.Web.Pages.Admin.Restaurants`. The behaviour is unchanged.
 - **Not paged yet:** staff and manager booking and order lists (bounded per location and day), customer booking, order and payment lists, and the booking page's order list. Each is small per person or per day, but a restaurant with many open orders should be paged next.
 
-## Input DTOs and UX (latest)
+## Input DTOs and UX
 
 - **Every form and query input has a DTO** in `DineBook.Web/Dtos`. Page models bind to one DTO per form instead of loose properties or nested classes:
   - `CredentialsInput` (sign-in), `CustomerRegistrationDto`, `CustomerProfileDto`, `CheckoutDto`, `BookingDto`, `BookingPhoneDto`, `LocationSwitchDto` (staff), `RestaurantChargesDto`, `RestaurantDetailsDto`, `NewLocationDto`, `NewTableDto`, `NewMenuItemDto`, `RestaurantCreateDto`, `StaffUserCreateDto`, `UserSearchQuery`, `PaymentResultQuery`.
@@ -275,7 +287,7 @@
   - Server-side field errors outline the field, and focus moves to the first one. The outline clears as the person types.
   - Touch-sized controls on touch screens, 16px inputs on phones (no zoom on iOS), consistent focus rings, and no toast animation when the person prefers reduced motion.
 
-## Sign-in, sign-out and scale (latest)
+## Sign-in, sign-out and scale
 
 - **One sign-in form model:** `CredentialsInput` (email and password, with the same rules) is used by every sign-in page.
 - **One sign-in redirect rule:** `AppPageModel.RedirectAfterSignIn` decides where a user goes after signing in (safe return URL, admin, staff or manager, customer). Sign-in pages call it instead of repeating it.
@@ -289,7 +301,7 @@
 
 Still open for very large traffic (not done here): distributed rate limiting (the counters are per server), a shared cache for restaurant pages, connection-pool sizing, and a database lock per restaurant for bookings. Each needs a load test against the real SQL Server.
 
-## Header, customer links and favicon (latest)
+## Header, customer links and favicon
 
 - The site header is back in the shared layout, with links for the signed-in role (`_RoleNav.cshtml`). Staff, manager and admin links are as before.
 - Customers see **Orders** (`/{slug}/Orders`), **Profile** (`/{slug}/Profile`) and **Sign out**. **My dashboard** links to `/Customer/Dashboard`.
@@ -299,7 +311,7 @@ Still open for very large traffic (not done here): distributed rate limiting (th
 - `customer` and `profile` are reserved slugs, so a restaurant or location cannot take them. Existing restaurants with those slugs are not changed.
 - A favicon (`wwwroot/favicon.svg` and `wwwroot/favicon.ico`) is linked from the shared layout, so it shows on every page.
 
-## Restaurant dashboard by slug (latest)
+## Restaurant dashboard by slug
 
 Restaurants are reached only by their slug. The old restaurant list at `/` is gone.
 
@@ -318,7 +330,7 @@ Restaurants are reached only by their slug. The old restaurant list at `/` is go
 - After payment, `/Payment/Result` links back to the booking.
 - Reserved slugs now also include `staff` and `restaurants`, so a restaurant named "Staff" gets `staff-restaurant`.
 
-Known gaps are listed in [README.md](README.md) section 8.
+Known gaps are listed in [README.md](../README.md) section 8.
 
 ## Restaurant locations
 
