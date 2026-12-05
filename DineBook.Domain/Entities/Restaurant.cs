@@ -330,7 +330,7 @@ namespace DineBook.Domain.Entities
                 .IsTrue("You can only book at restaurants you are registered with.");
 
             reservation.RestaurantId = Id;
-            reservation.HoldTables(tables);
+            reservation.HoldTables(tables, bookingPolicy.MinimumFoodOrderFor(tables));
             _reservations.Add(reservation);
         }
 
