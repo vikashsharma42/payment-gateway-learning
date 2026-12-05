@@ -11,6 +11,14 @@
     var rumOn = RumOptions.Value.Enabled && RumOptions.Value.SampleRate > 0;
     var rumRate = rumOn ? RumOptions.Value.SampleRate.ToString(System.Globalization.CultureInfo.InvariantCulture) : "0";
     var rumRoute = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+
+    // Public and customer pages use the refined customer shell. Manager and Staff use the operations shell. Admin keeps its own look.
+    var shellRole = CurrentUser.IsSignedIn(User) ? CurrentUser.RoleName(User) : null;
+    var isCustomerShell = shellRole != UserRole.Manager && shellRole != UserRole.Admin && shellRole != UserRole.Staff;
+    // Manager and Staff get the operations workspace. Admin keeps its own workspace look.
+    var isOpsShell = shellRole == UserRole.Manager || shellRole == UserRole.Staff;
+    // The platform administration area (the /Admin pages, UserRole.Admin) gets its own scope.
+    var isAdminShell = shellRole == UserRole.Admin;
 }
 <!DOCTYPE html>
 <html lang="en" class="no-js">
@@ -25,13 +33,13 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <meta name="theme-color" content="#9a3412" />
 </head>
-<body data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
+<body class="@(isCustomerShell ? "customer-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null)))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
     @{
         var role = CurrentUser.RoleName(User);
-        var isWorkspaceRole = CurrentUser.IsSignedIn(User) && (role == UserRole.Manager || role == UserRole.Admin);
+        var isWorkspaceRole = CurrentUser.IsSignedIn(User) && (role == UserRole.Manager || role == UserRole.Admin || role == UserRole.Staff);
         var restaurantSlug = ViewContext.RouteData.Values["slug"] as string
             ?? ViewData["RestaurantSlug"] as string
             ?? RestaurantCookie.Recall(Context.Request);
@@ -69,7 +77,7 @@
     {
         <header class="customer-header">
             <div class="customer-header-inner">
-                <a class="brand" asp-page="/Directory">DineBook</a>
+                <a class="@(isCustomerShell ? "brand customer-brand" : "brand")" asp-page="/Directory">DineBook</a>
                 @if (IsSectionDefined("HeaderLocation"))
                 {
                     <div class="header-location">@await RenderSectionAsync("HeaderLocation", required: false)</div>
@@ -111,12 +119,27 @@
         </main>
     }
 
-    <footer class="site-footer">
-        <div class="container d-flex flex-wrap justify-content-between gap-2">
-            <span>© @DateTime.UtcNow.Year DineBook</span>
-            <span>Table reservations</span>
-        </div>
-    </footer>
+    @if (isCustomerShell)
+    {
+        <footer class="site-footer">
+            <div class="site-footer-inner">
+                <div class="site-footer-brand">
+                    <span class="brand">DineBook</span>
+                    <span class="site-footer-tag">Table reservations</span>
+                </div>
+                <p class="site-footer-copy">© @DateTime.UtcNow.Year DineBook. All rights reserved.</p>
+            </div>
+        </footer>
+    }
+    else
+    {
+        <footer class="site-footer">
+            <div class="container d-flex flex-wrap justify-content-between gap-2">
+                <span>© @DateTime.UtcNow.Year DineBook</span>
+                <span>Table reservations</span>
+            </div>
+        </footer>
+    }
 
     <div id="toast-host" class="toast-container position-fixed top-0 end-0 p-3" data-toast="@toastJson"></div>
 

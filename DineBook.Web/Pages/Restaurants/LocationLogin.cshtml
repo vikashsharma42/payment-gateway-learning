@@ -41,8 +41,10 @@
         <button type="submit" class="btn btn-brand btn-lg w-100">Sign in</button>
         </form>
 
-        <p class="auth-switch">Don't have an account? <a asp-page="/Restaurants/Registration" asp-route-slug="@Model.Restaurant.Slug">Sign up</a></p>
-        <p class="auth-skip"><a asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Location.Slug">Skip to menu</a></p>
+        <div class="auth-links">
+            <p class="auth-switch">Don't have an account? <a asp-page="/Restaurants/Registration" asp-route-slug="@Model.Restaurant.Slug">Sign up</a></p>
+            <p class="auth-skip"><a asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Location.Slug">Skip to menu</a></p>
+        </div>
     </div>
     <div class="auth-media" aria-hidden="true"></div>
 </div>

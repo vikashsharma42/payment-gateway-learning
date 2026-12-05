@@ -4,6 +4,7 @@ using DineBook.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -102,6 +103,8 @@ namespace DineBook.Web.Pages.Manager
                 ct);
 
         // One "seats: minimum" pair per line, for example "2: 400". Blank lines are skipped. Text that does not fit is refused here.
+        [SuppressMessage("Performance", "CA1859:Use concrete types when possible for improved performance",
+            Justification = "IReadOnlyList is the intended return type (API design choice). Do not change it to a concrete type.")]
         private static IReadOnlyList<TableSizeOption> ParseTableSizes(string text)
         {
             var lines = (text ?? string.Empty).Split('\n');

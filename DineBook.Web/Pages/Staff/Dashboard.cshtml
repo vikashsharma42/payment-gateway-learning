@@ -6,23 +6,24 @@
 
 @if (Model.Workspace is null)
 {
-    <div class="card p-4 text-center text-muted">
-        You are not assigned to a restaurant yet. Ask an admin to set your restaurant.
-    </div>
+    <section class="ops-empty-state" aria-labelledby="unassigned-title">
+        <h1 id="unassigned-title" class="ops-empty-title">You are not assigned to a restaurant yet</h1>
+        <p class="ops-empty-text">Ask an admin to set your restaurant.</p>
+    </section>
 }
 else
 {
     var ws = Model.Workspace;
 
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-        <div>
-            <h1 class="h2 mb-1">@ws.Restaurant.Name</h1>
-            <p class="text-muted mb-0">Working at <strong>@ws.Current.Name</strong></p>
+    <header class="sd-head">
+        <div class="sd-head-text">
+            <p class="sd-kicker">Working at @ws.Current.Name</p>
+            <h1 class="sd-title">@ws.Restaurant.Name</h1>
         </div>
 
-        <form method="post" asp-page-handler="Switch" class="d-flex gap-2 align-items-end" data-submit-once>
-            <div>
-                <label asp-for="Input.LocationId" class="form-label small mb-1">Location</label>
+        <form method="post" asp-page-handler="Switch" class="sd-switch" data-submit-once>
+            <div class="sd-switch-field">
+                <label asp-for="Input.LocationId" class="form-label">Location</label>
                 <select asp-for="Input.LocationId" class="form-select">
                     @foreach (var location in ws.Locations)
                     {
@@ -30,70 +31,58 @@ else
                     }
                 </select>
             </div>
-            <button type="submit" class="btn btn-brand">Switch</button>
+            <button type="submit" class="btn btn-brand">Switch location</button>
         </form>
-    </div>
+    </header>
 
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6">
-            <a class="card card-body shadow-sm h-100 text-decoration-none text-reset" asp-page="/Staff/Reservations">
-                <div class="small text-muted">Bookings today</div>
-                <div class="fs-2 fw-semibold">@Model.TodayBookingCount</div>
-                <div class="small">Open reservations →</div>
-            </a>
-        </div>
-        <div class="col-sm-6">
-            <a class="card card-body shadow-sm h-100 text-decoration-none text-reset" asp-page="/Staff/Orders">
-                <div class="small text-muted">Orders to serve</div>
-                <div class="fs-2 fw-semibold">@Model.PlacedOrderCount</div>
-                <div class="small">Open orders →</div>
-            </a>
-        </div>
-    </div>
+    <section class="sd-actions" aria-label="Today's work">
+        <a class="sd-action" asp-page="/Staff/Reservations">
+            <span class="sd-action-label">Bookings today</span>
+            <span class="sd-action-value">@Model.TodayBookingCount</span>
+            <span class="sd-action-link">Open bookings <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="sd-action sd-action--attention" asp-page="/Staff/Orders">
+            <span class="sd-action-label">Orders to serve</span>
+            <span class="sd-action-value">@Model.PlacedOrderCount</span>
+            <span class="sd-action-link">Open orders <span aria-hidden="true">→</span></span>
+        </a>
+    </section>
 
-    <div class="row g-4">
-        <section class="col-lg-5" aria-labelledby="address-heading">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h2 id="address-heading" class="h5">@ws.Current.Name</h2>
-                    <address class="mb-2">
-                        @ws.Current.Address.Street<br />
-                        @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
-                        @ws.Current.Address.Country
-                    </address>
-                    @if (!string.IsNullOrEmpty(ws.Current.Phone))
-                    {
-                        <p class="mb-0">☎ @ws.Current.Phone</p>
-                    }
-                </div>
-            </div>
+    <div class="sd-grid">
+        <section class="sd-card" aria-labelledby="address-heading">
+            <h2 id="address-heading" class="sd-card-title">@ws.Current.Name</h2>
+            <address class="sd-address">
+                @ws.Current.Address.Street<br />
+                @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
+                @ws.Current.Address.Country
+            </address>
+            @if (!string.IsNullOrEmpty(ws.Current.Phone))
+            {
+                <p class="sd-phone">@ws.Current.Phone</p>
+            }
         </section>
 
-        <section class="col-lg-7" aria-labelledby="tables-heading">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 id="tables-heading" class="h5">Tables at this location</h2>
-                    @{
-                        var tables = ws.Restaurant.TablesAt(ws.Current.Id).OrderBy(t => t.Label).ToList();
-                    }
-                    @if (tables.Count == 0)
+        <section class="sd-card" aria-labelledby="tables-heading">
+            <h2 id="tables-heading" class="sd-card-title">Tables at this location</h2>
+            @{
+                var tables = ws.Restaurant.TablesAt(ws.Current.Id).OrderBy(t => t.Label).ToList();
+            }
+            @if (tables.Count == 0)
+            {
+                <p class="sd-empty">No tables at this location yet. Ask your manager to add some.</p>
+            }
+            else
+            {
+                <ul class="sd-table-list">
+                    @foreach (var table in tables)
                     {
-                        <p class="text-muted mb-0">No tables at this location yet. Ask your manager to add some.</p>
+                        <li class="sd-table-item">
+                            <span class="sd-table-label">@table.Label</span>
+                            <span class="sd-table-seats">Seats @table.Capacity</span>
+                        </li>
                     }
-                    else
-                    {
-                        <ul class="list-group">
-                            @foreach (var table in tables)
-                            {
-                                <li class="list-group-item d-flex justify-content-between">
-                                    <span>@table.Label</span>
-                                    <span class="text-muted">seats @table.Capacity</span>
-                                </li>
-                            }
-                        </ul>
-                    }
-                </div>
-            </div>
+                </ul>
+            }
         </section>
     </div>
 }

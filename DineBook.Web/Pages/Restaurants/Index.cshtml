@@ -4,13 +4,9 @@
     ViewData["Title"] = Model.Restaurant?.Name ?? "Restaurant";
 }
 
-<div class="page-hero mb-4">
-    <h1 class="h2 mb-1">@Model.Restaurant.Name</h1>
-    <p class="text-muted mb-0">Table reservations</p>
-</div>
-
-<div class="empty-state">
-    <p class="empty-state-icon" aria-hidden="true">🍽️</p>
-    <h2 class="h5 mb-1">No location is taking bookings right now</h2>
-    <p class="text-muted mb-0">Please check back soon.</p>
-</div>
+<section class="notice-panel" aria-labelledby="notice-title">
+    <p class="notice-kicker">@Model.Restaurant.Name</p>
+    <h1 id="notice-title" class="notice-title">No location is taking bookings right now</h1>
+    <p class="notice-text">Table reservations for @Model.Restaurant.Name are paused at the moment. Please check back soon.</p>
+    <span class="notice-icon" aria-hidden="true">🍽️</span>
+</section>

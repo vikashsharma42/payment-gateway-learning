@@ -3502,3 +3502,1105 @@ html {
 }
 
 .photo-credit { color: var(--muted); font-size: .75rem; text-align: right; }
+
+
+/* ==========================================================================
+   Customer and public pages (scoped)
+   These rules apply only under body.customer-shell, which the layout sets
+   on public and customer pages. Manager, Staff and SuperAdmin pages do not
+   get the body class, so their colours, sidebar and type stay as they were.
+   ========================================================================== */
+body.customer-shell,
+body.ops-shell,
+body.admin-shell {
+    --brand: #a64b2a;
+    --brand-hover: #873c21;
+    --brand-soft: #f8ebe4;
+    --brand-tint: #faf4f0;
+    --brand-ring: rgba(166, 75, 42, .2);
+    --ink: #1c1917;
+    --ink-2: #3f3a36;
+    --muted: #6b645e;
+    --muted-strong: #4a443f;
+    --line: #e6dfd6;
+    --line-strong: #cfc6bb;
+    --bg: #f6f2ec;
+    --surface: #fffdf9;
+    --field: #ffffff;
+    --subtle: #f1ece5;
+    --success: #166534;
+    --success-soft: #ecfdf3;
+    --warning: #92400e;
+    --warning-soft: #fff7e6;
+    --danger: #b42318;
+    --danger-soft: #fef3f2;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+    --shadow-sm: 0 1px 0 rgba(28, 25, 23, .04), 0 1px 3px rgba(28, 25, 23, .06);
+    --shadow-md: 0 16px 40px -12px rgba(28, 25, 23, .18);
+    --focus: 0 0 0 3px rgba(166, 75, 42, .3);
+    --space-1: .25rem;
+    --space-2: .5rem;
+    --space-3: .75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --text-xs: .78rem;
+    --text-sm: .875rem;
+    --text-base: .95rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.5rem;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --bs-primary: #a64b2a;
+    --bs-primary-rgb: 166, 75, 42;
+    --bs-link-color: #a64b2a;
+    --bs-link-color-rgb: 166, 75, 42;
+    --bs-link-hover-color: #873c21;
+    --bs-focus-ring-color: rgba(166, 75, 42, .25);
+}
+
+body.customer-shell h1,
+body.ops-shell h1,
+body.admin-shell h1,
+body.customer-shell h2,
+body.customer-shell h3,
+body.customer-shell h4,
+body.customer-shell h5,
+body.customer-shell h6 {
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+body.customer-shell :focus-visible,
+body.ops-shell :focus-visible,
+body.admin-shell :focus-visible {
+    outline: 3px solid var(--brand-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ==========================================================================
+   Customer experience (Batch 1)
+   Directory: the page shown when a restaurant address is not recognised
+   ========================================================================== */
+.directory-hero {
+    max-width: 44rem;
+    margin: var(--space-5) auto var(--space-6);
+    text-align: center;
+}
+
+.directory-kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--brand);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.directory-title {
+    margin: 0 0 var(--space-3);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    letter-spacing: -.03em;
+}
+
+.directory-lead {
+    margin: 0 auto;
+    max-width: 36rem;
+    color: var(--muted-strong);
+    font-size: 1.02rem;
+}
+
+.directory-lead code {
+    padding: .1rem .35rem;
+    border-radius: 6px;
+    background: var(--subtle);
+    color: var(--ink-2);
+    font-size: .9em;
+}
+
+.directory-steps {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 auto;
+    max-width: 60rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+}
+
+.directory-step {
+    display: flex;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.directory-step-number {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.directory-step-title {
+    margin: 0 0 var(--space-1);
+    font-size: 1rem;
+    letter-spacing: -.01em;
+}
+
+.directory-step p {
+    margin: 0;
+    color: var(--muted-strong);
+    font-size: var(--text-sm);
+}
+
+@media (max-width: 767.98px) {
+    .directory-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   Utility pages (Batch 1): error and sign-out
+   ========================================================================== */
+.utility-panel {
+    max-width: 30rem;
+    margin: var(--space-6) auto;
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+.utility-code {
+    margin: 0 0 var(--space-2);
+    color: var(--brand);
+    font-family: var(--font);
+    font-size: 2.6rem;
+    font-weight: 750;
+    letter-spacing: -.04em;
+    line-height: 1;
+}
+
+.utility-title {
+    margin: 0 0 var(--space-3);
+    font-size: 1.35rem;
+}
+
+.utility-text {
+    margin: 0 auto var(--space-5);
+    max-width: 26rem;
+    color: var(--muted-strong);
+}
+
+.utility-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.utility-actions--stack {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.utility-actions--stack .btn {
+    width: 100%;
+}
+
+@media (max-width: 575.98px) {
+    .utility-panel {
+        margin: var(--space-4) auto;
+        padding: var(--space-5) var(--space-4);
+    }
+}
+
+/* ==========================================================================
+   Customer shell (Batch 1): header, navigation, footer
+   ========================================================================== */
+body.customer-shell .customer-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: rgba(255, 253, 249, .94);
+    backdrop-filter: saturate(1.2) blur(8px);
+    border-bottom: 1px solid var(--line);
+}
+
+body.customer-shell .customer-header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 64px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-3) clamp(1rem, 3vw, 2rem);
+}
+
+body.customer-shell .customer-brand {
+    font-size: 1.2rem;
+    text-decoration: none;
+}
+
+body.customer-shell .customer-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin-left: auto;
+}
+
+body.customer-shell .customer-nav a {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    padding: .35rem .15rem;
+    border-bottom: 2px solid transparent;
+    transition: color .15s var(--ease), border-color .15s var(--ease);
+}
+
+body.customer-shell .customer-nav a:hover {
+    color: var(--brand);
+    border-bottom-color: var(--brand-soft);
+}
+
+body.customer-shell .customer-signout {
+    color: var(--muted-strong);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    padding: .35rem .15rem;
+}
+
+body.customer-shell .customer-signout:hover {
+    color: var(--brand);
+}
+
+body.customer-shell .customer-main {
+    max-width: 1200px;
+    padding-top: clamp(1.25rem, 3vw, 2.5rem) !important;
+    padding-bottom: var(--space-6) !important;
+}
+
+body.customer-shell .site-footer {
+    margin-top: var(--space-6);
+    padding: var(--space-5) 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+body.customer-shell .site-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 3vw, 2rem);
+}
+
+body.customer-shell .site-footer-brand {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+}
+
+body.customer-shell .site-footer-tag {
+    color: var(--muted);
+}
+
+body.customer-shell .site-footer-copy {
+    margin: 0;
+}
+
+@media (max-width: 767.98px) {
+    body.customer-shell .customer-header-inner {
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-3);
+        min-height: 0;
+    }
+
+    body.customer-shell .customer-nav {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+        gap: var(--space-1) var(--space-3);
+    }
+
+    body.customer-shell .site-footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Sign-in and registration: the links under the form sit together in one row */
+.auth-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+}
+
+.auth-links p {
+    margin: 0;
+    color: var(--muted-strong);
+    font-size: var(--text-sm);
+}
+
+/* ==========================================================================
+   Public restaurant pages (customer shell): home notice and location page
+   ========================================================================== */
+body.customer-shell .notice-panel {
+    position: relative;
+    max-width: 36rem;
+    margin: var(--space-6) auto;
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+body.customer-shell .notice-kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--brand);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+body.customer-shell .notice-title {
+    margin: 0 0 var(--space-3);
+    font-size: 1.4rem;
+}
+
+body.customer-shell .notice-text {
+    margin: 0 auto;
+    max-width: 26rem;
+    color: var(--muted-strong);
+}
+
+body.customer-shell .notice-icon {
+    display: block;
+    margin-top: var(--space-4);
+    font-size: 1.8rem;
+}
+
+body.customer-shell .quick-book {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+body.customer-shell .how-step {
+    position: relative;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+body.customer-shell .location-card {
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+body.customer-shell .location-card-title {
+    margin: 0 0 var(--space-4);
+    font-size: 1.05rem;
+}
+
+@media (min-width: 768px) {
+    body.customer-shell .quick-book {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        align-items: end;
+    }
+}
+
+/* ==========================================================================
+   Manager and Staff operations workspace (body.ops-shell, body.admin-shell only)
+   Admin pages do not get this class, so their sidebar and top bar are unchanged.
+   ========================================================================== */
+body.ops-shell, body.admin-shell .app-sidebar {
+    --bs-offcanvas-width: 252px;
+    flex: 0 0 252px;
+    width: 252px;
+    background: #1f1a17;
+    color: #f5efe8;
+    border-right: 1px solid rgba(255, 255, 255, .06);
+}
+
+body.ops-shell, body.admin-shell .sidebar-panel {
+    padding: var(--space-5) var(--space-3) var(--space-4);
+}
+
+body.ops-shell, body.admin-shell .sidebar-brand {
+    padding: 0 var(--space-2) var(--space-5);
+}
+
+body.ops-shell, body.admin-shell .sidebar-brand .brand {
+    display: inline-flex;
+    align-items: center;
+    color: #fff;
+    font-size: 1.15rem;
+}
+
+body.ops-shell, body.admin-shell .nav-group {
+    margin: 0 0 var(--space-5);
+}
+
+body.ops-shell, body.admin-shell .nav-group-label {
+    padding: 0 var(--space-3) var(--space-2);
+    color: #9d948b;
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+body.ops-shell, body.admin-shell .side-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    margin: 2px 0;
+    padding: .55rem .7rem;
+    border-radius: var(--radius-sm);
+    color: #d6cdc3;
+    font-size: .9rem;
+    font-weight: 550;
+    text-decoration: none;
+    transition: background-color .15s var(--ease), color .15s var(--ease);
+}
+
+body.ops-shell, body.admin-shell .side-link:hover {
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+}
+
+body.ops-shell, body.admin-shell .side-link.is-active {
+    background: rgba(214, 120, 84, .16);
+    color: #fff;
+}
+
+body.ops-shell, body.admin-shell .side-link.is-active::before {
+    content: "";
+    position: absolute;
+    left: -.75rem;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #d9825f;
+}
+
+body.ops-shell, body.admin-shell .sidebar-user {
+    margin-top: auto;
+    padding: var(--space-3);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, .04);
+}
+
+body.ops-shell, body.admin-shell .workspace-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    min-height: 60px;
+    padding: var(--space-3) clamp(1rem, 3vw, 2rem);
+    background: rgba(255, 253, 249, .94);
+    backdrop-filter: saturate(1.2) blur(8px);
+    border-bottom: 1px solid var(--line);
+}
+
+body.ops-shell, body.admin-shell .topbar-context {
+    color: var(--ink-2);
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+body.ops-shell, body.admin-shell .workspace-main {
+    width: min(100%, 1200px);
+    padding: clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 3vw, 2rem) var(--space-6);
+}
+
+@media (max-width: 991.98px) {
+    body.ops-shell, body.admin-shell .app-sidebar {
+        flex: none;
+        width: var(--bs-offcanvas-width);
+    }
+}
+
+/* ==========================================================================
+   Platform administration (body.admin-shell only): /Admin pages
+   ========================================================================== */
+body.admin-shell .ad-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+body.admin-shell .ad-kicker {
+    margin: 0 0 var(--space-1);
+    color: var(--brand);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+body.admin-shell .ad-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.75rem);
+}
+
+body.admin-shell .ad-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+body.admin-shell .ad-quicklinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+}
+
+body.admin-shell .ad-quicklink {
+    padding: .4rem .85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color .15s var(--ease), color .15s var(--ease);
+}
+
+body.admin-shell .ad-quicklink:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+body.admin-shell .ad-stats {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: var(--space-5);
+}
+
+body.admin-shell .ad-stat {
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+body.admin-shell .ad-stat-label {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+
+body.admin-shell .ad-stat-value {
+    margin: var(--space-1) 0 0;
+    color: var(--ink);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+}
+
+body.admin-shell .ad-stat--attention .ad-stat-value {
+    color: var(--brand-hover);
+}
+
+body.admin-shell .ad-panels {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body.admin-shell .ad-panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+body.admin-shell .ad-panel-head {
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--line);
+}
+
+body.admin-shell .ad-panel-title {
+    margin: 0;
+    font-size: 1rem;
+}
+
+body.admin-shell .ad-empty {
+    margin: 0;
+    padding: var(--space-5);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+body.admin-shell .ad-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body.admin-shell .ad-list-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--line);
+}
+
+body.admin-shell .ad-list-item:last-child {
+    border-bottom: 0;
+}
+
+body.admin-shell .ad-list-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+body.admin-shell .ad-list-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+body.admin-shell .ad-code {
+    padding: .15rem .4rem;
+    border-radius: 6px;
+    background: var(--subtle);
+    color: var(--ink-2);
+    font-size: .85rem;
+}
+
+body.admin-shell .ad-muted {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+body.admin-shell .ad-amount {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+body.admin-shell .ad-badge {
+    display: inline-block;
+    padding: .2rem .55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--subtle);
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+body.admin-shell .ad-badge--success {
+    border-color: #bbf7d0;
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+body.admin-shell .ad-badge--warning {
+    border-color: #fde68a;
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+@media (min-width: 576px) {
+    body.admin-shell .ad-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 992px) {
+    body.admin-shell .ad-stats {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    body.admin-shell .ad-panels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+/* ==========================================================================
+   Staff dashboard and shared operations empty state (body.ops-shell)
+   ========================================================================== */
+body.ops-shell .ops-empty-state {
+    max-width: 32rem;
+    margin: var(--space-6) auto;
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+body.ops-shell .ops-empty-title {
+    margin: 0 0 var(--space-2);
+    font-size: 1.2rem;
+}
+
+body.ops-shell .ops-empty-text {
+    margin: 0;
+    color: var(--muted-strong);
+}
+
+body.ops-shell .sd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+}
+
+body.ops-shell .sd-kicker {
+    margin: 0 0 var(--space-1);
+    color: var(--muted-strong);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+body.ops-shell .sd-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.85rem);
+    letter-spacing: -.03em;
+}
+
+body.ops-shell .sd-switch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+body.ops-shell .sd-switch-field {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+body.ops-shell .sd-switch-field .form-label {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-xs);
+    color: var(--muted-strong);
+}
+
+body.ops-shell .sd-actions {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: var(--space-5);
+}
+
+body.ops-shell .sd-action {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform .15s var(--ease), box-shadow .15s var(--ease);
+}
+
+body.ops-shell .sd-action:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    color: var(--ink);
+}
+
+body.ops-shell .sd-action--attention {
+    border-left-color: #d9825f;
+}
+
+body.ops-shell .sd-action-label {
+    color: var(--muted-strong);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+body.ops-shell .sd-action-value {
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1;
+}
+
+body.ops-shell .sd-action-link {
+    color: var(--brand);
+    font-size: var(--text-sm);
+    font-weight: 650;
+}
+
+body.ops-shell .sd-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body.ops-shell .sd-card {
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+body.ops-shell .sd-card-title {
+    margin: 0 0 var(--space-3);
+    font-size: 1rem;
+}
+
+body.ops-shell .sd-address {
+    margin: 0 0 var(--space-2);
+    color: var(--ink-2);
+    font-style: normal;
+}
+
+body.ops-shell .sd-phone {
+    margin: 0;
+    color: var(--muted-strong);
+    font-size: var(--text-sm);
+}
+
+body.ops-shell .sd-empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+body.ops-shell .sd-table-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+
+body.ops-shell .sd-table-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--field);
+}
+
+body.ops-shell .sd-table-label {
+    font-weight: 700;
+}
+
+body.ops-shell .sd-table-seats {
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
+@media (min-width: 768px) {
+    body.ops-shell .sd-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 992px) {
+    body.ops-shell .sd-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: start;
+    }
+}
+
+/* Manager dashboard (body.ops-shell) */
+body.ops-shell .md-head {
+    margin-bottom: var(--space-5);
+}
+
+body.ops-shell .md-kicker {
+    margin: 0 0 var(--space-1);
+    color: var(--brand);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+body.ops-shell .md-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.85rem);
+    letter-spacing: -.03em;
+}
+
+body.ops-shell .md-stats {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: var(--space-5);
+}
+
+body.ops-shell .md-stat {
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+body.ops-shell .md-stat-label {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+body.ops-shell .md-stat-value {
+    margin: var(--space-1) 0 0;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+}
+
+body.ops-shell .md-stat--attention .md-stat-value {
+    color: var(--brand-hover);
+}
+
+body.ops-shell .md-groups {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body.ops-shell .md-group-title {
+    margin: 0 0 var(--space-3);
+    color: var(--muted-strong);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+body.ops-shell .md-links {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body.ops-shell .md-link {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+}
+
+body.ops-shell .md-link:hover {
+    border-color: var(--brand-soft);
+    box-shadow: var(--shadow-md);
+    color: var(--ink);
+}
+
+body.ops-shell .md-link-name {
+    font-size: .95rem;
+    font-weight: 650;
+}
+
+body.ops-shell .md-link-hint {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+@media (min-width: 576px) {
+    body.ops-shell .md-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 768px) {
+    body.ops-shell .md-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 992px) {
+    body.ops-shell .md-stats {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    body.ops-shell .md-groups {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        align-items: start;
+    }
+}

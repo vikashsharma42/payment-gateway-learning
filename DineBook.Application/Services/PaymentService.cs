@@ -12,8 +12,8 @@ using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Data;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
@@ -65,6 +65,11 @@ namespace DineBook.Application.Services
 
             return deposit.Amount.Amount - deposit.RefundedAmount - reservation.CancellationCharge > 0m;
         }
+
+        public async Task<decimal> DepositHeldAsync(long reservationId, CancellationToken ct = default) =>
+            await _db.Payments.AsNoTracking()
+                .Where(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Paid)
+                .SumAsync(p => p.Amount.Amount - p.RefundedAmount, ct);
 
         // Deposit that food orders may still use. A deposit with a refund requested or done is excluded, so checkout
         // cannot spend money that is on its way back to the customer (see RefundCancelledBookingAsync).

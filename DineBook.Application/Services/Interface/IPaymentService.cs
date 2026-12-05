@@ -1,6 +1,6 @@
 using DineBook.Domain.Entities;
-using System;
 using DineBook.Payments.Gateway;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -79,7 +79,9 @@ namespace DineBook.Application.Services.Interface
         /// </summary>
         Task<bool> IsDepositRefundDueAsync(string reservationCode, CancellationToken ct = default);
 
-        /// <summary>Deposit paid for a booking and not yet refunded.</summary>
+        /// <summary>
+        /// Deposit paid for a booking and not yet refunded: the amount still held. Zero when no deposit is held.
+        /// </summary>
         Task<decimal> DepositHeldAsync(long reservationId, CancellationToken ct = default);
 
         /// <summary>

@@ -60,7 +60,7 @@
 @if (canBook)
 {
 <!-- Quick booking: pick a day and party size, then see the free times -->
-<form method="get" class="quick-book card shadow-sm mb-5" aria-labelledby="quick-book-title"
+<form method="get" class="quick-book mb-5" aria-labelledby="quick-book-title"
       asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
     <div class="quick-book-text">
         <h2 id="quick-book-title" class="h5 mb-1">Find a table</h2>
@@ -85,12 +85,12 @@
 <section class="how-booking mb-5" aria-labelledby="how-title">
     <h2 id="how-title" class="h4 mb-3">How booking works</h2>
     <ol class="how-steps">
-        <li class="how-step card card-body shadow-sm">
+        <li class="how-step">
             <span class="how-step-num" aria-hidden="true">1</span>
             <h3 class="h6 mb-1">Choose a time</h3>
             <p class="text-muted small mb-0">Pick a day, your party size and a free time that suits you.</p>
         </li>
-        <li class="how-step card card-body shadow-sm">
+        <li class="how-step">
             <span class="how-step-num" aria-hidden="true">2</span>
             <h3 class="h6 mb-1">Secure it with a deposit</h3>
             <p class="text-muted small mb-0">
@@ -104,7 +104,7 @@
                 }
             </p>
         </li>
-        <li class="how-step card card-body shadow-sm">
+        <li class="how-step">
             <span class="how-step-num" aria-hidden="true">3</span>
             <h3 class="h6 mb-1">Order ahead, if you like</h3>
             <p class="text-muted small mb-0">Pre-order from the menu on your booking, and pay the rest when you're done.</p>
@@ -149,15 +149,13 @@
 
 <div class="row g-4 mb-4">
     <section class="col-lg-7" aria-labelledby="details-heading">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <h2 id="details-heading" class="h5 mb-3">Location details</h2>
-                <dl class="location-details mb-0">
-                    <div><dt>Address</dt><dd>@address.Street, @address.City, @address.State @address.ZipCode, @address.Country</dd></div>
-                    <div><dt>Phone</dt><dd>@(string.IsNullOrWhiteSpace(phone) ? "Not listed" : phone)</dd></div>
-                    <div><dt>Opening hours</dt><dd>@hours</dd></div>
-                </dl>
-            </div>
+        <div class="location-card h-100">
+            <h2 id="details-heading" class="location-card-title">Location details</h2>
+            <dl class="location-details mb-0">
+                <div><dt>Address</dt><dd>@address.Street, @address.City, @address.State @address.ZipCode, @address.Country</dd></div>
+                <div><dt>Phone</dt><dd>@(string.IsNullOrWhiteSpace(phone) ? "Not listed" : phone)</dd></div>
+                <div><dt>Opening hours</dt><dd>@hours</dd></div>
+            </dl>
         </div>
     </section>
 </div>

@@ -33,6 +33,14 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 - Never bypass entity methods to modify domain state directly.
 - Keep EF Core configurations aligned with Domain constructors, properties, relationships, and invariants.
 
+## Deletion and removal
+
+- When the developer asks to delete, remove, or clear any file, folder, image, or data, first state exactly what will be removed and the impact.
+- Ask for final confirmation. Do not delete anything yet.
+- Delete only after the developer replies with an explicit confirmation such as "ok" or "yes, delete". A question, a general instruction, or silence is not confirmation.
+- Prefer moving files to an archive folder (for example `wwwroot/img-archive/`) when the developer has not asked for permanent removal.
+- Record each confirmed deletion in `changelog.md`.
+
 ## Database safety
 
 - Never execute destructive SQL scripts or modify existing production data.

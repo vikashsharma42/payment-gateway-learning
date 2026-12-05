@@ -6,40 +6,80 @@
 
 @if (Model.Workspace is null)
 {
-    <div class="card p-4 text-center text-muted">You are not assigned to a restaurant yet. Ask an admin to set your restaurant.</div>
+    <section class="ops-empty-state" aria-labelledby="unassigned-title">
+        <h1 id="unassigned-title" class="ops-empty-title">You are not assigned to a restaurant yet</h1>
+        <p class="ops-empty-text">Ask an admin to set your restaurant.</p>
+    </section>
 }
 else
 {
-    <div class="page-hero mb-4">
-        <h1 class="h2 mb-1">@Model.Workspace.Restaurant.Name</h1>
-        <p class="text-muted mb-0">Overview across all locations</p>
-    </div>
+    <header class="md-head">
+        <p class="md-kicker">Overview across all locations</p>
+        <h1 class="md-title">@Model.Workspace.Restaurant.Name</h1>
+    </header>
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Open locations</div><div class="fs-3 fw-semibold">@Model.OpenLocationCount</div></div>
+    <section class="md-stats" aria-label="Key figures">
+        <div class="md-stat">
+            <p class="md-stat-label">Open locations</p>
+            <p class="md-stat-value">@Model.OpenLocationCount</p>
         </div>
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Tables</div><div class="fs-3 fw-semibold">@Model.TableCount</div></div>
+        <div class="md-stat">
+            <p class="md-stat-label">Tables</p>
+            <p class="md-stat-value">@Model.TableCount</p>
         </div>
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Dishes at @Model.Workspace.Current.Name</div><div class="fs-3 fw-semibold">@Model.DishCount</div></div>
+        <div class="md-stat">
+            <p class="md-stat-label">Dishes at @Model.Workspace.Current.Name</p>
+            <p class="md-stat-value">@Model.DishCount</p>
         </div>
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Bookings today</div><div class="fs-3 fw-semibold">@Model.TodayBookingCount</div></div>
+        <div class="md-stat">
+            <p class="md-stat-label">Bookings today</p>
+            <p class="md-stat-value">@Model.TodayBookingCount</p>
         </div>
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Orders to serve</div><div class="fs-3 fw-semibold">@Model.PlacedOrderCount</div></div>
+        <div class="md-stat md-stat--attention">
+            <p class="md-stat-label">Orders to serve</p>
+            <p class="md-stat-value">@Model.PlacedOrderCount</p>
         </div>
-    </div>
+    </section>
 
-    <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-primary" asp-page="/Manager/Restaurant">Restaurant details</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Restaurant/Charges">Tax and access fee</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Locations">Locations</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Tables">Tables</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Menu">Menu</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Reservations">Bookings</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Orders">Orders and payments</a>
+    <div class="md-groups">
+        <section class="md-group" aria-labelledby="ops-heading">
+            <h2 id="ops-heading" class="md-group-title">Operations</h2>
+            <div class="md-links">
+                <a class="md-link" asp-page="/Manager/Reservations">
+                    <span class="md-link-name">Bookings</span>
+                    <span class="md-link-hint">Today's and upcoming reservations</span>
+                </a>
+                <a class="md-link" asp-page="/Manager/Orders">
+                    <span class="md-link-name">Orders and payments</span>
+                    <span class="md-link-hint">Food orders and their payment status</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="md-group" aria-labelledby="setup-heading">
+            <h2 id="setup-heading" class="md-group-title">Setup</h2>
+            <div class="md-links">
+                <a class="md-link" asp-page="/Manager/Restaurant">
+                    <span class="md-link-name">Restaurant details</span>
+                    <span class="md-link-hint">Name, description and contact</span>
+                </a>
+                <a class="md-link" asp-page="/Manager/Restaurant/Charges">
+                    <span class="md-link-name">Tax and access fee</span>
+                    <span class="md-link-hint">Charges applied to food orders</span>
+                </a>
+                <a class="md-link" asp-page="/Manager/Locations">
+                    <span class="md-link-name">Locations</span>
+                    <span class="md-link-hint">Addresses, hours and booking rules</span>
+                </a>
+                <a class="md-link" asp-page="/Manager/Tables">
+                    <span class="md-link-name">Tables</span>
+                    <span class="md-link-hint">Seats and table availability</span>
+                </a>
+                <a class="md-link" asp-page="/Manager/Menu">
+                    <span class="md-link-name">Menu</span>
+                    <span class="md-link-hint">Categories and dishes</span>
+                </a>
+            </div>
+        </section>
     </div>
 }

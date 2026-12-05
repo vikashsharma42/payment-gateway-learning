@@ -2,6 +2,28 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Image sourcing utility (2026-12-05)
+
+- **Built:** No (the script has not been run; the build sandbox has no internet access).
+- Added `tools/image-sourcing/Get-DineBookImages.ps1` and `README.md`. A Windows PowerShell utility that finds Pexels photos for each restaurant slug, dish photo seed, and the sign-in, registration and admin sign-in pages, validates each download, converts it to WebP, and writes `docs/image-credits.md`.
+- Requires the `PEXELS_API_KEY` environment variable and a WebP encoder (`cwebp` or ImageMagick). No key is stored in the project.
+- No application code or image references were changed by this entry.
+
+## Image removal (2026-12-05)
+
+- **Built:** No.
+- Deleted permanently, on the developer's explicit confirmation: all 50 WebP images under `DineBook.Web/wwwroot/img/` (dishes, restaurant, auth). No replacement images were added yet.
+- Kept: the SVG flag icons in `img/flags/` (used by the phone country picker).
+- Effect: pages that show these images will show broken images until new photos are added.
+
+## Build fixes: deposit contract and table size analyzer (2026-12-05)
+
+- **Built:** No (no .NET SDK or NuGet access in the agent environment; checked by reading the code).
+- Fixed CS1061: `IPaymentService.DepositHeldAsync` is restored and implemented in `PaymentService`. It returns the paid booking deposit not yet refunded (same filters as the bill's deposit). The callers in `Reservations/Deposit` and `Reservations/Details` are unchanged.
+- Restored the double-deposit guard in `CreateDepositAsync` ("The booking deposit is already paid."), which an earlier uncommitted edit had commented out. Its interface doc already said it throws in this case.
+- Fixed CA1859 on `Manager/Tables` `ParseTableSizes`: the method keeps its `IReadOnlyList<TableSizeOption>` return type, and the analyzer is suppressed on that method only, with a justification.
+- Manual tests: open a booking with no deposit paid and check the deposit button is shown; pay the deposit and check the button is gone and that a second deposit request is refused; save Manager Tables booking settings with valid and invalid table size lines.
+
 ## Food minimums per table size (2026-12-05)
 
 - **Built:** No.
