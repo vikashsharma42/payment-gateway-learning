@@ -4,7 +4,7 @@
 
 - .NET 10 SDK (`dotnet --version` starts with `10.`)
 - SQL Server (LocalDB works for development). The connection string is `ConnectionStrings:DbConnection`.
-- Internet access for Bootstrap (CDN), dish photos (picsum.photos) and the Cashfree sandbox.
+- Internet access for the Cashfree sandbox (and Brevo if email is on). Bootstrap and fonts are served locally.
 
 ## First-time setup
 

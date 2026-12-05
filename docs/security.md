@@ -29,7 +29,7 @@
 
 **Headers and hosting**
 - Security headers on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, a strict Referrer-Policy and Permissions-Policy, `Cross-Origin-Opener-Policy: same-origin`.
-- Content-Security-Policy is enforced. Scripts come from the site and the Bootstrap and Cashfree hosts. Inline styles are allowed.
+- Content-Security-Policy is enforced. Scripts come only from the site itself and `https://sdk.cashfree.com` (Bootstrap is served from `wwwroot/lib`). Inline styles are allowed.
 - Data Protection keys go to `DataProtection:KeysPath` when set, so cookies work across servers. When it is not set, keys are not saved to a shared folder.
 - Forwarded client addresses are used only when `Proxy:TrustForwardedHeaders` is `true`.
 
@@ -44,13 +44,9 @@
 
 ## Authorization and permissions
 
-- Folder rules (`Startup`): `/Admin` needs the Admin role (`AdminOnly`); `/Manager` needs Manager (`ManagerOnly`);
-  `/Staff` needs Staff or Manager (`StaffArea`); `/Customer` needs Customer (`CustomerOnly`).
-- Manager pages take the restaurant from the signed-in account, so a manager changes only their own restaurant.
-- Staff and managers work at one restaurant; the location they chose is checked on every request.
-- `AdminAccountSeeder` creates the first admin from `Admin:Email` and `Admin:Password` when no admin exists. `appsettings.json` leaves both blank; the values come from user-secrets or environment variables. The seeder never changes an existing admin.
-- Admin, staff and manager pages list rows in pages (20 per page by default, up to 100).
-- `/Admin/Payments` has a Refund button (popup, POST `?handler=Refund`) for paid payments that took money and have no refund yet. It calls `PaymentService.RefundAsync`, which stores the refund id first, so a retry is safe. The order's status is not changed.
+- Manager pages take the restaurant from the signed-in account. The staff location is checked on every request.
+- `AdminAccountSeeder` creates the first admin when none exists and never changes an existing one.
+- Admin refunds store the refund id first, so a retry is safe. The order status is not changed.
 
 | Area | Who | Enforced by |
 |------|-----|-------------|

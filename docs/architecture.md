@@ -50,7 +50,7 @@ Service  -->  IEmailService (DineBook.Email)  -->  Brevo
 
 Entities follow one style: a constructor that checks its input with `DomainValidation<T>.Ensure(...)`, private setters,
 and a virtual navigation property next to each foreign key. Child rows are added through their parent (for example
-`restaurant.AddReservation`, `Orders.AddOrderItem`). Every entity implements `IAuditableEntity`; `ApplicationDbContext`
+`restaurant.AddReservation`, `Orders.AddOrderItem`). Every entity except `SecurityEvent` implements `IAuditableEntity`; `ApplicationDbContext`
 fills the audit fields on save. Entities never throw their own exceptions; they throw `DomainException` through the validation helper.
 
 Layers, outside in: Web (Razor Pages) -> Application (services) -> Domain (rules) and Infrastructure (EF Core).

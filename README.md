@@ -15,4 +15,5 @@ Quick start: see [docs/testing.md](docs/testing.md).
 | [security.md](docs/security.md) | Sign-in, permissions, data protection |
 | [testing.md](docs/testing.md) | Setup, run, test |
 | [changelog.md](docs/changelog.md) | History |
+| [changelog-archive.md](docs/changelog-archive.md) | Older history |
 | [agents.md](docs/agents.md) | Rules for AI agents |

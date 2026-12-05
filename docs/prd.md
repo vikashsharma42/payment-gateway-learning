@@ -44,21 +44,14 @@ This file describes what the app does today, taken from the code and earlier doc
 ### Security
 - See [security.md](security.md).
 
-## Booking, orders and payment journey
+## User journeys
 
-1. Open `/{slug}`, choose a location, and browse the menu.
-2. To book, sign in or create an account. Pick a day, a party size and a time, then confirm. You get a booking code. A guest cannot book a time that overlaps their own booking at that restaurant.
-3. On `/{slug}/{locationSlug}/Reservations/{code}` (signed in as the customer who owns the booking):
-   - Change the party size or special requests. Changes and cancellations close **2 hours before the start time**.
-   - Cancel the booking in a confirmation popup, subject to the same 2-hour cutoff. The deposit, less the cancellation fee, is refunded. If the refund has not gone through, the page shows a **Retry refund** button. Opening the page never calls Cashfree.
-   - Pre-order food. Each order is placed in one action.
-   - Pay the bill for the orders. This opens `/{slug}/{locationSlug}/Checkout/{id}`, which creates a Cashfree session.
-4. Cashfree returns to `/Payment/Result`, which confirms the status with Cashfree. A payment is marked paid only when Cashfree says PAID **and** its `order_amount` equals the amount stored for the payment.
-5. Cashfree may also call `/Payment/Webhook` (same amount check). Duplicates are safe: only one of the two requests marks the payment paid, so one receipt email is sent.
-6. Deposit, food checkout, advance settlement and deposit refunds for one booking run one at a time (a row lock on the booking), so the deposit cannot be created twice or spent while it is being refunded.
+- **Customer:** open `/{slug}`, choose a location, register or sign in, book, pay the deposit, pre-order food, pay the bill. Cashfree confirms through the result page and the webhook.
+- **Staff:** sign in, choose a location, seat guests, serve or cancel orders, mark completed or no-show.
+- **Manager:** staff work, plus maintain menu, tables, locations, restaurant details and charges.
+- **Administrator:** sign in at `/admin/login`, create restaurants and users, refund payments, watch the security log and unblock addresses.
 
-Staff at the booking's location seat the guests, mark completion or no-show, and serve or cancel the food orders.
-
+Flow details: [architecture.md](architecture.md). Addresses: [api.md](api.md).
 
 ## Known gaps and not built yet
 

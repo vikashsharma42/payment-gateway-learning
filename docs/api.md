@@ -20,7 +20,7 @@ Restaurants are reached by their **slug** (for example `spice-garden`). Each res
 | `/{slug}/Login` | Everyone | Old address. Forwards to the restaurant's default location sign-in, keeping `ReturnUrl`. |
 | `/{slug}/Registration` | Everyone | Create a customer account at that restaurant. |
 | `/{slug}/Profile` | Signed-in customer | Edit name and phone. |
-| `/{slug}/Orders` | Signed-in customer | The customer's food orders at that restaurant. |
+| `/{slug}/Orders` | Everyone | Old address. Redirects to `/Customer/Reservations`. |
 | `/customer`, `/Customer/Reservations`, `/Customer/Payments` | Signed-in customer | The customer's home, bookings and payments. |
 | `/admin/login` | Administrators | Sign-in for administrators only. Administrators cannot sign in at a restaurant address, and customers, staff and managers cannot sign in here. |
 | `/Logout` | Signed-in users | Sign-out. Every Sign out button opens a confirmation popup ("Are you sure you want to logout?"). This page is the fallback. `/Admin/Logout` forwards here. |
@@ -85,7 +85,47 @@ Headers: `x-webhook-timestamp`, `x-webhook-signature` = base64(HMAC-SHA256(times
 | `/Admin/Payments` | `Refund` (`gatewayOrderId`) |
 | `/Admin/Monitoring` | `Unblock` (`ipAddress`) |
 
-Request field rules are in `DineBook.Web/Dtos`. Normal form results are a redirect with a toast message, or the page again with errors.
+## Request fields
+
+| Form (class) | Fields and rules |
+|--------------|------------------|
+| Sign-in | `Input.Email` (required, email, 254), `Input.Password` (required, 128) |
+| Registration (`CustomerRegistrationDto`) | FirstName, LastName (required, 100), Email (254), CountryCode, Phone (4-20 digits/spaces, optional `+`), Password (12-128), ConfirmPassword (must match) |
+| Profile (`CustomerProfileDto`) | FirstName, LastName, CountryCode, Phone |
+| Booking (`BookingDto`) | Date, Guests (1-10), StartsAt (required), SpecialRequests (200) |
+| Booking change (`BookingChangeDto`) | Guests (1-10), SpecialRequests (200) |
+| New restaurant (`RestaurantCreateDto`) | Name, LocationName, City, State, Country (100), Street (200), ZipCode (20), OpensAt, ClosesAt |
+| New location (`NewLocationDto`) | Name, City, State, Country (100), Street (200), ZipCode (20), Phone? (15) |
+| Restaurant details (`RestaurantDetailsDto`) | Phone (required, 15), Description? (500) |
+| Charges (`RestaurantChargesDto`) | TaxPercent (0-100), SystemAccessFee (0-10000); domain allows 0-28 and 0-500 |
+| New table (`NewTableDto`) | TableLabel (20), TableCapacity (1-20) |
+| New menu item (`NewMenuItemDto`) | ItemName (100), ItemDescription? (300), ItemCategory? (50), ItemPrice (0.01-100000) |
+| New user (`StaffUserCreateDto`) | FirstName, LastName, Email, Password (12-128), Role, RestaurantId (for Staff, Manager) |
+
+Guest limit: `Dining:MaxGuestsPerBooking` accepts 1-50, but both booking forms are fixed at 1-10.
+
+Handler parameters without a class:
+
+| Handlers | Parameters |
+|----------|------------|
+| Reservations `Seat`, `Complete`, `NoShow` | `reservationId` |
+| Staff and manager orders `Serve`, `Cancel` | `orderId` |
+| `/Manager/Menu` | `locationId` always; `Add`: name, description, category, price; `Update`: menuItemId, name, description, price, imageUrl; `Availability`: menuItemId, available; `Remove`: menuItemId |
+| `/Manager/Tables` | `Add`: locationId, label, capacity; `Rename`: tableId, label; `Capacity`: tableId, capacity; `Remove`: tableId |
+| `/Manager/Locations` | `Toggle`: locationId, active; `Default`: locationId; `Slug`: locationId, slug |
+| `/Admin/Restaurants/{id}` | `SetLocationActive`: targetLocationId, active; `ToggleItem`: itemId, available |
+
+## Responses and errors
+
+| Case | Result |
+|------|--------|
+| Success | Redirect with a toast |
+| Invalid input or business rule | Page again with errors, or redirect with an error toast |
+| Unknown record or another account's record | 404 |
+| Filled honeypot, injection pattern | 400 |
+| Scanner tool, critical-risk address | 403 |
+| Probe of an unused path | 404 |
+| Rate limit exceeded | 429 |
 
 ## Limits and paging
 
