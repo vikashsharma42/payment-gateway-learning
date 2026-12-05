@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -71,8 +72,11 @@ namespace DineBook.Web.Pages.Reservations
 
         public bool CanOrderFood { get; private set; }
 
-        // The booking advance, shown as a deduction from the food bill
-        public decimal BookingAdvance => _payments.BookingAdvance;
+        // The booking deposit of this booking, fixed when it was made, shown as a deduction from the food bill
+        public decimal BookingAdvance { get; private set; }
+
+        // The least food per food order for this booking, fixed from its tables when it was made
+        public decimal FoodMinimum { get; private set; }
 
         // True when the deposit is still to be paid for this booking
         public bool NeedsDeposit { get; private set; }
@@ -162,7 +166,14 @@ namespace DineBook.Web.Pages.Reservations
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }
 
-        // Reads one quantity per menu item from the form (named qty_{id}) and places them as one order
+        // The quantities of the last order attempt, shown again when the order is rejected
+        public Dictionary<long, int> OrderQuantities { get; private set; } = new();
+
+        // The quantity shown for one dish in the order form
+        public int QuantityFor(long menuItemId) => OrderQuantities.TryGetValue(menuItemId, out var quantity) ? quantity : 0;
+
+        // Reads one quantity per menu item from the form (named qty_{id}) and places them as one order.
+        // A rejected order shows the message above the order button, with the quantities kept.
         public async Task<IActionResult> OnPostOrderAsync(CancellationToken ct)
         {
             var denied = await LoadAsync(ct);
@@ -175,20 +186,57 @@ namespace DineBook.Web.Pages.Reservations
                 return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
             }
 
+            // A blank or 0 quantity means the dish was not chosen. Anything else must be a whole number from 1 to the max.
             var selections = new List<OrderItemRequest>();
+            var invalid = false;
             foreach (var item in Menu)
             {
-                var raw = Request.Form["qty_" + item.Id].ToString();
-                if (int.TryParse(raw, out var quantity) && quantity > 0)
-                    selections.Add(new OrderItemRequest(item.Id, quantity));
+                var raw = Request.Form["qty_" + item.Id].ToString().Trim();
+                if (raw.Length == 0)
+                    continue;
+
+                if (!int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var quantity))
+                {
+                    AddQuantityError(item.Name);
+                    invalid = true;
+                    continue;
+                }
+
+                if (quantity == 0)
+                    continue;
+
+                if (quantity < 1 || quantity > OrderItem.MaxQuantityPerItem)
+                {
+                    AddQuantityError(item.Name);
+                    invalid = true;
+                    continue;
+                }
+
+                OrderQuantities[item.Id] = quantity;
+                selections.Add(new OrderItemRequest(item.Id, quantity));
             }
 
-            var order = await _orders.PlaceOrderAsync(UserId, Code, selections, ct);
-            ToastSuccess($"Order {order.OrderNo} placed with {order.Items.Count} item(s).");
-            TempData["Celebrate"] = "1";
+            if (invalid)
+                return Page();
+
+            try
+            {
+                var order = await _orders.PlaceOrderAsync(UserId, Code, selections, ct);
+                ToastSuccess($"Order {order.OrderNo} placed with {order.Items.Count} item(s).");
+                TempData["Celebrate"] = "1";
+            }
+            catch (DomainException ex)
+            {
+                // Shown on this page with the quantities kept, so the customer can correct the order
+                ModelState.AddModelError(string.Empty, ex.Message);
+                return Page();
+            }
 
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }
+
+        private void AddQuantityError(string itemName) =>
+            ModelState.AddModelError(string.Empty, $"Quantity for {itemName} must be between 1 and {OrderItem.MaxQuantityPerItem}.");
 
         // The guest chose one order to pay. Its amount is read from the order on the checkout page.
         public async Task<IActionResult> OnPostPayOrderAsync(Guid orderId, CancellationToken ct)
@@ -222,6 +270,10 @@ namespace DineBook.Web.Pages.Reservations
             Reservation = await _reservations.FindOwnBookingAsync(UserId, Code, ct);
             if (Reservation is null || Reservation.RestaurantId != Restaurant.Id)
                 return NotFound();
+
+            // The deposit was fixed on this booking when it was made
+            BookingAdvance = Reservation.DepositAmount;
+            FoodMinimum = Reservation.MinimumFoodOrder;
 
             NeedsDeposit = CanPay && BookingAdvance > 0m
                 && await _payments.DepositHeldAsync(Reservation.Id, ct) == 0m;

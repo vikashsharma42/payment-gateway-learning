@@ -14,9 +14,13 @@
         return;
     }
 
-    var MAX_QTY = 20; // the server allows 1 to 20 units per dish
+    // The most units of one dish. The server rendered it (OrderItem.MaxQuantityPerItem) as data-max-qty on #cart.
+    // The server still rejects anything above it.
+    var MAX_QTY = parseInt(cart.getAttribute('data-max-qty'), 10) || 20;
     var taxPercent = parseFloat(cart.getAttribute('data-tax-percent')) || 0;
     var accessFee = parseFloat(cart.getAttribute('data-access-fee')) || 0;
+    // The least food per food order for this booking. The server rendered it as data-minimum-food-order on #cart.
+    var minimumPaise = Math.round((parseFloat(cart.getAttribute('data-minimum-food-order')) || 0) * 100);
     var defaultImage = cart.getAttribute('data-default-image') || '';
     var selections = new Map();
     var count = 0;
@@ -26,6 +30,7 @@
     var empty = cart.querySelector('[data-cart-empty]');
     var placeOrder = cart.querySelector('[data-place-order]');
     var mobileBar = document.querySelector('[data-mobile-bar]');
+    var minimumStatus = cart.querySelector('[data-minimum-status]');
 
     // Text targets are found once. Page elements are not replaced while the page is open.
     var countTargets = document.querySelectorAll('[data-cart-count]');
@@ -99,11 +104,13 @@
 
         var controls = document.createElement('div');
         controls.className = 'cart-item-controls';
-        controls.appendChild(stepperButton('−', 'Remove one ' + sel.name, function () { change(id, -1); }));
+        var decButton = stepperButton('−', 'Remove one ' + sel.name, function () { change(id, -1); });
+        var incButton = stepperButton('+', 'Add one ' + sel.name, function () { change(id, 1); });
+        controls.appendChild(decButton);
         var qty = document.createElement('span');
         qty.className = 'qty-value';
         controls.appendChild(qty);
-        controls.appendChild(stepperButton('+', 'Add one ' + sel.name, function () { change(id, 1); }));
+        controls.appendChild(incButton);
 
         var line = document.createElement('div');
         line.className = 'cart-item-line';
@@ -124,6 +131,8 @@
 
         sel.qtyText = qty;
         sel.lineText = lineTotal;
+        sel.decButton = decButton;
+        sel.incButton = incButton;
         return row;
     }
 
@@ -152,6 +161,9 @@
             }
             sel.qtyText.textContent = String(sel.qty);
             sel.lineText.textContent = money(round2(sel.price * sel.qty));
+            // Limits the steppers at the ends of the allowed range (1 to MAX_QTY)
+            sel.decButton.disabled = sel.qty <= 1;
+            sel.incButton.disabled = sel.qty >= MAX_QTY;
         } else if (sel.row) {
             sel.row.remove();
             sel.row = null;
@@ -167,6 +179,8 @@
             card.qty.textContent = String(sel.qty);
             card.add.hidden = sel.qty > 0;
             card.stepper.hidden = sel.qty === 0;
+            card.dec.disabled = sel.qty <= 1;
+            card.inc.disabled = sel.qty >= MAX_QTY;
         });
     }
 
@@ -177,13 +191,24 @@
         var fee = count > 0 ? accessFee : 0;
         var total = round2(subtotal + tax + fee);
 
+        // The minimum applies to the food subtotal (before tax and fee), as on the server
+        var shortfallPaise = Math.max(0, minimumPaise - subtotalPaise);
+        var belowMinimum = shortfallPaise > 0;
+
         empty.hidden = count > 0;
         setAll(countTargets, itemLabel(count));
         setAll(subtotalTargets, money(round2(subtotal)));
         setAll(taxTargets, money(tax));
         setAll(feeTargets, money(fee));
         setAll(totalTargets, money(total));
-        placeOrder.disabled = count === 0;
+        placeOrder.disabled = count === 0 || belowMinimum;
+
+        if (minimumStatus) {
+            minimumStatus.hidden = minimumPaise === 0;
+            minimumStatus.textContent = belowMinimum
+                ? 'Add ' + money(shortfallPaise / 100) + ' more to place this order (minimum ' + money(minimumPaise / 100) + ').'
+                : 'Minimum reached';
+        }
 
         if (mobileBar) {
             mobileBar.hidden = count === 0;
@@ -222,6 +247,9 @@
     // Start-up: the server may render placeholder rows, so the list is cleared once.
     list.innerHTML = '';
 
+    // Quantities already in the form (kept after a rejected order) are restored once every card is known
+    var restored = [];
+
     document.querySelectorAll('[data-item]').forEach(function (card) {
         var id = card.getAttribute('data-id');
         var sel = selections.get(id);
@@ -246,12 +274,23 @@
             input: card.querySelector('[data-qty-input]'),
             qty: card.querySelector('[data-qty]'),
             add: card.querySelector('[data-add]'),
-            stepper: card.querySelector('[data-stepper]')
+            stepper: card.querySelector('[data-stepper]'),
+            dec: card.querySelector('[data-dec]'),
+            inc: card.querySelector('[data-inc]')
         });
 
         card.querySelector('[data-add]').addEventListener('click', function () { setQty(id, 1); });
         card.querySelector('[data-inc]').addEventListener('click', function () { change(id, 1); });
         card.querySelector('[data-dec]').addEventListener('click', function () { change(id, -1); });
+
+        var preset = parseInt((card.querySelector('[data-qty-input]') || {}).value, 10);
+        if (preset > 0) {
+            restored.push({ id: id, qty: preset });
+        }
+    });
+
+    restored.forEach(function (item) {
+        setQty(item.id, item.qty);
     });
 
     updateTotals();

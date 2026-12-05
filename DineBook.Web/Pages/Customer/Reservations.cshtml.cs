@@ -13,7 +13,7 @@ using DineBook.Web.Infrastructure;
 namespace DineBook.Web.Pages.Customer
 {
     // One reservation with its food orders and the consolidated bill
-    public sealed record DiningReservation(Reservation Reservation, ReservationBill Bill, string AdvanceStatus);
+    public sealed record DiningReservation(Reservation Reservation, ReservationBill Bill, string AdvanceStatus, decimal BookingAdvance);
 
     // /Customer/Reservations: "My dining". Bookings, their food orders and the bill, on one page.
     [EnableRateLimiting("checkout")]
@@ -39,11 +39,13 @@ namespace DineBook.Web.Pages.Customer
             // All bills in one batch. Calling the bill once per booking cost several queries for each booking.
             var bills = await _payments.GetReservationBillsAsync(bookings.Select(b => b.Id).ToList(), ct);
 
+            // Each booking keeps the deposit it was made with
             var stays = new List<DiningReservation>();
             foreach (var booking in bookings)
             {
                 var bill = bills[booking.Id];
-                stays.Add(new DiningReservation(booking, bill, AdvanceStatus(booking, bill)));
+                var advance = booking.DepositAmount;
+                stays.Add(new DiningReservation(booking, bill, AdvanceStatus(booking, bill, advance), advance));
             }
 
             Stays = stays;
@@ -52,9 +54,6 @@ namespace DineBook.Web.Pages.Customer
 
         // Whether the Cancel button is offered: confirmed and before the cutoff, or still awaiting its deposit. The domain makes the final check.
         public bool CanCancel(Reservation booking) => booking.CanCustomerCancel(_reservations.LocalNow());
-
-        // The deposit amount, for the "Pay deposit" button
-        public decimal BookingAdvance => _payments.BookingAdvance;
 
         // Still to come or in progress: confirmed, seated, or awaiting the deposit or the restaurant's confirmation, and not yet over
         public bool IsUpcoming(Reservation booking) =>
@@ -70,7 +69,7 @@ namespace DineBook.Web.Pages.Customer
             bill.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId);
 
         // Booking advance: paid, refunded (cancelled after the deposit), or not required
-        private string AdvanceStatus(Reservation booking, ReservationBill bill)
+        private static string AdvanceStatus(Reservation booking, ReservationBill bill, decimal bookingAdvance)
         {
             if (bill.BookingAdvancePaid > 0m)
                 return "Paid";
@@ -78,7 +77,7 @@ namespace DineBook.Web.Pages.Customer
             if (booking.Status == ReservationStatus.Cancelled)
                 return "Refunded";
 
-            return _payments.BookingAdvance > 0m ? "Not paid" : "Not required";
+            return bookingAdvance > 0m ? "Not paid" : "Not required";
         }
 
         // Marks an order paid from the booking advance alone, when the advance covers all of it (no Cashfree payment)

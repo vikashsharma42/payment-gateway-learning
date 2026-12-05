@@ -24,7 +24,9 @@ namespace DineBook.Domain.Entities
             DateTime startsAt,
             int durationMinutes,
             string specialRequests,
-            ReservationKind kind = ReservationKind.Standard)
+            ReservationKind kind = ReservationKind.Standard,
+            decimal depositAmount = 0m,
+            decimal cancellationCharge = 0m)
         {
             DomainValidation<ApplicationUser>.Ensure(customer, nameof(customer)).IsNotNull();
             DomainValidation<bool>.Ensure(customer.Role == UserRole.Customer).IsTrue("Only customers can book a table.");
@@ -37,6 +39,12 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests)).HasMaxLength(200, "Special requests can be at most 200 characters.");
             DomainValidation<bool>.Ensure(Enum.IsDefined(kind)).IsTrue("Unknown booking kind.");
 
+            // The money terms are fixed when the booking is made (a later change to the location's settings never changes them)
+            DomainValidation<decimal>.Ensure(depositAmount).IsGreaterThanOrEqualTo(0m, "The booking deposit cannot be negative.");
+            DomainValidation<decimal>.Ensure(cancellationCharge).IsGreaterThanOrEqualTo(0m, "The cancellation charge cannot be negative.");
+            DomainValidation<decimal>.Ensure(cancellationCharge).IsLessThanOrEqualTo(depositAmount, "The cancellation charge cannot be more than the booking deposit.");
+            DomainValidation<bool>.Ensure(kind == ReservationKind.Standard || depositAmount == 0m).IsTrue("Only a standard booking takes a deposit.");
+
             Code = code;
             Customer = customer;
             ApplicationUserId = customer.Id;
@@ -45,8 +53,30 @@ namespace DineBook.Domain.Entities
             DurationMinutes = durationMinutes;
             SpecialRequests = (specialRequests ?? string.Empty).Trim();
             Kind = kind;
+            DepositAmount = depositAmount;
+            CancellationCharge = cancellationCharge;
             Status = ReservationStatus.Confirmed;
         }
+
+        // The deposit this booking pays, fixed at booking time. Zero when the booking takes no deposit.
+        public decimal DepositAmount { get; private set; }
+
+        // Kept from the deposit when the booking is cancelled, fixed at booking time
+        public decimal CancellationCharge { get; private set; }
+
+        public bool HasDeposit => DepositAmount > 0m;
+
+        // Least food per food order at this booking's tables. Set when the tables are held (from the location's settings then).
+        public decimal MinimumFoodOrder { get; private set; }
+
+        // A food order must total at least the booking's minimum. The domain is the only place that decides it.
+        public void EnsureFoodOrderMeetsMinimum(decimal foodAmount) =>
+            DomainValidation<decimal>.Ensure(foodAmount, nameof(foodAmount)).IsGreaterThanOrEqualTo(
+                MinimumFoodOrder,
+                $"Food orders at this table must total at least ₹{MinimumFoodOrder:0.##}. This order is ₹{foodAmount:0.##}, so add ₹{RemainingFoodAmount(foodAmount):0.##} more.");
+
+        // What a food order still needs to reach the minimum (zero once it does)
+        public decimal RemainingFoodAmount(decimal foodAmount) => System.Math.Max(0m, MinimumFoodOrder - foodAmount);
 
         // Booking code the customer uses to view or cancel the booking
         public string Code { get; private set; }
@@ -167,7 +197,7 @@ namespace DineBook.Domain.Entities
         }
 
         // The service passes a table that is free for the slot and seats the new party size. Only standard bookings change party.
-        public void ChangeParty(int guests, Table table, DateTime nowLocal)
+        public void ChangeParty(int guests, Table table, decimal minimumFoodOrder, DateTime nowLocal)
         {
             EnsureCustomerCanChange(nowLocal);
             DomainValidation<bool>.Ensure(Kind == ReservationKind.Standard).IsTrue("To change a party of 11 or more, please call the restaurant.");
@@ -176,13 +206,16 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(table.Capacity >= guests).IsTrue("That table is too small for this party.");
 
             Guests = guests;
-            HoldTables(new[] { table });
+            HoldTables(new[] { table }, minimumFoodOrder);
         }
 
         // Replaces the held tables. The first table becomes the main table. Called by Restaurant.AddReservation and ChangeParty.
-        internal void HoldTables(IReadOnlyList<Table> tables)
+        internal void HoldTables(IReadOnlyList<Table> tables, decimal minimumFoodOrder)
         {
             DomainValidation<bool>.Ensure(tables.Count > 0).IsTrue("A booking needs at least one table.");
+            DomainValidation<decimal>.Ensure(minimumFoodOrder).IsGreaterThanOrEqualTo(0m, "A minimum food order cannot be negative.");
+
+            MinimumFoodOrder = minimumFoodOrder;
 
             _heldTables.Clear();
             foreach (var table in tables)

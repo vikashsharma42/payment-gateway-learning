@@ -1,15 +1,19 @@
 using DineBook.Domain.Enums;
+using DineBook.Domain.Exceptions;
 using DineBook.Domain.Validation;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
-    // The booking limits of one location, built from its LocationSetting rows. A pure value: no database access.
-    // Created only through Create, which checks that the limits fit together.
+    // A standard table size at a location, and the least food a party at a table of that size must order (per food order)
+    public sealed record TableSizeOption(int Seats, decimal MinimumFoodOrder);
+
+    // The booking rules of one location, built from its LocationSetting. A pure value: no database access.
+    // Created only through Create, which checks that the values fit together. Every limit, amount and rule the app uses comes from here.
     public sealed class LocationBookingPolicy
     {
-        private readonly List<int> _tableSizes;
+        private readonly List<TableSizeOption> _tableSizes;
 
         private LocationBookingPolicy(
             int maxGuestsPerBooking,
@@ -18,7 +22,10 @@ namespace DineBook.Domain.Entities
             int privateDiningMinSeats,
             int privateDiningMaxSeats,
             int maxCombinedTables,
-            List<int> tableSizes)
+            decimal advanceAmount,
+            decimal cancellationCharge,
+            decimal privateDiningMinimumFoodOrder,
+            List<TableSizeOption> tableSizes)
         {
             MaxGuestsPerBooking = maxGuestsPerBooking;
             FamilyPartyMinGuests = familyPartyMinGuests;
@@ -26,6 +33,9 @@ namespace DineBook.Domain.Entities
             PrivateDiningMinSeats = privateDiningMinSeats;
             PrivateDiningMaxSeats = privateDiningMaxSeats;
             MaxCombinedTables = maxCombinedTables;
+            AdvanceAmount = advanceAmount;
+            CancellationCharge = cancellationCharge;
+            PrivateDiningMinimumFoodOrder = privateDiningMinimumFoodOrder;
             _tableSizes = tableSizes;
         }
 
@@ -45,8 +55,19 @@ namespace DineBook.Domain.Entities
         // The most standard tables a large or family party may combine at this location
         public int MaxCombinedTables { get; }
 
-        // Seat counts a standard table at this location may have
-        public IReadOnlyList<int> TableSizes => _tableSizes.AsReadOnly();
+        // Booking deposit in rupees. Zero means no deposit. Independent of the food minimums.
+        public decimal AdvanceAmount { get; }
+
+        // Kept from the deposit when a booking is cancelled. Independent of the food minimums.
+        public decimal CancellationCharge { get; }
+
+        // Least food per food order at a private dining room
+        public decimal PrivateDiningMinimumFoodOrder { get; }
+
+        // Standard table sizes, each with its least food per food order
+        public IReadOnlyList<TableSizeOption> TableSizes => _tableSizes.AsReadOnly();
+
+        public bool RequiresAdvance => AdvanceAmount > 0m;
 
         public static LocationBookingPolicy Create(
             int maxGuestsPerBooking,
@@ -55,7 +76,10 @@ namespace DineBook.Domain.Entities
             int privateDiningMinSeats,
             int privateDiningMaxSeats,
             int maxCombinedTables,
-            IEnumerable<int> tableSizes)
+            decimal advanceAmount,
+            decimal cancellationCharge,
+            decimal privateDiningMinimumFoodOrder,
+            IEnumerable<TableSizeOption> tableSizes)
         {
             DomainValidation<int>.Ensure(maxGuestsPerBooking).IsGreaterThan(0, "The online party limit must be at least 1 guest.");
             DomainValidation<int>.Ensure(familyPartyMinGuests).IsGreaterThan(maxGuestsPerBooking, "The family party minimum must be above the online party limit.");
@@ -63,13 +87,20 @@ namespace DineBook.Domain.Entities
             DomainValidation<int>.Ensure(privateDiningMinSeats).IsGreaterThan(0, "A private dining room must seat at least 1 guest.");
             DomainValidation<int>.Ensure(privateDiningMaxSeats).IsGreaterThanOrEqualTo(privateDiningMinSeats, "The private dining maximum must be at least its minimum.");
             DomainValidation<int>.Ensure(maxCombinedTables).IsGreaterThan(0, "A party may combine at least 1 table.");
+            DomainValidation<decimal>.Ensure(advanceAmount).IsGreaterThanOrEqualTo(0m, "The booking deposit cannot be negative.");
+            DomainValidation<decimal>.Ensure(cancellationCharge).IsGreaterThanOrEqualTo(0m, "The cancellation charge cannot be negative.");
+            DomainValidation<decimal>.Ensure(cancellationCharge).IsLessThanOrEqualTo(advanceAmount, "The cancellation charge cannot be more than the booking deposit.");
+            DomainValidation<decimal>.Ensure(privateDiningMinimumFoodOrder).IsGreaterThanOrEqualTo(0m, "The private dining minimum food order cannot be negative.");
 
-            var sizes = tableSizes?.ToList() ?? new List<int>();
+            var sizes = tableSizes?.ToList() ?? new List<TableSizeOption>();
             DomainValidation<int>.Ensure(sizes.Count).IsGreaterThan(0, "Add at least one table size.");
-            DomainValidation<bool>.Ensure(sizes.Distinct().Count() == sizes.Count).IsTrue("Each table size can be listed only once.");
+            DomainValidation<bool>.Ensure(sizes.Select(s => s.Seats).Distinct().Count() == sizes.Count).IsTrue("Each table size can be listed only once.");
 
             foreach (var size in sizes)
-                DomainValidation<int>.Ensure(size).IsGreaterThan(0, "Table sizes must be at least 1 guest.");
+            {
+                DomainValidation<int>.Ensure(size.Seats).IsGreaterThan(0, "Table sizes must be at least 1 guest.");
+                DomainValidation<decimal>.Ensure(size.MinimumFoodOrder).IsGreaterThanOrEqualTo(0m, "A minimum food order cannot be negative.");
+            }
 
             return new LocationBookingPolicy(
                 maxGuestsPerBooking,
@@ -78,7 +109,10 @@ namespace DineBook.Domain.Entities
                 privateDiningMinSeats,
                 privateDiningMaxSeats,
                 maxCombinedTables,
-                sizes.OrderBy(s => s).ToList());
+                advanceAmount,
+                cancellationCharge,
+                privateDiningMinimumFoodOrder,
+                sizes.OrderBy(s => s.Seats).ToList());
         }
 
         public ReservationKind KindFor(int guests) =>
@@ -93,13 +127,37 @@ namespace DineBook.Domain.Entities
         public void EnsureOnlineGuests(int guests) =>
             DomainValidation<int>.Ensure(guests).IsBetween(1, MaxGuestsPerBooking, $"Please choose between 1 and {MaxGuestsPerBooking} guests for your party.");
 
+        // The least food per food order for a booking at these tables. Each held table contributes its own minimum:
+        // a private dining room its room amount, a standard table the amount of its size. Throws when a size has no amount.
+        public decimal MinimumFoodOrderFor(IEnumerable<Table> tables)
+        {
+            var held = tables?.ToList() ?? new List<Table>();
+            DomainValidation<int>.Ensure(held.Count).IsGreaterThan(0, "A booking needs at least one table.");
+
+            var total = 0m;
+            foreach (var table in held)
+            {
+                if (table.IsPrivateDining)
+                {
+                    total += PrivateDiningMinimumFoodOrder;
+                    continue;
+                }
+
+                var size = _tableSizes.FirstOrDefault(s => s.Seats == table.Capacity)
+                    ?? throw new DomainException($"This location has no minimum food order for a {table.Capacity}-seat table. The restaurant must set it.");
+                total += size.MinimumFoodOrder;
+            }
+
+            return total;
+        }
+
         // A private dining room takes its own seat range. A standard table takes one of the listed sizes.
         public bool AllowsTable(bool isPrivateDining, int seats) =>
             isPrivateDining
                 ? seats >= PrivateDiningMinSeats && seats <= PrivateDiningMaxSeats
-                : _tableSizes.Contains(seats);
+                : _tableSizes.Any(s => s.Seats == seats);
 
         public string TableRule =>
-            $"Tables at this location seat {string.Join(", ", _tableSizes)}. A private dining room seats {PrivateDiningMinSeats} to {PrivateDiningMaxSeats}.";
+            $"Tables at this location seat {string.Join(", ", _tableSizes.Select(s => s.Seats))}. A private dining room seats {PrivateDiningMinSeats} to {PrivateDiningMaxSeats}.";
     }
 }

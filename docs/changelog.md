@@ -2,6 +2,30 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Food minimums per table size (2026-12-05)
+
+- **Built:** No.
+- Minimum food per food order is set per location and per table size (`LocationTableSize.MinimumFoodOrder`) and for private dining rooms (`LocationSetting.PrivateDiningMinimumFoodOrder`). Default 0 means no minimum. Manager Tables page: "Booking settings" (one "seats: minimum" per line).
+- Each booking takes its minimum from its held tables when they are held (`Reservation.MinimumFoodOrder`). Combined tables add their minimums. Later changes to a location's settings do not change existing bookings.
+- The food order amount is the items subtotal, before GST and the access fee. Enforced when the order is placed, on checkout and before payment. Shown in the cart (remaining amount, live) and on checkout.
+- Removed: the rule that a food order must exceed the booking deposit (`EnsureFoodBillCanUseDeposit`, `UnusedDepositAsync`).
+- Fixed: a food order fully covered by the deposit used to fail at save, because `CK_Payment_Amount` required an amount above zero. A zero gateway amount is now allowed only with a deposit credit (`AdvanceApplied`). Such a payment is recorded as paid and does not call the gateway.
+- Keep separate: booking deposit (paid to hold the table), food minimum (per order), cancellation charge (kept on cancellation).
+- Upgrade: `DB-Schema/location-settings-upgrade.sql` (new columns, payment check, default 0).
+
+## Location deposits, typed settings, sign-in links and food order validation (2026-12-05)
+
+- **Built:** No.
+- `LocationSetting` is one row per location with typed columns (no name/value rows). Table sizes move to `LocationTableSize`. New per-location columns: `AdvanceAmount` (deposit) and `CancellationCharge`. The deposit (default 600) and cancellation charge (default 100) were in `Dining` configuration. They are removed from `Dining` and read from the location's settings only.
+- Upgrade: `DB-Schema/location-settings-upgrade.sql`, after `party-bookings-upgrade.sql`. Existing values are copied. The old table is kept as `LocationSetting_Legacy` for checking; drop it by hand afterwards.
+- A food order must cost more than the location's booking deposit. Rejected when the order is placed, again before any payment request, and shown on checkout and the booking page. Invalid payment requests no longer reach the gateway.
+- Food order quantities: whole numbers from 1 to `OrderItem.MaxQuantityPerItem` (20). Rejected orders keep the customer's selections and show the message.
+- Sign-in links: `/{slug}/{locationSlug}/login` links point to `Restaurants/LocationLogin` (the old `/Restaurants/Login` page was removed). `/{slug}/login` now resolves to the default location's login page. A location with the slug `login` would clash with this route.
+- Each booking stores its own deposit (`Reservation.DepositAmount`) and cancellation charge (`Reservation.CancellationCharge`), fixed when it is made. Later changes to a location's settings do not change existing bookings. Existing bookings were backfilled from their paid deposit, or from the location's values when none was paid.
+- The food rule is scoped: while a standard booking's deposit is unused, each food order must total more than the deposit, because the deposit is credited to the first order in full. Once it is used, later orders are not limited. Enforced when the order is placed, on checkout and before any payment request. Tradeoff to confirm: a customer cannot pay a small order out of the deposit and keep the rest for later; the existing partial-credit code could do that if the business prefers it.
+- Known edge: a pending payment that expires frees its deposit again, so an earlier small order can then fail the rule at payment with a message. Customers place a new order in that case.
+- Manual tests: open `/{slug}/{loc}/login` signed out and use "Sign in" in the header; open `/{slug}/login`; sign in from Bookings or Profile and come back; save a deposit of 250 on Manager Tables and check a 250 order is refused with a message; place a 600 order and check it is refused; a valid order above the deposit pays online; cancel a booking and check the refund is deposit minus the location's cancellation charge.
+
 ## Party bookings, table sizes and private dining rooms (2026-12-05)
 
 - **Built:** No.

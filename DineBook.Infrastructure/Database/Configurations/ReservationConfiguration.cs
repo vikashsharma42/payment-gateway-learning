@@ -11,6 +11,9 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.ToTable(nameof(Reservation));
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(40).IsRequired();
             builder.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20).IsRequired();
+            builder.Property(x => x.DepositAmount).HasPrecision(18, 2).IsRequired();
+            builder.Property(x => x.CancellationCharge).HasPrecision(18, 2).IsRequired();
+            builder.Property(x => x.MinimumFoodOrder).HasPrecision(18, 2).IsRequired();
 
             // Many bookings belong to one restaurant
             builder.HasOne(x => x.Restaurant)

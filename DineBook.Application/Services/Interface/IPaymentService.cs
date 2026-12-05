@@ -68,17 +68,11 @@ namespace DineBook.Application.Services.Interface
         /// </summary>
         Task<PaymentBookingLinks> GetBookingLinksAsync(long orderId, CancellationToken ct = default);
 
-        /// <summary>The booking advance in rupees, from configuration (Dining:BookingAdvance).</summary>
-        decimal BookingAdvance { get; }
-
         /// <summary>
         /// How much of the booking advance is applied to this food order's bill: the advance still
         /// unused for the booking, capped at the bill. Counts paid, refunded and recent pending payments.
         /// </summary>
         Task<decimal> AdvanceCreditAsync(Orders order, CancellationToken ct = default);
-
-        /// <summary>The part of the deposit kept when a booking is cancelled, in rupees.</summary>
-        decimal CancellationFee { get; }
 
         /// <summary>
         /// True when a cancelled booking still has a deposit refund to send or confirm. Reads the database only; it never calls the gateway.

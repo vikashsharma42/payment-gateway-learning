@@ -84,7 +84,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(menuItem.IsAvailable).IsTrue($"{menuItem.Name} is not available right now.");
             DomainValidation<bool>.Ensure(menuItem.IsDeleted).IsFalse($"{menuItem.Name} is no longer on the menu.");
             DomainValidation<bool>.Ensure(_items.Any(i => i.MenuItemId == menuItem.Id)).IsFalse("Each item can appear only once in an order.");
-            DomainValidation<int>.Ensure(quantity).IsBetween(1, 20, $"Quantity for {menuItem.Name} must be between 1 and 20.");
+            DomainValidation<int>.Ensure(quantity).IsBetween(1, OrderItem.MaxQuantityPerItem, $"Quantity for {menuItem.Name} must be between 1 and {OrderItem.MaxQuantityPerItem}.");
             DomainValidation<int>.Ensure(_items.Count).IsLessThanOrEqualTo(29, "An order can have at most 30 different items.");
 
             var item = new OrderItem(menuItem.Name, menuItem.Price, quantity, menuItem.ImageUrl, menuItem.Category);

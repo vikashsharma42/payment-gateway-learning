@@ -66,7 +66,7 @@ HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 | `DataProtection:KeysPath` | Folder that every server can reach, so sign-in cookies work across servers. Keys are saved only when this is set. |
 | `Proxy:TrustForwardedHeaders` | Set to `true` only behind a trusted reverse proxy, so client addresses come from `X-Forwarded-For` |
 
-`Dining` also has `BookingAdvance` (default 600; allowed 0-10000) and `CancellationFee` (default 100; 0 up to `BookingAdvance`). `DiningOptions.FreshBookingAdvanceMustExceed` (500) is declared but not used anywhere, so the comment saying the advance is validated against it is not true of the code.
+`Dining` holds timing rules only. The booking deposit and cancellation charge are per location in `LocationSetting` (Manager Tables page). Upgrade the database with `DB-Schema/location-settings-upgrade.sql` after `party-bookings-upgrade.sql`.
 `Monitoring` section | `Enabled` (default `true`), `SampleRate` (0 to 1, default `1.0`: measure every page view, for development; use a lower value on a busy server, for example `0.2` through the environment variable `Monitoring__SampleRate`), `RetentionDays` (1 to 365, default 30). Invalid values stop the application at startup.
 `Compression:CompressHtmlOverHttps` (default `false`) turns on HTML compression over HTTPS; leave it off unless a proxy handles it (see [architecture.md](architecture.md)).
 

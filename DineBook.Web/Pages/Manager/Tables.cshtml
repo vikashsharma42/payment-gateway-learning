@@ -1,5 +1,6 @@
 @page
 @model TablesModel
+@using System.Linq
 @{
     ViewData["Title"] = "Manager · Tables";
 }
@@ -133,9 +134,25 @@ else
                             <label class="form-label" for="max-combined">Most tables a large party may combine</label>
                             <input id="max-combined" name="maxCombinedTables" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxCombinedTables" required />
                         </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="advance-amount">Booking deposit (₹)</label>
+                            <input id="advance-amount" name="advanceAmount" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.AdvanceAmount ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
+                            <div class="form-text">Paid by a standard booking and taken off its food bill. 0 means no deposit.</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="cancellation-charge">Cancellation charge (₹)</label>
+                            <input id="cancellation-charge" name="cancellationCharge" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.CancellationCharge ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
+                            <div class="form-text">Kept from the deposit when a booking is cancelled. It must not exceed the deposit.</div>
+                        </div>
                         <div class="col-12">
-                            <label class="form-label" for="table-sizes">Standard table sizes (guests, separated by commas)</label>
-                            <input id="table-sizes" name="sizes" class="form-control" value="@(Model.CurrentPolicy is null ? string.Empty : string.Join(", ", Model.CurrentPolicy.TableSizes))" maxlength="100" required />
+                            <label class="form-label" for="private-minimum">Private dining room minimum food order (₹)</label>
+                            <input id="private-minimum" name="privateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.PrivateDiningMinimumFoodOrder ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
+                            <div class="form-text">The least food each food order at a private dining room must total, per room. Combined tables add up: each table in a booking adds its own minimum.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="table-sizes">Standard table sizes: seats and minimum food order (₹), one per line</label>
+                            <textarea id="table-sizes" name="sizes" class="form-control font-monospace" rows="5" maxlength="300" required>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.TableSizes.Select(s => $"{s.Seats}: {s.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
+                            <div class="form-text">Write each size as "seats: minimum", for example "2: 400". The minimum is per food order, and each standard table in a booking adds its own minimum (combined tables add up). A standard table must seat one of these sizes.</div>
                         </div>
                         <div class="col-12">
                             <button type="submit" class="btn btn-outline-primary">Save booking settings</button>

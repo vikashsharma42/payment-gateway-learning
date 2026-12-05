@@ -10,18 +10,31 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(LocationSetting));
 
-            builder.Property(x => x.Name).HasMaxLength(50).IsRequired();
-            builder.Property(x => x.SettingValue).IsRequired();
+            builder.Property(x => x.MaxGuestsPerBooking).IsRequired();
+            builder.Property(x => x.FamilyPartyMinGuests).IsRequired();
+            builder.Property(x => x.MaxPartyGuests).IsRequired();
+            builder.Property(x => x.PrivateDiningMinSeats).IsRequired();
+            builder.Property(x => x.PrivateDiningMaxSeats).IsRequired();
+            builder.Property(x => x.MaxCombinedTables).IsRequired();
+            builder.Property(x => x.AdvanceAmount).HasPrecision(18, 2).IsRequired();
+            builder.Property(x => x.CancellationCharge).HasPrecision(18, 2).IsRequired();
+            builder.Property(x => x.PrivateDiningMinimumFoodOrder).HasPrecision(18, 2).IsRequired();
 
-            // Table sizes repeat per location, so one-row-per-name is enforced for every other setting only
-            builder.HasIndex(x => new { x.LocationId, x.Name })
-                .IsUnique()
-                .HasFilter("[Name] <> N'TableSize'");
-
+            // One settings row per location
             builder.HasOne(x => x.Location)
-                .WithMany(l => l.Settings)
-                .HasForeignKey(x => x.LocationId)
+                .WithOne(l => l.Setting)
+                .HasForeignKey<LocationSetting>(x => x.LocationId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasIndex(x => x.LocationId).IsUnique();
+
+            builder.HasMany(x => x.TableSizes)
+                .WithOne(t => t.LocationSetting)
+                .HasForeignKey(t => t.LocationSettingId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Navigation(nameof(LocationSetting.TableSizes))
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
 }

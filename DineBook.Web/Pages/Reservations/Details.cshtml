@@ -248,7 +248,7 @@
                                             <p class="menu-card-desc">@item.Description</p>
                                         }
                                         <p class="menu-card-price">@Money.Inr(item.Price.Amount)</p>
-                                        <input type="hidden" name="qty_@item.Id" value="0" data-qty-input />
+                                        <input type="hidden" name="qty_@item.Id" value="@Model.QuantityFor(item.Id)" data-qty-input />
                                     </div>
                                 </article>
                             }
@@ -257,7 +257,7 @@
                 }
             </div>
 
-            <aside class="cart" id="cart" aria-label="Your cart" data-tax-percent="@taxAttr" data-access-fee="@feeAttr" data-default-image="@defaultImage">
+            <aside class="cart" id="cart" aria-label="Your cart" data-max-qty="@DineBook.Domain.Entities.OrderItem.MaxQuantityPerItem" data-tax-percent="@taxAttr" data-access-fee="@feeAttr" data-minimum-food-order="@Model.FoodMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-default-image="@defaultImage">
                 <div class="cart-head">
                     <h2 class="cart-title">Your cart</h2>
                     <span class="cart-count" data-cart-count>0 items</span>
@@ -271,6 +271,19 @@
                     <div class="cart-grand"><dt>Order total</dt><dd data-total>₹0.00</dd></div>
                 </dl>
                 <p class="small text-muted mb-3">The final amount is calculated on the server when you place the order, and the booking advance is deducted from your bill.</p>
+
+                <p class="small mb-1">Minimum food order for your table: @Money.Inr(Model.FoodMinimum) per order.</p>
+                <p class="small fw-semibold mb-3" data-minimum-status aria-live="polite" hidden></p>
+
+                @if (ModelState.TryGetValue(string.Empty, out var orderErrors) && orderErrors.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger small py-2 mb-3" role="alert">
+                        @foreach (var orderError in orderErrors.Errors)
+                        {
+                            <div>@orderError.ErrorMessage</div>
+                        }
+                    </div>
+                }
 
                 <button type="submit" class="btn btn-brand btn-lg w-100" data-place-order disabled>Place order</button>
             </aside>

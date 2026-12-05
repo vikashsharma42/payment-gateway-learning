@@ -44,21 +44,46 @@
                 </table>
 
                 <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
-                    <span>Total</span>
-                    <strong class="price">@Money.Inr(Model.Order.BillFor(Model.Order.Restaurant).Total.Amount)</strong>
+                    <span>Food subtotal</span>
+                    <span>@Money.Inr(Model.Bill.Subtotal.Amount)</span>
                 </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span>Tax (@Model.Order.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%)</span>
+                    <span>@Money.Inr(Model.Bill.Tax.Amount)</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span>System access fee</span>
+                    <span>@Money.Inr(Model.Bill.AccessFee.Amount)</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
+                    <span>Order total</span>
+                    <strong class="price">@Money.Inr(Model.Bill.Total.Amount)</strong>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span>Minimum food order for this booking</span>
+                    <span>@Money.Inr(Model.FoodMinimum)</span>
+                </div>
+                @if (Model.FoodMinimumMet)
+                {
+                    <div class="small text-success text-end mt-1">Your food subtotal meets the minimum.</div>
+                }
+                else
+                {
+                    <div class="small text-danger text-end mt-1">Your food subtotal is below the minimum. Add more food on your booking page.</div>
+                }
 
                 @if (Model.Credit > 0)
                 {
                     <div class="d-flex justify-content-between align-items-center mt-2">
-                        <span>Booking advance</span>
+                        <span>Booking deposit applied</span>
                         <span>-@Money.Inr(Model.Credit)</span>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center mt-2">
-                        <span>Amount due</span>
-                        <strong class="price">@Money.Inr(Model.AmountDue)</strong>
-                    </div>
                 }
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span>Amount to pay online</span>
+                    <strong class="price">@Money.Inr(Model.AmountDue)</strong>
+                </div>
 
                 <ul class="trust-list">
                     <li>Payment handled by Cashfree</li>
@@ -68,7 +93,7 @@
         </div>
     </aside>
 
-    <section class="col-lg-7 order-lg-1" aria-labelledby="checkout-heading">
+    <section class="col-lg-7 order-lg-1" aria-labelledby="checkout-heading" id="checkout-pay">
         @if (Model.Pending is not null)
         {
             <div class="card shadow-sm">

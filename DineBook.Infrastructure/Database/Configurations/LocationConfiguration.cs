@@ -23,10 +23,6 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             builder.Navigation(nameof(Location.Tables))
               .UsePropertyAccessMode(PropertyAccessMode.Field);
-
-            // Booking settings are rows in LocationSetting
-            builder.Navigation(nameof(Location.Settings))
-              .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
 }

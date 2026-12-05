@@ -38,7 +38,7 @@ IF EXISTS
     SELECT 1 FROM sys.tables
     WHERE schema_id = SCHEMA_ID(N'dbo')
       AND name IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                   N'LocationSetting', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                   N'LocationSetting', N'LocationTableSize', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 )
     THROW 51002, 'One or more DineBook tables already exist. Do not rerun this script on a partly created schema.', 1;
 
@@ -122,20 +122,45 @@ BEGIN TRY
         CONSTRAINT UQ_Location_Restaurant_Slug UNIQUE (RestaurantId, Slug)
     );
 
-    /* LocationSetting: booking limits of one location. Each limit is one row; table sizes are one row per size (TableSize).
-       The Domain checks that the limits fit together. The database checks only that values are at least 1. */
+    /* LocationSetting: booking settings of one location (one row per location, one-to-one with Location).
+       The Domain checks that the limits fit together. The database checks that values are at least 1 and that the cancellation charge is no more than the deposit. */
     CREATE TABLE dbo.LocationSetting
     (
-        Id           BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationSetting PRIMARY KEY,
-        LocationId   BIGINT         NOT NULL,
-        Name         NVARCHAR(50)   NOT NULL,
-        SettingValue INT            NOT NULL,
+        Id                    BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationSetting PRIMARY KEY,
+        LocationId            BIGINT        NOT NULL,
+        MaxGuestsPerBooking   INT           NOT NULL,
+        FamilyPartyMinGuests  INT           NOT NULL,
+        MaxPartyGuests        INT           NOT NULL,
+        PrivateDiningMinSeats INT           NOT NULL,
+        PrivateDiningMaxSeats INT           NOT NULL,
+        MaxCombinedTables     INT           NOT NULL,
+        AdvanceAmount         DECIMAL(18,2) NOT NULL,
+        CancellationCharge    DECIMAL(18,2) NOT NULL,
+        PrivateDiningMinimumFoodOrder DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationSetting_PrivateDiningMinimumFoodOrder DEFAULT (0),
         CONSTRAINT FK_LocationSetting_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id) ON DELETE CASCADE,
-        CONSTRAINT CK_LocationSetting_Value CHECK (SettingValue >= 1),
-        CONSTRAINT CK_LocationSetting_Name CHECK (Name IN (N'MaxGuestsPerBooking', N'FamilyPartyMinGuests', N'MaxPartyGuests', N'PrivateDiningMinSeats', N'PrivateDiningMaxSeats', N'MaxCombinedTables', N'TableSize'))
+        CONSTRAINT CK_LocationSetting_MaxGuests CHECK (MaxGuestsPerBooking >= 1),
+        CONSTRAINT CK_LocationSetting_FamilyMin CHECK (FamilyPartyMinGuests >= 1),
+        CONSTRAINT CK_LocationSetting_MaxParty CHECK (MaxPartyGuests >= 1),
+        CONSTRAINT CK_LocationSetting_PrivateMin CHECK (PrivateDiningMinSeats >= 1),
+        CONSTRAINT CK_LocationSetting_PrivateMax CHECK (PrivateDiningMaxSeats >= 1),
+        CONSTRAINT CK_LocationSetting_Combined CHECK (MaxCombinedTables >= 1),
+        CONSTRAINT CK_LocationSetting_Advance CHECK (AdvanceAmount >= 0),
+        CONSTRAINT CK_LocationSetting_Cancellation CHECK (CancellationCharge >= 0 AND CancellationCharge <= AdvanceAmount)
     );
-    CREATE UNIQUE INDEX UX_LocationSetting_Single ON dbo.LocationSetting (LocationId, Name) WHERE Name <> N'TableSize';
-    CREATE INDEX IX_LocationSetting_LocationId ON dbo.LocationSetting (LocationId);
+    CREATE UNIQUE INDEX UX_LocationSetting_Location ON dbo.LocationSetting (LocationId);
+
+    /* LocationTableSize: the standard table sizes of a location's settings, one row per size. */
+    CREATE TABLE dbo.LocationTableSize
+    (
+        Id                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationTableSize PRIMARY KEY,
+        LocationSettingId BIGINT NOT NULL,
+        Seats             INT    NOT NULL,
+        MinimumFoodOrder  DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationTableSize_MinimumFoodOrder DEFAULT (0),
+        CONSTRAINT FK_LocationTableSize_LocationSetting FOREIGN KEY (LocationSettingId) REFERENCES dbo.LocationSetting (Id) ON DELETE CASCADE,
+        CONSTRAINT CK_LocationTableSize_Seats CHECK (Seats >= 1),
+        CONSTRAINT CK_LocationTableSize_Minimum CHECK (MinimumFoodOrder >= 0)
+    );
+    CREATE UNIQUE INDEX UX_LocationTableSize_Seats ON dbo.LocationTableSize (LocationSettingId, Seats);
 
     /* Table (seats at one location). Labels are unique per location among active (not removed) tables. The seat range is per location (LocationSetting). */
     CREATE TABLE dbo.[Table]
@@ -217,6 +242,9 @@ BEGIN TRY
         SpecialRequests   NVARCHAR(200)  NULL,
         Status            NVARCHAR(40)   NOT NULL,
         Kind              NVARCHAR(20)   NOT NULL CONSTRAINT DF_Reservation_Kind DEFAULT (N'Standard'),
+        DepositAmount     DECIMAL(18,2)  NOT NULL CONSTRAINT DF_Reservation_DepositAmount DEFAULT (0),
+        CancellationCharge DECIMAL(18,2) NOT NULL CONSTRAINT DF_Reservation_CancellationCharge DEFAULT (0),
+        MinimumFoodOrder   DECIMAL(18,2) NOT NULL CONSTRAINT DF_Reservation_MinimumFoodOrder DEFAULT (0),
         CreatedDateTime   DATETIMEOFFSET NOT NULL,
         CreatedBy         NVARCHAR(256)  NULL,
         UpdatedDateTime   DATETIMEOFFSET NOT NULL,
@@ -226,6 +254,9 @@ BEGIN TRY
         CONSTRAINT FK_Reservation_Table FOREIGN KEY (TableId) REFERENCES dbo.[Table] (Id),
         CONSTRAINT CK_Reservation_Guests CHECK (Guests >= 1),
         CONSTRAINT CK_Reservation_Duration CHECK (DurationMinutes >= 30),
+        CONSTRAINT CK_Reservation_Deposit CHECK (DepositAmount >= 0 AND (Kind = N'Standard' OR DepositAmount = 0)),
+        CONSTRAINT CK_Reservation_CancellationCharge CHECK (CancellationCharge >= 0 AND CancellationCharge <= DepositAmount),
+        CONSTRAINT CK_Reservation_MinimumFoodOrder CHECK (MinimumFoodOrder >= 0),
         CONSTRAINT CK_Reservation_Status CHECK (Status IN (N'Confirmed', N'Seated', N'Completed', N'Cancelled', N'NoShow', N'PendingPayment', N'AwaitingManagerConfirmation')),
         CONSTRAINT CK_Reservation_Kind CHECK (Kind IN (N'Standard', N'LargeParty', N'FamilyParty'))
     );
@@ -319,7 +350,7 @@ BEGIN TRY
         CONSTRAINT FK_Payment_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id),
         CONSTRAINT FK_Payment_Reservation FOREIGN KEY (ReservationId) REFERENCES dbo.Reservation (Id),
         CONSTRAINT CK_Payment_Target CHECK (OrderId IS NOT NULL OR ReservationId IS NOT NULL),
-        CONSTRAINT CK_Payment_Amount CHECK (Amount_Amount > 0),
+        CONSTRAINT CK_Payment_Amount CHECK (Amount_Amount >= 0 AND (Amount_Amount > 0 OR AdvanceApplied > 0)),
         CONSTRAINT CK_Payment_AdvanceApplied CHECK (AdvanceApplied >= 0),
         CONSTRAINT CK_Payment_RefundedAmount CHECK (RefundedAmount >= 0),
         CONSTRAINT CK_Payment_Status CHECK (Status IN (N'Pending', N'Paid', N'Failed', N'Refunded'))
@@ -408,6 +439,6 @@ SELECT TABLE_SCHEMA, TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE = 'BASE TABLE'
   AND TABLE_NAME IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                     N'LocationSetting', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                     N'LocationSetting', N'LocationTableSize', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 ORDER BY TABLE_NAME;
 GO

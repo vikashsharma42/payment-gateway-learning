@@ -89,7 +89,7 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
 2. Inside a serializable transaction (SQL Server), load the overlapping blocking bookings of the restaurant.
 3. Refuse if the guest already has an overlapping Confirmed or Seated booking at this restaurant.
 4. Pick the best-fit table in the chosen location: the smallest active table that seats the party and is free for the whole slot.
-5. With a booking deposit (`Dining:BookingAdvance` above 0), the booking is saved as PendingPayment: no table is held and no confirmation email is sent. Without a deposit it is saved as Confirmed and the confirmation email is sent. A failed email is logged and does not undo the booking.
+5. With a booking deposit (the location's `AdvanceAmount` above 0), the booking is saved as PendingPayment: no table is held and no confirmation email is sent. Without a deposit it is saved as Confirmed and the confirmation email is sent. A failed email is logged and does not undo the booking.
 6. A PendingPayment booking is confirmed only when its deposit is paid (payment step 6).
 
 **Change or cancel a booking** (`ReservationService.UpdateBookingAsync`, `CancelAsync`)
@@ -153,7 +153,7 @@ Related: [security.md](security.md) (sign-in, authorization), [database.md](data
 - `Reservation` is the aggregate root: status, duration, party size and kind (`Standard`, `LargeParty`, `FamilyParty`).
 - `ReservationTable` links a reservation to every table it holds. `Reservation.TableId` is the main table.
 - Tables are `Table` rows. A private dining room is a `Table` with `IsPrivateDining`, not a separate entity.
-- Booking limits belong to each location and are stored in `LocationSetting` (one row per limit; table sizes one row per size). `Location` exposes them as a `LocationBookingPolicy` value object (`Location.GetBookingPolicy`). The Domain has no database access; Application loads the location with its settings and passes the policy in.
+- Booking limits belong to each location and are stored in `LocationSetting` (one row per location, typed columns; table sizes in `LocationTableSize`). `Location` exposes them as a `LocationBookingPolicy` value object (`Location.GetBookingPolicy`). The Domain has no database access; Application loads the location with its settings and passes the policy in.
 - `LocationBookingPolicy` decides the kind of a party (`KindFor`), checks the party size (`EnsureGuests`, `EnsureOnlineGuests`) and checks whether a table fits (`AllowsTable`: a private room in its seat range, a standard table in the location's sizes).
 - `MaxCombinedTables` is a location setting (the most tables a large or family party may combine). It is loaded with the policy and passed to `ReservationRules.PickTables` by slot search, booking creation and party changes. It is not a code constant.
 - `ReservationRules.EnsureBookable` and `PickTables` take the location's policy; `Restaurant.AddTable`, `ChangeTableCapacity`, `SetTablePrivateDining`, `SetLocationBookingPolicy` and `AddReservation` check it.

@@ -1,5 +1,5 @@
 (function () {
-    // Stop double submits on the details form
+    // Stop double submits on the details form. The food minimum is checked by the server when payment starts.
     var form = document.querySelector('form[data-submit-once]');
     if (form) {
         form.addEventListener('submit', function () {

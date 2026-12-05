@@ -53,7 +53,7 @@ namespace DineBook.Application.Services
         public async Task<IReadOnlyList<Restaurant>> GetRestaurantsAsync(CancellationToken ct = default)
         {
             return await _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Settings)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
                 .OrderBy(r => r.Name)
                 .ToListAsync(ct);
         }
@@ -61,7 +61,7 @@ namespace DineBook.Application.Services
         public Task<PagedResult<Restaurant>> GetRestaurantsPageAsync(int page, int pageSize, bool openOnly, CancellationToken ct = default)
         {
             var query = _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Settings)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
                 .AsSplitQuery()
                 .AsQueryable();
 
@@ -77,14 +77,14 @@ namespace DineBook.Application.Services
 
         public Task<Restaurant> GetRestaurantAsync(long restaurantId, CancellationToken ct = default) =>
             _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Settings)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct);
 
         public Task<Restaurant> GetRestaurantBySlugAsync(string slug, CancellationToken ct = default) =>
             _db.Restaurants
             .AsNoTracking()
             .Include(r => r.Tables)
-            .Include(r => r.Locations).ThenInclude(l => l.Settings)
+            .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
             .AsSplitQuery()
             .FirstOrDefaultAsync(r => r.Slug == slug, ct);
 
@@ -228,10 +228,12 @@ namespace DineBook.Application.Services
                     request.StartsAt,
                     policy.DurationMinutes,
                     request.SpecialRequests,
-                    kind);
+                    kind,
+                    kind == ReservationKind.Standard ? bookingPolicy.AdvanceAmount : 0m,
+                    kind == ReservationKind.Standard ? bookingPolicy.CancellationCharge : 0m);
 
                 // With a deposit, a standard booking waits for payment. It is confirmed, and the table is kept, only when the deposit is paid.
-                if (kind == ReservationKind.Standard && _options.BookingAdvance > 0m)
+                if (kind == ReservationKind.Standard && bookingPolicy.RequiresAdvance)
                     newReservation.AwaitDeposit();
 
                 // A party of 11 or more waits for the restaurant to confirm it. Its tables are held meanwhile. No deposit.
@@ -397,7 +399,7 @@ namespace DineBook.Application.Services
                         throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");
                     }
 
-                    reservation.ChangeParty(guests, selectedTables[0], now);
+                    reservation.ChangeParty(guests, selectedTables[0], bookingPolicy.MinimumFoodOrderFor(new[] { selectedTables[0] }), now);
                 }
 
                 if (requestsChanged)

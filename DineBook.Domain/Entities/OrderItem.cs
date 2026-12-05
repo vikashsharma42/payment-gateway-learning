@@ -9,6 +9,9 @@ namespace DineBook.Domain.Entities
     // Added through Orders.AddOrderItem.
     public class OrderItem : Entity, IAuditableEntity
     {
+        // The most units of one dish an order can hold. Orders.AddOrderItem enforces it.
+        public const int MaxQuantityPerItem = 20;
+
         // Required by EF Core
         private OrderItem()
         {

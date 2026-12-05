@@ -70,9 +70,10 @@ namespace DineBook.Web.Pages.Reservations
 
         public Reservation Reservation { get; private set; }
 
-        public decimal Amount => _payments.BookingAdvance;
+        // The deposit and cancellation charge of this booking's location
+        public decimal Amount { get; private set; }
 
-        public decimal CancellationFee => _payments.CancellationFee;
+        public decimal CancellationFee { get; private set; }
 
         // What is kept when the booking is cancelled and what comes back
         public decimal Refund => Amount - CancellationFee;
@@ -169,7 +170,13 @@ namespace DineBook.Web.Pages.Reservations
                 return false;
 
             Reservation = await _reservations.FindByCodeAsync(Code, ct);
-            return Reservation is not null && Reservation.RestaurantId == Restaurant.Id;
+            if (Reservation is null || Reservation.RestaurantId != Restaurant.Id)
+                return false;
+
+            // The deposit and cancellation charge were fixed on this booking when it was made
+            Amount = Reservation.DepositAmount;
+            CancellationFee = Reservation.CancellationCharge;
+            return true;
         }
 
         // Active bookings with no deposit paid yet. The payment itself is checked again on the server.

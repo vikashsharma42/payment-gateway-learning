@@ -52,6 +52,22 @@ namespace DineBook.Application.Services
                     && m.LocationId == locationId && m.IsAvailable && m.DeletedAt == null)
                 .ToDictionaryAsync(m => m.Id, ct);
 
+            // Items that are no longer on this location's menu are named, so the guest knows what to remove.
+            // Only dishes of this restaurant are named, so another restaurant's dish is never revealed.
+            var unavailableIds = ids.Where(id => !menu.ContainsKey(id)).ToList();
+            if (unavailableIds.Count > 0)
+            {
+                var names = await _db.MenuItems.AsNoTracking()
+                    .Where(m => unavailableIds.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId)
+                    .OrderBy(m => m.Name)
+                    .Select(m => m.Name)
+                    .ToListAsync(ct);
+
+                throw new DomainException(names.Count > 0
+                    ? $"These items are unavailable right now: {string.Join(", ", names)}. Remove them and try again."
+                    : "One or more selected menu items are unavailable. Refresh the menu and try again.");
+            }
+
             var order = new Orders();
 
             // The booking checks that it still accepts food and sets the order's restaurant and reservation.
@@ -66,6 +82,9 @@ namespace DineBook.Application.Services
 
                 order.AddOrderItem(item, request.Quantity);
             }
+
+            // The food must reach the minimum set for this booking's tables (a snapshot taken when the tables were held)
+            reservation.EnsureFoodOrderMeetsMinimum(order.Total().Amount);
 
             _db.Orders.Add(order);
             await _db.SaveChangesAsync(ct);

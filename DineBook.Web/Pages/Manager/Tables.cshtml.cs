@@ -4,7 +4,6 @@ using DineBook.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -72,6 +71,9 @@ namespace DineBook.Web.Pages.Manager
             int privateDiningMinSeats,
             int privateDiningMaxSeats,
             int maxCombinedTables,
+            decimal advanceAmount,
+            decimal cancellationCharge,
+            decimal privateDiningMinimumFoodOrder,
             string sizes,
             CancellationToken ct) =>
             RunAsync(
@@ -85,7 +87,10 @@ namespace DineBook.Web.Pages.Manager
                         privateDiningMinSeats,
                         privateDiningMaxSeats,
                         maxCombinedTables,
-                        ParseSizes(sizes)),
+                        advanceAmount,
+                        cancellationCharge,
+                        privateDiningMinimumFoodOrder,
+                        ParseTableSizes(sizes)),
                     ct),
                 "Booking settings saved.",
                 ct);
@@ -96,18 +101,27 @@ namespace DineBook.Web.Pages.Manager
                 "Table removed. Past bookings keep it.",
                 ct);
 
-        // "1, 2, 4, 6" to a list of sizes. Text that is not whole numbers is refused here.
-        private static ReadOnlyCollection<int> ParseSizes(string text)
+        // One "seats: minimum" pair per line, for example "2: 400". Blank lines are skipped. Text that does not fit is refused here.
+        private static IReadOnlyList<TableSizeOption> ParseTableSizes(string text)
         {
-            var parts = (text ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var sizes = new List<int>();
+            var lines = (text ?? string.Empty).Split('\n');
+            var sizes = new List<TableSizeOption>();
 
-            foreach (var part in parts)
+            for (var i = 0; i < lines.Length; i++)
             {
-                if (!int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var size))
-                    throw new DomainException("Table sizes must be whole numbers, separated by commas.");
+                var line = lines[i].Trim();
+                if (line.Length == 0)
+                    continue;
 
-                sizes.Add(size);
+                var parts = line.Split(':');
+                if (parts.Length != 2
+                    || !int.TryParse(parts[0].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var seats)
+                    || !decimal.TryParse(parts[1].Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var minimum))
+                {
+                    throw new DomainException($"Table size line {i + 1} (\"{line}\") must read \"seats: minimum food order\", for example \"2: 400\".");
+                }
+
+                sizes.Add(new TableSizeOption(seats, minimum));
             }
 
             return sizes.AsReadOnly();

@@ -21,18 +21,15 @@ namespace DineBook.Web.Pages.Restaurants
 
         private readonly IReservationService _reservations;
         private readonly IMenuService _menu;
-        private readonly IPaymentService _payments;
         private readonly DiningOptions _dining;
 
         public LocationModel(
             IReservationService reservations,
             IMenuService menu,
-            IPaymentService payments,
             IOptions<DiningOptions> dining)
         {
             _reservations = reservations;
             _menu = menu;
-            _payments = payments;
             _dining = dining.Value;
         }
 
@@ -44,9 +41,10 @@ namespace DineBook.Web.Pages.Restaurants
         // Booking limits of this location, saved by its manager
         public LocationBookingPolicy Policy { get; private set; }
 
-        public decimal BookingAdvance => _payments.BookingAdvance;
+        // The booking deposit and cancellation charge of this location
+        public decimal BookingAdvance => Policy?.AdvanceAmount ?? 0m;
 
-        public decimal CancellationFee => _payments.CancellationFee;
+        public decimal CancellationFee => Policy?.CancellationCharge ?? 0m;
 
         // Whether the restaurant is open right now, and a short line such as "Open now · until 11:00 PM"
         public bool IsOpenNow { get; private set; }

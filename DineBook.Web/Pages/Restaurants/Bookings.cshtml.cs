@@ -42,7 +42,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return NotFound();
 
             if (!IsCustomerOf(Restaurant.Id))
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
 
             await LoadBookingsAsync(ct);
             return Page();
@@ -54,7 +54,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return NotFound();
 
             if (!IsCustomerOf(Restaurant.Id))
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
 
             // Only the customer's own booking at this restaurant can be cancelled here
             var booking = await _reservations.FindByCodeAsync(code, ct);

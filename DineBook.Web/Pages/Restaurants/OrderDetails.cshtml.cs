@@ -51,7 +51,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!IsAuthenticated)
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
 
             Order = await _payments.GetOrderForCustomerAsync(Id, Slug, UserId, ct);
             if (Order is null || !IsCustomerOf(Order.RestaurantId))

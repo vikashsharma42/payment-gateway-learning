@@ -1,4 +1,3 @@
-using DineBook.Application.Configuration;
 using DineBook.Application.Events;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -11,7 +10,6 @@ using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
 using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Data;
@@ -34,35 +32,20 @@ namespace DineBook.Application.Services
         private readonly IEmailService _email;
         private readonly IDomainEventDispatcher _events;
         private readonly ILogger<PaymentService> _logger;
-        private readonly decimal _bookingAdvance;
-        private readonly decimal _cancellationFee;
 
         public PaymentService(
             ApplicationDbContext db,
             IPaymentGateway gateway,
             IEmailService email,
             IDomainEventDispatcher events,
-            ILogger<PaymentService> logger,
-            IOptions<DiningOptions> dining)
+            ILogger<PaymentService> logger)
         {
             _db = db;
-            _bookingAdvance = dining.Value.BookingAdvance;
-            _cancellationFee = dining.Value.CancellationFee;
             _gateway = gateway;
             _email = email;
             _events = events;
             _logger = logger;
         }
-
-        public decimal BookingAdvance => _bookingAdvance;
-
-        public decimal CancellationFee => _cancellationFee;
-
-        // Deposits paid for this booking that are not refunded
-        public async Task<decimal> DepositHeldAsync(long reservationId, CancellationToken ct = default) =>
-            await _db.Payments.AsNoTracking()
-                .Where(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Paid)
-                .SumAsync(p => p.Amount.Amount - p.RefundedAmount, ct);
 
         public async Task<bool> IsDepositRefundDueAsync(string reservationCode, CancellationToken ct = default)
         {
@@ -80,7 +63,7 @@ namespace DineBook.Application.Services
             if (await UsedAdvanceAsync(reservation.Id, ct) > 0m)
                 return false;
 
-            return deposit.Amount.Amount - deposit.RefundedAmount - _cancellationFee > 0m;
+            return deposit.Amount.Amount - deposit.RefundedAmount - reservation.CancellationCharge > 0m;
         }
 
         // Deposit that food orders may still use. A deposit with a refund requested or done is excluded, so checkout
@@ -224,7 +207,7 @@ namespace DineBook.Application.Services
                 && !ReservationRules.IsDepositWindowOpen(reservation.CreatedDateTime, DateTimeOffset.UtcNow))
                 throw new DomainException("This booking was not paid in time, so the table was released. Please book again.");
 
-            if (_bookingAdvance <= 0m)
+            if (!reservation.HasDeposit)
                 throw new DomainException("No booking deposit is required.");
 
             if (await DepositHeldAsync(reservation.Id, ct) > 0m)
@@ -238,7 +221,7 @@ namespace DineBook.Application.Services
                 return ToResult(pending);
 
             var session = await _gateway.CreateOrderAsync(
-                _bookingAdvance,
+                reservation.DepositAmount,
                 $"dep_{Guid.NewGuid():N}",
                 customerEmail,
                 customerPhone,
@@ -247,7 +230,7 @@ namespace DineBook.Application.Services
 
             var payment = new Payment(
                 reservation.Id,
-                Money.Create(_bookingAdvance, Money.DefaultCurrency),
+                Money.Create(reservation.DepositAmount, Money.DefaultCurrency),
                 session.OrderId,
                 session.PaymentSessionId,
                 key,
@@ -353,7 +336,11 @@ namespace DineBook.Application.Services
             if (await UsedAdvanceAsync(reservationId, ct) > 0m)
                 return null;
 
-            var refundable = Math.Max(0m, deposit.Amount.Amount - deposit.RefundedAmount - _cancellationFee);
+            var cancellationCharge = await _db.Reservations.AsNoTracking()
+                .Where(r => r.Id == reservationId)
+                .Select(r => r.CancellationCharge)
+                .FirstAsync(ct);
+            var refundable = Math.Max(0m, deposit.Amount.Amount - deposit.RefundedAmount - cancellationCharge);
             if (refundable <= 0m)
                 return null;
 
@@ -712,8 +699,11 @@ namespace DineBook.Application.Services
             if (pending is not null)
                 return ToResult(pending);
 
-            // The amount is the bill less the advance this order uses (the same allocation the bill shows)
+            // The amount is the bill less the advance this order uses (the same allocation the bill shows).
+            // The food must reach the booking's minimum, checked here before any gateway call.
             var bill = order.BillFor(order.Restaurant).Total;
+            order.Reservation.EnsureFoodOrderMeetsMinimum(order.Total().Amount);
+
             var credit = await AdvanceCreditAsync(order, ct);
             var due = Money.Create(bill.Amount - credit, bill.Currency);
 
@@ -765,7 +755,8 @@ namespace DineBook.Application.Services
                 return null;
 
             // Already confirmed: no need to call Cashfree for the status again
-            if (payment.Status == PaymentStatus.Paid && payment.TransactionId is null && payment.OrderId is not null)
+            if (payment.Status == PaymentStatus.Paid && payment.TransactionId is null && payment.OrderId is not null
+                && payment.PaymentSessionId != "booking-advance") // paid from the deposit: no gateway transaction exists
             {
                 await EnrichWithGatewayDetailsAsync(payment, ct);
                 await _db.SaveChangesAsync(ct);

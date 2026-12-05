@@ -7,6 +7,9 @@
     var slug = ViewContext.RouteData.Values["slug"] as string
                ?? DineBook.Web.Infrastructure.RestaurantCookie.Recall(Context.Request);
 
+    // The location in the address, when there is one
+    var locationSlug = ViewContext.RouteData.Values["locationSlug"] as string;
+
     // A customer counts as signed in here only when their account belongs to the restaurant in the address.
     // The sign-in cookie covers the whole site, so an account from another restaurant is a guest here.
     var accountHere = signedIn
@@ -25,7 +28,7 @@
 @if (slug is not null && (!signedIn || (role == UserRole.Customer && !accountHere)))
 {
     <a class="link-light" asp-page="/Restaurants/Registration" asp-route-slug="@slug">Create account</a>
-    <a class="link-light" asp-page="/Restaurants/Login" asp-route-slug="@slug">Sign in</a>
+    <a class="link-light" asp-page="/Restaurants/LocationLogin" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Sign in</a>
 }
 
 @if (signedIn)

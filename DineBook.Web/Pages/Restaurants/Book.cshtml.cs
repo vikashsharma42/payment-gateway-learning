@@ -22,23 +22,21 @@ namespace DineBook.Web.Pages.Restaurants
     public class BookModel : AppPageModel
     {
         private readonly IReservationService _reservations;
-        private readonly IPaymentService _payments;
         private readonly DiningOptions _dining;
 
-        public BookModel(IReservationService reservations, IPaymentService payments, IOptions<DiningOptions> dining)
+        public BookModel(IReservationService reservations, IOptions<DiningOptions> dining)
         {
             _reservations = reservations;
-            _payments = payments;
             _dining = dining.Value;
         }
 
         // Booking limits of the chosen location, saved by its manager (drives the guest stepper and the help text)
         public LocationBookingPolicy Policy { get; private set; }
 
-        // The booking advance, shown on the booking page
-        public decimal BookingAdvance => _payments.BookingAdvance;
+        // The booking deposit and cancellation charge of the chosen location, shown on the booking page
+        public decimal BookingAdvance => Policy?.AdvanceAmount ?? 0m;
 
-        public decimal CancellationFee => _payments.CancellationFee;
+        public decimal CancellationFee => Policy?.CancellationCharge ?? 0m;
 
         // Restaurant and location from the address
         [BindProperty(SupportsGet = true)]

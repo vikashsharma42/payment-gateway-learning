@@ -51,6 +51,7 @@ namespace DineBook.Web
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
                 options.Conventions.AllowAnonymousToPage("/Admin/Login");
                 options.Conventions.AllowAnonymousToPage("/Restaurants/LocationLogin");
+                options.Conventions.AddPageRoute("/Restaurants/LocationLogin", "{slug}/login");
                 options.Conventions.AllowAnonymousToPage("/Admin/Logout");
 
                 // Each dashboard is limited to its own role. Restaurant scope is checked on each page.

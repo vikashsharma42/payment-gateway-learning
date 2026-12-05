@@ -16,7 +16,7 @@ A schema change needs both that script and the EF configuration in `Database/Con
 - **Restaurant**: Name str(100), Slug str(60), OpensAt time, ClosesAt time, Status str(20), Phone str(15)?, Description str(500)?, TaxPercent dec(5,2), SystemAccessFee dec(18,2), TaxType str(20). Defaults for a new restaurant: tax 18, access fee 10
 - **ApplicationUser**: Email str(254), PasswordHash str(500), FirstName str(100), LastName str(100), Role str(20), CountryCode str(2), Phone str(15)?, RestaurantId long?, IsActive bool
 - **Location**: RestaurantId long, Name str(100), Slug str(60), IsDefault bool, Phone str(15)?, IsActive bool, Street str(200), City str(100), State str(100), Country str(100), ZipCode str(20)
-- **LocationSetting**: LocationId long, Name str(50), SettingValue int (at least 1). The booking limits of one location. Names: `MaxGuestsPerBooking`, `FamilyPartyMinGuests`, `MaxPartyGuests`, `PrivateDiningMinSeats`, `PrivateDiningMaxSeats`, `MaxCombinedTables` (one row each), and `TableSize` (one row per standard table size, for example 1, 2, 4, 6, 8, 10). Unique (LocationId, Name) for every name except TableSize. Deleting a location deletes its settings.
+- **LocationSetting**: one row per location (LocationId unique, one-to-one with Location). Typed columns: MaxGuestsPerBooking, FamilyPartyMinGuests, MaxPartyGuests, PrivateDiningMinSeats, PrivateDiningMaxSeats, MaxCombinedTables (each int, at least 1), AdvanceAmount (booking deposit, 0 or more), CancellationCharge (0 up to AdvanceAmount). Set on `/Manager/Tables`.
 - **Table**: RestaurantId long, LocationId long, Label str(20), Capacity int, IsPrivateDining bool (a private dining room), Location str(100), Status str(20), IsDeleted bool, DeletedAt dto?
 - **MenuCategory**: RestaurantId long, LocationId long, Name str(50)
 - **MenuItem**: RestaurantId long, LocationId long, MenuCategoryId long?, Name str(100), Description str(300)?, Category str(50)?, Price_Amount dec(18,2), Price_Currency str(3), ImageUrl str(100)? (a path such as `/img/dishes/samosa.webp`; WebP from the 2026-12-05 image update, see `DB-Schema/image-update.sql`), IsAvailable bool, DeletedAt dto?
@@ -81,7 +81,8 @@ erDiagram
 | Restaurant.Status | Active, Inactive |
 | Restaurant.TaxPercent / SystemAccessFee | 0-28 / 0-500 |
 | Table.Capacity / Status | Capacity at least 1 (CHECK). The seat range per location is in LocationSetting (Domain) / Available, Occupied, OutOfService |
-| LocationSetting.SettingValue / Name | at least 1 (CHECK); Name one of the six names (CHECK); one row per name except TableSize (filtered unique index). The limits fit together (Domain: LocationBookingPolicy.Create) |
+| LocationSetting values | Each limit at least 1; AdvanceAmount at least 0; CancellationCharge between 0 and AdvanceAmount (CHECK). The limits fit together (Domain: LocationBookingPolicy). |
+| LocationTableSize | One row per standard table size (Seats at least 1), unique per location setting (unique index) |
 | Reservation.Kind / Guests | Guests at least 1; Kind Standard, LargeParty or FamilyParty (CHECK). The party-size ranges per location are checked in the Domain (LocationBookingPolicy.KindFor) |
 | MenuItem.Price_Amount | above 0, up to 100000 |
 | Reservation.Guests / DurationMinutes / Status | at least 1 / at least 30 / Confirmed, Seated, Completed, Cancelled, NoShow, PendingPayment, AwaitingManagerConfirmation |

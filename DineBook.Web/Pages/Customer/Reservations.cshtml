@@ -28,7 +28,7 @@ else
     {
         var booking = stay.Reservation;
         var isUpcoming = Model.IsUpcoming(booking);
-        var needsDeposit = isUpcoming && Model.BookingAdvance > 0m && stay.AdvanceStatus == "Not paid";
+        var needsDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Not paid";
         var bill = stay.Bill;
         var locationSlug = Model.LocationSlugFor(booking);
         var cancellable = Model.CanCancel(booking);
@@ -87,7 +87,7 @@ else
                     <div class="dining-actions">
                         @if (needsDeposit)
                         {
-                            <a class="btn btn-brand btn-sm" asp-page="/Reservations/Deposit" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">Pay @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) deposit</a>
+                            <a class="btn btn-brand btn-sm" asp-page="/Reservations/Deposit" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">Pay @DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) deposit</a>
                         }
                         <a class="btn btn-outline-secondary btn-sm" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(isUpcoming && booking.FoodOrders.Count == 0 ? "View and pre-order" : "View details")</a>
                         @if (cancellable)

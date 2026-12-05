@@ -3,6 +3,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.ValueObjects;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
@@ -73,6 +74,15 @@ namespace DineBook.Web.Pages
 
         public string RestaurantName { get; private set; } = string.Empty;
 
+        // What the guest pays for this order: food, tax and the access fee. The bill is what the payment is checked against.
+        public Bill Bill { get; private set; }
+
+        // The least food per food order for this booking. The food subtotal of this order must reach it.
+        public decimal FoodMinimum { get; private set; }
+
+        // True when the food subtotal of this order reaches the booking's minimum (checked by the domain)
+        public bool FoodMinimumMet => Order is not null && Order.Reservation.RemainingFoodAmount(Order.Total().Amount) == 0m;
+
         // The booking advance applied to this order, and what is still due after it
         public decimal Credit { get; private set; }
 
@@ -130,6 +140,9 @@ namespace DineBook.Web.Pages
                 // Built from configuration, never from the Host header
                 var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Payment/Result";
 
+                // The food subtotal must reach the booking's minimum. Its message is shown above the button.
+                Order.Reservation.EnsureFoodOrderMeetsMinimum(Order.Total().Amount);
+
                 // The payer is the signed-in account, never typed values. The amount is read from the order inside PaymentService.
                 var account = Account ?? throw new DomainException("Please sign in again.");
 
@@ -139,12 +152,9 @@ namespace DineBook.Web.Pages
                 if (session is null)
                     return NotFound();
 
-                // The booking advance covers the whole bill: nothing to pay, the order is settled
+                // The booking deposit covers the whole bill: nothing to pay, and the payment is already recorded as paid
                 if (session.Amount <= 0m)
-                {
-                    ToastSuccess("Your booking advance covers this order. No payment is needed.");
-                    return RedirectToPage("/Reservations/Details", new { slug = Slug, locationSlug = BookingLocationSlug, code = ReservationCode });
-                }
+                    return RedirectToPage("/Payments/Result", new { order_id = session.OrderId });
 
                 var pending = new PendingPayment(
                     Order.Id, session.OrderId, session.PaymentSessionId, session.Amount, DateTimeOffset.UtcNow);
@@ -160,8 +170,8 @@ namespace DineBook.Web.Pages
             }
             catch (DomainException ex)
             {
-                // A refused rule has a message the customer can act on
-                ToastError(ex.Message);
+                // A refused rule has a message the customer can act on. It shows above the button, and the form keeps its values.
+                ModelState.AddModelError(string.Empty, ex.Message);
                 return Page();
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -200,8 +210,11 @@ namespace DineBook.Web.Pages
             BookingLocationSlug = Order.Restaurant?.LocationSlugFor(Order.Reservation) ?? string.Empty;
             RestaurantName = Order.Restaurant?.Name ?? string.Empty;
 
+            Bill = Order.BillFor(Order.Restaurant);
+            FoodMinimum = Order.Reservation.MinimumFoodOrder;
+
             Credit = await _payments.AdvanceCreditAsync(Order, ct);
-            AmountDue = Order.BillFor(Order.Restaurant).Total.Amount - Credit;
+            AmountDue = Bill.Total.Amount - Credit;
             return true;
         }
 

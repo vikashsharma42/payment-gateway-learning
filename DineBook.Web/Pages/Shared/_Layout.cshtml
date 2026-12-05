@@ -35,6 +35,7 @@
         var restaurantSlug = ViewContext.RouteData.Values["slug"] as string
             ?? ViewData["RestaurantSlug"] as string
             ?? RestaurantCookie.Recall(Context.Request);
+        var locationSlug = ViewContext.RouteData.Values["locationSlug"] as string;
     }
 
     @if (isWorkspaceRole)
@@ -86,7 +87,7 @@
                         }
                         else
                         {
-                            <a asp-page="/Restaurants/Login" asp-route-slug="@restaurantSlug">Sign in</a>
+                            <a asp-page="/Restaurants/LocationLogin" asp-route-slug="@restaurantSlug" asp-route-locationSlug="@locationSlug">Sign in</a>
                         }
                     }
                     else

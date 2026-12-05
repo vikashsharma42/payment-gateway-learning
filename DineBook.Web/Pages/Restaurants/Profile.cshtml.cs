@@ -90,7 +90,7 @@ namespace DineBook.Web.Pages.Restaurants
 
             // Only customers of this restaurant have a profile here. Everyone else signs in here first.
             if (!IsCustomerOf(Restaurant.Id))
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
 
             return null;
         }

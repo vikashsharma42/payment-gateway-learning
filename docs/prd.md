@@ -30,7 +30,7 @@ This file describes what the app does today, checked against the code (audit of 
 - Change (party size, special requests) and cancel close 2 hours before the start.
 
 ### Deposit and cancellation
-- A booking deposit secures the table (default Rs 600, `Dining:BookingAdvance`).
+- A booking deposit secures the table. Each location sets its own deposit (default Rs 600) and cancellation charge (default Rs 100) in its booking settings. A food order must cost more than the deposit.
 - On cancel, the deposit less the cancellation fee (default Rs 100) is refunded.
 - A paid deposit is used as an advance against the booking's food orders.
 
