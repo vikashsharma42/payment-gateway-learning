@@ -3,7 +3,8 @@
 ## Requirements
 
 - .NET 10 SDK (`dotnet --version` starts with `10.`)
-- SQL Server (LocalDB works for development). The connection string is `ConnectionStrings:DbConnection`.
+- SQL Server (LocalDB works for development). The connection string is `ConnectionStrings:DbConnection`; `appsettings.json` points at `(localdb)\ProjectModels`, database `DineBook`, so change it if your instance differs.
+- Optional: ImageMagick 7 with AVIF and WebP support, only to run `DineBook.Web/tools/optimize-images.sh` (makes the converted photo copies; pages work without them).
 - Internet access for the Cashfree sandbox (and Brevo if email is on). Bootstrap and fonts are served locally.
 
 ## First-time setup
@@ -31,13 +32,15 @@ dotnet user-secrets set "Admin:Email" "you@example.com"
 dotnet user-secrets set "Admin:Password" "a-password-of-at-least-12-characters"
 dotnet user-secrets set "Cashfree:AppId" "your_test_app_id"
 dotnet user-secrets set "Cashfree:SecretKey" "your_test_secret_key"
-dotnet user-secrets set "Email:ApiKey" "your_brevo_api_key"
+dotnet user-secrets set "Email:ApiKey" "your_brevo_api_key"   # only needed when Email:Enabled is true
 cd ..
 ```
 `AdminAccountSeeder` creates the first admin account at startup when no admin exists. It never changes an existing admin's password, so changing `Admin:Password` later does nothing once an admin exists.
 User-secrets work only in the Development environment. On a server use environment variables (`Admin__Email`, `Admin__Password`, `Cashfree__SecretKey`, `Email__ApiKey`).
 
-The first admin (and, in Development, the sample restaurants) are seeded in `Program.cs`, awaited before the site starts.
+The first admin (and, in Development, the sample restaurants) are seeded in `Program.cs` (`Startup.SeedDataAsync`), awaited before the site starts, so the schema from step 2 must exist first.
+
+Startup fails fast (options are validated on start) when `Cashfree:AppId` or `Cashfree:SecretKey` is blank, when `Site:PublicBaseUrl` is not an absolute http(s) address, when a `Dining` value is out of range, or when `Email:Enabled` is true without `Email:ApiKey` and `Email:SenderEmail`.
 
 ## Run
 
@@ -45,7 +48,7 @@ The first admin (and, in Development, the sample restaurants) are seeded in `Pro
 dotnet run --project DineBook.Web
 ```
 
-Open a restaurant by its slug, for example `https://localhost:7080/spice-garden`. The root address `/` is not found on purpose.
+Open a restaurant by its slug, for example `https://localhost:7080/spice-garden` (it redirects to the default location). The root address `/` answers 404 on purpose.
 
 HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 
@@ -57,17 +60,19 @@ HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 | `Site:PublicBaseUrl` | Base address used for the payment return URL |
 | `Admin:Email`, `Admin:Password` | First admin account. Blank in `appsettings.json`. Set both in user-secrets (or `Admin__Email` and `Admin__Password` on a server). |
 | `Cashfree:AppId`, `Cashfree:SecretKey`, `Cashfree:Environment`, `Cashfree:ApiVersion` | Payment gateway (`sandbox` or `production`) |
-| `Dining` section | `TimeZoneId` (default Asia/Kolkata), `MaxGuestsPerBooking` (10), `MinNoticeMinutes` (60), `MaxAdvanceDays` (30, also the last day the booking date picker allows), `DefaultDurationMinutes` (90), `SlotMinutes` (30) |
+| `Dining` section | `TimeZoneId` (default Asia/Kolkata, must exist on the server), `MaxGuestsPerBooking` (10; allowed 1-50), `MinNoticeMinutes` (60; 0-10080), `MaxAdvanceDays` (30; 1-365; also the last day the booking date picker allows), `DefaultDurationMinutes` (90; 30-300), `SlotMinutes` (30; 5-120) |
 | `Email` section | `Enabled`, `SenderEmail`, `SenderName`. `Email:ApiKey` goes in user-secrets. |
 | `DataProtection:KeysPath` | Folder that every server can reach, so sign-in cookies work across servers. Keys are saved only when this is set. |
 | `Proxy:TrustForwardedHeaders` | Set to `true` only behind a trusted reverse proxy, so client addresses come from `X-Forwarded-For` |
 
-`Dining` also has `BookingAdvance` (default 600) and `CancellationFee` (default 100).
+`Dining` also has `BookingAdvance` (default 600; allowed 0-10000) and `CancellationFee` (default 100; 0 up to `BookingAdvance`). `DiningOptions.FreshBookingAdvanceMustExceed` (500) is declared but not used anywhere, so the comment saying the advance is validated against it is not true of the code.
+`Compression:CompressHtmlOverHttps` (default `false`) turns on HTML compression over HTTPS; leave it off unless a proxy handles it (see [architecture.md](architecture.md)).
 
 ## Automated tests
 
 This solution has **no test project**, and none is needed for now (owner decision). Older changelog entries mention `DineBook.Tests` and `DineBook.API`; neither is in this code.
-The check available today is `dotnet build`: `DineBook.Web` treats warnings as errors and enforces code style.
+The check available today is `dotnet build`: `DineBook.Application`, `Domain`, `Infrastructure`, `Payments` and `Web` treat warnings as errors and enforce code style (`DineBook.Common` and `DineBook.Email` do not). The documentation audit of 2026-12-05 had no .NET SDK, so the build and every manual test below were **not run** by it.
+`DineBook.Email/README.txt` is out of date (it mentions `DineBook.API`, an `Admin:ApiKey` that no code reads, and a manual project reference that already exists); follow this file instead.
 
 ## Manual feature tests
 
@@ -75,7 +80,7 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 
 | Feature | Steps | Expected |
 |---------|-------|----------|
-| Restaurant pages | Open `/{slug}`, a location, its menu | Pages load; `/` is not found |
+| Restaurant pages | Open `/{slug}`, a location, its menu | `/{slug}` redirects to a location; pages load; `/` is 404 |
 | Register and sign in | `/{slug}/Registration`, then `/{slug}/{locationSlug}/login` | Customer lands on the location |
 | Admin sign-in | `/admin/login` | Admin enters; a customer is refused |
 | Booking | `/{slug}/{locationSlug}/book`: date, guests, time | Booking code, then deposit page |
@@ -90,3 +95,4 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 | Admin refund | `/Admin/Payments`, Refund | Payment becomes refunded |
 | Brute force | 5 wrong passwords for one account | Account paused for 15 minutes |
 | Content-Security-Policy | Run checkout after any script or frame change | No blocked scripts in browser console |
+| Old sign-in address | Open `/{slug}/login` (and a link that points at it, such as the header "Sign in" or the redirect after opening `/Customer` signed out) | By static analysis this has no page and fails; expected result once fixed: forwards to the location sign-in. Not run |

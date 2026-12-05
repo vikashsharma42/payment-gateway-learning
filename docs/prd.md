@@ -3,7 +3,7 @@
 DineBook lets a customer reserve a table at a restaurant location and, for that booking, order food and pay the bill.
 Staff seat, serve and close bookings, managers run their restaurant, and administrators run the platform and its security.
 
-This file describes what the app does today, taken from the code and earlier docs.
+This file describes what the app does today, checked against the code (audit of 2026-12-05). Where something is partial, broken or only planned it is marked as such; see "Status" below.
 
 ## Users and what they need
 
@@ -20,7 +20,7 @@ This file describes what the app does today, taken from the code and earlier doc
 ### Restaurants and locations
 - A restaurant is reached by its slug; it has one or more locations. Each location has its own menu and tables.
 - Tax, access fee and opening hours are per restaurant.
-- There is no restaurant list: `/` is not found on purpose.
+- There is no restaurant list: `/` answers 404 with an explanation on purpose (a signed-in customer is sent to their own restaurant). `/{slug}` redirects to the restaurant's default location.
 
 ### Table booking
 - The customer picks a day, party size and time. The smallest free table that fits is chosen.
@@ -35,11 +35,11 @@ This file describes what the app does today, taken from the code and earlier doc
 
 ### Food ordering and payment
 - Food can be pre-ordered while the booking is Confirmed or Seated and before it ends.
-- An order has at most 30 different items, 1 to 20 units each.
+- An order has at most 30 different items, 1 to 20 units each. A Placed order can be served or cancelled by staff; a paid order cannot be cancelled.
 - Payment is through Cashfree. A payment is paid only when Cashfree says PAID and the amount matches.
 
 ### Notifications
-- Email (Brevo) for booking confirmation, cancellation, payment receipt and refund. Off unless `Email:Enabled` is true.
+- Email (Brevo) for booking confirmation, cancellation, payment receipt and refund (four templates in `DineBook.Email/Views/Emails`). Off unless `Email:Enabled` is true; a failed email is logged and never undoes the action.
 
 ### Security
 - See [security.md](security.md).
@@ -53,16 +53,29 @@ This file describes what the app does today, taken from the code and earlier doc
 
 Flow details: [architecture.md](architecture.md). Addresses: [api.md](api.md).
 
-## Known gaps and not built yet
+## Status
 
-- The booking page is one page (day, guests, time, confirm). A summary card shows the choice as the guest picks a time, but there is no separate review page yet.
-- Menus, bookings and tables are per location. Tax and access-fee rates, and the opening hours, are per restaurant. Payments are per food order.
-- There is no "copy menu from another location" button yet. A new location starts with an empty menu.
-- The app has no change-password page. (The old committed admin password has been changed, as reported by the owner.)
-- An admin refund returns the whole payment through Cashfree. It does not change the food order's status, and it does not cancel a booking. A refunded food payment makes its order unpaid again (an order counts as paid while it has a Paid payment).
-- Not built: machine-learning anomaly detection, CAPTCHA (left out on request), alert emails for security events, confirmation emails for food orders, and reminder emails before a booking.
+| Area | Status | Notes |
+|------|--------|-------|
+| Restaurants, locations, per-location menus and tables | Implemented | |
+| Table booking, change, cancel, deposit, cancellation refund | Implemented | Refund retry button when Cashfree could not be reached |
+| Food pre-order and Cashfree payment, advance settlement | Implemented | |
+| Admin refund of a whole payment | Implemented, limited | Does not change the food order's status or cancel a booking. A refunded food payment makes its order unpaid again (an order counts as paid while it has a Paid payment) |
+| Email notifications | Implemented | Off by default |
+| Security monitoring, risk scoring, sign-in limits, admin unblock | Implemented | Counts are kept per server (see below) |
+| Sign-in at `/admin/login` and `/{slug}/{locationSlug}/login` | Implemented | |
+| Old `/{slug}/Login` address and links that point at it | **Broken** | No page exists; see [api.md](api.md) and [changelog.md](changelog.md) |
+| Booking review page | Partial | One page (day, guests, time, confirm) with a summary card; no separate review page |
+| Copy menu from another location | Planned | A new location starts with an empty menu |
+| Change-password page | Not built | The owner reports the old committed admin password was changed |
+| Webhook timestamp (replay) window | Not built | Signature and amount are checked; timestamps are not |
+| ML anomaly detection, CAPTCHA (left out on request), alert emails for security events, food-order confirmation emails, booking reminder emails | Not built | |
+| `DineBook.API` (REST project for restaurants and orders) | Planned, does not exist | |
+| Automated tests | Not built | Owner decision: not needed for now |
+
+## Limits to know
+
+- Menus, bookings and tables are per location. Tax and access-fee rates, and the opening hours, are per restaurant. Payments are per food order (or per booking deposit).
+- The booking forms accept 1 to 10 guests even though `Dining:MaxGuestsPerBooking` may be set up to 50.
+- Security counts and the 30-second risk cache are kept per server. Behind a load balancer, limits apply slightly differently on each server.
 - The Content-Security-Policy is enforced. Check checkout (Cashfree) in a browser after any change to scripts or frames.
-- Security counts are kept per server. Behind a load balancer, limits apply slightly differently on each server.
-- Webhook timestamp window.
-- A separate API project (`DineBook.API`) is planned for the future; it does not exist yet.
-- Automated tests are not needed for now (owner decision).

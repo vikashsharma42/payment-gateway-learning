@@ -1,25 +1,25 @@
 # DineBook - Database
 
-SQL Server, EF Core. No EF migrations: the schema is `DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql`.
-A schema change needs both that script and the EF configuration in `Database/Configurations`.
+SQL Server, EF Core (`Microsoft.EntityFrameworkCore.SqlServer` 10.x). No EF migrations: the schema is `DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql` (create-only, 11 tables, refuses to run if any exist).
+A schema change needs both that script and the EF configuration in `Database/Configurations`. Connection: `ConnectionStrings:DbConnection`; the context retries transient failures (10 tries, 30 s max delay) and uses a 30 s command timeout. Older migration scripts (`menu-per-location-migration.sql` and others) were removed from the repository; changelog entries that mention them are history.
 
 ## Common rules
 - Keys: `Id BIGINT IDENTITY`.
-- Audit columns on every table except `SecurityEvent` (per the script): `CreatedDateTime`, `CreatedBy`, `UpdatedDateTime`, `UpdatedBy`, filled by `ApplicationDbContext`.
+- Audit columns on every table except `SecurityEvent` (every entity implements `IAuditableEntity` except `SecurityEvent`): `CreatedDateTime`, `CreatedBy`, `UpdatedDateTime`, `UpdatedBy`, filled by `ApplicationDbContext` on save (the user name comes from `ICurrentUserProvider`).
 - Enums are stored as text with CHECK constraints.
 - `Money` is stored as `<Name>_Amount DECIMAL(18,2)`, `<Name>_Currency NVARCHAR(3)`. `Address` is stored as `Street`, `City`, `State`, `Country`, `ZipCode`.
 
 ## Tables and columns
 
-`Id` and audit columns not repeated. `?` = NULL allowed. `str(n)` NVARCHAR, `dec` DECIMAL, `dto` DATETIMEOFFSET.
+`Id` and audit columns not repeated. `?` = NULL allowed. `str(n)` NVARCHAR, `dec` DECIMAL, `dto` DATETIMEOFFSET. Table names are singular, except `Orders` (and `Table`, which needs brackets in SQL: `dbo.[Table]`). `DbSet` names differ: `Users`, `RestaurantLocations`, `Tables`, `Orders`, `Payments`, `SecurityEvents`.
 
-- **Restaurant**: Name str(100), Slug str(60), OpensAt time, ClosesAt time, Status str(20), Phone str(15)?, Description str(500)?, TaxPercent dec(5,2), SystemAccessFee dec(18,2), TaxType str(20)
+- **Restaurant**: Name str(100), Slug str(60), OpensAt time, ClosesAt time, Status str(20), Phone str(15)?, Description str(500)?, TaxPercent dec(5,2), SystemAccessFee dec(18,2), TaxType str(20). Defaults for a new restaurant: tax 18, access fee 10
 - **ApplicationUser**: Email str(254), PasswordHash str(500), FirstName str(100), LastName str(100), Role str(20), CountryCode str(2), Phone str(15)?, RestaurantId long?, IsActive bool
 - **Location**: RestaurantId long, Name str(100), Slug str(60), IsDefault bool, Phone str(15)?, IsActive bool, Street str(200), City str(100), State str(100), Country str(100), ZipCode str(20)
 - **Table**: RestaurantId long, LocationId long, Label str(20), Capacity int, Location str(100), Status str(20), IsDeleted bool, DeletedAt dto?
 - **MenuCategory**: RestaurantId long, LocationId long, Name str(50)
 - **MenuItem**: RestaurantId long, LocationId long, MenuCategoryId long?, Name str(100), Description str(300)?, Category str(50)?, Price_Amount dec(18,2), Price_Currency str(3), ImageUrl str(100)?, IsAvailable bool, DeletedAt dto?
-- **Reservation**: Code str(8), RestaurantId long, ApplicationUserId long, TableId long, Guests int, StartsAt datetime, DurationMinutes int, SpecialRequests str(200)?, Status str(20)
+- **Reservation**: Code str(8), RestaurantId long, ApplicationUserId long, TableId long, Guests int, StartsAt datetime2, DurationMinutes int, SpecialRequests str(200)?, Status str(20). `StartsAt` is restaurant local time (`Dining:TimeZoneId`), without an offset
 - **Orders**: ReservationId long, RestaurantId long, OrderNo str(20), PublicId guid, Status str(20)
 - **OrderItem**: OrderId long, MenuItemId long, ItemName str(100), CategoryName str(50)?, UnitPrice_Amount dec(18,2), UnitPrice_Currency str(3), Quantity int, ImageUrl str(100)?
 - **Payment**: OrderId long?, ReservationId long?, PublicId guid, Amount_Amount dec(18,2), Amount_Currency str(3), AdvanceApplied dec(18,2), RefundedAmount dec(18,2), GatewayOrderId str(100), PaymentSessionId str(200), IdempotencyKey str(64), CustomerEmail str(254), RefundId str(100)?, TransactionId str(100)?, PaymentMethod str(50)?, PaidDateTime dto?, Status str(20)
@@ -30,14 +30,14 @@ A schema change needs both that script and the EF configuration in `Database/Con
 | Table | Unique / indexes |
 |---|---|
 | Restaurant | Slug |
-| ApplicationUser | (RestaurantId, Email); (RestaurantId, Phone) when Phone set |
-| Location | (RestaurantId, Slug) |
+| ApplicationUser | (RestaurantId, Email); (RestaurantId, Phone) when Phone set. Admins have a NULL `RestaurantId`, so their emails are unique platform-wide |
+| Location | (RestaurantId, Slug) (unique constraint `UQ_Location_Restaurant_Slug`) |
 | Table | (LocationId, Label) when not deleted |
 | MenuCategory | (LocationId, Name) |
 | MenuItem | index (LocationId, IsAvailable) |
 | Reservation | Code; index (RestaurantId, StartsAt) |
 | Orders | OrderNo; PublicId |
-| Payment | GatewayOrderId; IdempotencyKey |
+| Payment | GatewayOrderId; IdempotencyKey (filtered `WHERE IdempotencyKey IS NOT NULL`, though the column is NOT NULL) |
 | SecurityEvent | indexes (IpAddress, OccurredAt), (Kind, Subject, OccurredAt), (OccurredAt) |
 
 ## Relationships
@@ -76,10 +76,10 @@ erDiagram
 | Reservation.Guests / DurationMinutes / Status | at least 1 / at least 30 / Confirmed, Seated, Completed, Cancelled, NoShow |
 | Orders.Status | Placed, Served, Cancelled |
 | OrderItem.Quantity | 1-20 |
-| Payment.Status | Pending, Paid, Failed, Refunded; OrderId or ReservationId required |
+| Payment.Status | Pending, Paid, Failed, Refunded; OrderId or ReservationId required; Amount_Amount above 0; AdvanceApplied and RefundedAmount at least 0 |
 
 ## Delete behaviour
-The SQL script declares no `ON DELETE CASCADE`. Some EF configurations declare cascade (for example Restaurant to Location), so do not rely on the database to delete child rows. Tables are soft-deleted.
+The SQL script declares no `ON DELETE CASCADE`, so every foreign key restricts deletes in SQL Server. Several EF configurations declare `DeleteBehavior.Cascade` (Location, Table, MenuCategory, MenuItem, Orders and OrderItem relationships), which only matters for tracked entities loaded in EF; do not rely on either to delete child rows. Only two kinds of row are soft-deleted: `Table` (`IsDeleted`, `DeletedAt`) and `MenuItem` (`DeletedAt`). `SecurityEvent` rows are hard-deleted after 30 days.
 
 ## Tax and fee limits
 Tax type is GST. A new restaurant defaults to 18% (`Restaurant.DefaultTaxPercent`); the domain and database allow 0-28%.

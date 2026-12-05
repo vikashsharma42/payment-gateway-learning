@@ -4,8 +4,8 @@
 
 ```
 DineBook.slnx
-├── DineBook.Domain/              Entities, value objects (Money, Address, RestaurantSlug), rules, security scoring. No dependencies.
-├── DineBook.Common/              ValueObject base, IDomainEvent
+├── DineBook.Domain/              Entities, value objects (Money, Address, RestaurantSlug, Bill, PhoneNumbers), rules, enums, security scoring. References only Common.
+├── DineBook.Common/              ValueObject base (its IDomainEvent is unused; the live one is in Domain/Abstractions)
 ├── DineBook.Infrastructure/      EF Core context, configurations, seeders, DB-Schema scripts
 ├── DineBook.Application/         Use cases (ReservationService, MenuService, PaymentService, StaffWorkService, SecurityService, ...)
 ├── DineBook.Payments/            Cashfree gateway behind IPaymentGateway
@@ -13,7 +13,9 @@ DineBook.slnx
 └── DineBook.Web/                 Razor Pages site (the only front end)
 ```
 
-Project references: Web -> Application, Infrastructure, Common. Application -> Common, Domain, Infrastructure, Payments, Email. Infrastructure -> Domain. Domain -> Common.
+Project references: Web -> Application, Infrastructure, Common. Application -> Common, Domain, Infrastructure, Payments, Email. Infrastructure -> Domain. Domain -> Common. Payments and Email reference no DineBook project. There is no `DineBook.API` and no `DineBook.Tests` project.
+
+Application services (`Application/Services`): `ReservationService`, `FoodOrderService`, `MenuService`, `PaymentService`, `RestaurantAdminService`, `StaffLocationService`, `StaffWorkService`, `CustomerService`, `RegistrationService`, `WebAuthenticationService`, `PlatformMonitorService`, `SecurityService`, and `AdminAccountSeeder`. All are registered in `AddDineBookApplication()`, except `WebAuthenticationService`, which is registered in `Web/Startup.cs`.
 
 ## Where code lives
 
@@ -24,22 +26,26 @@ Project references: Web -> Application, Infrastructure, Common. Application -> C
 | Validation, exceptions | `DineBook.Domain/Validation`, `Exceptions` |
 | Risk scoring, sign-in limits | `DineBook.Domain/Security/RiskScoring.cs` |
 | Use cases | `DineBook.Application/Services` (interfaces in `Services/Interface`) |
-| Domain event handlers | `DineBook.Application/Events` |
+| Domain events (dispatcher, subscriber, handler) | `DineBook.Domain/Events` (event), `DineBook.Application/Events` |
 | Password hashing, claims | `DineBook.Application/Security` |
-| Booking and site settings | `DineBook.Application/Configuration` |
+| Booking (`Dining`) and `Site` settings, validated at startup | `DineBook.Application/Configuration` |
 | DbContext, seeders | `DineBook.Infrastructure/Database` |
 | Table mappings | `DineBook.Infrastructure/Database/Configurations` |
 | SQL scripts | `DineBook.Infrastructure/Database/DB-Schema` |
 | Cashfree | `DineBook.Payments/Cashfree`, `Gateway` |
 | Email sender and templates | `DineBook.Email`, `Views/Emails` |
-| Pages and handlers | `DineBook.Web/Pages/{Admin,Manager,Staff,Customer,Restaurants,Reservations,Payments,Shared}`, `Checkout.cshtml` |
+| Pages and handlers | `DineBook.Web/Pages/{Admin,Manager,Staff,Customer,Restaurants,Reservations,Payments,Shared}`, plus `Checkout`, `Directory` (`/`), `Logout`, `Error` at the top of `Pages/`. Every page is a `.cshtml` and `.cshtml.cs` pair |
 | Form input classes | `DineBook.Web/Dtos` |
-| Middleware, headers, redirects, base page | `DineBook.Web/Infrastructure` |
+| Middleware, headers, sign-in redirect, cookies, base page, security log cleanup job | `DineBook.Web/Infrastructure` |
 | View helpers and models | `DineBook.Web/Helpers`, `Models` |
-| Styles, scripts, images | `DineBook.Web/wwwroot/{css/site.css,js,img,fonts}` |
+| Styles, scripts, images | `DineBook.Web/wwwroot/{css/site.css,js,img,fonts}` (Bootstrap is in `wwwroot/lib`) |
+| Image conversion script | `DineBook.Web/tools/optimize-images.sh` (needs ImageMagick) |
+| Email models and templates | `DineBook.Email/EmailModels`, `Views/Emails/<Name>/Html.cshtml`, `Views/Shared/_EmailLayout.cshtml` |
 | Startup, pipeline, DI | `DineBook.Web/Startup.cs`, `Program.cs` |
 | Settings | `DineBook.Web/appsettings.json` |
 | Docs | `docs/` |
 
 ## Adding a feature
 1. Rule in Domain. 2. Method on a service interface and service. 3. Register a new service in `Application/DependencyInjection`. 4. Mapping and SQL script if data changes. 5. Page and DTO in Web. 6. Update docs.
+
+Example, a new manager action: rule on the entity in `Domain/Entities`; method on `IRestaurantAdminService` and `RestaurantAdminService`; a handler `OnPostXxxAsync(..., CancellationToken ct)` in `Pages/Manager/*.cshtml.cs` calling `RunAsync(...)`; a form button in the matching `.cshtml`; a row in the POST handlers table of [api.md](api.md); a line in [changelog.md](changelog.md).

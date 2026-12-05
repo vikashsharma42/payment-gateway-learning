@@ -1,6 +1,32 @@
 # Changelog
 
-> Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`).
+> Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
+
+## Documentation audit against the code (2026-12-05)
+
+- **Method:** every documentation file was compared with the source (routes and handlers, `Startup`, security code, services, entities, EF configuration, SQL script, options, project files). No .NET SDK was available, so nothing was built or run.
+- **Corrected:**
+  - `/Admin/Restaurants/{id}` is `/Admin/Restaurants/Manage/{id}`.
+  - `/{slug}` redirects to the default location (it is not a restaurant page); `/` redirects a signed-in customer.
+  - `/customer` and `/{slug}/Orders` only redirect.
+  - The webhook returns 200 for ignored events and amount mismatches, and has no timestamp window (the old "Webhook timestamp window." line in `prd.md` was an unfinished note).
+  - Rate limits apply to specific pages (list in `api.md`), not to all booking and payment pages.
+  - Audit, cascade and soft-delete wording in `database.md` (only `Table` and `MenuItem` are soft-deleted; EF cascade settings differ from the SQL script).
+  - Project descriptions: `Domain` references `Common`; `Common.IDomainEvent` is unused; project build rules differ per project.
+  - The sign-in entry below said `/{slug}/Login` forwards and that both sign-in pages share one `LoginModel`. Neither is true now (see the next list).
+- **Added:** startup validation and fail-fast settings, `Compression:CompressHtmlOverHttps`, cookies (`DineBook.Location`, `DineBook.Restaurant`), CSP and header details, honeypot form list, Cashfree URLs and timeout, a status table in `prd.md`, a dependency list, `tools/optimize-images.sh`, the image helper and static-file caching, agents routing improvements.
+- **Code and documentation discrepancies found (code was not changed):**
+  1. **`/Restaurants/Login` does not exist.** `Restaurants/Login.cshtml(.cs)` was deleted in commit `8c7a349`, but `SignInRedirect` (`/{slug}/login`), `_Layout.cshtml`, `_RoleNav.cshtml`, `Registration.cshtml`, `Restaurants/Bookings`, `Profile`, `OrderDetails` still link or redirect to it. By static analysis a signed-out visit to `/Customer`, `/{slug}/Bookings` and similar will not reach a sign-in page. Not confirmed at runtime.
+  2. `DiningOptions.FreshBookingAdvanceMustExceed` (500) is declared with a comment saying it is validated, but nothing uses it.
+  3. `SixLabors.ImageSharp` is referenced by `DineBook.Infrastructure` but no code uses it.
+  4. `DineBook.Common/Domain/IDomainEvent` is unused; the live interface is `DineBook.Domain/Abstractions/IDomainEvent`.
+  5. `DineBook.Email/README.txt` and comments in `EmailServiceCollectionExtensions.cs` and `DineBook.Web.csproj` still mention `DineBook.API`, which does not exist; the README also names an `Admin:ApiKey` no code reads.
+  6. `/Admin/Login.OnGet` is synchronous and `Webhook`, `Admin/Logout` and `Error` do not derive from `AppPageModel`, against `codingrules.md` (kept as the rule; exceptions listed there).
+  7. A comment in `PaymentService.GetOrderStatusAsync` mentions a "reaper"; no such job exists.
+  8. `.githooks` in the repository root is a text file that holds a shell command which would write `.githooks/pre-push`; it is not a hook folder, and `core.hooksPath` is not set by the repository.
+  9. `PaymentService` is registered under the comment "Legacy single-product payment flow" although it is the only payment service.
+  10. `Payment.IdempotencyKey` is NOT NULL but its unique index is filtered on NOT NULL.
+- No source code changed.
 
 ## Documentation corrected and tidied
 
@@ -49,7 +75,7 @@
 
 - **Customers, staff and managers sign in at `/{restaurantSlug}/{locationSlug}/login`** (page `Restaurants/LocationLogin`). The restaurant must be active and the location must be one of its open locations, otherwise "not found". A customer returns to that location after signing in (or to `ReturnUrl`).
 - **Administrators sign in at `/admin/login`** (page `Admin/Login`, now the real page instead of a redirect). The shared `/Login` page is removed. Both pages use the same `LoginModel`: with no restaurant in the address it signs in administrators only; with one it signs in that restaurant's accounts only.
-- **Old `/{slug}/Login`** still works and forwards to the restaurant's default location sign-in, with `ReturnUrl` and `Denied` kept. Pages that only know the restaurant (profile, bookings, header links) use it; pages that know the location (book, booking details, deposit) link straight to the location sign-in.
+- **Old `/{slug}/Login`** (superseded: the forwarder page no longer exists, see the 2026-12-05 audit above) was meant to forward to the restaurant's default location sign-in, with `ReturnUrl` and `Denied` kept. Pages that only know the restaurant (profile, bookings, header links) use it; pages that know the location (book, booking details, deposit) link straight to the location sign-in.
 - **Not signed in / access denied:** the cookie handler no longer uses one `LoginPath`. `SignInRedirect` sends `/Admin/...` to `/admin/login`, other pages to the account's or last-opened restaurant's sign-in, and a visitor with no known restaurant to `/`. Sign-out sends staff and managers to their restaurant's sign-in and administrators to `/admin/login`.
 - **Lowercase addresses:** the three sign-in routes are declared in lowercase (`/admin/login`, `/{slug}/{locationSlug}/login`, `/{slug}/login`), so links and redirects the app generates show the lowercase form. Matching is case-insensitive, so `/Admin/Login` still works.
 - **Not changed:** `/{slug}/Registration` stays at the restaurant address. Accounts still belong to a restaurant, not a location.
