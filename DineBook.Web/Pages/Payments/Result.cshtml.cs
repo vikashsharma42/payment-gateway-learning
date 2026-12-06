@@ -61,10 +61,12 @@ namespace DineBook.Web.Pages.Payments
                     break;
                 case PaymentStatus.Pending when CurrentOrder.OrderId is null:
                     // Left the payment screen without paying: the table is not booked until the deposit is paid
-                    ToastWarning("The deposit was not paid, so your table is not booked yet. Pay the deposit to confirm it.");
+                    ToastWarning("The payment is still being confirmed. Check the status again in a moment.");
                     break;
                 case PaymentStatus.Failed:
-                    ToastError("Payment was not completed. You can try again.");
+                    ToastError(CurrentOrder.OrderId is null
+                        ? "Payment cancelled, so your table was not booked."
+                        : "Payment cancelled. Your order is still unpaid.");
                     break;
             }
 

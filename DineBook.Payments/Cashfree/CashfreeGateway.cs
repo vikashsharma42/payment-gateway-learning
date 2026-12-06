@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Microsoft.Extensions.Options;
 using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
@@ -67,10 +68,71 @@ namespace DineBook.Payments.Cashfree
             return new PaymentOrderResult(orderId, sessionId, amount, "INR");
         }
 
-        // GET /orders/{id}/payments: the first successful payment's cf_payment_id and payment_group
+        // Cashfree's GUID for an order (cf_order_id). The /orders/{id}/payments and terminate calls use this GUID,
+        // so we look it up from the order that we stored under our own order_id.
+        private async Task<string> ResolveCfOrderIdAsync(string orderId, CancellationToken ct)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}");
+            AddHeaders(req);
+
+            using var res = await _http.SendAsync(req, ct);
+            var raw = await res.Content.ReadAsStringAsync(ct);
+            if (!res.IsSuccessStatusCode)
+                throw new InvalidOperationException($"Cashfree get order failed: {raw}");
+
+            using var doc = JsonDocument.Parse(raw);
+            if (!doc.RootElement.TryGetProperty("cf_order_id", out var cf) || cf.ValueKind != JsonValueKind.String)
+                throw new InvalidOperationException("Cashfree order has no cf_order_id.");
+
+            return cf.GetString()!;
+        }
+
+        // GET /orders/{cf_order_id}/payments: the payment_status of every attempt on the order
+        public async Task<IReadOnlyList<CashfreeAttemptStatus>> GetPaymentAttemptStatusesAsync(string orderId, CancellationToken ct = default)
+        {
+            var cfOrderId = await ResolveCfOrderIdAsync(orderId, ct);
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{cfOrderId}/payments");
+            AddHeaders(req);
+
+            using var res = await _http.SendAsync(req, ct);
+            var raw = await res.Content.ReadAsStringAsync(ct);
+            if (!res.IsSuccessStatusCode)
+                throw new InvalidOperationException($"Cashfree get payments failed: {raw}");
+
+            using var doc = JsonDocument.Parse(raw);
+            var statuses = new List<CashfreeAttemptStatus>();
+            foreach (var payment in doc.RootElement.EnumerateArray())
+                statuses.Add(CashfreeStatus.ParseAttemptStatus(payment.TryGetProperty("payment_status", out var s) ? s.GetString() : null));
+
+            return statuses;
+        }
+
+        // PATCH /orders/{id} with order_status TERMINATED. Cashfree may answer TERMINATION_REQUESTED and finish later.
+        public async Task<PaymentStatusResult> TerminateOrderAsync(string orderId, CancellationToken ct = default)
+        {
+            var cfOrderId = await ResolveCfOrderIdAsync(orderId, ct);
+            using var req = new HttpRequestMessage(new HttpMethod("PATCH"), $"{_options.BaseUrl}/orders/{cfOrderId}")
+            {
+                Content = new StringContent("{\"order_status\":\"TERMINATED\"}", Encoding.UTF8, "application/json")
+            };
+            AddHeaders(req);
+            req.Headers.Add("x-idempotency-key", Guid.NewGuid().ToString());
+
+            using var res = await _http.SendAsync(req, ct);
+            var raw = await res.Content.ReadAsStringAsync(ct);
+            if (!res.IsSuccessStatusCode)
+                throw new InvalidOperationException($"Cashfree terminate order failed: {raw}");
+
+            using var doc = JsonDocument.Parse(raw);
+            var status = CashfreeStatus.ParseOrderStatus(doc.RootElement.TryGetProperty("order_status", out var s) ? s.GetString() : null);
+            return new PaymentStatusResult(orderId, status);
+        }
+
+        // GET /orders/{cf_order_id}/payments: the first successful payment's cf_payment_id and payment_group
         public async Task<PaidPaymentDetails> GetPaidPaymentAsync(string orderId, CancellationToken ct = default)
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}/payments");
+            var cfOrderId = await ResolveCfOrderIdAsync(orderId, ct);
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{cfOrderId}/payments");
             AddHeaders(req);
 
             using var res = await _http.SendAsync(req, ct);
@@ -82,7 +144,7 @@ namespace DineBook.Payments.Cashfree
             foreach (var payment in doc.RootElement.EnumerateArray())
             {
                 var status = payment.TryGetProperty("payment_status", out var s) ? s.GetString() : null;
-                if (status != "SUCCESS")
+                if (CashfreeStatus.ParseAttemptStatus(status) != CashfreeAttemptStatus.Success)
                     continue;
 
                 var id = payment.TryGetProperty("cf_payment_id", out var idEl) ? idEl.ToString() : null;
@@ -109,7 +171,7 @@ namespace DineBook.Payments.Cashfree
                     {
                         using var doc = JsonDocument.Parse(raw);
                         var root = doc.RootElement;
-                        var status = root.GetProperty("order_status").GetString() ?? "UNKNOWN";
+                        var status = CashfreeStatus.ParseOrderStatus(root.GetProperty("order_status").GetString());
 
                         // order_amount is what Cashfree will collect. PaymentService checks it against the stored
                         // amount, as the webhook does, so a PAID status alone never marks a payment paid.
@@ -179,7 +241,7 @@ namespace DineBook.Payments.Cashfree
         private static RefundResult ParseRefund(string raw, string refundId)
         {
             using var doc = JsonDocument.Parse(raw);
-            var status = doc.RootElement.GetProperty("refund_status").GetString() ?? "UNKNOWN";
+            var status = CashfreeStatus.ParseRefundStatus(doc.RootElement.GetProperty("refund_status").GetString());
             return new RefundResult(refundId, status);
         }
 

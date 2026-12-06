@@ -308,6 +308,13 @@ namespace DineBook.Web
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapRazorPages();
+
+                // The platform root opens the administrator sign-in directly (there is no home page)
+                endpoints.MapGet("/", context =>
+                {
+                    context.Response.Redirect("/Admin/Login");
+                    return Task.CompletedTask;
+                });
             });
         }
 

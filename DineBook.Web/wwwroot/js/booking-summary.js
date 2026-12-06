@@ -3,86 +3,33 @@
 (function () {
     'use strict';
 
-    // ---- Guest stepper (outside the slot form) ----
+    // ---- Day and party size (outside the slot form) ----
+    // Changing the date or party size makes no server call. It marks the times on screen as out of date,
+    // and the guest chooses "Show times" to load the new ones.
     var filterForm = document.querySelector('[data-filter-form]');
     if (filterForm) {
-        var guestInput = filterForm.querySelector('.guest-count');
-        var stepButtons = filterForm.querySelectorAll('[data-guests-step]');
-
-        var minGuests = guestInput ? parseInt(guestInput.min, 10) || 1 : 1;
-        var maxGuests = guestInput ? parseInt(guestInput.max, 10) || 10 : 10;
-
-        var clampGuests = function (value) {
-            if (isNaN(value)) {
-                return minGuests;
-            }
-            return Math.min(maxGuests, Math.max(minGuests, value));
-        };
-
-        var refreshStepButtons = function () {
-            var current = clampGuests(parseInt(guestInput.value, 10));
-            stepButtons.forEach(function (button) {
-                var step = parseInt(button.dataset.guestsStep, 10);
-                var next = current + step;
-                button.disabled = next < minGuests || next > maxGuests;
-            });
-        };
-
-        stepButtons.forEach(function (button) {
-            button.addEventListener('click', function () {
-                var step = parseInt(button.dataset.guestsStep, 10);
-                guestInput.value = clampGuests(parseInt(guestInput.value, 10) + step);
-                refreshStepButtons();
-            });
-        });
-
-        guestInput.addEventListener('change', function () {
-            guestInput.value = clampGuests(parseInt(guestInput.value, 10));
-            refreshStepButtons();
-        });
-
-        refreshStepButtons();
-
-        // Times on screen belong to the date and party size the page was loaded with.
-        // When either changes, hide them so an out-of-date booking cannot be reviewed.
         var dateInput = filterForm.querySelector('input[type="date"]');
-        var loaded = guestInput.value + '|' + (dateInput ? dateInput.value : '');
+        var guestSelect = filterForm.querySelector('[data-guests-select]');
         var notice = document.querySelector('[data-stale-notice]');
         var results = document.querySelector('[data-results]');
-        var checkStale = function () {
-            if (!notice || !results) {
-                return;
-            }
-            var stale = loaded !== guestInput.value + '|' + (dateInput ? dateInput.value : '');
-            notice.hidden = !stale;
-            results.hidden = stale;
-        };
-        // Reload the times shortly after a change, so there is no extra "Show times" press.
-        // The wait groups quick stepper presses into one request. The button stays for the case of no script.
-        var submitButton = filterForm.querySelector('[data-filter-submit]');
-        var staleText = document.querySelector('[data-stale-text]');
-        var timer = 0;
-        var scheduleReload = function () {
-            window.clearTimeout(timer);
-            var changed = loaded !== guestInput.value + '|' + (dateInput ? dateInput.value : '');
-            if (changed && filterForm.requestSubmit && filterForm.checkValidity()) {
-                timer = window.setTimeout(function () { filterForm.requestSubmit(); }, 900);
-            }
-        };
-        if (filterForm.requestSubmit) {
-            if (submitButton) {
-                submitButton.hidden = true;
-            }
-            if (staleText) {
-                staleText.textContent = 'Updating free times…';
-            }
-        }
-        filterForm.addEventListener('change', scheduleReload);
-        stepButtons.forEach(function (button) { button.addEventListener('click', scheduleReload); });
 
-        filterForm.addEventListener('input', checkStale);
+        var currentKey = function () {
+            return (guestSelect ? guestSelect.value : '') + '|' + (dateInput ? dateInput.value : '');
+        };
+        var loaded = currentKey();
+
+        var checkStale = function () {
+            var stale = loaded !== currentKey();
+            if (notice) {
+                notice.hidden = !stale;
+            }
+            if (results) {
+                results.hidden = stale;
+            }
+        };
+
         filterForm.addEventListener('change', checkStale);
-        stepButtons.forEach(function (button) { button.addEventListener('click', checkStale); });
+        filterForm.addEventListener('input', checkStale);
     }
 
     // ---- Time selection and the two steps ----

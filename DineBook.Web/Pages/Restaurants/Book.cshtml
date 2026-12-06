@@ -77,13 +77,13 @@
                     </div>
 
                     <div class="booking-filter-guests">
-                        <span class="form-label small mb-1 d-block" id="guests-label">Guests</span>
-                        <div class="guest-stepper" role="group" aria-labelledby="guests-label">
-                            <button type="button" class="guest-step" data-guests-step="-1" aria-label="One fewer guest">&minus;</button>
-                            <input id="Guests" name="Input.Guests" type="number" inputmode="numeric"
-                                   min="1" max="@Model.Policy.MaxPartyGuests" value="@guests" class="guest-count" />
-                            <button type="button" class="guest-step" data-guests-step="1" aria-label="One more guest">+</button>
-                        </div>
+                        <label class="form-label small mb-1" for="Guests">Party size</label>
+                        <select id="Guests" name="Input.Guests" class="form-select" data-guests-select>
+                            @for (var n = 1; n <= Model.Policy.MaxPartyGuests; n++)
+                            {
+                                <option value="@n" selected="@(n == guests)">@n @(n == 1 ? "guest" : "guests")</option>
+                            }
+                        </select>
                         <p class="form-text small mb-0">Up to @Model.Policy.MaxGuestsPerBooking guests book straight away. Parties of @(Model.Policy.MaxGuestsPerBooking + 1) to @Model.Policy.MaxPartyGuests are sent to the restaurant to confirm.</p>
                     </div>
 

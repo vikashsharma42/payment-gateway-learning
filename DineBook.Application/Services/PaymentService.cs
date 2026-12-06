@@ -297,7 +297,7 @@ namespace DineBook.Application.Services
 
                 if (!result.IsSuccess)
                 {
-                    if (result.Status == "CANCELLED")
+                    if (result.Status == CashfreeRefundStatus.Cancelled)
                     {
                         deposit.ClearRefundRequest();
                         await _db.SaveChangesAsync(ct);
@@ -784,6 +784,10 @@ namespace DineBook.Application.Services
                 // Same rule as the webhook: PAID is not enough, the amount must be the one we asked for
                 if (remote.IsPaid && IsExpectedAmount(payment, remote.OrderAmount, remote.Currency, "status check"))
                     await MarkPaidAsync(gatewayOrderId, ct);
+                else if (remote.IsCancelled)
+                    await MarkCancelledAsync(payment, ct);
+                else if (remote.Status == CashfreeOrderStatus.Active)
+                    await TerminateIfAbandonedAsync(payment, gatewayOrderId, ct);
             }
             catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
             {
@@ -793,6 +797,43 @@ namespace DineBook.Application.Services
             }
 
             return payment;
+        }
+
+        // The customer left the payment page. Cashfree keeps the order ACTIVE and marks the attempt USER_DROPPED.
+        // When no attempt is in progress or succeeded, the order is terminated so it cannot be paid later.
+        private async Task TerminateIfAbandonedAsync(Payment payment, string gatewayOrderId, CancellationToken ct)
+        {
+            var attempts = await _gateway.GetPaymentAttemptStatusesAsync(gatewayOrderId, ct);
+            var inProgress = attempts.Any(s => s is CashfreeAttemptStatus.Success or CashfreeAttemptStatus.Pending or CashfreeAttemptStatus.NotAttempted or CashfreeAttemptStatus.Flagged);
+            if (inProgress || !attempts.Contains(CashfreeAttemptStatus.UserDropped))
+                return;
+
+            var terminated = await _gateway.TerminateOrderAsync(gatewayOrderId, ct);
+            _logger.LogInformation("Payment {GatewayOrderId} abandoned by the customer; Cashfree reports {Status}", gatewayOrderId, terminated.Status);
+
+            // TERMINATION_REQUESTED: the next status check sees TERMINATED and releases the booking
+            if (terminated.Status == CashfreeOrderStatus.Terminated)
+                await MarkCancelledAsync(payment, ct);
+        }
+
+        // Cashfree cancelled or expired the payment before it was paid. The payment is failed. An unpaid deposit
+        // releases its booking at once, so the customer books again instead of retrying the same booking.
+        private async Task MarkCancelledAsync(Payment payment, CancellationToken ct)
+        {
+            await _db.Payments
+                .Where(p => p.Id == payment.Id && p.Status == PaymentStatus.Pending)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, PaymentStatus.Failed), ct);
+            await _db.Entry(payment).ReloadAsync(ct); // show the stored status, not the stale Pending one
+
+            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null || payment.ReservationId is not long reservationId)
+                return;
+
+            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == reservationId, ct);
+            if (booking?.Status == ReservationStatus.PendingPayment)
+            {
+                booking.ReleaseUnpaid();
+                await _db.SaveChangesAsync(ct);
+            }
         }
 
         public async Task<bool> HandleWebhookAsync(string rawBody, string timestamp, string signature, CancellationToken ct = default)
@@ -1050,7 +1091,7 @@ namespace DineBook.Application.Services
                 return payment;
             }
 
-            if (result.Status == "CANCELLED")
+            if (result.Status == CashfreeRefundStatus.Cancelled)
             {
                 // Cashfree cancelled this attempt, so the next request may use a new refund id
                 payment.ClearRefundRequest();

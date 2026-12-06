@@ -21,7 +21,7 @@
 <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-label="Sidebar">
     <div class="sidebar-panel">
         <div class="sidebar-brand d-flex align-items-center justify-content-between">
-            <a class="brand" asp-page="/Directory">
+            <a class="brand" asp-page="@(role == DineBook.Domain.Enums.UserRole.Admin ? "/Admin/Dashboard" : "/Staff/Dashboard")">
                 <span class="brand-mark">@Icons.Svg("utensils", 16)</span>DineBook
             </a>
             <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close menu"></button>

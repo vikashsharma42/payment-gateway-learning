@@ -20,8 +20,8 @@
             isDeposit ? "Your deposit is paid and your table is secured." : "Thank you. Your food order is paid."),
         PaymentStatus.Refunded => ("muted", "↺", "Payment refunded",
             "The refund has been issued. Banks can take several days to show it on your statement."),
-        PaymentStatus.Failed => ("danger", "!", "Payment didn't go through",
-            "The payment wasn't completed, so your booking hasn't changed. You can try again."),
+        PaymentStatus.Failed => ("danger", "!", "Payment cancelled",
+            isDeposit ? "The payment was cancelled or not completed, so your table is not booked." : "The payment was cancelled or not completed. Your order is still unpaid."),
         _ => ("warning", "…", "Waiting for confirmation",
             "We haven't heard back from the payment provider yet. This usually takes a minute. Please don't pay again; check the status first.")
     };
@@ -56,10 +56,6 @@
                 @if (status == PaymentStatus.Pending)
                 {
                     <a asp-page="/Payments/Result" asp-route-order_id="@Model.Query.OrderId" class="btn btn-brand btn-lg">Check status again</a>
-                }
-                else if (status == PaymentStatus.Failed && isDeposit && hasBooking)
-                {
-                    <a asp-page="/Reservations/Deposit" asp-route-slug="@Model.RestaurantSlug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@Model.ReservationCode" class="btn btn-brand btn-lg">Try payment again</a>
                 }
                 @if (hasBooking)
                 {

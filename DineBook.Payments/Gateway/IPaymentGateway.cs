@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -14,6 +15,12 @@ namespace DineBook.Payments.Gateway
             CancellationToken ct = default);
 
         Task<PaymentStatusResult> GetOrderStatusAsync(string orderId, CancellationToken ct = default);
+
+        // The payment attempts of an order (looked up by its GUID, cf_order_id), as CashfreeAttemptStatus values
+        Task<IReadOnlyList<CashfreeAttemptStatus>> GetPaymentAttemptStatusesAsync(string orderId, CancellationToken ct = default);
+
+        // Ends an order so it can no longer be paid (PATCH /orders/{id}). Returns TERMINATED or TERMINATION_REQUESTED.
+        Task<PaymentStatusResult> TerminateOrderAsync(string orderId, CancellationToken ct = default);
 
         // The successful payment of an order, or null when there is none yet
         Task<PaidPaymentDetails> GetPaidPaymentAsync(string orderId, CancellationToken ct = default);
