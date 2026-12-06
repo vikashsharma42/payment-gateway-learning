@@ -2,6 +2,11 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Signed-in users skip the admin sign-in (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `/Admin/Login` sends a signed-in user to their own page, the same rule as after sign-in: administrator to the admin dashboard, customer to their restaurant's home page, staff and manager to the staff dashboard. It used to send only administrators away.
+
 ## Sign-out redirect by role (2026-12-06)
 
 - **Built:** No. **Tested:** No. The agent environment had no .NET SDK.

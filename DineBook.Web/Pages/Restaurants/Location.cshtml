@@ -146,20 +146,6 @@
         </div>
     </section>
 }
-
-<div class="row g-4 mb-4">
-    <section class="col-lg-7" aria-labelledby="details-heading">
-        <div class="location-card h-100">
-            <h2 id="details-heading" class="location-card-title">Location details</h2>
-            <dl class="location-details mb-0">
-                <div><dt>Address</dt><dd>@address.Street, @address.City, @address.State @address.ZipCode, @address.Country</dd></div>
-                <div><dt>Phone</dt><dd>@(string.IsNullOrWhiteSpace(phone) ? "Not listed" : phone)</dd></div>
-                <div><dt>Opening hours</dt><dd>@hours</dd></div>
-            </dl>
-        </div>
-    </section>
-</div>
-
 @section Scripts {
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
 }
