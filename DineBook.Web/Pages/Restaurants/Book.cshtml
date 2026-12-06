@@ -77,14 +77,46 @@
                     </div>
 
                     <div class="booking-filter-guests">
-                        <label class="form-label small mb-1" for="Guests">Party size</label>
-                        <select id="Guests" name="Input.Guests" class="form-select" data-guests-select>
-                            @for (var n = 1; n <= Model.Policy.MaxPartyGuests; n++)
+                        @{
+                            // Reservation types of this location: each has its own party range (see LocationBookingPolicy)
+                            var standardMax = Model.Policy.MaxGuestsPerBooking;
+                            var familyMin = Model.Policy.FamilyPartyMinGuests;
+                            var partyMax = Model.Policy.MaxPartyGuests;
+                            var currentKind = guests <= standardMax ? "standard" : guests >= familyMin ? "family" : "large";
+                            var reservationTypes = new List<(string Key, string Label, string Note, int Min, int Max)>
                             {
-                                <option value="@n" selected="@(n == guests)">@n @(n == 1 ? "guest" : "guests")</option>
+                                ("standard", "Standard", "Booked straight away on one table.", 1, standardMax),
+                                ("large", "Large party", "Sent to the restaurant to confirm. May use combined tables.", standardMax + 1, familyMin - 1),
+                                ("family", "Family party", "Sent to the restaurant to confirm. Prefers a private dining room.", familyMin, partyMax)
+                            }.Where(t => t.Min <= t.Max).ToList();
+                            var chosenType = reservationTypes.FirstOrDefault(t => t.Key == currentKind);
+                            if (chosenType == default)
+                            {
+                                chosenType = reservationTypes[0];
                             }
-                        </select>
-                        <p class="form-text small mb-0">Up to @Model.Policy.MaxGuestsPerBooking guests book straight away. Parties of @(Model.Policy.MaxGuestsPerBooking + 1) to @Model.Policy.MaxPartyGuests are sent to the restaurant to confirm.</p>
+                        }
+
+                        <fieldset class="mb-3">
+                            <legend class="form-label small mb-1">Reservation type</legend>
+                            <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Reservation type">
+                                @foreach (var type in reservationTypes)
+                                {
+                                    <input type="radio" class="btn-check" name="reservationType" id="type-@type.Key" value="@type.Key"
+                                           autocomplete="off" data-guest-type data-note="@type.Note" data-min="@type.Min" data-max="@type.Max"
+                                           checked="@(type.Key == chosenType.Key)" />
+                                    <label class="btn btn-outline-secondary btn-sm" for="type-@type.Key">@type.Label (@type.Min to @type.Max)</label>
+                                }
+                            </div>
+                            <p class="form-text small mb-0" data-type-note>@chosenType.Note</p>
+                        </fieldset>
+
+                        <span class="form-label small mb-1 d-block" id="guests-label">Number of guests</span>
+                        <div class="guest-stepper" role="group" aria-labelledby="guests-label">
+                            <button type="button" class="guest-step" data-guests-step="-1" aria-label="One fewer guest">&minus;</button>
+                            <input id="Guests" name="Input.Guests" type="number" inputmode="numeric" readonly
+                                   min="@chosenType.Min" max="@chosenType.Max" value="@guests" class="guest-count" data-guests-select />
+                            <button type="button" class="guest-step" data-guests-step="1" aria-label="One more guest">+</button>
+                        </div>
                     </div>
 
                     <button class="btn btn-brand booking-filter-submit" type="submit" data-filter-submit>Show times</button>

@@ -129,3 +129,10 @@ Rules for the report:
 ## When docs and code disagree
 
 The code is what runs. Investigate, report the difference, and ask before changing code to match a doc. Record real defects in changelog.md under the date, as "Code and documentation discrepancies".
+
+## Delivering changed files
+
+- Count the changed files for the task, not counting `baseline.txt` or any `.md` file.
+- If the count is more than 5, package the full project as a zip for download (exclude `bin/` and `obj/`).
+- If the count is 5 or fewer, send each changed file in the chat, with the updated `.md` or `baseline.txt`.
+- Either way, update `baseline.txt` with the task's changes.

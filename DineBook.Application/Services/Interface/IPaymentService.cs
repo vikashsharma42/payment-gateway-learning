@@ -106,6 +106,9 @@ namespace DineBook.Application.Services.Interface
         /// <summary>The booking code and restaurant address of any payment, for the return page links.</summary>
         Task<PaymentBookingLinks> GetPaymentLinksAsync(string gatewayOrderId, CancellationToken ct = default);
 
+        /// <summary>The customer came back without completing the payment: ends the Cashfree order and frees the unpaid booking. Paid payments are left alone.</summary>
+        Task ReleaseIfNotPaidAsync(string gatewayOrderId, CancellationToken ct = default);
+
         /// <summary>
         /// The consolidated bill of one reservation: every food order's bill (from the Domain's Restaurant.CalculateBill),
         /// less the booking advance that is actually paid, less the online payments already made.

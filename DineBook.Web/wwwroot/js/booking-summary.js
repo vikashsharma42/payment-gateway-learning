@@ -3,21 +3,25 @@
 (function () {
     'use strict';
 
-    // ---- Day and party size (outside the slot form) ----
-    // Changing the date or party size makes no server call. It marks the times on screen as out of date,
-    // and the guest chooses "Show times" to load the new ones.
+    // ---- Day, reservation type and number of guests (outside the slot form) ----
+    // Nothing is sent to the server here. The guest picks a reservation type, and its range limits the +/- buttons.
+    // "Show times" loads the times for the date and guests on screen.
     var filterForm = document.querySelector('[data-filter-form]');
     if (filterForm) {
         var dateInput = filterForm.querySelector('input[type="date"]');
-        var guestSelect = filterForm.querySelector('[data-guests-select]');
+        var guestInput = filterForm.querySelector('[data-guests-select]');
+        var stepButtons = filterForm.querySelectorAll('[data-guests-step]');
+        var typeInputs = filterForm.querySelectorAll('[data-guest-type]');
+        var typeNote = filterForm.querySelector('[data-type-note]');
         var notice = document.querySelector('[data-stale-notice]');
         var results = document.querySelector('[data-results]');
 
         var currentKey = function () {
-            return (guestSelect ? guestSelect.value : '') + '|' + (dateInput ? dateInput.value : '');
+            return (guestInput ? guestInput.value : '') + '|' + (dateInput ? dateInput.value : '');
         };
         var loaded = currentKey();
 
+        // Times on screen belong to the date and party size the page was loaded with
         var checkStale = function () {
             var stale = loaded !== currentKey();
             if (notice) {
@@ -28,6 +32,62 @@
             }
         };
 
+        var selectedType = function () {
+            return filterForm.querySelector('[data-guest-type]:checked');
+        };
+
+        // The selected type sets the range. A count outside it moves to the type's smallest party.
+        var rangeOfSelectedType = function () {
+            var type = selectedType();
+            return {
+                min: type ? parseInt(type.dataset.min, 10) : 1,
+                max: type ? parseInt(type.dataset.max, 10) : 1
+            };
+        };
+
+        var refreshStepper = function () {
+            if (!guestInput) {
+                return;
+            }
+            var range = rangeOfSelectedType();
+            guestInput.min = range.min;
+            guestInput.max = range.max;
+
+            var current = parseInt(guestInput.value, 10);
+            if (isNaN(current) || current < range.min || current > range.max) {
+                current = range.min;
+                guestInput.value = current;
+            }
+
+            var type = selectedType();
+            if (typeNote && type) {
+                typeNote.textContent = type.dataset.note;
+            }
+
+            stepButtons.forEach(function (button) {
+                var next = current + parseInt(button.dataset.guestsStep, 10);
+                button.disabled = next < range.min || next > range.max;
+            });
+        };
+
+        typeInputs.forEach(function (input) {
+            input.addEventListener('change', function () {
+                refreshStepper();
+                checkStale();
+            });
+        });
+
+        stepButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                var range = rangeOfSelectedType();
+                var next = parseInt(guestInput.value, 10) + parseInt(button.dataset.guestsStep, 10);
+                guestInput.value = Math.min(range.max, Math.max(range.min, next));
+                refreshStepper();
+                checkStale();
+            });
+        });
+
+        refreshStepper();
         filterForm.addEventListener('change', checkStale);
         filterForm.addEventListener('input', checkStale);
     }

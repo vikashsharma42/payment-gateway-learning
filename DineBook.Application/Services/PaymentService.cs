@@ -804,7 +804,8 @@ namespace DineBook.Application.Services
         private async Task TerminateIfAbandonedAsync(Payment payment, string gatewayOrderId, CancellationToken ct)
         {
             var attempts = await _gateway.GetPaymentAttemptStatusesAsync(gatewayOrderId, ct);
-            var inProgress = attempts.Any(s => s is CashfreeAttemptStatus.Success or CashfreeAttemptStatus.Pending or CashfreeAttemptStatus.NotAttempted or CashfreeAttemptStatus.Flagged);
+            var inProgress = attempts.Any(s => s is CashfreeAttemptStatus.Success or CashfreeAttemptStatus.Pending
+                or CashfreeAttemptStatus.NotAttempted or CashfreeAttemptStatus.Flagged);
             if (inProgress || !attempts.Contains(CashfreeAttemptStatus.UserDropped))
                 return;
 
@@ -818,6 +819,26 @@ namespace DineBook.Application.Services
 
         // Cashfree cancelled or expired the payment before it was paid. The payment is failed. An unpaid deposit
         // releases its booking at once, so the customer books again instead of retrying the same booking.
+        public async Task ReleaseIfNotPaidAsync(string gatewayOrderId, CancellationToken ct = default)
+        {
+            var payment = await _db.Payments.Matching(new PaymentByGatewayOrderIdSpecification(gatewayOrderId)).FirstOrDefaultAsync(ct);
+            if (payment is null || payment.Status == PaymentStatus.Paid || payment.Status == PaymentStatus.Refunded)
+                return;
+
+            // Stop Cashfree from taking a payment for this order later. If a payment is still in progress, Cashfree refuses:
+            // the order then stays open, and a payment that completes later is refunded by the deposit refund rules.
+            try
+            {
+                await _gateway.TerminateOrderAsync(gatewayOrderId, ct);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Could not terminate unpaid order {GatewayOrderId}", gatewayOrderId);
+            }
+
+            await MarkCancelledAsync(payment, ct);
+        }
+
         private async Task MarkCancelledAsync(Payment payment, CancellationToken ct)
         {
             await _db.Payments
