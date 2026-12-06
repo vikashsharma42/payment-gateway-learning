@@ -39,7 +39,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return RestaurantNotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             if (!IsCustomerOf(Restaurant.Id))
                 return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
@@ -51,7 +51,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnPostCancelAsync(string code, CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return RestaurantNotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             if (!IsCustomerOf(Restaurant.Id))
                 return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });

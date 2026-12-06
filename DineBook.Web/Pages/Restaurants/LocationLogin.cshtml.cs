@@ -52,7 +52,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return TenantNotFound(Restaurant);
+                return Restaurant is null || !Restaurant.IsActive ? NotFoundWithToast(RestaurantNotFoundMessage) : NotFoundWithToast(LocationNotFoundMessage);
 
             if (Denied)
                 ToastWarning("This account doesn't have access to that page. Try signing in with a different account.");
@@ -72,7 +72,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return TenantNotFound(Restaurant);
+                return Restaurant is null || !Restaurant.IsActive ? NotFoundWithToast(RestaurantNotFoundMessage) : NotFoundWithToast(LocationNotFoundMessage);
 
             if (!ModelState.IsValid)
                 return Page();

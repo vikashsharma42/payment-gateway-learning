@@ -89,7 +89,7 @@ namespace DineBook.Web.Pages.Reservations
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return Restaurant is null || !Restaurant.IsActive ? RestaurantNotFound() : NotFound();
+                return Restaurant is null || !Restaurant.IsActive ? NotFoundWithToast(RestaurantNotFoundMessage) : NotFound();
 
             // The booking's own location decides its address: a wrong location in the URL is corrected
             var bookingLocation = Restaurant.LocationSlugFor(Reservation);
@@ -112,7 +112,7 @@ namespace DineBook.Web.Pages.Reservations
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return Restaurant is null || !Restaurant.IsActive ? RestaurantNotFound() : NotFound();
+                return Restaurant is null || !Restaurant.IsActive ? NotFoundWithToast(RestaurantNotFoundMessage) : NotFound();
 
             if (!IsCustomerOf(Restaurant.Id))
                 return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });

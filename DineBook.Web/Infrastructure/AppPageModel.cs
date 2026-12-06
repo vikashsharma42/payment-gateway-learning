@@ -112,36 +112,14 @@ namespace DineBook.Web.Infrastructure
             }
         }
 
-        // The address names no restaurant (unknown slug, or a restaurant that is closed to the public).
-        // Answers 404 with its own page, at the address that was asked for.
-        protected IActionResult RestaurantNotFound() =>
-            TenantNotFoundView("/Pages/Shared/_RestaurantNotFound.cshtml", null);
+        public const string RestaurantNotFoundMessage = "We couldn't find a restaurant at this address.";
+        public const string LocationNotFoundMessage = "We couldn't find that location at this restaurant.";
 
-        // The restaurant exists but the address names none of its open locations.
-        // Answers 404 with its own page, which links back to the restaurant.
-        protected IActionResult LocationNotFound(Restaurant restaurant) =>
-            TenantNotFoundView("/Pages/Shared/_LocationNotFound.cshtml", restaurant);
-
-        // For a page that resolves the restaurant and then its location in one step and gets nothing back:
-        // the restaurant is checked first, so a missing location is only reported for a restaurant that exists.
-        protected IActionResult TenantNotFound(Restaurant restaurant) =>
-            restaurant is null || !restaurant.IsActive
-                ? RestaurantNotFound()
-                : LocationNotFound(restaurant);
-
-        private TenantNotFoundResult TenantNotFoundView(string viewName, Restaurant restaurant)
+        // The address does not resolve. Shows the reason as a toast and answers a plain 404.
+        protected IActionResult NotFoundWithToast(string message)
         {
-            var viewData = new ViewDataDictionary(ViewData);
-            viewData["RestaurantName"] = restaurant?.Name;
-            viewData["RestaurantSlug"] = restaurant?.Slug;
-
-            return new TenantNotFoundResult
-            {
-                ViewName = viewName,
-                ViewData = viewData,
-                TempData = TempData,
-                StatusCode = StatusCodes.Status404NotFound
-            };
+            ToastError(message);
+            return NotFound();
         }
 
         // A page under /{slug}/... remembers that restaurant, so the header can link to it elsewhere.
@@ -150,7 +128,7 @@ namespace DineBook.Web.Infrastructure
         {
             base.OnPageHandlerExecuted(context);
 
-            if (context.Result is NotFoundResult or TenantNotFoundResult)
+            if (context.Result is NotFoundResult)
                 return;
 
             if (context.RouteData.Values.TryGetValue("slug", out var value)
@@ -160,12 +138,6 @@ namespace DineBook.Web.Infrastructure
                 RestaurantCookie.Remember(Response, slug);
             }
         }
-    }
-
-    // The 404 page for a restaurant or location address that does not resolve (see AppPageModel.RestaurantNotFound).
-    // A type of its own so OnPageHandlerExecuted can tell it apart and not remember an unknown restaurant.
-    public sealed class TenantNotFoundResult : ViewResult
-    {
     }
 
     // Read by _Layout.cshtml and shown by app.js

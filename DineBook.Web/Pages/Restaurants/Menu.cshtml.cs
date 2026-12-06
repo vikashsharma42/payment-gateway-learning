@@ -38,12 +38,12 @@ namespace DineBook.Web.Pages.Restaurants
         {
             Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
             if (Restaurant is null || !Restaurant.IsActive)
-                return RestaurantNotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             SelectedLocation = Restaurant.ActiveLocations
                 .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
             if (SelectedLocation is null)
-                return LocationNotFound(Restaurant);
+                return NotFoundWithToast(LocationNotFoundMessage);
 
             Menu = await _menu.GetAvailableItemsAsync(Restaurant.Id, SelectedLocation.Id, ct);
             return Page();

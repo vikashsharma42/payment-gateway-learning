@@ -86,7 +86,7 @@ namespace DineBook.Web.Pages.Restaurants
         {
             Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
             if (Restaurant is null || !Restaurant.IsActive)
-                return RestaurantNotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             // Only customers of this restaurant have a profile here. Everyone else signs in here first.
             if (!IsCustomerOf(Restaurant.Id))
