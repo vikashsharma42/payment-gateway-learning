@@ -42,7 +42,7 @@ namespace DineBook.Web.Pages.Restaurants
             if (denied is not null)
                 return denied;
 
-            var profile = await _customers.GetProfileAsync(UserId, ct);
+            var profile = await _customers.GetProfileAsync(CurrentUserId, ct);
             Email = profile.Email;
             Input = new CustomerProfileDto
             {
@@ -68,7 +68,7 @@ namespace DineBook.Web.Pages.Restaurants
 
             try
             {
-                await _customers.UpdateProfileAsync(UserId, Input.FirstName, Input.LastName, Input.CountryCode,
+                await _customers.UpdateProfileAsync(CurrentUserId, Input.FirstName, Input.LastName, Input.CountryCode,
                     DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone), ct);
                 ToastSuccess("Your profile has been updated.");
                 return RedirectToPage(new { slug = Slug });
@@ -97,7 +97,7 @@ namespace DineBook.Web.Pages.Restaurants
 
         private async Task LoadEmailAsync(CancellationToken ct)
         {
-            Email = (await _customers.GetProfileAsync(UserId, ct)).Email;
+            Email = (await _customers.GetProfileAsync(CurrentUserId, ct)).Email;
         }
     }
 }

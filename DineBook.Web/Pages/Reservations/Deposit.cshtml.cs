@@ -105,7 +105,7 @@ namespace DineBook.Web.Pages.Reservations
 
             Pending = ReadPending();
             Input.IdempotencyKey = Guid.NewGuid().ToString("N");
-            Account = await _customers.FindProfileAsync(UserId, ct);
+            Account = await _customers.FindProfileAsync(CurrentUserId, ct);
             return Page();
         }
 
@@ -121,7 +121,7 @@ namespace DineBook.Web.Pages.Reservations
                 return RedirectToPage("/Reservations/Details", new { slug = Slug, locationSlug = LocationSlug, code = Code });
 
             // Loaded first so the form still shows the account details if the payment fails to start
-            Account = await _customers.FindProfileAsync(UserId, ct);
+            Account = await _customers.FindProfileAsync(CurrentUserId, ct);
 
             if (!ModelState.IsValid)
             {
@@ -134,7 +134,7 @@ namespace DineBook.Web.Pages.Reservations
 
             try
             {
-                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Payment/Result";
+                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Customer/Reservations";
 
                 // The payer is the signed-in account, never typed values
                 var account = Account ?? throw new DomainException("Please sign in again.");
@@ -175,7 +175,7 @@ namespace DineBook.Web.Pages.Reservations
 
             // A signed-in customer of this restaurant can only open and pay their own booking. Another customer's
             // booking looks the same as a missing one. Visitors are sent to sign in by the callers.
-            if (IsCustomerOf(Restaurant.Id) && Reservation.ApplicationUserId != UserId)
+            if (IsCustomerOf(Restaurant.Id) && Reservation.ApplicationUserId != CurrentUserId)
                 return false;
 
             // The deposit and cancellation charge were fixed on this booking when it was made

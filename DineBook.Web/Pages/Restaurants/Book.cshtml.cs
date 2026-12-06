@@ -121,7 +121,7 @@ namespace DineBook.Web.Pages.Restaurants
             {
                 var reservation = await _reservations.BookAsync(new BookingRequest(
                     Restaurant.Id,
-                    UserId,
+                    CurrentUserId,
                     Input.StartsAt,
                     Input.Guests,
                     (Input.SpecialRequests ?? string.Empty).Trim(),

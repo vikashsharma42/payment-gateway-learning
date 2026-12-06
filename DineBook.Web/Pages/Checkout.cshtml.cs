@@ -111,7 +111,7 @@ namespace DineBook.Web.Pages
 
             Pending = ReadPending(Order.Id);
             Input.IdempotencyKey = Guid.NewGuid().ToString("N");
-            Account = await _customers.FindProfileAsync(UserId, ct);
+            Account = await _customers.FindProfileAsync(CurrentUserId, ct);
             return Page();
         }
 
@@ -121,7 +121,7 @@ namespace DineBook.Web.Pages
                 return NotFound();
 
             // Loaded first so the form still shows the account details if the payment fails to start
-            Account = await _customers.FindProfileAsync(UserId, ct);
+            Account = await _customers.FindProfileAsync(CurrentUserId, ct);
 
             if (Order.Status == OrderStatus.Cancelled || Order.IsPaid)
                 return RedirectToSettled();
@@ -138,7 +138,7 @@ namespace DineBook.Web.Pages
             try
             {
                 // Built from configuration, never from the Host header
-                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Payment/Result";
+                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Customer/Reservations";
 
                 // The food subtotal must reach the booking's minimum. Its message is shown above the button.
                 Order.Reservation.EnsureFoodOrderMeetsMinimum(Order.Total().Amount);
@@ -154,7 +154,7 @@ namespace DineBook.Web.Pages
 
                 // The booking deposit covers the whole bill: nothing to pay, and the payment is already recorded as paid
                 if (session.Amount <= 0m)
-                    return RedirectToPage("/Payments/Result", new { order_id = session.OrderId });
+                    return RedirectToPage("/Customer/Reservations", new { order_id = session.OrderId });
 
                 var pending = new PendingPayment(
                     Order.Id, session.OrderId, session.PaymentSessionId, session.Amount, DateTimeOffset.UtcNow);
@@ -202,7 +202,7 @@ namespace DineBook.Web.Pages
         {
             // The service checks that the order belongs to this restaurant and this customer.
             // Anything else comes back as null, which the page shows as "not found".
-            Order = await _payments.GetOrderForCustomerAsync(id, Slug, UserId, ct);
+            Order = await _payments.GetOrderForCustomerAsync(id, Slug, CurrentUserId, ct);
             if (Order is null)
                 return false;
 

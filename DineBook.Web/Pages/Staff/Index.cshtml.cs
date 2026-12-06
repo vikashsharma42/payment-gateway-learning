@@ -34,7 +34,7 @@ namespace DineBook.Web.Pages.Staff
         public async Task<IActionResult> OnGetAsync(long? locationId, CancellationToken ct)
         {
             var requested = locationId ?? ReadCookieLocationId();
-            Workspace = await _staffLocations.GetWorkspaceAsync(UserId, requested, ct);
+            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, requested, ct);
 
             // The user has no restaurant (or no open location): the page explains that
             if (Workspace is not null)
@@ -45,7 +45,7 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnPostSwitchAsync(CancellationToken ct)
         {
-            var workspace = await _staffLocations.GetWorkspaceAsync(UserId, Input.LocationId, ct);
+            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, Input.LocationId, ct);
             if (workspace is null)
                 throw new DomainException("You are not assigned to a restaurant.");
 

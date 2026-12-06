@@ -40,7 +40,7 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            Workspace = await _staffLocations.GetWorkspaceAsync(UserId, ReadCookieLocationId(), ct);
+            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct);
             if (Workspace is not null)
             {
                 var today = _reservations.LocalNow().Date;
@@ -62,7 +62,7 @@ namespace DineBook.Web.Pages.Staff
         // Checks the booking is at this location, runs the action, then shows the result
         private async Task<IActionResult> ActAsync(long reservationId, Func<long, Task> action, string success, CancellationToken ct)
         {
-            var workspace = await _staffLocations.GetWorkspaceAsync(UserId, ReadCookieLocationId(), ct)
+            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct)
                 ?? throw new DomainException("You are not assigned to a restaurant.");
 
             await _work.EnsureReservationAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, reservationId, ct);

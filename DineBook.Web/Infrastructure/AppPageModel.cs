@@ -1,12 +1,9 @@
 using DineBook.Application.Security;
-using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using System;
 using System.Globalization;
 using System.Security.Claims;
@@ -31,8 +28,6 @@ namespace DineBook.Web.Infrastructure
         protected bool IsAuthenticated { get; private set; }
 
         protected bool IsAdmin => IsAuthenticated && CurrentUserRole == UserRole.Admin;
-
-        protected long UserId => CurrentUserId;
 
         // True only when the signed-in account is a customer registered with this restaurant.
         // The sign-in cookie covers the whole site, so being signed in elsewhere must not open this restaurant's pages.

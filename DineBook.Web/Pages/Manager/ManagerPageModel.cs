@@ -31,7 +31,7 @@ namespace DineBook.Web.Pages.Manager
             long.TryParse(Request.Cookies[DineBook.Web.Pages.Staff.DashboardModel.LocationCookie], out var id) ? id : null;
 
         protected async Task LoadWorkspaceAsync(long? locationId, CancellationToken ct) =>
-            Workspace = await StaffLocations.GetWorkspaceAsync(UserId, locationId ?? CookieLocationId(), ct);
+            Workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, locationId ?? CookieLocationId(), ct);
 
         // Route values kept when an action redirects back to the same page (the page number, for example)
         protected virtual object ReturnRoute => null;
@@ -41,7 +41,7 @@ namespace DineBook.Web.Pages.Manager
         {
             try
             {
-                var workspace = await StaffLocations.GetWorkspaceAsync(UserId, CookieLocationId(), ct)
+                var workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, CookieLocationId(), ct)
                     ?? throw new DomainException("You are not assigned to a restaurant.");
 
                 await action(workspace);

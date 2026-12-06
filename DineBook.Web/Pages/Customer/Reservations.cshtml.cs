@@ -1,14 +1,14 @@
+using DineBook.Application.Services.Interface;
+using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
+using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
-using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
-using DineBook.Domain.Enums;
-using DineBook.Web.Infrastructure;
 
 namespace DineBook.Web.Pages.Customer
 {
@@ -32,9 +32,16 @@ namespace DineBook.Web.Pages.Customer
 
         public IReadOnlyList<DiningReservation> Stays { get; private set; } = Array.Empty<DiningReservation>();
 
+        // Cashfree returns the customer here with ?order_id=... (see Deposit and Checkout). Only then is this a payment return.
+        [BindProperty(SupportsGet = true, Name = "order_id")]
+        public string OrderId { get; set; }
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            var bookings = await _customers.GetReservationsAsync(UserId, ct);
+            if (!string.IsNullOrWhiteSpace(OrderId))
+                return await HandlePaymentReturnAsync(ct);
+
+            var bookings = await _customers.GetReservationsAsync(CurrentUserId, ct);
 
             // All bills in one batch. Calling the bill once per booking cost several queries for each booking.
             var bills = await _payments.GetReservationBillsAsync(bookings.Select(b => b.Id).ToList(), ct);
@@ -50,6 +57,45 @@ namespace DineBook.Web.Pages.Customer
 
             Stays = stays;
             return Page();
+        }
+
+        // Confirms the payment with Cashfree, then goes on. A paid deposit opens its booking. An unpaid payment ends its
+        // Cashfree order and frees an unpaid deposit's booking, and the customer goes back to the booking page.
+        private async Task<IActionResult> HandlePaymentReturnAsync(CancellationToken ct)
+        {
+            var payment = await _payments.GetOrderStatusAsync(OrderId, ct);
+            if (payment is null)
+                return NotFound();
+
+            var links = await _payments.GetPaymentLinksAsync(payment.GatewayOrderId, ct);
+            var isDeposit = payment.OrderId is null;
+            var hasBooking = !string.IsNullOrEmpty(links?.RestaurantSlug);
+
+            if (payment.Status == PaymentStatus.Paid)
+            {
+                if (isDeposit && hasBooking)
+                {
+                    ToastSuccess("Deposit paid. Check My dining for your booking status.");
+                    return RedirectToPage("/Reservations/Details", new { slug = links.RestaurantSlug, locationSlug = links.LocationSlug, code = links.ReservationCode });
+                }
+
+                // Shown on the next page, so the bubbles play there
+                ToastSuccess("Payment successful. Thank you for your order.");
+                TempData["Celebrate"] = "1";
+                return RedirectToPage("/Customer/Reservations");
+            }
+
+            // Not paid: free the slot, then go back to the booking
+            await _payments.ReleaseIfNotPaidAsync(payment.GatewayOrderId, ct);
+
+            if (isDeposit && hasBooking)
+            {
+                ToastError("Payment was not completed, so your table was released. Please book again.");
+                return RedirectToPage("/Restaurants/Book", new { slug = links.RestaurantSlug, locationSlug = links.LocationSlug });
+            }
+
+            ToastError("Payment was not completed. Your order is still unpaid.");
+            return RedirectToPage("/Customer/Reservations");
         }
 
         // Whether the Cancel button is offered: confirmed and before the cutoff, or still awaiting its deposit. The domain makes the final check.
@@ -83,7 +129,7 @@ namespace DineBook.Web.Pages.Customer
         // Marks an order paid from the booking advance alone, when the advance covers all of it (no Cashfree payment)
         public async Task<IActionResult> OnPostSettleAdvanceAsync(Guid orderId, CancellationToken ct)
         {
-            await _payments.SettleFromAdvanceAsync(orderId, UserId, ct);
+            await _payments.SettleFromAdvanceAsync(orderId, CurrentUserId, ct);
             ToastSuccess("This order is covered by your booking advance. No payment needed.");
 
             return RedirectToPage();
@@ -92,7 +138,7 @@ namespace DineBook.Web.Pages.Customer
         // Cancels one of the signed-in customer's bookings, then returns any deposit (less the cancellation fee)
         public async Task<IActionResult> OnPostCancelAsync(string code, CancellationToken ct)
         {
-            await _reservations.CancelOwnBookingAsync(UserId, code, ct);
+            await _reservations.CancelOwnBookingAsync(CurrentUserId, code, ct);
 
             var refund = await _payments.RefundCancelledBookingAsync(code, ct);
             ToastSuccess(refund > 0

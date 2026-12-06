@@ -120,7 +120,7 @@ namespace DineBook.Web.Pages.Reservations
             if (!ModelState.IsValid)
                 return Page();
 
-            await _reservations.UpdateOwnBookingAsync(UserId, Code, Change.Guests, Change.SpecialRequests ?? string.Empty, ct);
+            await _reservations.UpdateOwnBookingAsync(CurrentUserId, Code, Change.Guests, Change.SpecialRequests ?? string.Empty, ct);
             ToastSuccess("Your booking has been updated.");
 
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
@@ -155,7 +155,7 @@ namespace DineBook.Web.Pages.Reservations
             if (denied is not null)
                 return denied;
 
-            await _reservations.CancelOwnBookingAsync(UserId, Code, ct);
+            await _reservations.CancelOwnBookingAsync(CurrentUserId, Code, ct);
 
             // The deposit, less the cancellation fee, goes back to the customer
             var refund = await _payments.RefundCancelledBookingAsync(Code, ct);
@@ -221,7 +221,7 @@ namespace DineBook.Web.Pages.Reservations
 
             try
             {
-                var order = await _orders.PlaceOrderAsync(UserId, Code, selections, ct);
+                var order = await _orders.PlaceOrderAsync(CurrentUserId, Code, selections, ct);
                 ToastSuccess($"Order {order.OrderNo} placed with {order.Items.Count} item(s).");
                 TempData["Celebrate"] = "1";
             }
@@ -267,7 +267,7 @@ namespace DineBook.Web.Pages.Reservations
                 return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
 
             // The account must own the booking. Another account's booking looks the same as a missing one.
-            Reservation = await _reservations.FindOwnBookingAsync(UserId, Code, ct);
+            Reservation = await _reservations.FindOwnBookingAsync(CurrentUserId, Code, ct);
             if (Reservation is null || Reservation.RestaurantId != Restaurant.Id)
                 return NotFound();
 
@@ -297,7 +297,7 @@ namespace DineBook.Web.Pages.Reservations
 
             try
             {
-                var orders = await _payments.GetPayableOrdersAsync(UserId, Code, ct);
+                var orders = await _payments.GetPayableOrdersAsync(CurrentUserId, Code, ct);
                 return orders.Where(o => !o.IsPaid).ToList();
             }
             catch (DomainException)

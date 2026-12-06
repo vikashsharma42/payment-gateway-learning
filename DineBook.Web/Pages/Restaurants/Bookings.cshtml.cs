@@ -58,11 +58,11 @@ namespace DineBook.Web.Pages.Restaurants
 
             // Only the customer's own booking at this restaurant can be cancelled here
             var booking = await _reservations.FindByCodeAsync(code, ct);
-            if (booking is null || booking.ApplicationUserId != UserId || booking.RestaurantId != Restaurant.Id)
+            if (booking is null || booking.ApplicationUserId != CurrentUserId || booking.RestaurantId != Restaurant.Id)
                 return NotFound();
 
             // The signed-in customer owns this booking, so no phone number is asked again
-            await _reservations.CancelOwnBookingAsync(UserId, booking.Code, ct);
+            await _reservations.CancelOwnBookingAsync(CurrentUserId, booking.Code, ct);
 
             // The deposit, less the cancellation fee, goes back to the customer
             var refund = await _payments.RefundCancelledBookingAsync(booking.Code, ct);
@@ -81,7 +81,7 @@ namespace DineBook.Web.Pages.Restaurants
 
         private async Task LoadBookingsAsync(CancellationToken ct)
         {
-            var all = await _customers.GetReservationsAsync(UserId, ct);
+            var all = await _customers.GetReservationsAsync(CurrentUserId, ct);
             Bookings = all.Where(r => r.RestaurantId == Restaurant.Id).ToList();
         }
     }

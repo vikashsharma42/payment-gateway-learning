@@ -127,7 +127,7 @@ namespace DineBook.Web
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
-                    // Lax, not Strict: the payment gateway sends the browser back to /Payment/Result with a
+                    // Lax, not Strict: the payment gateway sends the browser back to /Customer/Reservations with a
                     // cross-site navigation, and browsers drop Strict cookies on that request, so the customer
                     // looked signed out after paying. Lax still sends the cookie on top-level GET navigations
                     // only; cross-site POSTs (CSRF) do not get it, and form posts are also checked by antiforgery.
@@ -251,7 +251,7 @@ namespace DineBook.Web
                 // Configure cookie policies for security.
                 // MinimumSameSitePolicy is Lax, not Strict. A Strict minimum upgraded the DineBook.Auth cookie
                 // (set to Lax on purpose above) to Strict in production, so the browser dropped it on the
-                // cross-site return from Cashfree to /Payment/Result and the customer looked signed out.
+                // cross-site return from Cashfree to /Customer/Reservations and the customer looked signed out.
                 // A Lax minimum never lowers a cookie: the antiforgery, staff and restaurant cookies that
                 // set Strict themselves stay Strict.
                 app.UseCookiePolicy(new CookiePolicyOptions

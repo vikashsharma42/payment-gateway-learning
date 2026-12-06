@@ -53,7 +53,7 @@ namespace DineBook.Web.Pages.Restaurants
             if (!IsAuthenticated)
                 return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
 
-            Order = await _payments.GetOrderForCustomerAsync(Id, Slug, UserId, ct);
+            Order = await _payments.GetOrderForCustomerAsync(Id, Slug, CurrentUserId, ct);
             if (Order is null || !IsCustomerOf(Order.RestaurantId))
                 return NotFound();
 
