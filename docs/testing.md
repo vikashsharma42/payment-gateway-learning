@@ -177,6 +177,49 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 | Content-Security-Policy | Run checkout after any script or frame change | No blocked scripts in browser console |
 | Old sign-in address | Open `/{slug}/login` (and a link that points at it, such as the header "Sign in" or the redirect after opening `/Customer` signed out) | By static analysis this has no page and fails; expected result once fixed: forwards to the location sign-in. Not run |
 
+## Customer navigation (manual, not run)
+
+Sign in as a customer and open a restaurant. Each step should pass; note any failure.
+
+1. Click Home, My dining, Profile and a restaurant card. The content changes, the header stays, the address bar updates, and the Network panel shows an XHR request with an `HX-Request` header (no full reload).
+2. Browser Back and Forward return to the previous pages. Scroll position is restored.
+3. The browser console shows no Content-Security-Policy violation.
+4. Start a deposit booking. The Deposit page loads as a full page and the Cashfree SDK loads. Pay with the Cashfree test card.
+5. Open Checkout from the menu. It loads as a full page.
+6. Perform an action that sets a toast (for example, cancel a booking). The toast appears once after navigation.
+7. Complete an order or payment. The celebration plays once after navigation.
+8. Turn off the network, then click a link. An error toast appears and the page stays usable.
+9. Open the sign-out dialog from the header and sign out. The dialog closes and the page changes.
+10. Open `/Admin/Login` and sign in as Admin. It loads and behaves as before.
+11. Sign in as Staff or Manager from a restaurant's sign-in page. The workspace loads as a full page with the sidebar.
+12. With "reduce motion" enabled in the OS, the page changes without fade.
+
+## Admin navigation (manual, not run)
+
+Sign in as Admin. Each step should pass; note any failure.
+
+1. Click the sidebar links (Dashboard, Restaurants, Users, Payments, Monitoring, Performance). The content and the active sidebar link change, the address bar updates, and the Network panel shows an XHR request with `HX-Request` (no full reload).
+2. Back and Forward return to the previous Admin pages, with the right sidebar state.
+3. Open a refund on Payments (the confirmation dialog), confirm it. The dialog closes and the result toast appears once after the page changes.
+4. Open the Users page and its create-user dialog. Create a user; the page refreshes and the dialog closes.
+5. Open the mobile sidebar on a narrow window, then click a link. The sidebar closes.
+6. Sign out from the sidebar. The page changes to the public sign-in page as a full load.
+7. Manager and Staff sign-in and workspace pages look and behave as before (full loads, no HTMX requests).
+8. `/Admin/Login` still loads as a full page and signs in correctly.
+9. The console shows no Content-Security-Policy violation on Admin pages.
+
+## Manager and Staff navigation (manual, not run)
+
+Sign in as Manager, then as Staff. Each step should pass; note any failure.
+
+1. Click the sidebar links (Dashboard, Reservations, Orders, Menu, Tables, Locations, Restaurant). The content and the active sidebar link change, the address bar updates, and the Network panel shows XHR requests with `HX-Request` (no full reload).
+2. Back and Forward return to the previous pages with the right sidebar state.
+3. As Staff, open Orders and Reservations, and try a manager-only page by typing its address. The server still refuses it; the refusal loads in full.
+4. Change an order or reservation status. The result toast appears once after the page updates.
+5. On a narrow window, open the sidebar, then click a link. The sidebar closes.
+6. Sign out from the sidebar. The public sign-in page loads in full.
+7. The console shows no Content-Security-Policy violation on any workspace page.
+
 ## Automated tests required (not added yet)
 
 This tree has no test project, so these are not written or run. Add them with the test project when it exists. Each case uses two locations with different limits and table sizes, for example A (online 10, family from 20, largest 40, private 20-40, sizes 1, 2, 4, 6, 8, 10) and B (online 12, family from 22, largest 30, private 20-30, sizes 2, 3, 5, 8).

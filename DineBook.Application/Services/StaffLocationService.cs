@@ -27,7 +27,7 @@ namespace DineBook.Application.Services
                 return null;
 
             var restaurant = await _db.Restaurants.AsNoTracking()
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
                 .Include(r => r.Tables)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == restaurantId.Value, ct);

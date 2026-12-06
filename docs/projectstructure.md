@@ -34,6 +34,8 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 | Real user monitoring: performance dashboard | `DineBook.Web/Pages/Admin/Performance` |
 | Real user monitoring: browser test (Node) | `DineBook.Web/tools/test-rum.js` |
 | Errors: global handler, page filter for business rules | `DineBook.Web/Infrastructure/GlobalExceptionHandler.cs`, `DomainErrorPageFilter.cs` |
+| Shell navigation (HTMX, customer and Admin shells) | `DineBook.Web/wwwroot/js/shell-nav.js` |
+| Vendored front-end libraries | `DineBook.Web/wwwroot/lib/htmx` (htmx 2.0.4), `wwwroot/lib/alpine` (Alpine.js 3.14.9 CSP build) |
 | Picture files (WebP): dishes, restaurants, sign-in pictures | `DineBook.Web/wwwroot/img/dishes`, `img/restaurant`, `img/auth` |
 | Picture generator (placeholders, dish list) | `DineBook.Web/tools/make-images.py`, `tools/dish-list.json` |
 | Picture path update for existing databases | `DineBook.Infrastructure/Database/DB-Schema/image-update.sql` |

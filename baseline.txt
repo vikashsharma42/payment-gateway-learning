@@ -28,6 +28,18 @@ Task 16: sign-out from the header or sidebar modal (no ?slug=) redirects by role
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Task 17: /Admin/Login redirects any signed-in user by role (customer to their restaurant, staff and manager to the staff dashboard, administrator to the admin dashboard).
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 18: customer navigation layer (HTMX and Alpine.js) for the customer shell: boosted links and forms swap main, header and page scripts; payment pages load in full; htmx 2.0.4 and Alpine.js 3.14.9 CSP build vendored in wwwroot/lib.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 19: Admin navigation (Admin shell uses the same HTMX layer; sidebar swapped with main); customer-nav.js renamed to shell-nav.js (serves both shells).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 20: navigation extended to Manager and Staff (operations shell); workspace main gets tabindex for focus after navigation on Admin, Manager and Staff.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 21: skeleton screens while a shell page loads (site.css, scoped to the three shells); redesign order added to the redesign checklist.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 22: build fix. Navigation attributes moved from the body tag to a wrapper div (shell-root) so no C# sits in the body tag (Razor error); main tabindex uses a quoted expression.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 23: deposit rules (LocationDepositRule) included when restaurants load, so booking deposits are calculated (Task 14 omission).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Built: No for all tasks (no build or test was run; Tasks 6 and 7 verified by code reading only: no .NET SDK or NuGet access in the agent environment).
 Path                                                                                       Status    Changes
 ------------------------------------------------------------------------------------------------------------
@@ -37,9 +49,9 @@ DineBook.Application/Services/Interface/IPaymentService.cs                      
 DineBook.Application/Services/Interface/IReservationService.cs                             Modified        2
 DineBook.Application/Services/Interface/IRestaurantAdminService.cs                         Modified        2
 DineBook.Application/Services/PaymentService.cs                                           Modified  5
-DineBook.Application/Services/ReservationService.cs                                       Modified  4
-DineBook.Application/Services/RestaurantAdminService.cs                                    Modified        2
-DineBook.Application/Services/StaffLocationService.cs                                      Modified        2
+DineBook.Application/Services/ReservationService.cs                                       Modified  5
+DineBook.Application/Services/RestaurantAdminService.cs                                   Modified  3
+DineBook.Application/Services/StaffLocationService.cs                                     Modified  3
 DineBook.Domain/Entities/Location.cs                                                       Modified        3
 DineBook.Domain/Entities/LocationBookingPolicy.cs                                         Created   3
 DineBook.Domain/Entities/LocationSetting.cs                                               Created   3
@@ -108,7 +120,7 @@ DineBook.Web/Pages/Restaurants/OrderDetails.cshtml.cs                           
 DineBook.Web/Pages/Restaurants/Profile.cshtml.cs                                          Modified  3
 DineBook.Web/Pages/Restaurants/Registration.cshtml                                         Modified        1
 DineBook.Web/Pages/Restaurants/Registration.cshtml.cs                                      Modified        2
-DineBook.Web/Pages/Shared/_Layout.cshtml                                                   Modified       10
+DineBook.Web/Pages/Shared/_Layout.cshtml                                                  Modified  14
 DineBook.Web/Pages/Shared/_LocationNotFound.cshtml                                         Deleted         2
 DineBook.Web/Pages/Shared/_RestaurantNotFound.cshtml                                       Deleted         2
 DineBook.Web/Pages/Shared/_SidebarNav.cshtml                                               Modified        1
@@ -118,7 +130,7 @@ DineBook.Web/Pages/Staff/Index.cshtml.cs                                        
 DineBook.Web/Pages/Staff/Orders.cshtml.cs                                                 Modified  1
 DineBook.Web/Pages/Staff/Reservations.cshtml.cs                                           Modified  1
 DineBook.Web/Startup.cs                                                                    Modified        2
-DineBook.Web/wwwroot/css/site.css                                                          Modified       10
+DineBook.Web/wwwroot/css/site.css                                                         Modified  14
 DineBook.Web/wwwroot/img/auth/admin-login.webp                                             Deleted         1
 DineBook.Web/wwwroot/img/auth/register.webp                                                Deleted         1
 DineBook.Web/wwwroot/img/auth/signin.webp                                                  Deleted         1
@@ -174,16 +186,22 @@ DineBook.Web/wwwroot/js/booking-summary.js                                      
 baseline.txt                                                                               Created         0
 docs/agents.md                                                                             Modified        2
 docs/api.md                                                                                Modified        7
-docs/architecture.md                                                                       Modified        5
-docs/changelog.md                                                                         Modified  13
+docs/architecture.md                                                                      Modified  9
+docs/changelog.md                                                                         Modified  19
 docs/database.md                                                                           Modified        3
 docs/gateway.md                                                                            Created         3
-docs/prd.md                                                                                Modified        4
-docs/projectstructure.md                                                                   Modified        1
-docs/redesign-checklist.md                                                                 Created        10
+docs/prd.md                                                                               Modified  7
+docs/projectstructure.md                                                                  Modified  3
+docs/redesign-checklist.md                                                                Created   13
 docs/security.md                                                                           Modified        1
-docs/testing.md                                                                            Modified        4
+docs/testing.md                                                                           Modified  7
 tools/image-sourcing/Get-DineBookImages.ps1                                                Created         1
 tools/image-sourcing/README.md                                                             Created         1
+DineBook.Web/Pages/Checkout.cshtml                                                        Modified  1
+DineBook.Web/Pages/Reservations/Deposit.cshtml                                            Modified  1
+DineBook.Web/wwwroot/js/shell-nav.js                                                      Created   4
+DineBook.Web/wwwroot/lib/htmx/htmx.min.js                                                 Created   1
+DineBook.Web/wwwroot/lib/htmx/LICENSE                                                     Created   1
+DineBook.Web/wwwroot/lib/alpine/cdn.min.js                                                Created   1
 
-Total files: 154
+Total files: 160

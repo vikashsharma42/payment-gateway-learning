@@ -2,6 +2,8 @@
 @model CheckoutModel
 @{
     ViewData["Title"] = "Checkout";
+    // Cashfree payment pages load the Cashfree SDK and redirect. They always load as full pages (see _Layout.cshtml).
+    ViewData["NoBoost"] = true;
 }
 
 <nav aria-label="breadcrumb" class="mb-3">

@@ -256,7 +256,7 @@ namespace DineBook.Application.Services
         // The restaurant with its locations, categories and dishes, for category changes
         private async Task<Restaurant> LoadMenuAsync(long restaurantId, CancellationToken ct) =>
             await _db.Restaurants
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
                 .Include(r => r.MenuCategories).ThenInclude(c => c.MenuItems)
                 .Include(r => r.MenuItems)
                 .AsSplitQuery()
@@ -267,7 +267,7 @@ namespace DineBook.Application.Services
             long restaurantId, long locationId, string name, string description, string category, decimal price,
             CancellationToken ct = default)
         {
-            var restaurant = await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.MenuCategories)
+            var restaurant = await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules).Include(r => r.MenuCategories)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
@@ -323,7 +323,7 @@ namespace DineBook.Application.Services
             Address.Create(street, city, state, country, zipCode);
 
         private async Task<Restaurant> LoadRestaurantAsync(long restaurantId, CancellationToken ct) =>
-            await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Tables)
+            await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules).Include(r => r.Tables)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
             ?? throw new DomainException("Restaurant not found.");
 

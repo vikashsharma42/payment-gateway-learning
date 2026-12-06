@@ -2,6 +2,53 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Build fix: navigation attributes moved off the body tag (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. Reported by the developer's build: "The tag helper 'body' must not have C# in the element's attribute declaration area."
+- **Cause:** `_Layout.cshtml` put a C# call (`@Html.Raw(...)`) in the `<body>` tag's attribute area. Razor does not allow that there. A second C# call sat in the `<main>` tag of the workspace shell.
+- **Change:** the navigation attributes now sit on a wrapper `<div id="shell-root">` placed just inside `<body>`. It holds the page, and closes before the toast host, so the page scripts and the sign-out dialog stay outside it. Its values are quoted expressions, the form the layout already uses for the body class. The `<main>` tabindex is a quoted expression too (a null value omits the attribute). The no-boost marker moved from `<body>` to `#shell-root`, and `shell-nav.js` reads it there.
+- **Effect:** the sign-out dialog is outside the boosted area, so its form posts as a normal full page. The result is the same as before.
+
+## Skeleton screens for page loads (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** while a page loads inside a shell, its content is hidden and a shimmer block shows in its place. The block appears after 0.15 s, so quick navigations do not flicker. It covers the three shells: customer (`.customer-main`), Admin and operations (`.workspace-main`). Reduced motion shows a static block.
+- **Scope:** `wwwroot/css/site.css` only. No markup or script changed.
+- **Not yet:** the page redesigns themselves. They are listed in `redesign-checklist.md` in the order proposed there.
+
+## Deposit rules were not loaded with the restaurant (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Cause:** the rules are in `LocationDepositRule` and map into the booking policy (`LocationSetting.ToPolicy`). But every query that loads a restaurant included `Locations.Setting.TableSizes` and not `Locations.Setting.DepositRules`. So the rules were empty in memory, `DepositFor` returned no deposit, and a booking confirmed without the payment screen. Introduced with the deposit rules change (commit `ec15906`, Task 14). The database rows were correct.
+- **Change:** `DepositRules` is included next to `TableSizes` in `ReservationService` (4 queries), `StaffLocationService` (1) and `RestaurantAdminService` (3). Nothing else changes.
+- **Check:** with the Spice Route sample data (Standard 1 to 10 guests, advance 100%), a 2-guest booking should now go to the deposit screen and take the advance.
+
+## Navigation for Manager and Staff (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** signed-in Manager and Staff pages (`body.ops-shell`) use the same HTMX navigation as the other shells. Links and forms swap `<main>`, the sidebar (active link) and the page's scripts. Back and Forward work. Toasts and dialogs behave as on Admin pages. The workspace `<main>` on Admin, Manager and Staff pages gets `tabindex="-1"`.
+- **Scope:** `_Layout.cshtml` enables the navigation for three shells: customer, Admin and operations. Permissions are unchanged, and the server still checks every request. A Manager or Staff user following a link to a page they may not use gets the normal server response, which loads in full when it is outside the shell.
+- **Checks:** the Manager and Staff pages were reviewed before the change. None has a file upload, polling, or a page-level script that depends on a full load, so no page needed `NoBoost`.
+- **Known limits:** the real-user monitoring script (`rum.js`) records a page load only once per full load, so navigations inside a shell are not timed yet. Manager and Staff pages are not redesigned. Skeleton screens are not built.
+
+## Admin navigation and the shell-nav rename (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** signed-in Admin pages (`body.admin-shell`) use the same HTMX navigation as customer pages. Links and forms swap `<main>`, the sidebar (so the active link updates) and the page's scripts. Back and Forward work. Toasts and celebration come from the response. Open dialogs and the mobile menu close on navigation.
+- **Rename:** `wwwroot/js/customer-nav.js` is now `wwwroot/js/shell-nav.js`, because it serves two shells. The rule is unchanged: a response that is not in the same shell (for example, sign-out to the public page), or a page marked `data-no-boost`, loads in full.
+- **Scope:** `_Layout.cshtml` enables the navigation for the Admin shell only. Manager and Staff pages get no change. The Admin `<main>` gets `tabindex="-1"` so focus moves to the new page, as on customer pages. The `/Admin/Login` sign-in page stays a full page.
+- **Styles:** `body.admin-shell .workspace-main` gets the same loading dim and transition as the customer shell.
+- **Known limits:** Admin pages are not redesigned yet, and their tables and forms still post as full pages except where a form is boosted. Skeleton screens are not built.
+
+## Customer navigation layer: HTMX and Alpine.js (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** Customer pages (the customer shell: public and customer pages, not `/Admin/*`) navigate without full page reloads. HTMX boosts internal links and forms and swaps `<main>`. The header and the page's scripts are swapped out of band. Back and Forward use HTMX history. Alpine.js (CSP build) is loaded for the interactive components that come next; no page uses it yet.
+- **Vendored:** htmx 2.0.4 (`wwwroot/lib/htmx/htmx.min.js`, BSD-2-Clause) and Alpine.js 3.14.9 CSP build (`wwwroot/lib/alpine/cdn.min.js`, MIT). Both are served from this site, so the Content-Security-Policy is unchanged.
+- **Scope:** `_Layout.cshtml` adds the navigation attributes and scripts only in the customer branch. Manager, Staff and Admin pages never load them. `Checkout` and `Reservations/Deposit` set `ViewData["NoBoost"]`, so they always load as full pages (Cashfree SDK and redirects). A link into them is a full load too.
+- **Behaviour:** a response that is not a customer page (another shell, or a page marked `data-no-boost`) is loaded as a full page, so the right layout and scripts run (for example, staff sign-in redirects to the staff workspace). Toasts and the celebration effect come from the response. Network or server failures show an error toast. Open modals close on navigation. Page scripts run again for each page and bind to its new elements.
+- **Known limits:** the page dims while it loads, but there are no skeleton screens yet. AJAX search, filters, pagination and the cart are not converted yet; they come in later slices.
+
 ## Signed-in users skip the admin sign-in (2026-12-06)
 
 - **Built:** No. **Tested:** No. The agent environment had no .NET SDK.

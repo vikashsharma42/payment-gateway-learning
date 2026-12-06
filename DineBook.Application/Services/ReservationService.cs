@@ -53,7 +53,8 @@ namespace DineBook.Application.Services
         public async Task<IReadOnlyList<Restaurant>> GetRestaurantsAsync(CancellationToken ct = default)
         {
             return await _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .AsSplitQuery()
                 .OrderBy(r => r.Name)
                 .ToListAsync(ct);
         }
@@ -61,7 +62,7 @@ namespace DineBook.Application.Services
         public Task<PagedResult<Restaurant>> GetRestaurantsPageAsync(int page, int pageSize, bool openOnly, CancellationToken ct = default)
         {
             var query = _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
                 .AsSplitQuery()
                 .AsQueryable();
 
@@ -77,14 +78,14 @@ namespace DineBook.Application.Services
 
         public Task<Restaurant> GetRestaurantAsync(long restaurantId, CancellationToken ct = default) =>
             _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct);
 
         public Task<Restaurant> GetRestaurantBySlugAsync(string slug, CancellationToken ct = default) =>
             _db.Restaurants
             .AsNoTracking()
             .Include(r => r.Tables)
-            .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+            .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
             .AsSplitQuery()
             .FirstOrDefaultAsync(r => r.Slug == slug, ct);
 

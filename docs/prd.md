@@ -39,6 +39,12 @@ This file describes what the app does today, checked against the code (audit of 
 - An order has at most 30 different items, 1 to 20 units each. A Placed order can be served or cancelled by staff; a paid order cannot be cancelled.
 - Payment is through Cashfree. A payment is paid only when Cashfree says PAID and the amount matches.
 
+### Customer navigation
+
+- Customer pages move between screens without full reloads. The header stays in place, and Back and Forward work.
+- Payment pages (Checkout and the deposit page) always load in full, because the Cashfree checkout needs it.
+- Signed-in pages for every role (Customer, Manager, Staff and Admin) use the same navigation: the content and the sidebar update without a full reload. Permissions are checked by the server on each request.
+
 ### Notifications
 - Email (Brevo) for booking confirmation, cancellation, payment receipt and refund (four templates in `DineBook.Email/Views/Emails`). Off unless `Email:Enabled` is true; a failed email is logged and never undoes the action.
 

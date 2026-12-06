@@ -9,6 +9,16 @@ A page is complete only when its own markup and styles were redesigned. Shared C
 New styles are scoped to `body.customer-shell` (set by the layout for public and customer pages) or use class names that only customer pages use.
 
 Resume at (customer): Restaurants/Location.cshtml (finish venue hero and featured dishes), then Restaurants/Menu.cshtml
+
+Skeleton screens: done for the three shells (site.css, scoped to `.customer-main` and `.workspace-main` while `htmx-request` is set).
+
+Proposed redesign order (one page per slice, each with its own changelog entry, manual test list and baseline count):
+1. Customer: Restaurants/Location, then Restaurants/Menu (the menu is the most used customer page).
+2. Customer: Book, Reservations/Details, Checkout, Reservations/Deposit (booking and payment flow).
+3. Customer: Customer/Reservations, Restaurants/Orders, Restaurants/OrderDetails, Customer/Payments, Restaurants/Profile.
+4. Staff: Dashboard (done), Reservations, Orders, Index.
+5. Manager: Reservations, Orders, Tables, Menu, Locations, Restaurant, Restaurant/Charges.
+6. Admin: Users, Payments, Restaurants, Monitoring, Performance.
 Resume at (Manager and Staff): Staff/Reservations.cshtml
 
 ## Pages
@@ -29,8 +39,8 @@ Resume at (Manager and Staff): Staff/Reservations.cshtml
 | Pages/Restaurants/OrderDetails.cshtml | Customer | Pending |
 | Pages/Restaurants/Profile.cshtml | Customer profile | Pending |
 | Pages/Reservations/Details.cshtml | Customer | Pending |
-| Pages/Reservations/Deposit.cshtml | Customer deposit | Pending |
-| Pages/Checkout.cshtml | Customer checkout | Pending |
+| Pages/Reservations/Deposit.cshtml | Customer deposit | Pending (always a full page load, see navigation layer) |
+| Pages/Checkout.cshtml | Customer checkout | Pending (always a full page load, see navigation layer) |
 | Pages/Payments/Result.cshtml | Customer payment result | Removed. Its logic is in `Pages/Customer/Reservations` (`order_id`) |
 | Pages/Customer/Index.cshtml | Customer dashboard | Pending |
 | Pages/Customer/Reservations.cshtml | Customer history | Pending |
@@ -41,6 +51,7 @@ Resume at (Manager and Staff): Staff/Reservations.cshtml
 | Item | Used by | Status |
 |---|---|---|
 | Pages/Shared/_Layout.cshtml (customer branch: header and footer) | All customer and public pages | Complete (customer branch only) |
+| Shell navigation layer (HTMX, Alpine.js, `wwwroot/js/shell-nav.js`) | All customer and public pages, and Admin pages | Complete (foundation). Pages still to redesign on top of it |
 | Pages/Shared/_LocationPill.cshtml | Menu, Book, Location | Pending |
 | Pages/Shared/_RestaurantHeader.cshtml | Menu, Book, Location | Pending |
 | Pages/Shared/_BookingSteps.cshtml | Book, Deposit, Payment result | Pending |
@@ -98,6 +109,7 @@ Total Manager and Staff pages: 12 (2 complete: Staff Dashboard, Manager Dashboar
 Scope: the /Admin folder, protected by the AdminOnly policy (`RequireRole(UserRole.Admin)`).
 No role named SuperAdmin exists in the code. The code's comments describe the Admin role as the SuperAdmin view, so this section uses the Admin role. Roles were not renamed or added.
 Styles live under `body.admin-shell`, which the layout sets only for the Admin role.
+Shell navigation (HTMX, `shell-nav.js`) is on for these pages: Complete (foundation). Pages still to redesign.
 
 | Page | Area | Status |
 |---|---|---|

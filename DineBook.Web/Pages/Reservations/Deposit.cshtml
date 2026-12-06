@@ -2,6 +2,8 @@
 @model DineBook.Web.Pages.Reservations.DepositModel
 @{
     ViewData["Title"] = "Booking deposit · " + Model.Restaurant.Name;
+    // Cashfree payment pages load the Cashfree SDK and redirect. They always load as full pages (see _Layout.cshtml).
+    ViewData["NoBoost"] = true;
 }
 
 <div class="flow-panel">

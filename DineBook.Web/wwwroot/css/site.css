@@ -4604,3 +4604,80 @@ body.ops-shell .md-link-hint {
         align-items: start;
     }
 }
+
+/* Shell navigation (HTMX, wwwroot/js/shell-nav.js). Scoped to the customer, Admin and operations shells. */
+body.customer-shell .customer-main {
+    transition: opacity .18s ease;
+}
+body.customer-shell .customer-main.htmx-request {
+    opacity: .55;
+    pointer-events: none;
+}
+body.customer-shell .customer-main:focus {
+    outline: none;
+}
+body.admin-shell .workspace-main,
+body.ops-shell .workspace-main {
+    transition: opacity .18s ease;
+}
+body.admin-shell .workspace-main.htmx-request,
+body.ops-shell .workspace-main.htmx-request {
+    opacity: .55;
+    pointer-events: none;
+}
+body.admin-shell .workspace-main:focus,
+body.ops-shell .workspace-main:focus {
+    outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    body.customer-shell .customer-main,
+    body.admin-shell .workspace-main,
+    body.ops-shell .workspace-main {
+        transition: none;
+    }
+}
+
+/* Skeleton screens while a page loads (shell navigation). The content is hidden and a shimmer block shows
+   in its place, after a short delay so quick navigations do not flicker. Scoped to the three shells. */
+body.customer-shell .customer-main.htmx-request,
+body.admin-shell .workspace-main.htmx-request,
+body.ops-shell .workspace-main.htmx-request {
+    position: relative;
+    min-height: 60vh;
+}
+body.customer-shell .customer-main.htmx-request > *,
+body.admin-shell .workspace-main.htmx-request > *,
+body.ops-shell .workspace-main.htmx-request > * {
+    visibility: hidden;
+}
+body.customer-shell .customer-main.htmx-request::after,
+body.admin-shell .workspace-main.htmx-request::after,
+body.ops-shell .workspace-main.htmx-request::after {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    left: 1rem;
+    right: 1rem;
+    height: 16rem;
+    border-radius: 1rem;
+    background: linear-gradient(90deg, #f1e4dc 25%, #fbf4ef 37%, #f1e4dc 63%);
+    background-size: 400% 100%;
+    animation: skeleton-in .15s ease .15s both, skeleton-shimmer 1.4s ease-in-out .3s infinite;
+    pointer-events: none;
+}
+@keyframes skeleton-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes skeleton-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.customer-shell .customer-main.htmx-request::after,
+    body.admin-shell .workspace-main.htmx-request::after,
+    body.ops-shell .workspace-main.htmx-request::after {
+        animation: none;
+        background: #f1e4dc;
+    }
+}

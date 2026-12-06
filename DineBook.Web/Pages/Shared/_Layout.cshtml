@@ -19,6 +19,18 @@
     var isOpsShell = shellRole == UserRole.Manager || shellRole == UserRole.Staff;
     // The platform administration area (the /Admin pages, UserRole.Admin) gets its own scope.
     var isAdminShell = shellRole == UserRole.Admin;
+
+    // Shell navigation layer (HTMX + Alpine.js, wwwroot/js/shell-nav.js). Three shells use it: the customer shell
+    // (public and customer pages, not the /Admin sign-in), the Admin shell and the operations shell (Manager and Staff,
+    // signed-in pages only). Pages that opt out with ViewData["NoBoost"] always load in full (payment pages).
+    // Permissions are still checked by the server on every request.
+    var isAdminRoute = rumRoute.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase);
+    var navShell = isCustomerShell ? (isAdminRoute ? null : "customer-shell")
+        : (isAdminShell ? "admin-shell" : (isOpsShell ? "ops-shell" : null));
+    var shellNav = navShell is not null;
+    var noBoost = ViewData["NoBoost"] is true;
+    var navOn = shellNav && !noBoost;
+    // Workspace pages move focus to the main content after navigation, as the customer pages do
 }
 <!DOCTYPE html>
 <html lang="en" class="no-js">
@@ -34,6 +46,8 @@
     <meta name="theme-color" content="#9a3412" />
 </head>
 <body class="@(isCustomerShell ? "customer-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null)))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
+    @* Shell navigation root (HTMX). Everything in the page sits inside it, except the toast host, scripts and sign-out dialog. *@
+    <div id="shell-root" hx-boost="@(navOn ? "true" : "false")" hx-target="#main" hx-select="#main" hx-select-oob="#customer-header,#app-sidebar,#page-scripts" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#main" hx-disabled-elt="find button[type='submit']" data-no-boost="@(shellNav && noBoost ? "true" : "false")">
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
@@ -67,7 +81,7 @@
                     <span class="topbar-context">DineBook workspace</span>
                     <span class="secure-badge">Secure workspace</span>
                 </header>
-                <main id="main" class="workspace-main page-stagger">
+                <main id="main" class="workspace-main page-stagger" tabindex="@(isAdminShell || isOpsShell ? "-1" : null)">
                     @RenderBody()
                 </main>
             </div>
@@ -75,7 +89,7 @@
     }
     else
     {
-        <header class="customer-header">
+        <header class="customer-header" id="customer-header">
             <div class="customer-header-inner">
                 @* On a restaurant's pages the brand leads back to that restaurant. "/" is the platform entry point (admin sign-in). *@
                 @if (restaurantSlug is not null)
@@ -121,7 +135,7 @@
                 }
             </div>
         </header>
-        <main id="main" class="container customer-main py-4 py-md-5 page-stagger">
+        <main id="main" class="container customer-main py-4 py-md-5 page-stagger" tabindex="-1">
             @RenderBody()
         </main>
     }
@@ -148,6 +162,7 @@
         </footer>
     }
 
+    </div>
     <div id="toast-host" class="toast-container position-fixed top-0 end-0 p-3" data-toast="@toastJson"></div>
 
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true" defer></script>
@@ -156,11 +171,24 @@
     <script src="~/js/celebrate.js" asp-append-version="true" defer></script>
     <script src="~/js/ux.js" asp-append-version="true" defer></script>
     <script src="~/js/phone-field.js" asp-append-version="true" defer></script>
+    @if (shellNav)
+    {
+        <script src="~/lib/htmx/htmx.min.js" asp-append-version="true" defer></script>
+        <script src="~/lib/alpine/cdn.min.js" asp-append-version="true" defer></script>
+        <script src="~/js/shell-nav.js" asp-append-version="true" defer></script>
+    }
     @if (rumOn)
     {
         <script src="~/js/rum.js" asp-append-version="true" defer></script>
     }
-    @await RenderSectionAsync("Scripts", required: false)
+    @if (shellNav)
+    {
+        <div id="page-scripts">@await RenderSectionAsync("Scripts", required: false)</div>
+    }
+    else
+    {
+        @await RenderSectionAsync("Scripts", required: false)
+    }
     @if (CurrentUser.IsSignedIn(User))
     {
         <partial name="_LogoutModal" />
