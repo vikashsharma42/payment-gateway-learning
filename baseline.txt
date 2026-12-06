@@ -24,6 +24,8 @@ Task 14: deposit is calculated per reservation kind and party size from Location
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Task 15: AppPageModel.UserId alias removed; pages use CurrentUserId (same value, no behaviour change).
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 16: sign-out from the header or sidebar modal (no ?slug=) redirects by role: customer to their restaurant, staff and manager to their location sign-in, administrator to /Admin/Login.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Built: No for all tasks (no build or test was run; Tasks 6 and 7 verified by code reading only: no .NET SDK or NuGet access in the agent environment).
 Path                                                                                       Status    Changes
 ------------------------------------------------------------------------------------------------------------
@@ -77,6 +79,7 @@ DineBook.Web/Pages/Directory.cshtml                                             
 DineBook.Web/Pages/Directory.cshtml.cs                                                     Deleted         2
 DineBook.Web/Pages/Error.cshtml                                                            Modified        2
 DineBook.Web/Pages/Logout.cshtml                                                           Modified        1
+DineBook.Web/Pages/Logout.cshtml.cs                                                       Modified  1
 DineBook.Web/Pages/Manager/Dashboard.cshtml                                                Modified        1
 DineBook.Web/Pages/Manager/ManagerPageModel.cs                                            Modified  1
 DineBook.Web/Pages/Manager/Reservations.cshtml                                             Modified        1
@@ -169,7 +172,7 @@ baseline.txt                                                                    
 docs/agents.md                                                                             Modified        2
 docs/api.md                                                                                Modified        7
 docs/architecture.md                                                                       Modified        5
-docs/changelog.md                                                                         Modified  11
+docs/changelog.md                                                                         Modified  12
 docs/database.md                                                                           Modified        3
 docs/gateway.md                                                                            Created         3
 docs/prd.md                                                                                Modified        4
@@ -180,4 +183,4 @@ docs/testing.md                                                                 
 tools/image-sourcing/Get-DineBookImages.ps1                                                Created         1
 tools/image-sourcing/README.md                                                             Created         1
 
-Total files: 152
+Total files: 153

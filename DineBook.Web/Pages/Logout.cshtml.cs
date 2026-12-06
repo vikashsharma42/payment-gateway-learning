@@ -13,9 +13,9 @@ namespace DineBook.Web.Pages
     // The one sign-out for every role (admin, staff, manager, customer). Anyone may open it;
     // signing out when not signed in does nothing harmful.
     //
-    // The restaurant comes from the address the user is on (the ?slug= value the sign-out form
-    // carries), not from a cookie. After sign-out the user lands on that restaurant's address,
-    // so signing out while viewing restaurant B returns them to B even if they were signed in to A.
+    // The restaurant comes from the address the user is on (the ?slug= value the sign-out form carries).
+    // When the page has no address (the sign-out modal in the header or sidebar), it comes from the
+    // signed-in account's own restaurant. After sign-out the user lands on that restaurant's page for their role.
     public class LogoutModel : AppPageModel
     {
         private readonly IWebAuthenticationService _authentication;
@@ -43,7 +43,7 @@ namespace DineBook.Web.Pages
             if (!IsAuthenticated)
                 return;
 
-            var restaurant = await ResolveRestaurantAsync(ct);
+            var restaurant = await ResolveCurrentRestaurantAsync(ct);
             if (restaurant is not null)
             {
                 CancelPage = "/Restaurants/Index";
@@ -68,7 +68,7 @@ namespace DineBook.Web.Pages
             // Resolved before signing out, while the request still names the restaurant the user is viewing
             var isCustomer = IsAuthenticated && CurrentUserRole == UserRole.Customer;
             var wasAdmin = IsAuthenticated && CurrentUserRole == UserRole.Admin;
-            var restaurant = await ResolveRestaurantAsync(ct);
+            var restaurant = await ResolveCurrentRestaurantAsync(ct);
 
             await _authentication.LogoutAsync(ct);
 
@@ -92,7 +92,20 @@ namespace DineBook.Web.Pages
                     return RedirectToPage("/Restaurants/LocationLogin", new { slug = restaurant.Slug, locationSlug = location.Slug });
             }
 
+            // Administrators sign in at /Admin/Login. Anyone else with no restaurant goes to the public home page.
             return wasAdmin ? RedirectToPage("/Admin/Login") : Redirect("/");
+        }
+
+        // The restaurant of the page the user signed out from (?slug=). When there is none (the header or sidebar
+        // sign-out modal), the signed-in account's own restaurant. Administrators have none.
+        private async Task<Restaurant> ResolveCurrentRestaurantAsync(CancellationToken ct)
+        {
+            var fromAddress = await ResolveRestaurantAsync(ct);
+            if (fromAddress is not null || !IsAuthenticated || CurrentUserRestaurantId == 0)
+                return fromAddress;
+
+            var own = await _reservations.GetRestaurantAsync(CurrentUserRestaurantId, ct);
+            return own is { IsActive: true } ? own : null;
         }
 
         // The restaurant named by ?slug=, only when the address is well formed and the restaurant is open.
