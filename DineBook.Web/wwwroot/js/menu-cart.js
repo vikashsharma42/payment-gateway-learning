@@ -31,6 +31,8 @@
     var placeOrder = cart.querySelector('[data-place-order]');
     var mobileBar = document.querySelector('[data-mobile-bar]');
     var minimumStatus = cart.querySelector('[data-minimum-status]');
+    var orderHint = cart.querySelector('[data-cart-hint]');
+    var mobileLink = document.querySelector('[data-mobile-link]');
 
     // Text targets are found once. Page elements are not replaced while the page is open.
     var countTargets = document.querySelectorAll('[data-cart-count]');
@@ -203,6 +205,13 @@
         setAll(totalTargets, money(total));
         placeOrder.disabled = count === 0 || belowMinimum;
 
+        // The hint explains why Place order is off. Once the order can be placed, the CSS hides the hint.
+        if (orderHint) {
+            orderHint.textContent = count === 0
+                ? 'Add a dish to place your order. Nothing is charged until you place it.'
+                : (belowMinimum ? 'Place order unlocks once the minimum food order is reached.' : '');
+        }
+
         if (minimumStatus) {
             minimumStatus.hidden = minimumPaise === 0;
             minimumStatus.textContent = belowMinimum
@@ -214,6 +223,9 @@
             mobileBar.hidden = count === 0;
             setAll(mobileCountTargets, itemLabel(count));
             setAll(mobileTotalTargets, money(total));
+            if (mobileLink) {
+                mobileLink.textContent = count > 0 ? 'Review order' : 'View cart';
+            }
         }
     }
 

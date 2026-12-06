@@ -15,7 +15,7 @@
 <h1 class="h2 mb-4">Checkout</h1>
 
 <div class="row g-4">
-    <aside class="col-lg-5 order-lg-2">
+    <aside class="col-lg-5 order-2 order-lg-2">
         <div class="card shadow-sm summary-sticky">
             <div class="card-body">
                 <h2 class="h5">Your bill</h2>
@@ -95,12 +95,13 @@
         </div>
     </aside>
 
-    <section class="col-lg-7 order-lg-1" aria-labelledby="checkout-heading" id="checkout-pay">
+    <section class="col-lg-7 order-1 order-lg-1" aria-labelledby="checkout-heading" id="checkout-pay">
         @if (Model.Pending is not null)
         {
             <div class="card shadow-sm">
                 <div class="card-body p-4">
                     <h2 id="checkout-heading" class="h5">Ready to pay</h2>
+                    <p class="mb-3">Pay <strong>@Money.Inr(Model.Pending.Amount)</strong> to finish your booking and order.</p>
                     <p class="text-muted small mb-1">Order reference</p>
                     <p><code>@Model.Pending.OrderId</code></p>
 

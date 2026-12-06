@@ -28,6 +28,10 @@ else
         var booking = stay.Reservation;
         var isUpcoming = Model.IsUpcoming(booking);
         var needsDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Not paid";
+        // A failed deposit can be tried again while retries are left (the server enforces the same limit)
+        var retriesLeft = DineBook.Domain.Entities.ReservationRules.DepositRetriesLeft(stay.Bill.FailedDepositAttempts);
+        var canRetryDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft > 0;
+        var retriesExhausted = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft == 0;
         var bill = stay.Bill;
         var locationSlug = Model.LocationSlugFor(booking);
         var cancellable = Model.CanCancel(booking);
@@ -88,9 +92,13 @@ else
                     </div>
 
                     <div class="dining-actions">
-                        @if (needsDeposit)
+                        @if (needsDeposit || canRetryDeposit)
                         {
-                            <a class="btn btn-brand btn-sm" asp-page="/Reservations/Deposit" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">Pay @DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) deposit</a>
+                            <a class="btn btn-brand btn-sm" asp-page="/Reservations/Deposit" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) + " deposit")</a>
+                        }
+                        else if (retriesExhausted)
+                        {
+                            <p class="small text-danger mb-0">No deposit retries left. Please contact the restaurant to secure your table.</p>
                         }
                         <a class="btn btn-outline-secondary btn-sm" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(isUpcoming && booking.FoodOrders.Count == 0 ? "View and pre-order" : "View details")</a>
                         @if (cancellable)

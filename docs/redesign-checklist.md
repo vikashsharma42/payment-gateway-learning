@@ -29,7 +29,7 @@ Resume at (Manager and Staff): Staff/Reservations.cshtml
 | Pages/Error.cshtml | Public | Complete |
 | Pages/Logout.cshtml | Public | Complete |
 | Pages/Restaurants/Index.cshtml | Public | Complete |
-| Pages/Restaurants/Location.cshtml | Public | Partially redesigned (booking cards and steps redesigned; venue hero and featured dishes not yet) |
+| Pages/Restaurants/Location.cshtml | Public | Partially redesigned (booking cards, steps and phone action bar done; venue hero and featured dishes partly) |
 | Pages/Restaurants/Menu.cshtml | Public | Pending |
 | Pages/Restaurants/LocationLogin.cshtml | Customer login | Partially redesigned (links grouped; form not redesigned) |
 | Pages/Restaurants/Registration.cshtml | Customer registration | Partially redesigned (links grouped; form not redesigned) |

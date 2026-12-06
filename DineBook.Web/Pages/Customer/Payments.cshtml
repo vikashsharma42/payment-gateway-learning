@@ -2,6 +2,15 @@
 @model PaymentsModel
 @{
     ViewData["Title"] = "My payments";
+    // Customer words for each payment status (the enum names are for staff and the database)
+    static (string Label, string Badge) PaymentLabel(DineBook.Domain.Enums.PaymentStatus status) => status switch
+    {
+        DineBook.Domain.Enums.PaymentStatus.Paid => ("Paid", "text-bg-success"),
+        DineBook.Domain.Enums.PaymentStatus.Pending => ("Processing", "text-bg-warning"),
+        DineBook.Domain.Enums.PaymentStatus.Failed => ("Not paid", "text-bg-danger"),
+        DineBook.Domain.Enums.PaymentStatus.Refunded => ("Refunded", "text-bg-secondary"),
+        _ => (status.ToString(), "text-bg-light")
+    };
 }
 
 <div class="page-hero mb-4">
@@ -14,7 +23,7 @@
     <div class="empty-state">
         <p class="empty-state-icon" aria-hidden="true">💳</p>
         <h2 class="h5 mb-1">No payments yet</h2>
-        <p class="text-muted mb-0">Payments for food orders and booking deposits appear here.</p>
+        <p class="text-muted mb-0">Payments for food orders and booking deposits appear here. A refund shows here once the restaurant or Cashfree has processed it.</p>
     </div>
 }
 else
@@ -39,10 +48,11 @@ else
                         <td><code>@(payment.Order?.OrderNo ?? "Deposit")</code></td>
                         <td class="text-end">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
                         <td>
-                            <span class="badge text-bg-light border">@payment.Status</span>
+                            @{ var (statusLabel, statusBadge) = PaymentLabel(payment.Status); }
+                            <span class="badge @statusBadge">@statusLabel</span>
                             @if (!string.IsNullOrEmpty(payment.RefundId))
                             {
-                                <span class="small text-muted ms-1">Refund @payment.RefundId</span>
+                                <span class="small text-muted ms-1">Refund reference <code>@payment.RefundId</code></span>
                             }
                         </td>
                     </tr>

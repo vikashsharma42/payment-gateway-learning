@@ -27,6 +27,24 @@
     </div>
 </div>
 
+@{
+    // Progress of the order for the guest: placed, served, paid (or cancelled)
+    var orderCancelled = order.Status == OrderStatus.Cancelled;
+    var orderServed = order.Status == OrderStatus.Served;
+}
+<ol class="order-timeline mb-4" aria-label="Order progress">
+    <li class="is-done"><span>Placed</span></li>
+    @if (orderCancelled)
+    {
+        <li class="is-cancelled"><span>Cancelled</span></li>
+    }
+    else
+    {
+        <li class="@(orderServed || order.IsPaid ? "is-done" : "is-current")"><span>Served</span></li>
+        <li class="@(order.IsPaid ? "is-done" : orderServed ? "is-current" : "")"><span>Paid</span></li>
+    }
+</ol>
+
 <div class="row g-4">
     <div class="col-lg-8">
         <section class="card shadow-sm mb-4" aria-labelledby="items-title">

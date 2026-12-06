@@ -16,6 +16,122 @@
 - **Scope:** `wwwroot/css/site.css` only. No markup or script changed.
 - **Not yet:** the page redesigns themselves. They are listed in `redesign-checklist.md` in the order proposed there.
 
+## Staff: food orders status colours (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Staff/Orders` order status badge uses the shared `StatusBadge` colours (Placed yellow, Served green, Cancelled red). The Paid and Unpaid badges and the Mark served and Cancel actions are unchanged.
+- **Remaining for Staff:** nothing else on the list. `Staff/Index` only shows the location, and `Dashboard` was completed earlier.
+
+## Venue page redesign: hero and featured dishes (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Hero:** stronger shadow, a divider above the facts, clearer spacing, and on phones the two action buttons sit side by side at full width.
+- **Featured dishes:** on phones they form a swipeable row (one card per swipe, snap to start). On wider screens the grid is unchanged. Prices are bolder.
+- **Scope:** `Restaurants/Location` (one class on the dish grid) and `site.css` (`body.customer-shell` selectors only).
+- **Registration:** checked. It already uses the auth layout, so it is marked done without changes.
+
+## Booking sticky summary and cart announcements (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. `node --check` passed on both scripts.
+- **Default chosen:** the product decision was not made, so the default is: on desktop (992 px and up), the time-slot form has a summary panel beside it (restaurant, date, guests, time, deposit). The panel is sticky. The time updates when the guest chooses one. On phones the page is unchanged, the panel is hidden, and the page does not get wider.
+- **Booking page:** `Restaurants/Book` wraps the slot form in `.booking-layout` and adds `aside.booking-aside`. Steps, the review step, the deposit and the server rules are unchanged.
+- **Cart:** the mobile bar link reads "Review order" once there are items, and "View cart" when empty. The item count and the cart count are live regions, so screen readers announce changes.
+
+## Admin: payments status colours (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Admin/Payments` status badges use the shared `StatusBadge` colours (Paid green, Pending yellow, Failed red). They were plain grey before. The refund action, its confirmation dialog and the data are unchanged.
+- **Not done in this slice:** the other Admin pages (Users, Restaurants, Monitoring, Performance, Login). Restaurants/Manage and Performance are the largest.
+
+## Staff: bookings status colours (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Staff/Reservations` status badges use the same `StatusBadge` colours as the customer pages (they were plain grey before). Buttons, data and actions are unchanged.
+- **Not done in this slice:** the Staff Orders page, and the sticky summary on the booking page (item 2), which needs a layout change on the booking card and a product decision first.
+
+## Booking cart: hint matches the state (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. `node --check` passed on `menu-cart.js`.
+- **Gap:** the hint under Place order always said "Add a dish", even when dishes were chosen but the minimum food order was not yet reached.
+- **Change:** `menu-cart.js` writes the hint text (`data-cart-hint`) on each change: "Add a dish..." with an empty cart; "Place order unlocks once the minimum food order is reached." below the minimum; hidden by CSS once Place order is enabled. The enable/disable logic, quantities, totals and the minimum amount are unchanged.
+
+## Batch 3 (order flow), complete (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Order progress:** `Restaurants/OrderDetails` shows a timeline: Placed, Served, Paid. For a cancelled order it shows Cancelled. The steps come from `Order.Status` and `Order.IsPaid`. Styles are in `site.css` (`.order-timeline`, customer shell only).
+- **Cart bar:** the mobile bar on the booking details page says "View cart and order".
+- **Orders page:** `Restaurants/Orders` is only a redirect to My dining (`Customer/Reservations`), which already lists the orders. It has no view, so nothing was redesigned there.
+- **Not changed:** the order logic, `menu-cart.js` (quantities and totals), and payment.
+
+## Batch 3 (order flow), booking cart hint (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Gap:** the "Place order" button is disabled until a dish is added, but nothing said why.
+- **Change:** `Reservations/Details` shows a line under the button: "Add a dish to place your order. Nothing is charged until you place it." `site.css` hides it with `:has()` when the button is enabled, so no script is needed.
+- **Not changed:** `menu-cart.js` (quantities, totals, minimum order), the server order handler and the payment flow. The cart logic is the part that needs a browser test before any larger change.
+
+## Batch 4 (account), profile layout (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Restaurants/Profile` has a header with one line on what the details are for. The form is split into Account, Personal details and Contact sections. The email help text says it cannot be changed here. The phone help text says why the number is needed. The save button is full width on phones.
+- **Kept:** every field, validation message, the phone field and the post handler.
+- **Checked:** `Customer/Index` is a route only (`@page "/customer"`) with no view, so it has no UI to redesign. `LocationLogin` already uses the auth layout, so it was not changed.
+
+## Batch 4 (account), payment history labels (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Customer/Payments` shows customer words for each status: Paid, Processing (Pending), Not paid (Failed), Refunded. Before, the raw enum names were shown. A refund shows its reference with a label. The empty state explains when refunds appear.
+- **Kept:** the table, the amounts and the data. No payment logic changed.
+
+## Batch 1 (booking), second slice: next-step banner (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Reservations/Details` shows one line under the heading that says the next step: pay the deposit, wait for the restaurant to confirm, or pre-order food for a confirmed table. The deposit callout and all actions are unchanged.
+- **Default chosen:** the product decision on the sticky summary is not made yet, so the Book page layout is unchanged. The summary can still be made sticky later.
+
+## Menu: book CTA and how ordering works (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Gap:** the public menu had no way to book or order, and did not say that ordering is part of a booking.
+- **Change:** `Restaurants/Menu` (batch 3, order flow) shows one line for guests: ordering is done with the table booking. On phones it also shows the same bottom bar as the venue page ("Book a table", "Venue details"). Staff, managers and admins see neither, as on the venue page. The menu itself is unchanged.
+- **Reused:** the `venue-dock` styles from the venue page.
+- **Still open for batch 3:** the cart on the booking details page, the order status timeline, and Orders/OrderDetails.
+
+## Deposit retries: clear button, limit of 2 (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Rule:** after a failed deposit, the customer can retry up to 2 times. That is 3 attempts in total: the first attempt plus 2 retries. `ReservationRules.MaxDepositRetries = 2` in Domain is the single source of this number.
+- **Server:** `PaymentService.CreateDepositUnderLockAsync` counts the Failed deposit payments of the booking and refuses a new attempt once the limit is reached. The check runs under the booking lock, so two quick requests cannot bypass it.
+- **Customer:** the bill carries `FailedDepositAttempts`. My dining shows "Try deposit again (N left)" while retries are left, and "No deposit retries left. Please contact the restaurant." after that. The "Deposit due" badge and the failure reason are unchanged.
+- **Assumption:** "max 2 retry" was read as 2 retries after the first failed attempt. If it should mean 2 attempts in total, change `MaxDepositRetries` to 1.
+
+## My dining: retry a failed deposit (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Gap:** a deposit that failed showed "Deposit not paid: <reason>", but no button to pay it again. The deposit page already allows a retry, so the customer was stuck.
+- **Change:** `Customer/Reservations` shows a "Try deposit again" button for an upcoming booking whose deposit failed. The "Deposit due" badge and the failure reason are unchanged. The button still goes to the deposit page, where the server checks the booking again.
+
+## Checkout: pay first on phones (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Checkout` (batch 2, payment). On phones the payment card now comes before the bill, so the guest does not scroll the whole bill to find the pay button. On desktop the layout is unchanged (bill on the right). The payment card now says what the amount is for.
+- **Kept:** the Cashfree SDK, the `NoBoost` setting (full page load), the payment logic and all amounts.
+- **Still open for batch 2:** the payment result and retry message on My dining. Not changed in this slice.
+
+## Booking flow: clearer review step (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** on `Restaurants/Book`, the review step says "Step 2 of 2" and that nothing is booked until the guest confirms. The Back button is now "Change time", so its job is clear. Its behaviour is unchanged: `booking-summary.js` finds it by `data-back`, not by its text.
+- **Kept on purpose:** the two-step flow, the deposit rule and the redirect to the deposit screen after confirm. These were not changed in this slice.
+- **Still open for batch 1:** a sticky summary for desktop, and a next-step banner on the booking details page. Waiting on the product decisions asked earlier.
+
+## Venue page: phone action bar (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** on phones, the venue page (`Restaurants/Location`) shows a bar fixed to the bottom with "Book a table" and "View menu". The hero buttons scroll away, so this keeps the booking action in reach while guests browse the dishes. Hidden on wider screens. The page bottom gets extra padding so the bar does not cover content. Styles are scoped to `body.customer-shell`.
+- **Scope:** `Restaurants/Location.cshtml` (new `nav.venue-dock` only) and `wwwroot/css/site.css`. The uncommitted change that removes the Location details section is not touched.
+- **Still open for this page:** the checklist lists the hero and featured dishes as redesigned in this slice only in part. Menu is next.
+
 ## Deposit rules were not loaded with the restaurant (2026-12-06)
 
 - **Built:** No. **Tested:** No. The agent environment had no .NET SDK.

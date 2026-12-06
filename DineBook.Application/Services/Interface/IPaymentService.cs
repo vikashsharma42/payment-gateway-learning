@@ -148,7 +148,8 @@ namespace DineBook.Application.Services.Interface
         decimal Remaining,
         IReadOnlyList<ReservationOrderBill> Orders,
         bool DepositRefunded,
-        PaymentFailureReason? DepositFailure);
+        PaymentFailureReason? DepositFailure,
+        int FailedDepositAttempts);
 
     /// <summary>One food order's share of the reservation bill.</summary>
     public sealed record ReservationOrderBill(

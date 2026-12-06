@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = Model.Restaurant.Name + " · Menu";
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "menu");
+    // Staff, managers and admins do not book or order as guests (same rule as the venue page)
+    var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
 }
 
 <partial name="_RestaurantHeader" model="header" />
@@ -14,9 +16,21 @@
 <section aria-labelledby="menu-heading" class="card shadow-sm">
     <div class="card-body p-3 p-md-4">
         <h2 id="menu-heading" class="visually-hidden">Menu</h2>
+        @if (canBook)
+        {
+            <p class="text-muted small mb-3">Ordering is done with your table booking. Book a table, then pre-order from the menu, or add dishes on your booking page.</p>
+        }
         <partial name="_MenuGrid" model="Model.Menu" />
     </div>
 </section>
+
+@if (canBook)
+{
+    <nav class="venue-dock" aria-label="Quick actions">
+        <a class="btn btn-brand" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+        <a class="btn btn-outline-primary" asp-page="/Restaurants/Location" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Venue details</a>
+    </nav>
+}
 
 @section Scripts {
     <script src="~/js/menu-chips.js" asp-append-version="true" defer></script>

@@ -38,7 +38,7 @@ else
                         <td class="small">@payment.CustomerEmail</td>
                         <td class="text-end">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
                         <td>
-                            <span class="badge text-bg-light border">@payment.Status</span>
+                            <span class="badge @StatusBadge.For(payment.Status)">@payment.Status</span>
                             @if (!string.IsNullOrEmpty(payment.RefundId))
                             {
                                 <span class="small text-muted ms-1">Refund @payment.RefundId</span>

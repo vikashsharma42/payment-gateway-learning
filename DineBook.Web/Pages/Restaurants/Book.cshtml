@@ -143,6 +143,7 @@
             }
             else
             {
+                <div class="booking-layout">
                 <form method="post" data-submit-once data-slot-form data-results class="booking-card card shadow-sm">
                     <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
 
@@ -182,7 +183,8 @@
 
                     <!-- Step 2: review before confirming. Hidden until the guest chooses Review. -->
                     <div class="card-body" data-step="review" hidden>
-                        <h3 class="h6 mb-3" tabindex="-1">Review your booking</h3>
+                        <h3 class="h6 mb-1" tabindex="-1">Review your booking</h3>
+                        <p class="small text-muted mb-3">Step 2 of 2. Check the details, then confirm. Nothing is booked until you confirm.</p>
 
                         <dl class="booking-summary rounded mb-3" aria-live="polite" data-booking-summary>
                             <div class="booking-summary-row"><dt>Restaurant</dt><dd>@Model.Restaurant.Name, @Model.SelectedLocation.Name</dd></div>
@@ -222,12 +224,27 @@
                         </div>
                         <div data-step="review" hidden>
                             <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-outline-secondary btn-lg" data-back>Back</button>
+                                <button type="button" class="btn btn-outline-secondary btn-lg" data-back>Change time</button>
                                 <button type="submit" class="btn btn-brand btn-lg flex-grow-1" data-confirm>@(Model.BookingAdvance > 0 ? "Confirm and continue to deposit" : "Confirm booking")</button>
                             </div>
                         </div>
                     </div>
                 </form>
+
+                <aside class="booking-aside card shadow-sm" aria-label="Your booking so far">
+                    <h3 class="h6 mb-3">Your booking</h3>
+                    <dl class="booking-aside-list mb-0">
+                        <div><dt>Restaurant</dt><dd>@Model.Restaurant.Name, @Model.SelectedLocation.Name</dd></div>
+                        <div><dt>Date</dt><dd>@selectedDay.ToString("ddd, dd MMM yyyy")</dd></div>
+                        <div><dt>Guests</dt><dd>@guests</dd></div>
+                        <div><dt>Time</dt><dd data-aside-time>Choose a time</dd></div>
+                        @if (Model.BookingAdvance > 0)
+                        {
+                            <div><dt>Deposit</dt><dd>@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</dd></div>
+                        }
+                    </dl>
+                </aside>
+                </div>
             }
         }
     }

@@ -198,6 +198,12 @@ namespace DineBook.Application.Services
                 .FirstOrDefaultAsync(r => r.Id == reservationId, ct)
                 ?? throw new DomainException("Booking not found.");
 
+            // Each failed attempt stays as a Failed deposit payment. The domain decides how many may start.
+            var failedAttempts = await _db.Payments.AsNoTracking()
+                .CountAsync(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Failed, ct);
+            if (!ReservationRules.CanStartDepositAttempt(failedAttempts))
+                throw new DomainException("You have used all the deposit attempts for this booking. Please contact the restaurant.");
+
             var customer = reservation.Customer
                 ?? throw new DomainException("Customer information is not available for this booking.");
 
@@ -408,19 +414,24 @@ namespace DineBook.Application.Services
             var failureByReservation = failedDeposits
                 .GroupBy(f => f.ReservationId)
                 .ToDictionary(g => g.Key, g => g.Last().FailureReason);
+            var failedCountByReservation = failedDeposits
+                .GroupBy(f => f.ReservationId)
+                .ToDictionary(g => g.Key, g => g.Count());
 
             var now = DateTimeOffset.UtcNow;
             foreach (var reservationId in ids)
             {
                 depositByReservation.TryGetValue(reservationId, out var deposit);
                 failureByReservation.TryGetValue(reservationId, out var failure);
+                failedCountByReservation.TryGetValue(reservationId, out var failedCount);
                 bills[reservationId] = BuildBill(
                     ordersByReservation[reservationId].ToList(),
                     deposit?.Held ?? 0m,
                     deposit?.Available ?? 0m,
                     now,
                     refundedIds.Contains(reservationId),
-                    failure);
+                    failure,
+                    failedCount);
             }
 
             return bills;
@@ -428,7 +439,7 @@ namespace DineBook.Application.Services
 
         // One reservation's bill. depositHeld is shown as the advance paid; available is what food may use (same as checkout).
         private static ReservationBill BuildBill(IReadOnlyList<Orders> orders, decimal depositHeld, decimal available, DateTimeOffset now,
-            bool depositRefunded, PaymentFailureReason? depositFailure)
+            bool depositRefunded, PaymentFailureReason? depositFailure, int failedDepositAttempts)
         {
             var allocation = AllocateAdvance(orders, available, now);
 
@@ -462,7 +473,8 @@ namespace DineBook.Application.Services
                 Math.Max(0m, grandTotal - advanceApplied - previous),
                 lines,
                 depositRefunded,
-                depositFailure);
+                depositFailure,
+                failedDepositAttempts);
         }
 
         // Marks an order paid from the advance alone, when the advance covers all of it. No Cashfree payment is created.

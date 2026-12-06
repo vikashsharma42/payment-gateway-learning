@@ -126,7 +126,7 @@
             </a>
         </div>
 
-        <div class="dish-grid">
+        <div class="dish-grid venue-dish-rail">
             @foreach (var dish in Model.FeaturedItems)
             {
                 <article class="dish-card">
@@ -146,6 +146,15 @@
         </div>
     </section>
 }
+@* Phone-only action bar. The hero buttons scroll away, so these stay in reach while the guest browses. *@
+<nav class="venue-dock" aria-label="Quick actions">
+    @if (canBook)
+    {
+        <a class="btn btn-brand" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+    }
+    <a class="btn btn-outline-primary" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
+</nav>
+
 @section Scripts {
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
 }

@@ -99,6 +99,7 @@
     }
 
     var timeOutput = form.querySelector('[data-summary-time]');
+    var asideTime = document.querySelector('[data-aside-time]');
     var slotError = form.querySelector('[data-slot-error]');
     var chooseSteps = form.querySelectorAll('[data-step="choose"]');
     var reviewSteps = form.querySelectorAll('[data-step="review"]');
@@ -117,8 +118,12 @@
         if (nextButton) {
             nextButton.textContent = chosen ? 'Continue with ' + chosen.dataset.label : 'Continue to review';
         }
+        var timeText = chosen && chosen.dataset.label ? chosen.dataset.label : 'Choose a time';
         if (timeOutput) {
-            timeOutput.textContent = chosen && chosen.dataset.label ? chosen.dataset.label : 'Choose a time';
+            timeOutput.textContent = timeText;
+        }
+        if (asideTime) {
+            asideTime.textContent = timeText;
         }
     }
 

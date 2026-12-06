@@ -45,6 +45,8 @@ This file describes what the app does today, checked against the code (audit of 
 - Payment pages (Checkout and the deposit page) always load in full, because the Cashfree checkout needs it.
 - Signed-in pages for every role (Customer, Manager, Staff and Admin) use the same navigation: the content and the sidebar update without a full reload. Permissions are checked by the server on each request.
 
+- A failed deposit can be retried up to 2 times (3 attempts in total). After that the customer is asked to contact the restaurant.
+
 ### Notifications
 - Email (Brevo) for booking confirmation, cancellation, payment receipt and refund (four templates in `DineBook.Email/Views/Emails`). Off unless `Email:Enabled` is true; a failed email is logged and never undoes the action.
 

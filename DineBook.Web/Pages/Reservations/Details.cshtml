@@ -28,6 +28,21 @@
     <span class="badge @badge">@statusLabel</span>
 </header>
 
+@{
+    // One clear next step for the guest, shown under the heading
+    var nextStep = Model.NeedsDeposit
+        ? "Next: pay the " + Money.Inr(Model.BookingAdvance) + " deposit to secure your table."
+        : Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation
+            ? "Next: the restaurant will confirm your party shortly. No payment is needed yet."
+            : isConfirmed
+                ? "Next: your table is booked. You can pre-order food below, or just come along."
+                : null;
+}
+@if (nextStep is not null)
+{
+    <p class="alert alert-light border small mb-4" role="status">@nextStep</p>
+}
+
 <div class="row g-4 align-items-start">
     <div class="col-lg-7 d-flex flex-column gap-3">
         <section class="card shadow-sm" aria-label="Booking summary">
@@ -260,7 +275,7 @@
             <aside class="cart" id="cart" aria-label="Your cart" data-max-qty="@DineBook.Domain.Entities.OrderItem.MaxQuantityPerItem" data-tax-percent="@taxAttr" data-access-fee="@feeAttr" data-minimum-food-order="@Model.FoodMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-default-image="@defaultImage">
                 <div class="cart-head">
                     <h2 class="cart-title">Your cart</h2>
-                    <span class="cart-count" data-cart-count>0 items</span>
+                    <span class="cart-count" data-cart-count aria-live="polite">0 items</span>
                 </div>
                 <p class="cart-empty" data-cart-empty>Add dishes from the menu to start your order.</p>
                 <ul class="cart-list" data-cart-list></ul>
@@ -286,13 +301,14 @@
                 }
 
                 <button type="submit" class="btn btn-brand btn-lg w-100" data-place-order disabled>Place order</button>
+                <p class="cart-hint small text-muted text-center mt-2 mb-0" data-cart-hint>Add a dish to place your order. Nothing is charged until you place it.</p>
             </aside>
         </div>
 
         <div class="cart-mobile-bar" data-mobile-bar hidden>
-            <span data-mobile-count>0 items</span>
+            <span data-mobile-count aria-live="polite">0 items</span>
             <strong data-mobile-total>₹0.00</strong>
-            <a class="btn btn-brand btn-sm" href="#cart">View cart</a>
+            <a class="btn btn-brand btn-sm" href="#cart" data-mobile-link>View cart</a>
         </div>
     </form>
 }

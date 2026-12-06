@@ -26,6 +26,17 @@ namespace DineBook.Domain.Entities
         public static bool IsDepositWindowOpen(DateTimeOffset createdUtc, DateTimeOffset nowUtc) =>
             nowUtc - createdUtc < DepositWindow;
 
+        // A failed deposit can be tried again this many times after the first attempt.
+        // Each failed attempt is kept as a Failed deposit payment, so the count comes from the database.
+        public const int MaxDepositRetries = 2;
+
+        // The first attempt and the retries are allowed: failedAttempts 0, 1 and 2 may start another attempt.
+        public static bool CanStartDepositAttempt(int failedAttempts) => failedAttempts <= MaxDepositRetries;
+
+        // Retries still open after the failed attempts so far.
+        public static int DepositRetriesLeft(int failedAttempts) =>
+            failedAttempts == 0 ? MaxDepositRetries : Math.Max(0, MaxDepositRetries - (failedAttempts - 1));
+
         public static bool Overlaps(DateTime startA, int durationA, DateTime startB, int durationB) =>
             startA < startB.AddMinutes(durationB) && startB < startA.AddMinutes(durationA);
 

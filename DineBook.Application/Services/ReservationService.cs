@@ -54,7 +54,6 @@ namespace DineBook.Application.Services
         {
             return await _db.Restaurants.AsNoTracking()
                 .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
-                .AsSplitQuery()
                 .OrderBy(r => r.Name)
                 .ToListAsync(ct);
         }
