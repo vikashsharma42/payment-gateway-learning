@@ -1,0 +1,38 @@
+@* Shown (with a 404) only when the restaurant in the address cannot be resolved. See AppPageModel.RestaurantNotFound. *@
+@{
+    ViewData["Title"] = "Restaurant not found";
+    ViewData["HideHeaderNav"] = true;
+}
+
+<section class="directory-hero" aria-labelledby="directory-title">
+    <p class="directory-kicker">Link not recognised</p>
+    <h1 id="directory-title" class="directory-title">We couldn't find a restaurant at this address</h1>
+    <p class="directory-lead">
+        Each restaurant on DineBook has its own address, for example <code>/restaurant-name/location-name</code>.
+        Open the link your restaurant shared with you.
+    </p>
+</section>
+
+<ol class="directory-steps" aria-label="How to find your restaurant">
+    <li class="directory-step">
+        <span class="directory-step-number" aria-hidden="true">1</span>
+        <div>
+            <h2 class="directory-step-title">Use the restaurant's link</h2>
+            <p>Ask the restaurant for their DineBook link, or check the QR code on their table.</p>
+        </div>
+    </li>
+    <li class="directory-step">
+        <span class="directory-step-number" aria-hidden="true">2</span>
+        <div>
+            <h2 class="directory-step-title">Choose your location</h2>
+            <p>Some restaurants have more than one location. Pick the one you are visiting.</p>
+        </div>
+    </li>
+    <li class="directory-step">
+        <span class="directory-step-number" aria-hidden="true">3</span>
+        <div>
+            <h2 class="directory-step-title">Browse, then sign in to book</h2>
+            <p>Menus are open to everyone. Sign in when you are ready to book a table or order food.</p>
+        </div>
+    </li>
+</ol>

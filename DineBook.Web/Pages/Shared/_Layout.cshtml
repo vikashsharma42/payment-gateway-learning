@@ -77,7 +77,15 @@
     {
         <header class="customer-header">
             <div class="customer-header-inner">
-                <a class="@(isCustomerShell ? "brand customer-brand" : "brand")" asp-page="/Directory">DineBook</a>
+                @* On a restaurant's pages the brand leads back to that restaurant. "/" is the platform entry point (admin sign-in). *@
+                @if (restaurantSlug is not null)
+                {
+                    <a class="@(isCustomerShell ? "brand customer-brand" : "brand")" asp-page="/Restaurants/Index" asp-route-slug="@restaurantSlug">DineBook</a>
+                }
+                else
+                {
+                    <a class="@(isCustomerShell ? "brand customer-brand" : "brand")" asp-page="/Directory">DineBook</a>
+                }
                 @if (IsSectionDefined("HeaderLocation"))
                 {
                     <div class="header-location">@await RenderSectionAsync("HeaderLocation", required: false)</div>
@@ -100,7 +108,6 @@
                     }
                     else
                     {
-                        <a asp-page="/Directory">Restaurants</a>
                         @if (!CurrentUser.IsSignedIn(User))
                         {
                             <a asp-page="/Admin/Login">Admin sign in</a>

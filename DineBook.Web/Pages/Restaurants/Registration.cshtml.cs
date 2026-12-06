@@ -42,7 +42,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadRestaurantAsync(ct))
-                return NotFound();
+                return RestaurantNotFound();
 
             // Already signed in: nothing to register, so go to the restaurant
             if (IsAuthenticated)
@@ -64,7 +64,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!await LoadRestaurantAsync(ct))
-                return NotFound();
+                return RestaurantNotFound();
 
             if (!ModelState.IsValid)
                 return Page();

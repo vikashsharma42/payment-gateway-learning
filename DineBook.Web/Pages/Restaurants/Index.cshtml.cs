@@ -27,7 +27,7 @@ namespace DineBook.Web.Pages.Restaurants
         {
             Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
             if (Restaurant is null || !Restaurant.IsActive)
-                return NotFound();
+                return RestaurantNotFound();
 
             var location = Restaurant.ActiveLocations.FirstOrDefault(l => l.IsDefault)
                 ?? Restaurant.ActiveLocations.FirstOrDefault();

@@ -89,7 +89,7 @@ namespace DineBook.Web.Pages.Reservations
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return NotFound();
+                return Restaurant is null || !Restaurant.IsActive ? RestaurantNotFound() : NotFound();
 
             // The booking's own location decides its address: a wrong location in the URL is corrected
             var bookingLocation = Restaurant.LocationSlugFor(Reservation);
@@ -112,7 +112,7 @@ namespace DineBook.Web.Pages.Reservations
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return NotFound();
+                return Restaurant is null || !Restaurant.IsActive ? RestaurantNotFound() : NotFound();
 
             if (!IsCustomerOf(Restaurant.Id))
                 return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, locationSlug = LocationSlug, ReturnUrl = Request.Path.ToString() });
@@ -171,6 +171,11 @@ namespace DineBook.Web.Pages.Reservations
 
             Reservation = await _reservations.FindByCodeAsync(Code, ct);
             if (Reservation is null || Reservation.RestaurantId != Restaurant.Id)
+                return false;
+
+            // A signed-in customer of this restaurant can only open and pay their own booking. Another customer's
+            // booking looks the same as a missing one. Visitors are sent to sign in by the callers.
+            if (IsCustomerOf(Restaurant.Id) && Reservation.ApplicationUserId != UserId)
                 return false;
 
             // The deposit and cancellation charge were fixed on this booking when it was made

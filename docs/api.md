@@ -10,9 +10,9 @@ Restaurants are reached by their **slug** (for example `spice-garden`). Each res
 
 | URL | Who can open it | What it does |
 |-----|-----------------|--------------|
-| `/` | Everyone | Page `Directory`: answers **404** with a "find your restaurant" explanation. There is no restaurant list. A signed-in customer is redirected to their own restaurant instead. |
-| `/{slug}` | Everyone | **Redirect** to the restaurant's default location (or its first open location). Unknown or inactive restaurant: 404. With no open location, shows a notice page. |
-| `/{slug}/{locationSlug}` | Everyone | One location. |
+| `/` | Everyone | The DineBook **platform** entry point (page `Directory`). It never renders and is not a restaurant or a restaurant list. It redirects with the same rule as sign-in: a signed-in administrator to `/Admin/Dashboard`, staff and managers to `/Staff/Dashboard`, a customer to their own restaurant; everyone else to `/Admin/Login`. |
+| `/{slug}` | Everyone | **Redirect** to the restaurant's default location (or its first open location). Unknown or inactive restaurant: **404 "We couldn't find a restaurant at this address"** (`Shared/_RestaurantNotFound`). With no open location, shows a notice page. |
+| `/{slug}/{locationSlug}` | Everyone | One location. Unknown restaurant: the restaurant 404 above. Restaurant found but the location is unknown or closed: a separate **404 "We couldn't find that location"** (`Shared/_LocationNotFound`) that links back to the restaurant. The same two answers apply to `/menu`, `/book` and `/login`. |
 | `/{slug}/{locationSlug}/menu` | Everyone | That location's menu, grouped by category. Each location has its own menu. |
 | `/{slug}/{locationSlug}/book` | Everyone to view; signed-in customers to book | Pick a day, party size and time, then confirm. Signed-out visitors see a sign-in prompt. |
 | `/{slug}/{locationSlug}/Reservations/{code}` | Signed-in customer who owns the booking | Booking details, change party size or special requests, cancel, pre-order food, pay. No phone number is asked again. |

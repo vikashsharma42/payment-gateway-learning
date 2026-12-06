@@ -20,7 +20,7 @@ This file describes what the app does today, checked against the code (audit of 
 ### Restaurants and locations
 - A restaurant is reached by its slug; it has one or more locations. Each location has its own menu and tables.
 - Tax, access fee and opening hours are per restaurant.
-- There is no restaurant list: `/` answers 404 with an explanation on purpose (a signed-in customer is sent to their own restaurant). `/{slug}` redirects to the restaurant's default location.
+- There is no restaurant list. `/` is the platform entry point, not a restaurant: it sends a signed-in administrator to the admin dashboard and everyone else without a session to `/Admin/Login` (a signed-in customer is sent to their own restaurant). `/{slug}` redirects to the restaurant's default location. An unknown restaurant and an unknown location of a known restaurant each get their own 404 page.
 
 ### Table booking
 - The customer picks a day, party size and time. The smallest free table that fits is chosen.

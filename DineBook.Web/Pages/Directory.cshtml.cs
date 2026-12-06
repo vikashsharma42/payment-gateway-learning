@@ -1,27 +1,25 @@
-using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages
 {
-    // "/" is not a directory any more. A signed-in customer goes straight to their own restaurant.
-    // Everyone else gets the "couldn't find a restaurant" page, which explains how to open a restaurant link.
+    // "/" is the DineBook platform entry point, not a restaurant. It has no page of its own and is not a directory:
+    // it only sends the visitor to where their account belongs (the same rule every sign-in page uses).
+    // A signed-in administrator goes to the admin dashboard, staff and managers to the staff dashboard,
+    // and a customer to their own restaurant. Everyone else goes to the administrator sign-in.
+    // Restaurant addresses (/{slug}) and location addresses (/{slug}/{locationSlug}) are separate pages.
     public class DirectoryModel : AppPageModel
     {
-        public Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
+        public IActionResult OnGet()
         {
-            var slug = CurrentUser.RestaurantSlug(User);
-
-            if (CurrentUserRole == UserRole.Customer && !string.IsNullOrWhiteSpace(slug))
+            if (IsAuthenticated)
             {
-                return Task.FromResult<IActionResult>(RedirectToPage("/Restaurants/Index", new { slug }));
+                var destination = RedirectAfterSignIn(CurrentUserRole, CurrentUser.RestaurantSlug(User), null);
+                if (destination is not null)
+                    return destination;
             }
 
-            Response.StatusCode = StatusCodes.Status404NotFound;
-            return Task.FromResult<IActionResult>(Page());
+            return RedirectToPage("/Admin/Login");
         }
     }
 }

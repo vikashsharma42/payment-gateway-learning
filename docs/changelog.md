@@ -2,6 +2,19 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Platform root URL and tenant not-found pages (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK and no network, and `agents.md` forbids agent builds. The change was checked by reading the code and the diff only. Run the manual tests in [testing.md](testing.md) ("Root URL and tenant routes").
+- **Root `/`:** was the "We couldn't find a restaurant" page (404). It is now the platform entry point. `Pages/Directory.cshtml.cs` redirects through the existing `AppPageModel.RedirectAfterSignIn`: administrator to `/Admin/Dashboard`, staff and manager to `/Staff/Dashboard`, customer to their own restaurant (as before), anyone else to `/Admin/Login`. `Directory.cshtml` keeps `@page "/"` and has no markup. There is no `SuperAdmin` role in this code: the platform administrator is `UserRole.Admin` under policy `AdminOnly`, and that is what "SuperAdmin" maps to.
+- **Restaurant not found:** the explanation moved to `Pages/Shared/_RestaurantNotFound.cshtml` (its example address no longer names a restaurant). `AppPageModel.RestaurantNotFound()` returns it with status 404 at the requested address.
+- **Location not found (new):** `Pages/Shared/_LocationNotFound.cshtml`, returned by `AppPageModel.LocationNotFound(restaurant)` with status 404, when the restaurant exists but the location slug is not one of its open locations. It names the restaurant and links back to it (values from the resolved restaurant, nothing hard-coded). `TenantNotFound(restaurant)` picks between the two for pages whose `LoadAsync` covers both steps.
+- `OnPageHandlerExecuted` no longer remembers the slug in the `DineBook.Restaurant` cookie when the result is a not-found page (`TenantNotFoundResult`), so an unknown restaurant is not remembered.
+- **Pages changed to use the helpers:** `Restaurants/Index`, `Location`, `Menu`, `Book`, `LocationLogin`, `Registration`, `Profile`, `Bookings`, and `Reservations/Details` and `Deposit` (restaurant only). `Checkout` is unchanged: its service call returns null for an unknown restaurant, order or owner alike, and it still answers a plain 404. Restaurant and location resolution still happens in each page as before (no shared resolver exists); only the answer for "not resolved" is shared.
+- **Ownership fix (`Reservations/Deposit`):** the page loaded a booking by code and checked only that the booking belongs to the restaurant, so a signed-in customer of the same restaurant who knew another customer's booking code could open that booking's deposit page and start a payment session for it. `LoadAsync` now refuses (404) when the signed-in customer is not the booking's owner. `Details` and `Checkout` already checked the owner.
+- **Layout:** the header brand link goes to the restaurant when a restaurant is known; the "Restaurants" header link (which would now lead to the admin sign-in) was removed. There is still no public restaurant list.
+- No database, policy, role, route-template or EF change. `docs/agents.md` rule "check git status first": the tree was clean before this change.
+- Code and documentation discrepancies: `security.md` says no page serves `/{slug}/login`, but `Startup.cs` maps `{slug}/login` to `Restaurants/LocationLogin`. Not changed here; verify at runtime.
+
 ## Image sourcing utility (2026-12-05)
 
 - **Built:** No (the script has not been run; the build sandbox has no internet access).

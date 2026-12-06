@@ -260,7 +260,7 @@ namespace DineBook.Web.Pages.Reservations
         {
             Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
             if (Restaurant is null || !Restaurant.IsActive)
-                return NotFound();
+                return RestaurantNotFound();
 
             // Only customers of this restaurant can open a booking
             if (!IsCustomerOf(Restaurant.Id))

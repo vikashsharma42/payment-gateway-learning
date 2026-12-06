@@ -78,7 +78,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return NotFound();
+                return TenantNotFound(Restaurant);
 
             // Booking is for customers. Admin, manager and staff accounts go to their own dashboard.
             if (IsTeamAccount)
@@ -97,7 +97,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return NotFound();
+                return TenantNotFound(Restaurant);
 
             // Booking is for customers. Admin, manager and staff accounts go to their own dashboard.
             if (IsTeamAccount)

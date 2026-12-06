@@ -49,7 +49,7 @@ Startup fails fast (options are validated on start) when `Cashfree:AppId` or `Ca
 dotnet run --project DineBook.Web
 ```
 
-Open a restaurant by its slug, for example `https://localhost:7080/spice-garden` (it redirects to the default location). The root address `/` answers 404 on purpose.
+Open a restaurant by its slug, for example `https://localhost:7080/spice-garden` (it redirects to the default location). The root address `/` is the platform entry point: it redirects to `/Admin/Login` (signed out) or to the admin dashboard (signed-in administrator); see "Root URL and tenant routes" below.
 
 HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 
@@ -81,7 +81,7 @@ The check available today is `dotnet build`: `DineBook.Application`, `Domain`, `
 Run these against the published site (not `localhost` when a proxy sits in front). They need a server, so they were not run by the documentation audit.
 
 - Compression: `curl -sI -H "Accept-Encoding: br, gzip" https://<host>/css/site.css` must show `content-encoding: br`. Run again with `Accept-Encoding: gzip` only and expect `gzip`. Also check an SVG such as `/img/dishes/samosa.svg`. There must be exactly one `content-encoding` line. If one appears twice or a proxy adds its own, turn the proxy's compression off (see [architecture.md](architecture.md)).
-- Cache: `curl -sI https://<host>/css/site.css?v=<hash>` must show `max-age=31536000, immutable`. A signed-in page (for example `/Customer/Reservations`, with a cookie) must show `Cache-Control: no-store`. An anonymous page such as `/Directory` must show `private, no-cache`. `/Admin/Users` keeps its own `no-store`.
+- Cache: `curl -sI https://<host>/css/site.css?v=<hash>` must show `max-age=31536000, immutable`. A signed-in page (for example `/Customer/Reservations`, with a cookie) must show `Cache-Control: no-store`. An anonymous page such as a location page (`/{slug}/{locationSlug}`) must show `private, no-cache`. `/Admin/Users` keeps its own `no-store`.
 
 ## Real user monitoring (local)
 
@@ -109,6 +109,26 @@ Not yet run by the agent: the .NET build, the SQL script, the browser steps abov
 4. **Check the pages:** sign-in (`/{restaurant}/{location}/login`) and register (`/{restaurant}/Registration`) must show different pictures; administrator sign-in (`/admin/login`) shows the dashboard picture; a restaurant's Location page shows its own picture (or the shared hero when it has none); a menu shows a dish picture for each dish, and the default picture when a dish has none.
 5. **Flag icons (still SVG):** the phone field uses `img/flags/<code>.svg`. To change them to GIF on a Mac with `librsvg` (`brew install librsvg`): `for f in wwwroot/img/flags/*.svg; do rsvg-convert -w 40 -h 30 "$f" -o "${f%.svg}.gif"; done`, then change `phone-field.js` to `'.gif'`, check the phone field on the registration page, and delete the SVG flags.
 
+## Root URL and tenant routes (manual, not run)
+
+Not run: the agent that wrote this change had no .NET SDK. Run after your build. Use a real restaurant slug and one of its location slugs; `nope` stands for any address that does not exist.
+
+| # | Steps | Expected |
+|---|-------|----------|
+| 1 | Signed out, open `https://localhost:7080/` | 302 to `/Admin/Login`. No "couldn't find a restaurant" page |
+| 2 | Sign in at `/Admin/Login`, then open `/` | 302 to `/Admin/Dashboard` |
+| 3 | Signed out, open `/Admin/Dashboard` | Still sent to `/Admin/Login` (policy `AdminOnly` unchanged) |
+| 4 | Signed in as a customer, open `/` | 302 to that customer's own restaurant (`/{slug}`, then its default location) |
+| 5 | Signed in as staff or a manager, open `/` | 302 to `/Staff/Dashboard` |
+| 6 | Open `/{slug}` and `/{slug}/{locationSlug}` | Restaurant redirects to a location; the location page loads |
+| 7 | Open `/nope`, `/nope/{locationSlug}`, `/nope/{locationSlug}/menu`, `/nope/{locationSlug}/book`, `/nope/{locationSlug}/login`, `/nope/Registration` | Each: status 404, page "We couldn't find a restaurant at this address", no header links |
+| 8 | Open `/{slug}/nope`, `/{slug}/nope/menu`, `/{slug}/nope/book`, `/{slug}/nope/login` | Each: status 404, page "We couldn't find that location at {restaurant name}" with a button to the restaurant. Not the restaurant page from step 7 |
+| 9 | Close a location (Manager > Locations), then open its address | Location 404 (step 8). Re-open it afterwards |
+| 10 | After step 7, open any page with the header (for example `/Admin/Login`) | The header does not link to `nope`: the unresolved slug was not remembered in the `DineBook.Restaurant` cookie |
+| 11 | Two customers A and B of the same restaurant. A makes a booking. Signed in as B, open `/{slug}/{locationSlug}/Reservations/{A's code}` and `/Deposit` | Both 404 |
+| 12 | Signed in as A, open A's booking with a wrong location slug in the address | Redirected to the booking's own location (unchanged) |
+| 13 | Booking and food-order flow at one location: book, pay deposit, pre-order, checkout | Works as before |
+
 ## Errors and validation (manual)
 
 There is no test project (see Automated tests). After your build, check these by hand:
@@ -127,7 +147,7 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 
 | Feature | Steps | Expected |
 |---------|-------|----------|
-| Restaurant pages | Open `/{slug}`, a location, its menu | `/{slug}` redirects to a location; pages load; `/` is 404 |
+| Restaurant pages | Open `/{slug}`, a location, its menu | `/{slug}` redirects to a location; pages load; `/` redirects (see "Root URL and tenant routes") |
 | Register and sign in | `/{slug}/Registration`, then `/{slug}/{locationSlug}/login` | Customer lands on the location |
 | Admin sign-in | `/admin/login` | Admin enters; a customer is refused |
 | Booking | `/{slug}/{locationSlug}/book`: date, guests, time | Booking code, then deposit page |
