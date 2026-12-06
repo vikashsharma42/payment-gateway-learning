@@ -1,4 +1,5 @@
 using DineBook.Domain.Abstractions;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,11 +7,12 @@ using System.Linq;
 namespace DineBook.Domain.Entities
 {
     // The booking settings of one location (one row in LocationSetting, one-to-one with Location).
-    // Every limit, the booking advance and the cancellation charge are typed columns. Table sizes are child rows (LocationTableSize).
+    // Every limit is a typed column. Table sizes and deposit rules are child rows (LocationTableSize, LocationDepositRule).
     // Saved through Location.ApplyBookingPolicy, which only accepts a LocationBookingPolicy (already checked).
     public class LocationSetting : Entity
     {
         private readonly List<LocationTableSize> _tableSizes = [];
+        private readonly List<LocationDepositRule> _depositRules = [];
 
         private LocationSetting()
         {
@@ -37,12 +39,6 @@ namespace DineBook.Domain.Entities
 
         public int MaxCombinedTables { get; private set; }
 
-        // Booking deposit in rupees. Zero means the location takes bookings without a deposit.
-        public decimal AdvanceAmount { get; private set; }
-
-        // Kept from the deposit when a booking is cancelled. The rest is refunded.
-        public decimal CancellationCharge { get; private set; }
-
         // Least food per food order at a private dining room
         public decimal PrivateDiningMinimumFoodOrder { get; private set; }
 
@@ -50,7 +46,9 @@ namespace DineBook.Domain.Entities
 
         public virtual IReadOnlyCollection<LocationTableSize> TableSizes => _tableSizes.AsReadOnly();
 
-        // Replaces every value. The table sizes are replaced as a whole.
+        public virtual IReadOnlyCollection<LocationDepositRule> DepositRules => _depositRules.AsReadOnly();
+
+        // Replaces every value. The table sizes and deposit rules are replaced as a whole.
         internal void Apply(LocationBookingPolicy policy)
         {
             MaxGuestsPerBooking = policy.MaxGuestsPerBooking;
@@ -59,13 +57,15 @@ namespace DineBook.Domain.Entities
             PrivateDiningMinSeats = policy.PrivateDiningMinSeats;
             PrivateDiningMaxSeats = policy.PrivateDiningMaxSeats;
             MaxCombinedTables = policy.MaxCombinedTables;
-            AdvanceAmount = policy.AdvanceAmount;
-            CancellationCharge = policy.CancellationCharge;
             PrivateDiningMinimumFoodOrder = policy.PrivateDiningMinimumFoodOrder;
 
             _tableSizes.Clear();
             foreach (var size in policy.TableSizes)
                 _tableSizes.Add(new LocationTableSize(size.Seats, size.MinimumFoodOrder));
+
+            _depositRules.Clear();
+            foreach (var rule in policy.DepositRules)
+                _depositRules.Add(new LocationDepositRule(rule));
         }
 
         public LocationBookingPolicy ToPolicy() =>
@@ -76,10 +76,9 @@ namespace DineBook.Domain.Entities
                 PrivateDiningMinSeats,
                 PrivateDiningMaxSeats,
                 MaxCombinedTables,
-                AdvanceAmount,
-                CancellationCharge,
                 PrivateDiningMinimumFoodOrder,
-                _tableSizes.Select(t => new TableSizeOption(t.Seats, t.MinimumFoodOrder)));
+                _tableSizes.Select(t => new TableSizeOption(t.Seats, t.MinimumFoodOrder)),
+                _depositRules.Select(r => new DepositRuleOption(r.Kind, r.MinGuests, r.MaxGuests, r.BaseAmount, r.AdvancePercent, r.CancellationPercent)));
     }
 
     // One seat count a standard table at a location may have (LocationTableSize). One row per size.
@@ -104,6 +103,44 @@ namespace DineBook.Domain.Entities
 
         // Least food per food order at a table of this size
         public decimal MinimumFoodOrder { get; private set; }
+
+        public virtual LocationSetting LocationSetting { get; private set; }
+    }
+
+    // The deposit rule of one reservation kind and guest band (LocationDepositRule). One row per band.
+    // Advance = BaseAmount x AdvancePercent / 100. Cancellation charge = Advance x CancellationPercent / 100.
+    public class LocationDepositRule : Entity
+    {
+        private LocationDepositRule()
+        {
+            // EF Core constructor
+        }
+
+        internal LocationDepositRule(DepositRuleOption rule)
+        {
+            DomainValidation<DepositRuleOption>.Ensure(rule).IsNotNull();
+            Kind = rule.Kind;
+            MinGuests = rule.MinGuests;
+            MaxGuests = rule.MaxGuests;
+            BaseAmount = rule.BaseAmount;
+            AdvancePercent = rule.AdvancePercent;
+            CancellationPercent = rule.CancellationPercent;
+        }
+
+        public long LocationSettingId { get; internal set; }
+
+        public ReservationKind Kind { get; private set; }
+
+        public int MinGuests { get; private set; }
+
+        public int MaxGuests { get; private set; }
+
+        // Minimum booking value the percentages are taken from
+        public decimal BaseAmount { get; private set; }
+
+        public decimal AdvancePercent { get; private set; }
+
+        public decimal CancellationPercent { get; private set; }
 
         public virtual LocationSetting LocationSetting { get; private set; }
     }

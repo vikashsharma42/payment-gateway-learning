@@ -33,10 +33,12 @@ namespace DineBook.Web.Pages.Restaurants
         // Booking limits of the chosen location, saved by its manager (drives the guest stepper and the help text)
         public LocationBookingPolicy Policy { get; private set; }
 
-        // The booking deposit and cancellation charge of the chosen location, shown on the booking page
-        public decimal BookingAdvance => Policy?.AdvanceAmount ?? 0m;
+        // The booking deposit and cancellation charge for the chosen party size, shown on the booking page
+        public DepositQuote Deposit => Policy?.DepositFor(Input.Guests) ?? DepositQuote.None;
 
-        public decimal CancellationFee => Policy?.CancellationCharge ?? 0m;
+        public decimal BookingAdvance => Deposit.Advance;
+
+        public decimal CancellationFee => Deposit.CancellationCharge;
 
         // Restaurant and location from the address
         [BindProperty(SupportsGet = true)]

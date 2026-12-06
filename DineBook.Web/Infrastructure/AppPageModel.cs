@@ -27,8 +27,6 @@ namespace DineBook.Web.Infrastructure
 
         protected bool IsAuthenticated { get; private set; }
 
-        protected bool IsAdmin => IsAuthenticated && CurrentUserRole == UserRole.Admin;
-
         // True only when the signed-in account is a customer registered with this restaurant.
         // The sign-in cookie covers the whole site, so being signed in elsewhere must not open this restaurant's pages.
         protected bool IsCustomerOf(long restaurantId) =>

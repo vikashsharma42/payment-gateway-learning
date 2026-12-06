@@ -393,22 +393,42 @@ namespace DineBook.Application.Services
                 .Where(d => d.ReservationId.HasValue)
                 .ToDictionary(d => d.ReservationId!.Value);
 
+            // Deposits that were refunded, and the latest failed deposit attempt and its reason (for the customer label)
+            var refundedIds = (await _db.Payments.AsNoTracking()
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Refunded && p.ReservationId != null
+                    && ids.Contains(p.ReservationId.Value))
+                .Select(p => p.ReservationId!.Value)
+                .ToListAsync(ct)).ToHashSet();
+            var failedDeposits = await _db.Payments.AsNoTracking()
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Failed && p.ReservationId != null
+                    && ids.Contains(p.ReservationId.Value))
+                .OrderBy(p => p.FailedDateTime)
+                .Select(p => new { ReservationId = p.ReservationId!.Value, p.FailureReason })
+                .ToListAsync(ct);
+            var failureByReservation = failedDeposits
+                .GroupBy(f => f.ReservationId)
+                .ToDictionary(g => g.Key, g => g.Last().FailureReason);
+
             var now = DateTimeOffset.UtcNow;
             foreach (var reservationId in ids)
             {
                 depositByReservation.TryGetValue(reservationId, out var deposit);
+                failureByReservation.TryGetValue(reservationId, out var failure);
                 bills[reservationId] = BuildBill(
                     ordersByReservation[reservationId].ToList(),
                     deposit?.Held ?? 0m,
                     deposit?.Available ?? 0m,
-                    now);
+                    now,
+                    refundedIds.Contains(reservationId),
+                    failure);
             }
 
             return bills;
         }
 
         // One reservation's bill. depositHeld is shown as the advance paid; available is what food may use (same as checkout).
-        private static ReservationBill BuildBill(IReadOnlyList<Orders> orders, decimal depositHeld, decimal available, DateTimeOffset now)
+        private static ReservationBill BuildBill(IReadOnlyList<Orders> orders, decimal depositHeld, decimal available, DateTimeOffset now,
+            bool depositRefunded, PaymentFailureReason? depositFailure)
         {
             var allocation = AllocateAdvance(orders, available, now);
 
@@ -440,7 +460,9 @@ namespace DineBook.Application.Services
                 Math.Max(0m, available - advanceApplied),
                 previous,
                 Math.Max(0m, grandTotal - advanceApplied - previous),
-                lines);
+                lines,
+                depositRefunded,
+                depositFailure);
         }
 
         // Marks an order paid from the advance alone, when the advance covers all of it. No Cashfree payment is created.
@@ -785,7 +807,7 @@ namespace DineBook.Application.Services
                 if (remote.IsPaid && IsExpectedAmount(payment, remote.OrderAmount, remote.Currency, "status check"))
                     await MarkPaidAsync(gatewayOrderId, ct);
                 else if (remote.IsCancelled)
-                    await MarkCancelledAsync(payment, ct);
+                    await MarkCancelledAsync(payment, PaymentFailureReason.Cancelled, ct);
                 else if (remote.Status == CashfreeOrderStatus.Active)
                     await TerminateIfAbandonedAsync(payment, gatewayOrderId, ct);
             }
@@ -806,15 +828,22 @@ namespace DineBook.Application.Services
             var attempts = await _gateway.GetPaymentAttemptStatusesAsync(gatewayOrderId, ct);
             var inProgress = attempts.Any(s => s is CashfreeAttemptStatus.Success or CashfreeAttemptStatus.Pending
                 or CashfreeAttemptStatus.NotAttempted or CashfreeAttemptStatus.Flagged);
-            if (inProgress || !attempts.Contains(CashfreeAttemptStatus.UserDropped))
+            if (inProgress)
                 return;
 
+            // The customer dropped the page, or every attempt was declined (failed or void)
+            var dropped = attempts.Contains(CashfreeAttemptStatus.UserDropped);
+            var declined = attempts.Any(s => s is CashfreeAttemptStatus.Failed or CashfreeAttemptStatus.Void);
+            if (!dropped && !declined)
+                return;
+
+            var reason = dropped ? PaymentFailureReason.Abandoned : PaymentFailureReason.Declined;
             var terminated = await _gateway.TerminateOrderAsync(gatewayOrderId, ct);
-            _logger.LogInformation("Payment {GatewayOrderId} abandoned by the customer; Cashfree reports {Status}", gatewayOrderId, terminated.Status);
+            _logger.LogInformation("Payment {GatewayOrderId} ended ({Reason}); Cashfree reports {Status}", gatewayOrderId, reason, terminated.Status);
 
             // TERMINATION_REQUESTED: the next status check sees TERMINATED and releases the booking
             if (terminated.Status == CashfreeOrderStatus.Terminated)
-                await MarkCancelledAsync(payment, ct);
+                await MarkCancelledAsync(payment, reason, ct);
         }
 
         // Cashfree cancelled or expired the payment before it was paid. The payment is failed. An unpaid deposit
@@ -827,6 +856,7 @@ namespace DineBook.Application.Services
 
             // Stop Cashfree from taking a payment for this order later. If a payment is still in progress, Cashfree refuses:
             // the order then stays open, and a payment that completes later is refunded by the deposit refund rules.
+            var reason = PaymentFailureReason.Cancelled;
             try
             {
                 await _gateway.TerminateOrderAsync(gatewayOrderId, ct);
@@ -835,15 +865,25 @@ namespace DineBook.Application.Services
             {
                 _logger.LogWarning(ex, "Could not terminate unpaid order {GatewayOrderId}", gatewayOrderId);
             }
+            catch (HttpRequestException ex)
+            {
+                // Cashfree unreachable: the order may still be open. A payment that completes later is confirmed by the webhook.
+                _logger.LogWarning(ex, "Gateway unreachable while closing order {GatewayOrderId}", gatewayOrderId);
+                reason = PaymentFailureReason.GatewayError;
+            }
 
-            await MarkCancelledAsync(payment, ct);
+            await MarkCancelledAsync(payment, reason, ct);
         }
 
-        private async Task MarkCancelledAsync(Payment payment, CancellationToken ct)
+        private async Task MarkCancelledAsync(Payment payment, PaymentFailureReason reason, CancellationToken ct)
         {
+            var failedAt = DateTimeOffset.UtcNow;
             await _db.Payments
                 .Where(p => p.Id == payment.Id && p.Status == PaymentStatus.Pending)
-                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, PaymentStatus.Failed), ct);
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.Status, PaymentStatus.Failed)
+                    .SetProperty(p => p.FailureReason, reason)
+                    .SetProperty(p => p.FailedDateTime, failedAt), ct);
             await _db.Entry(payment).ReloadAsync(ct); // show the stored status, not the stale Pending one
 
             if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null || payment.ReservationId is not long reservationId)

@@ -2,9 +2,10 @@
     DineBook CREATE-ONLY schema script, matching the current Domain (DineBook.Domain)
     and the EF Core mapping (DineBook.Infrastructure/Database/Configurations).
 
-    Tables (11):
-      ApplicationUser, Restaurant, Location, Table, MenuCategory, MenuItem,
-      Reservation, Orders, OrderItem, Payment, SecurityEvent
+    Tables (16 with the logs):
+      ApplicationUser, Restaurant, Location, LocationSetting, LocationTableSize, LocationDepositRule, Table,
+      MenuCategory, MenuItem, Reservation, ReservationTable, Orders, OrderItem, Payment, SecurityEvent,
+      PageViewMetric, ApiCallMetric, ClientScriptError
 
     Mapping notes:
     - Address (Location) and Money (MenuItem.Price, OrderItem.UnitPrice, Payment.Amount)
@@ -18,6 +19,10 @@
     - Customer details for a booking come from ApplicationUser (Reservation.ApplicationUserId).
     - A Payment belongs to a food order (OrderId) or to a booking (ReservationId, the booking deposit).
       AdvanceApplied is the deposit used on a food payment; RefundedAmount is the amount refunded so far.
+    - Deposits: LocationDepositRule holds the percentages per reservation kind and guest band.
+      Advance = BaseAmount x AdvancePercent / 100; cancellation charge = Advance x CancellationPercent / 100.
+      Reservation.DepositAmount and CancellationCharge are the amounts saved when the booking is made.
+    - Payment.FailureReason (Declined, Abandoned, GatewayError, Cancelled) and FailedDateTime are set when a payment fails.
 
     IMPORTANT:
     - Run this only against the DineBook database, on a database with none of these tables.
@@ -38,7 +43,7 @@ IF EXISTS
     SELECT 1 FROM sys.tables
     WHERE schema_id = SCHEMA_ID(N'dbo')
       AND name IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                   N'LocationSetting', N'LocationTableSize', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                   N'LocationSetting', N'LocationTableSize', N'LocationDepositRule', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 )
     THROW 51002, 'One or more DineBook tables already exist. Do not rerun this script on a partly created schema.', 1;
 
@@ -123,7 +128,7 @@ BEGIN TRY
     );
 
     /* LocationSetting: booking settings of one location (one row per location, one-to-one with Location).
-       The Domain checks that the limits fit together. The database checks that values are at least 1 and that the cancellation charge is no more than the deposit. */
+       The Domain checks that the limits fit together. The deposit rules are in LocationDepositRule. */
     CREATE TABLE dbo.LocationSetting
     (
         Id                    BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationSetting PRIMARY KEY,
@@ -134,8 +139,6 @@ BEGIN TRY
         PrivateDiningMinSeats INT           NOT NULL,
         PrivateDiningMaxSeats INT           NOT NULL,
         MaxCombinedTables     INT           NOT NULL,
-        AdvanceAmount         DECIMAL(18,2) NOT NULL,
-        CancellationCharge    DECIMAL(18,2) NOT NULL,
         PrivateDiningMinimumFoodOrder DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationSetting_PrivateDiningMinimumFoodOrder DEFAULT (0),
         CONSTRAINT FK_LocationSetting_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id) ON DELETE CASCADE,
         CONSTRAINT CK_LocationSetting_MaxGuests CHECK (MaxGuestsPerBooking >= 1),
@@ -143,11 +146,30 @@ BEGIN TRY
         CONSTRAINT CK_LocationSetting_MaxParty CHECK (MaxPartyGuests >= 1),
         CONSTRAINT CK_LocationSetting_PrivateMin CHECK (PrivateDiningMinSeats >= 1),
         CONSTRAINT CK_LocationSetting_PrivateMax CHECK (PrivateDiningMaxSeats >= 1),
-        CONSTRAINT CK_LocationSetting_Combined CHECK (MaxCombinedTables >= 1),
-        CONSTRAINT CK_LocationSetting_Advance CHECK (AdvanceAmount >= 0),
-        CONSTRAINT CK_LocationSetting_Cancellation CHECK (CancellationCharge >= 0 AND CancellationCharge <= AdvanceAmount)
+        CONSTRAINT CK_LocationSetting_Combined CHECK (MaxCombinedTables >= 1)
     );
     CREATE UNIQUE INDEX UX_LocationSetting_Location ON dbo.LocationSetting (LocationId);
+
+    /* LocationDepositRule: the deposit of one reservation kind and guest band at a location, one row per band.
+       Advance = BaseAmount x AdvancePercent / 100. Cancellation charge = Advance x CancellationPercent / 100.
+       The Domain checks that bands of one kind do not overlap and lie inside that kind's party range. */
+    CREATE TABLE dbo.LocationDepositRule
+    (
+        Id                    BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationDepositRule PRIMARY KEY,
+        LocationSettingId     BIGINT        NOT NULL,
+        Kind                  NVARCHAR(20)  NOT NULL,
+        MinGuests             INT           NOT NULL,
+        MaxGuests             INT           NOT NULL,
+        BaseAmount            DECIMAL(18,2) NOT NULL,
+        AdvancePercent        DECIMAL(5,2)  NOT NULL,
+        CancellationPercent   DECIMAL(5,2)  NOT NULL,
+        CONSTRAINT FK_LocationDepositRule_LocationSetting FOREIGN KEY (LocationSettingId) REFERENCES dbo.LocationSetting (Id) ON DELETE CASCADE,
+        CONSTRAINT CK_LocationDepositRule_Kind CHECK (Kind IN (N'Standard', N'LargeParty', N'FamilyParty')),
+        CONSTRAINT CK_LocationDepositRule_Guests CHECK (MinGuests >= 1 AND MaxGuests >= MinGuests),
+        CONSTRAINT CK_LocationDepositRule_Base CHECK (BaseAmount >= 0),
+        CONSTRAINT CK_LocationDepositRule_Percents CHECK (AdvancePercent BETWEEN 0 AND 100 AND CancellationPercent BETWEEN 0 AND 100)
+    );
+    CREATE UNIQUE INDEX UX_LocationDepositRule_Setting_Kind_Min ON dbo.LocationDepositRule (LocationSettingId, Kind, MinGuests);
 
     /* LocationTableSize: the standard table sizes of a location's settings, one row per size. */
     CREATE TABLE dbo.LocationTableSize
@@ -254,7 +276,7 @@ BEGIN TRY
         CONSTRAINT FK_Reservation_Table FOREIGN KEY (TableId) REFERENCES dbo.[Table] (Id),
         CONSTRAINT CK_Reservation_Guests CHECK (Guests >= 1),
         CONSTRAINT CK_Reservation_Duration CHECK (DurationMinutes >= 30),
-        CONSTRAINT CK_Reservation_Deposit CHECK (DepositAmount >= 0 AND (Kind = N'Standard' OR DepositAmount = 0)),
+        CONSTRAINT CK_Reservation_Deposit CHECK (DepositAmount >= 0),
         CONSTRAINT CK_Reservation_CancellationCharge CHECK (CancellationCharge >= 0 AND CancellationCharge <= DepositAmount),
         CONSTRAINT CK_Reservation_MinimumFoodOrder CHECK (MinimumFoodOrder >= 0),
         CONSTRAINT CK_Reservation_Status CHECK (Status IN (N'Confirmed', N'Seated', N'Completed', N'Cancelled', N'NoShow', N'PendingPayment', N'AwaitingManagerConfirmation')),
@@ -342,6 +364,8 @@ BEGIN TRY
         TransactionId     NVARCHAR(100)    NULL,
         PaymentMethod     NVARCHAR(50)     NULL,
         PaidDateTime      DATETIMEOFFSET   NULL,
+        FailureReason     NVARCHAR(20)     NULL,
+        FailedDateTime    DATETIMEOFFSET   NULL,
         Status            NVARCHAR(20)     NOT NULL,
         CreatedDateTime   DATETIMEOFFSET   NOT NULL,
         CreatedBy         NVARCHAR(256)    NULL,
@@ -353,7 +377,8 @@ BEGIN TRY
         CONSTRAINT CK_Payment_Amount CHECK (Amount_Amount >= 0 AND (Amount_Amount > 0 OR AdvanceApplied > 0)),
         CONSTRAINT CK_Payment_AdvanceApplied CHECK (AdvanceApplied >= 0),
         CONSTRAINT CK_Payment_RefundedAmount CHECK (RefundedAmount >= 0),
-        CONSTRAINT CK_Payment_Status CHECK (Status IN (N'Pending', N'Paid', N'Failed', N'Refunded'))
+        CONSTRAINT CK_Payment_Status CHECK (Status IN (N'Pending', N'Paid', N'Failed', N'Refunded')),
+        CONSTRAINT CK_Payment_FailureReason CHECK (FailureReason IS NULL OR FailureReason IN (N'Declined', N'Abandoned', N'GatewayError', N'Cancelled'))
     );
     CREATE UNIQUE INDEX IX_Payment_GatewayOrderId ON dbo.Payment (GatewayOrderId);
     CREATE UNIQUE INDEX IX_Payment_IdempotencyKey ON dbo.Payment (IdempotencyKey) WHERE IdempotencyKey IS NOT NULL;
@@ -439,6 +464,6 @@ SELECT TABLE_SCHEMA, TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE = 'BASE TABLE'
   AND TABLE_NAME IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                     N'LocationSetting', N'LocationTableSize', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                     N'LocationSetting', N'LocationTableSize', N'LocationDepositRule', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
 ORDER BY TABLE_NAME;
 GO

@@ -221,6 +221,10 @@ namespace DineBook.Application.Services
                         ? "Sorry, no table is free at that time for your party size. Please try another time."
                         : $"Sorry, we can't seat a party of {request.Guests} at that time. Please try another time or call the restaurant.");
 
+                // The deposit is calculated now from the location's rule for this kind and party size, and saved on the booking.
+                // Later changes to the rules do not change this booking.
+                var quote = bookingPolicy.DepositFor(request.Guests);
+
                 var newReservation = new Reservation(
                     await NewCodeAsync(ct),
                     customer,
@@ -229,16 +233,16 @@ namespace DineBook.Application.Services
                     policy.DurationMinutes,
                     request.SpecialRequests,
                     kind,
-                    kind == ReservationKind.Standard ? bookingPolicy.AdvanceAmount : 0m,
-                    kind == ReservationKind.Standard ? bookingPolicy.CancellationCharge : 0m);
+                    quote.Advance,
+                    quote.CancellationCharge);
 
-                // With a deposit, a standard booking waits for payment. It is confirmed, and the table is kept, only when the deposit is paid.
-                if (kind == ReservationKind.Standard && bookingPolicy.RequiresAdvance)
-                    newReservation.AwaitDeposit();
-
-                // A party of 11 or more waits for the restaurant to confirm it. Its tables are held meanwhile. No deposit.
+                // A party of 11 or more waits for the restaurant to confirm it. Its tables are held meanwhile.
+                // TODO: a deposit on a large or family party is saved but not yet collected (see changelog).
                 if (kind != ReservationKind.Standard)
                     newReservation.AwaitManagerConfirmation();
+                // With a deposit, the booking waits for payment. It is confirmed, and the table is kept, only when the deposit is paid.
+                else if (quote.RequiresAdvance)
+                    newReservation.AwaitDeposit();
 
                 // The restaurant checks the tables and that the customer is registered with it
                 restaurant.AddReservation(pickedTables.Select(t => t.Id), newReservation);

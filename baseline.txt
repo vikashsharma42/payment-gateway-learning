@@ -18,37 +18,47 @@ Task 11: documentation brought in line with Tasks 8 to 10 (api, changelog, archi
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Task 12: payment return moved from the removed /Payment/Result page to My dining (/Customer/Reservations?order_id=...); Result page and PaymentResultQuery deleted; return URLs in Deposit and Checkout repointed.
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 13: a deposit payment that is declined, abandoned, cancelled or hits a gateway error stores its failure reason (PaymentFailureReason) and time on the Payment row; My dining shows "Deposit not paid: <reason>" instead of "Deposit refunded" for a cancelled booking that never paid a deposit; "Refunded" now needs a refunded deposit payment. Needs an EF migration (FailureReason, FailedDateTime on Payment).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 14: deposit is calculated per reservation kind and party size from LocationDepositRule rows (base amount, advance %, cancellation %), saved on the booking when it is made; LocationSetting.AdvanceAmount and CancellationCharge removed; manager settings page edits the rules; a LargeParty or FamilyParty deposit is saved but not yet collected. Needs an EF migration.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 15: AppPageModel.UserId alias removed; pages use CurrentUserId (same value, no behaviour change).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Built: No for all tasks (no build or test was run; Tasks 6 and 7 verified by code reading only: no .NET SDK or NuGet access in the agent environment).
 Path                                                                                       Status    Changes
 ------------------------------------------------------------------------------------------------------------
 DineBook.Application/Configuration/DiningOptions.cs                                        Modified        1
 DineBook.Application/Configuration/DiningOptionsRegistration.cs                            Modified        1
-DineBook.Application/Services/Interface/IPaymentService.cs                                 Modified        2
+DineBook.Application/Services/Interface/IPaymentService.cs                                Modified  3
 DineBook.Application/Services/Interface/IReservationService.cs                             Modified        2
 DineBook.Application/Services/Interface/IRestaurantAdminService.cs                         Modified        2
-DineBook.Application/Services/PaymentService.cs                                            Modified        4
-DineBook.Application/Services/ReservationService.cs                                        Modified        3
+DineBook.Application/Services/PaymentService.cs                                           Modified  5
+DineBook.Application/Services/ReservationService.cs                                       Modified  4
 DineBook.Application/Services/RestaurantAdminService.cs                                    Modified        2
 DineBook.Application/Services/StaffLocationService.cs                                      Modified        2
 DineBook.Domain/Entities/Location.cs                                                       Modified        3
-DineBook.Domain/Entities/LocationBookingPolicy.cs                                          Created         2
-DineBook.Domain/Entities/LocationSetting.cs                                                Created         2
+DineBook.Domain/Entities/LocationBookingPolicy.cs                                         Created   3
+DineBook.Domain/Entities/LocationSetting.cs                                               Created   3
+DineBook.Domain/Entities/Payment.cs                                                       Modified  1
 DineBook.Domain/Entities/Reservation.cs                                                    Modified        2
 DineBook.Domain/Entities/ReservationPolicy.cs                                              Modified        1
 DineBook.Domain/Entities/ReservationRules.cs                                               Modified        3
 DineBook.Domain/Entities/ReservationTable.cs                                               Created         0
 DineBook.Domain/Entities/Restaurant.cs                                                     Modified        2
 DineBook.Domain/Entities/Table.cs                                                          Modified        2
+DineBook.Domain/Enums/PaymentFailureReason.cs                                             Created   1
 DineBook.Domain/Enums/ReservationKind.cs                                                   Created         1
 DineBook.Domain/Enums/ReservationStatus.cs                                                 Modified        1
 DineBook.Infrastructure/Database/ApplicationDbContext.cs                                   Modified        1
 DineBook.Infrastructure/Database/Configurations/LocationConfiguration.cs                   Modified        2
-DineBook.Infrastructure/Database/Configurations/LocationSettingConfiguration.cs            Created         1
+DineBook.Infrastructure/Database/Configurations/LocationDepositRuleConfiguration.cs       Created   1
+DineBook.Infrastructure/Database/Configurations/LocationSettingConfiguration.cs           Created   2
+DineBook.Infrastructure/Database/Configurations/PaymentConfiguration.cs                   Modified  1
 DineBook.Infrastructure/Database/Configurations/ReservationConfiguration.cs                Modified        1
 DineBook.Infrastructure/Database/Configurations/ReservationTableConfiguration.cs           Created         0
 DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql                        Modified        3
 DineBook.Infrastructure/Database/DB-Schema/party-bookings-upgrade.sql                      Created         2
-DineBook.Infrastructure/Database/DiningSeeder.cs                                           Modified        3
+DineBook.Infrastructure/Database/DiningSeeder.cs                                          Modified  4
 DineBook.Payments/Cashfree/CashfreeGateway.cs                                              Modified        1
 DineBook.Payments/Gateway/IPaymentGateway.cs                                               Modified        1
 DineBook.Payments/Gateway/PaymentResults.cs                                                Modified        1
@@ -56,37 +66,40 @@ DineBook.Web/Dtos/BookingDto.cs                                                 
 DineBook.Web/Dtos/NewTableDto.cs                                                           Modified        2
 DineBook.Web/Dtos/PaymentResultQuery.cs                                                    Deleted         1
 DineBook.Web/Helpers/StatusBadge.cs                                                        Modified        1
-DineBook.Web/Infrastructure/AppPageModel.cs                                                Modified        2
+DineBook.Web/Infrastructure/AppPageModel.cs                                               Modified  3
 DineBook.Web/Pages/Admin/Dashboard.cshtml                                                  Modified        1
 DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml                                         Modified        2
-DineBook.Web/Pages/Checkout.cshtml.cs                                                      Modified        1
-DineBook.Web/Pages/Customer/Reservations.cshtml                                            Modified        2
-DineBook.Web/Pages/Customer/Reservations.cshtml.cs                                         Modified        2
+DineBook.Web/Pages/Checkout.cshtml.cs                                                     Modified  2
+DineBook.Web/Pages/Customer/Payments.cshtml.cs                                            Modified  1
+DineBook.Web/Pages/Customer/Reservations.cshtml                                           Modified  3
+DineBook.Web/Pages/Customer/Reservations.cshtml.cs                                        Modified  4
 DineBook.Web/Pages/Directory.cshtml                                                        Deleted         5
 DineBook.Web/Pages/Directory.cshtml.cs                                                     Deleted         2
 DineBook.Web/Pages/Error.cshtml                                                            Modified        2
 DineBook.Web/Pages/Logout.cshtml                                                           Modified        1
 DineBook.Web/Pages/Manager/Dashboard.cshtml                                                Modified        1
+DineBook.Web/Pages/Manager/ManagerPageModel.cs                                            Modified  1
 DineBook.Web/Pages/Manager/Reservations.cshtml                                             Modified        1
 DineBook.Web/Pages/Manager/Reservations.cshtml.cs                                          Modified        1
-DineBook.Web/Pages/Manager/Tables.cshtml                                                   Modified        3
-DineBook.Web/Pages/Manager/Tables.cshtml.cs                                                Modified        5
+DineBook.Web/Pages/Manager/Tables.cshtml                                                  Modified  4
+DineBook.Web/Pages/Manager/Tables.cshtml.cs                                               Modified  6
 DineBook.Web/Pages/Payments/Result.cshtml                                                  Deleted         3
 DineBook.Web/Pages/Payments/Result.cshtml.cs                                               Deleted         3
-DineBook.Web/Pages/Reservations/Deposit.cshtml.cs                                          Modified        3
+DineBook.Web/Pages/Reservations/Deposit.cshtml.cs                                         Modified  4
 DineBook.Web/Pages/Reservations/Details.cshtml                                             Modified        1
-DineBook.Web/Pages/Reservations/Details.cshtml.cs                                          Modified        2
+DineBook.Web/Pages/Reservations/Details.cshtml.cs                                         Modified  3
 DineBook.Web/Pages/Restaurants/Book.cshtml                                                 Modified        4
-DineBook.Web/Pages/Restaurants/Book.cshtml.cs                                              Modified        4
-DineBook.Web/Pages/Restaurants/Bookings.cshtml.cs                                          Modified        2
+DineBook.Web/Pages/Restaurants/Book.cshtml.cs                                             Modified  6
+DineBook.Web/Pages/Restaurants/Bookings.cshtml.cs                                         Modified  3
 DineBook.Web/Pages/Restaurants/Index.cshtml                                                Modified        1
 DineBook.Web/Pages/Restaurants/Index.cshtml.cs                                             Modified        2
 DineBook.Web/Pages/Restaurants/Location.cshtml                                             Modified        3
-DineBook.Web/Pages/Restaurants/Location.cshtml.cs                                          Modified        4
+DineBook.Web/Pages/Restaurants/Location.cshtml.cs                                         Modified  5
 DineBook.Web/Pages/Restaurants/LocationLogin.cshtml                                        Modified        1
 DineBook.Web/Pages/Restaurants/LocationLogin.cshtml.cs                                     Modified        2
 DineBook.Web/Pages/Restaurants/Menu.cshtml.cs                                              Modified        2
-DineBook.Web/Pages/Restaurants/Profile.cshtml.cs                                           Modified        2
+DineBook.Web/Pages/Restaurants/OrderDetails.cshtml.cs                                     Modified  1
+DineBook.Web/Pages/Restaurants/Profile.cshtml.cs                                          Modified  3
 DineBook.Web/Pages/Restaurants/Registration.cshtml                                         Modified        1
 DineBook.Web/Pages/Restaurants/Registration.cshtml.cs                                      Modified        2
 DineBook.Web/Pages/Shared/_Layout.cshtml                                                   Modified       10
@@ -94,6 +107,10 @@ DineBook.Web/Pages/Shared/_LocationNotFound.cshtml                              
 DineBook.Web/Pages/Shared/_RestaurantNotFound.cshtml                                       Deleted         2
 DineBook.Web/Pages/Shared/_SidebarNav.cshtml                                               Modified        1
 DineBook.Web/Pages/Staff/Dashboard.cshtml                                                  Modified        1
+DineBook.Web/Pages/Staff/Dashboard.cshtml.cs                                              Modified  1
+DineBook.Web/Pages/Staff/Index.cshtml.cs                                                  Modified  1
+DineBook.Web/Pages/Staff/Orders.cshtml.cs                                                 Modified  1
+DineBook.Web/Pages/Staff/Reservations.cshtml.cs                                           Modified  1
 DineBook.Web/Startup.cs                                                                    Modified        2
 DineBook.Web/wwwroot/css/site.css                                                          Modified       10
 DineBook.Web/wwwroot/img/auth/admin-login.webp                                             Deleted         1
@@ -152,7 +169,7 @@ baseline.txt                                                                    
 docs/agents.md                                                                             Modified        2
 docs/api.md                                                                                Modified        7
 docs/architecture.md                                                                       Modified        5
-docs/changelog.md                                                                          Modified        8
+docs/changelog.md                                                                         Modified  11
 docs/database.md                                                                           Modified        3
 docs/gateway.md                                                                            Created         3
 docs/prd.md                                                                                Modified        4
@@ -163,4 +180,4 @@ docs/testing.md                                                                 
 tools/image-sourcing/Get-DineBookImages.ps1                                                Created         1
 tools/image-sourcing/README.md                                                             Created         1
 
-Total files: 141
+Total files: 152

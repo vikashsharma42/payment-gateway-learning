@@ -102,6 +102,11 @@ namespace DineBook.Domain.Entities
 
         public PaymentStatus Status { get; private set; }
 
+        // Why the payment failed (null unless Status is Failed) and when it was recorded
+        public PaymentFailureReason? FailureReason { get; private set; }
+
+        public DateTimeOffset? FailedDateTime { get; private set; }
+
         // Cashfree payment id (the transaction id) and payment method (for example upi or credit_card).
         // Set once the gateway confirms the payment. Null for a booking-advance settlement or when not yet known.
         public string TransactionId { get; private set; }
@@ -158,11 +163,14 @@ namespace DineBook.Domain.Entities
             }
         }
 
-        public void MarkAsFailed()
+        // Records the failure and its reason. A paid payment never fails.
+        public void MarkAsFailed(PaymentFailureReason reason)
         {
             DomainValidation<PaymentStatus>.Ensure(Status).IsNotEqualTo(PaymentStatus.Paid);
 
             Status = PaymentStatus.Failed;
+            FailureReason = reason;
+            FailedDateTime = DateTimeOffset.UtcNow;
         }
 
         // Records the refund id before calling the gateway. Only paid payments can be refunded.

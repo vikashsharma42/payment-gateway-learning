@@ -1,14 +1,14 @@
-using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
-using DineBook.Domain.Enums;
-using DineBook.Web.Infrastructure;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using DineBook.Application.Services.Interface;
+using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
+using DineBook.Web.Infrastructure;
 
 namespace DineBook.Web.Pages.Customer
 {
@@ -114,17 +114,31 @@ namespace DineBook.Web.Pages.Customer
         public ReservationOrderBill LineFor(ReservationBill bill, Orders order) =>
             bill.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId);
 
-        // Booking advance: paid, refunded (cancelled after the deposit), or not required
+        // Booking advance: paid, refunded (cancelled after the deposit was paid), failed (the deposit payment ended
+        // without money taken, see DepositFailureLabel), not paid, or not required
         private static string AdvanceStatus(Reservation booking, ReservationBill bill, decimal bookingAdvance)
         {
             if (bill.BookingAdvancePaid > 0m)
                 return "Paid";
 
-            if (booking.Status == ReservationStatus.Cancelled)
+            if (bill.DepositRefunded)
                 return "Refunded";
+
+            if (bill.DepositFailure is not null)
+                return "Failed";
 
             return bookingAdvance > 0m ? "Not paid" : "Not required";
         }
+
+        // Customer-facing reason for a deposit that was not paid
+        public static string DepositFailureLabel(PaymentFailureReason? reason) => reason switch
+        {
+            PaymentFailureReason.Declined => "declined by the bank or card",
+            PaymentFailureReason.Abandoned => "payment page was closed",
+            PaymentFailureReason.GatewayError => "network or gateway error, no money taken",
+            PaymentFailureReason.Cancelled => "payment was cancelled",
+            _ => "payment was not completed"
+        };
 
         // Marks an order paid from the booking advance alone, when the advance covers all of it (no Cashfree payment)
         public async Task<IActionResult> OnPostSettleAdvanceAsync(Guid orderId, CancellationToken ct)

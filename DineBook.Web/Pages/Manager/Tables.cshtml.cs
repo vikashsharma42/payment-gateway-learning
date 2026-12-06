@@ -1,5 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -72,10 +73,9 @@ namespace DineBook.Web.Pages.Manager
             int privateDiningMinSeats,
             int privateDiningMaxSeats,
             int maxCombinedTables,
-            decimal advanceAmount,
-            decimal cancellationCharge,
             decimal privateDiningMinimumFoodOrder,
             string sizes,
+            string depositRules,
             CancellationToken ct) =>
             RunAsync(
                 ws => Admin.SetLocationBookingPolicyAsync(
@@ -88,10 +88,9 @@ namespace DineBook.Web.Pages.Manager
                         privateDiningMinSeats,
                         privateDiningMaxSeats,
                         maxCombinedTables,
-                        advanceAmount,
-                        cancellationCharge,
                         privateDiningMinimumFoodOrder,
-                        ParseTableSizes(sizes)),
+                        ParseTableSizes(sizes),
+                        ParseDepositRules(depositRules)),
                     ct),
                 "Booking settings saved.",
                 ct);
@@ -128,6 +127,39 @@ namespace DineBook.Web.Pages.Manager
             }
 
             return sizes.AsReadOnly();
+        }
+
+        // One deposit rule per line: "kind, fewest guests, most guests, base amount, advance %, cancellation %".
+        // For example "Standard, 1, 10, 1500, 40, 20". Blank lines are skipped. Text that does not fit is refused here.
+        [SuppressMessage("Performance", "CA1859:Use concrete types when possible for improved performance",
+            Justification = "IReadOnlyList is the intended return type (API design choice). Do not change it to a concrete type.")]
+        private static IReadOnlyList<DepositRuleOption> ParseDepositRules(string text)
+        {
+            var lines = (text ?? string.Empty).Split('\n');
+            var rules = new List<DepositRuleOption>();
+
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i].Trim();
+                if (line.Length == 0)
+                    continue;
+
+                var parts = line.Split(',').Select(p => p.Trim()).ToArray();
+                if (parts.Length != 6
+                    || !Enum.TryParse<ReservationKind>(parts[0], true, out var kind)
+                    || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var fromGuests)
+                    || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var toGuests)
+                    || !decimal.TryParse(parts[3], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var baseAmount)
+                    || !decimal.TryParse(parts[4], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var advancePercent)
+                    || !decimal.TryParse(parts[5], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var cancellationPercent))
+                {
+                    throw new DomainException($"Deposit line {i + 1} (\"{line}\") must read \"kind, fewest guests, most guests, base amount, advance %, cancellation %\", for example \"Standard, 1, 10, 1500, 40, 20\".");
+                }
+
+                rules.Add(new DepositRuleOption(kind, fromGuests, toGuests, baseAmount, advancePercent, cancellationPercent));
+            }
+
+            return rules.AsReadOnly();
         }
     }
 }

@@ -10,6 +10,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(Payment));
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
+            builder.Property(x => x.FailureReason).HasConversion<string>().HasMaxLength(20);
 
             // Amount is a Money value object, stored as Amount_Amount and Amount_Currency
             builder.OwnsOne(x => x.Amount, a => ValueObjectMappings.MapMoney(a));

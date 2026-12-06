@@ -41,10 +41,12 @@ namespace DineBook.Web.Pages.Restaurants
         // Booking limits of this location, saved by its manager
         public LocationBookingPolicy Policy { get; private set; }
 
-        // The booking deposit and cancellation charge of this location
-        public decimal BookingAdvance => Policy?.AdvanceAmount ?? 0m;
+        // The booking deposit and cancellation charge of a party of one (the smallest party), shown before a party size is chosen
+        public DepositQuote Deposit => Policy?.DepositFor(1) ?? DepositQuote.None;
 
-        public decimal CancellationFee => Policy?.CancellationCharge ?? 0m;
+        public decimal BookingAdvance => Deposit.Advance;
+
+        public decimal CancellationFee => Deposit.CancellationCharge;
 
         // Whether the restaurant is open right now, and a short line such as "Open now · until 11:00 PM"
         public bool IsOpenNow { get; private set; }

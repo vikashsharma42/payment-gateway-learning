@@ -69,6 +69,10 @@ else
                             {
                                 <span class="badge text-bg-light border">Deposit @stay.AdvanceStatus.ToLowerInvariant()</span>
                             }
+                            else if (stay.AdvanceStatus == "Failed")
+                            {
+                                <span class="badge text-bg-danger-subtle border">Deposit not paid: @DineBook.Web.Pages.Customer.ReservationsModel.DepositFailureLabel(stay.Bill.DepositFailure)</span>
+                            }
                         </div>
                         <p class="mb-1 mt-1">
                             <span class="visually-hidden">@booking.StartsAt.ToString("dddd, dd MMMM yyyy") at </span>

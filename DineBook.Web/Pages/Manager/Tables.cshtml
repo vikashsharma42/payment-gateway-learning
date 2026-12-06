@@ -134,16 +134,6 @@ else
                             <label class="form-label" for="max-combined">Most tables a large party may combine</label>
                             <input id="max-combined" name="maxCombinedTables" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxCombinedTables" required />
                         </div>
-                        <div class="col-sm-6">
-                            <label class="form-label" for="advance-amount">Booking deposit (₹)</label>
-                            <input id="advance-amount" name="advanceAmount" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.AdvanceAmount ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
-                            <div class="form-text">Paid by a standard booking and taken off its food bill. 0 means no deposit.</div>
-                        </div>
-                        <div class="col-sm-6">
-                            <label class="form-label" for="cancellation-charge">Cancellation charge (₹)</label>
-                            <input id="cancellation-charge" name="cancellationCharge" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.CancellationCharge ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
-                            <div class="form-text">Kept from the deposit when a booking is cancelled. It must not exceed the deposit.</div>
-                        </div>
                         <div class="col-12">
                             <label class="form-label" for="private-minimum">Private dining room minimum food order (₹)</label>
                             <input id="private-minimum" name="privateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.PrivateDiningMinimumFoodOrder ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
@@ -153,6 +143,11 @@ else
                             <label class="form-label" for="table-sizes">Standard table sizes: seats and minimum food order (₹), one per line</label>
                             <textarea id="table-sizes" name="sizes" class="form-control font-monospace" rows="5" maxlength="300" required>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.TableSizes.Select(s => $"{s.Seats}: {s.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
                             <div class="form-text">Write each size as "seats: minimum", for example "2: 400". The minimum is per food order, and each standard table in a booking adds its own minimum (combined tables add up). A standard table must seat one of these sizes.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="deposit-rules">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label>
+                            <textarea id="deposit-rules" name="depositRules" class="form-control font-monospace" rows="4" maxlength="600">@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.DepositRules.Select(r => $"{r.Kind}, {r.MinGuests}, {r.MaxGuests}, {r.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
+                            <div class="form-text">Kind is Standard, LargeParty or FamilyParty. The advance is the base amount x advance % / 100. The cancellation charge is the advance x cancellation % / 100. A kind with no line takes no deposit. Each deposit is saved on its booking when it is made, so later changes do not affect existing bookings.</div>
                         </div>
                         <div class="col-12">
                             <button type="submit" class="btn btn-outline-primary">Save booking settings</button>

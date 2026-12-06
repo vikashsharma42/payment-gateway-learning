@@ -1,4 +1,5 @@
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Payments.Gateway;
 using System;
 using System.Collections.Generic;
@@ -145,7 +146,9 @@ namespace DineBook.Application.Services.Interface
         decimal AdvanceRemaining,
         decimal PreviousPayments,
         decimal Remaining,
-        IReadOnlyList<ReservationOrderBill> Orders);
+        IReadOnlyList<ReservationOrderBill> Orders,
+        bool DepositRefunded,
+        PaymentFailureReason? DepositFailure);
 
     /// <summary>One food order's share of the reservation bill.</summary>
     public sealed record ReservationOrderBill(

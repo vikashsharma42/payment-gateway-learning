@@ -2,6 +2,38 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Sign-out redirect by role (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Cause:** the header and sidebar sign-out modal posts to `/Logout` with no `?slug=`, so no restaurant was found and the user went to `/`, which redirects to `/Admin/Login`.
+- **Change:** `Logout` uses the restaurant of the page when there is one, and otherwise the signed-in account's own restaurant (`CurrentUserRestaurantId`). Then: customer goes to their restaurant's home page, staff and manager to their restaurant's default location sign-in, and administrator to `/Admin/Login`.
+
+## Current user id name (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** the `UserId` alias in `AppPageModel` is removed. Pages use `CurrentUserId` (the signed-in user's id, set from the sign-in claims) everywhere. Behaviour is unchanged.
+
+## Deposit rules by reservation kind (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. Needs an EF migration before running (see below).
+- **Rule:** the advance is `BaseAmount x AdvancePercent / 100`, and the cancellation charge is `Advance x CancellationPercent / 100` (rounded to paise). The base amount is the location's minimum booking value for that kind and party size. Advance is taken at booking time, before any food order, so it never depends on the food bill.
+- **Settings:** `LocationSetting` no longer has `AdvanceAmount` and `CancellationCharge`. Its child rows `LocationDepositRule` hold one band per kind: `Kind` (Standard, LargeParty, FamilyParty), `MinGuests`, `MaxGuests`, `BaseAmount`, `AdvancePercent`, `CancellationPercent`. Bands of one kind must not overlap, and a band must sit inside its kind's party range. The manager's settings page edits them as one line per rule (`Standard, 1, 10, 1500, 40, 20`).
+- **Snapshot:** `ReservationService` calculates the quote with `LocationBookingPolicy.DepositFor(guests)` when the booking is made and saves it on the reservation. Later rule changes do not change existing bookings.
+- **Booking flow:** a Standard booking with an advance waits for payment (as before). A LargeParty or FamilyParty booking keeps its manager confirmation, and its deposit is saved but not collected yet. This is the open point; a decision is needed on how a large party pays its deposit.
+- **Pages:** the booking page shows the deposit for the chosen party size. The location page shows the deposit for a party of one.
+- **Migration needed:** drop `AdvanceAmount` and `CancellationCharge` from `LocationSetting`, and create `LocationDepositRule` (unique index on `LocationSettingId, Kind, MinGuests`). For example `dotnet ef migrations add ReplaceDepositWithDepositRules`. To keep existing locations' deposits, copy each row's old amounts into one Standard rule in the same migration (base = old advance amount, advance 100%, cancellation percent = old charge / old advance x 100). Otherwise, set the rules on the manager settings page after migrating.
+
+## Deposit failure reason (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. Needs an EF migration before running (see below).
+- **Stored reason:** `Payment` has `FailureReason` (`PaymentFailureReason`: `Declined`, `Abandoned`, `GatewayError`, `Cancelled`) and `FailedDateTime`. Set when a payment is marked `Failed`.
+  - Declined: Cashfree attempts are `FAILED` or `VOID` and nothing is in progress; the order is terminated.
+  - Abandoned: attempt `USER_DROPPED` (existing rule).
+  - GatewayError: Cashfree could not be reached while the order was being closed (`HttpRequestException`).
+  - Cancelled: order `EXPIRED` or `TERMINATED` at the gateway, or the order closed by the system.
+- **My dining:** a cancelled booking shows "Deposit refunded" only when its deposit payment was refunded (`ReservationBill.DepositRefunded`). A cancelled booking whose deposit failed shows "Deposit not paid: <reason>". Otherwise it shows "Not paid" or nothing.
+- **Migration needed:** add `FailureReason` (string, max 20, nullable) and `FailedDateTime` (datetimeoffset, nullable) to the `Payment` table, for example `dotnet ef migrations add AddPaymentFailureReason`. Existing failed rows keep a null reason and show "payment was not completed".
+
 ## Booking page, payment return and root URL (2026-12-06)
 
 - **Built:** No. **Tested:** No. The agent environment had no .NET SDK. The change was checked by reading the code only. Run the manual tests in [testing.md](testing.md) before release.
@@ -131,18 +163,18 @@
   6. **`Pages/Telemetry/Collect.cshtml.cs`.** Error answers use `ProblemAnswer(status, title)` with a `traceId`.
   7. **Docs:** api.md (responses and errors, ProblemDetails table), architecture.md (errors and validation, four layers), security.md (what is logged and shown), codingrules.md (catch policy), testing.md (manual checks), projectstructure.md.
 - **Intentional catches kept (39 `catch` sites in the code, reviewed):**
-  - *Pages that show the form again (`Page()`) or set field errors:* `Restaurants/Registration`, `Restaurants/Profile`, `Restaurants/Book` (2), `Admin/Restaurants/New`, `Reservations/Deposit`, `Admin/Users/Index`. These keep the typed values, which a filter cannot do.
-  - *Pages that show a toast and reload data:* `Manager/ManagerPageModel.RunAsync` (shared helper with a computed return route), `Admin/Restaurants/Manage` (reload after a failed add), `Admin/Payments` (refund, two catches).
-  - *Recovery from the payment gateway:* `Reservations/Details` (refund retry), `Admin/Payments` (refund unreachable, safe to retry), `Deposit` and `Checkout` (log, show a message), `Application/PaymentService` (8: refund id reused on a repeat, Cashfree unreachable, status read after a failure, webhook change that cannot be applied, deposit refund after an unconfirmed booking, email best-effort), `Payments/CashfreeGateway` (retry on a network blip).
-  - *Best-effort side effects, so a saved change is never undone:* `ReservationService` and `PaymentService` (email), `PaymentPaidEmailHandler` (receipt), `DomainEventDispatcher` (one subscriber's failure does not stop the others).
-  - *Translation of a unique-key violation into a domain message:* `RegistrationService`, `RestaurantAdminService`, `CustomerService` (`DbUpdateException`).
-  - *Security and telemetry, which must not block the page:* `SecurityMiddleware` (2), `Telemetry/Collect` (413 and 400 mapping; a failed save is logged, answered 204), `SecurityLogCleanupService` (retry each run).
-  - *Parsing:* `Application/Security/PasswordHasher` (`FormatException` means a wrong hash).
-  - *Customer order list:* `Reservations/Details` returns an empty list when a `DomainException` is thrown while reading orders.
+  - _Pages that show the form again (`Page()`) or set field errors:_ `Restaurants/Registration`, `Restaurants/Profile`, `Restaurants/Book` (2), `Admin/Restaurants/New`, `Reservations/Deposit`, `Admin/Users/Index`. These keep the typed values, which a filter cannot do.
+  - _Pages that show a toast and reload data:_ `Manager/ManagerPageModel.RunAsync` (shared helper with a computed return route), `Admin/Restaurants/Manage` (reload after a failed add), `Admin/Payments` (refund, two catches).
+  - _Recovery from the payment gateway:_ `Reservations/Details` (refund retry), `Admin/Payments` (refund unreachable, safe to retry), `Deposit` and `Checkout` (log, show a message), `Application/PaymentService` (8: refund id reused on a repeat, Cashfree unreachable, status read after a failure, webhook change that cannot be applied, deposit refund after an unconfirmed booking, email best-effort), `Payments/CashfreeGateway` (retry on a network blip).
+  - _Best-effort side effects, so a saved change is never undone:_ `ReservationService` and `PaymentService` (email), `PaymentPaidEmailHandler` (receipt), `DomainEventDispatcher` (one subscriber's failure does not stop the others).
+  - _Translation of a unique-key violation into a domain message:_ `RegistrationService`, `RestaurantAdminService`, `CustomerService` (`DbUpdateException`).
+  - _Security and telemetry, which must not block the page:_ `SecurityMiddleware` (2), `Telemetry/Collect` (413 and 400 mapping; a failed save is logged, answered 204), `SecurityLogCleanupService` (retry each run).
+  - _Parsing:_ `Application/Security/PasswordHasher` (`FormatException` means a wrong hash).
+  - _Customer order list:_ `Reservations/Details` returns an empty list when a `DomainException` is thrown while reading orders.
 - **Not changed, and why:**
-  - *No controllers exist.* The app is Razor Pages. The JSON endpoints are page handlers, and the scripts in `wwwroot/js` expect 200 responses from them, so they keep their contracts. Changing `IsEmailAvailable` or `Search` to 400 ValidationProblemDetails would need changes to `email-availability.js` and `user-search.js` first.
-  - *No generic `ModelState` filter.* Several handlers load page data after the check and before `Page()`, so a filter that returns early would show an empty page. The explicit checks stay.
-  - *Development keeps the developer exception page*, by design, so ProblemDetails appear in production and staging only.
+  - _No controllers exist._ The app is Razor Pages. The JSON endpoints are page handlers, and the scripts in `wwwroot/js` expect 200 responses from them, so they keep their contracts. Changing `IsEmailAvailable` or `Search` to 400 ValidationProblemDetails would need changes to `email-availability.js` and `user-search.js` first.
+  - _No generic `ModelState` filter._ Several handlers load page data after the check and before `Page()`, so a filter that returns early would show an empty page. The explicit checks stay.
+  - _Development keeps the developer exception page_, by design, so ProblemDetails appear in production and staging only.
 - **Measured:** nothing. No server, database or browser in the agent environment.
 - **Not verified:** the C# build and the analyzer rules (`TreatWarningsAsErrors`, `latest-all`); whether `DomainErrorPageFilter` runs for page handlers (the Razor Pages `IPageFilter` path, to be confirmed in testing step 1); the ProblemDetails shape on a real 500; the trace id format behind a proxy.
 - **Open items:** an automated test project (xUnit) would cover the filter, the handler and the validation rules. It needs an owner decision and a package, so it is not added here.

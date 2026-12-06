@@ -1,19 +1,39 @@
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.Validation;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
-    // A standard table size at a location, and the least food a party at a table of that size must order (per food order)
+    // A standard table size at a location, and the least food per food order a party at a table of that size must order
     public sealed record TableSizeOption(int Seats, decimal MinimumFoodOrder);
+
+    // One deposit rule: for a reservation kind and a guest band, the booking base amount (the minimum booking value),
+    // the advance percentage of that base, and the cancellation percentage of the advance.
+    public sealed record DepositRuleOption(
+        ReservationKind Kind,
+        int MinGuests,
+        int MaxGuests,
+        decimal BaseAmount,
+        decimal AdvancePercent,
+        decimal CancellationPercent);
+
+    // The amounts of one booking, calculated when the booking is made and saved on it
+    public sealed record DepositQuote(decimal Advance, decimal CancellationCharge)
+    {
+        public static readonly DepositQuote None = new(0m, 0m);
+
+        public bool RequiresAdvance => Advance > 0m;
+    }
 
     // The booking rules of one location, built from its LocationSetting. A pure value: no database access.
     // Created only through Create, which checks that the values fit together. Every limit, amount and rule the app uses comes from here.
     public sealed class LocationBookingPolicy
     {
         private readonly List<TableSizeOption> _tableSizes;
+        private readonly List<DepositRuleOption> _depositRules;
 
         private LocationBookingPolicy(
             int maxGuestsPerBooking,
@@ -22,10 +42,9 @@ namespace DineBook.Domain.Entities
             int privateDiningMinSeats,
             int privateDiningMaxSeats,
             int maxCombinedTables,
-            decimal advanceAmount,
-            decimal cancellationCharge,
             decimal privateDiningMinimumFoodOrder,
-            List<TableSizeOption> tableSizes)
+            List<TableSizeOption> tableSizes,
+            List<DepositRuleOption> depositRules)
         {
             MaxGuestsPerBooking = maxGuestsPerBooking;
             FamilyPartyMinGuests = familyPartyMinGuests;
@@ -33,10 +52,9 @@ namespace DineBook.Domain.Entities
             PrivateDiningMinSeats = privateDiningMinSeats;
             PrivateDiningMaxSeats = privateDiningMaxSeats;
             MaxCombinedTables = maxCombinedTables;
-            AdvanceAmount = advanceAmount;
-            CancellationCharge = cancellationCharge;
             PrivateDiningMinimumFoodOrder = privateDiningMinimumFoodOrder;
             _tableSizes = tableSizes;
+            _depositRules = depositRules;
         }
 
         // Parties up to this many guests book straight away online
@@ -55,19 +73,14 @@ namespace DineBook.Domain.Entities
         // The most standard tables a large or family party may combine at this location
         public int MaxCombinedTables { get; }
 
-        // Booking deposit in rupees. Zero means no deposit. Independent of the food minimums.
-        public decimal AdvanceAmount { get; }
-
-        // Kept from the deposit when a booking is cancelled. Independent of the food minimums.
-        public decimal CancellationCharge { get; }
-
         // Least food per food order at a private dining room
         public decimal PrivateDiningMinimumFoodOrder { get; }
 
         // Standard table sizes, each with its least food per food order
         public IReadOnlyList<TableSizeOption> TableSizes => _tableSizes.AsReadOnly();
 
-        public bool RequiresAdvance => AdvanceAmount > 0m;
+        // Deposit rules per reservation kind and guest band
+        public IReadOnlyList<DepositRuleOption> DepositRules => _depositRules.AsReadOnly();
 
         public static LocationBookingPolicy Create(
             int maxGuestsPerBooking,
@@ -76,10 +89,9 @@ namespace DineBook.Domain.Entities
             int privateDiningMinSeats,
             int privateDiningMaxSeats,
             int maxCombinedTables,
-            decimal advanceAmount,
-            decimal cancellationCharge,
             decimal privateDiningMinimumFoodOrder,
-            IEnumerable<TableSizeOption> tableSizes)
+            IEnumerable<TableSizeOption> tableSizes,
+            IEnumerable<DepositRuleOption> depositRules)
         {
             DomainValidation<int>.Ensure(maxGuestsPerBooking).IsGreaterThan(0, "The online party limit must be at least 1 guest.");
             DomainValidation<int>.Ensure(familyPartyMinGuests).IsGreaterThan(maxGuestsPerBooking, "The family party minimum must be above the online party limit.");
@@ -87,9 +99,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<int>.Ensure(privateDiningMinSeats).IsGreaterThan(0, "A private dining room must seat at least 1 guest.");
             DomainValidation<int>.Ensure(privateDiningMaxSeats).IsGreaterThanOrEqualTo(privateDiningMinSeats, "The private dining maximum must be at least its minimum.");
             DomainValidation<int>.Ensure(maxCombinedTables).IsGreaterThan(0, "A party may combine at least 1 table.");
-            DomainValidation<decimal>.Ensure(advanceAmount).IsGreaterThanOrEqualTo(0m, "The booking deposit cannot be negative.");
-            DomainValidation<decimal>.Ensure(cancellationCharge).IsGreaterThanOrEqualTo(0m, "The cancellation charge cannot be negative.");
-            DomainValidation<decimal>.Ensure(cancellationCharge).IsLessThanOrEqualTo(advanceAmount, "The cancellation charge cannot be more than the booking deposit.");
             DomainValidation<decimal>.Ensure(privateDiningMinimumFoodOrder).IsGreaterThanOrEqualTo(0m, "The private dining minimum food order cannot be negative.");
 
             var sizes = tableSizes?.ToList() ?? new List<TableSizeOption>();
@@ -102,6 +111,31 @@ namespace DineBook.Domain.Entities
                 DomainValidation<decimal>.Ensure(size.MinimumFoodOrder).IsGreaterThanOrEqualTo(0m, "A minimum food order cannot be negative.");
             }
 
+            var rules = depositRules?.ToList() ?? new List<DepositRuleOption>();
+            foreach (var rule in rules)
+            {
+                DomainValidation<int>.Ensure(rule.MinGuests).IsGreaterThan(0, "A deposit rule starts at 1 guest or more.");
+                DomainValidation<int>.Ensure(rule.MaxGuests).IsGreaterThanOrEqualTo(rule.MinGuests, "A deposit rule's most guests must be at least its fewest.");
+                DomainValidation<decimal>.Ensure(rule.BaseAmount).IsGreaterThanOrEqualTo(0m, "The booking base amount cannot be negative.");
+                DomainValidation<decimal>.Ensure(rule.AdvancePercent).IsBetween(0m, 100m, "The advance percentage must be between 0 and 100.");
+                DomainValidation<decimal>.Ensure(rule.CancellationPercent).IsBetween(0m, 100m, "The cancellation percentage must be between 0 and 100.");
+
+                // The band must sit inside the range of its own kind
+                var fromKind = KindFor(rule.MinGuests, maxGuestsPerBooking, familyPartyMinGuests);
+                var toKind = KindFor(rule.MaxGuests, maxGuestsPerBooking, familyPartyMinGuests);
+                DomainValidation<bool>.Ensure(fromKind == rule.Kind && toKind == rule.Kind)
+                    .IsTrue($"The {rule.Kind} deposit band {rule.MinGuests} to {rule.MaxGuests} guests is outside that party type.");
+            }
+
+            // Bands of one kind must not overlap, so each party size has one deposit
+            foreach (var group in rules.GroupBy(r => r.Kind))
+            {
+                var ordered = group.OrderBy(r => r.MinGuests).ToList();
+                for (var i = 1; i < ordered.Count; i++)
+                    DomainValidation<bool>.Ensure(ordered[i].MinGuests > ordered[i - 1].MaxGuests)
+                        .IsTrue($"The {group.Key} deposit bands overlap.");
+            }
+
             return new LocationBookingPolicy(
                 maxGuestsPerBooking,
                 familyPartyMinGuests,
@@ -109,16 +143,31 @@ namespace DineBook.Domain.Entities
                 privateDiningMinSeats,
                 privateDiningMaxSeats,
                 maxCombinedTables,
-                advanceAmount,
-                cancellationCharge,
                 privateDiningMinimumFoodOrder,
-                sizes.OrderBy(s => s.Seats).ToList());
+                sizes.OrderBy(s => s.Seats).ToList(),
+                rules.OrderBy(r => r.Kind).ThenBy(r => r.MinGuests).ToList());
         }
 
-        public ReservationKind KindFor(int guests) =>
-            guests <= MaxGuestsPerBooking ? ReservationKind.Standard
-            : guests >= FamilyPartyMinGuests ? ReservationKind.FamilyParty
+        private static ReservationKind KindFor(int guests, int maxGuestsPerBooking, int familyPartyMinGuests) =>
+            guests <= maxGuestsPerBooking ? ReservationKind.Standard
+            : guests >= familyPartyMinGuests ? ReservationKind.FamilyParty
             : ReservationKind.LargeParty;
+
+        public ReservationKind KindFor(int guests) => KindFor(guests, MaxGuestsPerBooking, FamilyPartyMinGuests);
+
+        // The deposit and cancellation charge for a booking of this many guests. Zero when no rule covers the party.
+        // Advance = BaseAmount x AdvancePercent / 100. Cancellation charge = Advance x CancellationPercent / 100. Rounded to paise.
+        public DepositQuote DepositFor(int guests)
+        {
+            var kind = KindFor(guests);
+            var rule = _depositRules.FirstOrDefault(r => r.Kind == kind && guests >= r.MinGuests && guests <= r.MaxGuests);
+            if (rule is null)
+                return DepositQuote.None;
+
+            var advance = Math.Round(rule.BaseAmount * rule.AdvancePercent / 100m, 2, MidpointRounding.AwayFromZero);
+            var charge = Math.Round(advance * rule.CancellationPercent / 100m, 2, MidpointRounding.AwayFromZero);
+            return new DepositQuote(advance, charge);
+        }
 
         public void EnsureGuests(int guests) =>
             DomainValidation<int>.Ensure(guests).IsBetween(1, MaxPartyGuests, $"Please choose between 1 and {MaxPartyGuests} guests for your party.");

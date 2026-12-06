@@ -16,8 +16,6 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.PrivateDiningMinSeats).IsRequired();
             builder.Property(x => x.PrivateDiningMaxSeats).IsRequired();
             builder.Property(x => x.MaxCombinedTables).IsRequired();
-            builder.Property(x => x.AdvanceAmount).HasPrecision(18, 2).IsRequired();
-            builder.Property(x => x.CancellationCharge).HasPrecision(18, 2).IsRequired();
             builder.Property(x => x.PrivateDiningMinimumFoodOrder).HasPrecision(18, 2).IsRequired();
 
             // One settings row per location
@@ -33,7 +31,15 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .HasForeignKey(t => t.LocationSettingId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.HasMany(x => x.DepositRules)
+                .WithOne(r => r.LocationSetting)
+                .HasForeignKey(r => r.LocationSettingId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             builder.Navigation(nameof(LocationSetting.TableSizes))
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+            builder.Navigation(nameof(LocationSetting.DepositRules))
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
