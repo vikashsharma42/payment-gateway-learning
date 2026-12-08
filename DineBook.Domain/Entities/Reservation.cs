@@ -43,7 +43,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<decimal>.Ensure(depositAmount).IsGreaterThanOrEqualTo(0m, "The booking deposit cannot be negative.");
             DomainValidation<decimal>.Ensure(cancellationCharge).IsGreaterThanOrEqualTo(0m, "The cancellation charge cannot be negative.");
             DomainValidation<decimal>.Ensure(cancellationCharge).IsLessThanOrEqualTo(depositAmount, "The cancellation charge cannot be more than the booking deposit.");
-            DomainValidation<bool>.Ensure(kind == ReservationKind.Standard || depositAmount == 0m).IsTrue("Only a standard booking takes a deposit.");
 
             Code = code;
             Customer = customer;
@@ -200,7 +199,7 @@ namespace DineBook.Domain.Entities
         public void ChangeParty(int guests, Table table, decimal minimumFoodOrder, DateTime nowLocal)
         {
             EnsureCustomerCanChange(nowLocal);
-            DomainValidation<bool>.Ensure(Kind == ReservationKind.Standard).IsTrue("To change a party of 11 or more, please call the restaurant.");
+            DomainValidation<bool>.Ensure(Kind == ReservationKind.Standard).IsTrue("To change a family party, please call the restaurant.");
             DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
             DomainValidation<Table>.Ensure(table, nameof(table)).IsNotNull();
             DomainValidation<bool>.Ensure(table.Capacity >= guests).IsTrue("That table is too small for this party.");

@@ -87,12 +87,11 @@
                             var standardMax = Model.Policy.MaxGuestsPerBooking;
                             var familyMin = Model.Policy.FamilyPartyMinGuests;
                             var partyMax = Model.Policy.MaxPartyGuests;
-                            var currentKind = guests <= standardMax ? "standard" : guests >= familyMin ? "family" : "large";
+                            var currentKind = guests <= standardMax ? "standard" : "family";
                             var reservationTypes = new List<(string Key, string Label, string Note, int Min, int Max)>
                             {
                                 ("standard", "Standard", "Booked straight away on one table.", 1, standardMax),
-                                ("large", "Large party", "Sent to the restaurant to confirm. May use combined tables.", standardMax + 1, familyMin - 1),
-                                ("family", "Family party", "Sent to the restaurant to confirm. Prefers a private dining room.", familyMin, partyMax)
+                                ("family", "Family party", "Booked straight away in a private dining room, when one is free. Never a shared table.", familyMin, partyMax)
                             }.Where(t => t.Min <= t.Max).ToList();
                             var chosenType = reservationTypes.FirstOrDefault(t => t.Key == currentKind);
                             if (chosenType == default)
@@ -121,6 +120,7 @@
                             <input id="Guests" name="Input.Guests" type="number" inputmode="numeric" readonly
                                    min="@chosenType.Min" max="@chosenType.Max" value="@guests" class="guest-count" data-guests-select />
                             <button type="button" class="guest-step" data-guests-step="1" aria-label="One more guest">+</button>
+                            <span class="badge text-bg-light border ms-2 align-middle" data-party-label>@DineBook.Web.Helpers.PartyLabel.For(guests)</span>
                         </div>
                     </div>
 
@@ -208,6 +208,7 @@
                                             <span class="fw-semibold">Deposit to secure your table</span>
                                             <span class="deposit-amount">@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</span>
                                         </div>
+                                        <p class="small text-muted mb-0 mt-1">About @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance / Math.Max(1, Model.Input.Guests)) per guest.</p>
                                         <p class="small text-muted mb-0 mt-2">
                                             Paid straight after you confirm, and deducted from your food bill.
                                             If you cancel before the cutoff, @DineBook.Web.Helpers.Money.Inr(refund) is refunded and

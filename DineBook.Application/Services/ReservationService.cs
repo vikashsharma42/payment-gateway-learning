@@ -26,9 +26,6 @@ namespace DineBook.Application.Services
         private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         private const int CodeLength = 8;
 
-        // Longest booking. Reservations that start up to this long before a slot can still overlap it.
-        private static readonly TimeSpan LookBack = TimeSpan.FromHours(5);
-
         private readonly ApplicationDbContext _db;
         private readonly DiningOptions _options;
         private readonly TimeZoneInfo _zone;
@@ -135,7 +132,7 @@ namespace DineBook.Application.Services
 
             var dayStart = date.ToDateTime(TimeOnly.MinValue);
             var dayEnd = dayStart.AddDays(1);
-            var existing = await LoadBlockingAsync(restaurantId, dayStart - LookBack, dayEnd, ct);
+            var existing = await LoadBlockingAsync(restaurantId, dayStart - ReservationRules.LookBackFor(policy.DurationMinutes), dayEnd, ct);
 
             var duration = TimeSpan.FromMinutes(policy.DurationMinutes);
             var step = TimeSpan.FromMinutes(policy.SlotMinutes);
@@ -147,7 +144,7 @@ namespace DineBook.Application.Services
                 if (start < now.AddMinutes(policy.MinNoticeMinutes))
                     continue;
 
-                if (ReservationRules.PickTables(tables, existing, guests, start, policy.DurationMinutes, kind, bookingPolicy.MaxCombinedTables).Count > 0)
+                if (ReservationRules.PickTables(tables, existing, guests, start, policy.DurationMinutes, kind).Count > 0)
                     slots.Add(start);
             }
 
@@ -187,7 +184,7 @@ namespace DineBook.Application.Services
 
                 var existing = await LoadBlockingAsync(
                     restaurant.Id,
-                    request.StartsAt - LookBack,
+                    request.StartsAt - ReservationRules.LookBackFor(policy.DurationMinutes),
                     request.StartsAt.AddMinutes(policy.DurationMinutes),
                     ct);
 
@@ -200,7 +197,7 @@ namespace DineBook.Application.Services
                                 && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
                                     || r.Status == ReservationStatus.AwaitingManagerConfirmation
                                     || (r.Status == ReservationStatus.PendingPayment && r.CreatedDateTime >= pendingSince))
-                                && r.StartsAt >= request.StartsAt - LookBack
+                                && r.StartsAt >= request.StartsAt - ReservationRules.LookBackFor(policy.DurationMinutes)
                                 && r.StartsAt < request.StartsAt.AddMinutes(policy.DurationMinutes))
                     .ToListAsync(ct);
 
@@ -213,13 +210,12 @@ namespace DineBook.Application.Services
                     request.Guests,
                     request.StartsAt,
                     policy.DurationMinutes,
-                    kind,
-                    bookingPolicy.MaxCombinedTables);
+                    kind);
 
                 if (pickedTables.Count == 0)
-                    throw new DomainException(kind == ReservationKind.Standard
-                        ? "Sorry, no table is free at that time for your party size. Please try another time."
-                        : $"Sorry, we can't seat a party of {request.Guests} at that time. Please try another time or call the restaurant.");
+                    throw new DomainException(kind == ReservationKind.FamilyParty
+                        ? $"Sorry, no private dining room is free for a party of {request.Guests} at that time. Please try another time or call the restaurant."
+                        : "Sorry, no table is free at that time for your party size. Please try another time.");
 
                 // The deposit is calculated now from the location's rule for this kind and party size, and saved on the booking.
                 // Later changes to the rules do not change this booking.
@@ -236,12 +232,9 @@ namespace DineBook.Application.Services
                     quote.Advance,
                     quote.CancellationCharge);
 
-                // A party of 11 or more waits for the restaurant to confirm it. Its tables are held meanwhile.
-                // TODO: a deposit on a large or family party is saved but not yet collected (see changelog).
-                if (kind != ReservationKind.Standard)
-                    newReservation.AwaitManagerConfirmation();
-                // With a deposit, the booking waits for payment. It is confirmed, and the table is kept, only when the deposit is paid.
-                else if (quote.RequiresAdvance)
+                // A new booking is confirmed at once when its table is free. With a deposit, it waits for payment:
+                // it is confirmed, and the table is kept, only when the deposit is paid.
+                if (quote.RequiresAdvance)
                     newReservation.AwaitDeposit();
 
                 // The restaurant checks the tables and that the customer is registered with it
@@ -390,14 +383,14 @@ namespace DineBook.Application.Services
                 {
                     var existing = await LoadBlockingAsync(
                         restaurant.Id,
-                        reservation.StartsAt - LookBack,
+                        reservation.StartsAt - ReservationRules.LookBackFor(_options.ToPolicy().DurationMinutes),
                         reservation.EndsAt,
                         ct);
 
                     // The booking's own table must not count as taken by itself
                     var others = existing.Where(r => r.Id != reservation.Id).ToList();
 
-                    var selectedTables = ReservationRules.PickTables(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes, ReservationKind.Standard, bookingPolicy.MaxCombinedTables);
+                    var selectedTables = ReservationRules.PickTables(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes, ReservationKind.Standard);
                     if (selectedTables.Count == 0)
                     {
                         throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");

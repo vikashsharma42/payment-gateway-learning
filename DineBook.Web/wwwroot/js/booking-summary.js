@@ -73,6 +73,14 @@
         typeNote.textContent = type.dataset.note;
       }
 
+      // Party label next to the count (display only; the server gives the same names)
+      var partyLabel = filterForm.querySelector("[data-party-label]");
+      if (partyLabel) {
+        var labels = ["", "Solo", "Duo", "Trio", "Quad"];
+        var n = parseInt(guestInput.value, 10);
+        partyLabel.textContent = labels[n] || (n >= 10 ? "Family" : n >= 5 ? "Group" : "");
+      }
+
       stepButtons.forEach(function (button) {
         var next = current + parseInt(button.dataset.guestsStep, 10);
         button.disabled = next < range.min || next > range.max;

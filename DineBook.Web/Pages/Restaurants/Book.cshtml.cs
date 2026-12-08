@@ -137,13 +137,6 @@ namespace DineBook.Web.Pages.Restaurants
                     return RedirectToPage("/Reservations/Deposit", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
                 }
 
-                // A party of 11 or more is confirmed by the restaurant. Its tables are held until then.
-                if (reservation.IsAwaitingManagerConfirmation)
-                {
-                    ToastSuccess("Your request is sent. The restaurant will confirm your party shortly.");
-                    return RedirectToPage("/Reservations/Details", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
-                }
-
                 ToastSuccess("Your table is booked. See you soon!");
 
                 // Post/Redirect/Get: a refresh does not book again

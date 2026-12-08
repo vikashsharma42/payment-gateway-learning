@@ -1,6 +1,6 @@
 # DineBook - Database
 
-SQL Server, EF Core (`Microsoft.EntityFrameworkCore.SqlServer` 10.x). No EF migrations: the schema is `DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql` (create-only, 11 tables, refuses to run if any exist).
+SQL Server, EF Core (`Microsoft.EntityFrameworkCore.SqlServer` 10.x). No EF migrations: the schema is `DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql` (create-only, 11 tables, refuses to run if any exist). Existing databases: run `DB-Schema/upgrade-party-sizes.sql` once instead, after a backup.
 A schema change needs both that script and the EF configuration in `Database/Configurations`. Connection: `ConnectionStrings:DbConnection`; the context retries transient failures (3 tries, 5 s max delay) and uses a 30 s command timeout. Every transaction runs inside an execution strategy, so the retries are safe. Older migration scripts (`menu-per-location-migration.sql` and others) were removed from the repository; changelog entries that mention them are history.
 
 ## Common rules
@@ -21,7 +21,7 @@ A schema change needs both that script and the EF configuration in `Database/Con
 - **MenuCategory**: RestaurantId long, LocationId long, Name str(50)
 - **MenuItem**: RestaurantId long, LocationId long, MenuCategoryId long?, Name str(100), Description str(300)?, Category str(50)?, Price_Amount dec(18,2), Price_Currency str(3), ImageUrl str(100)? (a path such as `/img/dishes/samosa.webp`; WebP from the 2026-12-05 image update, see `DB-Schema/image-update.sql`), IsAvailable bool, DeletedAt dto?
 - **ReservationTable**: ReservationId long, TableId long. The tables a booking holds (several for a combined party). Reservation.TableId is the main table.
-- **Reservation**: Code str(8), RestaurantId long, ApplicationUserId long, TableId long, Guests int, StartsAt datetime2, DurationMinutes int, SpecialRequests str(200)?, Status str(40), Kind str(20) (Standard, LargeParty, FamilyParty). `StartsAt` is restaurant local time (`Dining:TimeZoneId`), without an offset
+- **Reservation**: Code str(8), RestaurantId long, ApplicationUserId long, TableId long, Guests int, StartsAt datetime2, DurationMinutes int, SpecialRequests str(200)?, Status str(40), Kind str(20) (Standard, FamilyParty; LargeParty kept for existing rows). `StartsAt` is restaurant local time (`Dining:TimeZoneId`), without an offset
 - **Orders**: ReservationId long, RestaurantId long, OrderNo str(20), PublicId guid, Status str(20)
 - **OrderItem**: OrderId long, MenuItemId long, ItemName str(100), CategoryName str(50)?, UnitPrice_Amount dec(18,2), UnitPrice_Currency str(3), Quantity int, ImageUrl str(100)?
 - **Payment**: OrderId long?, ReservationId long?, PublicId guid, Amount_Amount dec(18,2), Amount_Currency str(3), AdvanceApplied dec(18,2), RefundedAmount dec(18,2), GatewayOrderId str(100), PaymentSessionId str(200), IdempotencyKey str(64), CustomerEmail str(254), RefundId str(100)?, TransactionId str(100)?, PaymentMethod str(50)?, PaidDateTime dto?, Status str(20)
@@ -83,7 +83,7 @@ erDiagram
 | Table.Capacity / Status | Capacity at least 1 (CHECK). The seat range per location is in LocationSetting (Domain) / Available, Occupied, OutOfService |
 | LocationSetting values | Each limit at least 1; AdvanceAmount at least 0; CancellationCharge between 0 and AdvanceAmount (CHECK). The limits fit together (Domain: LocationBookingPolicy). |
 | LocationTableSize | One row per standard table size (Seats at least 1), unique per location setting (unique index) |
-| Reservation.Kind / Guests | Guests at least 1; Kind Standard, LargeParty or FamilyParty (CHECK). The party-size ranges per location are checked in the Domain (LocationBookingPolicy.KindFor) |
+| Reservation.Kind / Guests | Guests at least 1; Kind Standard, LargeParty or FamilyParty (CHECK; LargeParty kept for existing rows only). The party-size ranges per location are checked in the Domain (LocationBookingPolicy.KindFor) |
 | MenuItem.Price_Amount | above 0, up to 100000 |
 | Reservation.Guests / DurationMinutes / Status | at least 1 / at least 30 / Confirmed, Seated, Completed, Cancelled, NoShow, PendingPayment, AwaitingManagerConfirmation |
 | Orders.Status | Placed, Served, Cancelled |

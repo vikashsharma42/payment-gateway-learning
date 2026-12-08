@@ -19,6 +19,8 @@
     - Customer details for a booking come from ApplicationUser (Reservation.ApplicationUserId).
     - A Payment belongs to a food order (OrderId) or to a booking (ReservationId, the booking deposit).
       AdvanceApplied is the deposit used on a food payment; RefundedAmount is the amount refunded so far.
+    - Party kinds: Standard is 1 to MaxGuestsPerBooking (9 by default), FamilyParty is FamilyPartyMinGuests (10 by default)
+      and up. Both limits are per location in LocationSetting. LargeParty is kept only so existing rows stay valid.
     - Deposits: LocationDepositRule holds the percentages per reservation kind and guest band.
       Advance = BaseAmount x AdvancePercent / 100; cancellation charge = Advance x CancellationPercent / 100.
       Reservation.DepositAmount and CancellationCharge are the amounts saved when the booking is made.

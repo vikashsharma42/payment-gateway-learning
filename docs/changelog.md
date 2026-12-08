@@ -2,6 +2,32 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Party sizes, table sizes and family party rules (2026-12-08)
+
+- **Built:** No. **Tested:** No, run on local dev.
+- **Before:** Standard parties up to 10 guests. Parties of 11 to 19 (LargeParty) and 20 and up (FamilyParty) waited for manager confirmation. A family party could combine tables. The overlap look-back was a fixed 5 hours. Table sizes were 2, 4, 6, 8, 10 in the seed data. Deposits could only be on Standard bookings.
+- **Change:**
+  - Labels (display only, never stored): 1 Solo, 2 Duo, 3 Trio, 4 Quad, 5 to 9 Group, 10 and up Family (`Web/Helpers/PartyLabel.cs`, and the booking page).
+  - Kinds: Standard is 1 to `MaxGuestsPerBooking` (9 by default). FamilyParty is `FamilyPartyMinGuests` (10 by default) and up. LargeParty is unused for new bookings, but its enum value and CHECK stay.
+  - Table choice (`ReservationRules.PickTables`): Standard takes the smallest free, in-service, shared table that seats the party, with no combining. Family takes the smallest free, in-service private room that seats the party. Shared tables and combined rooms are never used for a family party. If none fits, the booking is refused and nothing is held.
+  - Confirmation: a new booking is confirmed at once when its table or room is free. The manager-confirmation branch is removed from `BookAsync`. `AwaitingManagerConfirmation` stays, so existing rows still load, can be confirmed, and can be cancelled.
+  - Deposits: apply to Standard and Family. The rule in the Reservation constructor that refused a deposit for non-Standard kinds is removed. The other money rules are kept.
+  - Look-back: `ReservationRules.LookBackFor(policy.DurationMinutes)` replaces the fixed 5 hours.
+  - Family slots: `GetAvailableSlotsAsync` offers Family times only while a private room is free.
+  - Booking page: the "Large party" type is removed. The Family note now says a private room is used. The label shows next to the guest count and updates as the count changes. The deposit box shows the deposit per guest.
+  - Manager Tables page: notes that a family party needs a free private room, and that tables are never combined.
+  - Seed data (new installs): limits 9 and 10, a 3-seat table added, Standard deposit band 1 to 9, Family deposit band 10 to 40. The LargeParty band is removed.
+- **Not changed:** the Serializable transaction, the double-booking re-check, the minimum food order calculation, refund and cancellation, payment idempotency, `MaxCombinedTables` (still stored, but no longer used by any booking), and the deposit amount formula.
+- **Schema:** no table or column changes. Fresh install: `DB-Schema/ddd-domain-migration.sql` (comment only). Existing databases: `DB-Schema/upgrade-party-sizes.sql`.
+- **Upgrade order:** 1) Back up the database. 2) Run `upgrade-party-sizes.sql` once. Its preflight stops with no change if a rule is broken. It stops while LargeParty deposit rows exist. After the manual flush, it passes. 3) Deploy the new code. Do not run the new code before the upgrade: the old deposit bands would make the policy fail to load.
+- **Open questions (not decided, not implemented):**
+  - Deposit formula: decided as the existing rule. Base amount x advance % / 100, then cancellation % of the advance. Code unchanged.
+  - Per-guest deposit line on the booking page: "About ₹X per guest" (deposit / guests, display only).
+  - Existing LargeParty deposit rows (11 to 19 guests): the developer will flush the database by hand. The upgrade's preflight stops until those rows are gone.
+  - The FamilyParty deposit band for existing locations (10 to 19 guests) is not added by the upgrade. Fresh installs get 10 to 40 from the seed.
+  - Minimum food orders for the new 3-seat row (the upgrade uses the seed value 500, and 8 and 10 use 1000 and 1200). Check each location.
+- **Code and documentation discrepancies:** `testing.md` and `database.md` referred to `party-bookings-upgrade.sql` and `location-settings-upgrade.sql`. Neither file is in `DB-Schema/` in this snapshot. Not changed. Please confirm which scripts exist on your machine.
+
 ## Booking page: Show times updates only the times (2026-12-08)
 
 - **Built:** No. **Tested:** the .NET app was not run. `node --check` passed. The scripts were checked in a headless browser against a stand-in page.

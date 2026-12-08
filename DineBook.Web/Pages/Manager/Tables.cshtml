@@ -137,17 +137,17 @@ else
                         <div class="col-12">
                             <label class="form-label" for="private-minimum">Private dining room minimum food order (₹)</label>
                             <input id="private-minimum" name="privateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.PrivateDiningMinimumFoodOrder ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
-                            <div class="form-text">The least food each food order at a private dining room must total, per room. Combined tables add up: each table in a booking adds its own minimum.</div>
+                            <div class="form-text">The least food each food order at a private dining room must total, per room. A family party (10 guests and up) needs a free private dining room: it never uses a shared table, and tables are never combined.</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="table-sizes">Standard table sizes: seats and minimum food order (₹), one per line</label>
                             <textarea id="table-sizes" name="sizes" class="form-control font-monospace" rows="5" maxlength="300" required>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.TableSizes.Select(s => $"{s.Seats}: {s.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
-                            <div class="form-text">Write each size as "seats: minimum", for example "2: 400". The minimum is per food order, and each standard table in a booking adds its own minimum (combined tables add up). A standard table must seat one of these sizes.</div>
+                            <div class="form-text">Write each size as "seats: minimum", for example "2: 400". The minimum is per food order, for the one table a party is seated at. A standard table must seat one of these sizes.</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="deposit-rules">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label>
                             <textarea id="deposit-rules" name="depositRules" class="form-control font-monospace" rows="4" maxlength="600">@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.DepositRules.Select(r => $"{r.Kind}, {r.MinGuests}, {r.MaxGuests}, {r.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
-                            <div class="form-text">Choose a booking type: Standard, LargeParty or FamilyParty. Deposit = base amount × advance % ÷ 100. Cancellation fee = deposit × cancellation % ÷ 100. A type with no row takes no deposit. Changes apply only to bookings made after you save, so existing bookings keep their amounts.</div>
+                            <div class="form-text">Choose a booking type: Standard (1 to 9 guests) or FamilyParty (10 guests and up, private dining room only). Deposit = base amount × advance % ÷ 100. Cancellation fee = deposit × cancellation % ÷ 100. A type with no row takes no deposit. Changes apply only to bookings made after you save, so existing bookings keep their amounts.</div>
                         </div>
                         <div class="col-12">
                             <button type="submit" class="btn btn-outline-primary">Save booking settings</button>

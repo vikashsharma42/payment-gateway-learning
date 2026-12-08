@@ -167,13 +167,13 @@ Related: [security.md](security.md) (sign-in, authorization), [database.md](data
 
 ## Party bookings
 
-- `Reservation` is the aggregate root: status, duration, party size and kind (`Standard`, `LargeParty`, `FamilyParty`).
+- `Reservation` is the aggregate root: status, duration, party size and kind (`Standard` or `FamilyParty`; `LargeParty` is kept for existing rows only).
 - `ReservationTable` links a reservation to every table it holds. `Reservation.TableId` is the main table.
 - Tables are `Table` rows. A private dining room is a `Table` with `IsPrivateDining`, not a separate entity.
 - Booking limits belong to each location and are stored in `LocationSetting` (one row per location, typed columns; table sizes in `LocationTableSize`). `Location` exposes them as a `LocationBookingPolicy` value object (`Location.GetBookingPolicy`). The Domain has no database access; Application loads the location with its settings and passes the policy in.
 - `LocationBookingPolicy` decides the kind of a party (`KindFor`), checks the party size (`EnsureGuests`, `EnsureOnlineGuests`) and checks whether a table fits (`AllowsTable`: a private room in its seat range, a standard table in the location's sizes).
-- `MaxCombinedTables` is a location setting (the most tables a large or family party may combine). It is loaded with the policy and passed to `ReservationRules.PickTables` by slot search, booking creation and party changes. It is not a code constant.
+- `MaxCombinedTables` is still a stored location setting, but no booking uses it: tables are never combined. `ReservationRules.PickTables` takes the smallest free shared table that seats a standard party, or the smallest free private room that seats a family party. The look-back for overlapping bookings is one booking duration (`ReservationRules.LookBackFor`).
 - `ReservationRules.EnsureBookable` and `PickTables` take the location's policy; `Restaurant.AddTable`, `ChangeTableCapacity`, `SetTablePrivateDining`, `SetLocationBookingPolicy` and `AddReservation` check it.
 - A location with no saved settings refuses bookings with a clear message (`GetBookingPolicy` throws). Nothing falls back to a value in code or in `Dining`.
 - SQL keeps only general checks (seats at least 1, guests at least 1, known kinds). Per-location ranges are not in SQL, because they change per location.
-- Large and family parties hold their tables when requested (`AwaitingManagerConfirmation`). The manager confirms or declines. Confirming does not re-check availability, because the tables are already held.
+- New bookings are confirmed on the spot when a table or room is free. `AwaitingManagerConfirmation` is kept so existing rows still load, can be confirmed, and can be cancelled.

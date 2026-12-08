@@ -108,12 +108,11 @@ namespace DineBook.Infrastructure.Database
                 var chaiMain = chaiCo.Locations.Single(l => l.Name == "Main").Id;
 
                 // Sample booking limits, saved explicitly for each sample location
-                var seedPolicy = LocationBookingPolicy.Create(10, 20, 40, 20, 40, 4, 1500m,
-                    [new TableSizeOption(2, 400m), new TableSizeOption(4, 600m), new TableSizeOption(6, 800m), new TableSizeOption(8, 1000m), new TableSizeOption(10, 1200m)],
+                var seedPolicy = LocationBookingPolicy.Create(9, 10, 40, 20, 40, 4, 1500m,
+                    [new TableSizeOption(2, 400m), new TableSizeOption(3, 500m), new TableSizeOption(4, 600m), new TableSizeOption(6, 800m), new TableSizeOption(8, 1000m), new TableSizeOption(10, 1200m)],
                     [
-                        new DepositRuleOption(ReservationKind.Standard, 1, 10, 1500m, 40m, 20m),
-                        new DepositRuleOption(ReservationKind.LargeParty, 11, 19, 4000m, 25m, 20m),
-                        new DepositRuleOption(ReservationKind.FamilyParty, 20, 40, 8000m, 20m, 25m)
+                        new DepositRuleOption(ReservationKind.Standard, 1, 9, 1500m, 40m, 20m),
+                        new DepositRuleOption(ReservationKind.FamilyParty, 10, 40, 8000m, 20m, 25m)
                     ]);
                 spice.SetLocationBookingPolicy(main, seedPolicy);
                 spice.SetLocationBookingPolicy(south, seedPolicy);

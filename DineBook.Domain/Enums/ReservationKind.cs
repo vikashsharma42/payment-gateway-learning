@@ -3,13 +3,13 @@ namespace DineBook.Domain.Enums
     // What kind of booking this is. Set from the party size (see LocationBookingPolicy.KindFor).
     public enum ReservationKind
     {
-        // Up to the online limit. Booked straight away on one table.
+        // Up to the online limit (9 guests by default). Booked on one shared table.
         Standard,
 
-        // Above the online limit but under a family party. Needs manager confirmation; may use combined tables.
+        // Kept for existing rows only. New bookings never get this kind (see LocationBookingPolicy.KindFor).
         LargeParty,
 
-        // A large party of 20 or more. Needs manager confirmation; prefers a private dining room, else combined tables.
+        // From the family party minimum (10 guests by default). Booked on one private dining room, never a shared table.
         FamilyParty
     }
 }

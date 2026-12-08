@@ -23,8 +23,10 @@ This file describes what the app does today, checked against the code (audit of 
 - There is no restaurant list. `/` is the platform entry point, not a restaurant: it sends a signed-in administrator to the admin dashboard and everyone else without a session to `/Admin/Login` (a signed-in customer is sent to their own restaurant). `/{slug}` redirects to the restaurant's default location. An unknown restaurant and an unknown location of a known restaurant each get their own 404 page.
 
 ### Table booking
-- The customer picks a day, a reservation type (Standard, Large party or Family party), the number of guests within that type's range, and a time. The smallest free table that fits is chosen.
-- Parties above the location's online limit are requests: their tables are held, and the restaurant's manager confirms or declines them. A family party prefers a private dining room, then combined tables. No deposit is taken for these requests.
+- The customer picks a day, a reservation type (Standard or Family party), the number of guests within that type's range, and a time. The party label (Solo, Duo, Trio, Quad, Group, Family) is shown next to the guest count; it is display only.
+- Standard parties (1 to 9 guests by default) get the smallest free shared table that seats them. Family parties (10 guests and up by default) get the smallest free private dining room that seats them. A family party never uses a shared table, and tables are never combined.
+- A new booking is confirmed straight away when its table or room is free. If none is free, the booking is refused with a clear message and nothing is held. No manager confirmation is needed.
+- A booking with a deposit waits for payment and is not confirmed, or holding a table, until the deposit is paid. Deposits apply to Standard and Family parties, and are fixed on the booking when it is made. The deposit is base amount x advance % / 100, and the cancellation charge is that advance x cancellation %, as before.
 - Party sizes are set per location by its manager (Tables page, booking settings): the online limit, the family party minimum and the largest party. Two locations can use different numbers. `Dining` section defaults (not party sizes): 60 minutes notice, 30 days ahead, 90 minute duration, 30 minute slots, time zone Asia/Kolkata.
 - A guest cannot hold two overlapping bookings at the same restaurant.
 - Change (party size, special requests) and cancel close 2 hours before the start.

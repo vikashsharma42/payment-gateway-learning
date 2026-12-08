@@ -37,6 +37,9 @@ namespace DineBook.Domain.Entities
         public static int DepositRetriesLeft(int failedAttempts) =>
             failedAttempts == 0 ? MaxDepositRetries : Math.Max(0, MaxDepositRetries - (failedAttempts - 1));
 
+        // How far back a booking can start and still overlap a slot: the length of one booking
+        public static TimeSpan LookBackFor(int durationMinutes) => TimeSpan.FromMinutes(durationMinutes);
+
         public static bool Overlaps(DateTime startA, int durationA, DateTime startB, int durationB) =>
             startA < startB.AddMinutes(durationB) && startB < startA.AddMinutes(durationA);
 
@@ -55,18 +58,17 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(restaurant.IsOpenFor(startsAt, policy.DurationMinutes)).IsTrue("Sorry, the restaurant is closed at that time. Please choose another time.");
         }
 
-        // The tables a party gets for the slot, or none when it does not fit. Only free tables are used.
-        // A standard party takes the smallest free table that seats it. A large or family party may combine the
-        // largest free tables. A family party takes a free private dining room that seats it first. Private rooms
-        // are never combined with other tables and are not given to other parties.
+        // The table a party gets for the slot, or none when it does not fit. Only free, in-service tables are used.
+        // A standard party takes the smallest free shared table that seats it. No tables are combined.
+        // A family party takes the smallest free private dining room that seats it. Shared tables are never used for a
+        // family party, and rooms are never combined.
         public static IReadOnlyList<Table> PickTables(
             IEnumerable<Table> tables,
             IEnumerable<Reservation> existing,
             int guests,
             DateTime startsAt,
             int durationMinutes,
-            ReservationKind kind,
-            int maxCombinedTables)
+            ReservationKind kind)
         {
             var blocking = existing.Where(r => IsBlocking(r.Status)).ToList();
 
@@ -77,35 +79,14 @@ namespace DineBook.Domain.Entities
                 .ThenBy(t => t.Label, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            if (kind == ReservationKind.FamilyParty)
-            {
-                var room = free.FirstOrDefault(t => t.IsPrivateDining && t.Capacity >= guests);
-                if (room is not null)
-                    return [room];
-            }
+            var table = kind == ReservationKind.FamilyParty
+                ? free.FirstOrDefault(t => t.IsPrivateDining && t.Capacity >= guests)
+                : free.FirstOrDefault(t => !t.IsPrivateDining && t.Capacity >= guests);
 
-            var shared = free.Where(t => !t.IsPrivateDining).ToList();
-
-            var single = shared.FirstOrDefault(t => t.Capacity >= guests);
-            if (single is not null)
-                return [single];
-
-            if (kind == ReservationKind.Standard)
+            if (table is null)
                 return [];
 
-            var chosen = new List<Table>();
-            var seats = 0;
-
-            foreach (var table in shared.OrderByDescending(t => t.Capacity).ThenBy(t => t.Label, StringComparer.OrdinalIgnoreCase))
-            {
-                if (seats >= guests || chosen.Count == maxCombinedTables)
-                    break;
-
-                chosen.Add(table);
-                seats += table.Capacity;
-            }
-
-            return seats >= guests ? chosen : [];
+            return [table];
         }
     }
 }
