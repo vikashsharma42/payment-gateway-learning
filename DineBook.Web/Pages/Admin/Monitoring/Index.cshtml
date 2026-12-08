@@ -35,7 +35,7 @@ else
             <thead>
                 <tr>
                     <th scope="col">Address</th>
-                    <th scope="col" class="text-end">Score</th>
+                    <th scope="col" class="text-end" title="Higher means riskier. Addresses at Critical are refused for up to an hour.">Risk score</th>
                     <th scope="col">Risk</th>
                     <th scope="col">Last seen</th>
                     <th scope="col"><span class="visually-hidden">Actions</span></th>
@@ -58,7 +58,7 @@ else
                         <td><span class="badge @badge">@level</span></td>
                         <td>@row.LastSeen.ToLocalTime().ToString("dd MMM HH:mm")</td>
                         <td class="text-end">
-                            <form method="post" asp-page-handler="Unblock" data-submit-once>
+                            <form method="post" asp-page-handler="Unblock" data-submit-once data-confirm-message="Unblock @row.IpAddress?">
                                 <input type="hidden" name="ipAddress" value="@row.IpAddress" />
                                 <button class="btn btn-sm btn-outline-secondary">Unblock</button>
                             </form>
@@ -96,7 +96,20 @@ else
                 {
                     <tr>
                         <td class="small">@e.OccurredAt.ToLocalTime().ToString("dd MMM HH:mm:ss")</td>
-                        <td>@e.Kind</td>
+                        <td>@(e.Kind switch
+                        {
+                            DineBook.Domain.Enums.SecurityEventKind.LoginFailed => "Failed sign-in",
+                            DineBook.Domain.Enums.SecurityEventKind.LoginLocked => "Locked after failed sign-ins",
+                            DineBook.Domain.Enums.SecurityEventKind.SqlInjectionSuspected => "Suspicious database input",
+                            DineBook.Domain.Enums.SecurityEventKind.XssSuspected => "Suspicious script input",
+                            DineBook.Domain.Enums.SecurityEventKind.ScannerDetected => "Scanning tool detected",
+                            DineBook.Domain.Enums.SecurityEventKind.HoneypotProbe => "Trap page visited",
+                            DineBook.Domain.Enums.SecurityEventKind.AutomatedClient => "Automated client",
+                            DineBook.Domain.Enums.SecurityEventKind.CsrfRejected => "Rejected form submission",
+                            DineBook.Domain.Enums.SecurityEventKind.RiskRestricted => "Address restricted",
+                            DineBook.Domain.Enums.SecurityEventKind.AddressUnblocked => "Address unblocked",
+                            _ => e.Kind.ToString()
+                        })</td>
                         <td><code>@e.IpAddress</code></td>
                         <td class="small"><code>@e.Path</code><div class="text-muted">@e.Method</div></td>
                         <td class="small">@e.Subject</td>

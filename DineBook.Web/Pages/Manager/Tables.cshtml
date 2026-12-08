@@ -61,7 +61,7 @@ else
                                     <input type="hidden" name="isPrivateDining" value="@(table.IsPrivateDining ? "false" : "true")" />
                                     <button class="btn btn-sm btn-outline-secondary">@(table.IsPrivateDining ? "Make standard" : "Make private room")</button>
                                 </form>
-                                <form method="post" asp-page-handler="Remove" data-submit-once>
+                                <form method="post" asp-page-handler="Remove" data-submit-once data-confirm-message="Remove table @table.Label?">
                                     <input type="hidden" name="tableId" value="@table.Id" />
                                     <button class="btn btn-sm btn-outline-danger">Remove</button>
                                 </form>
@@ -147,7 +147,7 @@ else
                         <div class="col-12">
                             <label class="form-label" for="deposit-rules">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label>
                             <textarea id="deposit-rules" name="depositRules" class="form-control font-monospace" rows="4" maxlength="600">@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.DepositRules.Select(r => $"{r.Kind}, {r.MinGuests}, {r.MaxGuests}, {r.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
-                            <div class="form-text">Kind is Standard, LargeParty or FamilyParty. The advance is the base amount x advance % / 100. The cancellation charge is the advance x cancellation % / 100. A kind with no line takes no deposit. Each deposit is saved on its booking when it is made, so later changes do not affect existing bookings.</div>
+                            <div class="form-text">Choose a booking type: Standard, LargeParty or FamilyParty. Deposit = base amount × advance % ÷ 100. Cancellation fee = deposit × cancellation % ÷ 100. A type with no row takes no deposit. Changes apply only to bookings made after you save, so existing bookings keep their amounts.</div>
                         </div>
                         <div class="col-12">
                             <button type="submit" class="btn btn-outline-primary">Save booking settings</button>

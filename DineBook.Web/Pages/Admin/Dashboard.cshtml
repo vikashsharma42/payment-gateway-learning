@@ -65,7 +65,7 @@
                             <span class="ad-muted">@order.Restaurant.Name</span>
                         </div>
                         <div class="ad-list-meta">
-                            <span class="ad-badge">@order.Status</span>
+                            <span class="ad-badge @(order.Status == DineBook.Domain.Enums.OrderStatus.Served ? "ad-badge--success" : order.Status == DineBook.Domain.Enums.OrderStatus.Cancelled ? "ad-badge--danger" : "ad-badge--warning")">@order.Status</span>
                             <span class="ad-badge @(order.IsPaid ? "ad-badge--success" : "ad-badge--warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
                         </div>
                     </li>
@@ -94,7 +94,7 @@
                         </div>
                         <div class="ad-list-meta">
                             <span class="ad-amount">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</span>
-                            <span class="ad-badge">@payment.Status</span>
+                            <span class="ad-badge @(payment.Status == DineBook.Domain.Enums.PaymentStatus.Paid ? "ad-badge--success" : payment.Status == DineBook.Domain.Enums.PaymentStatus.Failed ? "ad-badge--danger" : payment.Status == DineBook.Domain.Enums.PaymentStatus.Pending ? "ad-badge--warning" : "")">@payment.Status</span>
                         </div>
                     </li>
                 }

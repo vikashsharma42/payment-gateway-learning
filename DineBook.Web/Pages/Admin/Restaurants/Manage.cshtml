@@ -64,7 +64,7 @@
                         <br /><span>☎ @Model.SelectedLocation.Phone</span>
                     }
                 </address>
-                <form method="post" asp-page-handler="SetLocationActive" data-submit-once>
+                <form method="post" asp-page-handler="SetLocationActive" data-submit-once data-confirm-message="@(Model.SelectedLocation.IsActive ? "Close " + Model.SelectedLocation.Name + "? You can reopen it later." : null)">
                 <input type="hidden" name="LocationId" value="@Model.LocationId" />
                     <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
                     <input type="hidden" name="active" value="@(!Model.SelectedLocation.IsActive)" />

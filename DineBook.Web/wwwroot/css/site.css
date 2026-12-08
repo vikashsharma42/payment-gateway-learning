@@ -4264,6 +4264,12 @@ body.admin-shell .ad-badge--warning {
     color: var(--warning);
 }
 
+body.admin-shell .ad-badge--danger {
+    border-color: #fecaca;
+    background: var(--danger-soft, #fef2f2);
+    color: var(--danger);
+}
+
 @media (min-width: 576px) {
     body.admin-shell .ad-stats {
         grid-template-columns: repeat(3, minmax(0, 1fr));

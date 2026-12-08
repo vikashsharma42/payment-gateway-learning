@@ -103,7 +103,7 @@ else
                             <input type="hidden" name="available" value="@(!item.IsAvailable ? "true" : "false")" />
                             <button class="btn btn-sm btn-outline-secondary">@(item.IsAvailable ? "Mark unavailable" : "Mark available")</button>
                         </form>
-                        <form method="post" asp-page-handler="Remove" data-submit-once>
+                        <form method="post" asp-page-handler="Remove" data-submit-once data-confirm-message="Remove @item.Name from the menu?">
                             <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
                             <input type="hidden" name="menuItemId" value="@item.Id" />
                             <button class="btn btn-sm btn-outline-danger">Remove dish</button>

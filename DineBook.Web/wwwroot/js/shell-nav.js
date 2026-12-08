@@ -34,6 +34,7 @@
     var progress = document.getElementById('nav-progress');
     var lastTrigger = null;
     var restoring = false;
+    var navStarted = 0;
 
     function startProgress() {
         if (!progress) return;
@@ -90,6 +91,7 @@
 
     body.addEventListener('htmx:beforeRequest', function (event) {
         lastTrigger = event.detail.elt;
+        navStarted = performance.now();
         startProgress();
     });
 
@@ -105,6 +107,20 @@
             if (main) main.focus({ preventScroll: true });
         }
         lastTrigger = null;
+
+        // Real user monitoring: report the soft navigation (no-op when this page view is not sampled)
+        if (!restoring && navStarted && window.dineRumSoftNavigation) {
+            var newRoute = null;
+            var newDoc = parseResponse(event.detail.xhr);
+            if (newDoc && newDoc.body) {
+                newRoute = newDoc.body.getAttribute('data-rum-route');
+            }
+            if (newRoute === null) {
+                newRoute = '';
+            }
+            window.dineRumSoftNavigation(newRoute, performance.now() - navStarted);
+        }
+        navStarted = 0;
 
         // A toast or celebration set by the server for the page that was just loaded
         var doc = !restoring ? parseResponse(event.detail.xhr) : null;

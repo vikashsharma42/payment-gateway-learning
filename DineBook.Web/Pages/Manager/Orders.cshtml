@@ -37,7 +37,7 @@ else
                         <td>@order.Reservation?.CustomerName</td>
                         <td class="text-end">@DineBook.Web.Helpers.Money.Inr(order.BillFor(Model.Workspace.Restaurant).Total.Amount)</td>
                         <td>
-                            <span class="badge text-bg-light border">@order.Status</span>
+                            <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>
                             <span class="badge @(order.IsPaid ? "text-bg-success" : "text-bg-warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
                         </td>
                         <td class="text-end">

@@ -19,6 +19,9 @@
         _ => page.Lcp
     };
 
+    // Table headers say the unit: CLS is a score, the others are milliseconds
+    string MetricName(string metric) => metric == "CLS" ? "CLS (score)" : metric + " (ms)";
+
     var pages = Model.Overview.Pages;
     var maxTrend = Model.Trend.Where(t => t.Lcp is not null).Select(t => t.Lcp.Value).DefaultIfEmpty(0).Max();
 }
@@ -125,7 +128,7 @@ else
         {
             <div class="table-responsive">
                 <table class="table table-sm align-middle bg-white shadow-sm">
-                    <thead><tr><th scope="col">Page</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">@Model.Metric</th></tr></thead>
+                    <thead><tr><th scope="col">Page</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">@MetricName(Model.Metric)</th></tr></thead>
                     <tbody>
                         @foreach (var page in Model.SlowestPages)
                         {
@@ -146,7 +149,7 @@ else
         {
             <div class="table-responsive">
                 <table class="table table-sm align-middle bg-white shadow-sm">
-                    <thead><tr><th scope="col">Page</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">@Model.Metric</th></tr></thead>
+                    <thead><tr><th scope="col">Page</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">@MetricName(Model.Metric)</th></tr></thead>
                     <tbody>
                         @foreach (var page in Model.FastestPages)
                         {

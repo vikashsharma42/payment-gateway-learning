@@ -98,4 +98,14 @@
         form.addEventListener('change', update);
         update();
     });
+    // 5. Destructive actions: a form with data-confirm-message asks first. Runs in the capture phase,
+    //    so it also stops HTMX from sending the form when the user cancels.
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form || !form.dataset || !form.dataset.confirmMessage) return;
+        if (!window.confirm(form.dataset.confirmMessage)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
 })();

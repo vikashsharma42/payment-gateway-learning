@@ -220,6 +220,13 @@ Sign in as Manager, then as Staff. Each step should pass; note any failure.
 6. Sign out from the sidebar. The public sign-in page loads in full.
 7. The console shows no Content-Security-Policy violation on any workspace page.
 
+## Real user monitoring after navigation (manual, not run)
+
+1. Open the admin Performance page and the venue page with monitoring sampling on (rate 1 in development).
+2. Move between pages with links (no full reload). Then leave the tab hidden.
+3. In Performance, the "other" navigation type gains rows with a route for each page you moved to.
+4. A full page load still records as before ("navigate").
+
 ## Automated tests required (not added yet)
 
 This tree has no test project, so these are not written or run. Add them with the test project when it exists. Each case uses two locations with different limits and table sizes, for example A (online 10, family from 20, largest 40, private 20-40, sizes 1, 2, 4, 6, 8, 10) and B (online 12, family from 22, largest 30, private 20-30, sizes 2, 3, 5, 8).

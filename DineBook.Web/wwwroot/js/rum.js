@@ -247,6 +247,31 @@
         }
     }, FLUSH_MS);
 
+    // Soft navigation (HTMX shell navigation, shell-nav.js). The page view is sampled once, at load, so a soft
+    // navigation is recorded only when this page view was sampled. It is sent as navigation "soft", which the
+    // server stores as "other"; NavigationMs is the time from the click to the new content, not a page load.
+    window.dineRumSoftNavigation = function (route, durationMs) {
+        var ms = round(durationMs, 2);
+        if (ms === null) {
+            return;
+        }
+        send({
+            page: {
+                route: String(route || '').slice(0, 200),
+                device: window.innerWidth < 768 ? 'mobile' : 'desktop',
+                navigation: 'soft',
+                lcp: null,
+                inp: null,
+                cls: null,
+                fcp: null,
+                ttfb: null,
+                navigationMs: ms
+            },
+            api: [],
+            errors: []
+        });
+    };
+
     // API timings -------------------------------------------------------
 
     // Describes a same-site request for the batch, or returns null when it is not measured

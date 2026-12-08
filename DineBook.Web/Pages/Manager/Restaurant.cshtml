@@ -22,12 +22,14 @@ else
                         <div class="mb-3">
                             <label asp-for="Input.Phone" class="form-label"></label>
                             <input asp-for="Input.Phone" type="tel" class="form-control" />
+                            <div class="form-text">Shown on the venue page. A location with its own phone number shows that instead, and the page header links this number.</div>
                             <span asp-validation-for="Input.Phone" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-4">
                             <label asp-for="Input.Description" class="form-label"></label>
                             <textarea asp-for="Input.Description" class="form-control" rows="4"></textarea>
+                            <div class="form-text">Shown at the top of the venue page. Leave it empty to show a default welcome line.</div>
                             <span asp-validation-for="Input.Description" class="text-danger small"></span>
                         </div>
 

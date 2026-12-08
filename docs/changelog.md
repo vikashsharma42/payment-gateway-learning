@@ -16,6 +16,48 @@
 - **Scope:** `wwwroot/css/site.css` only. No markup or script changed.
 - **Not yet:** the page redesigns themselves. They are listed in `redesign-checklist.md` in the order proposed there.
 
+## Pending items: restaurant help text, soft navigation in RUM (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. `node --check` passed on `rum.js` and `shell-nav.js`.
+- **Manager Restaurant details:** the phone and description fields have help text. It was checked against `Restaurants/Location`: the venue page shows the location's phone and falls back to the restaurant's; the description shows at the top, with a default line when it is empty.
+- **RUM soft navigation:** before, a page moved inside the shell was not timed. Now `shell-nav.js` times each swap and calls `window.dineRumSoftNavigation(route, ms)`, which `rum.js` defines only for sampled page views. It sends one sample with `navigation: "soft"`. The server stores unknown types as "other", so these are kept apart from real page loads. `NavigationMs` is the time from click to new content.
+- **Not changed, with reasons:** Manager Menu and Tables layouts (large forms; a layout change needs a browser). Performance and Monitoring layouts (charts and tables need a visual check). Restaurants Index and New, Users and Login (scan found no clear issue).
+
+## Admin: Performance and Monitoring labels (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Performance:** the "Slowest pages" and "Fastest pages" tables name the unit in the header: "LCP (ms)", "CLS (score)". Before, only the short name was shown. Layout and charts are unchanged.
+- **Monitoring:** the "Score" column is "Risk score", with a tooltip that says higher means riskier.
+- **Limit:** the layout and chart review still needs a browser. Nothing else on these pages was changed.
+
+## Admin: remaining pages, confirms and readable labels (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Restaurants/Manage:** "Close location" asks first ("Close X? You can reopen it later."). Reopen does not ask. Dish show/hide is reversible, so it does not ask.
+- **Monitoring:** "Unblock" asks first. Security event kinds show readable labels (for example "Failed sign-in" instead of `LoginFailed`). The raw names are still shown for unknown kinds.
+- **Scanned, no change:** Restaurants Index and New, Users (roles already read well), Login, Performance and Monitoring layout. The scan found no raw enum or destructive action in them. A full visual review of Performance (314 lines) and Monitoring still needs a browser.
+
+## Admin: dashboard status colours (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Review:** the only destructive action in Admin is the refund on Payments. It already asks for confirmation in a dialog, so it is unchanged. Payments status colours were done earlier.
+- **Change:** Admin Dashboard shows order status and payment status with colours (order: Served green, Cancelled red, otherwise amber; payment: Paid green, Failed red, Pending amber). `site.css` gets an `ad-badge--danger` variant, scoped to `body.admin-shell`.
+- **Not reviewed in this pass:** Restaurants (Index, Manage, New), Monitoring, Performance, Login and Users beyond their actions. These are the rest of Admin.
+
+## Manager: confirm before removing, clearer tax help (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. `node --check` passed on `ux.js`.
+- **Gap:** "Remove dish" (Menu) and "Remove" (Tables) deleted at once, with no question.
+- **Change:** `ux.js` has one shared rule: a form with `data-confirm-message` asks the user to confirm before it is sent. It runs in the capture phase, so cancelling also stops HTMX from sending the form. Used on Menu (remove dish) and Tables (remove table). The rule is opt-in, so no other form changes.
+- **Charges:** the tax field has help text ("A percentage from 0 to 100, added to each food order."), and the tax type says it is set by DineBook.
+- **Reviewed, no change:** Dashboard (already clear). Restaurant details: its helper text would need facts I have not checked, so it is left as it is.
+
+## Manager: status colours and deposit help text (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Manager/Reservations` and `Manager/Orders` use the shared `StatusBadge` colours. `Manager/Locations` shows Open green and Closed grey (was grey for both). `Manager/Tables` deposit help text is in plain words, and the formula is the same as before.
+- **Reviewed, no change:** Dashboard, Menu, Restaurant and Restaurant/Charges. No raw enum or unclear text was found that could be fixed safely without a browser test.
+
 ## Staff: food orders status colours (2026-12-06)
 
 - **Built:** No. **Tested:** No. The agent environment had no .NET SDK.

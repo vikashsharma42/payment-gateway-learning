@@ -74,6 +74,18 @@ Task 39: venue page redesign (hero and featured dishes as a phone swipe row); Re
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Task 40: Staff Orders status badges use StatusBadge colours.
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 41: Manager pages: status colours (Reservations, Orders, Locations) and plain deposit help text (Tables).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 42: Manager: confirm before removing a dish or table (shared opt-in rule in ux.js); tax field help text.
+        Built: No (no .NET SDK in the agent environment). node --check passed on ux.js.
+Task 43: Admin, start: dashboard order and payment status colours; ad-badge--danger variant.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 44: Admin remaining pages: confirm on close location and unblock; readable security event labels.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 45: Admin Performance table headers show units; Monitoring score column renamed Risk score.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 46: pending items: restaurant help text (checked against the venue page); RUM soft-navigation samples from shell-nav.js via rum.js hook.
+        Built: No (no .NET SDK in the agent environment). node --check passed on rum.js and shell-nav.js.
 Built: No for all tasks (no build or test was run; Tasks 6 and 7 verified by code reading only: no .NET SDK or NuGet access in the agent environment).
 Path                                                                                       Status    Changes
 ------------------------------------------------------------------------------------------------------------
@@ -117,9 +129,9 @@ DineBook.Web/Dtos/NewTableDto.cs                                                
 DineBook.Web/Dtos/PaymentResultQuery.cs                                                    Deleted         1
 DineBook.Web/Helpers/StatusBadge.cs                                                        Modified        1
 DineBook.Web/Infrastructure/AppPageModel.cs                                               Modified  3
-DineBook.Web/Pages/Admin/Dashboard.cshtml                                                  Modified        1
+DineBook.Web/Pages/Admin/Dashboard.cshtml                                                 Modified  2
 DineBook.Web/Pages/Admin/Login.cshtml.cs                                                  Modified  1
-DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml                                         Modified        2
+DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml                                        Modified  3
 DineBook.Web/Pages/Checkout.cshtml.cs                                                     Modified  2
 DineBook.Web/Pages/Customer/Payments.cshtml.cs                                            Modified  1
 DineBook.Web/Pages/Customer/Reservations.cshtml                                           Modified  5
@@ -131,9 +143,9 @@ DineBook.Web/Pages/Logout.cshtml                                                
 DineBook.Web/Pages/Logout.cshtml.cs                                                       Modified  1
 DineBook.Web/Pages/Manager/Dashboard.cshtml                                                Modified        1
 DineBook.Web/Pages/Manager/ManagerPageModel.cs                                            Modified  1
-DineBook.Web/Pages/Manager/Reservations.cshtml                                             Modified        1
+DineBook.Web/Pages/Manager/Reservations.cshtml                                            Modified  2
 DineBook.Web/Pages/Manager/Reservations.cshtml.cs                                          Modified        1
-DineBook.Web/Pages/Manager/Tables.cshtml                                                  Modified  4
+DineBook.Web/Pages/Manager/Tables.cshtml                                                  Modified  6
 DineBook.Web/Pages/Manager/Tables.cshtml.cs                                               Modified  6
 DineBook.Web/Pages/Payments/Result.cshtml                                                  Deleted         3
 DineBook.Web/Pages/Payments/Result.cshtml.cs                                               Deleted         3
@@ -164,7 +176,7 @@ DineBook.Web/Pages/Staff/Index.cshtml.cs                                        
 DineBook.Web/Pages/Staff/Orders.cshtml.cs                                                 Modified  1
 DineBook.Web/Pages/Staff/Reservations.cshtml.cs                                           Modified  1
 DineBook.Web/Startup.cs                                                                    Modified        2
-DineBook.Web/wwwroot/css/site.css                                                         Modified  19
+DineBook.Web/wwwroot/css/site.css                                                         Modified  20
 DineBook.Web/wwwroot/img/auth/admin-login.webp                                             Deleted         1
 DineBook.Web/wwwroot/img/auth/register.webp                                                Deleted         1
 DineBook.Web/wwwroot/img/auth/signin.webp                                                  Deleted         1
@@ -220,20 +232,20 @@ DineBook.Web/wwwroot/js/booking-summary.js                                      
 baseline.txt                                                                               Created         0
 docs/agents.md                                                                             Modified        2
 docs/api.md                                                                                Modified        7
-docs/architecture.md                                                                      Modified  9
-docs/changelog.md                                                                         Modified  36
+docs/architecture.md                                                                      Modified  10
+docs/changelog.md                                                                         Modified  42
 docs/database.md                                                                           Modified        3
 docs/gateway.md                                                                            Created         3
 docs/prd.md                                                                               Modified  8
 docs/projectstructure.md                                                                  Modified  3
 docs/redesign-checklist.md                                                                Created   14
 docs/security.md                                                                           Modified        1
-docs/testing.md                                                                           Modified  7
+docs/testing.md                                                                           Modified  8
 tools/image-sourcing/Get-DineBookImages.ps1                                                Created         1
 tools/image-sourcing/README.md                                                             Created         1
 DineBook.Web/Pages/Checkout.cshtml                                                        Modified  2
 DineBook.Web/Pages/Reservations/Deposit.cshtml                                            Modified  1
-DineBook.Web/wwwroot/js/shell-nav.js                                                      Created   4
+DineBook.Web/wwwroot/js/shell-nav.js                                                      Created   5
 DineBook.Web/wwwroot/lib/htmx/htmx.min.js                                                 Created   1
 DineBook.Web/wwwroot/lib/htmx/LICENSE                                                     Created   1
 DineBook.Web/wwwroot/lib/alpine/cdn.min.js                                                Created   1
@@ -245,5 +257,14 @@ DineBook.Web/wwwroot/js/menu-cart.js                                            
 DineBook.Web/Pages/Staff/Reservations.cshtml                                              Modified  1
 DineBook.Web/Pages/Admin/Payments.cshtml                                                  Modified  1
 DineBook.Web/Pages/Staff/Orders.cshtml                                                    Modified  1
+DineBook.Web/Pages/Manager/Orders.cshtml                                                  Modified  1
+DineBook.Web/Pages/Manager/Locations.cshtml                                               Modified  1
+DineBook.Web/wwwroot/js/ux.js                                                             Modified  1
+DineBook.Web/Pages/Manager/Menu.cshtml                                                    Modified  1
+DineBook.Web/Pages/Manager/Restaurant/Charges.cshtml                                      Modified  1
+DineBook.Web/Pages/Admin/Monitoring/Index.cshtml                                          Modified  2
+DineBook.Web/Pages/Admin/Performance/Index.cshtml                                         Modified  1
+DineBook.Web/Pages/Manager/Restaurant.cshtml                                              Modified  1
+DineBook.Web/wwwroot/js/rum.js                                                            Modified  1
 
-Total files: 168
+Total files: 177

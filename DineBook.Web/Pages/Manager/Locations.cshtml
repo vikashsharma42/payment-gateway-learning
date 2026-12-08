@@ -37,7 +37,7 @@ else
                                 <button class="btn btn-sm btn-outline-primary">Save</button>
                             </form>
                         </td>
-                        <td><span class="badge text-bg-light border">@(location.IsActive ? "Open" : "Closed")</span></td>
+                        <td><span class="badge @(location.IsActive ? "text-bg-success" : "text-bg-secondary")">@(location.IsActive ? "Open" : "Closed")</span></td>
                         <td>
                             <div class="d-flex flex-wrap gap-1">
                                 @if (!location.IsDefault && location.IsActive)
