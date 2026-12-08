@@ -35,34 +35,35 @@ Service  -->  IEmailService (DineBook.Email)  -->  Brevo
 - Pages that need a full load set `ViewData["NoBoost"] = true` (Cashfree pages: `Checkout`, `Reservations/Deposit`).
 - `_Layout.cshtml` loads htmx and Alpine on three shells (`navShell`): the customer shell, the Admin shell and the operations shell (Manager and Staff). The Admin sign-in page `/Admin/Login` is a full page.
 - The sidebar (`#app-sidebar`) is swapped with `<main>` on Admin, Manager and Staff pages, so the active link updates. The customer header (`#customer-header`) is swapped on customer pages.
+- Booking page: Show times is a partial update. Its form overrides the shell values (`hx-target="#booking-results"`, `hx-select-oob="#booking-days"`) and carries `data-partial`, so `shell-nav.js` does not scroll, move focus or record a navigation.
 
 ## Design patterns used
 
-| Pattern | Where |
-|---------|-------|
-| Layered architecture | Web -> Application -> Domain / Infrastructure |
-| Page Model (Razor Pages), with shared base classes | `AppPageModel`, `ManagerPageModel`. `WebhookModel`, `Admin/LogoutModel` and `ErrorModel` derive from `PageModel` directly |
-| Service interface + dependency injection | `Application/Services` and `Services/Interface` |
-| Rich domain entities, aggregate roots, value objects | `Domain/Entities`, `Domain/ValueObjects` |
-| Gateway (adapter) for external systems | `IPaymentGateway` / `CashfreeGateway`, `IEmailSender` |
-| Domain events with dispatcher and subscriber | `PaymentPaidEvent` is the only event. `PaymentService.MarkPaidAsync` dispatches it after saving; `PaymentPaidEmailHandler` sends the receipt. Interface: `DineBook.Domain/Abstractions/IDomainEvent`. `DineBook.Common/Domain/IDomainEvent` is a second, unused interface |
-| Specification | `Domain/Specifications`, `SpecificationExtensions` |
-| Options | `DiningOptions`, `SiteOptions`, `CashfreeOptions`, `EmailOptions` |
-| Input DTOs, Post/Redirect/Get | `Web/Dtos`, page handlers |
+| Pattern                                              | Where                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layered architecture                                 | Web -> Application -> Domain / Infrastructure                                                                                                                                                                                                                             |
+| Page Model (Razor Pages), with shared base classes   | `AppPageModel`, `ManagerPageModel`. `WebhookModel`, `Admin/LogoutModel` and `ErrorModel` derive from `PageModel` directly                                                                                                                                                 |
+| Service interface + dependency injection             | `Application/Services` and `Services/Interface`                                                                                                                                                                                                                           |
+| Rich domain entities, aggregate roots, value objects | `Domain/Entities`, `Domain/ValueObjects`                                                                                                                                                                                                                                  |
+| Gateway (adapter) for external systems               | `IPaymentGateway` / `CashfreeGateway`, `IEmailSender`                                                                                                                                                                                                                     |
+| Domain events with dispatcher and subscriber         | `PaymentPaidEvent` is the only event. `PaymentService.MarkPaidAsync` dispatches it after saving; `PaymentPaidEmailHandler` sends the receipt. Interface: `DineBook.Domain/Abstractions/IDomainEvent`. `DineBook.Common/Domain/IDomainEvent` is a second, unused interface |
+| Specification                                        | `Domain/Specifications`, `SpecificationExtensions`                                                                                                                                                                                                                        |
+| Options                                              | `DiningOptions`, `SiteOptions`, `CashfreeOptions`, `EmailOptions`                                                                                                                                                                                                         |
+| Input DTOs, Post/Redirect/Get                        | `Web/Dtos`, page handlers                                                                                                                                                                                                                                                 |
 
 ## Bounded contexts
 
-| Context      | Entities (DineBook.Domain/Entities)                    | Owns                                                              |
-|--------------|--------------------------------------------------------|-------------------------------------------------------------------|
-| Identity     | ApplicationUser (`Identity`)                           | Sign-in account, role (Customer, Staff, Manager, Admin), restaurant link, active flag |
-| Organization | Restaurant, Location                                   | Restaurant slug, opening hours, charges (tax, access fee), locations and their open state |
-| Dining       | Table, Reservation, ReservationRules                   | Tables per location, bookings and the rules that hold a table     |
-| Menu         | MenuItem (with MenuCategory)                           | Dishes per **location**, price and availability                   |
-| Ordering     | Orders, OrderItem                                      | Food orders for one booking (aggregate root with its lines)       |
-| Payments     | Payment                                                | One Cashfree attempt to pay one food order, or one booking deposit |
-| Monitoring   | PageViewMetric, ApiCallMetric, ClientScriptError       | Browser performance samples (real user monitoring), their validation, dashboard queries and retention |
-| Security     | SecurityEvent, RiskScoring                             | Security log entries, risk weights and sign-in limits             |
-| Email        | DineBook.Email                                         | Razor email templates, Brevo sender                               |
+| Context      | Entities (DineBook.Domain/Entities)                                       | Owns                                                                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity     | ApplicationUser (`Identity`)                                              | Sign-in account, role (Customer, Staff, Manager, Admin), restaurant link, active flag                                                                                                       |
+| Organization | Restaurant, Location                                                      | Restaurant slug, opening hours, charges (tax, access fee), locations and their open state                                                                                                   |
+| Dining       | Table, Reservation, ReservationRules                                      | Tables per location, bookings and the rules that hold a table                                                                                                                               |
+| Menu         | MenuItem (with MenuCategory)                                              | Dishes per **location**, price and availability                                                                                                                                             |
+| Ordering     | Orders, OrderItem                                                         | Food orders for one booking (aggregate root with its lines)                                                                                                                                 |
+| Payments     | Payment                                                                   | One Cashfree attempt to pay one food order, or one booking deposit                                                                                                                          |
+| Monitoring   | PageViewMetric, ApiCallMetric, ClientScriptError                          | Browser performance samples (real user monitoring), their validation, dashboard queries and retention                                                                                       |
+| Security     | SecurityEvent, RiskScoring                                                | Security log entries, risk weights and sign-in limits                                                                                                                                       |
+| Email        | DineBook.Email                                                            | Razor email templates, Brevo sender                                                                                                                                                         |
 | Shared       | DineBook.Common, DineBook.Domain (Abstractions, Validation, ValueObjects) | `Entity`, `IAuditableEntity`, value objects (`Money`, `Address`, `RestaurantSlug`, `Bill`, `PhoneNumbers`), `DomainValidation<T>`, `DomainException`; `Common` holds the `ValueObject` base |
 
 Entities follow one style: a constructor that checks its input with `DomainValidation<T>.Ensure(...)`, private setters,
@@ -95,6 +96,7 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
 ## Main flows
 
 **Table booking** (`ReservationService.BookAsync`)
+
 1. Check the rules: party size, notice period, advance window, opening hours, location open.
 2. Inside a serializable transaction (SQL Server), load the overlapping blocking bookings of the restaurant.
 3. Refuse if the guest already has an overlapping Confirmed or Seated booking at this restaurant.
@@ -103,18 +105,21 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
 6. A PendingPayment booking is confirmed only when its deposit is paid (payment step 6).
 
 **Change or cancel a booking** (`ReservationService.UpdateBookingAsync`, `CancelAsync`)
+
 1. Check that the signed-in account owns the booking. Another account's booking is reported as not found.
 2. Refuse after the change deadline (2 hours before the start), with a message to call the restaurant.
 3. For a new party size, pick a table again in the same location, in a serializable transaction.
 4. Save, then send the cancellation email when cancelling.
 
 **Food order** (`FoodOrderService.PlaceOrderAsync`)
+
 1. Find the booking by code, only when the signed-in account owns it. The booking's table gives its location.
 2. Check that the booking still accepts food.
 3. Merge duplicate lines, load the items for this restaurant, and build the order.
 4. Save the order in one transaction.
 
 **Payment** (`PaymentService`)
+
 1. `/{slug}/{locationSlug}/Reservations/{code}/Deposit` creates a Cashfree session for the booking deposit. `/{slug}/{locationSlug}/Checkout/{id}` creates one for a food order, for the signed-in owner of the booking only. The payer's email and phone come from the signed-in account, never from the form.
 2. The return from Cashfree lands on `/Customer/Reservations?order_id=...` (My dining). It confirms the status with Cashfree, then redirects; it shows no page of its own. An unpaid payment ends the Cashfree order and releases an unpaid deposit's booking (see `gateway.md`). `/Payment/Webhook` checks the signature and is exempt from the antiforgery check.
 3. **Amount check, both paths.** The webhook and the Result page each compare Cashfree's `order_amount` (and `order_currency` when reported) with the stored amount, in `PaymentService.IsExpectedAmount`. A mismatch is logged and the payment is never marked paid. A status response with no amount counts as a mismatch.
@@ -124,11 +129,13 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
 7. **Unpaid bookings.** A PendingPayment booking stays pending when the customer leaves the payment screen or the payment fails. It can be paid again, or cancelled from My dining, for 30 minutes after it was made (`ReservationRules.DepositWindow`). After that the deposit can no longer be taken, and the booking no longer counts as an overlapping booking for that guest.
 
 **Booking lock** (`PaymentService.RunUnderReservationLockAsync`)
+
 - Deposit creation, food checkout, settlement from the advance, and deposit refunds each run in a transaction that first updates the booking row (a no-op `UPDATE`), which holds a row lock until commit. Other payment decisions for the same booking wait.
 - Deposit creation checks its idempotency key under the lock, and the key must belong to the same booking's deposit.
 - A cancelled booking's deposit refund has three steps: under the lock, decide the amount and store the refund id; call Cashfree outside the lock; under the lock again, record the result once. Once a refund id is stored, `AdvanceAvailableAsync` stops counting that deposit, so checkout cannot spend money that is being refunded. If food was already paid or is being paid from the deposit, no refund is made.
 
 **Staff work** (`StaffWorkService`, `ReservationService`, `FoodOrderService`)
+
 - Staff choose a location (stored in a cookie that is checked against their restaurant on every request).
 - Seat, complete and no-show change a booking's status. Serve and cancel change an order.
 - Every action first checks that the booking or order is at that location, so a staff member cannot change another location's records.

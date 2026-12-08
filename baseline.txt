@@ -86,6 +86,8 @@ Task 45: Admin Performance table headers show units; Monitoring score column ren
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Task 46: pending items: restaurant help text (checked against the venue page); RUM soft-navigation samples from shell-nav.js via rum.js hook.
         Built: No (no .NET SDK in the agent environment). node --check passed on rum.js and shell-nav.js.
+Task 47: booking page Show times updates only the times and day chips (HTMX partial update); no whole-page swap.
+        Built: No. Verified by node --check and a headless browser test of the scripts on a stand-in page.
 Built: No for all tasks (no build or test was run; Tasks 6 and 7 verified by code reading only: no .NET SDK or NuGet access in the agent environment).
 Path                                                                                       Status    Changes
 ------------------------------------------------------------------------------------------------------------
@@ -152,7 +154,7 @@ DineBook.Web/Pages/Payments/Result.cshtml.cs                                    
 DineBook.Web/Pages/Reservations/Deposit.cshtml.cs                                         Modified  4
 DineBook.Web/Pages/Reservations/Details.cshtml                                            Modified  6
 DineBook.Web/Pages/Reservations/Details.cshtml.cs                                         Modified  3
-DineBook.Web/Pages/Restaurants/Book.cshtml                                                Modified  6
+DineBook.Web/Pages/Restaurants/Book.cshtml                                                Modified  7
 DineBook.Web/Pages/Restaurants/Book.cshtml.cs                                             Modified  6
 DineBook.Web/Pages/Restaurants/Bookings.cshtml.cs                                         Modified  3
 DineBook.Web/Pages/Restaurants/Index.cshtml                                                Modified        1
@@ -176,7 +178,7 @@ DineBook.Web/Pages/Staff/Index.cshtml.cs                                        
 DineBook.Web/Pages/Staff/Orders.cshtml.cs                                                 Modified  1
 DineBook.Web/Pages/Staff/Reservations.cshtml.cs                                           Modified  1
 DineBook.Web/Startup.cs                                                                    Modified        2
-DineBook.Web/wwwroot/css/site.css                                                         Modified  20
+DineBook.Web/wwwroot/css/site.css                                                         Modified  21
 DineBook.Web/wwwroot/img/auth/admin-login.webp                                             Deleted         1
 DineBook.Web/wwwroot/img/auth/register.webp                                                Deleted         1
 DineBook.Web/wwwroot/img/auth/signin.webp                                                  Deleted         1
@@ -228,24 +230,24 @@ DineBook.Web/wwwroot/img/restaurant/chai-co.webp                                
 DineBook.Web/wwwroot/img/restaurant/hero.webp                                              Deleted         1
 DineBook.Web/wwwroot/img/restaurant/spice-route.webp                                       Deleted         1
 DineBook.Web/wwwroot/js/app.js                                                             Modified        1
-DineBook.Web/wwwroot/js/booking-summary.js                                                Modified  3
+DineBook.Web/wwwroot/js/booking-summary.js                                                Modified  4
 baseline.txt                                                                               Created         0
 docs/agents.md                                                                             Modified        2
-docs/api.md                                                                                Modified        7
-docs/architecture.md                                                                      Modified  10
-docs/changelog.md                                                                         Modified  42
+docs/api.md                                                                                Modified        8
+docs/architecture.md                                                                      Modified  11
+docs/changelog.md                                                                         Modified  43
 docs/database.md                                                                           Modified        3
 docs/gateway.md                                                                            Created         3
 docs/prd.md                                                                               Modified  8
 docs/projectstructure.md                                                                  Modified  3
 docs/redesign-checklist.md                                                                Created   14
 docs/security.md                                                                           Modified        1
-docs/testing.md                                                                           Modified  8
+docs/testing.md                                                                           Modified  9
 tools/image-sourcing/Get-DineBookImages.ps1                                                Created         1
 tools/image-sourcing/README.md                                                             Created         1
 DineBook.Web/Pages/Checkout.cshtml                                                        Modified  2
 DineBook.Web/Pages/Reservations/Deposit.cshtml                                            Modified  1
-DineBook.Web/wwwroot/js/shell-nav.js                                                      Created   5
+DineBook.Web/wwwroot/js/shell-nav.js                                                      Created   6
 DineBook.Web/wwwroot/lib/htmx/htmx.min.js                                                 Created   1
 DineBook.Web/wwwroot/lib/htmx/LICENSE                                                     Created   1
 DineBook.Web/wwwroot/lib/alpine/cdn.min.js                                                Created   1

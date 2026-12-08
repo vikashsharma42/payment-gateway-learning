@@ -106,6 +106,13 @@
     finishProgress();
     closeOpenModals();
 
+    // A request marked data-partial updates part of the page (booking times), so it is not a navigation
+    var partial = !!(lastTrigger && lastTrigger.hasAttribute("data-partial"));
+    if (partial) {
+      lastTrigger = null;
+      navStarted = 0;
+    }
+
     // Move focus to the new page, and scroll to the top, for a link or a form.
     // Back and Forward keep the browser's own scroll position.
     if (!restoring && lastTrigger && lastTrigger.matches("a, form, button")) {
@@ -157,6 +164,11 @@
     setTimeout(function () {
       restoring = false;
     }, 0);
+
+    // A cached copy of a page with partial updates has no script bound to it, so load that page again
+    if (document.querySelector("[data-partial]")) {
+      window.location.reload();
+    }
   });
 
   body.addEventListener("htmx:sendError", failed);

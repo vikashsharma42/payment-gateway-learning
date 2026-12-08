@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Booking page: Show times updates only the times (2026-12-08)
+
+- **Built:** No. **Tested:** the .NET app was not run. `node --check` passed. The scripts were checked in a headless browser against a stand-in page.
+- **Before:** the shell navigation replaced all of `<main>` for Show times, with the skeleton screen and a scroll to the top, so it looked like a page reload.
+- **Change:** Show times replaces only `#booking-results` and the day chips (`#booking-days`). The server still renders the whole page; HTMX picks those parts. `booking-summary.js` binds the new time list after each swap.
+- **Back and Forward:** a cached copy of the booking page is loaded again, so its script works.
+- **Not changed:** the day chips and the "Try next day" link still use shell navigation.
+
 ## Build fix: navigation attributes moved off the body tag (2026-12-06)
 
 - **Built:** No. **Tested:** No. The agent environment had no .NET SDK. Reported by the developer's build: "The tag helper 'body' must not have C# in the element's attribute declaration area."
