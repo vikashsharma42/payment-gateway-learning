@@ -222,7 +222,7 @@ namespace DineBook.Web.Pages.Reservations
             try
             {
                 var order = await _orders.PlaceOrderAsync(CurrentUserId, Code, selections, ct);
-                ToastSuccess($"Order {order.OrderNo} placed with {order.Items.Count} item(s).");
+                ToastSuccess($"Your order {order.OrderNo} now has {order.Items.Count} item(s).");
                 TempData["Celebrate"] = "1";
             }
             catch (DomainException ex)
@@ -237,22 +237,6 @@ namespace DineBook.Web.Pages.Reservations
 
         private void AddQuantityError(string itemName) =>
             ModelState.AddModelError(string.Empty, $"Quantity for {itemName} must be between 1 and {OrderItem.MaxQuantityPerItem}.");
-
-        // The guest chose one order to pay. Its amount is read from the order on the checkout page.
-        public async Task<IActionResult> OnPostPayOrderAsync(Guid orderId, CancellationToken ct)
-        {
-            var denied = await LoadAsync(ct);
-            if (denied is not null)
-                return denied;
-
-            if (!PayableOrders.Any(o => o.PublicId == orderId))
-            {
-                ToastError("This order can't be paid right now.");
-                return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
-            }
-
-            return RedirectToPage("/Checkout", new { slug = Slug, locationSlug = LocationSlug, id = orderId });
-        }
 
         // Loads the restaurant and this account's booking. Returns null when the page can be used,
         // otherwise the response to send: sign-in for a visitor, not found for an unknown or someone else's booking.

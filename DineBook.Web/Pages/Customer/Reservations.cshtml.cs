@@ -85,7 +85,17 @@ namespace DineBook.Web.Pages.Customer
                 return RedirectToPage("/Customer/Reservations");
             }
 
-            // Not paid: free the slot, then go back to the booking
+            // Still being confirmed (for example a bank that has not answered): nothing is ended. The webhook or the next status check decides.
+            if (payment.Status == PaymentStatus.Pending)
+            {
+                ToastWarning("Your payment is still being confirmed. This page updates when it is done.");
+                if (isDeposit && hasBooking)
+                    return RedirectToPage("/Reservations/Details", new { slug = links.RestaurantSlug, locationSlug = links.LocationSlug, code = links.ReservationCode });
+
+                return RedirectToPage("/Customer/Reservations");
+            }
+
+            // Failed or ended: free the slot, then go back to the booking
             await _payments.ReleaseIfNotPaidAsync(payment.GatewayOrderId, ct);
 
             if (isDeposit && hasBooking)

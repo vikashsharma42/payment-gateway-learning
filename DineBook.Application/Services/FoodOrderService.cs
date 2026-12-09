@@ -1,8 +1,12 @@
+using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -15,11 +19,13 @@ namespace DineBook.Application.Services
     {
         private readonly ApplicationDbContext _db;
         private readonly IReservationService _reservations;
+        private readonly TimeSpan _paymentSessionLifetime;
 
-        public FoodOrderService(ApplicationDbContext db, IReservationService reservations)
+        public FoodOrderService(ApplicationDbContext db, IReservationService reservations, IOptions<DiningOptions> options)
         {
             _db = db;
             _reservations = reservations;
+            _paymentSessionLifetime = TimeSpan.FromMinutes(options.Value.PaymentSessionMinutes);
         }
 
         public async Task<Orders> PlaceOrderAsync(long customerId, string reservationCode, IReadOnlyList<OrderItemRequest> items, CancellationToken ct = default)
@@ -104,28 +110,67 @@ namespace DineBook.Application.Services
                     : "One or more selected menu items are unavailable. Refresh the menu and try again.");
             }
 
-            var order = new Orders();
+            // One open order per visit: new food goes onto the visit's placed, unpaid order, so the bill has one total
+            // and one payment. A new order starts only when there is no open order (none yet, or the last was paid or served).
+            var now = _reservations.LocalNow();
+            var open = await FindOpenOrderAsync(reservation.Id, ct);
+            var isNew = open is null;
+            var order = open ?? new Orders();
 
-            // The booking checks that it still accepts food and sets the order's restaurant and reservation.
-            // This must run before the items are added, because Orders.AddOrderItem checks each item
-            // against the order's restaurant.
-            reservation.AddFoodOrder(order, _reservations.LocalNow());
+            if (isNew)
+            {
+                // The booking checks that it still accepts food and sets the order's restaurant and reservation.
+                // This must run before the items are added, because Orders.AddOrderItem checks each item
+                // against the order's restaurant.
+                reservation.AddFoodOrder(order, now);
+            }
+            else if (!reservation.AcceptsFoodOrders(now))
+            {
+                throw new DomainException("You can order food while your booking is active.");
+            }
 
             foreach (var request in merged)
             {
                 if (!menu.TryGetValue(request.MenuItemId, out var item))
                     throw new DomainException("One or more selected menu items are unavailable.");
 
-                order.AddOrderItem(item, request.Quantity);
+                if (isNew)
+                    order.AddOrderItem(item, request.Quantity);
+                else
+                    order.IncreaseOrderItem(item, request.Quantity);
             }
 
-            // The food must reach the minimum set for this booking's tables (a snapshot taken when the tables were held)
+            // The whole order must reach the minimum set for this booking's tables (a snapshot taken when the tables were held)
             reservation.EnsureFoodOrderMeetsMinimum(order.Total().Amount);
 
-            _db.Orders.Add(order);
+            if (isNew)
+                _db.Orders.Add(order);
+
             await _db.SaveChangesAsync(ct);
 
             return order;
+        }
+
+        // The visit's open order: placed (not served or cancelled) and not paid. Throws while a payment for it is in
+        // progress, because the amount being paid would no longer match the order once food is added.
+        private async Task<Orders> FindOpenOrderAsync(long reservationId, CancellationToken ct)
+        {
+            var open = await _db.Orders
+                .Include(o => o.Items)
+                .Include(o => o.Payments)
+                .Where(o => o.ReservationId == reservationId && o.Status == OrderStatus.Placed
+                    && !o.Payments.Any(p => p.Status == PaymentStatus.Paid))
+                .OrderBy(o => o.CreatedDateTime)
+                .FirstOrDefaultAsync(ct);
+
+            if (open is null)
+                return null;
+
+            var now = DateTimeOffset.UtcNow;
+            if (open.Payments.Any(p => p.Status == PaymentStatus.Pending && now - p.CreatedDateTime < _paymentSessionLifetime))
+                throw new DomainException("A payment for your current order is in progress. Finish it or wait for it to close, then add more food.");
+
+            return open;
         }
 
         public async Task<IReadOnlyList<Orders>> GetOrdersAsync(long customerId, string reservationCode, CancellationToken ct = default)
@@ -150,6 +195,10 @@ namespace DineBook.Application.Services
         public async Task CancelOrderAsync(long restaurantId, long orderId, CancellationToken ct = default)
         {
             var order = await LoadStaffOrderAsync(restaurantId, orderId, ct);
+
+            var now = DateTimeOffset.UtcNow;
+            if (order.Payments.Any(p => p.Status == PaymentStatus.Pending && now - p.CreatedDateTime < _paymentSessionLifetime))
+                throw new DomainException("A payment for this order is in progress. Cancel it after the guest's payment has finished.");
 
             order.Cancel();
             await _db.SaveChangesAsync(ct);

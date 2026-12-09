@@ -344,6 +344,13 @@ namespace DineBook.Application.Services
 
             reservation.CancelByCustomer(LocalNow());
 
+            // Food not yet paid is cancelled with the booking. Paid food is refunded by the payment service.
+            var openOrders = await _db.Orders.Include(o => o.Payments)
+                .Where(o => o.ReservationId == reservation.Id && o.Status == OrderStatus.Placed)
+                .ToListAsync(ct);
+            foreach (var order in openOrders.Where(o => !o.IsPaid))
+                order.Cancel();
+
             if (wasConfirmed)
             {
                 var restaurantName = await _db.Restaurants.AsNoTracking()

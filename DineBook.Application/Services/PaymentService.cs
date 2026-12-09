@@ -6,7 +6,6 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.Specifications;
 using DineBook.Domain.ValueObjects;
-using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
 using DineBook.Payments.Gateway;
@@ -34,14 +33,12 @@ namespace DineBook.Application.Services
         private readonly ApplicationDbContext _db;
         private readonly IPaymentGateway _gateway;
         private readonly IEmailOutbox _outbox;
-        private readonly IEmailService _email;
         private readonly IDomainEventDispatcher _events;
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
             ApplicationDbContext db,
             IPaymentGateway gateway,
-            IEmailService email,
             IEmailOutbox outbox,
             IDomainEventDispatcher events,
             IOptions<DiningOptions> options,
@@ -51,10 +48,13 @@ namespace DineBook.Application.Services
             _outbox = outbox;
             _orderSessionLifetime = TimeSpan.FromMinutes(options.Value.PaymentSessionMinutes);
             _gateway = gateway;
-            _email = email;
             _events = events;
             _logger = logger;
         }
+
+        // Deposit attempts that failed only because the payment provider did not answer are not counted against the
+        // customer's retries, but they are capped so a long outage cannot allow unlimited attempts.
+        private const int MaxGatewayErrorDepositAttempts = 5;
 
         public async Task<bool> IsDepositRefundDueAsync(string reservationCode, CancellationToken ct = default)
         {
@@ -97,7 +97,6 @@ namespace DineBook.Application.Services
                 .Where(p => p.ReservationId == reservationId
                     && p.OrderId != null
                     && (p.Status == PaymentStatus.Paid
-                        || p.Status == PaymentStatus.Refunded
                         || (p.Status == PaymentStatus.Pending && p.CreatedDateTime >= cutoff)))
                 .SumAsync(p => p.AdvanceApplied, ct);
         }
@@ -212,6 +211,12 @@ namespace DineBook.Application.Services
                 .CountAsync(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Failed
                     && p.FailureReason != PaymentFailureReason.GatewayError, ct);
 
+            var gatewayErrors = await _db.Payments.AsNoTracking()
+                .CountAsync(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Failed
+                    && p.FailureReason == PaymentFailureReason.GatewayError, ct);
+            if (gatewayErrors >= MaxGatewayErrorDepositAttempts)
+                throw new DomainException("The payment provider has not responded for several attempts. Please contact the restaurant.");
+
             if (!ReservationRules.CanStartDepositAttempt(failedAttempts, reservation.MaxDepositRetries))
                 throw new DomainException("You have used all the deposit attempts for this booking. Please contact the restaurant.");
 
@@ -269,6 +274,9 @@ namespace DineBook.Application.Services
             var reservation = await _db.Reservations.AsNoTracking().FirstOrDefaultAsync(r => r.Code == code, ct);
             if (reservation is null || reservation.Status != ReservationStatus.Cancelled)
                 return 0m;
+
+            // Food paid online on this cancelled booking goes back first. Its advance comes back with the deposit below.
+            await RefundPaidFoodOfBookingAsync(reservation.Id, ct);
 
             // Step 1, under the booking lock: decide whether a refund is due and store its refund id.
             // Checkout takes the same lock. Once the refund id is stored, AdvanceAvailableAsync no longer counts the
@@ -515,6 +523,9 @@ namespace DineBook.Application.Services
 
             if (order.IsPaid)
                 throw new DomainException("This order has already been paid.");
+
+            if (order.Reservation.Status == ReservationStatus.Cancelled || order.Reservation.Status == ReservationStatus.NoShow)
+                throw new DomainException("This booking was cancelled, so its food cannot be paid.");
 
             var now = DateTimeOffset.UtcNow;
             if (order.Payments.Any(p => p.Status == PaymentStatus.Pending && now - p.CreatedDateTime < _orderSessionLifetime))
@@ -766,10 +777,23 @@ namespace DineBook.Application.Services
             if (order.IsPaid)
                 throw new DomainException("This order has already been paid.");
 
+            if (order.Reservation.Status == ReservationStatus.Cancelled || order.Reservation.Status == ReservationStatus.NoShow)
+                throw new DomainException("This booking was cancelled, so its food cannot be paid.");
+
             var now = DateTimeOffset.UtcNow;
             var pending = order.Payments.FirstOrDefault(p => p.Status == PaymentStatus.Pending && now - p.CreatedDateTime < _orderSessionLifetime);
             if (pending is not null)
                 return ToResult(pending);
+
+            // Attempts that outlived their session are ended and closed now, so none of them can still be paid later
+            var stale = await _db.Payments
+                .Where(p => p.OrderId == order.Id && p.Status == PaymentStatus.Pending)
+                .ToListAsync(ct);
+            foreach (var attempt in stale)
+            {
+                await TerminateQuietlyAsync(attempt.GatewayOrderId, ct);
+                await MarkCancelledAsync(attempt, PaymentFailureReason.Abandoned, ct);
+            }
 
             // The amount is the bill less the advance this order uses (the same allocation the bill shows).
             // The food must reach the booking's minimum, checked here before any gateway call.
@@ -891,25 +915,24 @@ namespace DineBook.Application.Services
             if (payment is null || payment.Status == PaymentStatus.Paid || payment.Status == PaymentStatus.Refunded)
                 return;
 
-            // Stop Cashfree from taking a payment for this order later. If a payment is still in progress, Cashfree refuses:
-            // the order then stays open, and a payment that completes later is refunded by the deposit refund rules.
-            var reason = PaymentFailureReason.Cancelled;
+            // Only a payment that Cashfree confirms as ended is marked failed. If the gateway refuses or cannot be reached,
+            // the payment may still succeed, so it stays pending: the webhook or the status check decides its outcome.
             try
             {
                 await _gateway.TerminateOrderAsync(gatewayOrderId, ct);
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning(ex, "Could not terminate unpaid order {GatewayOrderId}", gatewayOrderId);
+                _logger.LogWarning(ex, "Payment {GatewayOrderId} is still in progress at the gateway; not released", gatewayOrderId);
+                return;
             }
             catch (HttpRequestException ex)
             {
-                // Cashfree unreachable: the order may still be open. A payment that completes later is confirmed by the webhook.
-                _logger.LogWarning(ex, "Gateway unreachable while closing order {GatewayOrderId}", gatewayOrderId);
-                reason = PaymentFailureReason.GatewayError;
+                _logger.LogWarning(ex, "Gateway unreachable while closing order {GatewayOrderId}; not released", gatewayOrderId);
+                return;
             }
 
-            await MarkCancelledAsync(payment, reason, ct);
+            await MarkCancelledAsync(payment, PaymentFailureReason.Cancelled, ct);
         }
 
         private async Task MarkCancelledAsync(Payment payment, PaymentFailureReason reason, CancellationToken ct)
@@ -1041,6 +1064,9 @@ namespace DineBook.Application.Services
                 return false;
             }
 
+            if (payment.OrderId is long paidOrderId)
+                return await MarkOrderPaymentPaidAsync(payment, paidOrderId, ct);
+
             // The Result page and the webhook can arrive together. Only the request whose conditional update
             // changes the row goes on; the other stops here, so the receipt email is sent once.
             if (!await TryClaimPaidAsync(payment, ct))
@@ -1066,6 +1092,70 @@ namespace DineBook.Application.Services
             await ConfirmPaidDepositAsync(payment, justPaid: true, ct);
             return true;
         }
+
+        // A food payment is kept only while its order is still open and no other payment for it was kept. Otherwise the money
+        // is refunded. The decision runs under the booking lock, so two payments for one order cannot both be kept.
+        private async Task<bool> MarkOrderPaymentPaidAsync(Payment payment, long orderId, CancellationToken ct)
+        {
+            var reservationId = await _db.Orders.AsNoTracking().IgnoreQueryFilters()
+                .Where(o => o.Id == orderId)
+                .Select(o => o.ReservationId)
+                .FirstAsync(ct);
+
+            var kept = await RunUnderReservationLockAsync(reservationId, async () =>
+            {
+                if (!await TryClaimPaidAsync(payment, ct))
+                    return false; // another request already decided this payment
+
+                var takesNoMore = await OrderTakesNoMorePaymentAsync(orderId, payment.Id, ct);
+                payment.MarkAsPaid();
+                if (takesNoMore)
+                {
+                    payment.MarkRefundPending(); // the money goes back, see below
+                    payment.ClearDomainEvents();
+                }
+
+                await _db.SaveChangesAsync(ct);
+                return !takesNoMore;
+            }, ct);
+
+            if (!kept)
+            {
+                var owed = await _db.Payments.AsNoTracking()
+                    .AnyAsync(p => p.Id == payment.Id && p.Status == PaymentStatus.RefundPending, ct);
+                if (owed)
+                {
+                    _logger.LogWarning("Payment {GatewayOrderId} arrived after its order was settled or cancelled; refunding it", payment.GatewayOrderId);
+                    try
+                    {
+                        await RefundAsync(payment.GatewayOrderId, ct);
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+                    {
+                        _logger.LogWarning(ex, "Refund of {GatewayOrderId} is retried later", payment.GatewayOrderId);
+                    }
+                }
+
+                return false;
+            }
+
+            await EnrichWithGatewayDetailsAsync(payment, ct);
+            var email = new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount);
+            await _outbox.EnqueueAsync(email, ct);
+            await _db.SaveChangesAsync(ct);
+            _logger.LogInformation("Payment {GatewayOrderId} marked paid", payment.GatewayOrderId);
+
+            await _events.DispatchAsync(payment.DomainEvents, ct);
+            payment.ClearDomainEvents();
+            return true;
+        }
+
+        // True when the order is cancelled, or another payment for it was already kept
+        private async Task<bool> OrderTakesNoMorePaymentAsync(long orderId, long paymentId, CancellationToken ct) =>
+            await _db.Orders.AsNoTracking().IgnoreQueryFilters()
+                .Where(o => o.Id == orderId)
+                .AnyAsync(o => o.Status == OrderStatus.Cancelled
+                    || o.Payments.Any(p => p.Id != paymentId && p.Status == PaymentStatus.Paid), ct);
 
         private enum DepositOutcome
         {
@@ -1202,7 +1292,8 @@ namespace DineBook.Application.Services
 
             var now = DateTimeOffset.UtcNow;
             var rows = await _db.Payments
-                .Where(p => p.Id == payment.Id && p.Status != PaymentStatus.Paid && p.Status != PaymentStatus.Refunded)
+                .Where(p => p.Id == payment.Id && p.Status != PaymentStatus.Paid && p.Status != PaymentStatus.Refunded
+                    && p.Status != PaymentStatus.RefundPending)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(p => p.Status, PaymentStatus.Paid)
                     .SetProperty(p => p.PaidDateTime, (DateTimeOffset?)now)
@@ -1281,6 +1372,36 @@ namespace DineBook.Application.Services
             // PENDING: the payment stays Paid with its refund id. Call RefundAsync again later to reconcile.
             _logger.LogInformation("Refund {RefundId} for payment {GatewayOrderId} is {Status}", refundId, gatewayOrderId, result.Status);
             return payment;
+        }
+
+        // Refunds every paid food payment of a cancelled booking, in full. A refund that fails stays owed and is retried
+        // by the next cancel-refund request or the background job.
+        private async Task RefundPaidFoodOfBookingAsync(long reservationId, CancellationToken ct)
+        {
+            var orderIds = await _db.Orders.AsNoTracking().IgnoreQueryFilters()
+                .Where(o => o.ReservationId == reservationId)
+                .Select(o => o.Id)
+                .ToListAsync(ct);
+            if (orderIds.Count == 0)
+                return;
+
+            var paidFood = await _db.Payments.AsNoTracking()
+                .Where(p => p.OrderId != null && orderIds.Contains(p.OrderId.Value)
+                    && p.Status == PaymentStatus.Paid && p.Amount.Amount > 0m)
+                .Select(p => p.GatewayOrderId)
+                .ToListAsync(ct);
+
+            foreach (var gatewayOrderId in paidFood)
+            {
+                try
+                {
+                    await RefundAsync(gatewayOrderId, ct);
+                }
+                catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or DomainException)
+                {
+                    _logger.LogWarning(ex, "Food refund for {GatewayOrderId} on a cancelled booking is retried later", gatewayOrderId);
+                }
+            }
         }
 
         // Retries deposits that are owed back but not yet refunded. Called by the background job.

@@ -93,6 +93,22 @@ namespace DineBook.Domain.Entities
             _items.Add(item);
         }
 
+        // Adds units of a dish to this order. A dish already in the order gets more units; a new dish is added.
+        // Used when food is added to the visit's open order.
+        public void IncreaseOrderItem(MenuItem menuItem, int quantity)
+        {
+            DomainValidation<MenuItem>.Ensure(menuItem, "Item").IsNotNull();
+
+            var existing = _items.FirstOrDefault(i => i.MenuItemId == menuItem.Id);
+            if (existing is null)
+            {
+                AddOrderItem(menuItem, quantity);
+                return;
+            }
+
+            existing.IncreaseQuantity(quantity);
+        }
+
         public void MarkServed() => MoveFrom(OrderStatus.Placed, OrderStatus.Served, "Only placed orders can be served.");
 
         public void Cancel()

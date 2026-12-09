@@ -92,7 +92,7 @@
 
         @if (Model.PayableOrders.Count > 0)
         {
-            <form method="post" asp-page-handler="PayOrder" class="card shadow-sm callout-card" data-submit-once>
+            <div class="card shadow-sm callout-card">
                 <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
                 <div class="card-body">
                     <h2 class="h6">Choose an order to pay</h2>
@@ -134,12 +134,12 @@
                                     <div class="small text-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking advance</div>
                                 }
                             </div>
-                                <button type="submit" name="orderId" value="@order.PublicId" class="btn btn-brand">Pay this order</button>
+                                <a class="btn btn-brand" asp-page="/Checkout" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-id="@order.PublicId">Pay this order</a>
                             </div>
                         </div>
                     }
                 </div>
-            </form>
+            </div>
         }
     </div>
 
@@ -215,8 +215,9 @@
         <input type="hidden" name="Code" value="@Model.Reservation.Code" />
 
         <header id="preorder" class="preorder-head">
-            <h2 class="h4 mb-1">Pre-order food for your visit</h2>
-            <p class="text-muted mb-0">Optional. Your booking advance is deducted from the bill.</p>
+            @{ var hasOpenOrder = Model.PayableOrders.Any(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed); }
+            <h2 class="h4 mb-1">@(hasOpenOrder ? "Add to your order" : "Pre-order food for your visit")</h2>
+            <p class="text-muted mb-0">@(hasOpenOrder ? "New items are added to your current order and paid together." : "Optional. Your booking advance is deducted from the bill.")</p>
         </header>
 
         <div class="menu-layout">

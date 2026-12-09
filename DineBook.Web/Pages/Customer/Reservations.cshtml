@@ -38,6 +38,7 @@ else
         var bill = stay.Bill;
         var locationSlug = Model.LocationSlugFor(booking);
         var cancellable = Model.CanCancel(booking);
+        var canAddFood = isUpcoming && (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed || booking.Status == DineBook.Domain.Enums.ReservationStatus.Seated);
 
         if (upcoming.Count > 0 && stay == upcoming[0])
         {
@@ -103,7 +104,7 @@ else
                         {
                             <p class="small text-danger mb-0">No deposit retries left. Please contact the restaurant to secure your table.</p>
                         }
-                        <a class="btn btn-outline-secondary btn-sm" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(isUpcoming && booking.FoodOrders.Count == 0 ? "View and pre-order" : "View details")</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(canAddFood ? "Add food" : "View details")</a>
                         @if (cancellable)
                         {
                             <button type="button" class="btn btn-link btn-sm link-danger" data-bs-toggle="modal" data-bs-target="#cancel-@booking.Code">Cancel booking</button>
@@ -219,7 +220,7 @@ else
                             <span>@settledShare.ToString("0")%</span>
                         </div>
                         <div class="settle-bar-track">
-                            <div class="settle-bar-fill @settledShare >= 100m ? "is-complete" : "")" style="--w:@(settledWidth)%"></div>
+                            <div class="settle-bar-fill @(settledShare >= 100m ? "is-complete" : "")" style="--w:@(settledWidth)%"></div>
                         </div>
                     </div>
 
