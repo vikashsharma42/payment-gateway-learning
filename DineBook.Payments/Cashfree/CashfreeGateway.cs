@@ -31,10 +31,9 @@ namespace DineBook.Payments.Cashfree
 
         public async Task<PaymentOrderResult> CreateOrderAsync(
             decimal amount, string customerId, string customerEmail, string customerPhone,
-            string returnUrl, CancellationToken ct = default)
+            string returnUrl, string orderId, CancellationToken ct = default)
         {
-            // Unique per attempt; 38 characters, within Cashfree's limit and our NVARCHAR(100)
-            var orderId = $"order_{Guid.NewGuid():N}";
+            // The caller saves this id before the call, so a lost response can still be matched by the webhook.
 
             var body = new
             {
@@ -55,6 +54,8 @@ namespace DineBook.Payments.Cashfree
                 Content = JsonContent.Create(body)
             };
             AddHeaders(req);
+            // Same order id, same key: a repeated request for one order is recognised, never a second order
+            req.Headers.TryAddWithoutValidation("x-idempotency-key", orderId);
 
             using var res = await _http.SendAsync(req, ct);
             var raw = await res.Content.ReadAsStringAsync(ct);
@@ -245,16 +246,44 @@ namespace DineBook.Payments.Cashfree
             return new RefundResult(refundId, status);
         }
 
-        // Cashfree signature = base64(HMAC_SHA256(timestamp + rawBody, secretKey))
+        // Cashfree signature = base64(HMAC_SHA256(signedPayload, secretKey)).
+        // The docs show two forms: "timestamp.rawBody" (pseudocode) and "timestamp" + rawBody (code samples).
+        // Both are accepted; the secret key is still required, so either form proves the sender.
         public bool VerifyWebhookSignature(string rawBody, string timestamp, string signature)
         {
-            var data = Encoding.UTF8.GetBytes(timestamp + rawBody);
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_options.SecretKey));
-            var computed = Convert.ToBase64String(hmac.ComputeHash(data));
+            // A captured webhook cannot be replayed later: its signed timestamp must be recent
+            if (!IsFreshWebhookTimestamp(timestamp))
+                return false;
 
-            return CryptographicOperations.FixedTimeEquals(
-                Encoding.UTF8.GetBytes(computed),
-                Encoding.UTF8.GetBytes(signature ?? string.Empty));
+            var provided = Encoding.UTF8.GetBytes(signature ?? string.Empty);
+            return SignatureMatches(timestamp + rawBody, provided)
+                || SignatureMatches(timestamp + "." + rawBody, provided);
+        }
+
+        private bool SignatureMatches(string signedPayload, byte[] provided)
+        {
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_options.SecretKey));
+            var computed = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(signedPayload)));
+            return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(computed), provided);
+        }
+
+        // Accepts a timestamp within five minutes of now. Cashfree sends epoch milliseconds; seconds are also accepted.
+        private static bool IsFreshWebhookTimestamp(string timestamp)
+        {
+            if (!long.TryParse(timestamp, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value))
+                return false;
+
+            try
+            {
+                var sent = value > 100_000_000_000L
+                    ? DateTimeOffset.FromUnixTimeMilliseconds(value)
+                    : DateTimeOffset.FromUnixTimeSeconds(value);
+                return Math.Abs((DateTimeOffset.UtcNow - sent).TotalMinutes) <= 5;
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                return false;
+            }
         }
 
         private static bool IsTransient(HttpStatusCode code) =>

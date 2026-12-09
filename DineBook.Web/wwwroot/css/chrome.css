@@ -1,0 +1,119 @@
+/* Shared chrome: sidebar, role navigation, restaurant header, location picker, pager, time slots and logout modal.
+   Loaded on every page from _Layout.cshtml. Only adds motion and emphasis; markup is unchanged. */
+
+/* Sidebar */
+.side-link {
+  position: relative;
+  transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+.side-link:hover { transform: translateX(3px); }
+.side-link.is-active::before {
+  content: "";
+  position: absolute;
+  left: -10px; top: 8px; bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--brand);
+  animation: chrome-bar 0.3s ease both;
+}
+.nav-group-label { letter-spacing: 0.06em; }
+.sidebar-user .avatar {
+  transition: box-shadow 0.25s ease;
+}
+.sidebar-user:hover .avatar { box-shadow: 0 0 0 4px var(--brand-ring); }
+.sidebar-signout { transition: transform 0.2s ease, color 0.2s ease; }
+.sidebar-signout:hover { transform: rotate(-12deg); }
+@keyframes chrome-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Role navigation (top bar links) */
+.link-light {
+  position: relative;
+  text-decoration: none;
+}
+.link-light::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -4px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s ease;
+}
+.link-light:hover::after,
+.link-light:focus-visible::after { transform: scaleX(1); }
+
+/* Restaurant header and tabs */
+.restaurant-title h1 { animation: chrome-rise 0.4s ease both; }
+.nav-tabs .nav-link { transition: color 0.2s ease, background-color 0.2s ease; }
+.nav-tabs .nav-link.active { animation: chrome-rise 0.3s ease both; }
+
+/* Location picker popup */
+.location-row {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  animation: chrome-rise 0.35s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+.location-picker .location-row:nth-child(1) { --delay: 0ms; }
+.location-picker .location-row:nth-child(2) { --delay: 60ms; }
+.location-picker .location-row:nth-child(3) { --delay: 120ms; }
+.location-picker .location-row:nth-child(n+4) { --delay: 180ms; }
+a.location-row:hover { transform: translateX(3px); box-shadow: var(--shadow-sm); }
+.location-chevron { transition: transform 0.2s ease; }
+a.location-row:hover .location-chevron { transform: translateX(4px); }
+
+/* Location button in the header */
+.location-pill { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.location-pill:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.location-pill-caret { display: inline-block; transition: transform 0.25s ease; }
+.location-pill:hover .location-pill-caret { transform: translateY(2px); }
+
+/* Pager */
+.pagination-links, nav[aria-label="Pages"] .btn { transition: transform 0.15s ease, background-color 0.15s ease; }
+nav[aria-label="Pages"] a.btn:hover { transform: translateY(-1px); }
+nav[aria-label="Pages"] { animation: chrome-rise 0.35s ease both; }
+
+/* Time slots: each chip pops in, and the chosen one is highlighted */
+.time-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.time-chip {
+  position: relative;
+  display: inline-block;
+  animation: chrome-pop 0.35s ease both;
+  animation-delay: var(--delay, 0ms);
+  transition: transform 0.15s ease;
+}
+.time-grid .time-chip:nth-child(2) { --delay: 25ms; }
+.time-grid .time-chip:nth-child(3) { --delay: 50ms; }
+.time-grid .time-chip:nth-child(4) { --delay: 75ms; }
+.time-grid .time-chip:nth-child(n+5) { --delay: 100ms; }
+.time-chip:hover { transform: translateY(-1px); }
+.time-chip:has(input:checked) { transform: scale(1.03); }
+.time-chip:has(input:checked) span {
+  box-shadow: 0 0 0 3px var(--brand-ring);
+  transition: box-shadow 0.2s ease;
+}
+.time-chip:has(input:focus-visible) span { box-shadow: var(--focus); }
+
+/* Logout modal: icon bobs once, the dialog scales in */
+.logout-modal .modal-content { animation: chrome-pop 0.3s ease both; }
+.logout-icon { animation: chrome-bob 0.6s ease 0.2s both; }
+@keyframes chrome-bob {
+  0% { transform: translateY(-6px); opacity: 0; }
+  60% { transform: translateY(2px); opacity: 1; }
+  100% { transform: none; }
+}
+
+@keyframes chrome-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes chrome-pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .side-link:hover, .location-pill:hover, nav[aria-label="Pages"] a.btn:hover, .time-chip:hover, .time-chip:has(input:checked) {
+    transform: none;
+  }
+  .side-link.is-active::before, .restaurant-title h1, .nav-tabs .nav-link.active, .location-row,
+  .time-chip, .logout-modal .modal-content, .logout-icon, nav[aria-label="Pages"] {
+    animation: none !important;
+  }
+  .link-light::after { transition: none; }
+}

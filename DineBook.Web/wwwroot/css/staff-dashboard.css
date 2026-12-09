@@ -1,0 +1,50 @@
+/* Staff dashboard: a seat plan for the tables at this location. Loaded through ViewData["PageCss"]. */
+
+.sd-action { animation: sd-rise 0.4s ease both; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.sd-action:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.sd-action:nth-child(2) { animation-delay: 0.08s; }
+
+.sd-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sd-seat-tile {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 12px;
+  text-align: center;
+  animation: sd-rise 0.4s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+.sd-seat-tile .sd-table-label { display: block; font-weight: 700; color: var(--ink); }
+.sd-seat-table {
+  margin: 8px auto 6px;
+  width: 58px; height: 36px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-ring);
+  position: relative;
+}
+.sd-seat-dot {
+  position: absolute;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+  transform: translate(-50%, -50%);
+}
+.sd-seat-meta { font-size: 0.78rem; color: var(--muted-strong); }
+
+@keyframes sd-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-action, .sd-seat-tile { animation: none; }
+  .sd-action:hover { transform: none; }
+}

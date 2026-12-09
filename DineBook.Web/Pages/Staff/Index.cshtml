@@ -1,6 +1,7 @@
 @page
 @model IndexModel
 @{
+    ViewData["PageCss"] = "~/css/customer-pages.css";
     ViewData["Title"] = "Staff · Location";
 }
 
@@ -35,7 +36,7 @@ else
     </div>
 
     <div class="row g-4">
-        <section class="col-lg-5" aria-labelledby="address-heading">
+        <section class="col-lg-5 cp-section" aria-labelledby="address-heading">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <h2 id="address-heading" class="h5">@ws.Current.Name</h2>
@@ -52,7 +53,7 @@ else
             </div>
         </section>
 
-        <section class="col-lg-7" aria-labelledby="tables-heading">
+        <section class="col-lg-7 cp-section" style="--delay:120ms" aria-labelledby="tables-heading">
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h2 id="tables-heading" class="h5">Tables at this location</h2>

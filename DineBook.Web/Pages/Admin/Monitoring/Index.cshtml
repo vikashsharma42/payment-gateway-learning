@@ -3,6 +3,9 @@
 @using DineBook.Domain.Security
 @{
     ViewData["Title"] = "Admin · Security";
+    ViewData["PageCss"] = "~/css/admin-ops.css";
+    // Risk bars are scaled to the riskiest address in the list (at least 1, so an empty list cannot divide by zero)
+    var riskPeak = Math.Max(1d, Model.TopRisk.Count == 0 ? 1d : Model.TopRisk.Max(r => (double)r.Score));
 }
 
 <h1 class="h2 mb-1">Security</h1>
@@ -10,15 +13,15 @@
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="card card-body shadow-sm h-100">
-            <div class="small text-muted">Events, last 24 hours</div>
-            <div class="fs-3 fw-semibold">@Model.Summary.EventsLast24Hours</div>
+        <div class="card card-body shadow-sm h-100 ops-tile" style="--tile-accent: var(--brand); --delay: 0ms">
+            <div class="ops-tile-label">Events, last 24 hours</div>
+            <div class="ops-tile-value">@Model.Summary.EventsLast24Hours</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card card-body shadow-sm h-100">
-            <div class="small text-muted">Blocked, last 24 hours</div>
-            <div class="fs-3 fw-semibold">@Model.Summary.BlockedLast24Hours</div>
+        <div class="card card-body shadow-sm h-100 ops-tile" style="--tile-accent: var(--danger); --delay: 80ms">
+            <div class="ops-tile-label">Blocked, last 24 hours</div>
+            <div class="ops-tile-value">@Model.Summary.BlockedLast24Hours</div>
         </div>
     </div>
 </div>
@@ -31,7 +34,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm">
+        <table class="table align-middle bg-white shadow-sm ops-table">
             <thead>
                 <tr>
                     <th scope="col">Address</th>
@@ -42,9 +45,11 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ var riskRow = 0; }
                 @foreach (var row in Model.TopRisk)
                 {
                     var level = RiskScoring.LevelOf(row.Score);
+                    var riskWidth = Math.Round((double)row.Score / riskPeak * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
                     var badge = level switch
                     {
                         RiskLevel.Critical => "text-bg-danger",
@@ -52,9 +57,9 @@ else
                         RiskLevel.Medium => "text-bg-info",
                         _ => "text-bg-success"
                     };
-                    <tr>
+                    <tr style="--delay:@(riskRow * 60)ms">
                         <td><code>@row.IpAddress</code></td>
-                        <td class="text-end">@row.Score</td>
+                        <td class="text-end"><div class="risk-cell"><div class="risk-meter" aria-hidden="true"><span style="--w:@(riskWidth)%; --delay:@(riskRow * 60)ms"></span></div>@row.Score</div></td>
                         <td><span class="badge @badge">@level</span></td>
                         <td>@row.LastSeen.ToLocalTime().ToString("dd MMM HH:mm")</td>
                         <td class="text-end">
@@ -64,6 +69,7 @@ else
                             </form>
                         </td>
                     </tr>
+                    riskRow++;
                 }
             </tbody>
         </table>
@@ -78,7 +84,7 @@ else
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm">
+        <table class="table align-middle bg-white shadow-sm ops-table">
             <thead>
                 <tr>
                     <th scope="col">When</th>

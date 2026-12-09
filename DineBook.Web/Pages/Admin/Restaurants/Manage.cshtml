@@ -2,6 +2,10 @@
 @model ManageModel
 @{
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name}";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    // Setup steps: each is done once it has at least one of its items
+    var setupDone = (Model.Restaurant.Locations.Count > 0 ? 1 : 0) + (Model.SelectedTables.Count > 0 ? 1 : 0) + (Model.Menu.Count > 0 ? 1 : 0);
+    var setupPct = setupDone * 100 / 3;
 }
 
 <nav aria-label="breadcrumb" class="mb-3">
@@ -14,7 +18,18 @@
 <h1 class="h2 mb-1">@Model.Restaurant.Name</h1>
 <p class="text-muted mb-4">Open @Model.Restaurant.OpensAt.ToString("HH:mm") to @Model.Restaurant.ClosesAt.ToString("HH:mm") · @Model.Restaurant.Locations.Count location(s)</p>
 
-<section class="card shadow-sm mb-4" aria-labelledby="charges-heading">
+<section class="setup-progress" aria-label="Setup progress">
+    <div class="setup-ring" style="--p:@setupPct" role="img" aria-label="Setup @setupDone of 3 steps done">
+        <span class="setup-ring-inner">@setupDone/3</span>
+    </div>
+    <ul class="setup-steps">
+        <li class="@(Model.Restaurant.Locations.Count > 0 ? "is-done" : "")">Location added</li>
+        <li class="@(Model.SelectedTables.Count > 0 ? "is-done" : "")">Tables at this location</li>
+        <li class="@(Model.Menu.Count > 0 ? "is-done" : "")">Menu dishes at this location</li>
+    </ul>
+</section>
+
+<section class="card shadow-sm mb-4 af-card" aria-labelledby="charges-heading">
     <div class="card-body">
         <h2 id="charges-heading" class="h5">Bill charges</h2>
         <p class="text-muted small mb-3">Added to every bill here: food items, system access fee and GST.</p>

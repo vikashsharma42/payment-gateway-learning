@@ -2,96 +2,139 @@
 @model DineBook.Web.Pages.Restaurants.RegistrationModel
 @{
     ViewData["Title"] = "Create account · " + Model.Restaurant.Name;
+    ViewData["AuthStyles"] = true;
 }
 
-<div class="auth-split">
-    <div class="auth-form-panel">
-        <p class="auth-kicker">@Model.Restaurant.Name</p>
-        <h1 class="auth-title">Create your <span>account</span></h1>
-        <p class="auth-sub">One account lets you book a table and pre-order food at any @Model.Restaurant.Name location.</p>
-
-        <form method="post" data-submit-once class="auth-form auth-form--wide">
-            <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
-
-            <div class="auth-field-row mb-1">
-                <div class="mb-3">
-                    <label asp-for="Input.FirstName" class="form-label"></label>
-                    <div class="auth-field">
-                        <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("user", 18)</span>
-                        <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
-                    </div>
-                    <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
-                </div>
-                <div class="mb-3">
-                    <label asp-for="Input.LastName" class="form-label"></label>
-                    <div class="auth-field">
-                        <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("user", 18)</span>
-                        <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
-                    </div>
-                    <span asp-validation-for="Input.LastName" class="text-danger small"></span>
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Input.Email" class="form-label"></label>
-                <div class="auth-field">
-                    <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("mail", 18)</span>
-                    <input asp-for="Input.Email" type="email" class="form-control" autocomplete="email" autocapitalize="none" spellcheck="false" data-check-url="@Url.Page("/Restaurants/Registration", "IsEmailAvailable", new { slug = Model.Restaurant.Slug })" />
-                </div>
-                <span asp-validation-for="Input.Email" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Input.Phone" class="form-label"></label>
-                <div class="input-group phone-field">
-                    @{ var phoneField = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                    <partial name="_PhoneField" model="phoneField" />
-                </div>
-                <div class="form-text">Used to confirm bookings and food orders.</div>
-                <span asp-validation-for="Input.Phone" class="text-danger small"></span>
-            </div>
-
-            <div class="auth-field-row mb-4">
-                <div class="mb-3">
-                    <label asp-for="Input.Password" class="form-label"></label>
-                    <div class="auth-field has-toggle">
-                        <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span>
-                        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
-                        <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
-                            <span class="auth-eye" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span>
-                            <span class="auth-eye-off" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
-                        </button>
-                    </div>
-                    <div class="form-text">At least 12 characters.</div>
-                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
-                </div>
-                <div class="mb-3">
-                    <label asp-for="Input.ConfirmPassword" class="form-label"></label>
-                    <div class="auth-field has-toggle">
-                        <span class="auth-field-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span>
-                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
-                        <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
-                            <span class="auth-eye" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span>
-                            <span class="auth-eye-off" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
-                        </button>
-                    </div>
-                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-brand btn-lg w-100">Create account</button>
-        </form>
-
-        <div class="auth-links">
-            <p class="auth-switch">Already have an account? <a asp-page="/Restaurants/LocationLogin" asp-route-slug="@Model.Restaurant.Slug">Sign in</a></p>
-            <p class="auth-skip"><a asp-page="/Restaurants/Index" asp-route-slug="@Model.Restaurant.Slug">Skip to menu</a></p>
+<div class="auth-screen">
+    <section class="auth-scene" aria-hidden="true">
+        <div class="auth-brand"><span class="auth-brand-dot"></span>@Model.Restaurant.Name</div>
+        <div class="auth-tagline">
+            <h2>One account, every table.</h2>
+            <p>Book a table and pre-order food at any @Model.Restaurant.Name location.</p>
         </div>
-    </div>
-    <div class="auth-media auth-media--register" aria-hidden="true"></div>
+        <div class="auth-table">
+            <span class="plate"></span><span class="plate"></span><span class="plate"></span>
+            <span class="surface"></span>
+        </div>
+    </section>
+
+    <main class="auth-form-side" id="main" tabindex="-1">
+        <div class="auth-panel auth-panel--wide">
+            <p class="auth-kicker">@Model.Restaurant.Name</p>
+            <h1 class="auth-heading">Create your account</h1>
+            <p class="auth-lede">It takes under a minute.</p>
+
+            <form method="post" data-submit-once>
+                <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                <div asp-validation-summary="ModelOnly" class="auth-error mb-3" role="alert"></div>
+
+                <div class="auth-stack">
+                    <div class="auth-grid">
+                        <div>
+                            <label asp-for="Input.FirstName" class="auth-label"></label>
+                            <div class="auth-input-wrap">
+                                <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("user", 18)</span>
+                                <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                            </div>
+                            <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Input.LastName" class="auth-label"></label>
+                            <div class="auth-input-wrap">
+                                <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("user", 18)</span>
+                                <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                            </div>
+                            <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="Input.Email" class="auth-label"></label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("mail", 18)</span>
+                            <input asp-for="Input.Email" type="email" class="form-control" autocomplete="email" autocapitalize="none" spellcheck="false" data-check-url="@Url.Page("/Restaurants/Registration", "IsEmailAvailable", new { slug = Model.Restaurant.Slug })" />
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Input.Phone" class="auth-label"></label>
+                        <div class="input-group phone-field">
+                            @{ var phoneField = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
+                            <partial name="_PhoneField" model="phoneField" />
+                        </div>
+                        <div class="auth-hint">Used to confirm bookings and food orders.</div>
+                        <span asp-validation-for="Input.Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="auth-grid">
+                        <div>
+                            <label asp-for="Input.Password" class="auth-label"></label>
+                            <div class="auth-input-wrap has-toggle">
+                                <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span>
+                                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" data-strength-for />
+                                <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                    <span class="auth-eye" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span>
+                                    <span class="auth-eye-off" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
+                                </button>
+                            </div>
+                            <div class="auth-strength" data-strength-meter data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                            <div class="auth-strength-label" data-strength-label>At least 12 characters.</div>
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Input.ConfirmPassword" class="auth-label"></label>
+                            <div class="auth-input-wrap has-toggle">
+                                <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span>
+                                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                                <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                    <span class="auth-eye" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span>
+                                    <span class="auth-eye-off" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="auth-submit">Create account</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="auth-foot">
+                <p class="mb-2">Already have an account? <a asp-page="/Restaurants/LocationLogin" asp-route-slug="@Model.Restaurant.Slug">Sign in</a></p>
+                <p class="mb-0"><a asp-page="/Restaurants/Index" asp-route-slug="@Model.Restaurant.Slug">Skip to the menu</a></p>
+            </div>
+        </div>
+    </main>
 </div>
 
 @section Scripts {
     <script src="~/js/email-availability.js" asp-append-version="true" defer></script>
     <script src="~/js/password-toggle.js" asp-append-version="true" defer></script>
+    <script defer>
+        // Live password strength: length, mixed case, digits and symbols. Display only; the server sets the real rules.
+        (function () {
+            var input = document.querySelector('[data-strength-for]');
+            var meter = document.querySelector('[data-strength-meter]');
+            var label = document.querySelector('[data-strength-label]');
+            if (!input || !meter || !label) return;
+
+            var words = ['At least 12 characters.', 'Weak', 'Fair', 'Good', 'Strong'];
+
+            input.addEventListener('input', function () {
+                var v = input.value;
+                var score = 0;
+                if (v.length >= 12) score++;
+                if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;
+                if (/\d/.test(v)) score++;
+                if (/[^A-Za-z0-9]/.test(v)) score++;
+                if (v.length === 0) score = 0;
+
+                meter.setAttribute('data-level', String(score));
+                label.textContent = v.length === 0 ? words[0] : words[score] || words[1];
+            });
+        })();
+    </script>
 }

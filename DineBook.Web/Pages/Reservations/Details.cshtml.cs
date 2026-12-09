@@ -273,14 +273,16 @@ namespace DineBook.Web.Pages.Reservations
 
             // The deposit was fixed on this booking when it was made
             BookingAdvance = Reservation.DepositAmount;
-            FoodMinimum = Reservation.MinimumFoodOrder;
+            FoodMinimum = Reservation.FoodOrderMinimum;
 
             NeedsDeposit = CanPay && BookingAdvance > 0m
                 && await _payments.DepositHeldAsync(Reservation.Id, ct) == 0m;
 
-            CanOrderFood = Reservation.AcceptsFoodOrders(_reservations.LocalNow());
+            // The menu is the booking's own location's. A booking without a readable table (removed or not yet assigned)
+            // has no location here, so food is not offered until the booking stores its location (planned schema change).
+            CanOrderFood = Reservation.AcceptsFoodOrders(_reservations.LocalNow()) && Reservation.Table is not null;
             if (CanOrderFood)
-                Menu = await _menu.GetAvailableItemsAsync(Reservation.RestaurantId, Reservation.Table.LocationId, ct); // the booking's own location
+                Menu = await _menu.GetAvailableItemsAsync(Reservation.RestaurantId, Reservation.Table.LocationId, ct);
 
             PayableOrders = await LoadPayableOrdersAsync(ct);
             if (PayableOrders.Count > 0)

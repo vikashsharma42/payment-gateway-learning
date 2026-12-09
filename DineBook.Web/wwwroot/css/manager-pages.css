@@ -1,0 +1,33 @@
+/* Manager locations, menu, restaurant, charges and tables. Loaded through ViewData["PageCss"]. */
+
+/* Charges: bill example as a stacked bar */
+.mp-bill-bar {
+  display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--subtle);
+  margin: 10px 0 8px;
+}
+.mp-bill-bar span { display: block; height: 100%; width: 0; animation: mp-grow 0.9s cubic-bezier(.2,.7,.2,1) forwards; }
+.mp-bill-bar .seg-food { background: var(--brand); animation-delay: 0ms; }
+.mp-bill-bar .seg-tax { background: #d9774f; animation-delay: 120ms; }
+.mp-bill-bar .seg-fee { background: var(--muted); animation-delay: 240ms; }
+.mp-bill-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+.mp-bill-legend li { display: flex; align-items: center; gap: 8px; }
+.mp-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.mp-bill-legend .mp-amount { margin-left: auto; font-variant-numeric: tabular-nums; }
+@keyframes mp-grow { to { width: var(--w); } }
+
+/* Cards and rows fade in */
+.mp-card { animation: mp-rise 0.45s ease both; animation-delay: var(--delay, 0ms); }
+.mp-table tbody tr { animation: mp-row 0.35s ease both; animation-delay: var(--delay, 0ms); }
+.mp-table tbody tr:hover { background: var(--brand-tint); }
+
+/* Private room marker */
+.mp-private { display: inline-flex; align-items: center; gap: 5px; }
+.mp-private::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #0e7490; }
+
+@keyframes mp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes mp-row { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-card, .mp-table tbody tr, .mp-bill-bar span { animation: none; }
+  .mp-bill-bar span { width: var(--w); }
+}

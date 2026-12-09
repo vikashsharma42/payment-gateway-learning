@@ -2,6 +2,7 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Staff · Dashboard";
+    ViewData["PageCss"] = "~/css/staff-dashboard.css";
 }
 
 @if (Model.Workspace is null)
@@ -73,13 +74,26 @@ else
             }
             else
             {
-                <ul class="sd-table-list">
+                <ul class="sd-plan" aria-label="Seat plan">
+                    @{ var t = 0; }
                     @foreach (var table in tables)
                     {
-                        <li class="sd-table-item">
+                        // Up to 12 seat dots around the table; larger tables show the count only
+                        var seats = Math.Min(table.Capacity, 12);
+                        <li class="sd-seat-tile" style="--delay:@(t * 60)ms">
                             <span class="sd-table-label">@table.Label</span>
-                            <span class="sd-table-seats">Seats @table.Capacity</span>
+                            <div class="sd-seat-table" aria-hidden="true">
+                                @for (var seat = 0; seat < seats; seat++)
+                                {
+                                    var angle = 2 * Math.PI * seat / seats;
+                                    var x = 50 + 62 * Math.Cos(angle);
+                                    var y = 50 + 70 * Math.Sin(angle);
+                                    <span class="sd-seat-dot" style="left:@(x.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;top:@(y.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                                }
+                            </div>
+                            <span class="sd-seat-meta">Seats @table.Capacity</span>
                         </li>
+                        t++;
                     }
                 </ul>
             }

@@ -76,6 +76,9 @@ namespace DineBook.Web.Pages.Manager
             decimal privateDiningMinimumFoodOrder,
             string sizes,
             string depositRules,
+            int changeCutoffHours,
+            int depositWindowMinutes,
+            int maxDepositRetries,
             CancellationToken ct) =>
             RunAsync(
                 ws => Admin.SetLocationBookingPolicyAsync(
@@ -90,7 +93,10 @@ namespace DineBook.Web.Pages.Manager
                         maxCombinedTables,
                         privateDiningMinimumFoodOrder,
                         ParseTableSizes(sizes),
-                        ParseDepositRules(depositRules)),
+                        ParseDepositRules(depositRules),
+                        changeCutoffHours,
+                        depositWindowMinutes,
+                        maxDepositRetries),
                     ct),
                 "Booking settings saved.",
                 ct);

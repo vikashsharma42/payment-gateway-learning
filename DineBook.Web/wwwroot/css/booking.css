@@ -1,0 +1,106 @@
+/* Booking flow visuals. Loaded through ViewData["PageCss"]. Markup, data-* hooks and HTMX targets are unchanged. */
+
+/* Hero: a slow zoom on the venue photo, and a soft light sweep */
+.booking-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.booking-hero::before {
+  content: "";
+  position: absolute;
+  inset: -6%;
+  z-index: -2;
+  background-image: var(--venue-image, none);
+  background-size: cover;
+  background-position: center;
+  animation: booking-zoom 22s ease-in-out infinite alternate;
+}
+.booking-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.14) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: booking-sweep 6s ease-in-out 0.6s infinite;
+}
+@keyframes booking-zoom {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+}
+@keyframes booking-sweep {
+  0% { transform: translateX(-100%); }
+  45%, 100% { transform: translateX(100%); }
+}
+
+/* Booking steps: a connector line that fills as each step completes */
+.booking-steps {
+  position: relative;
+}
+.booking-steps li {
+  transition: color 0.3s ease;
+}
+.booking-steps li .booking-steps-num {
+  transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+.booking-steps li.is-current .booking-steps-num {
+  box-shadow: 0 0 0 4px var(--brand-ring);
+  transform: scale(1.08);
+}
+.booking-steps li.is-done .booking-steps-num {
+  animation: booking-pop 0.35s ease;
+}
+@keyframes booking-pop {
+  0% { transform: scale(0.7); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* Step 2 slides in when Review is shown */
+[data-step="review"]:not([hidden]) {
+  animation: booking-slide 0.35s ease;
+}
+@keyframes booking-slide {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Time slots and the booking panel fade up on load and on each HTMX swap */
+#booking-results .booking-layout > * {
+  animation: booking-rise 0.4s ease both;
+}
+#booking-results .booking-aside {
+  animation-delay: 0.08s;
+}
+@keyframes booking-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Deposit box gets a gentle highlight so the money is noticed */
+.deposit-box {
+  border: 1px solid var(--brand-soft);
+  background: linear-gradient(180deg, var(--brand-tint), var(--surface));
+}
+
+/* Stale notice pulses once so it is noticed */
+[data-stale-notice]:not([hidden]) {
+  animation: booking-nudge 0.6s ease 2;
+}
+@keyframes booking-nudge {
+  0%, 100% { transform: none; }
+  30% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-hero::before,
+  .booking-hero::after,
+  .booking-steps li .booking-steps-num,
+  [data-step="review"]:not([hidden]),
+  #booking-results .booking-layout > *,
+  [data-stale-notice]:not([hidden]) {
+    animation: none !important;
+  }
+}

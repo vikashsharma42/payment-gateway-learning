@@ -2,6 +2,7 @@
 @model ReservationsModel
 @{
     ViewData["FullTitle"] = "My Dining | DineBook";
+    ViewData["PageCss"] = "~/css/dining.css";
 }
 
 <div class="page-hero mb-4">
@@ -23,13 +24,15 @@ else
     var upcoming = Model.Stays.Where(s => Model.IsUpcoming(s.Reservation)).OrderBy(s => s.Reservation.StartsAt).ToList();
     var earlier = Model.Stays.Where(s => !Model.IsUpcoming(s.Reservation)).ToList();
 
+    var cardIndex = 0;
     foreach (var stay in upcoming.Concat(earlier))
     {
+        var cardDelay = cardIndex++ * 90;
         var booking = stay.Reservation;
         var isUpcoming = Model.IsUpcoming(booking);
         var needsDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Not paid";
         // A failed deposit can be tried again while retries are left (the server enforces the same limit)
-        var retriesLeft = DineBook.Domain.Entities.ReservationRules.DepositRetriesLeft(stay.Bill.FailedDepositAttempts);
+        var retriesLeft = DineBook.Domain.Entities.ReservationRules.DepositRetriesLeft(stay.Bill.FailedDepositAttempts, booking.MaxDepositRetries);
         var canRetryDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft > 0;
         var retriesExhausted = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft == 0;
         var bill = stay.Bill;
@@ -45,7 +48,7 @@ else
             <h2 class="dining-group">Past and cancelled <span>@earlier.Count</span></h2>
         }
 
-        <section class="card shadow-sm mb-3 dining-card @(isUpcoming ? "" : "is-past")" aria-labelledby="booking-@booking.Code">
+        <section class="card shadow-sm mb-3 dining-card is-status-@booking.Status.ToString().ToLowerInvariant() @(isUpcoming ? "" : "is-past")" style="--delay:@(cardDelay)ms" aria-labelledby="booking-@booking.Code">
             <div class="card-body p-3 p-md-4">
                 <div class="dining-top">
                     <div class="date-block" aria-hidden="true">
@@ -209,6 +212,17 @@ else
                         </table>
                     </div>
 
+                    var settledShare = bill.Total > 0m ? Math.Min(100m, (bill.AdvanceApplied + bill.PreviousPayments) / bill.Total * 100m) : 0m;
+                    var settledWidth = settledShare.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    <div class="settle-bar" aria-hidden="true">
+                        <div class="settle-bar-label"><span>Covered so far</span>
+                            <span>@settledShare.ToString("0")%</span>
+                        </div>
+                        <div class="settle-bar-track">
+                            <div class="settle-bar-fill @settledShare >= 100m ? "is-complete" : "")" style="--w:@(settledWidth)%"></div>
+                        </div>
+                    </div>
+
                     <h4 class="h6 mt-4 mb-2">Bill summary</h4>
                     <div class="bill-summary">
                         <div class="bill-row"><span>Food subtotal</span><span>@DineBook.Web.Helpers.Money.Inr(bill.FoodSubtotal)</span></div>
@@ -254,7 +268,7 @@ else
         }
     }
 
-    <p class="small text-muted mt-3 mb-0">Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before a booking starts.</p>
+    <p class="small text-muted mt-3 mb-0">Changes and cancellations close before a booking starts, at the time shown on each booking.</p>
 }
 
 @section Scripts {

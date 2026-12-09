@@ -13,6 +13,7 @@
         : Model.Restaurant.Description;
     var hours = Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + Model.Restaurant.ClosesAt.ToString("h:mm tt");
     var otherLocations = Model.Restaurant.ActiveLocations.Where(l => l.Id != Model.SelectedLocation.Id).OrderBy(l => l.Name).ToList();
+    ViewData["PageCss"] = "~/css/location.css";
 }
 
 <partial name="_RestaurantHeader" model="header" />

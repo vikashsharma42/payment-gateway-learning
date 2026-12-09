@@ -2,14 +2,32 @@
 @model PaymentsModel
 @{
     ViewData["Title"] = "My payments";
+    ViewData["PageCss"] = "~/css/payments.css";
+
     // Customer words for each payment status (the enum names are for staff and the database)
-    static (string Label, string Badge) PaymentLabel(DineBook.Domain.Enums.PaymentStatus status) => status switch
+    static (string Label, string Badge, string Dot) PaymentLabel(DineBook.Domain.Enums.PaymentStatus status) => status switch
     {
-        DineBook.Domain.Enums.PaymentStatus.Paid => ("Paid", "text-bg-success"),
-        DineBook.Domain.Enums.PaymentStatus.Pending => ("Processing", "text-bg-warning"),
-        DineBook.Domain.Enums.PaymentStatus.Failed => ("Not paid", "text-bg-danger"),
-        DineBook.Domain.Enums.PaymentStatus.Refunded => ("Refunded", "text-bg-secondary"),
-        _ => (status.ToString(), "text-bg-light")
+        DineBook.Domain.Enums.PaymentStatus.Paid => ("Paid", "text-bg-success", "is-success"),
+        DineBook.Domain.Enums.PaymentStatus.Pending => ("Processing", "text-bg-warning", "is-warning"),
+        DineBook.Domain.Enums.PaymentStatus.Failed => ("Not paid", "text-bg-danger", "is-danger"),
+        DineBook.Domain.Enums.PaymentStatus.Refunded => ("Refunded", "text-bg-secondary", "is-muted"),
+        DineBook.Domain.Enums.PaymentStatus.RefundPending => ("Refund pending", "text-bg-warning", "is-warning"),
+        _ => (status.ToString(), "text-bg-light", "is-muted")
+    };
+
+    // Money in each bucket, for the summary bars. Refunds are counted in their own bucket.
+    var paidTotal = Model.Payments.Where(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Paid).Sum(p => p.Amount.Amount);
+    var refundedTotal = Model.Payments.Where(p => p.Status is DineBook.Domain.Enums.PaymentStatus.Refunded or DineBook.Domain.Enums.PaymentStatus.RefundPending).Sum(p => p.Amount.Amount);
+    var processingTotal = Model.Payments.Where(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Pending).Sum(p => p.Amount.Amount);
+    var failedTotal = Model.Payments.Where(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Failed).Sum(p => p.Amount.Amount);
+    var largest = new[] { paidTotal, refundedTotal, processingTotal, failedTotal }.DefaultIfEmpty(0m).Max();
+    decimal Pct(decimal v) => largest <= 0m ? 0m : Math.Round(v / largest * 100m, 1);
+    var bars = new[]
+    {
+        (Label: "Paid", Value: paidTotal, Tone: "is-success"),
+        (Label: "Refunded", Value: refundedTotal, Tone: "is-muted"),
+        (Label: "Processing", Value: processingTotal, Tone: "is-warning"),
+        (Label: "Not paid", Value: failedTotal, Tone: "is-danger")
     };
 }
 
@@ -28,8 +46,36 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm">
+    <section class="pay-summary" aria-label="Payment summary">
+        <div class="pay-card">
+            <h2>Total paid</h2>
+            <p class="pay-total">@DineBook.Web.Helpers.Money.Inr(paidTotal)</p>
+            <p class="pay-total-note">
+                Across @Model.Payments.Count payment@(Model.Payments.Count == 1 ? "" : "s"). Refunded so far: @DineBook.Web.Helpers.Money.Inr(refundedTotal)
+            </p>
+        </div>
+        <div class="pay-card">
+            <h2>Where the money went</h2>
+            <div class="pay-bars" role="list">
+                @{ var i = 0; }
+                @foreach (var bar in bars)
+                {
+                    var width = Pct(bar.Value);
+                    <div class="pay-bar-row" role="listitem">
+                        <span>@bar.Label</span>
+                        <div class="pay-bar-track" aria-hidden="true">
+                            <div class="pay-bar-fill @bar.Tone" style="--w:@(width.ToString(System.Globalization.CultureInfo.InvariantCulture))%; --delay:@(i * 120)ms"></div>
+                        </div>
+                        <span class="text-muted">@DineBook.Web.Helpers.Money.Inr(bar.Value)</span>
+                    </div>
+                    i++;
+                }
+            </div>
+        </div>
+    </section>
+
+    <div class="pay-table-wrap table-responsive">
+        <table class="table pay-table align-middle">
             <thead>
                 <tr>
                     <th scope="col">Date</th>
@@ -40,22 +86,25 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ var row = 0; }
                 @foreach (var payment in Model.Payments)
                 {
-                    <tr>
-                        <td>@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
-                        <td>@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
-                        <td><code>@(payment.Order?.OrderNo ?? "Deposit")</code></td>
-                        <td class="text-end">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
-                        <td>
-                            @{ var (statusLabel, statusBadge) = PaymentLabel(payment.Status); }
+                    var (statusLabel, statusBadge, statusDot) = PaymentLabel(payment.Status);
+                    <tr style="--delay:@(Math.Min(row, 12) * 50)ms">
+                        <td data-label="Date">@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
+                        <td data-label="Restaurant">@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
+                        <td data-label="Order"><code>@(payment.Order?.OrderNo ?? "Deposit")</code></td>
+                        <td class="text-end" data-label="Amount">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
+                        <td data-label="Status">
+                            <span class="pay-status-dot @statusDot" aria-hidden="true"></span>
                             <span class="badge @statusBadge">@statusLabel</span>
                             @if (!string.IsNullOrEmpty(payment.RefundId))
                             {
-                                <span class="small text-muted ms-1">Refund reference <code>@payment.RefundId</code></span>
+                                <span class="pay-ref">Refund reference <code>@payment.RefundId</code></span>
                             }
                         </td>
                     </tr>
+                    row++;
                 }
             </tbody>
         </table>

@@ -2,49 +2,66 @@
 @model LocationLoginModel
 @{
     ViewData["Title"] = "Sign in · " + Model.Restaurant.Name + " · " + Model.Location.Name;
+    ViewData["AuthStyles"] = true;
 }
 
-<div class="auth-split">
-    <div class="auth-form-panel">
-        <p class="auth-kicker">@Model.Restaurant.Name · @Model.Location.Name</p>
-        <h1 class="auth-title">Welcome to <span>@Model.Restaurant.Name</span></h1>
-        <p class="auth-sub">Sign in to manage your bookings and orders.</p>
+<div class="auth-screen">
+    <section class="auth-scene" aria-hidden="true">
+        <div class="auth-brand"><span class="auth-brand-dot"></span>@Model.Restaurant.Name</div>
+        <div class="auth-tagline">
+            <h2>Your table is one sign-in away.</h2>
+            <p>@Model.Location.Name · bookings, orders and your bill in one place.</p>
+        </div>
+        <div class="auth-table">
+            <span class="plate"></span><span class="plate"></span><span class="plate"></span>
+            <span class="surface"></span>
+        </div>
+    </section>
 
-        <form method="post" data-submit-once class="auth-form">
-        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <main class="auth-form-side" id="main" tabindex="-1">
+        <div class="auth-panel">
+            <p class="auth-kicker">@Model.Restaurant.Name · @Model.Location.Name</p>
+            <h1 class="auth-heading">Welcome back</h1>
+            <p class="auth-lede">Sign in to manage your bookings and orders.</p>
 
-        <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+            <form method="post" data-submit-once>
+                <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                <div asp-validation-summary="ModelOnly" class="auth-error mb-3" role="alert"></div>
+                <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
 
-        <div class="mb-3">
-            <label asp-for="Input.Email" class="form-label"></label>
-            <div class="auth-field">
-                <span class="auth-field-icon" aria-hidden="true">@Icons.Svg("mail", 18)</span>
-                <input asp-for="Input.Email" type="email" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
+                <div class="auth-stack">
+                    <div>
+                        <label asp-for="Input.Email" class="auth-label"></label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-icon" aria-hidden="true">@Icons.Svg("mail", 18)</span>
+                            <input asp-for="Input.Email" type="email" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Input.Password" class="auth-label"></label>
+                        <div class="auth-input-wrap has-toggle">
+                            <span class="auth-icon" aria-hidden="true">@Icons.Svg("lock", 18)</span>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                            <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                <span class="auth-eye" aria-hidden="true">@Icons.Svg("eye", 18)</span>
+                                <span class="auth-eye-off" aria-hidden="true">@Icons.Svg("eye-off", 18)</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="auth-submit">Sign in</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="auth-foot">
+                <p class="mb-2">New here? <a asp-page="/Restaurants/Registration" asp-route-slug="@Model.Restaurant.Slug">Create an account</a></p>
+                <p class="mb-0"><a asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Location.Slug">Skip to the menu</a></p>
             </div>
-            <span asp-validation-for="Input.Email" class="text-danger small"></span>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="Input.Password" class="form-label"></label>
-            <div class="auth-field has-toggle">
-                <span class="auth-field-icon" aria-hidden="true">@Icons.Svg("lock", 18)</span>
-                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
-                <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
-                    <span class="auth-eye" aria-hidden="true">@Icons.Svg("eye", 18)</span>
-                    <span class="auth-eye-off" aria-hidden="true">@Icons.Svg("eye-off", 18)</span>
-                </button>
-            </div>
-            <span asp-validation-for="Input.Password" class="text-danger small"></span>
-        </div>
-
-        <button type="submit" class="btn btn-brand btn-lg w-100">Sign in</button>
-        </form>
-
-        <div class="auth-links">
-            <p class="auth-switch">Don't have an account? <a asp-page="/Restaurants/Registration" asp-route-slug="@Model.Restaurant.Slug">Sign up</a></p>
-            <p class="auth-skip"><a asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Location.Slug">Skip to menu</a></p>
-        </div>
-    </div>
-    <div class="auth-media" aria-hidden="true"></div>
+    </main>
 </div>

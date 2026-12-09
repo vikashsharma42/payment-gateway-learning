@@ -26,7 +26,10 @@ namespace DineBook.Domain.Entities
             string specialRequests,
             ReservationKind kind = ReservationKind.Standard,
             decimal depositAmount = 0m,
-            decimal cancellationCharge = 0m)
+            decimal cancellationCharge = 0m,
+            int changeCutoffHours = 2,
+            int depositWindowMinutes = 30,
+            int maxDepositRetries = 2)
         {
             DomainValidation<ApplicationUser>.Ensure(customer, nameof(customer)).IsNotNull();
             DomainValidation<bool>.Ensure(customer.Role == UserRole.Customer).IsTrue("Only customers can book a table.");
@@ -43,6 +46,9 @@ namespace DineBook.Domain.Entities
             DomainValidation<decimal>.Ensure(depositAmount).IsGreaterThanOrEqualTo(0m, "The booking deposit cannot be negative.");
             DomainValidation<decimal>.Ensure(cancellationCharge).IsGreaterThanOrEqualTo(0m, "The cancellation charge cannot be negative.");
             DomainValidation<decimal>.Ensure(cancellationCharge).IsLessThanOrEqualTo(depositAmount, "The cancellation charge cannot be more than the booking deposit.");
+            DomainValidation<int>.Ensure(changeCutoffHours).IsGreaterThan(0, "The change cutoff must be at least 1 hour.");
+            DomainValidation<int>.Ensure(depositWindowMinutes).IsGreaterThan(0, "The deposit window must be at least 1 minute.");
+            DomainValidation<int>.Ensure(maxDepositRetries).IsGreaterThanOrEqualTo(0, "Deposit retries cannot be negative.");
 
             Code = code;
             Customer = customer;
@@ -54,6 +60,9 @@ namespace DineBook.Domain.Entities
             Kind = kind;
             DepositAmount = depositAmount;
             CancellationCharge = cancellationCharge;
+            ChangeCutoffHours = changeCutoffHours;
+            DepositWindowMinutes = depositWindowMinutes;
+            MaxDepositRetries = maxDepositRetries;
             Status = ReservationStatus.Confirmed;
         }
 
@@ -63,6 +72,13 @@ namespace DineBook.Domain.Entities
         // Kept from the deposit when the booking is cancelled, fixed at booking time
         public decimal CancellationCharge { get; private set; }
 
+        // The timing limits of the location when the booking was made. Later changes to the location never change them.
+        public int ChangeCutoffHours { get; private set; }
+
+        public int DepositWindowMinutes { get; private set; }
+
+        public int MaxDepositRetries { get; private set; }
+
         public bool HasDeposit => DepositAmount > 0m;
 
         // Least food per food order at this booking's tables. Set when the tables are held (from the location's settings then).
@@ -71,11 +87,14 @@ namespace DineBook.Domain.Entities
         // A food order must total at least the booking's minimum. The domain is the only place that decides it.
         public void EnsureFoodOrderMeetsMinimum(decimal foodAmount) =>
             DomainValidation<decimal>.Ensure(foodAmount, nameof(foodAmount)).IsGreaterThanOrEqualTo(
-                MinimumFoodOrder,
-                $"Food orders at this table must total at least ₹{MinimumFoodOrder:0.##}. This order is ₹{foodAmount:0.##}, so add ₹{RemainingFoodAmount(foodAmount):0.##} more.");
+                FoodOrderMinimum,
+                $"Food orders at this table must total at least ₹{FoodOrderMinimum:0.##}. This order is ₹{foodAmount:0.##}, so add ₹{RemainingFoodAmount(foodAmount):0.##} more.");
+
+        // A food order must cover both the table minimum and the deposit, so a deposit is never left partly unused
+        public decimal FoodOrderMinimum => System.Math.Max(MinimumFoodOrder, DepositAmount);
 
         // What a food order still needs to reach the minimum (zero once it does)
-        public decimal RemainingFoodAmount(decimal foodAmount) => System.Math.Max(0m, MinimumFoodOrder - foodAmount);
+        public decimal RemainingFoodAmount(decimal foodAmount) => System.Math.Max(0m, FoodOrderMinimum - foodAmount);
 
         // Booking code the customer uses to view or cancel the booking
         public string Code { get; private set; }
@@ -166,7 +185,7 @@ namespace DineBook.Domain.Entities
         public bool IsAwaitingDeposit => Status == ReservationStatus.PendingPayment;
 
         // Customers can change or cancel while the booking is confirmed and before the cutoff
-        public DateTime ChangeDeadline => StartsAt - ReservationRules.CustomerChangeCutoff;
+        public DateTime ChangeDeadline => StartsAt - TimeSpan.FromHours(ChangeCutoffHours);
 
         public bool CanCustomerChange(DateTime nowLocal) =>
             Status == ReservationStatus.Confirmed && nowLocal < ChangeDeadline;
@@ -196,13 +215,18 @@ namespace DineBook.Domain.Entities
         }
 
         // The service passes a table that is free for the slot and seats the new party size. Only standard bookings change party.
-        public void ChangeParty(int guests, Table table, decimal minimumFoodOrder, DateTime nowLocal)
+        public void ChangeParty(int guests, Table table, decimal minimumFoodOrder, DepositQuote depositQuote, DateTime nowLocal)
         {
             EnsureCustomerCanChange(nowLocal);
             DomainValidation<bool>.Ensure(Kind == ReservationKind.Standard).IsTrue("To change a family party, please call the restaurant.");
             DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
             DomainValidation<Table>.Ensure(table, nameof(table)).IsNotNull();
             DomainValidation<bool>.Ensure(table.Capacity >= guests).IsTrue("That table is too small for this party.");
+
+            // The deposit follows the party size. A change that would move it to another amount needs the restaurant,
+            // because the money already paid would have to be topped up or refunded.
+            DomainValidation<bool>.Ensure(depositQuote.Advance == DepositAmount && depositQuote.CancellationCharge == CancellationCharge)
+                .IsTrue("The deposit for this party size is different from your booking's deposit. Please call the restaurant to change your party.");
 
             Guests = guests;
             HoldTables(new[] { table }, minimumFoodOrder);
@@ -230,8 +254,8 @@ namespace DineBook.Domain.Entities
             SpecialRequests = (specialRequests ?? string.Empty).Trim();
         }
 
-        private static string CutoffMessage =>
-            $"Changes and cancellations close {ReservationRules.CustomerChangeCutoff.TotalHours:0} hours before your booking starts. Please call the restaurant for help.";
+        private string CutoffMessage =>
+            $"Changes and cancellations close {ChangeCutoffHours} hours before your booking starts. Please call the restaurant for help.";
 
         // Food can be ordered while the booking is still active (confirmed or seated, before it ends)
         public bool AcceptsFoodOrders(DateTime nowLocal) =>

@@ -3,6 +3,7 @@
 @using System.Linq
 @{
     ViewData["Title"] = "Manager · Tables";
+    ViewData["PageCss"] = "~/css/manager-pages.css";
 }
 
 <h1 class="h2 mb-4">Tables</h1>
@@ -24,7 +25,7 @@ else
     </nav>
 
     <div class="table-responsive mb-4">
-        <table class="table align-middle bg-white shadow-sm">
+        <table class="table align-middle bg-white shadow-sm mp-table">
             <thead>
                 <tr>
                     <th scope="col">Label</th>
@@ -33,9 +34,10 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ var tableRow = 0; }
                 @foreach (var table in Model.Tables)
                 {
-                    <tr>
+                    <tr style="--delay:@(tableRow * 50)ms">
                         <td>
                             <form method="post" asp-page-handler="Rename" class="d-flex gap-2 align-items-center" data-submit-once>
                                 <input type="hidden" name="tableId" value="@table.Id" />
@@ -43,7 +45,7 @@ else
                                 <button class="btn btn-sm btn-outline-primary">Rename</button>
                                 @if (table.IsPrivateDining)
                                 {
-                                    <span class="badge text-bg-info text-nowrap">Private room</span>
+                                    <span class="badge text-bg-info text-nowrap mp-private">Private room</span>
                                 }
                             </form>
                         </td>
@@ -68,6 +70,7 @@ else
                             </div>
                         </td>
                     </tr>
+                    tableRow++;
                 }
             </tbody>
         </table>
@@ -121,6 +124,18 @@ else
                         <div class="col-sm-6">
                             <label class="form-label" for="max-party">Largest party (guests)</label>
                             <input id="max-party" name="maxPartyGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxPartyGuests" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="cutoff-hours">Changes close (hours before booking)</label>
+                            <input id="cutoff-hours" name="changeCutoffHours" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.ChangeCutoffHours" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="deposit-window">Deposit window (minutes)</label>
+                            <input id="deposit-window" name="depositWindowMinutes" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.DepositWindowMinutes" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="deposit-retries">Deposit retries</label>
+                            <input id="deposit-retries" name="maxDepositRetries" type="number" min="0" class="form-control" value="@Model.CurrentPolicy?.MaxDepositRetries" required />
                         </div>
                         <div class="col-sm-3">
                             <label class="form-label" for="private-min">Private room: fewest seats</label>

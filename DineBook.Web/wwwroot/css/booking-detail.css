@@ -1,0 +1,68 @@
+/* Booking details and deposit pages: staggered cards, a highlighted amount, and a pulsing next-step note. Loaded through ViewData["PageCss"]. */
+
+.flow-panel > .card,
+.flow-panel > header,
+.flow-panel > .flow-panel-body > .card {
+  animation: bd-rise 0.45s ease both;
+}
+.flow-panel > header { animation-delay: 0ms; }
+.flow-panel > .card:nth-of-type(1) { animation-delay: 80ms; }
+.flow-panel > .card:nth-of-type(2) { animation-delay: 160ms; }
+
+.pay-amount {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: bd-pop 0.5s cubic-bezier(.2,.8,.3,1.3) 0.2s both;
+}
+
+.pay-terms li { position: relative; padding-left: 18px; }
+.pay-terms li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0.55em;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* Next-step note on the details page */
+.alert.alert-light[role="status"] {
+  animation: bd-nudge 2.6s ease-in-out 0.6s infinite;
+  border-left: 4px solid var(--brand) !important;
+}
+@keyframes bd-nudge {
+  0%, 100% { box-shadow: 0 0 0 0 var(--brand-ring); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+.callout-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.callout-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.fact-grid > div {
+  animation: bd-rise 0.4s ease both;
+}
+.fact-grid > div:nth-child(1) { animation-delay: 120ms; }
+.fact-grid > div:nth-child(2) { animation-delay: 170ms; }
+.fact-grid > div:nth-child(3) { animation-delay: 220ms; }
+.fact-grid > div:nth-child(4) { animation-delay: 270ms; }
+
+@keyframes bd-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bd-pop {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-panel > .card, .flow-panel > header, .pay-amount, .fact-grid > div, .alert.alert-light[role="status"] {
+    animation: none !important;
+  }
+  .callout-card:hover { transform: none; }
+}

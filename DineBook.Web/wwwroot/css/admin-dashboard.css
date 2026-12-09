@@ -1,0 +1,79 @@
+/* Admin dashboard charts. Loaded through ViewData["PageCss"]. Uses the ad-* classes from site.css and the site tokens. */
+
+.ad-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.ad-chart {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
+  animation: ad-rise 0.45s ease both;
+}
+.ad-chart:nth-child(2) { animation-delay: 0.1s; }
+.ad-chart h2 { font-size: 0.95rem; font-weight: 600; color: var(--muted-strong); margin: 0 0 4px; }
+.ad-chart-note { font-size: 0.8rem; color: var(--muted); margin: 0 0 14px; }
+
+/* Donut: conic-gradient fills in with a sweep */
+.ad-donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.ad-donut {
+  position: relative;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  flex: 0 0 150px;
+  background: var(--chart-bg, var(--subtle));
+  animation: ad-sweep 1s cubic-bezier(.2,.7,.2,1) both;
+}
+.ad-donut::after {
+  content: attr(data-total);
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.ad-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.88rem; }
+.ad-legend li { display: flex; align-items: center; gap: 8px; }
+.ad-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: var(--muted); }
+.ad-legend .ad-count { margin-left: auto; color: var(--muted-strong); font-variant-numeric: tabular-nums; }
+
+/* Horizontal bars */
+.ad-bars { display: grid; gap: 12px; }
+.ad-bar-row { display: grid; grid-template-columns: 96px 1fr 40px; gap: 10px; align-items: center; font-size: 0.88rem; }
+.ad-bar-track { height: 12px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+.ad-bar-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--fill, var(--brand));
+  animation: ad-grow 0.9s cubic-bezier(.2,.7,.2,1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+.ad-bar-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted-strong); }
+
+@keyframes ad-sweep {
+  from { transform: rotate(-90deg) scale(0.9); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes ad-grow { to { width: var(--w); } }
+@keyframes ad-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 767.98px) {
+  .ad-charts { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-chart, .ad-donut, .ad-bar-fill { animation: none; }
+  .ad-bar-fill { width: var(--w); }
+}

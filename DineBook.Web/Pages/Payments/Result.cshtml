@@ -2,6 +2,7 @@
 @model ResultModel
 @{
     ViewData["Title"] = "Payment status";
+    ViewData["PageCss"] = "~/css/checkout.css";
 
     // A booking deposit is not tied to a food order, so its wording and next step differ
     var isDeposit = Model.CurrentOrder.OrderId is null;

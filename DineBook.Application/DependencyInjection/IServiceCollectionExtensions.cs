@@ -15,11 +15,11 @@ namespace DineBook.Application.DependencyInjection
         public static IServiceCollection AddDineBookApplication(this IServiceCollection services)
         {
             // Legacy single-product payment flow
+            services.AddScoped<IEmailOutbox, EmailOutbox>();
             services.AddScoped<IPaymentService, PaymentService>();
 
             // Side effects that run after a change is saved (receipts, notifications)
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
-            services.AddScoped<IDomainEventSubscriber<PaymentPaidEvent>, PaymentPaidEmailHandler>();
 
             // Restaurant table reservations
             services.AddScoped<IReservationService, ReservationService>();

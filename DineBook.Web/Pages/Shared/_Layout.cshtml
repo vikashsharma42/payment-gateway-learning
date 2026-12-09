@@ -43,6 +43,15 @@
     <link rel="icon" href="~/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chrome.css" asp-append-version="true" />
+    @if (ViewData["AuthStyles"] is true)
+    {
+        <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    }
+    @if (ViewData["PageCss"] is string pageCss)
+    {
+        <link rel="stylesheet" href="@Url.Content(pageCss)" />
+    }
     <meta name="theme-color" content="#9a3412" />
 </head>
 <body class="@(isCustomerShell ? "customer-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null)))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">

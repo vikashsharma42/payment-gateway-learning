@@ -2,6 +2,12 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Manager · Dashboard";
+    ViewData["PageCss"] = "~/css/manager-dashboard.css";
+
+    // Hours shown on the chart: from 10:00 to 23:00, or wider if a booking falls outside that
+    var hourFrom = Math.Min(10, Enumerable.Range(0, 24).FirstOrDefault(h => Model.BookingsPerHour[h] > 0, 10));
+    var hourTo = Math.Max(23, Enumerable.Range(0, 24).LastOrDefault(h => Model.BookingsPerHour[h] > 0, 23));
+    var hourPeak = Math.Max(1, Model.BookingsPerHour.Max());
 }
 
 @if (Model.Workspace is null)
@@ -38,6 +44,23 @@ else
         <div class="md-stat md-stat--attention">
             <p class="md-stat-label">Orders to serve</p>
             <p class="md-stat-value">@Model.PlacedOrderCount</p>
+        </div>
+    </section>
+
+    <section class="md-hours" aria-labelledby="hours-heading">
+        <h2 id="hours-heading">Bookings by start time today</h2>
+        <p class="md-hours-note">@Model.TodayBookingCount booking@(Model.TodayBookingCount == 1 ? "" : "s") across all locations.</p>
+        <div class="md-columns" role="list">
+            @for (var hour = hourFrom; hour <= hourTo; hour++)
+            {
+                var count = Model.BookingsPerHour[hour];
+                var height = count * 100.0 / hourPeak;
+                <div class="md-col" role="listitem" aria-label="@hour:00, @count booking@(count == 1 ? "" : "s")">
+                    <span class="md-col-count">@(count > 0 ? count.ToString() : "")</span>
+                    <div class="md-col-bar @(count == 0 ? "is-empty" : "")" style="--h:@(count == 0 ? "2px" : height.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%"); --delay:@((hour - hourFrom) * 40)ms"></div>
+                    <span class="md-col-label">@hour.ToString("00")</span>
+                </div>
+            }
         </div>
     </section>
 

@@ -2,6 +2,7 @@
 @model OrderDetailsModel
 @using DineBook.Domain.Enums
 @{
+    ViewData["PageCss"] = "~/css/customer-pages.css";
     ViewData["Title"] = "Order " + Model.Order.OrderNo + " · " + Model.Order.Restaurant.Name;
     var order = Model.Order;
     var restaurant = order.Restaurant;

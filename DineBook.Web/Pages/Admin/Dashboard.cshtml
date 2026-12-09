@@ -2,6 +2,45 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Admin · Dashboard";
+    ViewData["PageCss"] = "~/css/admin-dashboard.css";
+
+    // Payment mix of the latest payments on screen (the list is capped at 10 rows)
+    var payTotal = Model.RecentPayments.Count;
+    var payPaid = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Paid);
+    var payPending = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Pending);
+    var payFailed = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Failed);
+    var payOther = payTotal - payPaid - payPending - payFailed;
+    var paySlices = new (string Label, int Count, string Color)[]
+    {
+        ("Paid", payPaid, "var(--success)"),
+        ("Processing", payPending, "var(--warning)"),
+        ("Not paid", payFailed, "var(--danger)"),
+        ("Refunded or other", payOther, "var(--muted)")
+    };
+    // Build the conic-gradient stops from the shares, so each slice starts where the last one ends
+    var stops = new List<string>();
+    double acc = 0;
+    foreach (var slice in paySlices)
+    {
+        if (slice.Count == 0 || payTotal == 0) continue;
+        var start = acc;
+        acc += slice.Count * 100.0 / payTotal;
+        stops.Add(slice.Color + " " + start.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "% " + acc.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%");
+    }
+    var donutBg = stops.Count == 0 ? "var(--subtle)" : "conic-gradient(" + string.Join(", ", stops) + ")";
+
+    // Order states of the latest orders on screen
+    var ordTotal = Model.RecentOrders.Count;
+    var ordServed = Model.RecentOrders.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served);
+    var ordCancelled = Model.RecentOrders.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled);
+    var ordOpen = ordTotal - ordServed - ordCancelled;
+    var orderBars = new (string Label, int Count, string Fill)[]
+    {
+        ("Served", ordServed, "var(--success)"),
+        ("Still open", ordOpen, "var(--warning)"),
+        ("Cancelled", ordCancelled, "var(--danger)")
+    };
+    var largestOrder = Math.Max(1, orderBars.Max(b => b.Count));
 }
 
 <header class="ad-page-head">
@@ -43,6 +82,45 @@
         <p class="ad-stat-label">Orders to serve</p>
         <p class="ad-stat-value">@Model.Stats.PlacedOrders</p>
     </div>
+</section>
+
+<section class="ad-charts" aria-label="Recent activity charts">
+    <article class="ad-chart">
+        <h2>Payment status mix</h2>
+        <p class="ad-chart-note">Latest @payTotal payment@(payTotal == 1 ? "" : "s") on this page.</p>
+        <div class="ad-donut-wrap">
+            <div class="ad-donut" data-total="@payTotal" style="--chart-bg:@donutBg" role="img" aria-label="Payment status mix: @payPaid paid, @payPending processing, @payFailed not paid, @payOther refunded or other"></div>
+            <ul class="ad-legend">
+                @foreach (var slice in paySlices)
+                {
+                    <li>
+                        <span class="ad-swatch" style="background:@slice.Color" aria-hidden="true"></span>
+                        <span>@slice.Label</span>
+                        <span class="ad-count">@slice.Count</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </article>
+
+    <article class="ad-chart">
+        <h2>Order states</h2>
+        <p class="ad-chart-note">Latest @ordTotal order@(ordTotal == 1 ? "" : "s") on this page.</p>
+        <div class="ad-bars">
+            @{ var n = 0; }
+            @foreach (var bar in orderBars)
+            {
+                <div class="ad-bar-row">
+                    <span>@bar.Label</span>
+                    <div class="ad-bar-track" aria-hidden="true">
+                        <div class="ad-bar-fill" style="--w:@((bar.Count * 100.0 / largestOrder).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%; --fill:@bar.Fill; --delay:@(n * 120)ms"></div>
+                    </div>
+                    <span class="ad-bar-count">@bar.Count</span>
+                </div>
+                n++;
+            }
+        </div>
+    </article>
 </section>
 
 <div class="ad-panels">

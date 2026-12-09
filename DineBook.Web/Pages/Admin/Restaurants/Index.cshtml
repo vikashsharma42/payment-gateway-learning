@@ -2,6 +2,7 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Restaurants";
+    ViewData["PageCss"] = "~/css/discover.css";
 }
 
 <div class="page-hero">
@@ -15,28 +16,31 @@
 }
 else
 {
-    <div class="row row-cols-1 row-cols-md-2 g-3 mt-1">
+    <div class="disc-grid">
+        @{ var discRow = 0; }
         @foreach (var restaurant in Model.Restaurants.Items)
         {
-            <div class="col">
-                <section class="card h-100 shadow-sm" aria-labelledby="r-@restaurant.Id">
-                    <div class="card-body">
-                        <h2 id="r-@restaurant.Id" class="h5 mb-1">
-                            <a asp-page="/Restaurants/Index" asp-route-slug="@restaurant.Slug" class="text-decoration-none">@restaurant.Name</a>
-                        </h2>
-                        <p class="small text-muted mb-2">@restaurant.OpensAt.ToString("h:mm tt") to @restaurant.ClosesAt.ToString("h:mm tt")</p>
-                        <div class="d-flex flex-wrap gap-2">
-                            @foreach (var location in restaurant.ActiveLocations)
-                            {
-                                <a class="btn btn-sm btn-outline-primary"
-                                   asp-page="/Restaurants/Location"
-                                   asp-route-slug="@restaurant.Slug"
-                                   asp-route-locationSlug="@location.Slug">@location.Name</a>
-                            }
-                        </div>
+            <section class="disc-card" style="--delay:@(Math.Min(discRow, 12) * 70)ms" aria-labelledby="r-@restaurant.Id">
+                <div class="disc-head" aria-hidden="true">
+                    <span class="disc-mono">@(restaurant.Name.Length > 0 ? restaurant.Name.Substring(0, 1).ToUpperInvariant() : "?")</span>
+                </div>
+                <div class="disc-body">
+                    <h2 id="r-@restaurant.Id" class="h5 disc-name">
+                        <a asp-page="/Restaurants/Index" asp-route-slug="@restaurant.Slug">@restaurant.Name</a>
+                    </h2>
+                    <p class="disc-hours mb-0">@restaurant.OpensAt.ToString("h:mm tt") to @restaurant.ClosesAt.ToString("h:mm tt")</p>
+                    <div class="disc-locations">
+                        @foreach (var location in restaurant.ActiveLocations)
+                        {
+                            <a class="btn btn-sm btn-outline-primary"
+                               asp-page="/Restaurants/Location"
+                               asp-route-slug="@restaurant.Slug"
+                               asp-route-locationSlug="@location.Slug">@location.Name</a>
+                        }
                     </div>
-                </section>
-            </div>
+                </div>
+            </section>
+            discRow++;
         }
     </div>
     <partial name="_Pager" model="Model.Restaurants" />

@@ -25,7 +25,6 @@ namespace DineBook.Web.Pages.Reservations
         private const string PendingKey = "PendingDeposit";
 
         // Cashfree payment sessions expire. Same lifetime as food checkout.
-        private static readonly TimeSpan SessionLifetime = TimeSpan.FromMinutes(30);
 
         private readonly IReservationService _reservations;
         private readonly IPaymentService _payments;
@@ -200,7 +199,7 @@ namespace DineBook.Web.Pages.Reservations
             if (pending is null || !string.Equals(pending.BookingCode, Reservation.Code, StringComparison.Ordinal))
                 return null;
 
-            return DateTimeOffset.UtcNow - pending.CreatedUtc > SessionLifetime ? null : pending;
+            return DateTimeOffset.UtcNow - pending.CreatedUtc > TimeSpan.FromMinutes(Reservation.DepositWindowMinutes) ? null : pending;
         }
 
     }

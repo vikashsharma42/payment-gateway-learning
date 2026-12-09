@@ -1,0 +1,43 @@
+/* My dining screen. Loaded through ViewData["PageCss"]. Uses the site tokens from site.css. */
+
+.dining-card {
+  position: relative;
+  border-left: 4px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: dining-in 0.45s ease forwards;
+  animation-delay: var(--delay, 0ms);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.dining-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.dining-card.is-status-confirmed { border-left-color: var(--success); }
+.dining-card.is-status-pendingpayment { border-left-color: var(--warning); }
+.dining-card.is-status-awaitingmanagerconfirmation { border-left-color: var(--brand); }
+.dining-card.is-status-cancelled,
+.dining-card.is-past { border-left-color: var(--line-strong); }
+.dining-card.is-past { opacity: 0.85; }
+
+@keyframes dining-in {
+  to { opacity: 1; transform: none; }
+}
+
+/* Settlement bar: how much of the bill the booking advance and earlier payments cover */
+.settle-bar { margin: 12px 0 4px; }
+.settle-bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted-strong); margin-bottom: 6px; }
+.settle-bar-track { height: 10px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+.settle-bar-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand), #d9774f);
+  animation: settle-grow 0.9s cubic-bezier(.2,.7,.2,1) 0.2s forwards;
+}
+.settle-bar-fill.is-complete { background: var(--success); }
+@keyframes settle-grow { to { width: var(--w); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dining-card, .settle-bar-fill { animation: none; opacity: 1; transform: none; }
+  .settle-bar-fill { width: var(--w); }
+  .dining-card:hover { transform: none; }
+}

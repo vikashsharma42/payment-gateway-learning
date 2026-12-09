@@ -48,6 +48,8 @@ namespace DineBook.Infrastructure.Database
 
         public DbSet<ClientScriptError> ClientScriptErrors { get; set; }
 
+        public DbSet<OutboxMessage> OutboxMessages { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

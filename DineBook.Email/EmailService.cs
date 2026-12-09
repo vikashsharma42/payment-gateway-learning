@@ -19,13 +19,19 @@ namespace DineBook.Email
 
         public async Task SendAsync(BaseEmailModel emailModel, CancellationToken ct = default)
         {
+            var message = await RenderAsync(emailModel, ct);
+            await _sender.SendAsync(message, ct);
+        }
+
+        public async Task<EmailMessage> RenderAsync(BaseEmailModel emailModel, CancellationToken ct = default)
+        {
             ArgumentNullException.ThrowIfNull(emailModel);
 
             var viewPath = ResolveViewPath(emailModel);
             var body = await _renderer.RenderViewToStringAsync(viewPath, emailModel);
 
             // The body is always the rendered HTML view
-            await _sender.SendAsync(new EmailMessage(emailModel.ToAddress, emailModel.Subject, body), ct);
+            return new EmailMessage(emailModel.ToAddress, emailModel.Subject, body);
         }
 
         private static string ResolveViewPath(BaseEmailModel emailModel)

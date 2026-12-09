@@ -42,6 +42,12 @@ namespace DineBook.Domain.Entities
         // Least food per food order at a private dining room
         public decimal PrivateDiningMinimumFoodOrder { get; private set; }
 
+        public int ChangeCutoffHours { get; private set; }
+
+        public int DepositWindowMinutes { get; private set; }
+
+        public int MaxDepositRetries { get; private set; }
+
         public virtual Location Location { get; private set; }
 
         public virtual IReadOnlyCollection<LocationTableSize> TableSizes => _tableSizes.AsReadOnly();
@@ -58,6 +64,9 @@ namespace DineBook.Domain.Entities
             PrivateDiningMaxSeats = policy.PrivateDiningMaxSeats;
             MaxCombinedTables = policy.MaxCombinedTables;
             PrivateDiningMinimumFoodOrder = policy.PrivateDiningMinimumFoodOrder;
+            ChangeCutoffHours = policy.ChangeCutoffHours;
+            DepositWindowMinutes = policy.DepositWindowMinutes;
+            MaxDepositRetries = policy.MaxDepositRetries;
 
             _tableSizes.Clear();
             foreach (var size in policy.TableSizes)
@@ -78,7 +87,10 @@ namespace DineBook.Domain.Entities
                 MaxCombinedTables,
                 PrivateDiningMinimumFoodOrder,
                 _tableSizes.Select(t => new TableSizeOption(t.Seats, t.MinimumFoodOrder)),
-                _depositRules.Select(r => new DepositRuleOption(r.Kind, r.MinGuests, r.MaxGuests, r.BaseAmount, r.AdvancePercent, r.CancellationPercent)));
+                _depositRules.Select(r => new DepositRuleOption(r.Kind, r.MinGuests, r.MaxGuests, r.BaseAmount, r.AdvancePercent, r.CancellationPercent)),
+                ChangeCutoffHours,
+                DepositWindowMinutes,
+                MaxDepositRetries);
     }
 
     // One seat count a standard table at a location may have (LocationTableSize). One row per size.

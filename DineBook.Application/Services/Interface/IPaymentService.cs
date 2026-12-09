@@ -128,6 +128,16 @@ namespace DineBook.Application.Services.Interface
         /// No Cashfree transaction is created. Throws DomainException when the advance does not cover the order.
         /// </summary>
         Task SettleFromAdvanceAsync(Guid orderPublicId, long customerId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Retries deposits that are owed back but still RefundPending. Returns how many were refunded.
+        /// </summary>
+        Task<int> RetryPendingRefundsAsync(CancellationToken ct = default);
+
+        /// <summary>
+        /// Checks payments that are still pending after three minutes with the gateway. Returns how many were checked.
+        /// </summary>
+        Task<int> ReconcileStalePendingAsync(CancellationToken ct = default);
     }
 
     public sealed record PaymentBookingLinks(string ReservationCode, string RestaurantSlug, string LocationSlug);

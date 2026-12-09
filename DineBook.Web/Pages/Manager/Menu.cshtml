@@ -2,6 +2,7 @@
 @model MenuModel
 @{
     ViewData["Title"] = "Manager · Menu";
+    ViewData["PageCss"] = "~/css/manager-pages.css";
 }
 
 <h1 class="h2 mb-2">Menu</h1>
@@ -24,7 +25,7 @@ else
         </div>
     </nav>
 
-    <section class="card shadow-sm mb-4" style="max-width: 48rem;" aria-labelledby="add-dish">
+    <section class="card shadow-sm mb-4 mp-card" style="max-width: 48rem;" aria-labelledby="add-dish">
         <div class="card-body p-4">
             <h2 id="add-dish" class="h5">Add a dish to @Model.Workspace.Current.Name</h2>
             <form method="post" asp-page-handler="Add" class="row g-2 align-items-end" data-submit-once>

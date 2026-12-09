@@ -12,6 +12,7 @@ namespace DineBook.Payments.Gateway
             string customerEmail,
             string customerPhone,
             string returnUrl,
+            string orderId,
             CancellationToken ct = default);
 
         Task<PaymentStatusResult> GetOrderStatusAsync(string orderId, CancellationToken ct = default);

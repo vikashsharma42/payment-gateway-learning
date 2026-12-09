@@ -2,6 +2,7 @@
 @model PaymentsModel
 @{
     ViewData["Title"] = "Admin · Payments";
+    ViewData["PageCss"] = "~/css/admin-ops.css";
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -16,7 +17,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm">
+        <table class="table align-middle bg-white shadow-sm ops-table">
             <thead>
                 <tr>
                     <th scope="col">Date</th>
@@ -29,9 +30,10 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ var payRow = 0; }
                 @foreach (var payment in Model.Payments.Items)
                 {
-                    <tr>
+                    <tr style="--delay:@(Math.Min(payRow, 15) * 40)ms">
                         <td>@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
                         <td>@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
                         <td><code>@(payment.Order?.OrderNo ?? "Deposit")</code></td>
@@ -56,6 +58,7 @@ else
                             }
                         </td>
                     </tr>
+                    payRow++;
                 }
             </tbody>
         </table>

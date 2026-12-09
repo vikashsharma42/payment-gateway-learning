@@ -2,6 +2,7 @@
 @model LocationsModel
 @{
     ViewData["Title"] = "Manager · Locations";
+    ViewData["PageCss"] = "~/css/manager-pages.css";
 }
 
 <h1 class="h2 mb-4">Locations</h1>
@@ -13,7 +14,7 @@
 else
 {
     <div class="table-responsive mb-4">
-        <table class="table align-middle bg-white shadow-sm">
+        <table class="table align-middle bg-white shadow-sm mp-table">
             <thead>
                 <tr>
                     <th scope="col">Location</th>
@@ -23,9 +24,10 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ var locRow = 0; }
                 @foreach (var location in Model.Workspace.Restaurant.Locations.OrderBy(l => l.Name))
                 {
-                    <tr>
+                    <tr style="--delay:@(locRow * 60)ms">
                         <td>
                             <div class="fw-semibold">@location.Name @(location.IsDefault ? "(default)" : "")</div>
                             <div class="small text-muted">@location.Address.City, @location.Address.State</div>
@@ -55,12 +57,13 @@ else
                             </div>
                         </td>
                     </tr>
+                    locRow++;
                 }
             </tbody>
         </table>
     </div>
 
-    <div class="card shadow-sm" style="max-width: 40rem;">
+    <div class="card shadow-sm mp-card" style="max-width: 40rem;">
         <div class="card-body p-4">
             <h2 class="h5">Add a location</h2>
             <form method="post" asp-page-handler="Add" data-submit-once>

@@ -2,6 +2,33 @@
 @model DineBook.Web.Pages.Admin.Performance.IndexModel
 @{
     ViewData["Title"] = "Admin · Performance";
+    ViewData["PageCss"] = "~/css/performance.css";
+
+    // Good, needs work and poor limits (the standard Core Web Vitals thresholds, in ms, or score for CLS)
+    (double Good, double Poor) Limits(string metric) => metric switch
+    {
+        "LCP" => (2500, 4000),
+        "INP" => (200, 500),
+        "CLS" => (0.1, 0.25),
+        "FCP" => (1800, 3000),
+        "TTFB" => (800, 1800),
+        _ => (0, 0)
+    };
+    (string Css, string Label) Rated(string metric, double? value)
+    {
+        var (good, poor) = Limits(metric);
+        if (value is null || poor == 0) return ("is-none", "No data");
+        if (value <= good) return ("is-good", "Good");
+        return value <= poor ? ("is-mid", "Needs work") : ("is-poor", "Poor");
+    }
+    // Marker position on a band that runs to 1.25 times the poor limit
+    string Marker(string metric, double? value)
+    {
+        var (_, poor) = Limits(metric);
+        if (value is null || poor == 0) return "0%";
+        var pct = Math.Min(100, value.Value / (poor * 1.25) * 100);
+        return pct.ToString("0.#", CultureInfo.InvariantCulture) + "%";
+    }
 
     // Units are shown with every value. A missing value is a dash, not zero.
     string Ms(double? value) => value is null ? "—" : Math.Round(value.Value).ToString("0", CultureInfo.InvariantCulture) + " ms";
@@ -60,15 +87,50 @@
 </form>
 
 <h2 class="h5">Overview</h2>
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Page views measured</div><div class="fs-3 fw-semibold">@pages.Views</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">LCP, average</div><div class="fs-3 fw-semibold">@Ms(pages.Lcp)</div><div class="small text-muted">Largest Contentful Paint</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">INP, average</div><div class="fs-3 fw-semibold">@Ms(pages.Inp)</div><div class="small text-muted">Interaction to Next Paint</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">CLS, average</div><div class="fs-3 fw-semibold">@Score(pages.Cls)</div><div class="small text-muted">Cumulative Layout Shift (score)</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">FCP, average</div><div class="fs-3 fw-semibold">@Ms(pages.Fcp)</div><div class="small text-muted">First Contentful Paint</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">TTFB, average</div><div class="fs-3 fw-semibold">@Ms(pages.Ttfb)</div><div class="small text-muted">Time to first byte</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">API calls, average</div><div class="fs-3 fw-semibold">@Ms(Model.Overview.Api.AverageMs)</div><div class="small text-muted">@Model.Overview.Api.Calls calls measured</div></div></div>
-    <div class="col-6 col-lg-3"><div class="card card-body shadow-sm h-100"><div class="small text-muted">API failure rate</div><div class="fs-3 fw-semibold">@Rate(Model.Overview.Api.Calls, Model.Overview.Api.Failures)</div><div class="small text-muted">No response, or status 400 and above. @Model.Overview.ClientErrors script errors</div></div></div>
+<div class="perf-kpis mb-4">
+    @{
+        var kpis = new[]
+        {
+            (Label: "Largest Contentful Paint", Metric: "LCP", Value: pages.Lcp, Shown: Ms(pages.Lcp), Note: "LCP, average. Time until the main content is shown."),
+            (Label: "Interaction to Next Paint", Metric: "INP", Value: pages.Inp, Shown: Ms(pages.Inp), Note: "INP, average. Delay after a click or tap."),
+            (Label: "Cumulative Layout Shift", Metric: "CLS", Value: pages.Cls, Shown: Score(pages.Cls), Note: "CLS, average. Movement while the page loads (score)."),
+            (Label: "First Contentful Paint", Metric: "FCP", Value: pages.Fcp, Shown: Ms(pages.Fcp), Note: "FCP, average. First paint of any content."),
+            (Label: "Time to first byte", Metric: "TTFB", Value: pages.Ttfb, Shown: Ms(pages.Ttfb), Note: "TTFB, average. Server response time.")
+        };
+        var k = 0;
+    }
+    @foreach (var kpi in kpis)
+    {
+        var rated = Rated(kpi.Metric, kpi.Value);
+        <div class="perf-kpi" style="--delay:@(k * 70)ms">
+            <div class="perf-kpi-top">
+                <span class="perf-kpi-label">@kpi.Label</span>
+                <span class="perf-rating @rated.Css">@rated.Label</span>
+            </div>
+            <div class="perf-kpi-value">@kpi.Shown</div>
+            <div class="perf-band" aria-hidden="true">
+                <span class="b-good"></span><span class="b-mid"></span><span class="b-poor"></span>
+                <span class="perf-marker" style="--pos:@Marker(kpi.Metric, kpi.Value)"></span>
+            </div>
+            <div class="perf-kpi-note">@kpi.Note</div>
+        </div>
+        k++;
+    }
+    <div class="perf-kpi" style="--delay:@(5 * 70)ms">
+        <div class="perf-kpi-top"><span class="perf-kpi-label">Page views measured</span></div>
+        <div class="perf-kpi-value">@pages.Views</div>
+        <div class="perf-kpi-note">In the selected range.</div>
+    </div>
+    <div class="perf-kpi" style="--delay:@(6 * 70)ms">
+        <div class="perf-kpi-top"><span class="perf-kpi-label">API calls, average</span></div>
+        <div class="perf-kpi-value">@Ms(Model.Overview.Api.AverageMs)</div>
+        <div class="perf-kpi-note">@Model.Overview.Api.Calls calls measured.</div>
+    </div>
+    <div class="perf-kpi" style="--delay:@(7 * 70)ms">
+        <div class="perf-kpi-top"><span class="perf-kpi-label">API failure rate</span></div>
+        <div class="perf-kpi-value">@Rate(Model.Overview.Api.Calls, Model.Overview.Api.Failures)</div>
+        <div class="perf-kpi-note">No response, or status 400 and above. @Model.Overview.ClientErrors script errors.</div>
+    </div>
 </div>
 
 <h2 class="h5">Daily trend</h2>
@@ -101,7 +163,7 @@ else
                         <td>
                             <div class="d-flex align-items-center gap-2">
                                 <div class="flex-grow-1 bg-light rounded" style="height: 8px;" aria-hidden="true">
-                                    <div class="bg-primary rounded h-100" style="width: @(width.ToString(CultureInfo.InvariantCulture))%;"></div>
+                                    <div class="bg-primary rounded h-100 perf-trend-bar" style="width: @(width.ToString(CultureInfo.InvariantCulture))%;"></div>
                                 </div>
                                 <span class="small text-nowrap">@Ms(day.Lcp)</span>
                             </div>

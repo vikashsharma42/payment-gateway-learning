@@ -7,35 +7,41 @@ using System.Linq;
 namespace DineBook.Domain.Entities
 {
     // Pure booking rules. No database access, so they can be tested directly.
-    // Party sizes and table seats come from the location's LocationBookingPolicy, passed in by the caller.
+    // Party sizes, table seats and the timing limits (change cutoff, deposit window, deposit retries) come from the
+    // location's LocationBookingPolicy, passed in by the caller. A booking keeps the timing limits it was made with.
     public static class ReservationRules
     {
-        // Customers can change or cancel a booking until this long before it starts
-        public static readonly TimeSpan CustomerChangeCutoff = TimeSpan.FromHours(2);
-
-        // Confirmed, seated and awaiting-confirmation bookings hold their tables. Cancelled, no-shows and bookings awaiting the deposit do not.
+        // Confirmed, seated and awaiting-confirmation bookings hold their tables. Cancelled and no-show bookings do not.
         public static bool IsBlocking(ReservationStatus status) =>
             status == ReservationStatus.Confirmed
             || status == ReservationStatus.Seated
             || status == ReservationStatus.AwaitingManagerConfirmation;
 
-        // A booking awaiting its deposit can be paid for this long after it was made. After that it no longer counts
-        // for the guest's other bookings and can no longer be paid.
-        public static readonly TimeSpan DepositWindow = TimeSpan.FromMinutes(30);
+        // A booking awaiting its deposit can be paid for within the deposit window of its location (in minutes)
+        public static bool IsDepositWindowOpen(DateTimeOffset createdUtc, DateTimeOffset nowUtc, int depositWindowMinutes) =>
+            nowUtc - createdUtc < TimeSpan.FromMinutes(depositWindowMinutes);
 
-        public static bool IsDepositWindowOpen(DateTimeOffset createdUtc, DateTimeOffset nowUtc) =>
-            nowUtc - createdUtc < DepositWindow;
+        // A booking awaiting its deposit holds its tables while its deposit window is open, so no other guest can be offered
+        // or book the same table during that time. After the window it no longer holds anything.
+        public static bool HoldsTable(Reservation booking, DateTimeOffset nowUtc) =>
+            IsBlocking(booking.Status)
+            || (booking.Status == ReservationStatus.PendingPayment
+                && IsDepositWindowOpen(booking.CreatedDateTime, nowUtc, booking.DepositWindowMinutes));
 
-        // A failed deposit can be tried again this many times after the first attempt.
+        // A failed deposit can be tried again this many times after the first attempt (the location's limit).
         // Each failed attempt is kept as a Failed deposit payment, so the count comes from the database.
-        public const int MaxDepositRetries = 2;
-
-        // The first attempt and the retries are allowed: failedAttempts 0, 1 and 2 may start another attempt.
-        public static bool CanStartDepositAttempt(int failedAttempts) => failedAttempts <= MaxDepositRetries;
+        // The first attempt and the retries are allowed: failedAttempts 0 up to maxDepositRetries may start another attempt.
+        public static bool CanStartDepositAttempt(int failedAttempts, int maxDepositRetries) => failedAttempts <= maxDepositRetries;
 
         // Retries still open after the failed attempts so far.
-        public static int DepositRetriesLeft(int failedAttempts) =>
-            failedAttempts == 0 ? MaxDepositRetries : Math.Max(0, MaxDepositRetries - (failedAttempts - 1));
+        public static int DepositRetriesLeft(int failedAttempts, int maxDepositRetries) =>
+            failedAttempts == 0 ? maxDepositRetries : Math.Max(0, maxDepositRetries - (failedAttempts - 1));
+
+        // Staff can seat a party this long before its booking time, until the booking ends
+        public static readonly TimeSpan SeatEarlyLimit = TimeSpan.FromMinutes(30);
+
+        public static bool IsSeatingTime(DateTime startsAt, DateTime endsAt, DateTime nowLocal) =>
+            nowLocal >= startsAt - SeatEarlyLimit && nowLocal < endsAt;
 
         // How far back a booking can start and still overlap a slot: the length of one booking
         public static TimeSpan LookBackFor(int durationMinutes) => TimeSpan.FromMinutes(durationMinutes);
@@ -68,9 +74,10 @@ namespace DineBook.Domain.Entities
             int guests,
             DateTime startsAt,
             int durationMinutes,
-            ReservationKind kind)
+            ReservationKind kind,
+            DateTimeOffset nowUtc)
         {
-            var blocking = existing.Where(r => IsBlocking(r.Status)).ToList();
+            var blocking = existing.Where(r => HoldsTable(r, nowUtc)).ToList();
 
             var free = tables
                 .Where(t => t.IsActive)

@@ -1,6 +1,7 @@
 @page "/{slug}/Bookings"
 @model BookingsModel
 @{
+    ViewData["PageCss"] = "~/css/customer-pages.css";
     ViewData["Title"] = "My bookings · " + Model.Restaurant.Name;
 }
 
@@ -21,7 +22,7 @@
 else
 {
     <div class="table-responsive">
-        <table class="table align-middle table-hover bg-white shadow-sm">
+        <table class="table align-middle table-hover bg-white shadow-sm cp-table">
             <thead>
                 <tr>
                     <th scope="col">Code</th>
@@ -33,9 +34,10 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ var bookingRow = 0; }
                 @foreach (var booking in Model.Bookings)
                 {
-                    <tr>
+                    <tr style="--delay:@(Math.Min(bookingRow, 15) * 50)ms">
                         <td><code>@booking.Code</code></td>
                         <td>@booking.StartsAt.ToString("ddd, dd MMM yyyy") @booking.StartsAt.ToString("HH:mm")</td>
                         <td>@(booking.Table?.Label ?? "-")</td>
@@ -55,13 +57,14 @@ else
                             }
                         </td>
                     </tr>
+                    bookingRow++;
                 }
             </tbody>
         </table>
     </div>
 
     <p class="small text-muted">
-        Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before your booking starts.
+        Changes and cancellations close before your booking starts, at the time shown on each booking.
     </p>
 
     @foreach (var booking in Model.Bookings.Where(Model.CanCancel))

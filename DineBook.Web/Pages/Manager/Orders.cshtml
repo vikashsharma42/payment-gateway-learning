@@ -2,6 +2,7 @@
 @model OrdersModel
 @{
     ViewData["Title"] = "Manager · Orders and payments";
+    ViewData["PageCss"] = "~/css/ops-board.css";
 }
 
 <h1 class="h2 mb-4">Orders and payments</h1>
@@ -16,8 +17,19 @@ else if (Model.AllOrders.TotalCount == 0)
 }
 else
 {
+    <div class="ops-strip" aria-label="Status summary">
+        @{ var stripRow = 0; }
+        @foreach (var group in Model.AllOrders.Items.GroupBy(i => i.Status).OrderBy(g => g.Key.ToString()))
+        {
+            <span class="ops-pill" data-status="@group.Key" style="--delay:@(stripRow * 60)ms">
+                <span class="ops-pill-dot" aria-hidden="true"></span>@group.Key <strong>@group.Count()</strong>
+            </span>
+            stripRow++;
+        }
+        <span class="ops-strip-note">Counts for this page only.</span>
+    </div>
     <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm">
+        <table class="table align-middle bg-white shadow-sm ops-board">
             <thead>
                 <tr>
                     <th scope="col">Order</th>
@@ -29,9 +41,10 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ var orderRow = 0; }
                 @foreach (var order in Model.AllOrders.Items)
                 {
-                    <tr>
+                    <tr data-status="@order.Status" style="--delay:@(Math.Min(orderRow, 15) * 40)ms">
                         <td><code>@order.OrderNo</code></td>
                         <td>@order.Reservation?.Table?.Location · @order.Reservation?.Table?.Label</td>
                         <td>@order.Reservation?.CustomerName</td>
@@ -60,6 +73,7 @@ else
                             }
                         </td>
                     </tr>
+                    orderRow++;
                 }
             </tbody>
         </table>

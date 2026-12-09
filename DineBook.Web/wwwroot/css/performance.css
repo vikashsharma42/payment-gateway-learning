@@ -1,0 +1,58 @@
+/* Admin performance page: rated overview tiles and animated trend bars. Loaded through ViewData["PageCss"]. */
+
+.perf-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.perf-kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 16px 18px;
+  animation: perf-rise 0.4s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+.perf-kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.perf-kpi-label { font-size: 0.8rem; color: var(--muted-strong); }
+.perf-kpi-value { font-size: 1.6rem; font-weight: 700; color: var(--ink); margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.perf-kpi-note { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+.perf-rating { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.perf-rating.is-good { background: var(--success-soft); color: var(--success); }
+.perf-rating.is-mid { background: var(--warning-soft); color: var(--warning); }
+.perf-rating.is-poor { background: var(--danger-soft); color: var(--danger); }
+.perf-rating.is-none { background: var(--subtle); color: var(--muted); }
+
+/* Good / needs work / poor band with a marker at the average */
+.perf-band { position: relative; height: 8px; border-radius: 999px; overflow: visible; display: flex; }
+.perf-band span { display: block; height: 100%; }
+.perf-band .b-good { background: var(--success); border-radius: 999px 0 0 999px; flex: 1; opacity: 0.85; }
+.perf-band .b-mid { background: var(--warning); flex: 1; opacity: 0.85; }
+.perf-band .b-poor { background: var(--danger); border-radius: 0 999px 999px 0; flex: 1; opacity: 0.85; }
+.perf-marker {
+  position: absolute;
+  top: -4px;
+  width: 16px; height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  left: 0;
+  animation: perf-slide 1s cubic-bezier(.2,.7,.2,1) 0.2s both;
+}
+@keyframes perf-slide {
+  from { left: 0; opacity: 0; }
+  to { left: var(--pos); opacity: 1; }
+}
+
+/* Trend bars in the daily table: same look, animated in */
+.perf-trend-bar { transform-origin: left center; animation: perf-grow 0.8s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--delay, 0ms); }
+@keyframes perf-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@keyframes perf-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perf-kpi, .perf-trend-bar, .perf-marker { animation: none; }
+  .perf-marker { left: var(--pos); }
+}

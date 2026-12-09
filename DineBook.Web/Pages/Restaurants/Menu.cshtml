@@ -5,6 +5,7 @@
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "menu");
     // Staff, managers and admins do not book or order as guests (same rule as the venue page)
     var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
+    ViewData["PageCss"] = "~/css/restaurant-pages.css";
 }
 
 <partial name="_RestaurantHeader" model="header" />

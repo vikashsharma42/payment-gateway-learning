@@ -1,16 +1,53 @@
-using DineBook.Web.Infrastructure;
-using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using DineBook.Application.Services.Interface;
+using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
+using DineBook.Web.Infrastructure;
 
 namespace DineBook.Web.Pages.Customer
 {
-    // /customer: home of the customer area. The customer area is limited to customers, so
-    // signed-out visitors are sent to sign in first. Then they land on the dashboard.
+    // /Customer: the customer home. Shows the next visit, how many visits are still to come, and quick links.
     public class IndexModel : AppPageModel
     {
-        // Nothing to await: a redirect only. The token is accepted so every handler has the same shape.
-        public Task<IActionResult> OnGetAsync(CancellationToken ct) =>
-            Task.FromResult<IActionResult>(RedirectToPage("/Customer/Reservations"));
+        private readonly ICustomerService _customers;
+        private readonly IReservationService _reservations;
+
+        public IndexModel(ICustomerService customers, IReservationService reservations)
+        {
+            _customers = customers;
+            _reservations = reservations;
+        }
+
+        public string Name { get; private set; } = string.Empty;
+        public int UpcomingCount { get; private set; }
+        public int TotalVisits { get; private set; }
+        public int SeatedOrCompletedCount { get; private set; }
+        public Reservation NextVisit { get; private set; }
+
+        public async Task<IActionResult> OnGetAsync(CancellationToken ct)
+        {
+            var bookings = await _customers.GetReservationsAsync(CurrentUserId, ct);
+            var now = _reservations.LocalNow();
+
+            // Same rule as My dining: still to come or in progress, and not yet over
+            var upcoming = bookings
+                .Where(b => (b.Status == ReservationStatus.Confirmed || b.Status == ReservationStatus.Seated
+                             || b.Status == ReservationStatus.PendingPayment || b.Status == ReservationStatus.AwaitingManagerConfirmation)
+                            && b.EndsAt > now)
+                .OrderBy(b => b.StartsAt)
+                .ToList();
+
+            Name = CurrentUser.DisplayName(User);
+            UpcomingCount = upcoming.Count;
+            TotalVisits = bookings.Count;
+            SeatedOrCompletedCount = bookings.Count(b => b.Status == ReservationStatus.Completed);
+            NextVisit = upcoming.FirstOrDefault();
+            return Page();
+        }
     }
 }

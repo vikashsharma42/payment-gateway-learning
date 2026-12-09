@@ -1,0 +1,56 @@
+/* Manager dashboard: today's bookings by hour. Loaded through ViewData["PageCss"]. */
+
+.md-hours {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  animation: md-rise 0.45s ease both;
+}
+.md-hours h2 { font-size: 0.95rem; font-weight: 600; color: var(--muted-strong); margin: 0 0 4px; }
+.md-hours-note { font-size: 0.8rem; color: var(--muted); margin: 0 0 14px; }
+
+.md-columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(18px, 1fr);
+  align-items: end;
+  gap: 6px;
+  height: 160px;
+  padding-top: 8px;
+  border-bottom: 1px solid var(--line-strong);
+  overflow-x: auto;
+}
+.md-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 18px; }
+.md-col-bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--brand), #d9774f);
+  height: 0;
+  animation: md-grow 0.8s cubic-bezier(.2,.7,.2,1) forwards;
+  animation-delay: var(--delay, 0ms);
+  position: relative;
+}
+.md-col-bar.is-empty { background: var(--subtle); min-height: 2px; }
+.md-col-count { font-size: 0.72rem; color: var(--muted-strong); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.md-col-label { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+
+@keyframes md-grow { to { height: var(--h); } }
+@keyframes md-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.md-stat { animation: md-rise 0.4s ease both; }
+.md-stat:nth-child(2) { animation-delay: 0.05s; }
+.md-stat:nth-child(3) { animation-delay: 0.1s; }
+.md-stat:nth-child(4) { animation-delay: 0.15s; }
+.md-stat:nth-child(5) { animation-delay: 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-hours, .md-stat, .md-col-bar { animation: none; }
+  .md-col-bar { height: var(--h); }
+}

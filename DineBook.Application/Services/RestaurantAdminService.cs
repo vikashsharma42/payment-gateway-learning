@@ -1,9 +1,11 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -193,11 +195,33 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        public async Task UpdateHoursAsync(long restaurantId, TimeOnly opensAt, TimeOnly closesAt, CancellationToken ct = default)
+        {
+            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            restaurant.ChangeHours(opensAt, closesAt);
+            await _db.SaveChangesAsync(ct);
+        }
+
         public async Task RemoveTableAsync(long restaurantId, long tableId, CancellationToken ct = default)
         {
             var table = await _db.Tables
                 .FirstOrDefaultAsync(t => t.Id == tableId && t.RestaurantId == restaurantId, ct)
                 ?? throw new DomainException("Table not found.");
+
+            // A booking keeps its table, so a table with bookings that have not finished cannot be removed.
+            // A day of margin covers bookings still on their way to being seated, and the restaurant's own timezone.
+            var from = DateTime.UtcNow.AddDays(-1);
+            var hasOpenBookings = await _db.Reservations.AsNoTracking().AnyAsync(r =>
+                r.RestaurantId == restaurantId
+                && r.StartsAt >= from
+                && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
+                    || r.Status == ReservationStatus.PendingPayment || r.Status == ReservationStatus.AwaitingManagerConfirmation)
+                && r.HeldTables.Any(h => h.TableId == tableId), ct);
+
+            if (hasOpenBookings)
+                throw new DomainException($"Table {table.Label} has bookings that are not finished. Move them to another table before removing it.");
 
             table.Delete();
             await _db.SaveChangesAsync(ct);

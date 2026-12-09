@@ -26,8 +26,7 @@ namespace DineBook.Web.Pages
     {
         private const string PendingKey = "PendingPayment";
 
-        // Cashfree payment sessions expire. Confirm the lifetime in the Cashfree docs.
-        private static readonly TimeSpan SessionLifetime = TimeSpan.FromMinutes(30);
+        private readonly TimeSpan _sessionLifetime;
 
         private readonly ICustomerService _customers;
         private readonly IPaymentService _payments;
@@ -40,9 +39,11 @@ namespace DineBook.Web.Pages
             ICustomerService customers,
             IConfiguration configuration,
             IOptions<SiteOptions> site,
+            IOptions<DiningOptions> dining,
             ILogger<CheckoutModel> logger)
         {
             _payments = payments;
+            _sessionLifetime = TimeSpan.FromMinutes(dining.Value.PaymentSessionMinutes);
             _customers = customers;
             _configuration = configuration;
             _site = site.Value;
@@ -192,7 +193,7 @@ namespace DineBook.Web.Pages
             if (pending is null || pending.FoodOrderId != orderId)
                 return null;
 
-            if (DateTimeOffset.UtcNow - pending.CreatedUtc > SessionLifetime)
+            if (DateTimeOffset.UtcNow - pending.CreatedUtc > _sessionLifetime)
                 return null;
 
             return pending;

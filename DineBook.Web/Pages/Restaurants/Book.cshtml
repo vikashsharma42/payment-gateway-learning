@@ -2,6 +2,7 @@
 @model BookModel
 @{
     ViewData["Title"] = Model.Restaurant.Name + " · Book a table";
+    ViewData["PageCss"] = "~/css/booking.css";
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "book");
     var returnUrl = Url.Page("/Restaurants/Book", new { slug = Model.Restaurant.Slug, locationSlug = Model.SelectedLocation.Slug });
     // Next seven days, shown as chips
@@ -120,7 +121,7 @@
                             <input id="Guests" name="Input.Guests" type="number" inputmode="numeric" readonly
                                    min="@chosenType.Min" max="@chosenType.Max" value="@guests" class="guest-count" data-guests-select />
                             <button type="button" class="guest-step" data-guests-step="1" aria-label="One more guest">+</button>
-                            <span class="badge text-bg-light border ms-2 align-middle" data-party-label>@DineBook.Web.Helpers.PartyLabel.For(guests)</span>
+                            <span class="badge text-bg-light border ms-2 align-middle" data-party-label>@DineBook.Web.Helpers.PartyLabel.For(guests, Model.Policy.FamilyPartyMinGuests, Model.Policy.MaxGuestsPerBooking)</span>
                         </div>
                     </div>
 

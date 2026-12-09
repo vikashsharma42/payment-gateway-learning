@@ -2,6 +2,8 @@ using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,15 +16,18 @@ namespace DineBook.Web.Pages.Payments
 {
     // Cashfree calls this server to server when a payment succeeds. Anonymous, and no form token.
     [IgnoreAntiforgeryToken]
+    [EnableRateLimiting("webhook")]
     public class WebhookModel : PageModel
     {
         private const int MaxBodyBytes = 64 * 1024;
 
         private readonly IPaymentService _payments;
+        private readonly ILogger<WebhookModel> _logger;
 
-        public WebhookModel(IPaymentService payments)
+        public WebhookModel(IPaymentService payments, ILogger<WebhookModel> logger)
         {
             _payments = payments;
+            _logger = logger;
         }
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
@@ -50,8 +55,10 @@ namespace DineBook.Web.Pages.Payments
             }
             catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
             {
-                // Signed but malformed body
-                return StatusCode(StatusCodes.Status400BadRequest);
+                // Signed but malformed body. Retrying the same body will not succeed, so answer 200 and log it
+                // instead of making the gateway retry in a loop.
+                _logger.LogWarning(ex, "Webhook body could not be processed");
+                return StatusCode(StatusCodes.Status200OK);
             }
         }
     }

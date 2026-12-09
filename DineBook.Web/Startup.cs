@@ -46,6 +46,9 @@ namespace DineBook.Web
         {
             // Razor Pages. Everything under /Admin needs the admin role, except sign-in and sign-out.
             services.AddHostedService<SecurityLogCleanupService>();
+            services.AddHostedService<EmailOutboxSenderService>();
+            services.AddHostedService<RefundRetryService>();
+            services.AddHostedService<PaymentReconcileService>();
             var razorPages = services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
@@ -171,6 +174,20 @@ namespace DineBook.Web
                 // Browser performance samples (Pages/Telemetry/Collect). A page view sends at most a few batches,
                 // so this is generous per address, and it limits abuse of the endpoint.
                 options.AddPolicy("telemetry", context =>
+                    context.Request.Method == HttpMethods.Post
+                        ? RateLimitPartition.GetFixedWindowLimiter(
+                            "ip:" + ClientKey(context),
+                            _ => new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit = 300,
+                                Window = TimeSpan.FromMinutes(1),
+                                QueueLimit = 0
+                            })
+                        : RateLimitPartition.GetNoLimiter("read"));
+
+                // Payment provider callbacks, per client address. Cashfree sends a few events per order, and retries
+                // failed deliveries, so this is far above normal traffic. A flood of requests is cut off before the HMAC check.
+                options.AddPolicy("webhook", context =>
                     context.Request.Method == HttpMethods.Post
                         ? RateLimitPartition.GetFixedWindowLimiter(
                             "ip:" + ClientKey(context),

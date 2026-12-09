@@ -11,6 +11,8 @@ namespace DineBook.Application.Services.Interface
     /// </summary>
     public interface IRestaurantAdminService
     {
+        Task UpdateHoursAsync(long restaurantId, TimeOnly opensAt, TimeOnly closesAt, CancellationToken ct = default);
+
         /// <summary>Creates the restaurant and its first location (the address is stored on the location).</summary>
         Task<Restaurant> CreateRestaurantAsync(CreateRestaurantRequest request, CancellationToken ct = default);
 

@@ -25,7 +25,7 @@ namespace DineBook.Domain.Entities
         public Restaurant(string name, TimeOnly opensAt, TimeOnly closesAt)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
-            DomainValidation<TimeOnly>.Ensure(closesAt).IsDateNewerThan(opensAt, "Closing time must be after opening time.");
+            DomainValidation<bool>.Ensure(closesAt != opensAt).IsTrue("Opening and closing times cannot be the same.");
 
             Name = name.Trim();
             Slug = RestaurantSlug.FromName(Name);
@@ -142,12 +142,30 @@ namespace DineBook.Domain.Entities
         }
 
         // Compares times of day only. A booking that runs past midnight is not supported.
+        // A closing time before the opening time means the restaurant closes after midnight
+        public bool IsOvernight => ClosesAt < OpensAt;
+
+        // The end of service on the opening day, as a time from midnight (past 24 hours for an overnight restaurant)
+        public TimeSpan ServiceEnd => IsOvernight ? ClosesAt.ToTimeSpan() + TimeSpan.FromDays(1) : ClosesAt.ToTimeSpan();
+
         public bool IsOpenFor(DateTime startsAt, int durationMinutes)
         {
             var start = startsAt.TimeOfDay;
+
+            // After midnight, an overnight restaurant's service is still the one that opened the day before
+            if (IsOvernight && start < OpensAt.ToTimeSpan())
+                start += TimeSpan.FromDays(1);
+
             var end = start + TimeSpan.FromMinutes(durationMinutes);
 
-            return start >= OpensAt.ToTimeSpan() && end <= ClosesAt.ToTimeSpan();
+            return start >= OpensAt.ToTimeSpan() && end <= ServiceEnd;
+        }
+
+        public void ChangeHours(TimeOnly opensAt, TimeOnly closesAt)
+        {
+            DomainValidation<bool>.Ensure(closesAt != opensAt).IsTrue("Opening and closing times cannot be the same.");
+            OpensAt = opensAt;
+            ClosesAt = closesAt;
         }
 
         // The default location is the one a restaurant's web address opens with. The first location added is the default.
@@ -330,7 +348,7 @@ namespace DineBook.Domain.Entities
                 .IsTrue("You can only book at restaurants you are registered with.");
 
             reservation.RestaurantId = Id;
-            reservation.HoldTables(tables, bookingPolicy.MinimumFoodOrderFor(tables));
+            reservation.HoldTables(tables, bookingPolicy.MinimumFoodOrderFor(tables, reservation.Guests));
             _reservations.Add(reservation);
         }
 

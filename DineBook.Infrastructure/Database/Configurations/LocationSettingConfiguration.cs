@@ -17,6 +17,9 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.PrivateDiningMaxSeats).IsRequired();
             builder.Property(x => x.MaxCombinedTables).IsRequired();
             builder.Property(x => x.PrivateDiningMinimumFoodOrder).HasPrecision(18, 2).IsRequired();
+            builder.Property(x => x.ChangeCutoffHours).IsRequired().HasDefaultValue(2);
+            builder.Property(x => x.DepositWindowMinutes).IsRequired().HasDefaultValue(30);
+            builder.Property(x => x.MaxDepositRetries).IsRequired().HasDefaultValue(2);
 
             // One settings row per location
             builder.HasOne(x => x.Location)

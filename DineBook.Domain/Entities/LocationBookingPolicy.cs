@@ -44,8 +44,14 @@ namespace DineBook.Domain.Entities
             int maxCombinedTables,
             decimal privateDiningMinimumFoodOrder,
             List<TableSizeOption> tableSizes,
-            List<DepositRuleOption> depositRules)
+            List<DepositRuleOption> depositRules,
+            int changeCutoffHours,
+            int depositWindowMinutes,
+            int maxDepositRetries)
         {
+            ChangeCutoffHours = changeCutoffHours;
+            DepositWindowMinutes = depositWindowMinutes;
+            MaxDepositRetries = maxDepositRetries;
             MaxGuestsPerBooking = maxGuestsPerBooking;
             FamilyPartyMinGuests = familyPartyMinGuests;
             MaxPartyGuests = maxPartyGuests;
@@ -76,6 +82,15 @@ namespace DineBook.Domain.Entities
         // Least food per food order at a private dining room
         public decimal PrivateDiningMinimumFoodOrder { get; }
 
+        // Customers can change or cancel a booking until this many hours before it starts
+        public int ChangeCutoffHours { get; }
+
+        // A booking awaiting its deposit can be paid for this many minutes after it was made
+        public int DepositWindowMinutes { get; }
+
+        // A failed deposit can be tried again this many times
+        public int MaxDepositRetries { get; }
+
         // Standard table sizes, each with its least food per food order
         public IReadOnlyList<TableSizeOption> TableSizes => _tableSizes.AsReadOnly();
 
@@ -91,7 +106,10 @@ namespace DineBook.Domain.Entities
             int maxCombinedTables,
             decimal privateDiningMinimumFoodOrder,
             IEnumerable<TableSizeOption> tableSizes,
-            IEnumerable<DepositRuleOption> depositRules)
+            IEnumerable<DepositRuleOption> depositRules,
+            int changeCutoffHours = 2,
+            int depositWindowMinutes = 30,
+            int maxDepositRetries = 2)
         {
             DomainValidation<int>.Ensure(maxGuestsPerBooking).IsGreaterThan(0, "The online party limit must be at least 1 guest.");
             DomainValidation<int>.Ensure(familyPartyMinGuests).IsGreaterThan(maxGuestsPerBooking, "The family party minimum must be above the online party limit.");
@@ -100,6 +118,9 @@ namespace DineBook.Domain.Entities
             DomainValidation<int>.Ensure(privateDiningMaxSeats).IsGreaterThanOrEqualTo(privateDiningMinSeats, "The private dining maximum must be at least its minimum.");
             DomainValidation<int>.Ensure(maxCombinedTables).IsGreaterThan(0, "A party may combine at least 1 table.");
             DomainValidation<decimal>.Ensure(privateDiningMinimumFoodOrder).IsGreaterThanOrEqualTo(0m, "The private dining minimum food order cannot be negative.");
+            DomainValidation<int>.Ensure(changeCutoffHours).IsGreaterThan(0, "The change cutoff must be at least 1 hour.");
+            DomainValidation<int>.Ensure(depositWindowMinutes).IsGreaterThan(0, "The deposit window must be at least 1 minute.");
+            DomainValidation<int>.Ensure(maxDepositRetries).IsGreaterThanOrEqualTo(0, "Deposit retries cannot be negative.");
 
             var sizes = tableSizes?.ToList() ?? new List<TableSizeOption>();
             DomainValidation<int>.Ensure(sizes.Count).IsGreaterThan(0, "Add at least one table size.");
@@ -145,7 +166,10 @@ namespace DineBook.Domain.Entities
                 maxCombinedTables,
                 privateDiningMinimumFoodOrder,
                 sizes.OrderBy(s => s.Seats).ToList(),
-                rules.OrderBy(r => r.Kind).ThenBy(r => r.MinGuests).ToList());
+                rules.OrderBy(r => r.Kind).ThenBy(r => r.MinGuests).ToList(),
+                changeCutoffHours,
+                depositWindowMinutes,
+                maxDepositRetries);
         }
 
         private static ReservationKind KindFor(int guests, int maxGuestsPerBooking, int familyPartyMinGuests) =>
@@ -178,7 +202,7 @@ namespace DineBook.Domain.Entities
 
         // The least food per food order for a booking at these tables. Each held table contributes its own minimum:
         // a private dining room its room amount, a standard table the amount of its size. Throws when a size has no amount.
-        public decimal MinimumFoodOrderFor(IEnumerable<Table> tables)
+        public decimal MinimumFoodOrderFor(IEnumerable<Table> tables, int guests)
         {
             var held = tables?.ToList() ?? new List<Table>();
             DomainValidation<int>.Ensure(held.Count).IsGreaterThan(0, "A booking needs at least one table.");
@@ -188,7 +212,8 @@ namespace DineBook.Domain.Entities
             {
                 if (table.IsPrivateDining)
                 {
-                    total += PrivateDiningMinimumFoodOrder;
+                    // The private dining minimum is per guest, so a larger family party orders for its size
+                    total += PrivateDiningMinimumFoodOrder * guests;
                     continue;
                 }
 

@@ -4,6 +4,7 @@ using DineBook.Domain.Exceptions;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,6 +23,38 @@ namespace DineBook.Application.Services
         }
 
         public async Task<Orders> PlaceOrderAsync(long customerId, string reservationCode, IReadOnlyList<OrderItemRequest> items, CancellationToken ct = default)
+        {
+            var normalizedCode = (reservationCode ?? string.Empty)
+                .Trim()
+                .ToUpperInvariant();
+
+            // The order and a cancellation of the same booking run one after the other. The booking is locked before its
+            // status is read, so an order can never be saved onto a booking that was cancelled at the same moment.
+            var strategy = _db.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = _db.Database.IsRelational()
+                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
+                    : null;
+
+                var bookingId = await _db.Reservations.AsNoTracking()
+                    .Where(r => r.Code == normalizedCode && r.ApplicationUserId == customerId)
+                    .Select(r => (long?)r.Id)
+                    .FirstOrDefaultAsync(ct);
+
+                if (bookingId is not null)
+                    await BookingRowLock.LockBookingAsync(_db, bookingId.Value, ct);
+
+                var order = await PlaceOrderCoreAsync(customerId, reservationCode, items, ct);
+
+                if (transaction is not null)
+                    await transaction.CommitAsync(ct);
+
+                return order;
+            });
+        }
+
+        private async Task<Orders> PlaceOrderCoreAsync(long customerId, string reservationCode, IReadOnlyList<OrderItemRequest> items, CancellationToken ct)
         {
             var reservation = await LoadOwnBookingAsync(customerId, reservationCode, ct);
 
@@ -43,8 +76,11 @@ namespace DineBook.Application.Services
             // The table is read without the soft-delete filter, because a booking keeps a table that was removed later.
             var locationId = await _db.Tables.IgnoreQueryFilters()
                 .Where(t => t.Id == reservation.TableId)
-                .Select(t => t.LocationId)
-                .FirstAsync(ct);
+                .Select(t => (long?)t.LocationId)
+                .FirstOrDefaultAsync(ct);
+
+            if (locationId is null)
+                throw new DomainException("This booking has no table yet, so food cannot be ordered for it. Please ask the restaurant.");
 
             // Anything else (another restaurant's or another location's dish) is treated as not found.
             var menu = await _db.MenuItems.AsNoTracking()

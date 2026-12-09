@@ -34,7 +34,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<decimal>.Ensure(amount.Amount).IsGreaterThanOrEqualTo(0m, "Amount cannot be negative.");
             DomainValidation<decimal>.Ensure(advanceApplied).IsGreaterThanOrEqualTo(0m, "Advance cannot be negative.");
             DomainValidation<string>.Ensure(gatewayOrderId).IsNotNullOrWhiteSpace();
-            DomainValidation<string>.Ensure(paymentSessionId).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(idempotencyKey).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(customerEmail).IsNotNullOrWhiteSpace();
 
@@ -44,7 +43,7 @@ namespace DineBook.Domain.Entities
             Amount = amount;
             AdvanceApplied = advanceApplied;
             GatewayOrderId = gatewayOrderId.Trim();
-            PaymentSessionId = paymentSessionId.Trim();
+            PaymentSessionId = (paymentSessionId ?? string.Empty).Trim();
             IdempotencyKey = idempotencyKey.Trim();
             CustomerEmail = customerEmail.Trim();
             Status = PaymentStatus.Pending;
@@ -68,7 +67,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<long>.Ensure(reservationId).IsGreaterThan(0);
             DomainValidation<decimal>.Ensure(amount.Amount).IsGreaterThan(0);
             DomainValidation<string>.Ensure(gatewayOrderId).IsNotNullOrWhiteSpace();
-            DomainValidation<string>.Ensure(paymentSessionId).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(idempotencyKey).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(customerEmail).IsNotNullOrWhiteSpace();
 
@@ -76,7 +74,7 @@ namespace DineBook.Domain.Entities
             PublicId = Guid.NewGuid();
             Amount = amount;
             GatewayOrderId = gatewayOrderId.Trim();
-            PaymentSessionId = paymentSessionId.Trim();
+            PaymentSessionId = (paymentSessionId ?? string.Empty).Trim();
             IdempotencyKey = idempotencyKey.Trim();
             CustomerEmail = customerEmail.Trim();
             Status = PaymentStatus.Pending;
@@ -163,6 +161,15 @@ namespace DineBook.Domain.Entities
             }
         }
 
+        // The row was saved before the gateway call (see PaymentService.AttachGatewaySessionAsync). Adds the session once it is known.
+        public void AttachSession(string paymentSessionId)
+        {
+            DomainValidation<bool>.Ensure(Status == PaymentStatus.Pending).IsTrue("Only a pending payment can get a session.");
+            DomainValidation<bool>.Ensure(string.IsNullOrEmpty(PaymentSessionId)).IsTrue("This payment already has a session.");
+            DomainValidation<string>.Ensure(paymentSessionId).IsNotNullOrWhiteSpace();
+            PaymentSessionId = paymentSessionId.Trim();
+        }
+
         // Records the failure and its reason. A paid payment never fails.
         public void MarkAsFailed(PaymentFailureReason reason)
         {
@@ -173,11 +180,18 @@ namespace DineBook.Domain.Entities
             FailedDateTime = DateTimeOffset.UtcNow;
         }
 
+        // A deposit is owed back. The status stays visible until the gateway refund succeeds, and the retry job picks it up.
+        public void MarkRefundPending()
+        {
+            DomainValidation<PaymentStatus>.Ensure(Status).IsEqualTo(PaymentStatus.Paid, "Only paid payments can be refunded.");
+            Status = PaymentStatus.RefundPending;
+        }
+
         // Records the refund id before calling the gateway. Only paid payments can be refunded.
         public void RecordRefundRequest(string refundId)
         {
             DomainValidation<string>.Ensure(refundId).IsNotNullOrWhiteSpace();
-            DomainValidation<PaymentStatus>.Ensure(Status).IsEqualTo(PaymentStatus.Paid);
+            DomainValidation<bool>.Ensure(Status == PaymentStatus.Paid || Status == PaymentStatus.RefundPending).IsTrue("Only paid payments can be refunded.");
             DomainValidation<bool>.Ensure(RefundId is null || RefundId == refundId).IsTrue("This payment already has a different refund in progress.");
 
             RefundId = refundId;
@@ -189,7 +203,7 @@ namespace DineBook.Domain.Entities
             if (Status == PaymentStatus.Refunded)
                 return false;
 
-            DomainValidation<PaymentStatus>.Ensure(Status).IsEqualTo(PaymentStatus.Paid);
+            DomainValidation<bool>.Ensure(Status == PaymentStatus.Paid || Status == PaymentStatus.RefundPending).IsTrue("Only paid payments can be refunded.");
 
             Status = PaymentStatus.Refunded;
             RefundedAmount = Amount.Amount;
@@ -209,7 +223,7 @@ namespace DineBook.Domain.Entities
         // Used when Cashfree cancels a refund attempt, so a new request can start with a new id.
         public void ClearRefundRequest()
         {
-            if (Status == PaymentStatus.Paid)
+            if (Status == PaymentStatus.Paid || Status == PaymentStatus.RefundPending)
                 RefundId = null;
         }
     }

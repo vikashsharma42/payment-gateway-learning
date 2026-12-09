@@ -42,6 +42,9 @@ namespace DineBook.Infrastructure.Database.Configurations
             // Payments of one food order, and of one booking's deposit (bill, advance and refund queries)
             builder.HasIndex(x => x.OrderId);
             builder.HasIndex(x => x.ReservationId);
+
+            // The payment reconciliation sweep and the reaper look for old pending payments
+            builder.HasIndex(x => new { x.Status, x.CreatedDateTime });
         }
     }
 }

@@ -21,9 +21,11 @@ namespace DineBook.Application.Configuration
         // Time slots are offered every SlotMinutes
         public int SlotMinutes { get; set; } = 30;
 
-        // Booking deposit and cancellation charge are per location (LocationSetting), not configuration.
+        // Booking deposit, cancellation charge, change cutoff, deposit window and deposit retries are per location (LocationSetting).
 
-        public ReservationPolicy ToPolicy() => new ReservationPolicy(
-            MinNoticeMinutes, MaxAdvanceDays, DefaultDurationMinutes, SlotMinutes);
+        // How long a food payment (Cashfree session) may wait before it expires. Deposit sessions follow the booking's deposit window.
+        public int PaymentSessionMinutes { get; set; } = 30;
+
+        public ReservationPolicy ToPolicy() => new ReservationPolicy(MinNoticeMinutes, MaxAdvanceDays, DefaultDurationMinutes, SlotMinutes);
     }
 }

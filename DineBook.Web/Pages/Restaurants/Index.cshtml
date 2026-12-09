@@ -2,6 +2,7 @@
 @model IndexModel
 @{
     ViewData["Title"] = Model.Restaurant?.Name ?? "Restaurant";
+    ViewData["PageCss"] = "~/css/restaurant-pages.css";
 }
 
 <section class="notice-panel" aria-labelledby="notice-title">

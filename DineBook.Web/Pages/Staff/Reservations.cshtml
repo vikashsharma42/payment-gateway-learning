@@ -2,6 +2,7 @@
 @model ReservationsModel
 @{
     ViewData["Title"] = "Staff · Bookings";
+    ViewData["PageCss"] = "~/css/ops-board.css";
 }
 
 <h1 class="h2 mb-1">Bookings</h1>
@@ -20,8 +21,19 @@ else if (Model.Bookings.TotalCount == 0)
 }
 else
 {
+    <div class="ops-strip" aria-label="Status summary">
+        @{ var stripRow = 0; }
+        @foreach (var group in Model.Bookings.Items.GroupBy(i => i.Status).OrderBy(g => g.Key.ToString()))
+        {
+            <span class="ops-pill" data-status="@group.Key" style="--delay:@(stripRow * 60)ms">
+                <span class="ops-pill-dot" aria-hidden="true"></span>@group.Key <strong>@group.Count()</strong>
+            </span>
+            stripRow++;
+        }
+        <span class="ops-strip-note">Counts for this page only.</span>
+    </div>
     <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm">
+        <table class="table align-middle bg-white shadow-sm ops-board">
             <thead>
                 <tr>
                     <th scope="col">When</th>
@@ -33,9 +45,10 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ var staffRow = 0; }
                 @foreach (var booking in Model.Bookings.Items)
                 {
-                    <tr>
+                    <tr data-status="@booking.Status" style="--delay:@(Math.Min(staffRow, 15) * 40)ms">
                         <td>@booking.StartsAt.ToString("ddd dd MMM") @booking.StartsAt.ToString("HH:mm")</td>
                         <td>
                             <div class="fw-semibold">@booking.CustomerName</div>
@@ -77,6 +90,7 @@ else
                             </div>
                         </td>
                     </tr>
+                    staffRow++;
                 }
             </tbody>
         </table>

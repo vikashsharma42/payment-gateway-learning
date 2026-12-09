@@ -19,6 +19,7 @@
             ? "Awaiting restaurant confirmation"
             : Model.Reservation.Status.ToString();
     var isConfirmed = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed;
+    ViewData["PageCss"] = "~/css/booking-detail.css";
 }
 
 <a class="back-link" asp-page="/Customer/Reservations">&larr; My dining</a>
@@ -193,7 +194,7 @@
         else if (isConfirmed)
         {
             <div class="alert alert-warning small mb-0" role="note">
-                Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before your booking starts.
+                Changes and cancellations close @Model.Reservation.ChangeCutoffHours hours before your booking starts.
                 For any change now, please call the restaurant.
             </div>
         }
