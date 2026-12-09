@@ -18,10 +18,6 @@
 
 <partial name="_RestaurantHeader" model="header" />
 
-@section HeaderLocation {
-    @await Html.PartialAsync("_LocationPill", new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview"))
-}
-
 <section class="venue-hero" aria-labelledby="venue-title">
     @{
         // One picture per restaurant, named by its slug (wwwroot/img/restaurant/<slug>.webp). Shared hero otherwise.

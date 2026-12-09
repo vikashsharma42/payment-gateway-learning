@@ -18,7 +18,7 @@
         </div>
     </section>
 
-    <main class="auth-form-side" id="main" tabindex="-1">
+    <div class="auth-form-side" tabindex="-1">
         <div class="auth-panel auth-panel--wide">
             <p class="auth-kicker">@Model.Restaurant.Name</p>
             <h1 class="auth-heading">Create your account</h1>
@@ -107,34 +107,11 @@
                 <p class="mb-0"><a asp-page="/Restaurants/Index" asp-route-slug="@Model.Restaurant.Slug">Skip to the menu</a></p>
             </div>
         </div>
-    </main>
+    </div>
 </div>
 
 @section Scripts {
     <script src="~/js/email-availability.js" asp-append-version="true" defer></script>
     <script src="~/js/password-toggle.js" asp-append-version="true" defer></script>
-    <script defer>
-        // Live password strength: length, mixed case, digits and symbols. Display only; the server sets the real rules.
-        (function () {
-            var input = document.querySelector('[data-strength-for]');
-            var meter = document.querySelector('[data-strength-meter]');
-            var label = document.querySelector('[data-strength-label]');
-            if (!input || !meter || !label) return;
-
-            var words = ['At least 12 characters.', 'Weak', 'Fair', 'Good', 'Strong'];
-
-            input.addEventListener('input', function () {
-                var v = input.value;
-                var score = 0;
-                if (v.length >= 12) score++;
-                if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;
-                if (/\d/.test(v)) score++;
-                if (/[^A-Za-z0-9]/.test(v)) score++;
-                if (v.length === 0) score = 0;
-
-                meter.setAttribute('data-level', String(score));
-                label.textContent = v.length === 0 ? words[0] : words[score] || words[1];
-            });
-        })();
-    </script>
+    <script src="~/js/password-strength.js" asp-append-version="true" defer></script>
 }

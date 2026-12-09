@@ -2,6 +2,8 @@
 @model ResultModel
 @{
     ViewData["Title"] = "Payment status";
+    // Deposit and payment pages keep the location out of the header
+    ViewData["HideLocationPill"] = true;
     ViewData["PageCss"] = "~/css/checkout.css";
 
     // A booking deposit is not tied to a food order, so its wording and next step differ

@@ -9,8 +9,8 @@
     <section class="auth-scene" aria-hidden="true">
         <div class="auth-brand"><span class="auth-brand-dot"></span>@Model.Restaurant.Name</div>
         <div class="auth-tagline">
-            <h2>Your table is one sign-in away.</h2>
-            <p>@Model.Location.Name · bookings, orders and your bill in one place.</p>
+            <h2>Book, order and pay from one sign-in.</h2>
+            <p>@Model.Location.Name: your table bookings, pre-orders and bill, all in one place.</p>
         </div>
         <div class="auth-table">
             <span class="plate"></span><span class="plate"></span><span class="plate"></span>
@@ -18,11 +18,11 @@
         </div>
     </section>
 
-    <main class="auth-form-side" id="main" tabindex="-1">
+    <div class="auth-form-side" tabindex="-1">
         <div class="auth-panel">
             <p class="auth-kicker">@Model.Restaurant.Name · @Model.Location.Name</p>
             <h1 class="auth-heading">Welcome back</h1>
-            <p class="auth-lede">Sign in to manage your bookings and orders.</p>
+            <p class="auth-lede">Sign in to book a table, pre-order your favourites and pay your bill.</p>
 
             <form method="post" data-submit-once>
                 <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
@@ -63,5 +63,5 @@
                 <p class="mb-0"><a asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Location.Slug">Skip to the menu</a></p>
             </div>
         </div>
-    </main>
+    </div>
 </div>

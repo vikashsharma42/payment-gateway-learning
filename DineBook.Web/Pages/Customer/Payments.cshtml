@@ -2,6 +2,8 @@
 @model PaymentsModel
 @{
     ViewData["Title"] = "My payments";
+    // Deposit and payment pages keep the location out of the header
+    ViewData["HideLocationPill"] = true;
     ViewData["PageCss"] = "~/css/payments.css";
 
     // Customer words for each payment status (the enum names are for staff and the database)

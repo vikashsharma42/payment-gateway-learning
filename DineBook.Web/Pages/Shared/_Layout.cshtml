@@ -60,7 +60,7 @@
         }
     </div>
     @* Shell navigation root (HTMX). Everything in the page sits inside it, except the toast host, scripts and sign-out dialog. *@
-    <div id="shell-root" hx-boost="@(navOn ? "true" : "false")" hx-target="#main" hx-select="#main" hx-select-oob="#customer-header,#app-sidebar,#page-styles,#page-scripts" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#main" hx-disabled-elt="find button[type='submit']" data-no-boost="@(shellNav && noBoost ? "true" : "false")">
+    <div id="shell-root" hx-boost="@(navOn ? "true" : "false")" hx-target="#main" hx-select="#main" hx-select-oob="#customer-header,#location-picker-host,#app-sidebar,#page-styles,#page-scripts" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#main" hx-disabled-elt="find button[type='submit']" data-no-boost="@(shellNav && noBoost ? "true" : "false")">
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
@@ -75,13 +75,6 @@
 
     @if (isWorkspaceRole)
     {
-        @* Restaurant pages define a HeaderLocation section for the public header only.
-           The workspace has no such slot, so mark it ignored or Razor throws. *@
-        if (IsSectionDefined("HeaderLocation"))
-        {
-            IgnoreSection("HeaderLocation");
-        }
-
         <div class="app-layout">
             <partial name="_SidebarNav" />
             <div class="app-content">
@@ -113,9 +106,9 @@
                 {
                     <a class="@(isCustomerShell ? "brand customer-brand" : "brand")" asp-page="/Admin/Login">DineBook</a>
                 }
-                @if (IsSectionDefined("HeaderLocation"))
+                @if (restaurantSlug is not null && ViewData["HideLocationPill"] is not true)
                 {
-                    <div class="header-location">@await RenderSectionAsync("HeaderLocation", required: false)</div>
+                    <div class="header-location">@await Component.InvokeAsync("LocationPill", new { slug = restaurantSlug, locationSlug })</div>
                 }
                 @if (ViewData["HideHeaderNav"] is not true)
                 {
@@ -148,6 +141,10 @@
                 }
             </div>
         </header>
+        @if (restaurantSlug is not null && ViewData["HideLocationPill"] is not true)
+        {
+            <div id="location-picker-host">@await Component.InvokeAsync("LocationPill", new { slug = restaurantSlug, locationSlug, picker = true })</div>
+        }
         <main id="main" class="container customer-main py-4 py-md-5 page-stagger" tabindex="-1">
             @RenderBody()
         </main>

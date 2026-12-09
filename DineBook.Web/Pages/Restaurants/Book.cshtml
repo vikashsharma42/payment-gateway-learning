@@ -18,10 +18,6 @@
 
 <partial name="_RestaurantHeader" model="header" />
 
-@section HeaderLocation {
-    @await Html.PartialAsync("_LocationPill", new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "book"))
-}
-
 <section aria-labelledby="booking-heading" class="booking-panel">
     <header class="booking-hero mb-4" style="--venue-image: @DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), "/img/restaurant/hero.webp");">
         <div>
