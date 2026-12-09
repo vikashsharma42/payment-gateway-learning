@@ -44,19 +44,23 @@
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/chrome.css" asp-append-version="true" />
-    @if (ViewData["AuthStyles"] is true)
-    {
-        <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
-    }
-    @if (ViewData["PageCss"] is string pageCss)
-    {
-        <link rel="stylesheet" href="@Url.Content(pageCss)" />
-    }
     <meta name="theme-color" content="#9a3412" />
 </head>
 <body class="@(isCustomerShell ? "customer-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null)))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
+    @* Page stylesheets sit in the body, not the head: boosted navigation (shell-nav.js) swaps only the body parts
+       listed in hx-select-oob, so a page's own CSS must travel with it. Browsers apply stylesheets linked from the body. *@
+    <div id="page-styles" hidden>
+        @if (ViewData["AuthStyles"] is true)
+        {
+            <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+        }
+        @if (ViewData["PageCss"] is string pageCss)
+        {
+            <link rel="stylesheet" href="@Url.Content(pageCss)" />
+        }
+    </div>
     @* Shell navigation root (HTMX). Everything in the page sits inside it, except the toast host, scripts and sign-out dialog. *@
-    <div id="shell-root" hx-boost="@(navOn ? "true" : "false")" hx-target="#main" hx-select="#main" hx-select-oob="#customer-header,#app-sidebar,#page-scripts" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#main" hx-disabled-elt="find button[type='submit']" data-no-boost="@(shellNav && noBoost ? "true" : "false")">
+    <div id="shell-root" hx-boost="@(navOn ? "true" : "false")" hx-target="#main" hx-select="#main" hx-select-oob="#customer-header,#app-sidebar,#page-styles,#page-scripts" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#main" hx-disabled-elt="find button[type='submit']" data-no-boost="@(shellNav && noBoost ? "true" : "false")">
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
