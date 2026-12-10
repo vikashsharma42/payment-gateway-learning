@@ -281,3 +281,15 @@ Task 13: fresh-install schema (ddd-domain-migration.sql) updated with 2026-12 ch
         Built: No. Not run against any database.
 Task 14: customer portal width. wwwroot/css/site.css (end of file) and wwwroot/css/dining.css (My dining cap removed).
         Built: No. Verified by code reading only.
+Task 15: book and pay in one step. Restaurants/Book.cshtml(.cs) (Confirm handler), Shared/_BookingSteps.cshtml, wwwroot/js/booking-summary.js, wwwroot/css/booking.css, Reservations/Deposit.cshtml (steps removed), Customer/Reservations.cshtml (Book a table button).
+        Built: No. Verified by code reading only.
+Task 16: My dining pays deposits directly. Customer/Reservations.cshtml(.cs) (PayDeposit handler), wwwroot/js/pay-deposit.js (new).
+        Built: No. Verified by code reading only.
+Task 17: booking details page redesign. Reservations/Details.cshtml (layout, PayDeposit form), wwwroot/css/booking-detail.css (scoped rules).
+        Built: No. Verified by code reading only.
+Task 18: Deposit page deleted (Reservations/Deposit.cshtml and .cs). Payment handled by Customer/Reservations PayDeposit.
+        Built: No. Verified by code reading only.
+Task 19: unused partials deleted: Shared/_LocationPill.cshtml, Shared/_RoleNav.cshtml.
+        Built: No. Verified by code reading only.
+Task 17: your booking page redesign. Reservations/Details.cshtml (top section and manage area), wwwroot/css/booking-detail.css (Your booking page section).
+        Built: No. Verified by code reading only.

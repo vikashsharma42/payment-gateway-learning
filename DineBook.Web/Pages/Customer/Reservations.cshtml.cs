@@ -1,14 +1,20 @@
+using DineBook.Application.Configuration;
+using DineBook.Application.Services.Interface;
+using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
+using DineBook.Domain.Exceptions;
+using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
-using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
-using DineBook.Domain.Enums;
-using DineBook.Web.Infrastructure;
 
 namespace DineBook.Web.Pages.Customer
 {
@@ -23,14 +29,33 @@ namespace DineBook.Web.Pages.Customer
         private readonly IReservationService _reservations;
         private readonly IPaymentService _payments;
         private readonly IBillPdfService _bills;
+        private readonly SiteOptions _site;
+        private readonly IConfiguration _configuration;
+        private readonly ILogger<ReservationsModel> _logger;
 
-        public ReservationsModel(ICustomerService customers, IReservationService reservations, IPaymentService payments, IBillPdfService bills)
+        public ReservationsModel(
+            ICustomerService customers,
+            IReservationService reservations,
+            IPaymentService payments,
+            IBillPdfService bills,
+            IOptions<SiteOptions> site,
+            IConfiguration configuration,
+            ILogger<ReservationsModel> logger)
         {
             _customers = customers;
             _reservations = reservations;
             _payments = payments;
             _bills = bills;
+            _site = site.Value;
+            _configuration = configuration;
+            _logger = logger;
         }
+
+        // "sandbox" or "production": the Cashfree SDK mode used to open checkout from this page
+        public string CashfreeMode =>
+            string.Equals(_configuration["Cashfree:Environment"], "production", StringComparison.OrdinalIgnoreCase)
+                ? "production"
+                : "sandbox";
 
         public IReadOnlyList<DiningReservation> Stays { get; private set; } = Array.Empty<DiningReservation>();
 
@@ -172,13 +197,54 @@ namespace DineBook.Web.Pages.Customer
             return File(bill.Content, "application/pdf", bill.FileName);
         }
 
+        // Starts the deposit payment of one of the signed-in customer's own bookings. Answers JSON { sessionId, mode }
+        // for this page to open Cashfree's checkout, or { error } when no deposit can be paid.
+        public async Task<IActionResult> OnPostPayDepositAsync(string code, CancellationToken ct)
+        {
+            var booking = await _reservations.FindByCodeAsync(code, ct);
+            if (booking is null || booking.ApplicationUserId != CurrentUserId)
+                return JsonError("We couldn't find that booking.", StatusCodes.Status404NotFound);
+
+            if (booking.Status == ReservationStatus.Cancelled || booking.Status == ReservationStatus.NoShow || booking.DepositAmount <= 0m)
+                return JsonError("This booking has no deposit to pay.", StatusCodes.Status422UnprocessableEntity);
+
+            if (await _payments.DepositHeldAsync(booking.Id, ct) > 0m)
+                return JsonError("This deposit is already paid.", StatusCodes.Status422UnprocessableEntity);
+
+            try
+            {
+                // The payer is the signed-in account, never typed values. The amount is decided on the server.
+                var account = await _customers.FindProfileAsync(CurrentUserId, ct)
+                    ?? throw new DomainException("Please sign in again.");
+
+                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Customer/Reservations";
+                var session = await _payments.CreateDepositAsync(
+                    booking.Code, account.Email, account.Phone, returnUrl, Guid.NewGuid().ToString("N"), ct);
+
+                return new JsonResult(new { sessionId = session.PaymentSessionId, mode = CashfreeMode });
+            }
+            catch (DomainException ex)
+            {
+                return JsonError(ex.Message, StatusCodes.Status422UnprocessableEntity);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Log the error, but never the email or phone
+                _logger.LogError(ex, "Failed to start deposit payment for booking {Code}", booking.Code);
+                return JsonError("We couldn't start your payment. Please try again in a moment.", StatusCodes.Status500InternalServerError);
+            }
+        }
+
+        private static JsonResult JsonError(string message, int statusCode) =>
+            new(new { error = message }) { StatusCode = statusCode };
+
         public async Task<IActionResult> OnPostCancelAsync(string code, CancellationToken ct)
         {
             await _reservations.CancelOwnBookingAsync(CurrentUserId, code, ct);
 
             var refund = await _payments.RefundCancelledBookingAsync(code, ct);
             ToastSuccess(refund > 0
-                ? $"Your booking has been cancelled. {DineBook.Web.Helpers.Money.Inr(refund)} will be refunded."
+                ? $"Your booking has been cancelled. {Helpers.Money.Inr(refund)} will be refunded."
                 : "Your booking has been cancelled.");
 
             return RedirectToPage();

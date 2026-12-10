@@ -14,6 +14,10 @@
     var afternoon = slots.Where(s => s.Hour < 17).ToList();
     var evening = slots.Where(s => s.Hour >= 17).ToList();
     var refund = Model.BookingAdvance - Model.CancellationFee;
+    // Confirming a deposit booking books the table and opens Cashfree from this page (see booking-summary.js)
+    var confirmUrl = Model.BookingAdvance > 0
+        ? Url.Page("/Restaurants/Book", "Confirm", new { slug = Model.Restaurant.Slug, locationSlug = Model.SelectedLocation.Slug })
+        : null;
 }
 
 <partial name="_RestaurantHeader" model="header" />
@@ -148,7 +152,7 @@
                 else
                 {
                     <div class="booking-layout">
-                        <form method="post" data-submit-once data-slot-form class="booking-card card shadow-sm">
+                        <form method="post" data-submit-once data-busy-skip data-slot-form data-confirm-url="@confirmUrl" class="booking-card card shadow-sm">
                             <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
 
                             <input type="hidden" name="Input.Date" value="@selectedDay.ToString("yyyy-MM-dd")" />
@@ -187,8 +191,10 @@
 
                             <!-- Step 2: review before confirming. Hidden until the guest chooses Review. -->
                             <div class="card-body" data-step="review" hidden>
-                                <h3 class="h6 mb-1" tabindex="-1">Review your booking</h3>
-                                <p class="small text-muted mb-3">Step 2 of 2. Check the details, then confirm. Nothing is booked until you confirm.</p>
+                                <div class="booking-review-head mb-3">
+                                    <h3 class="h6 mb-1" tabindex="-1">Review and pay</h3>
+                                    <p class="small text-muted mb-0">Step 2 of 2. Check the details, then confirm to book and pay the deposit.</p>
+                                </div>
 
                                 <dl class="booking-summary rounded mb-3" aria-live="polite" data-booking-summary>
                                     <div class="booking-summary-row"><dt>Restaurant</dt><dd>@Model.Restaurant.Name, @Model.SelectedLocation.Name</dd></div>
@@ -200,17 +206,17 @@
 
                                 @if (Model.BookingAdvance > 0)
                                 {
-                                    <div class="deposit-box rounded p-3 mb-3">
+                                    <div class="pay-summary rounded p-3 mb-3" data-pay-summary>
+                                        <p class="pay-summary-label mb-1">Pay now to secure your table</p>
                                         <div class="d-flex justify-content-between align-items-baseline gap-3">
-                                            <span class="fw-semibold">Deposit to secure your table</span>
-                                            <span class="deposit-amount">@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</span>
+                                            <span class="pay-summary-total">@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</span>
+                                            <span class="small text-muted">Deposit for @guests guest@(guests == 1 ? "" : "s")</span>
                                         </div>
-                                        <p class="small text-muted mb-0 mt-1">About @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance / Math.Max(1, Model.Input.Guests)) per guest.</p>
-                                        <p class="small text-muted mb-0 mt-2">
-                                            Paid straight after you confirm, and deducted from your food bill.
-                                            If you cancel before the cutoff, @DineBook.Web.Helpers.Money.Inr(refund) is refunded and
-                                            @DineBook.Web.Helpers.Money.Inr(Model.CancellationFee) is kept as a cancellation fee.
-                                        </p>
+                                        <ul class="pay-summary-terms small text-muted mt-2 mb-0">
+                                            <li>Paid on Cashfree's secure page right after you confirm.</li>
+                                            <li>Deducted from your food bill.</li>
+                                            <li>If you cancel before the cutoff, @DineBook.Web.Helpers.Money.Inr(refund) is refunded and @DineBook.Web.Helpers.Money.Inr(Model.CancellationFee) is kept as a fee.</li>
+                                        </ul>
                                     </div>
                                 }
 
@@ -230,8 +236,9 @@
                                 <div data-step="review" hidden>
                                     <div class="d-flex gap-2">
                                         <button type="button" class="btn btn-outline-secondary btn-lg" data-back>Change time</button>
-                                        <button type="submit" class="btn btn-brand btn-lg flex-grow-1" data-confirm>@(Model.BookingAdvance > 0 ? "Confirm and continue to deposit" : "Confirm booking")</button>
+                                        <button type="submit" class="btn btn-brand btn-lg flex-grow-1" data-confirm>@(Model.BookingAdvance > 0 ? "Confirm and pay " + DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) : "Confirm booking")</button>
                                     </div>
+                                    <p class="small text-danger text-center mt-2 mb-0" data-confirm-error role="alert"></p>
                                 </div>
                             </div>
                         </form>
@@ -258,5 +265,6 @@
 </section>
 
 @section Scripts {
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
     <script src="~/js/booking-summary.js" asp-append-version="true" defer></script>
 }

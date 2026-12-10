@@ -1,4 +1,4 @@
-// Booking page: a two-step flow (choose a time, then review), the guest stepper and the notes counter.
+// Booking page: a two-step flow (choose a time, then review and pay), the guest stepper and the notes counter.
 // The server still checks every rule on confirm, so this script only makes the page easier to use.
 (function () {
   "use strict";
@@ -111,6 +111,85 @@
     filterForm.addEventListener("input", checkStale);
   }
 
+  // ---- Confirm and pay ----
+  // Confirm on a booking with a deposit: the server books the table and starts the Cashfree payment (JSON),
+  // then Cashfree's checkout opens on this page. No separate deposit page.
+  function confirmAndPay(form, url) {
+    var button = form.querySelector("[data-confirm]");
+    var errorBox = form.querySelector("[data-confirm-error]");
+    var label = button ? button.textContent : "";
+
+    function setBusy(busy, text) {
+      if (button) {
+        button.disabled = busy;
+        button.textContent = text || label;
+      }
+    }
+
+    function fail(message) {
+      setBusy(false);
+      if (errorBox) {
+        errorBox.textContent = message;
+      }
+      if (window.showToast) {
+        window.showToast("danger", message);
+      }
+    }
+
+    setBusy(true, "Booking your table…");
+    if (errorBox) {
+      errorBox.textContent = "";
+    }
+
+    fetch(url, {
+      method: "POST",
+      body: new FormData(form),
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    })
+      .then(function (response) {
+        return response
+          .json()
+          .catch(function () {
+            return {};
+          })
+          .then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+      })
+      .then(function (result) {
+        var data = result.data;
+        if (!result.ok) {
+          throw new Error(data.error || "We couldn't book your table. Please try again.");
+        }
+        // Nothing left to pay, or the payment could not start (the booking page then shows the booking)
+        if (data.redirect) {
+          window.location.assign(data.redirect);
+          return;
+        }
+        if (typeof Cashfree === "undefined") {
+          window.location.assign(data.detailsUrl);
+          return;
+        }
+
+        setBusy(true, "Opening secure checkout…");
+        var cashfree = Cashfree({ mode: data.mode });
+        return cashfree
+          .checkout({ paymentSessionId: data.sessionId, redirectTarget: "_self" })
+          .then(function () {
+            // Checkout closed without going to Cashfree's page: the booking stays unpaid until its deposit is paid
+            window.location.assign(data.detailsUrl);
+          });
+      })
+      .catch(function (error) {
+        fail(
+          error && error.message
+            ? error.message
+            : "Could not open checkout. Your table may be booked but unpaid. Pay the deposit from My dining.",
+        );
+      });
+  }
+
   // ---- Time selection and the two steps ----
   function initSlotForm() {
     var progressItems = document.querySelectorAll("[data-progress]");
@@ -138,6 +217,15 @@
     }
 
     var nextButton = form.querySelector("[data-next]");
+
+    // A deposit booking is confirmed by script (see confirmAndPay). Without a deposit the form posts as usual.
+    var confirmUrl = form.dataset.confirmUrl;
+    if (confirmUrl) {
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        confirmAndPay(form, confirmUrl);
+      });
+    }
 
     function showChosenTime() {
       var chosen = chosenRadio();

@@ -78,6 +78,31 @@
   to { opacity: 1; transform: none; }
 }
 
+/* Review step: a distinct heading and the payment summary the guest pays from */
+.booking-review-head {
+  border-left: 4px solid var(--brand, #a04a2b);
+  padding-left: 0.75rem;
+}
+.pay-summary {
+  border: 1px solid var(--brand-soft);
+  background: linear-gradient(180deg, var(--brand-tint), var(--surface));
+}
+.pay-summary-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand, #a04a2b);
+}
+.pay-summary-total {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--brand, #a04a2b);
+}
+.pay-summary-terms {
+  padding-left: 1.1rem;
+}
+
 /* Deposit box gets a gentle highlight so the money is noticed */
 .deposit-box {
   border: 1px solid var(--brand-soft);

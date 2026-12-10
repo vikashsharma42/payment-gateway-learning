@@ -16,6 +16,7 @@
         <p class="empty-state-icon" aria-hidden="true">🍽️</p>
         <h2 class="h5 mb-1">Nothing here yet</h2>
         <p class="text-muted mb-3">When you book a table, it and any food you order will show up here.</p>
+        <a class="btn btn-brand" asp-page="/Customer/Index">Book a table</a>
     </div>
 }
 else
@@ -98,7 +99,10 @@ else
                     <div class="dining-actions">
                         @if (needsDeposit || canRetryDeposit)
                         {
-                            <a class="btn btn-brand btn-sm" asp-page="/Reservations/Deposit" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) + " deposit")</a>
+                            <form method="post" asp-page-handler="PayDeposit" class="d-inline" data-pay-deposit>
+                                <input type="hidden" name="code" value="@booking.Code" />
+                                <button type="submit" class="btn btn-brand btn-sm" data-pay-deposit-button>@(canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) + " deposit")</button>
+                            </form>
                         }
                         else if (retriesExhausted)
                         {
@@ -278,5 +282,7 @@ else
 }
 
 @section Scripts {
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
+    <script src="~/js/pay-deposit.js" asp-append-version="true" defer></script>
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
 }

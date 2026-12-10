@@ -141,7 +141,7 @@ BEGIN TRY
         PrivateDiningMinSeats INT           NOT NULL,
         PrivateDiningMaxSeats INT           NOT NULL,
         MaxCombinedTables     INT           NOT NULL,
-        PrivateDiningMinimumFoodOrder      DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationSetting_PrivateDiningMinimumFoodOrder DEFAULT (0),
+        PrivateDiningMinimumFoodOrder DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationSetting_PrivateDiningMinimumFoodOrder DEFAULT (0),
         ChangeCutoffHours     INT           NOT NULL CONSTRAINT DF_LocationSetting_ChangeCutoffHours DEFAULT 2,
         DepositWindowMinutes  INT           NOT NULL CONSTRAINT DF_LocationSetting_DepositWindowMinutes DEFAULT 30,
         MaxDepositRetries     INT           NOT NULL CONSTRAINT DF_LocationSetting_MaxDepositRetries DEFAULT 2,

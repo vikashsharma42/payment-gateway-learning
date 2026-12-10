@@ -2,6 +2,63 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Unused shared partials removed (2026-12-10)
+
+- **Built:** No. **Tested:** No. Verified by code reading only.
+- **Deleted (confirmed by the developer):** `DineBook.Web/Pages/Shared/_LocationPill.cshtml` (replaced by the `LocationPill` view component) and `DineBook.Web/Pages/Shared/_RoleNav.cshtml` (no references).
+- **Schema:** none.
+
+## Deposit page removed (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Deleted:** `DineBook.Web/Pages/Reservations/Deposit.cshtml` and `Deposit.cshtml.cs` (confirmed by the developer). The `PendingDeposit` record went with them.
+- **Replaced by:** `PayDeposit` on `Pages/Customer/Reservations.cshtml.cs`, used by My dining and the booking details page.
+- **Docs:** the Deposit route is removed from `api.md`, and so is its rate-limit entry.
+- **Schema:** none.
+
+## Your booking page redesign (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Change:**
+  - `Pages/Reservations/Details.cshtml`: new layout. Status badge and "Next step" banner, a booking summary card with the time as the headline and a dashed tear line above the facts, and a two-column layout (summary, deposit, orders and change form on the left and right). All form fields, handlers and the pre-order block are unchanged.
+  - "Pay ₹X" on the details page now posts to `Customer/Reservations?handler=PayDeposit` (the same path as My dining). It loads the Cashfree SDK and `pay-deposit.js`. The old Deposit page is no longer linked from this page.
+  - `wwwroot/css/booking-detail.css`: new rules under `.booking-page`, plus cart row rules under `.menu-order`. These fix the overlap of the quantity controls and line total in the pre-order cart. The deposit page's rules are unchanged.
+- **Schema:** none.
+
+## Your booking page redesign (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Change:**
+  - `Pages/Reservations/Details.cshtml`: the page opens with the next step in one card, with its button beside it (pay the deposit, waiting for the restaurant, or booked). Date and time are the headline of the booking ticket. Food orders show the amount to pay and one payment button per order. Change guests and cancel are under "Manage your booking": the change form sits in a collapsible section, and cancel opens the same confirmation as before. The menu and cart markup and their JavaScript are unchanged.
+  - `wwwroot/css/booking-detail.css`: the "Your booking page" section is replaced. The deposit page's rules and the pre-order cart rules are unchanged.
+  - Form fields, handler names and data attributes are unchanged, so no handler or script changed.
+- **Schema:** none.
+
+## My dining pays deposits directly (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Change:**
+  - `Pages/Customer/Reservations.cshtml.cs`: new `PayDeposit` handler (`?handler=PayDeposit`, field `code`). It checks that the booking belongs to the signed-in customer, has a deposit, and is not already paid, then starts the Cashfree payment and answers JSON `{ sessionId, mode }`, or `{ error }`.
+  - `Pages/Customer/Reservations.cshtml`: "Pay deposit" and "Try deposit again" are buttons in a form that posts to `PayDeposit`. Loads the Cashfree SDK and `pay-deposit.js`.
+  - `wwwroot/js/pay-deposit.js`: new. Opens Cashfree's checkout for the session from `PayDeposit`.
+  - `Pages/Reservations/Deposit.cshtml(.cs)`: still present. Still linked from the booking details page. Deletion is pending confirmation.
+- **Schema:** none.
+
+## Book and pay in one step (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Before:** Booking a table with a deposit showed three steps (Time, Review, Deposit). Confirm redirected to the Deposit page, which had a second Pay button before Cashfree opened. The review step looked like the deposit page.
+- **Change:**
+  - `Pages/Restaurants/Book.cshtml.cs`: new `Confirm` handler. It books the table and creates the deposit session on the server, then answers JSON for the page to open Cashfree. If nothing is due, or the payment cannot start, it answers with a redirect to the booking's My dining page. The no-JavaScript post now sends a deposit booking to its details page.
+  - `Pages/Restaurants/Book.cshtml`: two steps, Time and Review and pay. The review step has a payment summary (amount, deducted from the bill, cancellation terms). The button reads "Confirm and pay ₹X". The Cashfree SDK script is loaded on this page.
+  - `Pages/Shared/_BookingSteps.cshtml`: two steps.
+  - `wwwroot/js/booking-summary.js`: Confirm on a deposit booking posts to `Confirm` and opens Cashfree's checkout. Errors show under the button and as a toast.
+  - `wwwroot/css/booking.css`: styles for the review heading and payment summary.
+  - `Pages/Reservations/Deposit.cshtml`: the booking steps are removed. The page is kept only as the pay-later route. It is no longer part of the booking flow. Delete it only after confirmation.
+  - `Pages/Customer/Reservations.cshtml`: "Book a table" button in the empty My dining state (links to the Home page, where the restaurant is chosen).
+- **Schema:** none.
+- **Open:** when the Cashfree checkout closes without a payment, the page goes to the booking's details page, where the deposit can be paid. Confirm this on the test server.
+
 ## Customer portal width (2026-12-10)
 
 - **Built:** No. **Tested:** No, run on local dev.
