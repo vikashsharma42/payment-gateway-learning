@@ -1,3 +1,4 @@
+using DineBook.Pdf;
 using DineBook.Application.Configuration;
 using DineBook.Application.DependencyInjection;
 using DineBook.Application.Services;
@@ -231,6 +232,8 @@ namespace DineBook.Web
 
             // Picture markup for photos (AVIF and WebP sources, responsive sizes)
             services.AddSingleton<ResponsiveImage>();
+            services.AddDineBookPdf();
+            services.AddSingleton<IBillLogoProvider, WebRootBillLogoProvider>();
 
             // Web-specific Cookie Authentication Service
             services.AddScoped<IWebAuthenticationService, WebAuthenticationService>();

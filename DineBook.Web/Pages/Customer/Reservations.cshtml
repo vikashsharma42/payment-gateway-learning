@@ -235,6 +235,11 @@ else
                         <div class="bill-row bill-remaining"><span>Remaining balance</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Remaining)</span></div>
                     </div>
 
+                    @if (bill.Orders.Any())
+                    {
+                        <a class="btn btn-outline-secondary btn-sm mt-3" asp-page-handler="Bill" asp-route-code="@booking.Code">Download bill (PDF)</a>
+                    }
+
                     @if (bill.Total > 0m && bill.Orders.All(o => o.IsPaid))
                     {
                         <p class="alert alert-success small mt-3 mb-0">All food for this visit is paid.</p>

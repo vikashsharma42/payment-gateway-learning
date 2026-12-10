@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+		<AnalysisLevel>latest-all</AnalysisLevel>
+		<NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="QuestPDF" Version="2024.12.3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\DineBook.Application\DineBook.Application.csproj" />
+		<ProjectReference Include="..\DineBook.Domain\DineBook.Domain.csproj" />
+		<ProjectReference Include="..\DineBook.Infrastructure\DineBook.Infrastructure.csproj" />
+	</ItemGroup>
+
+</Project>

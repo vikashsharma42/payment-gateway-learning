@@ -2,6 +2,20 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Bill PDF download and the DineBook.Pdf project (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev.
+- **Before:** `DineBook.Pdf` existed with the bill layout (QuestPDF) and `BillPdfService`, but was not in `DineBook.slnx`, was not referenced by the web app, had no logo provider, and had no download link.
+- **Change:**
+  - `DineBook.slnx` lists `DineBook.Pdf`. `DineBook.Web` references it, and `Startup` calls `AddDineBookPdf()` and registers `WebRootBillLogoProvider`.
+  - Logo: `wwwroot/img/restaurant/<slug>-logo.png` (or `.jpg`). No file is included. Without one, the bill prints without a logo.
+  - Fonts: the web project copies `DineBook.Pdf/Fonts/*.ttf` next to the app (the rupee sign needs a TTF; see `Fonts/README.txt`).
+  - Download: `/Customer/Reservations?handler=Bill&code=...` returns `Bill-<code>.pdf`. The button shows on a booking that has food orders. `BillPdfService` checks that the booking belongs to the signed-in customer and returns 404 otherwise.
+  - The figures come from `IPaymentService.GetReservationBillAsync`, the same calculation as My dining.
+- **Schema:** none.
+- **Known gaps:** no logo file is shipped. The rupee glyph depends on the TTF being present. The download button also shows when all food orders are cancelled, and then returns 404.
+- **Code and documentation discrepancies:** none found in the bill code.
+
 ## Party sizes, table sizes and family party rules (2026-12-08)
 
 - **Built:** No. **Tested:** No, run on local dev.

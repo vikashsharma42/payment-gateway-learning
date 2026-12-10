@@ -9,6 +9,7 @@ DineBook.slnx
 ├── DineBook.Infrastructure/      EF Core context, configurations, seeders, DB-Schema scripts
 ├── DineBook.Application/         Use cases (ReservationService, MenuService, PaymentService, StaffWorkService, SecurityService, ...)
 ├── DineBook.Payments/            Cashfree gateway behind IPaymentGateway
+├── DineBook.Pdf/                 Customer bill PDF (QuestPDF); logo and fonts from the web host
 ├── DineBook.Email/               Brevo sender and Razor email templates
 └── DineBook.Web/                 Razor Pages site (the only front end)
 ```

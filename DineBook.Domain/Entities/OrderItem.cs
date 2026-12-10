@@ -68,7 +68,8 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<int>.Ensure(units).IsGreaterThanOrEqualTo(1);
             var next = Quantity + units;
-            DomainValidation<int>.Ensure(next).IsBetween(1, MaxQuantityPerItem, $"{ItemName} can have at most {MaxQuantityPerItem} units in one order.");
+            DomainValidation<int>.Ensure(next).IsBetween(1, MaxQuantityPerItem,
+                $"{ItemName} can have at most {MaxQuantityPerItem} units in one order.");
             Quantity = next;
         }
 

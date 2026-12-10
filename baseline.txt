@@ -273,3 +273,5 @@ DineBook.Infrastructure/Database/DB-Schema/upgrade-party-sizes.sql              
 DineBook.Web/Helpers/PartyLabel.cs                                                        New  1
 
 Total files: 180
+Task 11: bill PDF. DineBook.Pdf added to DineBook.slnx and referenced by DineBook.Web; logo provider (wwwroot/img/restaurant/<slug>-logo); download link on My dining (Customer/Reservations ?handler=Bill).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.

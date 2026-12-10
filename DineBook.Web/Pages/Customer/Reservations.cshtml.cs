@@ -22,12 +22,14 @@ namespace DineBook.Web.Pages.Customer
         private readonly ICustomerService _customers;
         private readonly IReservationService _reservations;
         private readonly IPaymentService _payments;
+        private readonly IBillPdfService _bills;
 
-        public ReservationsModel(ICustomerService customers, IReservationService reservations, IPaymentService payments)
+        public ReservationsModel(ICustomerService customers, IReservationService reservations, IPaymentService payments, IBillPdfService bills)
         {
             _customers = customers;
             _reservations = reservations;
             _payments = payments;
+            _bills = bills;
         }
 
         public IReadOnlyList<DiningReservation> Stays { get; private set; } = Array.Empty<DiningReservation>();
@@ -160,6 +162,16 @@ namespace DineBook.Web.Pages.Customer
         }
 
         // Cancels one of the signed-in customer's bookings, then returns any deposit (less the cancellation fee)
+        // Downloads the PDF bill of one of the signed-in customer's own bookings. The service checks ownership.
+        public async Task<IActionResult> OnGetBillAsync(string code, CancellationToken ct)
+        {
+            var bill = await _bills.GenerateReservationBillAsync(CurrentUserId, code, ct);
+            if (bill is null)
+                return NotFound();
+
+            return File(bill.Content, "application/pdf", bill.FileName);
+        }
+
         public async Task<IActionResult> OnPostCancelAsync(string code, CancellationToken ct)
         {
             await _reservations.CancelOwnBookingAsync(CurrentUserId, code, ct);

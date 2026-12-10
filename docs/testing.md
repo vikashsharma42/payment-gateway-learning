@@ -244,6 +244,15 @@ Sign in as Manager, then as Staff. Each step should pass; note any failure.
 3. In Performance, the "other" navigation type gains rows with a route for each page you moved to.
 4. A full page load still records as before ("navigate").
 
+## Bill PDF (manual, not run)
+
+1. Put `arial.ttf` (or another TTF with the rupee sign) in `DineBook.Pdf/Fonts/`, then build.
+2. Optional: add `wwwroot/img/restaurant/<slug>-logo.png`.
+3. Sign in as a customer with a booking that has food orders. Open My dining and click "Download bill (PDF)".
+4. Check: the logo (if added) and restaurant name are at the top; the guest, table, and order sections match My dining; totals equal the bill summary; the payments table lists paid orders; the footer shows page numbers; the rupee sign prints.
+5. Sign in as a different customer and open `?handler=Bill&code=<other code>`. Expect 404.
+6. A booking with no food orders shows no button.
+
 ## Automated tests required (not added yet)
 
 This tree has no test project, so these are not written or run. Add them with the test project when it exists. Each case uses two locations with different limits and table sizes, for example A (online 10, family from 20, largest 40, private 20-40, sizes 1, 2, 4, 6, 8, 10) and B (online 12, family from 22, largest 30, private 20-30, sizes 2, 3, 5, 8).

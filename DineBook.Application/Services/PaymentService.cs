@@ -6,6 +6,7 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.Specifications;
 using DineBook.Domain.ValueObjects;
+using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
 using DineBook.Payments.Gateway;
@@ -33,12 +34,14 @@ namespace DineBook.Application.Services
         private readonly ApplicationDbContext _db;
         private readonly IPaymentGateway _gateway;
         private readonly IEmailOutbox _outbox;
+        private readonly IEmailService _email;
         private readonly IDomainEventDispatcher _events;
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
             ApplicationDbContext db,
             IPaymentGateway gateway,
+            IEmailService email,
             IEmailOutbox outbox,
             IDomainEventDispatcher events,
             IOptions<DiningOptions> options,
@@ -48,6 +51,7 @@ namespace DineBook.Application.Services
             _outbox = outbox;
             _orderSessionLifetime = TimeSpan.FromMinutes(options.Value.PaymentSessionMinutes);
             _gateway = gateway;
+            _email = email;
             _events = events;
             _logger = logger;
         }
@@ -1140,8 +1144,7 @@ namespace DineBook.Application.Services
             }
 
             await EnrichWithGatewayDetailsAsync(payment, ct);
-            var email = new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount);
-            await _outbox.EnqueueAsync(email, ct);
+            await _outbox.EnqueueAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
             await _db.SaveChangesAsync(ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", payment.GatewayOrderId);
 

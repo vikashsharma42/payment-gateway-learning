@@ -15,12 +15,18 @@
     <ProjectReference Include="..\DineBook.Application\DineBook.Application.csproj" />
     <ProjectReference Include="..\DineBook.Infrastructure\DineBook.Infrastructure.csproj" />
     <ProjectReference Include="..\DineBook.Common\DineBook.Common.csproj" />
+    <ProjectReference Include="..\DineBook.Pdf\DineBook.Pdf.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Build-time checks for sync-over-async (VSTHRD002) and async void (VSTHRD100, VSTHRD101). See .editorconfig. -->
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.0" />
     <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Bill fonts (TTF, with the rupee sign) are copied to Fonts\ next to the app; see DineBook.Pdf/Fonts/README.txt -->
+    <None Include="..\DineBook.Pdf\Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
