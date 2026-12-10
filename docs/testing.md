@@ -288,3 +288,13 @@ Run on your local dev machine after running `DB-Schema/upgrade-party-sizes.sql` 
 | Existing AwaitingManagerConfirmation rows | Use a row that already has status `AwaitingManagerConfirmation` (created before this change, or insert one on a copy). Open `/Manager/Reservations`, then Confirm it. Make another and Cancel it as the customer | The row loads on both pages. Confirm makes it Confirmed. Customer cancel makes it Cancelled. Neither creates a new booking |
 
 The deposit formula is the existing one (base amount x advance %). The booking page also shows the deposit per guest; check it on a Family booking.
+
+## Booking page UI (manual, not run)
+
+Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. Full notes: `booking-page-ui.md`.
+
+1. Open a confirmed booking as its owner. Check the next-step card, summary row and manage panel. Repeat for a booking that needs a deposit, one that is awaiting the restaurant, and one past the change cutoff.
+2. Check widths 390, 768 and 1280 px: no horizontal page scroll, and the two summary cards are equal height on desktop.
+3. Add 1 dish and then 16 or more dishes. Check that the cart rows do not overlap, that only the cart list scrolls, and that Place order stays visible while the page scrolls.
+4. On a phone, check that the "View cart" bar appears after the first dish and that it links to the cart.
+5. Check the browser console for errors.

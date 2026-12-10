@@ -16,6 +16,7 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 |------|-----------|
 | New feature or business rule | prd.md, architecture.md, projectstructure.md, codingrules.md |
 | Page, route, form, JSON, webhook | api.md, codingrules.md, security.md |
+| Booking page layout or styling | booking-page-ui.md, testing.md |
 | Table, column, constraint, query | database.md, architecture.md |
 | Sign-in, roles, secrets, rate limits | security.md, api.md |
 | Payment, refund, booking money | architecture.md, security.md, api.md |

@@ -293,3 +293,5 @@ Task 19: unused partials deleted: Shared/_LocationPill.cshtml, Shared/_RoleNav.c
         Built: No. Verified by code reading only.
 Task 17: your booking page redesign. Reservations/Details.cshtml (top section and manage area), wwwroot/css/booking-detail.css (Your booking page section).
         Built: No. Verified by code reading only.
+Task 20: booking page UI class renames (.booking-hero to .next-step, .preorder-head to .preorder-intro) to avoid clashes with site.css. New docs/booking-page-ui.md.
+        Built: No. Checked in Chromium with sample markup only.

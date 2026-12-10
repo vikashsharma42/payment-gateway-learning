@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Booking page: UI class renames and UI notes (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Checked in Chromium with sample markup (not the live server): no horizontal scroll at 390/768/1280 px, cart rows do not overlap, Place order stays visible while scrolling, no console errors.
+- **Change:**
+  - `Pages/Reservations/Details.cshtml` and `wwwroot/css/booking-detail.css`: renamed `.booking-hero` to `.next-step` and `.preorder-head` to `.preorder-intro`. `site.css` already defines both names for other components (a dark venue hero, and a top border on the pre-order header), which caused a dark hero box and a doubled divider.
+  - `docs/booking-page-ui.md` (new): layout, rules for future UI changes, the `data-*` hooks used by `menu-cart.js` and `menu-chips.js`, and the verification checklist.
+- **Docs:** `testing.md` (manual booking page UI checks) and `agents.md` (task table row).
+- **Schema:** none.
+
 ## Unused shared partials removed (2026-12-10)
 
 - **Built:** No. **Tested:** No. Verified by code reading only.
