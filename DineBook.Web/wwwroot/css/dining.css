@@ -41,3 +41,35 @@
   .settle-bar-fill { width: var(--w); }
   .dining-card:hover { transform: none; }
 }
+
+/* ---------- Layout density (My dining) ----------
+   Page width and gutters come from the customer portal rules in site.css. */
+
+/* Dish photos stay thumbnails in every dining table. The explicit selectors win over the photo's natural size. */
+.dining-card img,
+.dining-card .dish-img {
+  max-width: 56px;
+  max-height: 56px;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* Order tables: tighter cells, and a horizontal scroll instead of cutting off the action buttons */
+.dining-card .table-responsive {
+  overflow-x: auto;
+}
+.dining-card .table td,
+.dining-card .table th {
+  padding: 0.6rem 0.65rem;
+}
+.dining-card .table td:last-child,
+.dining-card .table th:last-child {
+  white-space: nowrap;
+}
+.dining-card .collapse .table td,
+.dining-card .collapse .table th {
+  padding: 0.5rem 0.6rem;
+}

@@ -1,7 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
-using DineBook.Domain.ValueObjects;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
@@ -133,7 +132,7 @@ namespace DineBook.Pdf
                 ?? locations.FirstOrDefault();
         }
 
-        private static string AddressText(Address address)
+        private static string AddressText(Domain.ValueObjects.Address address)
         {
             if (address is null)
                 return string.Empty;

@@ -2,6 +2,29 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Customer portal width (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev.
+- **Before:** The customer header, main column and footer were capped at 1200px, which left large empty bands on wide screens. My dining had its own 1180px cap.
+- **Change:** `wwwroot/css/site.css` (end of file): one width for all customer pages, 1440px, with side gutters that scale with the screen. The header, main column and footer share it. `wwwroot/css/dining.css`: the My dining-only width cap is removed, so it follows the shared width.
+- **Schema:** none.
+
+## My dining layout density (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev.
+- **Before:** The My dining column used the full container width, and dish photos in the expanded order tables rendered at their natural size. Order tables cut off the action buttons.
+- **Change:** `wwwroot/css/dining.css` only. `main.customer-main:has(.dining-card)` is capped at 1180px. Dish photos in dining cards are forced to 56px thumbnails. Order-table cells are tighter and the table scrolls horizontally. Other pages are not affected.
+- **Schema:** none.
+- **Not changed:** the header and the other customer pages still use the wider container. Check that the header and the page edge still line up on a wide screen.
+
+## Fresh-install schema brought up to date (2026-12-10)
+
+- **Built:** No. **Tested:** No. The script was not run.
+- **Before:** `ddd-domain-migration.sql` (fresh install) lacked the 2026-12 changes: the booking-policy columns on `LocationSetting` and `Reservation`, the `RefundPending` payment status, the payment status index, and the `OutboxMessage` table.
+- **Change:** `DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql` now creates those, matching the EF configurations and the 2026-12 upgrade scripts. The table count in the header is 17.
+- **Pending confirmation, not done:** the three `2026-12-*.sql` upgrade scripts are still in `DB-Schema/`. They are no longer needed for a fresh install, but nothing has been deleted yet. Deletion waits for the developer's explicit confirmation.
+- **Schema:** the fresh-install script changes. Existing databases still need the upgrade scripts.
+
 ## Bill PDF download and the DineBook.Pdf project (2026-12-10)
 
 - **Built:** No. **Tested:** No, run on local dev.

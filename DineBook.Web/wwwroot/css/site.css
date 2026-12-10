@@ -5074,3 +5074,26 @@ body.customer-shell .venue-dish-rail .dish-card-price {
     scroll-snap-align: start;
   }
 }
+
+/* ==========================================================================
+   Customer portal width (all customer pages). The shared column was 1200px, which left large
+   empty bands on wide screens. The header, main column and footer now share one wider width,
+   with smaller side gutters that scale with the screen.
+   ========================================================================== */
+:root {
+  --customer-width: 1440px;
+  --customer-gutter: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+body.customer-shell .customer-header-inner,
+body.customer-shell .site-footer-inner {
+  max-width: var(--customer-width);
+  padding-left: var(--customer-gutter);
+  padding-right: var(--customer-gutter);
+}
+
+body.customer-shell .customer-main {
+  max-width: var(--customer-width) !important;
+  padding-left: var(--customer-gutter) !important;
+  padding-right: var(--customer-gutter) !important;
+}

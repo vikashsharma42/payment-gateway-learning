@@ -275,3 +275,9 @@ DineBook.Web/Helpers/PartyLabel.cs                                              
 Total files: 180
 Task 11: bill PDF. DineBook.Pdf added to DineBook.slnx and referenced by DineBook.Web; logo provider (wwwroot/img/restaurant/<slug>-logo); download link on My dining (Customer/Reservations ?handler=Bill).
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 12: My dining layout density. wwwroot/css/dining.css only (page width cap, thumbnail dish photos, tighter order tables).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 13: fresh-install schema (ddd-domain-migration.sql) updated with 2026-12 changes; the three 2026-12 upgrade scripts are pending deletion, not yet deleted.
+        Built: No. Not run against any database.
+Task 14: customer portal width. wwwroot/css/site.css (end of file) and wwwroot/css/dining.css (My dining cap removed).
+        Built: No. Verified by code reading only.

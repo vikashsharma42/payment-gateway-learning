@@ -2,10 +2,10 @@
     DineBook CREATE-ONLY schema script, matching the current Domain (DineBook.Domain)
     and the EF Core mapping (DineBook.Infrastructure/Database/Configurations).
 
-    Tables (16 with the logs):
+    Tables (17 with the logs):
       ApplicationUser, Restaurant, Location, LocationSetting, LocationTableSize, LocationDepositRule, Table,
       MenuCategory, MenuItem, Reservation, ReservationTable, Orders, OrderItem, Payment, SecurityEvent,
-      PageViewMetric, ApiCallMetric, ClientScriptError
+      PageViewMetric, ApiCallMetric, ClientScriptError, OutboxMessage
 
     Mapping notes:
     - Address (Location) and Money (MenuItem.Price, OrderItem.UnitPrice, Payment.Amount)
@@ -141,7 +141,10 @@ BEGIN TRY
         PrivateDiningMinSeats INT           NOT NULL,
         PrivateDiningMaxSeats INT           NOT NULL,
         MaxCombinedTables     INT           NOT NULL,
-        PrivateDiningMinimumFoodOrder DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationSetting_PrivateDiningMinimumFoodOrder DEFAULT (0),
+        PrivateDiningMinimumFoodOrder      DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationSetting_PrivateDiningMinimumFoodOrder DEFAULT (0),
+        ChangeCutoffHours     INT           NOT NULL CONSTRAINT DF_LocationSetting_ChangeCutoffHours DEFAULT 2,
+        DepositWindowMinutes  INT           NOT NULL CONSTRAINT DF_LocationSetting_DepositWindowMinutes DEFAULT 30,
+        MaxDepositRetries     INT           NOT NULL CONSTRAINT DF_LocationSetting_MaxDepositRetries DEFAULT 2,
         CONSTRAINT FK_LocationSetting_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id) ON DELETE CASCADE,
         CONSTRAINT CK_LocationSetting_MaxGuests CHECK (MaxGuestsPerBooking >= 1),
         CONSTRAINT CK_LocationSetting_FamilyMin CHECK (FamilyPartyMinGuests >= 1),
@@ -269,6 +272,9 @@ BEGIN TRY
         DepositAmount     DECIMAL(18,2)  NOT NULL CONSTRAINT DF_Reservation_DepositAmount DEFAULT (0),
         CancellationCharge DECIMAL(18,2) NOT NULL CONSTRAINT DF_Reservation_CancellationCharge DEFAULT (0),
         MinimumFoodOrder   DECIMAL(18,2) NOT NULL CONSTRAINT DF_Reservation_MinimumFoodOrder DEFAULT (0),
+        ChangeCutoffHours  INT            NOT NULL CONSTRAINT DF_Reservation_ChangeCutoffHours DEFAULT 2,
+        DepositWindowMinutes INT          NOT NULL CONSTRAINT DF_Reservation_DepositWindowMinutes DEFAULT 30,
+        MaxDepositRetries  INT            NOT NULL CONSTRAINT DF_Reservation_MaxDepositRetries DEFAULT 2,
         CreatedDateTime   DATETIMEOFFSET NOT NULL,
         CreatedBy         NVARCHAR(256)  NULL,
         UpdatedDateTime   DATETIMEOFFSET NOT NULL,
@@ -379,13 +385,30 @@ BEGIN TRY
         CONSTRAINT CK_Payment_Amount CHECK (Amount_Amount >= 0 AND (Amount_Amount > 0 OR AdvanceApplied > 0)),
         CONSTRAINT CK_Payment_AdvanceApplied CHECK (AdvanceApplied >= 0),
         CONSTRAINT CK_Payment_RefundedAmount CHECK (RefundedAmount >= 0),
-        CONSTRAINT CK_Payment_Status CHECK (Status IN (N'Pending', N'Paid', N'Failed', N'Refunded')),
+        CONSTRAINT CK_Payment_Status CHECK (Status IN (N'Pending', N'Paid', N'Failed', N'Refunded', N'RefundPending')),
         CONSTRAINT CK_Payment_FailureReason CHECK (FailureReason IS NULL OR FailureReason IN (N'Declined', N'Abandoned', N'GatewayError', N'Cancelled'))
     );
     CREATE UNIQUE INDEX IX_Payment_GatewayOrderId ON dbo.Payment (GatewayOrderId);
     CREATE UNIQUE INDEX IX_Payment_IdempotencyKey ON dbo.Payment (IdempotencyKey) WHERE IdempotencyKey IS NOT NULL;
     CREATE INDEX IX_Payment_OrderId ON dbo.Payment (OrderId);
     CREATE INDEX IX_Payment_ReservationId ON dbo.Payment (ReservationId);
+    CREATE INDEX IX_Payment_Status_CreatedDateTime ON dbo.Payment (Status, CreatedDateTime);
+
+    /* OutboxMessage: emails waiting to be sent by the background job (see Email outbox) */
+    CREATE TABLE dbo.OutboxMessage
+    (
+        Id                  BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_OutboxMessage PRIMARY KEY,
+        ToAddress           NVARCHAR(320)  NOT NULL,
+        Subject             NVARCHAR(300)  NOT NULL,
+        HtmlBody            NVARCHAR(MAX)  NOT NULL,
+        CreatedDateTime     DATETIMEOFFSET NOT NULL,
+        NextAttemptDateTime DATETIMEOFFSET NOT NULL,
+        SentDateTime        DATETIMEOFFSET NULL,
+        Attempts            INT            NOT NULL CONSTRAINT DF_OutboxMessage_Attempts DEFAULT 0,
+        LastError           NVARCHAR(1000) NULL
+    );
+    CREATE INDEX IX_OutboxMessage_SentDateTime_NextAttemptDateTime
+        ON dbo.OutboxMessage (SentDateTime, NextAttemptDateTime);
 
     /* Security events: suspected attacks, failed sign-ins and refused requests (risk scoring and the admin security log) */
     CREATE TABLE dbo.SecurityEvent
