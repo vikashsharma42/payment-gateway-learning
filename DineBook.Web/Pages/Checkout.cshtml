@@ -137,7 +137,7 @@
                         <p class="small text-muted mb-4">These details come from your account. To change them, update your <a asp-page="/Restaurants/Profile" asp-route-slug="@Model.Slug">profile</a>.</p>
                     }
 
-                    <form method="post" data-submit-once>
+                    <form method="post" data-submit-once data-autopay="@(Model.AutoPay ? "1" : "")">
                         <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 

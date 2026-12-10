@@ -9,6 +9,14 @@
                 submit.textContent = 'Creating your order…';
             }
         });
+
+        // Came from the cart's "Place order & pay": start the payment now, once
+        if (form.getAttribute('data-autopay') === '1') {
+            var autoSubmit = form.querySelector('button[type="submit"]');
+            if (autoSubmit && !autoSubmit.disabled) {
+                form.requestSubmit();
+            }
+        }
     }
 
     // Open Cashfree checkout for the stored session

@@ -222,8 +222,14 @@ namespace DineBook.Web.Pages.Reservations
             try
             {
                 var order = await _orders.PlaceOrderAsync(CurrentUserId, Code, selections, ct);
-                ToastSuccess($"Your order {order.OrderNo} now has {order.Items.Count} item(s).");
-                TempData["Celebrate"] = "1";
+                // Straight to the payment for this order. The checkout page starts the gateway payment itself (autopay).
+                return RedirectToPage("/Checkout", new
+                {
+                    slug = Slug,
+                    locationSlug = Restaurant.LocationSlugFor(Reservation),
+                    id = order.PublicId,
+                    autopay = 1
+                });
             }
             catch (DomainException ex)
             {
@@ -231,8 +237,6 @@ namespace DineBook.Web.Pages.Reservations
                 ModelState.AddModelError(string.Empty, ex.Message);
                 return Page();
             }
-
-            return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }
 
         private void AddQuantityError(string itemName) =>

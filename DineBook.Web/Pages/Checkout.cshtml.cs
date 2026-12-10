@@ -61,6 +61,12 @@ namespace DineBook.Web.Pages
         // The location of this order's booking, used for links back to the booking
         public string BookingLocationSlug { get; private set; } = string.Empty;
 
+        // Set when the cart sent the guest here after placing an order: the payment starts without another click
+        [BindProperty(SupportsGet = true, Name = "autopay")]
+        public int AutoPayFlag { get; set; }
+
+        public bool AutoPay => AutoPayFlag == 1 && Pending is null;
+
         // The idempotency key (see CheckoutDto). The payer details come from the account.
         [BindProperty]
         public CheckoutDto Input { get; set; } = new();
