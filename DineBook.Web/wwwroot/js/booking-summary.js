@@ -194,9 +194,18 @@
                 var cashfree = Cashfree({ mode: data.mode });
                 return cashfree
                     .checkout({ paymentSessionId: data.sessionId, redirectTarget: "_self" })
-                    .then(function () {
-                        // Checkout closed without going to Cashfree's page: the booking stays unpaid until its deposit is paid
-                        window.location.assign(data.detailsUrl);
+                    .then(function (result) {
+                        // The SDK reports a failure in the result. Show it on this page.
+                        if (result && result.error) {
+                            throw new Error(result.error.message || "Could not open checkout. Pay the deposit from My dining.");
+                        }
+                        // With redirectTarget "_self" the browser is already moving to Cashfree's page. Do not navigate
+                        // here: that would overwrite the payment redirect and land the guest on My dining.
+                        if (result && result.redirect) {
+                            return;
+                        }
+                        // Checkout closed without going to Cashfree: the table stays booked and unpaid until the deposit is paid
+                        fail("Payment was not completed. Your table is booked. Pay the deposit from My dining.");
                     });
             })
             .catch(function (error) {
