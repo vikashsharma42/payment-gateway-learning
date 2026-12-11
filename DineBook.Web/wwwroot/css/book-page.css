@@ -1,238 +1,436 @@
 /* Book a table. Loaded through ViewData["PageCss"]. Uses the site tokens from site.css.
    Markup, data-* hooks, hidden states and HTMX targets are the ones booking-summary.js expects. */
 
-.bk { display: block; }
+.bk {
+    display: block;
+}
 
 .bk-hero {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  padding: 1.75rem;
-  margin-bottom: 1.25rem;
-  border-radius: var(--radius-lg);
-  color: #fff;
-  background: var(--brand-dark, #4a2418);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    border-radius: var(--radius-lg);
+    color: #fff;
+    background: var(--brand-dark, #4a2418);
 }
-.bk-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image: var(--venue-image, none);
-  background-size: cover;
-  background-position: center;
-}
-.bk-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(100deg, rgba(38, 20, 14, 0.9) 20%, rgba(38, 20, 14, 0.35) 100%);
-}
+
+    .bk-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background-image: var(--venue-image, none);
+        background-size: cover;
+        background-position: center;
+    }
+
+    .bk-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(100deg, rgba(38, 20, 14, 0.9) 20%, rgba(38, 20, 14, 0.35) 100%);
+    }
+
 .bk-kicker {
-  margin: 0 0 4px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.9;
+    margin: 0 0 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.9;
 }
-.bk-title { margin: 0 0 4px; font-size: 1.9rem; font-weight: 700; color: #fff; }
-.bk-lead { margin: 0; opacity: 0.95; }
+
+.bk-title {
+    margin: 0 0 4px;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.bk-lead {
+    margin: 0;
+    opacity: 0.95;
+}
+
 .bk-perks {
-  list-style: none;
-  margin: 0.9rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-size: 0.85rem;
+    list-style: none;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 0.85rem;
 }
-.bk-perks li::before { content: "✓ "; font-weight: 700; }
+
+    .bk-perks li::before {
+        content: "✓ ";
+        font-weight: 700;
+    }
 
 .bk-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 1.25rem;
-  margin-bottom: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
 }
+
 .bk-card-title {
-  margin: 0 0 0.6rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--ink);
+    margin: 0 0 0.6rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
 }
-.bk-muted { margin: 0; font-size: 0.88rem; color: var(--muted-strong); }
-.bk-note { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--muted); }
-.bk-actions-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.bk-signin { text-align: left; }
+
+.bk-muted {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted-strong);
+}
+
+.bk-note {
+    margin: 0.4rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.bk-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.bk-signin {
+    text-align: left;
+}
 
 /* Day chips and filters */
-.bk-filters .date-chips { margin-bottom: 1rem; }
-.bk-day-form { margin: 0; }
+.bk-filters .date-chips {
+    margin-bottom: 1rem;
+}
+
+.bk-day-form {
+    margin: 0;
+}
+
 .bk-filter-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 1.25rem;
-  align-items: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 1.25rem;
+    align-items: start;
 }
-.bk-field { min-width: 0; }
-.bk-fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
-.bk-fieldset legend.form-label { float: none; width: auto; }
-.bk-type-group { display: grid; gap: 8px; }
+
+.bk-field {
+    min-width: 0;
+}
+
+.bk-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1rem;
+    min-width: 0;
+}
+
+    .bk-fieldset legend.form-label {
+        float: none;
+        width: auto;
+    }
+
+.bk-type-group {
+    display: grid;
+    gap: 8px;
+}
+
 .bk-type-option {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md, 12px);
-  cursor: pointer;
-  background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md, 12px);
+    cursor: pointer;
+    background: var(--surface);
 }
-.bk-type-option:hover { border-color: var(--brand-ring, var(--brand)); }
-.bk-type-name { font-weight: 600; color: var(--ink); }
-.bk-type-range { font-size: 0.82rem; color: var(--muted); }
+
+    .bk-type-option:hover {
+        border-color: var(--brand-ring, var(--brand));
+    }
+
+.bk-type-name {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.bk-type-range {
+    font-size: 0.82rem;
+    color: var(--muted);
+}
 /* The checked type is highlighted: the radio is visually hidden by Bootstrap's btn-check */
 .btn-check:checked + .bk-type-option {
-  border-color: var(--brand);
-  background: var(--brand-tint);
-  box-shadow: 0 0 0 3px var(--brand-ring, rgba(0,0,0,0.05));
+    border-color: var(--brand);
+    background: var(--brand-tint);
+    box-shadow: 0 0 0 3px var(--brand-ring, rgba(0,0,0,0.05));
 }
+
 .bk-party {
-  display: inline-block;
-  margin-left: 0.6rem;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--subtle);
-  font-size: 0.82rem;
-  color: var(--muted-strong);
-  vertical-align: middle;
+    display: inline-block;
+    margin-left: 0.6rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--subtle);
+    font-size: 0.82rem;
+    color: var(--muted-strong);
+    vertical-align: middle;
 }
-.bk-show-times { margin-top: 1rem; min-width: 10rem; }
+
+.bk-show-times {
+    margin-top: 1rem;
+    min-width: 10rem;
+}
 
 .bk-stale {
-  padding: 1rem 1.25rem;
-  margin-bottom: 1rem;
-  border: 1px solid var(--warning);
-  border-radius: var(--radius-lg);
-  background: var(--subtle);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--warning);
+    border-radius: var(--radius-lg);
+    background: var(--subtle);
 }
-.bk-stale-title { margin: 0 0 4px; font-weight: 700; color: var(--ink); }
 
-.bk-empty { text-align: center; }
+.bk-stale-title {
+    margin: 0 0 4px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.bk-empty {
+    text-align: center;
+}
 
 /* Time selection and the booking form */
 .bk-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
-  gap: 1.25rem;
-  align-items: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
 }
+
 .bk-form {
-  padding: 0;
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
+    padding: 0;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
 }
-.bk-step { padding: 1.25rem; }
-.bk-step[hidden] { display: none !important; }
-.bk-requests { margin-top: 1.25rem; }
-.bk-counter-row { display: flex; justify-content: space-between; font-size: 0.82rem; margin-top: 4px; }
+
+.bk-step {
+    padding: 1.25rem;
+}
+
+    .bk-step[hidden] {
+        display: none !important;
+    }
+
+.bk-requests {
+    margin-top: 1.25rem;
+}
+
+.bk-counter-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-top: 4px;
+}
 
 .time-group-title {
-  margin: 1rem 0 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted-strong);
+    margin: 1rem 0 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-strong);
 }
 
 .bk-review-head {
-  padding-left: 0.75rem;
-  margin-bottom: 1rem;
-  border-left: 4px solid var(--brand);
+    padding-left: 0.75rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--brand);
 }
 
 .bk-summary {
-  margin: 0 0 1rem;
-  padding: 0.25rem 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md, 12px);
-  background: var(--subtle);
+    margin: 0 0 1rem;
+    padding: 0.25rem 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md, 12px);
+    background: var(--subtle);
 }
+
 .bk-summary-row {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 0.55rem 0.9rem;
-  border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--line);
 }
-.bk-summary-row:last-child { border-bottom: 0; }
-.bk-summary-row dt { font-weight: 600; font-size: 0.86rem; color: var(--muted-strong); margin: 0; }
-.bk-summary-row dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+    .bk-summary-row:last-child {
+        border-bottom: 0;
+    }
+
+    .bk-summary-row dt {
+        font-weight: 600;
+        font-size: 0.86rem;
+        color: var(--muted-strong);
+        margin: 0;
+    }
+
+    .bk-summary-row dd {
+        margin: 0;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+    }
 
 .bk-deposit {
-  padding: 1rem 1.1rem;
-  margin-bottom: 1rem;
-  border: 1px solid var(--brand-soft, var(--line-strong));
-  border-radius: var(--radius-md, 12px);
-  background: linear-gradient(180deg, var(--brand-tint), var(--surface));
+    padding: 1rem 1.1rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--brand-soft, var(--line-strong));
+    border-radius: var(--radius-md, 12px);
+    background: linear-gradient(180deg, var(--brand-tint), var(--surface));
 }
+
 .bk-deposit-label {
-  margin: 0 0 4px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--brand);
+    margin: 0 0 4px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand);
 }
+
 .bk-deposit-amount {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
 }
-.bk-deposit-total { font-size: 1.8rem; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+
+.bk-deposit-total {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+}
+
 .bk-deposit-terms {
-  margin: 0.6rem 0 0;
-  padding-left: 1.1rem;
-  font-size: 0.84rem;
-  color: var(--muted-strong);
+    margin: 0.6rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.84rem;
+    color: var(--muted-strong);
 }
 
 .bk-footer {
-  padding: 1rem 1.25rem;
-  border-top: 1px solid var(--line);
-  background: var(--subtle);
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: var(--subtle);
 }
 
 /* Booking so far */
-.bk-aside { padding: 1.1rem; position: sticky; top: 1rem; }
-.bk-aside-list { display: grid; gap: 0.6rem; margin: 0; }
-.bk-aside-list > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; }
-.bk-aside-list dt { font-size: 0.84rem; color: var(--muted-strong); margin: 0; }
-.bk-aside-list dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.bk-aside {
+    padding: 1.1rem;
+    margin-top: 1rem;
+}
 
-.bk-credit { margin: 1.25rem 0 0; font-size: 0.8rem; color: var(--muted); }
+.bk-aside-list {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+}
+
+    .bk-aside-list > div {
+        display: grid;
+        grid-template-columns: 90px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .bk-aside-list dt {
+        font-size: 0.84rem;
+        color: var(--muted-strong);
+        margin: 0;
+    }
+
+    .bk-aside-list dd {
+        margin: 0;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+    }
+
+.bk-credit {
+    margin: 1.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
 
 @media (max-width: 991.98px) {
-  .bk-layout { grid-template-columns: 1fr; }
-  .bk-aside { position: static; }
+    .bk-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .bk-aside {
+        position: static;
+    }
 }
 
 @media (max-width: 767.98px) {
-  .bk-hero { padding: 1.25rem; }
-  .bk-title { font-size: 1.5rem; }
-  .bk-filter-grid { grid-template-columns: 1fr; }
-  .bk-summary-row { grid-template-columns: 1fr; gap: 2px; }
-  .bk-aside-list > div { grid-template-columns: 1fr; gap: 0; }
-  .bk-show-times { width: 100%; }
+    .bk-hero {
+        padding: 1.25rem;
+    }
+
+    .bk-title {
+        font-size: 1.5rem;
+    }
+
+    .bk-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bk-summary-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .bk-aside-list > div {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .bk-show-times {
+        width: 100%;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bk-hero::before,
-  .bk-hero::after { animation: none; }
+    .bk-hero::before,
+    .bk-hero::after {
+        animation: none;
+    }
+}
+
+/* Wide layout: use the full page width. Two Bootstrap columns (col-lg-6 each) side by side from 992px up;
+   below that they stack as one column. */
+.booking-panel.bk {
+    max-width: none;
+}
+
+.bk-col {
+    min-width: 0;
+}
+
+.bk-col-left .bk-filters,
+.bk-col-right .bk-layout .bk-form {
+    margin-bottom: 0;
+}
+/* The filter fields stack inside the half-width left column */
+.bk-col-left .bk-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
 }
