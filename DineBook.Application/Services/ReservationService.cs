@@ -348,7 +348,7 @@ namespace DineBook.Application.Services
 
                 await BookingRowLock.LockBookingAsync(_db, bookingId, ct);
 
-                var reservation = await _db.Reservations.Include(r => r.Customer)
+                var reservation = await _db.Reservations.Include(r => r.Customer).Include(r => r.Restaurant)
                     .FirstAsync(r => r.Id == bookingId, ct);
 
                 var cancelled = await CancelAndNotifyAsync(reservation, ct);
@@ -378,16 +378,12 @@ namespace DineBook.Application.Services
 
             if (wasConfirmed)
             {
-                var restaurantName = await _db.Restaurants.AsNoTracking()
-                    .Where(r => r.Id == reservation.RestaurantId)
-                    .Select(r => r.Name)
-                    .FirstOrDefaultAsync(ct);
-
+                // The restaurant is loaded with the booking (see CancelOwnBookingAsync), so no extra query
                 await _outbox.EnqueueAsync(
                     new ReservationCancelledEmailModel(
                         reservation.CustomerEmail,
                         reservation.CustomerName,
-                        restaurantName ?? "your restaurant",
+                        reservation.Restaurant?.Name ?? "your restaurant",
                         reservation.Code,
                         reservation.StartsAt),
                     ct);
@@ -560,12 +556,11 @@ namespace DineBook.Application.Services
             var reservation = await LoadPartyRequestAsync(restaurantId, reservationId, ct);
             reservation.ConfirmRequest();
 
-            var restaurantName = await RestaurantNameAsync(restaurantId, ct);
             await _outbox.EnqueueAsync(
                 new ReservationConfirmedEmailModel(
                     reservation.CustomerEmail,
                     reservation.CustomerName,
-                    restaurantName,
+                    reservation.Restaurant.Name,
                     reservation.Code,
                     reservation.StartsAt,
                     reservation.Guests),
@@ -579,12 +574,11 @@ namespace DineBook.Application.Services
             var reservation = await LoadPartyRequestAsync(restaurantId, reservationId, ct);
             reservation.CancelRequest();
 
-            var restaurantName = await RestaurantNameAsync(restaurantId, ct);
             await _outbox.EnqueueAsync(
                 new ReservationCancelledEmailModel(
                     reservation.CustomerEmail,
                     reservation.CustomerName,
-                    restaurantName,
+                    reservation.Restaurant.Name,
                     reservation.Code,
                     reservation.StartsAt),
                 ct);
@@ -592,16 +586,9 @@ namespace DineBook.Application.Services
         }
 
         private async Task<Reservation> LoadPartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct) =>
-            await _db.Reservations.Include(r => r.Customer)
+            await _db.Reservations.Include(r => r.Customer).Include(r => r.Restaurant)
                 .FirstOrDefaultAsync(r => r.Id == reservationId && r.RestaurantId == restaurantId, ct)
             ?? throw new DomainException("Booking not found.");
-
-        private async Task<string> RestaurantNameAsync(long restaurantId, CancellationToken ct) =>
-            await _db.Restaurants.AsNoTracking()
-                .Where(r => r.Id == restaurantId)
-                .Select(r => r.Name)
-                .FirstOrDefaultAsync(ct)
-            ?? "your restaurant";
 
         private async Task ChangeStatusAsync(long restaurantId, long reservationId, Action<Reservation> change, CancellationToken ct)
         {

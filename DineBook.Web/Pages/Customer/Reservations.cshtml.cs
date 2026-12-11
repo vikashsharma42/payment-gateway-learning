@@ -68,6 +68,9 @@ namespace DineBook.Web.Pages.Customer
             if (!string.IsNullOrWhiteSpace(OrderId))
                 return await HandlePaymentReturnAsync(ct);
 
+            // Records any deposit Cashfree has paid before the bookings are listed
+            await _payments.RefreshPendingDepositsAsync(CurrentUserId, ct);
+
             var bookings = await _customers.GetReservationsAsync(CurrentUserId, ct);
 
             // All bills in one batch. Calling the bill once per booking cost several queries for each booking.

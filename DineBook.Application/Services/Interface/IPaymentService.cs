@@ -39,6 +39,9 @@ namespace DineBook.Application.Services.Interface
         /// </summary>
         Task<Payment> GetOrderStatusAsync(string gatewayOrderId, CancellationToken ct = default);
 
+        // Asks Cashfree about the customer's pending deposits, so a paid deposit is recorded when My dining opens
+        Task<int> RefreshPendingDepositsAsync(long customerId, CancellationToken ct = default);
+
         /// <summary>
         /// Verifies the webhook signature and marks the order paid (idempotent).
         /// Returns false when the signature is invalid.

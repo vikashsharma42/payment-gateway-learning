@@ -1041,6 +1041,38 @@ namespace DineBook.Application.Services
             }
         }
 
+        // My dining asks Cashfree about this customer's pending deposits. A paid deposit is then recorded at once,
+        // even when the return page or the webhook never reached the server. Each check is a status read only.
+        public async Task<int> RefreshPendingDepositsAsync(long customerId, CancellationToken ct = default)
+        {
+            var ownReservationIds = _db.Reservations.AsNoTracking()
+                .Where(r => r.ApplicationUserId == customerId)
+                .Select(r => r.Id);
+
+            var gatewayOrderIds = await _db.Payments.AsNoTracking()
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Pending
+                    && p.ReservationId != null && ownReservationIds.Contains(p.ReservationId.Value))
+                .OrderBy(p => p.Id)
+                .Select(p => p.GatewayOrderId)
+                .Take(10)
+                .ToListAsync(ct);
+
+            foreach (var gatewayOrderId in gatewayOrderIds)
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    await GetOrderStatusAsync(gatewayOrderId, ct);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.LogWarning(ex, "Could not refresh deposit {GatewayOrderId} on My dining", gatewayOrderId);
+                }
+            }
+
+            return gatewayOrderIds.Count;
+        }
+
         // Checks payments still pending after three minutes with Cashfree. A row with no session means the app stopped
         // before Cashfree answered: the customer cannot pay that order, so it is ended and marked failed.
         public async Task<int> ReconcileStalePendingAsync(CancellationToken ct = default)
