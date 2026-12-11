@@ -1,6 +1,6 @@
 using DineBook.Domain.Abstractions;
-using DineBook.Domain.Events;
 using DineBook.Domain.Enums;
+using DineBook.Domain.Events;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
@@ -141,6 +141,64 @@ namespace DineBook.Domain.Entities
             PaidDateTime = DateTimeOffset.UtcNow;
             AddDomainEvent(new PaymentPaidEvent(Id, GatewayOrderId, CustomerEmail, Amount.Amount, DateTimeOffset.UtcNow));
             return true;
+        }
+
+        // The raw responses from Cashfree, stored as received so nothing the gateway reported is lost.
+        // Each column keeps the latest response of its kind.
+
+        // GET /orders/{id}: the order as Cashfree reports it (status, amount, currency, and so on)
+        public string GatewayOrderJson { get; private set; }
+
+        // The successful payment attempt (GET /orders/{id}/payments, or the webhook's data.payment)
+        public string GatewayPaymentJson { get; private set; }
+
+        // The last webhook body received for this payment, as sent (signed by Cashfree)
+        public string GatewayWebhookJson { get; private set; }
+
+        // GET or POST /orders/{id}/refunds: the latest refund response for this payment
+        public string GatewayRefundJson { get; private set; }
+
+        // When the last gateway response was stored
+        public DateTimeOffset? GatewayUpdatedDateTime { get; private set; }
+
+        public void RecordGatewayOrder(string orderJson)
+        {
+            if (string.IsNullOrWhiteSpace(orderJson))
+                return;
+
+            GatewayOrderJson = orderJson;
+            GatewayUpdatedDateTime = DateTimeOffset.UtcNow;
+        }
+
+        public void RecordGatewayPayment(string paymentJson)
+        {
+            if (string.IsNullOrWhiteSpace(paymentJson))
+                return;
+
+            GatewayPaymentJson = paymentJson;
+            GatewayUpdatedDateTime = DateTimeOffset.UtcNow;
+        }
+
+        public void RecordGatewayRefund(string refundJson)
+        {
+            if (string.IsNullOrWhiteSpace(refundJson))
+                return;
+
+            GatewayRefundJson = refundJson;
+            GatewayUpdatedDateTime = DateTimeOffset.UtcNow;
+        }
+
+        public void RecordGatewayWebhook(string webhookJson, string orderJson, string paymentJson)
+        {
+            if (string.IsNullOrWhiteSpace(webhookJson))
+                return;
+
+            GatewayWebhookJson = webhookJson;
+            if (!string.IsNullOrWhiteSpace(orderJson))
+                GatewayOrderJson = orderJson;
+            if (!string.IsNullOrWhiteSpace(paymentJson))
+                GatewayPaymentJson = paymentJson;
+            GatewayUpdatedDateTime = DateTimeOffset.UtcNow;
         }
 
         // Records the gateway's transaction id and payment method. Only for a paid payment. The first value recorded is kept.

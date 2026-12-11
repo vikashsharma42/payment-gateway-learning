@@ -4,7 +4,7 @@
     ViewData["Title"] = "Payment status";
     // Deposit and payment pages keep the location out of the header
     ViewData["HideLocationPill"] = true;
-    ViewData["PageCss"] = "~/css/checkout.css";
+    ViewData["PageCss"] = "~/css/payment-result.css";
 
     // A booking deposit is not tied to a food order, so its wording and next step differ
     var isDeposit = Model.CurrentOrder.OrderId is null;
@@ -30,42 +30,41 @@
     };
 }
 
-<div class="flow-panel">
-    @if (isDeposit && status == PaymentStatus.Paid)
-    {
-        <partial name="_BookingSteps" model="4" />
-    }
+@if (isDeposit && status == PaymentStatus.Paid)
+{
+    <partial name="_BookingSteps" model="4" />
+}
 
-    <section class="card shadow-sm result-card result-@tone">
-        <div class="card-body p-4 p-md-5 text-center">
-            <div class="result-icon" aria-hidden="true">@symbol</div>
-            <div role="status" aria-live="polite">
-                <h1 class="h3 mb-2">@headline</h1>
-                <p class="text-muted mb-0">@detail</p>
-            </div>
-            <p class="result-amount">@Money.Inr(Model.CurrentOrder.Amount.Amount)</p>
+<section class="pr pr-@tone" aria-labelledby="pr-headline">
+    <div class="pr-badge" aria-hidden="true">@symbol</div>
 
-            <dl class="receipt">
-                <div><dt>For</dt><dd>@(isDeposit ? "Booking deposit" : "Food order")</dd></div>
-                <div><dt>Status</dt><dd>@status</dd></div>
-                @if (hasBooking)
-                {
-                    <div><dt>Booking code</dt><dd><code>@Model.ReservationCode</code></dd></div>
-                }
-                <div><dt>Order reference</dt><dd class="text-break"><code>@Model.CurrentOrder.GatewayOrderId</code></dd></div>
-            </dl>
+    <div role="status" aria-live="polite" class="pr-headline-block">
+        <h1 id="pr-headline" class="pr-headline">@headline</h1>
+        <p class="pr-detail">@detail</p>
+    </div>
 
-            <div class="d-grid gap-2 mt-4">
-                @if (status == PaymentStatus.Pending)
-                {
-                    <a asp-page="/Payments/Result" asp-route-order_id="@Model.Query.OrderId" class="btn btn-brand btn-lg">Check status again</a>
-                }
-                @if (hasBooking)
-                {
-                    <a asp-page="/Reservations/Details" asp-route-slug="@Model.RestaurantSlug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@Model.ReservationCode" class="btn @(status == PaymentStatus.Paid ? "btn-brand btn-lg" : "btn-outline-secondary")">View your booking</a>
-                    <a asp-page="/Customer/Reservations" class="btn btn-link">Go to My dining</a>
-                }
-            </div>
-        </div>
-    </section>
-</div>
+    <p class="pr-amount">@Money.Inr(Model.CurrentOrder.Amount.Amount)</p>
+
+    <dl class="pr-facts">
+        <div><dt>For</dt><dd>@(isDeposit ? "Booking deposit" : "Food order")</dd></div>
+        <div><dt>Status</dt><dd><span class="pr-status-pill">@status</span></dd></div>
+        @if (hasBooking)
+        {
+            <div><dt>Booking code</dt><dd><code>@Model.ReservationCode</code></dd></div>
+        }
+        <div><dt>Order reference</dt><dd class="text-break"><code>@Model.CurrentOrder.GatewayOrderId</code></dd></div>
+    </dl>
+
+    <div class="pr-actions">
+        @if (status == PaymentStatus.Pending)
+        {
+            <a asp-page="/Payments/Result" asp-route-order_id="@Model.Query.OrderId" class="btn btn-brand btn-lg">Check status again</a>
+        }
+        @if (hasBooking)
+        {
+            <a asp-page="/Reservations/Details" asp-route-slug="@Model.RestaurantSlug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@Model.ReservationCode"
+               class="btn @(status == PaymentStatus.Paid ? "btn-brand btn-lg" : "btn-outline-secondary")">View your booking</a>
+            <a asp-page="/Customer/Reservations" class="btn btn-link">Go to My dining</a>
+        }
+    </div>
+</section>

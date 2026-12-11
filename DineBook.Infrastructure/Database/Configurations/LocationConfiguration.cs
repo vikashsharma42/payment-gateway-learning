@@ -15,6 +15,8 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             builder.OwnsOne(x => x.Address, a => ValueObjectMappings.MapAddress(a));
 
+            builder.Property(x => x.Email).IsRequired().HasMaxLength(254);
+
             // Many locations belong to one restaurant. Deleting a restaurant removes its locations.
             builder.HasOne(x => x.Restaurant)
                  .WithMany(r => r.Locations)

@@ -244,7 +244,7 @@ namespace DineBook.Web.Pages.Customer
 
             var refund = await _payments.RefundCancelledBookingAsync(code, ct);
             ToastSuccess(refund > 0
-                ? $"Your booking has been cancelled. {Helpers.Money.Inr(refund)} will be refunded."
+                ? $"Your booking has been cancelled. {DineBook.Web.Helpers.Money.Inr(refund)} will be refunded."
                 : "Your booking has been cancelled.");
 
             return RedirectToPage();

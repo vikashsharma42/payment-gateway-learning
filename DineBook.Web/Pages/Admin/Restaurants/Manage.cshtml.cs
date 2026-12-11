@@ -77,7 +77,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             {
                 var location = await _admin.AddLocationAsync(Id, new AddLocationRequest(
                     NewLocation.Name, NewLocation.Street, NewLocation.City, NewLocation.State,
-                    NewLocation.Country, NewLocation.ZipCode, NewLocation.Phone), ct);
+                    NewLocation.Country, NewLocation.ZipCode, NewLocation.Phone, NewLocation.Email,
+                    NewLocation.Settings.ToPolicy()), ct);
 
                 ToastSuccess($"{location.Name} added. Add its tables next.");
                 return RedirectToPage(new { id = Id, locationId = location.Id });
@@ -87,6 +88,81 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 ToastError(ex.Message);
                 return await ReloadAsync(ct);
             }
+        }
+
+        public async Task<IActionResult> OnPostSetRestaurantActiveAsync(bool active, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.SetRestaurantActiveAsync(Id, active, ct);
+                ToastSuccess(active ? "Restaurant is open." : "Restaurant is closed. Guests cannot book until it is reopened.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id });
+        }
+
+        public async Task<IActionResult> OnPostUpdateLocationContactAsync(long targetLocationId, string phone, string email, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.UpdateLocationContactAsync(Id, targetLocationId, phone, email, ct);
+                ToastSuccess("Location contact saved.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id, locationId = targetLocationId });
+        }
+
+        public async Task<IActionResult> OnPostSetOwnerAsync(string ownerName, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.SetOwnerNameAsync(Id, ownerName, ct);
+                ToastSuccess("Owner name saved.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id });
+        }
+
+        public async Task<IActionResult> OnPostSetDefaultLocationAsync(long targetLocationId, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.SetDefaultLocationAsync(Id, targetLocationId, ct);
+                ToastSuccess("Default location changed.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id, locationId = targetLocationId });
+        }
+
+        public async Task<IActionResult> OnPostChangeLocationSlugAsync(long targetLocationId, string slug, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.ChangeLocationSlugAsync(Id, targetLocationId, (slug ?? string.Empty).Trim().ToLowerInvariant(), ct);
+                ToastSuccess("Web address saved.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id, locationId = targetLocationId });
         }
 
         public async Task<IActionResult> OnPostSetLocationActiveAsync(long targetLocationId, bool active, CancellationToken ct)

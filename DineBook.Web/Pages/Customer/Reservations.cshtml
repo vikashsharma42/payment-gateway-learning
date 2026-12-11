@@ -3,30 +3,48 @@
 @{
     ViewData["FullTitle"] = "My Dining | DineBook";
     ViewData["PageCss"] = "~/css/dining.css";
+
+    // Upcoming visits first, soonest at the top. Everything else follows, newest first.
+    var upcomingStays = Model.Stays.Where(s => Model.IsUpcoming(s.Reservation)).OrderBy(s => s.Reservation.StartsAt).ToList();
+    var earlierStays = Model.Stays.Where(s => !Model.IsUpcoming(s.Reservation)).ToList();
+    var depositsDue = upcomingStays.Count(s => s.BookingAdvance > 0m && s.AdvanceStatus == "Not paid");
+    var nextStay = upcomingStays.FirstOrDefault();
 }
 
-<div class="page-hero mb-4">
-    <h1 class="h2 mb-1">My dining</h1>
-    <p class="text-muted mb-0">Your reservations, food orders and bills in one place.</p>
-</div>
+<header class="dn-head">
+    <p class="dn-eyebrow">Your account</p>
+    <h1 class="dn-title">My dining</h1>
+    <p class="dn-sub">Your reservations, food orders and bills in one place.</p>
+</header>
 
 @if (Model.Stays.Count == 0)
 {
-    <div class="empty-state">
-        <p class="empty-state-icon" aria-hidden="true">🍽️</p>
-        <h2 class="h5 mb-1">Nothing here yet</h2>
-        <p class="text-muted mb-3">When you book a table, it and any food you order will show up here.</p>
+    <section class="dn-empty">
+        <span class="dn-empty-icon" aria-hidden="true">🍽️</span>
+        <h2 class="dn-empty-title">Nothing here yet</h2>
+        <p class="dn-sub mb-3">When you book a table, it and any food you order will show up here.</p>
         <a class="btn btn-brand" asp-page="/Customer/Index">Book a table</a>
-    </div>
+    </section>
 }
 else
 {
-    // Upcoming visits first, soonest at the top. Everything else follows, newest first.
-    var upcoming = Model.Stays.Where(s => Model.IsUpcoming(s.Reservation)).OrderBy(s => s.Reservation.StartsAt).ToList();
-    var earlier = Model.Stays.Where(s => !Model.IsUpcoming(s.Reservation)).ToList();
+    <section class="dn-summary" aria-label="Summary">
+        <div class="dn-summary-item">
+            <span class="dn-summary-label">Upcoming visits</span>
+            <strong>@upcomingStays.Count</strong>
+        </div>
+        <div class="dn-summary-item">
+            <span class="dn-summary-label">Next visit</span>
+            <strong>@(nextStay is null ? "None booked" : nextStay.Reservation.StartsAt.ToString("ddd, dd MMM · h:mm tt"))</strong>
+        </div>
+        <div class="dn-summary-item @(depositsDue > 0 ? "is-attention" : "")">
+            <span class="dn-summary-label">Deposits due</span>
+            <strong>@depositsDue</strong>
+        </div>
+    </section>
 
     var cardIndex = 0;
-    foreach (var stay in upcoming.Concat(earlier))
+    foreach (var stay in upcomingStays.Concat(earlierStays))
     {
         var cardDelay = cardIndex++ * 90;
         var booking = stay.Reservation;
@@ -40,87 +58,96 @@ else
         var locationSlug = Model.LocationSlugFor(booking);
         var cancellable = Model.CanCancel(booking);
         var canAddFood = isUpcoming && (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed || booking.Status == DineBook.Domain.Enums.ReservationStatus.Seated);
+        var statusText = booking.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "Awaiting deposit"
+            : booking.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation ? "Awaiting confirmation"
+            : booking.Status.ToString();
+        var settledShare = bill.Total > 0m ? Math.Min(100m, (bill.AdvanceApplied + bill.PreviousPayments) / bill.Total * 100m) : 0m;
+        var settledWidth = settledShare.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-        if (upcoming.Count > 0 && stay == upcoming[0])
+        if (upcomingStays.Count > 0 && stay == upcomingStays[0])
         {
-            <h2 class="dining-group">Upcoming <span>@upcoming.Count</span></h2>
+            <h2 class="dn-group">Upcoming <span>@upcomingStays.Count</span></h2>
         }
-        if (earlier.Count > 0 && stay == earlier[0])
+        if (earlierStays.Count > 0 && stay == earlierStays[0])
         {
-            <h2 class="dining-group">Past and cancelled <span>@earlier.Count</span></h2>
+            <h2 class="dn-group">Past and cancelled <span>@earlierStays.Count</span></h2>
         }
 
-        <section class="card shadow-sm mb-3 dining-card is-status-@booking.Status.ToString().ToLowerInvariant() @(isUpcoming ? "" : "is-past")" style="--delay:@(cardDelay)ms" aria-labelledby="booking-@booking.Code">
-            <div class="card-body p-3 p-md-4">
-                <div class="dining-top">
-                    <div class="date-block" aria-hidden="true">
-                        <span>@booking.StartsAt.ToString("MMM")</span>
-                        <strong>@booking.StartsAt.ToString("dd")</strong>
-                        <span>@booking.StartsAt.ToString("ddd")</span>
-                    </div>
-
-                    <div class="dining-info">
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <h3 id="booking-@booking.Code" class="h5 mb-0">@booking.Restaurant.Name</h3>
-                            @if (!isUpcoming && booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed)
-                            {
-                                <span class="badge text-bg-light border">Past</span>
-                            }
-                            else
-                            {
-                                <span class="badge @StatusBadge.For(booking.Status)">@(booking.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "Awaiting deposit" : booking.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation ? "Awaiting confirmation" : booking.Status.ToString())</span>
-                            }
-                            @if (needsDeposit)
-                            {
-                                <span class="badge text-bg-warning">Deposit due</span>
-                            }
-                            else if (stay.AdvanceStatus == "Paid" || stay.AdvanceStatus == "Refunded")
-                            {
-                                <span class="badge text-bg-light border">Deposit @stay.AdvanceStatus.ToLowerInvariant()</span>
-                            }
-                            else if (stay.AdvanceStatus == "Failed")
-                            {
-                                <span class="badge text-bg-danger-subtle border">Deposit not paid: @DineBook.Web.Pages.Customer.ReservationsModel.DepositFailureLabel(stay.Bill.DepositFailure)</span>
-                            }
-                        </div>
-                        <p class="mb-1 mt-1">
-                            <span class="visually-hidden">@booking.StartsAt.ToString("dddd, dd MMMM yyyy") at </span>
-                            <strong>@booking.StartsAt.ToString("h:mm tt")</strong> · @booking.Guests guest@(booking.Guests == 1 ? "" : "s") · Table @(booking.Table?.Label ?? "to be assigned")
-                        </p>
-                        <p class="text-muted small mb-0">
-                            Reservation <code>@booking.Code</code>
-                            @if (bill.BookingAdvancePaid > 0m)
-                            {
-                                <span> · Advance @DineBook.Web.Helpers.Money.Inr(bill.BookingAdvancePaid) paid, @DineBook.Web.Helpers.Money.Inr(bill.AdvanceRemaining) credit left</span>
-                            }
-                        </p>
-                    </div>
-
-                    <div class="dining-actions">
-                        @if (needsDeposit || canRetryDeposit)
-                        {
-                            <form method="post" asp-page-handler="PayDeposit" class="d-inline" data-pay-deposit>
-                                <input type="hidden" name="code" value="@booking.Code" />
-                                <button type="submit" class="btn btn-brand btn-sm" data-pay-deposit-button>@(canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) + " deposit")</button>
-                            </form>
-                        }
-                        else if (retriesExhausted)
-                        {
-                            <p class="small text-danger mb-0">No deposit retries left. Please contact the restaurant to secure your table.</p>
-                        }
-                        <a class="btn btn-outline-secondary btn-sm" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(canAddFood ? "Add food" : "View details")</a>
-                        @if (cancellable)
-                        {
-                            <button type="button" class="btn btn-link btn-sm link-danger" data-bs-toggle="modal" data-bs-target="#cancel-@booking.Code">Cancel booking</button>
-                        }
-                    </div>
+        <section class="dn-card dining-card is-status-@booking.Status.ToString().ToLowerInvariant() @(isUpcoming ? "" : "is-past")" style="--delay:@(cardDelay)ms" aria-labelledby="booking-@booking.Code">
+            <div class="dn-card-top">
+                <div class="dn-date" aria-hidden="true">
+                    <span>@booking.StartsAt.ToString("MMM")</span>
+                    <strong>@booking.StartsAt.ToString("dd")</strong>
+                    <span>@booking.StartsAt.ToString("ddd")</span>
                 </div>
 
-                @if (booking.FoodOrders.Count > 0)
-                {
-                    <h4 class="h6 mt-4 mb-2">Food orders</h4>
+                <div class="dn-main">
+                    <div class="dn-name-row">
+                        <h3 id="booking-@booking.Code" class="dn-name">@booking.Restaurant.Name</h3>
+                        @if (!isUpcoming && booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed)
+                        {
+                            <span class="badge text-bg-light border">Past</span>
+                        }
+                        else
+                        {
+                            <span class="badge @StatusBadge.For(booking.Status)">@statusText</span>
+                        }
+                        @if (needsDeposit)
+                        {
+                            <span class="badge text-bg-warning">Deposit due</span>
+                        }
+                        else if (stay.AdvanceStatus == "Paid" || stay.AdvanceStatus == "Refunded")
+                        {
+                            <span class="badge text-bg-light border">Deposit @stay.AdvanceStatus.ToLowerInvariant()</span>
+                        }
+                        else if (stay.AdvanceStatus == "Failed")
+                        {
+                            <span class="badge text-bg-danger-subtle border">Deposit not paid: @DineBook.Web.Pages.Customer.ReservationsModel.DepositFailureLabel(stay.Bill.DepositFailure)</span>
+                        }
+                    </div>
+
+                    <p class="dn-when">
+                        <span class="visually-hidden">@booking.StartsAt.ToString("dddd, dd MMMM yyyy") at </span>
+                        <strong>@booking.StartsAt.ToString("h:mm tt")</strong>
+                        <span class="dn-dot" aria-hidden="true">·</span> @booking.Guests guest@(booking.Guests == 1 ? "" : "s")
+                        <span class="dn-dot" aria-hidden="true">·</span> Table @(booking.Table?.Label ?? "to be assigned")
+                    </p>
+
+                    <p class="dn-meta">
+                        Reservation <code>@booking.Code</code>
+                        @if (bill.BookingAdvancePaid > 0m)
+                        {
+                            <span> · Advance @DineBook.Web.Helpers.Money.Inr(bill.BookingAdvancePaid) paid, @DineBook.Web.Helpers.Money.Inr(bill.AdvanceRemaining) credit left</span>
+                        }
+                    </p>
+                </div>
+
+                <div class="dn-actions">
+                    @if (needsDeposit || canRetryDeposit)
+                    {
+                        <form method="post" asp-page-handler="PayDeposit" class="d-inline" data-pay-deposit>
+                            <input type="hidden" name="code" value="@booking.Code" />
+                            <button type="submit" class="btn btn-brand btn-sm" data-pay-deposit-button>@(canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) + " deposit")</button>
+                        </form>
+                    }
+                    else if (retriesExhausted)
+                    {
+                        <p class="dn-note-danger">No deposit retries left. Please contact the restaurant to secure your table.</p>
+                    }
+                    <a class="btn btn-outline-secondary btn-sm" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(canAddFood ? "Add food" : "View details")</a>
+                    @if (cancellable)
+                    {
+                        <button type="button" class="btn btn-link btn-sm link-danger" data-bs-toggle="modal" data-bs-target="#cancel-@booking.Code">Cancel booking</button>
+                    }
+                </div>
+            </div>
+
+            @if (booking.FoodOrders.Count > 0)
+            {
+                <div class="dn-food">
+                    <h4 class="dn-food-title">Food orders</h4>
                     <div class="table-responsive">
-                        <table class="table align-middle mb-0">
+                        <table class="table align-middle mb-0 dn-table">
                             <thead>
                                 <tr>
                                     <th scope="col">Order</th>
@@ -217,39 +244,38 @@ else
                         </table>
                     </div>
 
-                    var settledShare = bill.Total > 0m ? Math.Min(100m, (bill.AdvanceApplied + bill.PreviousPayments) / bill.Total * 100m) : 0m;
-                    var settledWidth = settledShare.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                    <div class="settle-bar" aria-hidden="true">
-                        <div class="settle-bar-label"><span>Covered so far</span>
-                            <span>@settledShare.ToString("0")%</span>
-                        </div>
-                        <div class="settle-bar-track">
-                            <div class="settle-bar-fill @(settledShare >= 100m ? "is-complete" : "")" style="--w:@(settledWidth)%"></div>
+                    <div class="dn-settle" aria-hidden="true">
+                        <div class="dn-settle-label"><span>Covered so far</span><span>@settledShare.ToString("0")%</span></div>
+                        <div class="dn-settle-track">
+                            <div class="dn-settle-fill @(settledShare >= 100m ? "is-complete" : "")" style="--w:@(settledWidth)%"></div>
                         </div>
                     </div>
 
-                    <h4 class="h6 mt-4 mb-2">Bill summary</h4>
-                    <div class="bill-summary">
-                        <div class="bill-row"><span>Food subtotal</span><span>@DineBook.Web.Helpers.Money.Inr(bill.FoodSubtotal)</span></div>
-                        <div class="bill-row"><span>Tax</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Tax)</span></div>
-                        <div class="bill-row"><span>Other fees</span><span>@DineBook.Web.Helpers.Money.Inr(bill.AccessFees)</span></div>
-                        <div class="bill-row bill-total"><span>Total bill</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Total)</span></div>
-                        <div class="bill-row"><span>Booking advance applied</span><span>-@DineBook.Web.Helpers.Money.Inr(bill.AdvanceApplied)</span></div>
-                        <div class="bill-row"><span>Previous additional payments</span><span>-@DineBook.Web.Helpers.Money.Inr(bill.PreviousPayments)</span></div>
-                        <div class="bill-row bill-remaining"><span>Remaining balance</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Remaining)</span></div>
+                    <div class="dn-bill">
+                        <h4 class="dn-food-title">Bill summary</h4>
+                        <div class="bill-summary">
+                            <div class="bill-row"><span>Food subtotal</span><span>@DineBook.Web.Helpers.Money.Inr(bill.FoodSubtotal)</span></div>
+                            <div class="bill-row"><span>Tax</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Tax)</span></div>
+                            <div class="bill-row"><span>Other fees</span><span>@DineBook.Web.Helpers.Money.Inr(bill.AccessFees)</span></div>
+                            <div class="bill-row bill-total"><span>Total bill</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Total)</span></div>
+                            <div class="bill-row"><span>Booking advance applied</span><span>-@DineBook.Web.Helpers.Money.Inr(bill.AdvanceApplied)</span></div>
+                            <div class="bill-row"><span>Previous additional payments</span><span>-@DineBook.Web.Helpers.Money.Inr(bill.PreviousPayments)</span></div>
+                            <div class="bill-row bill-remaining"><span>Remaining balance</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Remaining)</span></div>
+                        </div>
+
+                        <div class="dn-bill-actions">
+                            @if (bill.Orders.Any())
+                            {
+                                <a class="btn btn-outline-secondary btn-sm" asp-page-handler="Bill" asp-route-code="@booking.Code" download hx-boost="false">Download bill (PDF)</a>
+                            }
+                            @if (bill.Total > 0m && bill.Orders.All(o => o.IsPaid))
+                            {
+                                <span class="dn-paid-note">All food for this visit is paid.</span>
+                            }
+                        </div>
                     </div>
-
-                    @if (bill.Orders.Any())
-                    {
-                        <a class="btn btn-outline-secondary btn-sm mt-3" asp-page-handler="Bill" asp-route-code="@booking.Code">Download bill (PDF)</a>
-                    }
-
-                    @if (bill.Total > 0m && bill.Orders.All(o => o.IsPaid))
-                    {
-                        <p class="alert alert-success small mt-3 mb-0">All food for this visit is paid.</p>
-                    }
-                }
-            </div>
+                </div>
+            }
         </section>
 
         @if (cancellable)
@@ -278,7 +304,7 @@ else
         }
     }
 
-    <p class="small text-muted mt-3 mb-0">Changes and cancellations close before a booking starts, at the time shown on each booking.</p>
+    <p class="dn-footnote">Changes and cancellations close before a booking starts, at the time shown on each booking.</p>
 }
 
 @section Scripts {

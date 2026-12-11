@@ -33,6 +33,12 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Contact phone and description shown to customers.</summary>
         Task UpdateDetailsAsync(long restaurantId, string phone, string description, CancellationToken ct = default);
 
+        /// <summary>The owner's full name, shown to admin.</summary>
+        Task SetOwnerNameAsync(long restaurantId, string ownerName, CancellationToken ct = default);
+
+        /// <summary>A location's phone and email. Its address does not change here.</summary>
+        Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default);
+
         /// <summary>Sets the GST percent and system access fee that the bills of this restaurant use.</summary>
         Task UpdateChargesAsync(long restaurantId, decimal taxPercent, decimal systemAccessFee, CancellationToken ct = default);
 
@@ -94,7 +100,27 @@ namespace DineBook.Application.Services.Interface
         string State,
         string Country,
         string ZipCode,
-        string Phone);
+        string Phone,
+        string Email = null,
+        string LocationEmail = null,
+        LocationBookingPolicy LocationPolicy = null,
+        string OwnerName = null,
+        string Description = null,
+        decimal? TaxPercent = null,
+        decimal? SystemAccessFee = null,
+        string LocationPhone = null,
+        string Slug = null,
+        string LocationSlug = null,
+        string TaxType = null,
+        bool IsOpen = true,
+        System.Collections.Generic.IReadOnlyList<NewTableRequest> Tables = null,
+        System.Collections.Generic.IReadOnlyList<NewMenuDishRequest> Menu = null);
+
+    // A table of the first location, saved with it
+    public sealed record NewTableRequest(string Label, int Capacity, bool IsPrivateDining);
+
+    // A dish of the first location's menu. An empty category lists it under "Other".
+    public sealed record NewMenuDishRequest(string Category, string Name, decimal Price, string Description);
 
     public sealed record AddLocationRequest(
         string Name,
@@ -103,5 +129,7 @@ namespace DineBook.Application.Services.Interface
         string State,
         string Country,
         string ZipCode,
-        string Phone);
+        string Phone,
+        string Email,
+        LocationBookingPolicy Policy = null);
 }

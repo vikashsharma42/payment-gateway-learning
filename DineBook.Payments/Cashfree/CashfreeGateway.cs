@@ -1,8 +1,8 @@
-using System.Collections.Generic;
-using Microsoft.Extensions.Options;
 using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
+using Microsoft.Extensions.Options;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -18,7 +18,7 @@ namespace DineBook.Payments.Cashfree
     {
         // Status checks are safe to repeat, so only these calls are retried.
         // Order creation is NOT retried: a retry could create a second Cashfree order.
-        private const int MaxStatusAttempts = 3;
+        private const int MaxStatusAttempts = 2;
 
         private readonly CashfreeOptions _options;
         private readonly HttpClient _http;
@@ -150,7 +150,7 @@ namespace DineBook.Payments.Cashfree
 
                 var id = payment.TryGetProperty("cf_payment_id", out var idEl) ? idEl.ToString() : null;
                 var group = payment.TryGetProperty("payment_group", out var g) ? g.GetString() : null;
-                return new PaidPaymentDetails(id, group);
+                return new PaidPaymentDetails(id, group, payment.GetRawText());
             }
 
             return null;
@@ -183,7 +183,7 @@ namespace DineBook.Payments.Cashfree
                             ? c.GetString()
                             : null;
 
-                        return new PaymentStatusResult(orderId, status, amount, currency);
+                        return new PaymentStatusResult(orderId, status, amount, currency, raw);
                     }
 
                     if (!IsTransient(res.StatusCode) || attempt == MaxStatusAttempts)
@@ -243,7 +243,7 @@ namespace DineBook.Payments.Cashfree
         {
             using var doc = JsonDocument.Parse(raw);
             var status = CashfreeStatus.ParseRefundStatus(doc.RootElement.GetProperty("refund_status").GetString());
-            return new RefundResult(refundId, status);
+            return new RefundResult(refundId, status, raw);
         }
 
         // Cashfree signature = base64(HMAC_SHA256(signedPayload, secretKey)).

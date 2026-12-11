@@ -1,12 +1,33 @@
-/* My payments screen. Loaded through ViewData["PageCss"]. Uses the site tokens from site.css. */
+/* Payments and refunds. Loaded through ViewData["PageCss"]. Uses the site tokens from site.css. */
+
+.pay-head { margin-bottom: 1.5rem; }
+.pay-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.pay-title { margin: 0 0 4px; font-size: 1.85rem; font-weight: 700; color: var(--ink); }
+.pay-sub { margin: 0; color: var(--muted-strong); }
+
+.pay-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.pay-empty-icon { display: block; font-size: 2rem; margin-bottom: 0.5rem; }
+.pay-empty-title { font-size: 1.1rem; font-weight: 700; margin: 0 0 4px; color: var(--ink); }
 
 .pay-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 16px;
   margin-bottom: 20px;
 }
-
 .pay-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -14,36 +35,40 @@
   box-shadow: var(--shadow-sm);
   padding: 18px 20px;
 }
-
-.pay-card h2 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--muted-strong);
+.pay-card-title {
   margin: 0 0 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
 }
-
 .pay-total {
-  font-size: 1.9rem;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.1;
   margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
-
-.pay-total-note {
-  color: var(--muted);
-  font-size: 0.85rem;
-  margin: 4px 0 0;
-}
+.pay-total-note { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
 
 /* Horizontal bars: amount by status, widths scaled to the largest bucket */
 .pay-bars { display: grid; gap: 10px; }
-.pay-bar-row { display: grid; grid-template-columns: 120px 1fr auto; align-items: center; gap: 10px; font-size: 0.88rem; }
+.pay-bar-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+}
+.pay-bar-label { color: var(--ink); }
+.pay-bar-value { color: var(--muted-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pay-bar-track { height: 10px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
 .pay-bar-fill {
   height: 100%;
-  border-radius: 999px;
   width: 0;
+  border-radius: 999px;
   background: var(--brand);
   animation: pay-grow 0.9s cubic-bezier(.2,.7,.2,1) forwards;
   animation-delay: var(--delay, 0ms);
@@ -52,10 +77,7 @@
 .pay-bar-fill.is-warning { background: var(--warning); }
 .pay-bar-fill.is-danger { background: var(--danger); }
 .pay-bar-fill.is-muted { background: var(--muted); }
-
-@keyframes pay-grow {
-  to { width: var(--w); }
-}
+@keyframes pay-grow { to { width: var(--w); } }
 
 .pay-table-wrap {
   background: var(--surface);
@@ -64,12 +86,12 @@
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
-
 .pay-table { margin: 0; }
 .pay-table thead th {
   background: var(--subtle);
   color: var(--muted-strong);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border-bottom: 1px solid var(--line);
@@ -78,30 +100,28 @@
 .pay-table tbody td { padding: 14px 16px; border-color: var(--line); vertical-align: middle; }
 .pay-table tbody tr { transition: background-color 0.15s ease; }
 .pay-table tbody tr:hover { background: var(--brand-tint); }
-
-.pay-ref { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 4px; }
-
-.pay-status-dot {
-  display: inline-block;
-  width: 8px; height: 8px; border-radius: 50%;
-  margin-right: 6px; vertical-align: middle;
-  background: var(--muted);
-}
-.pay-status-dot.is-success { background: var(--success); }
-.pay-status-dot.is-warning { background: var(--warning); }
-.pay-status-dot.is-danger { background: var(--danger); }
-.pay-status-dot.is-muted { background: var(--muted); }
-
-/* Rows appear in sequence */
 .pay-table tbody tr {
   opacity: 0;
   transform: translateY(6px);
   animation: pay-row-in 0.4s ease forwards;
   animation-delay: var(--delay, 0ms);
 }
-@keyframes pay-row-in {
-  to { opacity: 1; transform: none; }
+@keyframes pay-row-in { to { opacity: 1; transform: none; } }
+
+.pay-ref { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
+.pay-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: var(--muted);
 }
+.pay-status-dot.is-success { background: var(--success); }
+.pay-status-dot.is-warning { background: var(--warning); }
+.pay-status-dot.is-danger { background: var(--danger); }
+.pay-status-dot.is-muted { background: var(--muted); }
 
 @media (max-width: 767.98px) {
   .pay-summary { grid-template-columns: 1fr; }

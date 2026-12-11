@@ -35,6 +35,16 @@ namespace DineBook.Pdf
             if (code.Length == 0 || customerId <= 0)
                 return null;
 
+            // Payments paid before their transaction id was stored get it now, from the gateway
+            var reservationId = await _db.Reservations.AsNoTracking().IgnoreQueryFilters()
+                .Where(r => r.Code == code && r.ApplicationUserId == customerId)
+                .Select(r => r.Id)
+                .FirstOrDefaultAsync(ct);
+            if (reservationId == 0)
+                return null;
+
+            await _payments.RefreshGatewayDetailsAsync(reservationId, ct);
+
             // Only the owner's booking is loaded. Soft-deleted tables are included, because a booking keeps its table.
             var reservation = await _db.Reservations.AsNoTracking().IgnoreQueryFilters()
                 .Include(r => r.Restaurant).ThenInclude(x => x.Locations)
@@ -88,8 +98,8 @@ namespace DineBook.Pdf
                     .Select(p => new BillPaymentModel(
                         p.PaidDateTime.HasValue ? ToIndia(p.PaidDateTime.Value) : (DateTime?)null,
                         o.OrderNo,
-                        p.PaymentMethod ?? (p.Amount.Amount == 0m ? "Booking advance" : "Online"),
-                        p.TransactionId ?? "-",
+                        PaymentMethodText(p.PaymentMethod, p.Amount.Amount),
+                        p.TransactionId ?? "Not received from gateway",
                         p.Amount.Amount,
                         p.AdvanceApplied)))
                 .OrderBy(p => p.PaidAt)
@@ -101,13 +111,16 @@ namespace DineBook.Pdf
                 Logo: _logos.LogoFor(restaurant.Slug.ToString()),
                 RestaurantName: restaurant.Name,
                 RestaurantPhone: !string.IsNullOrWhiteSpace(location?.Phone) ? location.Phone : restaurant.Phone,
-                LocationName: location?.Name ?? restaurant.Name,
+                RestaurantEmail: restaurant.Email ?? string.Empty,
+                LocationName: location.Name,
                 LocationAddress: AddressText(location?.Address),
+                LocationEmail: location?.Email ?? string.Empty,
+                LocationPhone: location?.Phone ?? string.Empty,
                 TaxLabel: string.IsNullOrWhiteSpace(restaurant.TaxType) ? "Tax" : restaurant.TaxType.Trim(),
                 TaxPercent: restaurant.TaxPercent,
-                CustomerName: reservation.CustomerName ?? string.Empty,
-                CustomerPhone: reservation.CustomerPhone ?? string.Empty,
-                CustomerEmail: reservation.CustomerEmail ?? string.Empty,
+                CustomerName: reservation.CustomerName,
+                CustomerPhone: reservation.CustomerPhone,
+                CustomerEmail: reservation.CustomerEmail,
                 ReservationCode: reservation.Code,
                 ReservationStatus: reservation.Status.ToString(),
                 VisitStart: reservation.StartsAt,
@@ -119,6 +132,24 @@ namespace DineBook.Pdf
 
             var pdf = new BillDocument(model).GeneratePdf();
             return new BillFile(pdf, "Bill-" + reservation.Code + ".pdf");
+        }
+
+        // Cashfree's payment group in plain words (upi becomes UPI). A booking advance has no gateway method.
+        private static string PaymentMethodText(string method, decimal amount)
+        {
+            if (string.IsNullOrWhiteSpace(method))
+                return amount == 0m ? "Booking advance" : "Online";
+
+            return method.Trim().ToLowerInvariant() switch
+            {
+                "upi" => "UPI",
+                "credit_card" => "Credit card",
+                "debit_card" => "Debit card",
+                "netbanking" => "Net banking",
+                "wallet" => "Wallet",
+                "emi" => "EMI",
+                var other => char.ToUpperInvariant(other[0]) + other.Substring(1).Replace('_', ' '),
+            };
         }
 
         // The table's location, else the restaurant's default location

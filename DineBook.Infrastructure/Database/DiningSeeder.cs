@@ -87,14 +87,18 @@ namespace DineBook.Infrastructure.Database
             if (!await db.Restaurants.AnyAsync(ct))
             {
                 var spiceRoute = new Restaurant("Spice Route", new TimeOnly(12, 0), new TimeOnly(23, 30));
+                spiceRoute.SetOwnerName("Asha Rao");
+                spiceRoute.UpdateDetails(string.Empty, string.Empty, "spiceroute@example.com");
                 spiceRoute.AddLocation(new Location("Main",
-                    Address.Create("12 Sample Street", "Sample City", "Sample State", "India", "110001"), "+911100000001"));
+                    Address.Create("12 Sample Street", "Sample City", "Sample State", "India", "110001"), "+911100000001", "main.spiceroute@example.com"));
                 spiceRoute.AddLocation(new Location("South",
-                    Address.Create("8 Sample Road", "Sample City", "Sample State", "India", "110049"), "+911100000002"));
+                    Address.Create("8 Sample Road", "Sample City", "Sample State", "India", "110049"), "+911100000002", "south.spiceroute@example.com"));
 
                 var chai = new Restaurant("Chai & Co.", new TimeOnly(8, 0), new TimeOnly(22, 0));
+                chai.SetOwnerName("Vikram Mehta");
+                chai.UpdateDetails(string.Empty, string.Empty, "chaiandco@example.com");
                 chai.AddLocation(new Location("Main",
-                    Address.Create("45 Sample Lane", "Sample City", "Sample State", "India", "110016"), "+911100000003"));
+                    Address.Create("45 Sample Lane", "Sample City", "Sample State", "India", "110016"), "+911100000003", "main.chaiandco@example.com"));
 
                 db.Restaurants.AddRange(spiceRoute, chai);
                 await db.SaveChangesAsync(ct);

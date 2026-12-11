@@ -51,6 +51,11 @@ namespace DineBook.Application.Services.Interface
         Task<bool> MarkPaidAsync(string gatewayOrderId, CancellationToken ct = default);
 
         /// <summary>
+        /// Marks a pending payment paid, storing the transaction id Cashfree sent for this payment (from the webhook).
+        /// </summary>
+        Task<bool> MarkPaidAsync(string gatewayOrderId, PaidPaymentDetails paid, CancellationToken ct = default);
+
+        /// <summary>
         /// Refunds a paid order in full. Safe to call again: it resumes or re-checks an earlier attempt.
         /// Returns null when the order does not exist.
         /// </summary>
@@ -116,6 +121,9 @@ namespace DineBook.Application.Services.Interface
         /// This is the one place that decides the amounts shown to the customer and charged at checkout.
         /// </summary>
         Task<ReservationBill> GetReservationBillAsync(long reservationId, CancellationToken ct = default);
+
+        // Fills in missing transaction ids of a booking's paid food payments from the gateway
+        Task RefreshGatewayDetailsAsync(long reservationId, CancellationToken ct = default);
 
         /// <summary>
         /// The same bills for several reservations, loaded in a fixed number of queries instead of several per reservation.

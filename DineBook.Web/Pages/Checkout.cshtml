@@ -6,31 +6,92 @@
     ViewData["HideLocationPill"] = true;
     // Cashfree payment pages load the Cashfree SDK and redirect. They always load as full pages (see _Layout.cshtml).
     ViewData["NoBoost"] = true;
-    ViewData["PageCss"] = "~/css/checkout.css";
+    ViewData["PageCss"] = "~/css/checkout-page.css";
 }
 
-<nav aria-label="breadcrumb" class="mb-3">
+<nav aria-label="breadcrumb" class="ck-crumbs">
     <ol class="breadcrumb mb-0">
         <li class="breadcrumb-item active" aria-current="page">Checkout</li>
     </ol>
 </nav>
 
-<h1 class="h2 mb-4">Checkout</h1>
+<header class="ck-head">
+    <p class="ck-eyebrow">Secure payment</p>
+    <h1 class="ck-title">Checkout</h1>
+    <p class="ck-sub">@Model.RestaurantName · booking <code>@Model.ReservationCode</code> · order <code>@Model.Order.OrderNo</code></p>
+</header>
 
-<div class="row g-4">
-    <aside class="col-lg-5 order-2 order-lg-2">
-        <div class="card shadow-sm summary-sticky">
-            <div class="card-body">
-                <h2 class="h5">Your bill</h2>
-                <p class="text-muted small mb-3">@Model.RestaurantName · booking <code>@Model.ReservationCode</code> · order <code>@Model.Order.OrderNo</code></p>
+<div class="ck-layout">
+    <section class="ck-pay" aria-labelledby="checkout-heading" id="checkout-pay">
+        @if (Model.Pending is not null)
+        {
+            <div class="ck-panel">
+                <h2 id="checkout-heading" class="ck-panel-title">Ready to pay</h2>
+                <p class="ck-amount-label">Amount due</p>
+                <p class="ck-amount">@Money.Inr(Model.Pending.Amount)</p>
+                <p class="ck-note">This completes your booking and order.</p>
 
-                <table class="table table-sm align-middle mb-0">
+                <dl class="ck-ref">
+                    <dt>Order reference</dt>
+                    <dd><code>@Model.Pending.OrderId</code></dd>
+                </dl>
+
+                <button id="payBtn" type="button" class="btn btn-success btn-lg w-100 ck-pay-btn"
+                        data-autopay="@(Model.AutoPay ? "1" : "")"
+                        data-session="@Model.Pending.SessionId"
+                        data-mode="@Model.CashfreeMode">
+                    Pay @Money.Inr(Model.Pending.Amount)
+                </button>
+
+                <p id="payError" class="text-danger small mt-2 mb-0" role="alert"></p>
+                <p class="ck-note mt-3 mb-0">You'll be taken to a secure payment page to finish.</p>
+            </div>
+        }
+        else
+        {
+            <div class="ck-panel">
+                <h2 id="checkout-heading" class="ck-panel-title">Confirm your details</h2>
+
+                @if (Model.Account is not null)
+                {
+                    <dl class="ck-details">
+                        <dt>Name</dt>
+                        <dd>@Model.Account.FullName</dd>
+                        <dt>Email</dt>
+                        <dd>@Model.Account.Email</dd>
+                        <dt>Phone</dt>
+                        <dd>@PhoneDisplay.Show(Model.Account.CountryCode, Model.Account.Phone)</dd>
+                    </dl>
+                    <p class="ck-note mb-4">These details come from your account. To change them, update your <a asp-page="/Restaurants/Profile" asp-route-slug="@Model.Slug">profile</a>.</p>
+                }
+
+                <form method="post" data-submit-once data-autopay="@(Model.AutoPay ? "1" : "")">
+                    <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                    <input type="hidden" asp-for="Input.IdempotencyKey" />
+
+                    <button type="submit" class="btn btn-brand btn-lg w-100 ck-pay-btn" @(Model.Account is null ? "disabled" : "")>Continue to payment</button>
+                </form>
+            </div>
+        }
+
+        <ul class="ck-trust">
+            <li>Payment handled by Cashfree</li>
+            <li>We never see or store card details</li>
+        </ul>
+    </section>
+
+    <aside class="ck-summary" aria-labelledby="bill-heading">
+        <div class="ck-panel">
+            <h2 id="bill-heading" class="ck-panel-title">Your bill</h2>
+
+            <div class="ck-table-wrap">
+                <table class="table table-sm align-middle mb-0 ck-table">
                     <thead>
                         <tr>
-                            <th scope="col">Category</th>
                             <th scope="col">Item</th>
                             <th scope="col" class="text-end">Qty</th>
-                            <th scope="col" class="text-end">Price</th>
                             <th scope="col" class="text-end">Amount</th>
                         </tr>
                     </thead>
@@ -38,117 +99,44 @@
                         @foreach (var line in Model.Order.Items)
                         {
                             <tr>
-                                <td class="small text-muted">@line.DisplayCategory</td>
-                                <td>@line.ItemName</td>
+                                <td>
+                                    <span class="ck-item-name">@line.ItemName</span>
+                                    <span class="ck-item-cat">@line.DisplayCategory · @Money.Inr(line.UnitPrice.Amount) each</span>
+                                </td>
                                 <td class="text-end">@line.Quantity</td>
-                                <td class="text-end">@Money.Inr(line.UnitPrice.Amount)</td>
                                 <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
                             </tr>
                         }
                     </tbody>
                 </table>
+            </div>
 
-                <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
-                    <span>Food subtotal</span>
-                    <span>@Money.Inr(Model.Bill.Subtotal.Amount)</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <span>Tax (@Model.Order.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%)</span>
-                    <span>@Money.Inr(Model.Bill.Tax.Amount)</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <span>System access fee</span>
-                    <span>@Money.Inr(Model.Bill.AccessFee.Amount)</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
-                    <span>Order total</span>
-                    <strong class="price">@Money.Inr(Model.Bill.Total.Amount)</strong>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <span>Minimum food order for this booking</span>
-                    <span>@Money.Inr(Model.FoodMinimum)</span>
-                </div>
-                @if (Model.FoodMinimumMet)
-                {
-                    <div class="small text-success text-end mt-1">Your food subtotal meets the minimum.</div>
-                }
-                else
-                {
-                    <div class="small text-danger text-end mt-1">Your food subtotal is below the minimum. Add more food on your booking page.</div>
-                }
+            <div class="ck-totals">
+                <div class="ck-row"><span>Food subtotal</span><span>@Money.Inr(Model.Bill.Subtotal.Amount)</span></div>
+                <div class="ck-row"><span>Tax (@Model.Order.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%)</span><span>@Money.Inr(Model.Bill.Tax.Amount)</span></div>
+                <div class="ck-row"><span>System access fee</span><span>@Money.Inr(Model.Bill.AccessFee.Amount)</span></div>
+                <div class="ck-row ck-row-strong"><span>Order total</span><span>@Money.Inr(Model.Bill.Total.Amount)</span></div>
 
                 @if (Model.Credit > 0)
                 {
-                    <div class="d-flex justify-content-between align-items-center mt-2">
-                        <span>Booking deposit applied</span>
-                        <span>-@Money.Inr(Model.Credit)</span>
-                    </div>
+                    <div class="ck-row ck-row-credit"><span>Booking deposit applied</span><span>-@Money.Inr(Model.Credit)</span></div>
                 }
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <span>Amount to pay online</span>
-                    <strong class="price">@Money.Inr(Model.AmountDue)</strong>
-                </div>
+                <div class="ck-row ck-row-due"><span>Amount to pay online</span><span>@Money.Inr(Model.AmountDue)</span></div>
+            </div>
 
-                <ul class="trust-list">
-                    <li>Payment handled by Cashfree</li>
-                    <li>We never see or store card details</li>
-                </ul>
+            <div class="ck-minimum @(Model.FoodMinimumMet ? "is-met" : "is-short")">
+                <div class="ck-row"><span>Minimum food order for this booking</span><span>@Money.Inr(Model.FoodMinimum)</span></div>
+                @if (Model.FoodMinimumMet)
+                {
+                    <p class="ck-minimum-note">Your food subtotal meets the minimum.</p>
+                }
+                else
+                {
+                    <p class="ck-minimum-note">Your food subtotal is below the minimum. Add more food on your booking page.</p>
+                }
             </div>
         </div>
     </aside>
-
-    <section class="col-lg-7 order-1 order-lg-1" aria-labelledby="checkout-heading" id="checkout-pay">
-        @if (Model.Pending is not null)
-        {
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
-                    <h2 id="checkout-heading" class="h5">Ready to pay</h2>
-                    <p class="mb-3">Pay <strong>@Money.Inr(Model.Pending.Amount)</strong> to finish your booking and order.</p>
-                    <p class="text-muted small mb-1">Order reference</p>
-                    <p><code>@Model.Pending.OrderId</code></p>
-
-                    <button id="payBtn" type="button" class="btn btn-success btn-lg w-100"
-                            data-session="@Model.Pending.SessionId"
-                            data-mode="@Model.CashfreeMode">
-                        Pay @Money.Inr(Model.Pending.Amount)
-                    </button>
-
-                    <p id="payError" class="text-danger small mt-2 mb-0" role="alert"></p>
-                    <p class="small text-muted mt-3 mb-0">You'll be taken to a secure payment page to finish.</p>
-                </div>
-            </div>
-        }
-        else
-        {
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
-                    <h2 id="checkout-heading" class="h5 mb-3">Confirm your details</h2>
-                    @if (Model.Account is not null)
-                    {
-                        <dl class="row small mb-2">
-                            <dt class="col-4 text-muted">Name</dt>
-                            <dd class="col-8">@Model.Account.FullName</dd>
-                            <dt class="col-4 text-muted">Email</dt>
-                            <dd class="col-8">@Model.Account.Email</dd>
-                            <dt class="col-4 text-muted">Phone</dt>
-                            <dd class="col-8">@PhoneDisplay.Show(Model.Account.CountryCode, Model.Account.Phone)</dd>
-                        </dl>
-                        <p class="small text-muted mb-4">These details come from your account. To change them, update your <a asp-page="/Restaurants/Profile" asp-route-slug="@Model.Slug">profile</a>.</p>
-                    }
-
-                    <form method="post" data-submit-once data-autopay="@(Model.AutoPay ? "1" : "")">
-                        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
-
-                        <input type="hidden" asp-for="Input.IdempotencyKey" />
-
-                        <button type="submit" class="btn btn-brand btn-lg w-100" @(Model.Account is null ? "disabled" : "")>Continue to payment</button>
-                    </form>
-                </div>
-            </div>
-        }
-    </section>
 </div>
 
 @section Scripts {

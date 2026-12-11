@@ -2,7 +2,7 @@
 @model ChargesModel
 @{
     ViewData["Title"] = "Manager · Tax and access fee";
-    ViewData["PageCss"] = "~/css/manager-pages.css";
+    ViewData["PageCss"] = "~/css/mgr-v2.css";
     // Example bill for 1,000 of food at the saved rates (a fixed example, not a live preview)
     var exampleFood = 1000m;
     var exampleRate = Convert.ToDecimal(Model.Workspace is null ? 0 : Model.Workspace.Restaurant.TaxPercent);
@@ -12,59 +12,69 @@
     decimal Share(decimal value) => exampleTotal <= 0m ? 0m : Math.Round(value / exampleTotal * 100m, 2);
 }
 
-<h1 class="h2 mb-4">Tax and access fee</h1>
+<header class="mgr-head">
+    <p class="mgr-kicker">Manager · Setup</p>
+    <h1 class="mgr-title">Tax and access fee</h1>
+    <p class="mgr-sub">Charges added to every food order.</p>
+</header>
 
 @if (Model.Workspace is null)
 {
-    <div class="card p-4 text-center text-muted">You are not assigned to a restaurant yet.</div>
+    <section class="mgr-empty">
+        <span class="mgr-empty-icon" aria-hidden="true">🧭</span>
+        <p class="mgr-empty-title">You are not assigned to a restaurant yet.</p>
+    </section>
 }
 else
 {
-    <div class="card shadow-sm mp-card" style="max-width: 34rem;">
-        <div class="card-body p-4">
+    <div class="mgr-two">
+        <section class="mgr-panel" aria-labelledby="rates-title">
+            <h2 id="rates-title" class="mgr-panel-title">Rates</h2>
             <form method="post" data-submit-once>
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <div asp-validation-summary="ModelOnly" class="mgr-alert" role="alert"></div>
 
-                <div class="mb-3">
+                <div class="mgr-field">
                     <label class="form-label">Tax type</label>
                     <input class="form-control" value="@Model.Workspace.Restaurant.TaxType" disabled />
                     <div class="form-text">Set by DineBook.</div>
                 </div>
 
-                <div class="mb-3">
+                <div class="mgr-field">
                     <label asp-for="Input.TaxPercent" class="form-label"></label>
                     <input asp-for="Input.TaxPercent" type="number" step="0.01" min="0" max="100" class="form-control" />
                     <div class="form-text">A percentage from 0 to 100, added to each food order.</div>
                     <span asp-validation-for="Input.TaxPercent" class="text-danger small"></span>
                 </div>
 
-                <div class="mb-4">
+                <div class="mgr-field">
                     <label asp-for="Input.SystemAccessFee" class="form-label"></label>
                     <input asp-for="Input.SystemAccessFee" type="number" step="0.01" min="0" class="form-control" />
                     <div class="form-text">Added once to each food order's bill, after the tax.</div>
                     <span asp-validation-for="Input.SystemAccessFee" class="text-danger small"></span>
                 </div>
 
-                <button type="submit" class="btn btn-brand">Save rates</button>
+                <div class="mgr-actions">
+                    <button type="submit" class="btn btn-brand">Save rates</button>
+                </div>
             </form>
-        </div>
-    </div>
+        </section>
 
-    <div class="card shadow-sm mt-4 mp-card" style="max-width: 34rem; --delay:120ms" aria-labelledby="example-title">
-        <div class="card-body p-4">
-            <h2 id="example-title" class="h6 mb-1">Example bill at the saved rates</h2>
-            <p class="small text-muted mb-0">For @DineBook.Web.Helpers.Money.Inr(exampleFood) of food.</p>
-            <div class="mp-bill-bar" role="img" aria-label="Food @Share(exampleFood) percent, tax @Share(exampleTax) percent, access fee @Share(exampleFee) percent">
-                <span class="seg-food" style="--w:@(Share(exampleFood).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span>
-                <span class="seg-tax" style="--w:@(Share(exampleTax).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span>
-                <span class="seg-fee" style="--w:@(Share(exampleFee).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span>
+        <aside class="mgr-panel" aria-labelledby="example-title">
+            <h2 id="example-title" class="mgr-panel-title">Example bill at the saved rates</h2>
+            <p class="mgr-muted">For @DineBook.Web.Helpers.Money.Inr(exampleFood) of food.</p>
+
+            <div class="mgr-bill-bar" role="img" aria-label="Food @Share(exampleFood) percent, tax @Share(exampleTax) percent, access fee @Share(exampleFee) percent">
+                <span class="mgr-seg mgr-seg-food" style="--w:@(Share(exampleFood).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                <span class="mgr-seg mgr-seg-tax" style="--w:@(Share(exampleTax).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                <span class="mgr-seg mgr-seg-fee" style="--w:@(Share(exampleFee).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span>
             </div>
-            <ul class="mp-bill-legend">
-                <li><span class="mp-swatch" style="background:var(--brand)" aria-hidden="true"></span>Food<span class="mp-amount">@DineBook.Web.Helpers.Money.Inr(exampleFood)</span></li>
-                <li><span class="mp-swatch" style="background:#d9774f" aria-hidden="true"></span>Tax (@exampleRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%)<span class="mp-amount">@DineBook.Web.Helpers.Money.Inr(exampleTax)</span></li>
-                <li><span class="mp-swatch" style="background:var(--muted)" aria-hidden="true"></span>System access fee<span class="mp-amount">@DineBook.Web.Helpers.Money.Inr(exampleFee)</span></li>
-                <li class="fw-semibold"><span class="mp-swatch" style="background:transparent" aria-hidden="true"></span>Total<span class="mp-amount">@DineBook.Web.Helpers.Money.Inr(exampleTotal)</span></li>
+
+            <ul class="mgr-legend">
+                <li><span class="mgr-swatch mgr-seg-food" aria-hidden="true"></span><span>Food</span><span class="mgr-legend-amount">@DineBook.Web.Helpers.Money.Inr(exampleFood)</span></li>
+                <li><span class="mgr-swatch mgr-seg-tax" aria-hidden="true"></span><span>Tax (@exampleRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%)</span><span class="mgr-legend-amount">@DineBook.Web.Helpers.Money.Inr(exampleTax)</span></li>
+                <li><span class="mgr-swatch mgr-seg-fee" aria-hidden="true"></span><span>System access fee</span><span class="mgr-legend-amount">@DineBook.Web.Helpers.Money.Inr(exampleFee)</span></li>
+                <li class="mgr-legend-total"><span class="mgr-swatch" aria-hidden="true"></span><span>Total</span><span class="mgr-legend-amount">@DineBook.Web.Helpers.Money.Inr(exampleTotal)</span></li>
             </ul>
-        </div>
+        </aside>
     </div>
 }

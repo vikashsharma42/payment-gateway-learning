@@ -3,65 +3,78 @@
 @{
     ViewData["FullTitle"] = "My account | DineBook";
     ViewData["PageCss"] = "~/css/customer-home.css";
+    var next = Model.NextVisit;
 }
 
-<div class="ch-hero mb-4">
-    <h1 class="h2 mb-1">Hello, @Model.Name</h1>
-    <p class="text-muted mb-0">Your next visit, and where to find your bookings and payments.</p>
-</div>
+<section class="home-greeting">
+    <p class="home-eyebrow">Your account</p>
+    <h1 class="home-title">Hello, @Model.Name</h1>
+    <p class="home-sub">Your next visit, and where to find your bookings and payments.</p>
+</section>
 
-@if (Model.NextVisit is not null)
-{
-    <section class="ch-next" aria-labelledby="next-visit-title">
-        <div class="ch-next-label">Next visit</div>
-        <h2 id="next-visit-title" class="ch-next-title">@(Model.NextVisit.Restaurant?.Name ?? "Your booking")</h2>
-        <div class="ch-next-when">@Model.NextVisit.StartsAt.ToString("dddd, d MMMM yyyy") at @Model.NextVisit.StartsAt.ToString("h:mm tt")</div>
-        <a class="ch-next-link"
-           asp-page="/Reservations/Details"
-           asp-route-slug="@Model.NextVisit.Restaurant?.Slug"
-           asp-route-locationSlug="@Model.NextVisit.Restaurant?.LocationSlugFor(Model.NextVisit)"
-           asp-route-code="@Model.NextVisit.Code">See booking details</a>
-    </section>
-}
-else
-{
-    <section class="ch-none" aria-labelledby="no-visit-title">
-        <h2 id="no-visit-title" class="h5 mb-1">No visits coming up</h2>
-        <p class="text-muted mb-0">When you book a table, the next visit appears here.</p>
-    </section>
-}
+<section class="home-next @(next is null ? "is-empty" : "")" aria-labelledby="next-visit-title">
+    @if (next is not null)
+    {
+        <div class="home-next-date" aria-hidden="true">
+            <span>@next.StartsAt.ToString("MMM")</span>
+            <strong>@next.StartsAt.ToString("dd")</strong>
+            <span>@next.StartsAt.ToString("ddd")</span>
+        </div>
+        <div class="home-next-body">
+            <p class="home-eyebrow">Next visit</p>
+            <h2 id="next-visit-title" class="home-next-title">@(next.Restaurant?.Name ?? "Your booking")</h2>
+            <p class="home-next-when">
+                @next.StartsAt.ToString("dddd, d MMMM yyyy") at <strong>@next.StartsAt.ToString("h:mm tt")</strong>
+            </p>
+            <a class="home-next-link"
+               asp-page="/Reservations/Details"
+               asp-route-slug="@next.Restaurant?.Slug"
+               asp-route-locationSlug="@next.Restaurant?.LocationSlugFor(next)"
+               asp-route-code="@next.Code">See booking details</a>
+        </div>
+    }
+    else
+    {
+        <div class="home-next-body">
+            <h2 id="next-visit-title" class="home-next-title">No visits coming up</h2>
+            <p class="home-sub mb-0">When you book a table, the next visit appears here.</p>
+        </div>
+    }
+</section>
 
-<div class="ch-stats" aria-label="Your dining at a glance">
-    <div class="ch-stat" style="--delay:60ms">
-        <div class="ch-stat-value">@Model.UpcomingCount</div>
-        <div class="ch-stat-label">Visits to come</div>
+<section class="home-stats" aria-label="Your dining at a glance">
+    <div class="home-stat">
+        <span class="home-stat-value">@Model.UpcomingCount</span>
+        <span class="home-stat-label">Visits to come</span>
     </div>
-    <div class="ch-stat" style="--delay:120ms">
-        <div class="ch-stat-value">@Model.TotalVisits</div>
-        <div class="ch-stat-label">Bookings in total</div>
+    <div class="home-stat">
+        <span class="home-stat-value">@Model.TotalVisits</span>
+        <span class="home-stat-label">Bookings in total</span>
     </div>
-    <div class="ch-stat" style="--delay:180ms">
-        <div class="ch-stat-value">@Model.SeatedOrCompletedCount</div>
-        <div class="ch-stat-label">Visits completed</div>
+    <div class="home-stat">
+        <span class="home-stat-value">@Model.SeatedOrCompletedCount</span>
+        <span class="home-stat-label">Visits completed</span>
     </div>
-</div>
+</section>
 
-<h2 class="h5 mb-3">Quick links</h2>
-<div class="ch-links">
-    <a class="ch-link" style="--delay:60ms" asp-page="/Customer/Reservations">
-        <span class="ch-link-icon" aria-hidden="true">🍽️</span>
-        <span>
-            <span class="ch-link-title d-block">My dining</span>
-            <span class="ch-link-note">Bookings, food orders and bills</span>
-        </span>
-        <span class="ch-link-arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="ch-link" style="--delay:120ms" asp-page="/Customer/Payments">
-        <span class="ch-link-icon" aria-hidden="true">💳</span>
-        <span>
-            <span class="ch-link-title d-block">Payments and refunds</span>
-            <span class="ch-link-note">Everything you have paid, and refunds</span>
-        </span>
-        <span class="ch-link-arrow" aria-hidden="true">›</span>
-    </a>
-</div>
+<section aria-labelledby="quick-links-title">
+    <h2 id="quick-links-title" class="home-section-title">Quick links</h2>
+    <div class="home-links">
+        <a class="home-link" asp-page="/Customer/Reservations">
+            <span class="home-link-icon" aria-hidden="true">🍽️</span>
+            <span class="home-link-text">
+                <span class="home-link-title">My dining</span>
+                <span class="home-link-note">Bookings, food orders and bills</span>
+            </span>
+            <span class="home-link-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="home-link" asp-page="/Customer/Payments">
+            <span class="home-link-icon" aria-hidden="true">💳</span>
+            <span class="home-link-text">
+                <span class="home-link-title">Payments and refunds</span>
+                <span class="home-link-note">Everything you have paid, and refunds</span>
+            </span>
+            <span class="home-link-arrow" aria-hidden="true">›</span>
+        </a>
+    </div>
+</section>

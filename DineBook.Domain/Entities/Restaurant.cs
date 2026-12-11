@@ -49,7 +49,13 @@ namespace DineBook.Domain.Entities
 
         public string Phone { get; private set; }
 
+        // The restaurant's email. Printed on the bill and shown to guests.
+        public string Email { get; private set; }
+
         public string Description { get; private set; }
+
+        // The owner's full name. Required for every restaurant created from now on (admin sets it).
+        public string OwnerName { get; private set; }
 
         // GST rate applied to each bill (percent), and the flat system access fee added per food order
         public decimal TaxPercent { get; private set; }
@@ -91,7 +97,7 @@ namespace DineBook.Domain.Entities
         private readonly List<Reservation> _reservations = [];
         public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
 
-        public void UpdateDetails(string phone, string description)
+        public void UpdateDetails(string phone, string description, string email = null)
         {
             var trimmedPhone = (phone ?? string.Empty).Trim();
             var trimmedDescription = (description ?? string.Empty).Trim();
@@ -99,8 +105,12 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(trimmedPhone, nameof(phone)).HasMaxLength(15);
             DomainValidation<string>.Ensure(trimmedDescription, nameof(description)).HasMaxLength(500);
 
+            var trimmedEmail = (email ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(trimmedEmail, nameof(email)).HasMaxLength(254);
+
             Phone = trimmedPhone;
             Description = trimmedDescription;
+            Email = trimmedEmail;
         }
 
         // Used when the name's slug is taken. The caller picks the free slug (for example "spice-garden-2").
@@ -130,6 +140,27 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             Name = name.Trim();
+        }
+
+        // Changes a location's phone and email. Its address stays as it is.
+        public void UpdateLocationContact(long locationId, string phone, string email)
+        {
+            var location = FindLocation(locationId);
+            location.UpdateContact(location.Address, phone, email);
+        }
+
+        public void SetTaxType(string taxType)
+        {
+            var trimmed = (taxType ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(trimmed, nameof(taxType)).IsNotNullOrWhiteSpace("Tax type is required.").HasMaxLength(20);
+            TaxType = trimmed;
+        }
+
+        public void SetOwnerName(string ownerName)
+        {
+            var trimmed = (ownerName ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(trimmed, nameof(ownerName)).IsNotNullOrWhiteSpace("Owner name is required.").HasMaxLength(150);
+            OwnerName = trimmed;
         }
 
         public void UpdateCharges(decimal taxPercent, decimal systemAccessFee)
@@ -181,6 +212,14 @@ namespace DineBook.Domain.Entities
 
             if (DefaultLocation is null)
                 location.SetDefault(true);
+        }
+
+        // A location is always added with its booking settings. Admin creates it with them; the manager never adds locations.
+        public void AddLocation(Location location, LocationBookingPolicy policy)
+        {
+            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
+            AddLocation(location);
+            location.ApplyBookingPolicy(policy);
         }
 
         // Location slugs are unique within one restaurant, so /{restaurant}/{location} is unambiguous

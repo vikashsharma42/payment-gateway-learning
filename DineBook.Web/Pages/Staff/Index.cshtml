@@ -1,29 +1,31 @@
 @page
 @model IndexModel
 @{
-    ViewData["PageCss"] = "~/css/customer-pages.css";
+    ViewData["PageCss"] = "~/css/staff-v2.css";
     ViewData["Title"] = "Staff · Location";
 }
 
 @if (Model.Workspace is null)
 {
-    <div class="card p-4 text-center text-muted">
-        You are not assigned to a restaurant yet. Ask an admin to set your restaurant.
-    </div>
+    <section class="st-empty">
+        <span class="st-empty-icon" aria-hidden="true">🧭</span>
+        <p class="st-empty-title">You are not assigned to a restaurant yet.</p>
+        <p class="st-muted mb-0">Ask an admin to set your restaurant.</p>
+    </section>
 }
 else
 {
     var ws = Model.Workspace;
 
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <header class="st-head">
         <div>
-            <h1 class="h2 mb-1">@ws.Restaurant.Name</h1>
-            <p class="text-muted mb-0">Working at <strong>@ws.Current.Name</strong></p>
+            <p class="st-kicker">Working at @ws.Current.Name</p>
+            <h1 class="st-title">@ws.Restaurant.Name</h1>
         </div>
 
-        <form method="post" asp-page-handler="Switch" class="d-flex gap-2 align-items-end" data-submit-once>
-            <div>
-                <label asp-for="Input.LocationId" class="form-label small mb-1">Location</label>
+        <form method="post" asp-page-handler="Switch" class="st-switch" data-submit-once>
+            <div class="st-switch-field">
+                <label asp-for="Input.LocationId" class="form-label">Location</label>
                 <select asp-for="Input.LocationId" class="form-select">
                     @foreach (var location in ws.Locations)
                     {
@@ -33,51 +35,43 @@ else
             </div>
             <button type="submit" class="btn btn-brand">Switch</button>
         </form>
-    </div>
+    </header>
 
-    <div class="row g-4">
-        <section class="col-lg-5 cp-section" aria-labelledby="address-heading">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h2 id="address-heading" class="h5">@ws.Current.Name</h2>
-                    <address class="mb-2">
-                        @ws.Current.Address.Street<br />
-                        @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
-                        @ws.Current.Address.Country
-                    </address>
-                    @if (!string.IsNullOrEmpty(ws.Current.Phone))
-                    {
-                        <p class="mb-0">☎ @ws.Current.Phone</p>
-                    }
-                </div>
-            </div>
+    <div class="st-grid">
+        <section class="st-card" aria-labelledby="address-heading">
+            <h2 id="address-heading" class="st-card-title">@ws.Current.Name</h2>
+            <address class="st-address">
+                @ws.Current.Address.Street<br />
+                @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
+                @ws.Current.Address.Country
+            </address>
+            @if (!string.IsNullOrEmpty(ws.Current.Phone))
+            {
+                <p class="st-phone">☎ @ws.Current.Phone</p>
+            }
         </section>
 
-        <section class="col-lg-7 cp-section" style="--delay:120ms" aria-labelledby="tables-heading">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 id="tables-heading" class="h5">Tables at this location</h2>
-                    @{
-                        var tables = ws.Restaurant.TablesAt(ws.Current.Id).OrderBy(t => t.Label).ToList();
-                    }
-                    @if (tables.Count == 0)
+        <section class="st-card" aria-labelledby="tables-heading">
+            <h2 id="tables-heading" class="st-card-title">Tables at this location</h2>
+            @{
+                var tables = ws.Restaurant.TablesAt(ws.Current.Id).OrderBy(t => t.Label).ToList();
+            }
+            @if (tables.Count == 0)
+            {
+                <p class="st-muted mb-0">No tables at this location yet. Ask your manager to add some.</p>
+            }
+            else
+            {
+                <ul class="st-table-list">
+                    @foreach (var table in tables)
                     {
-                        <p class="text-muted mb-0">No tables at this location yet. Ask your manager to add some.</p>
+                        <li class="st-table-item">
+                            <span class="st-table-label">@table.Label</span>
+                            <span class="st-muted">seats @table.Capacity</span>
+                        </li>
                     }
-                    else
-                    {
-                        <ul class="list-group">
-                            @foreach (var table in tables)
-                            {
-                                <li class="list-group-item d-flex justify-content-between">
-                                    <span>@table.Label</span>
-                                    <span class="text-muted">seats @table.Capacity</span>
-                                </li>
-                            }
-                        </ul>
-                    }
-                </div>
-            </div>
+                </ul>
+            }
         </section>
     </div>
 }

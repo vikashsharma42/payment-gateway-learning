@@ -33,42 +33,43 @@
     };
 }
 
-<div class="page-hero mb-4">
-    <h1 class="h2 mb-1">Payments and refunds</h1>
-    <p class="text-muted mb-0">Food orders and booking deposits, with any refunds.</p>
-</div>
+<header class="pay-head">
+    <p class="pay-eyebrow">Your account</p>
+    <h1 class="pay-title">Payments and refunds</h1>
+    <p class="pay-sub">Food orders and booking deposits, with any refunds.</p>
+</header>
 
 @if (Model.Payments.Count == 0)
 {
-    <div class="empty-state">
-        <p class="empty-state-icon" aria-hidden="true">💳</p>
-        <h2 class="h5 mb-1">No payments yet</h2>
-        <p class="text-muted mb-0">Payments for food orders and booking deposits appear here. A refund shows here once the restaurant or Cashfree has processed it.</p>
-    </div>
+    <section class="pay-empty">
+        <span class="pay-empty-icon" aria-hidden="true">💳</span>
+        <h2 class="pay-empty-title">No payments yet</h2>
+        <p class="pay-sub mb-0">Payments for food orders and booking deposits appear here. A refund shows here once the restaurant or Cashfree has processed it.</p>
+    </section>
 }
 else
 {
     <section class="pay-summary" aria-label="Payment summary">
         <div class="pay-card">
-            <h2>Total paid</h2>
+            <h2 class="pay-card-title">Total paid</h2>
             <p class="pay-total">@DineBook.Web.Helpers.Money.Inr(paidTotal)</p>
             <p class="pay-total-note">
                 Across @Model.Payments.Count payment@(Model.Payments.Count == 1 ? "" : "s"). Refunded so far: @DineBook.Web.Helpers.Money.Inr(refundedTotal)
             </p>
         </div>
         <div class="pay-card">
-            <h2>Where the money went</h2>
+            <h2 class="pay-card-title">Where the money went</h2>
             <div class="pay-bars" role="list">
                 @{ var i = 0; }
                 @foreach (var bar in bars)
                 {
                     var width = Pct(bar.Value);
                     <div class="pay-bar-row" role="listitem">
-                        <span>@bar.Label</span>
+                        <span class="pay-bar-label">@bar.Label</span>
                         <div class="pay-bar-track" aria-hidden="true">
                             <div class="pay-bar-fill @bar.Tone" style="--w:@(width.ToString(System.Globalization.CultureInfo.InvariantCulture))%; --delay:@(i * 120)ms"></div>
                         </div>
-                        <span class="text-muted">@DineBook.Web.Helpers.Money.Inr(bar.Value)</span>
+                        <span class="pay-bar-value">@DineBook.Web.Helpers.Money.Inr(bar.Value)</span>
                     </div>
                     i++;
                 }

@@ -321,6 +321,10 @@ namespace DineBook.Application.Services
                 if (deposit.RefundId != refundId)
                     return false;
 
+                // Keep Cashfree's answer for this refund, whatever it says
+                deposit.RecordGatewayRefund(result.RawJson);
+                await _db.SaveChangesAsync(ct);
+
                 if (!result.IsSuccess)
                 {
                     if (result.Status == CashfreeRefundStatus.Cancelled)
@@ -624,12 +628,86 @@ namespace DineBook.Application.Services
             {
                 var details = await _gateway.GetPaidPaymentAsync(payment.GatewayOrderId, ct);
                 if (details is not null)
+                {
                     payment.RecordGatewayDetails(details.TransactionId, details.PaymentMethod);
+                    payment.RecordGatewayPayment(details.RawJson);
+                }
             }
-            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogWarning(ex, "Transaction details for payment {GatewayOrderId} are not available yet", payment.GatewayOrderId);
             }
+        }
+
+        // The transaction id of THIS payment. The webhook's own payment id is used when Cashfree sent one, so each
+        // payment keeps its own id. The order lookup is the fallback (see EnrichWithGatewayDetailsAsync).
+        private async Task ApplyGatewayDetailsAsync(Payment payment, PaidPaymentDetails paid, CancellationToken ct)
+        {
+            if (paid is not null && !string.IsNullOrWhiteSpace(paid.TransactionId))
+            {
+                payment.RecordGatewayDetails(paid.TransactionId, paid.PaymentMethod);
+                payment.RecordGatewayPayment(paid.RawJson);
+                return;
+            }
+
+            await EnrichWithGatewayDetailsAsync(payment, ct);
+        }
+
+        // Keeps the webhook as Cashfree sent it, with the order and payment objects it carries
+        private async Task RecordWebhookAsync(string gatewayOrderId, string rawBody, JsonElement root, CancellationToken ct)
+        {
+            var payment = await _db.Payments.Matching(new PaymentByGatewayOrderIdSpecification(gatewayOrderId)).FirstOrDefaultAsync(ct);
+            if (payment is null)
+                return;
+
+            string orderJson = null;
+            string paymentJson = null;
+            if (root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object)
+            {
+                if (data.TryGetProperty("order", out var order) && order.ValueKind == JsonValueKind.Object)
+                    orderJson = order.GetRawText();
+                if (data.TryGetProperty("payment", out var attempt) && attempt.ValueKind == JsonValueKind.Object)
+                    paymentJson = attempt.GetRawText();
+            }
+
+            payment.RecordGatewayWebhook(rawBody, orderJson, paymentJson);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        // Reads the payment that the success webhook reports: its own cf_payment_id and payment_group
+        private static PaidPaymentDetails ReadWebhookPayment(JsonElement data)
+        {
+            if (!data.TryGetProperty("payment", out var payment) || payment.ValueKind != JsonValueKind.Object)
+                return null;
+
+            string id = null;
+            if (payment.TryGetProperty("cf_payment_id", out var idEl)
+                && (idEl.ValueKind == JsonValueKind.Number || idEl.ValueKind == JsonValueKind.String))
+                id = idEl.ToString();
+
+            var group = payment.TryGetProperty("payment_group", out var g) && g.ValueKind == JsonValueKind.String
+                ? g.GetString()
+                : null;
+
+            return string.IsNullOrWhiteSpace(id) ? null : new PaidPaymentDetails(id, group, payment.GetRawText());
+        }
+
+        // Fills in the transaction id of paid food payments that still have none (paid before it was stored, or the
+        // lookup failed then). The bill calls this, so it shows the id Cashfree issued.
+        public async Task RefreshGatewayDetailsAsync(long reservationId, CancellationToken ct = default)
+        {
+            var missing = await _db.Payments
+                .Where(p => p.ReservationId == reservationId && p.OrderId != null
+                    && p.Status == PaymentStatus.Paid && p.TransactionId == null)
+                .ToListAsync(ct);
+
+            if (missing.Count == 0)
+                return;
+
+            foreach (var payment in missing)
+                await EnrichWithGatewayDetailsAsync(payment, ct);
+
+            await _db.SaveChangesAsync(ct);
         }
 
         public async Task<PaymentBookingLinks> GetPaymentLinksAsync(string gatewayOrderId, CancellationToken ct = default)
@@ -867,6 +945,8 @@ namespace DineBook.Application.Services
             try
             {
                 var remote = await _gateway.GetOrderStatusAsync(gatewayOrderId, ct);
+                payment.RecordGatewayOrder(remote.RawJson);
+                await _db.SaveChangesAsync(ct);
 
                 // Same rule as the webhook: PAID is not enough, the amount must be the one we asked for
                 if (remote.IsPaid && IsExpectedAmount(payment, remote.OrderAmount, remote.Currency, "status check"))
@@ -1017,6 +1097,7 @@ namespace DineBook.Application.Services
                     && failedOrder.TryGetProperty("order_id", out var failedId)
                     && !string.IsNullOrWhiteSpace(failedId.GetString()))
                 {
+                    await RecordWebhookAsync(failedId.GetString(), rawBody, root, ct);
                     await GetOrderStatusAsync(failedId.GetString(), ct);
                 }
                 return true;
@@ -1028,9 +1109,12 @@ namespace DineBook.Application.Services
             var orderJson = root.GetProperty("data").GetProperty("order");
             var gatewayOrderId = orderJson.GetProperty("order_id").GetString();
             var paidAmount = orderJson.GetProperty("order_amount").GetDecimal();
+            var paid = ReadWebhookPayment(root.GetProperty("data"));
 
             if (string.IsNullOrWhiteSpace(gatewayOrderId))
                 return true;
+
+            await RecordWebhookAsync(gatewayOrderId, rawBody, root, ct);
 
             var payment = await _db.Payments.AsNoTracking().Matching(new PaymentByGatewayOrderIdSpecification(gatewayOrderId)).FirstOrDefaultAsync(ct);
             if (payment is null)
@@ -1045,7 +1129,7 @@ namespace DineBook.Application.Services
 
             try
             {
-                await MarkPaidAsync(gatewayOrderId, ct);
+                await MarkPaidAsync(gatewayOrderId, paid, ct);
             }
             catch (DomainException ex)
             {
@@ -1055,7 +1139,10 @@ namespace DineBook.Application.Services
             return true;
         }
 
-        public async Task<bool> MarkPaidAsync(string gatewayOrderId, CancellationToken ct = default)
+        public Task<bool> MarkPaidAsync(string gatewayOrderId, CancellationToken ct = default) =>
+            MarkPaidAsync(gatewayOrderId, null, ct);
+
+        public async Task<bool> MarkPaidAsync(string gatewayOrderId, PaidPaymentDetails paid, CancellationToken ct = default)
         {
             var payment = await _db.Payments.Matching(new PaymentByGatewayOrderIdSpecification(gatewayOrderId)).FirstOrDefaultAsync(ct);
             if (payment is null || payment.Status == PaymentStatus.Refunded)
@@ -1069,7 +1156,7 @@ namespace DineBook.Application.Services
             }
 
             if (payment.OrderId is long paidOrderId)
-                return await MarkOrderPaymentPaidAsync(payment, paidOrderId, ct);
+                return await MarkOrderPaymentPaidAsync(payment, paidOrderId, paid, ct);
 
             // The Result page and the webhook can arrive together. Only the request whose conditional update
             // changes the row goes on; the other stops here, so the receipt email is sent once.
@@ -1082,7 +1169,7 @@ namespace DineBook.Application.Services
             }
 
             payment.MarkAsPaid(); // the database already says Paid; this updates the entity and raises the event
-            await EnrichWithGatewayDetailsAsync(payment, ct);
+            await ApplyGatewayDetailsAsync(payment, paid, ct);
 
             // The receipt is written to the outbox in the same save as the Paid change, so it is never lost
             // and is sent by the outbox job (with retries), not from here.
@@ -1099,7 +1186,7 @@ namespace DineBook.Application.Services
 
         // A food payment is kept only while its order is still open and no other payment for it was kept. Otherwise the money
         // is refunded. The decision runs under the booking lock, so two payments for one order cannot both be kept.
-        private async Task<bool> MarkOrderPaymentPaidAsync(Payment payment, long orderId, CancellationToken ct)
+        private async Task<bool> MarkOrderPaymentPaidAsync(Payment payment, long orderId, PaidPaymentDetails paid, CancellationToken ct)
         {
             var reservationId = await _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Where(o => o.Id == orderId)
@@ -1143,7 +1230,7 @@ namespace DineBook.Application.Services
                 return false;
             }
 
-            await EnrichWithGatewayDetailsAsync(payment, ct);
+            await ApplyGatewayDetailsAsync(payment, paid, ct);
             await _outbox.EnqueueAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
             await _db.SaveChangesAsync(ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", payment.GatewayOrderId);
@@ -1351,6 +1438,9 @@ namespace DineBook.Application.Services
                 // Cashfree already has this refund id from an earlier attempt. Read its status instead.
                 result = await _gateway.GetRefundStatusAsync(payment.GatewayOrderId, refundId, ct);
             }
+
+            payment.RecordGatewayRefund(result.RawJson);
+            await _db.SaveChangesAsync(ct);
 
             if (result.IsSuccess)
             {

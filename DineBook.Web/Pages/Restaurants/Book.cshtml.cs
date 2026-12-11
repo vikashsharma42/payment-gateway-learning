@@ -69,8 +69,8 @@ namespace DineBook.Web.Pages.Restaurants
         [BindProperty(SupportsGet = true)]
         public string LocationSlug { get; set; }
 
-        // Day, party size, chosen time and requests (see BookingDto)
-        [BindProperty(SupportsGet = true)]
+        // Day, party size, chosen time and requests (see BookingDto). Posted from the page's forms, never put in the URL.
+        [BindProperty]
         public BookingDto Input { get; set; } = new();
 
         public Restaurant Restaurant { get; private set; }
@@ -115,6 +115,25 @@ namespace DineBook.Web.Pages.Restaurants
                 return Restaurant is null || !Restaurant.IsActive ? NotFoundWithToast(RestaurantNotFoundMessage) : NotFoundWithToast(LocationNotFoundMessage);
 
             // Booking is for customers. Admin, manager and staff accounts go to their own dashboard.
+            if (IsTeamAccount)
+                return RedirectTeamAccount();
+
+            IsSignedIn = IsCustomerOf(Restaurant.Id);
+            if (IsSignedIn)
+            {
+                Input.Date ??= Today;
+                await LoadSlotsAsync(ct);
+            }
+
+            return Page();
+        }
+
+        // Day or party size changed: the form posts the choice, and the slots for it are shown on the same page.
+        public async Task<IActionResult> OnPostDayAsync(CancellationToken ct)
+        {
+            if (!await LoadAsync(ct))
+                return Restaurant is null || !Restaurant.IsActive ? NotFoundWithToast(RestaurantNotFoundMessage) : NotFoundWithToast(LocationNotFoundMessage);
+
             if (IsTeamAccount)
                 return RedirectTeamAccount();
 

@@ -1,60 +1,60 @@
 @page "/{slug}/Profile"
 @model ProfileModel
 @{
-    ViewData["PageCss"] = "~/css/customer-pages.css";
+    ViewData["PageCss"] = "~/css/profile.css";
     ViewData["Title"] = "My profile · " + Model.Restaurant.Name;
 }
 
-<div class="page-hero mb-4">
-    <h1 class="h2 mb-1">My profile</h1>
-    <p class="text-muted mb-0">Your details are used for your bookings and food orders at @Model.Restaurant.Name.</p>
-</div>
+<header class="pf-head">
+    <p class="pf-eyebrow">Your account</p>
+    <h1 class="pf-title">My profile</h1>
+    <p class="pf-sub">Your details are used for your bookings and food orders at <strong>@Model.Restaurant.Name</strong>.</p>
+</header>
 
-<div class="card shadow-sm" style="max-width: 36rem;">
-    <div class="card-body p-4">
-        <form method="post" data-submit-once>
-            <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="pf-card">
+    <form method="post" data-submit-once>
+        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+        <div asp-validation-summary="ModelOnly" class="pf-alert" role="alert"></div>
 
-            <section aria-labelledby="profile-account" class="mb-4 cp-section">
-                <h2 id="profile-account" class="h6 text-uppercase text-muted mb-3">Account</h2>
-                <div class="mb-0">
-                    <label class="form-label" for="email">Email</label>
-                    <input id="email" class="form-control" value="@Model.Email" disabled />
-                    <div class="form-text">This is the email you sign in with. It cannot be changed here.</div>
-                </div>
-            </section>
+        <section class="pf-section" aria-labelledby="profile-account">
+            <h2 id="profile-account" class="pf-section-title">Account</h2>
+            <div class="pf-field">
+                <label class="form-label" for="email">Email</label>
+                <input id="email" class="form-control" value="@Model.Email" disabled />
+                <div class="form-text">This is the email you sign in with. It cannot be changed here.</div>
+            </div>
+        </section>
 
-            <section aria-labelledby="profile-personal" class="mb-4 cp-section" style="--delay:80ms">
-                <h2 id="profile-personal" class="h6 text-uppercase text-muted mb-3">Personal details</h2>
-            <div class="row g-3 mb-0">
-                <div class="col-sm-6">
+        <section class="pf-section" aria-labelledby="profile-personal">
+            <h2 id="profile-personal" class="pf-section-title">Personal details</h2>
+            <div class="pf-grid">
+                <div class="pf-field">
                     <label asp-for="Input.FirstName" class="form-label"></label>
                     <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
                     <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
                 </div>
-                <div class="col-sm-6">
+                <div class="pf-field">
                     <label asp-for="Input.LastName" class="form-label"></label>
                     <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
                     <span asp-validation-for="Input.LastName" class="text-danger small"></span>
                 </div>
             </div>
+        </section>
 
-            </section>
-
-            <section aria-labelledby="profile-contact" class="mb-4 cp-section" style="--delay:160ms">
-                <h2 id="profile-contact" class="h6 text-uppercase text-muted mb-3">Contact</h2>
-                <div class="mb-0">
-                    <label asp-for="Input.Phone" class="form-label"></label>
-                    <div class="input-group phone-field">
-                        @{ var phoneField = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                        <partial name="_PhoneField" model="phoneField" />
-                    </div>
-                    <div class="form-text">We use this number to confirm your bookings and food orders.</div>
+        <section class="pf-section" aria-labelledby="profile-contact">
+            <h2 id="profile-contact" class="pf-section-title">Contact</h2>
+            <div class="pf-field">
+                <label asp-for="Input.Phone" class="form-label"></label>
+                <div class="input-group phone-field">
+                    @{ var phoneField = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
+                    <partial name="_PhoneField" model="phoneField" />
                 </div>
-            </section>
+                <div class="form-text">We use this number to confirm your bookings and food orders.</div>
+            </div>
+        </section>
 
+        <div class="pf-actions">
             <button type="submit" class="btn btn-brand btn-lg">Save changes</button>
-        </form>
-    </div>
+        </div>
+    </form>
 </div>

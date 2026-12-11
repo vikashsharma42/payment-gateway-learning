@@ -929,6 +929,11 @@ a.card:hover {
     color 0.2s ease;
 }
 
+button.date-chip {
+  font: inherit;
+  cursor: pointer;
+}
+
 .date-chip-day {
   font-weight: 600;
 }

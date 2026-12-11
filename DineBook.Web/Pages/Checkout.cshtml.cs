@@ -65,7 +65,7 @@ namespace DineBook.Web.Pages
         [BindProperty(SupportsGet = true, Name = "autopay")]
         public int AutoPayFlag { get; set; }
 
-        public bool AutoPay => AutoPayFlag == 1 && Pending is null;
+        public bool AutoPay => AutoPayFlag == 1;
 
         // The idempotency key (see CheckoutDto). The payer details come from the account.
         [BindProperty]
@@ -172,7 +172,8 @@ namespace DineBook.Web.Pages
                 {
                     slug = Slug,
                     locationSlug = string.IsNullOrEmpty(BookingLocationSlug) ? LocationSlug : BookingLocationSlug,
-                    id
+                    id,
+                    autopay = AutoPay ? (int?)1 : null
                 });
             }
             catch (DomainException ex)

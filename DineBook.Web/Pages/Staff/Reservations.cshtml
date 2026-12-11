@@ -2,22 +2,33 @@
 @model ReservationsModel
 @{
     ViewData["Title"] = "Staff · Bookings";
-    ViewData["PageCss"] = "~/css/ops-board.css";
+    ViewData["PageCss"] = "~/css/ops-v2.css";
 }
 
-<h1 class="h2 mb-1">Bookings</h1>
-@if (Model.Workspace is not null)
-{
-    <p class="text-muted mb-4">@Model.Workspace.Current.Name · today and coming up</p>
-}
+<header class="ops-head">
+    <div>
+        <p class="ops-kicker">Staff</p>
+        <h1 class="ops-title">Bookings</h1>
+        @if (Model.Workspace is not null)
+        {
+            <p class="ops-sub">@Model.Workspace.Current.Name · today and coming up</p>
+        }
+    </div>
+</header>
 
 @if (Model.Workspace is null)
 {
-    <div class="card p-4 text-center text-muted">You are not assigned to a restaurant yet.</div>
+    <section class="ops-empty">
+        <span class="ops-empty-icon" aria-hidden="true">🧭</span>
+        <p class="ops-empty-title">You are not assigned to a restaurant yet.</p>
+    </section>
 }
 else if (Model.Bookings.TotalCount == 0)
 {
-    <p class="text-muted">No bookings today or coming up at this location yet.</p>
+    <section class="ops-empty">
+        <span class="ops-empty-icon" aria-hidden="true">📅</span>
+        <p class="ops-empty-title">No bookings today or coming up at this location yet.</p>
+    </section>
 }
 else
 {
@@ -32,8 +43,9 @@ else
         }
         <span class="ops-strip-note">Counts for this page only.</span>
     </div>
-    <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm ops-board">
+
+    <div class="ops-card table-responsive">
+        <table class="table align-middle mb-0 ops-table">
             <thead>
                 <tr>
                     <th scope="col">When</th>
@@ -49,20 +61,23 @@ else
                 @foreach (var booking in Model.Bookings.Items)
                 {
                     <tr data-status="@booking.Status" style="--delay:@(Math.Min(staffRow, 15) * 40)ms">
-                        <td>@booking.StartsAt.ToString("ddd dd MMM") @booking.StartsAt.ToString("HH:mm")</td>
-                        <td>
-                            <div class="fw-semibold">@booking.CustomerName</div>
-                            <div class="small text-muted">@PhoneDisplay.Show(booking.CustomerCountryCode, booking.CustomerPhone)</div>
+                        <td data-label="When">
+                            <span class="ops-when-day">@booking.StartsAt.ToString("ddd dd MMM")</span>
+                            <span class="ops-when-time">@booking.StartsAt.ToString("HH:mm")</span>
+                        </td>
+                        <td data-label="Guest">
+                            <span class="ops-guest">@booking.CustomerName</span>
+                            <span class="ops-muted">@PhoneDisplay.Show(booking.CustomerCountryCode, booking.CustomerPhone)</span>
                             @if (!string.IsNullOrWhiteSpace(booking.SpecialRequests))
                             {
-                                <div class="small fst-italic">@booking.SpecialRequests</div>
+                                <span class="ops-note">@booking.SpecialRequests</span>
                             }
                         </td>
-                        <td>@booking.Table?.Label</td>
-                        <td>@booking.Guests</td>
-                        <td><span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span></td>
-                        <td class="text-end">
-                            <div class="d-flex flex-wrap gap-1 justify-content-end">
+                        <td data-label="Table">@booking.Table?.Label</td>
+                        <td data-label="Party">@booking.Guests</td>
+                        <td data-label="Status"><span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span></td>
+                        <td class="ops-actions">
+                            <div class="ops-actions-row">
                                 @if (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed)
                                 {
                                     <form method="post" asp-page-handler="Seat" data-submit-once>

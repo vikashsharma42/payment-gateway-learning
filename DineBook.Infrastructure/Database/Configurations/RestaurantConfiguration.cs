@@ -11,6 +11,7 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.ToTable(nameof(Restaurant));
             builder.Property(x => x.TaxPercent).HasPrecision(5, 2);
             builder.Property(x => x.SystemAccessFee).HasPrecision(18, 2);
+            builder.Property(x => x.OwnerName).HasMaxLength(150);
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
             // Restaurant web address is unique

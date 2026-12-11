@@ -2,7 +2,8 @@
 @model NewModel
 @{
     ViewData["Title"] = "Admin · New restaurant";
-    ViewData["PageCss"] = "~/css/admin-forms.css";
+    ViewData["PageCss"] = "~/css/admin-wizard.css";
+    var settingsFields = new DineBook.Web.Models.LocationSettingsFields("Input.Settings", Model.Input.Settings);
 }
 
 <nav aria-label="breadcrumb" class="mb-3">
@@ -12,78 +13,215 @@
     </ol>
 </nav>
 
-<h1 class="h2 mb-4">New restaurant</h1>
+<h1 class="h2 mb-1">New restaurant</h1>
+<p class="text-muted mb-4">Create the restaurant and its first location together. Nothing is saved until the last step.</p>
 
-<div class="af-steps" aria-hidden="true">
-    <span class="af-step is-current" style="--delay:0ms"><span class="af-step-num">1</span>Restaurant</span>
-    <span class="af-step" style="--delay:80ms"><span class="af-step-num">2</span>First location</span>
-</div>
+<ol class="wz-steps" aria-label="Steps">
+    <li class="wz-step is-current" data-step-indicator="1" aria-current="step"><span class="wz-step-num">1</span><span>Restaurant</span></li>
+    <li class="wz-step" data-step-indicator="2"><span class="wz-step-num">2</span><span>First location</span></li>
+    <li class="wz-step" data-step-indicator="3"><span class="wz-step-num">3</span><span>Booking settings</span></li>
+    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span>Tables and menu</span></li>
+    <li class="wz-step" data-step-indicator="5"><span class="wz-step-num">5</span><span>Review and save</span></li>
+</ol>
 
-<div class="card shadow-sm af-card" style="max-width: 40rem;">
+<div class="card shadow-sm wz-card">
     <div class="card-body p-4">
-        <form method="post" data-submit-once>
+        <form method="post" class="wz" data-wizard data-submit-once>
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
-            <div class="mb-3">
-                <label asp-for="Input.Name" class="form-label"></label>
-                <input asp-for="Input.Name" class="form-control" />
-                <span asp-validation-for="Input.Name" class="text-danger small"></span>
-            </div>
+            <section class="wz-panel" data-wizard-step="1" aria-labelledby="wz-h1">
+                <h2 id="wz-h1" class="wz-title">Restaurant</h2>
+                <p class="wz-help">The name guests see, and the hours the restaurant is open.</p>
 
-            <h2 class="h6 text-muted text-uppercase mb-3">First location</h2>
-
-            <div class="mb-3">
-                <label asp-for="Input.LocationName" class="form-label">Location name</label>
-                <input asp-for="Input.LocationName" class="form-control" placeholder="Main, Connaught Place, ..." />
-                <span asp-validation-for="Input.LocationName" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Input.Street" class="form-label"></label>
-                <input asp-for="Input.Street" class="form-control" />
-                <span asp-validation-for="Input.Street" class="text-danger small"></span>
-            </div>
-
-            <div class="row g-3 mb-3">
-                <div class="col-sm-6">
-                    <label asp-for="Input.City" class="form-label"></label>
-                    <input asp-for="Input.City" class="form-control" />
-                    <span asp-validation-for="Input.City" class="text-danger small"></span>
+                <div class="mb-3">
+                    <label asp-for="Input.Name" class="form-label"></label>
+                    <input asp-for="Input.Name" class="form-control" required />
+                    <span asp-validation-for="Input.Name" class="text-danger small"></span>
                 </div>
-                <div class="col-sm-6">
-                    <label asp-for="Input.State" class="form-label"></label>
-                    <input asp-for="Input.State" class="form-control" />
-                    <span asp-validation-for="Input.State" class="text-danger small"></span>
-                </div>
-            </div>
 
-            <div class="row g-3 mb-3">
-                <div class="col-sm-6">
-                    <label asp-for="Input.Country" class="form-label"></label>
-                    <input asp-for="Input.Country" class="form-control" />
-                    <span asp-validation-for="Input.Country" class="text-danger small"></span>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-8">
+                        <label asp-for="Input.Slug" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text small">/</span>
+                            <input asp-for="Input.Slug" class="form-control" maxlength="60" placeholder="from the name" />
+                        </div>
+                        <div class="form-text">Leave blank to make it from the name.</div>
+                        <span asp-validation-for="Input.Slug" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-4">
+                        <label asp-for="Input.TaxType" class="form-label"></label>
+                        <input asp-for="Input.TaxType" class="form-control" maxlength="20" required />
+                        <span asp-validation-for="Input.TaxType" class="text-danger small"></span>
+                    </div>
                 </div>
-                <div class="col-sm-6">
-                    <label asp-for="Input.ZipCode" class="form-label">Zip / postal code</label>
-                    <input asp-for="Input.ZipCode" class="form-control" maxlength="20" />
-                    <span asp-validation-for="Input.ZipCode" class="text-danger small"></span>
-                </div>
-            </div>
 
-            <div class="row g-3 mb-4">
-                <div class="col-sm-6">
-                    <label asp-for="Input.OpensAt" class="form-label"></label>
-                    <input asp-for="Input.OpensAt" type="time" class="form-control" />
-                    <span asp-validation-for="Input.OpensAt" class="text-danger small"></span>
+                <div class="form-check mb-3">
+                    <input asp-for="Input.IsOpen" class="form-check-input" />
+                    <label asp-for="Input.IsOpen" class="form-check-label"></label>
+                    <div class="form-text">Closed restaurants take no bookings or sign-ups. You can open them later.</div>
                 </div>
-                <div class="col-sm-6">
-                    <label asp-for="Input.ClosesAt" class="form-label"></label>
-                    <input asp-for="Input.ClosesAt" type="time" class="form-control" />
-                    <span asp-validation-for="Input.ClosesAt" class="text-danger small"></span>
-                </div>
-            </div>
 
-            <button type="submit" class="btn btn-brand btn-lg w-100">Create restaurant</button>
+                <div class="mb-3">
+                    <label asp-for="Input.OwnerName" class="form-label"></label>
+                    <input asp-for="Input.OwnerName" class="form-control" maxlength="150" required />
+                    <span asp-validation-for="Input.OwnerName" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.Phone" class="form-label"></label>
+                        <input asp-for="Input.Phone" type="tel" class="form-control" maxlength="15" />
+                        <span asp-validation-for="Input.Phone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Description" class="form-label"></label>
+                    <textarea asp-for="Input.Description" class="form-control" rows="2" maxlength="500"></textarea>
+                    <span asp-validation-for="Input.Description" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.OpensAt" class="form-label"></label>
+                        <input asp-for="Input.OpensAt" type="time" class="form-control" required />
+                        <span asp-validation-for="Input.OpensAt" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.ClosesAt" class="form-label"></label>
+                        <input asp-for="Input.ClosesAt" type="time" class="form-control" required />
+                        <span asp-validation-for="Input.ClosesAt" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.TaxPercent" class="form-label"></label>
+                        <input asp-for="Input.TaxPercent" type="number" step="0.01" min="0" max="28" class="form-control" required />
+                        <div class="form-text">Added to each food order. The tax type is set by DineBook.</div>
+                        <span asp-validation-for="Input.TaxPercent" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.SystemAccessFee" class="form-label"></label>
+                        <input asp-for="Input.SystemAccessFee" type="number" step="0.01" min="0" max="500" class="form-control" required />
+                        <div class="form-text">Added once to each food order, after the tax.</div>
+                        <span asp-validation-for="Input.SystemAccessFee" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="wz-panel" data-wizard-step="2" aria-labelledby="wz-h2" hidden>
+                <h2 id="wz-h2" class="wz-title">First location</h2>
+                <p class="wz-help">Where the restaurant is, and how guests and the bill reach it.</p>
+
+                <div class="mb-3">
+                    <label asp-for="Input.LocationName" class="form-label">Location name</label>
+                    <input asp-for="Input.LocationName" class="form-control" placeholder="Main, Connaught Place, ..." required />
+                    <span asp-validation-for="Input.LocationName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.LocationSlug" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text small">/…/</span>
+                        <input asp-for="Input.LocationSlug" class="form-control" maxlength="60" placeholder="from the location name" />
+                    </div>
+                    <div class="form-text">Leave blank to make it from the location name.</div>
+                    <span asp-validation-for="Input.LocationSlug" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.LocationPhone" class="form-label"></label>
+                    <input asp-for="Input.LocationPhone" type="tel" class="form-control" maxlength="15" />
+                    <span asp-validation-for="Input.LocationPhone" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.LocationEmail" class="form-label"></label>
+                    <input asp-for="Input.LocationEmail" type="email" class="form-control" placeholder="main@restaurant.example.com" required />
+                    <span asp-validation-for="Input.LocationEmail" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Street" class="form-label"></label>
+                    <input asp-for="Input.Street" class="form-control" required />
+                    <span asp-validation-for="Input.Street" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.City" class="form-label"></label>
+                        <input asp-for="Input.City" class="form-control" required />
+                        <span asp-validation-for="Input.City" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.State" class="form-label"></label>
+                        <input asp-for="Input.State" class="form-control" required />
+                        <span asp-validation-for="Input.State" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.Country" class="form-label"></label>
+                        <input asp-for="Input.Country" class="form-control" required />
+                        <span asp-validation-for="Input.Country" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.ZipCode" class="form-label">Zip / postal code</label>
+                        <input asp-for="Input.ZipCode" class="form-control" maxlength="20" required />
+                        <span asp-validation-for="Input.ZipCode" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="wz-panel" data-wizard-step="3" aria-labelledby="wz-h3" hidden>
+                <h2 id="wz-h3" class="wz-title">Booking settings</h2>
+                <p class="wz-help">Every location needs these before it takes bookings. The manager can change them later on the Tables page.</p>
+                <partial name="_LocationSettingsFields" model="settingsFields" />
+            </section>
+
+            <section class="wz-panel" data-wizard-step="4" aria-labelledby="wz-h4" hidden>
+                <h2 id="wz-h4" class="wz-title">Tables and menu</h2>
+                <p class="wz-help">The tables guests book, and the dishes they can order at this location. Tables are checked against the booking settings.</p>
+
+                <div class="mb-3">
+                    <label asp-for="Input.TablesText" class="form-label"></label>
+                    <textarea asp-for="Input.TablesText" class="form-control font-monospace" rows="5" maxlength="2000" required></textarea>
+                    <div class="form-text">One table per line: label, seats, and optionally "private" for a private dining room. Example: T1, 2 or PR1, 12, private.</div>
+                    <span asp-validation-for="Input.TablesText" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-0">
+                    <label asp-for="Input.MenuText" class="form-label"></label>
+                    <textarea asp-for="Input.MenuText" class="form-control font-monospace" rows="6" maxlength="4000"></textarea>
+                    <div class="form-text">One dish per line: category | dish | price | description (optional). Leave the category empty to list the dish under Other. The menu is optional.</div>
+                    <span asp-validation-for="Input.MenuText" class="text-danger small"></span>
+                </div>
+            </section>
+
+            <section class="wz-panel" data-wizard-step="5" aria-labelledby="wz-h5" hidden>
+                <h2 id="wz-h5" class="wz-title">Review and save</h2>
+                <p class="wz-help">Check the details. Saving creates the restaurant and its first location together.</p>
+                <dl class="wz-review" data-review></dl>
+            </section>
+
+            <div class="wz-nav">
+                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden>Back</button>
+                <span class="wz-spacer"></span>
+                <button type="button" class="btn btn-brand" data-wizard-next>Next</button>
+                <button type="submit" class="btn btn-brand" data-wizard-save hidden>Save restaurant and location</button>
+            </div>
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/wizard.js" asp-append-version="true" defer></script>
+}

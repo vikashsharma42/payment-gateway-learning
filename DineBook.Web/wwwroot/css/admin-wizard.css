@@ -1,0 +1,95 @@
+/* Admin wizard: new restaurant with its first location. Uses the site tokens from site.css. */
+
+.wz-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+}
+.wz-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
+  color: var(--muted-strong);
+  font-size: 0.9rem;
+  min-width: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.wz-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 1.9rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--subtle);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wz-step.is-current {
+  border-color: var(--brand);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--brand-ring, rgba(160, 74, 43, 0.12));
+}
+.wz-step.is-current .wz-step-num { background: var(--brand); color: #fff; }
+.wz-step.is-done { color: var(--ink); }
+.wz-step.is-done .wz-step-num { background: var(--success); color: #fff; }
+
+.wz-card { max-width: 46rem; }
+.wz-title { margin: 0 0 4px; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+.wz-help { margin: 0 0 1.1rem; font-size: 0.9rem; color: var(--muted-strong); }
+.wz-panel[hidden] { display: none !important; }
+.wz-panel { animation: wz-in 0.3s ease both; }
+
+.wz-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.wz-nav .btn[hidden] { display: none !important; }
+.wz-spacer { flex: 1 1 auto; }
+
+.wz-review {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+  background: var(--subtle);
+  overflow: hidden;
+}
+.wz-review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.wz-review-row:last-child { border-bottom: 0; }
+.wz-review-row dt { margin: 0; font-size: 0.86rem; font-weight: 600; color: var(--muted-strong); }
+.wz-review-row dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+@keyframes wz-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 767.98px) {
+  .wz-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wz-review-row { grid-template-columns: 1fr; gap: 2px; }
+  .wz-nav { flex-wrap: wrap; }
+  .wz-nav .btn { flex: 1 1 auto; }
+  .wz-spacer { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wz-panel { animation: none; }
+  .wz-step { transition: none; }
+}

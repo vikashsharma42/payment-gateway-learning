@@ -4,7 +4,7 @@ namespace DineBook.Payments.Gateway
 
     // OrderAmount and Currency are Cashfree's order_amount and order_currency. Callers compare them with the stored
     // payment before marking it paid. Null when the gateway did not report them, which callers treat as a mismatch.
-    public record PaymentStatusResult(string OrderId, CashfreeOrderStatus Status, decimal? OrderAmount = null, string Currency = null)
+    public record PaymentStatusResult(string OrderId, CashfreeOrderStatus Status, decimal? OrderAmount = null, string Currency = null, string RawJson = null)
     {
         public bool IsPaid => Status == CashfreeOrderStatus.Paid;
 
@@ -14,9 +14,11 @@ namespace DineBook.Payments.Gateway
     }
 
     // The successful Cashfree payment of an order: its transaction id and method (for example upi)
-    public record PaidPaymentDetails(string TransactionId, string PaymentMethod);
+    // RawJson is the payment object as Cashfree sent it
+    public record PaidPaymentDetails(string TransactionId, string PaymentMethod, string RawJson = null);
 
-    public record RefundResult(string RefundId, CashfreeRefundStatus Status)
+    // RawJson is the refund object as Cashfree sent it
+    public record RefundResult(string RefundId, CashfreeRefundStatus Status, string RawJson = null)
     {
         public bool IsSuccess => Status == CashfreeRefundStatus.Success;
     }

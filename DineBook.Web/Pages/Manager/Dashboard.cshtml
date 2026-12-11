@@ -2,7 +2,7 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Manager · Dashboard";
-    ViewData["PageCss"] = "~/css/manager-dashboard.css";
+    ViewData["PageCss"] = "~/css/manager-dashboard-v2.css";
 
     // Hours shown on the chart: from 10:00 to 23:00, or wider if a booking falls outside that
     var hourFrom = Math.Min(10, Enumerable.Range(0, 24).FirstOrDefault(h => Model.BookingsPerHour[h] > 0, 10));
@@ -12,95 +12,120 @@
 
 @if (Model.Workspace is null)
 {
-    <section class="ops-empty-state" aria-labelledby="unassigned-title">
-        <h1 id="unassigned-title" class="ops-empty-title">You are not assigned to a restaurant yet</h1>
-        <p class="ops-empty-text">Ask an admin to set your restaurant.</p>
+    <section class="mg-empty" aria-labelledby="unassigned-title">
+        <span class="mg-empty-icon" aria-hidden="true">🧭</span>
+        <h1 id="unassigned-title" class="mg-empty-title">You are not assigned to a restaurant yet</h1>
+        <p class="mg-muted mb-0">Ask an admin to set your restaurant.</p>
     </section>
 }
 else
 {
-    <header class="md-head">
-        <p class="md-kicker">Overview across all locations</p>
-        <h1 class="md-title">@Model.Workspace.Restaurant.Name</h1>
+    <header class="mg-head">
+        <div>
+            <p class="mg-kicker">Manager · Overview across all locations</p>
+            <h1 class="mg-title">@Model.Workspace.Restaurant.Name</h1>
+        </div>
     </header>
 
-    <section class="md-stats" aria-label="Key figures">
-        <div class="md-stat">
-            <p class="md-stat-label">Open locations</p>
-            <p class="md-stat-value">@Model.OpenLocationCount</p>
+    <section class="mg-stats" aria-label="Key figures">
+        <div class="mg-stat">
+            <span class="mg-stat-label">Open locations</span>
+            <span class="mg-stat-value">@Model.OpenLocationCount</span>
         </div>
-        <div class="md-stat">
-            <p class="md-stat-label">Tables</p>
-            <p class="md-stat-value">@Model.TableCount</p>
+        <div class="mg-stat">
+            <span class="mg-stat-label">Tables</span>
+            <span class="mg-stat-value">@Model.TableCount</span>
         </div>
-        <div class="md-stat">
-            <p class="md-stat-label">Dishes at @Model.Workspace.Current.Name</p>
-            <p class="md-stat-value">@Model.DishCount</p>
+        <div class="mg-stat">
+            <span class="mg-stat-label">Dishes at @Model.Workspace.Current.Name</span>
+            <span class="mg-stat-value">@Model.DishCount</span>
         </div>
-        <div class="md-stat">
-            <p class="md-stat-label">Bookings today</p>
-            <p class="md-stat-value">@Model.TodayBookingCount</p>
+        <div class="mg-stat">
+            <span class="mg-stat-label">Bookings today</span>
+            <span class="mg-stat-value">@Model.TodayBookingCount</span>
         </div>
-        <div class="md-stat md-stat--attention">
-            <p class="md-stat-label">Orders to serve</p>
-            <p class="md-stat-value">@Model.PlacedOrderCount</p>
+        <div class="mg-stat @(Model.PlacedOrderCount > 0 ? "is-attention" : "")">
+            <span class="mg-stat-label">Orders to serve</span>
+            <span class="mg-stat-value">@Model.PlacedOrderCount</span>
         </div>
     </section>
 
-    <section class="md-hours" aria-labelledby="hours-heading">
-        <h2 id="hours-heading">Bookings by start time today</h2>
-        <p class="md-hours-note">@Model.TodayBookingCount booking@(Model.TodayBookingCount == 1 ? "" : "s") across all locations.</p>
-        <div class="md-columns" role="list">
+    <section class="mg-panel mg-hours" aria-labelledby="hours-heading">
+        <div class="mg-panel-head">
+            <h2 id="hours-heading" class="mg-panel-title">Bookings by start time today</h2>
+            <p class="mg-muted mb-0">@Model.TodayBookingCount booking@(Model.TodayBookingCount == 1 ? "" : "s") across all locations.</p>
+        </div>
+        <div class="mg-columns" role="list">
             @for (var hour = hourFrom; hour <= hourTo; hour++)
             {
                 var count = Model.BookingsPerHour[hour];
                 var height = count * 100.0 / hourPeak;
-                <div class="md-col" role="listitem" aria-label="@hour:00, @count booking@(count == 1 ? "" : "s")">
-                    <span class="md-col-count">@(count > 0 ? count.ToString() : "")</span>
-                    <div class="md-col-bar @(count == 0 ? "is-empty" : "")" style="--h:@(count == 0 ? "2px" : height.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%"); --delay:@((hour - hourFrom) * 40)ms"></div>
-                    <span class="md-col-label">@hour.ToString("00")</span>
+                <div class="mg-col" role="listitem" aria-label="@hour:00, @count booking@(count == 1 ? "" : "s")">
+                    <span class="mg-col-count">@(count > 0 ? count.ToString() : "")</span>
+                    <div class="mg-col-bar @(count == 0 ? "is-empty" : "")" style="--h:@(count == 0 ? "2px" : height.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%"); --delay:@((hour - hourFrom) * 40)ms"></div>
+                    <span class="mg-col-label">@hour.ToString("00")</span>
                 </div>
             }
         </div>
     </section>
 
-    <div class="md-groups">
-        <section class="md-group" aria-labelledby="ops-heading">
-            <h2 id="ops-heading" class="md-group-title">Operations</h2>
-            <div class="md-links">
-                <a class="md-link" asp-page="/Manager/Reservations">
-                    <span class="md-link-name">Bookings</span>
-                    <span class="md-link-hint">Today's and upcoming reservations</span>
+    <div class="mg-groups">
+        <section class="mg-panel" aria-labelledby="ops-heading">
+            <h2 id="ops-heading" class="mg-panel-title">Operations</h2>
+            <div class="mg-links">
+                <a class="mg-link" asp-page="/Manager/Reservations">
+                    <span class="mg-link-icon" aria-hidden="true">📅</span>
+                    <span class="mg-link-text">
+                        <span class="mg-link-name">Bookings</span>
+                        <span class="mg-link-hint">Today's and upcoming reservations</span>
+                    </span>
+                    <span class="mg-link-arrow" aria-hidden="true">›</span>
                 </a>
-                <a class="md-link" asp-page="/Manager/Orders">
-                    <span class="md-link-name">Orders and payments</span>
-                    <span class="md-link-hint">Food orders and their payment status</span>
+                <a class="mg-link" asp-page="/Manager/Orders">
+                    <span class="mg-link-icon" aria-hidden="true">🧾</span>
+                    <span class="mg-link-text">
+                        <span class="mg-link-name">Orders and payments</span>
+                        <span class="mg-link-hint">Food orders and their payment status</span>
+                    </span>
+                    <span class="mg-link-arrow" aria-hidden="true">›</span>
                 </a>
             </div>
         </section>
 
-        <section class="md-group" aria-labelledby="setup-heading">
-            <h2 id="setup-heading" class="md-group-title">Setup</h2>
-            <div class="md-links">
-                <a class="md-link" asp-page="/Manager/Restaurant">
-                    <span class="md-link-name">Restaurant details</span>
-                    <span class="md-link-hint">Name, description and contact</span>
+        <section class="mg-panel" aria-labelledby="setup-heading">
+            <h2 id="setup-heading" class="mg-panel-title">Setup</h2>
+            <div class="mg-links">
+                <a class="mg-link" asp-page="/Manager/Restaurant">
+                    <span class="mg-link-icon" aria-hidden="true">🏠</span>
+                    <span class="mg-link-text">
+                        <span class="mg-link-name">Restaurant details</span>
+                        <span class="mg-link-hint">Name, description and contact</span>
+                    </span>
+                    <span class="mg-link-arrow" aria-hidden="true">›</span>
                 </a>
-                <a class="md-link" asp-page="/Manager/Restaurant/Charges">
-                    <span class="md-link-name">Tax and access fee</span>
-                    <span class="md-link-hint">Charges applied to food orders</span>
+                <a class="mg-link" asp-page="/Manager/Restaurant/Charges">
+                    <span class="mg-link-icon" aria-hidden="true">%</span>
+                    <span class="mg-link-text">
+                        <span class="mg-link-name">Tax and access fee</span>
+                        <span class="mg-link-hint">Charges applied to food orders</span>
+                    </span>
+                    <span class="mg-link-arrow" aria-hidden="true">›</span>
                 </a>
-                <a class="md-link" asp-page="/Manager/Locations">
-                    <span class="md-link-name">Locations</span>
-                    <span class="md-link-hint">Addresses, hours and booking rules</span>
+                <a class="mg-link" asp-page="/Manager/Tables">
+                    <span class="mg-link-icon" aria-hidden="true">🪑</span>
+                    <span class="mg-link-text">
+                        <span class="mg-link-name">Tables</span>
+                        <span class="mg-link-hint">Seats and table availability</span>
+                    </span>
+                    <span class="mg-link-arrow" aria-hidden="true">›</span>
                 </a>
-                <a class="md-link" asp-page="/Manager/Tables">
-                    <span class="md-link-name">Tables</span>
-                    <span class="md-link-hint">Seats and table availability</span>
-                </a>
-                <a class="md-link" asp-page="/Manager/Menu">
-                    <span class="md-link-name">Menu</span>
-                    <span class="md-link-hint">Categories and dishes</span>
+                <a class="mg-link" asp-page="/Manager/Menu">
+                    <span class="mg-link-icon" aria-hidden="true">🍛</span>
+                    <span class="mg-link-text">
+                        <span class="mg-link-name">Menu</span>
+                        <span class="mg-link-hint">Categories and dishes</span>
+                    </span>
+                    <span class="mg-link-arrow" aria-hidden="true">›</span>
                 </a>
             </div>
         </section>

@@ -16,7 +16,26 @@
 </nav>
 
 <h1 class="h2 mb-1">@Model.Restaurant.Name</h1>
-<p class="text-muted mb-4">Open @Model.Restaurant.OpensAt.ToString("HH:mm") to @Model.Restaurant.ClosesAt.ToString("HH:mm") · @Model.Restaurant.Locations.Count location(s)</p>
+<p class="text-muted mb-2">Open @Model.Restaurant.OpensAt.ToString("HH:mm") to @Model.Restaurant.ClosesAt.ToString("HH:mm") · @Model.Restaurant.Locations.Count location(s)</p>
+@if (string.IsNullOrWhiteSpace(Model.Restaurant.OwnerName))
+{
+    <div class="alert alert-warning py-2 mb-3" role="alert">This restaurant has no owner name yet. Add it below.</div>
+}
+<form method="post" asp-page-handler="SetOwner" class="d-flex flex-wrap gap-2 align-items-end mb-2" data-submit-once>
+    <div>
+        <label class="form-label small mb-1" for="owner-name">Owner name</label>
+        <input id="owner-name" name="ownerName" class="form-control form-control-sm" value="@Model.Restaurant.OwnerName" maxlength="150" required />
+    </div>
+    <button type="submit" class="btn btn-sm btn-outline-primary">Save owner</button>
+</form>
+
+<form method="post" asp-page-handler="SetRestaurantActive" class="mb-4" data-submit-once data-confirm-message="@(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "Close " + Model.Restaurant.Name + "? Guests cannot book while it is closed." : null)">
+    <input type="hidden" name="active" value="@(Model.Restaurant.Status != DineBook.Domain.Enums.RestaurantStatus.Active ? "true" : "false")" />
+    <button type="submit" class="btn btn-sm @(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "btn-outline-secondary" : "btn-outline-success")">
+        @(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "Close restaurant" : "Reopen restaurant")
+    </button>
+    <span class="small text-muted ms-2">@(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "Open for bookings" : "Closed to guests")</span>
+</form>
 
 <section class="setup-progress" aria-label="Setup progress">
     <div class="setup-ring" style="--p:@setupPct" role="img" aria-label="Setup @setupDone of 3 steps done">
@@ -78,7 +97,27 @@
                     {
                         <br /><span>☎ @Model.SelectedLocation.Phone</span>
                     }
+                    @if (!string.IsNullOrEmpty(Model.SelectedLocation.Email))
+                    {
+                        <br /><span>✉ @Model.SelectedLocation.Email</span>
+                    }
                 </address>
+                <form method="post" asp-page-handler="UpdateLocationContact" class="row g-2 align-items-end mb-3" data-submit-once>
+                    <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                    <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
+                    <div class="col-sm-5">
+                        <label class="form-label small mb-1" for="loc-phone">Location phone</label>
+                        <input id="loc-phone" name="phone" type="tel" class="form-control form-control-sm" value="@Model.SelectedLocation.Phone" maxlength="15" />
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label small mb-1" for="loc-email">Location email</label>
+                        <input id="loc-email" name="email" type="email" class="form-control form-control-sm" value="@Model.SelectedLocation.Email" maxlength="254" required />
+                    </div>
+                    <div class="col-sm-2">
+                        <button type="submit" class="btn btn-sm btn-outline-primary w-100">Save contact</button>
+                    </div>
+                </form>
+
                 <form method="post" asp-page-handler="SetLocationActive" data-submit-once data-confirm-message="@(Model.SelectedLocation.IsActive ? "Close " + Model.SelectedLocation.Name + "? You can reopen it later." : null)">
                 <input type="hidden" name="LocationId" value="@Model.LocationId" />
                     <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
@@ -86,6 +125,26 @@
                     <button type="submit" class="btn btn-sm @(Model.SelectedLocation.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
                         @(Model.SelectedLocation.IsActive ? "Close location" : "Reopen location")
                     </button>
+                </form>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+                @if (!Model.SelectedLocation.IsDefault && Model.SelectedLocation.IsActive)
+                {
+                    <form method="post" asp-page-handler="SetDefaultLocation" data-submit-once>
+                        <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                        <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Make default location</button>
+                    </form>
+                }
+                <form method="post" asp-page-handler="ChangeLocationSlug" class="d-flex gap-2 align-items-end" data-submit-once>
+                    <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                    <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
+                    <div>
+                        <label class="form-label small mb-1" for="admin-location-slug">Web address</label>
+                        <input id="admin-location-slug" name="slug" class="form-control form-control-sm" value="@Model.SelectedLocation.Slug" maxlength="60" required />
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Save address</button>
                 </form>
             </div>
         }
@@ -98,12 +157,16 @@
                 <div class="row g-2 mb-2">
                     <div class="col-md-6"><label asp-for="NewLocation.Name" class="form-label">Location name</label><input asp-for="NewLocation.Name" class="form-control" maxlength="100" /></div>
                     <div class="col-md-6"><label asp-for="NewLocation.Phone" class="form-label">Phone (optional)</label><input asp-for="NewLocation.Phone" class="form-control" maxlength="15" /></div>
+                    <div class="col-md-6"><label asp-for="NewLocation.Email" class="form-label">Email</label><input asp-for="NewLocation.Email" type="email" class="form-control" maxlength="254" /></div>
                     <div class="col-md-12"><label asp-for="NewLocation.Street" class="form-label">Street</label><input asp-for="NewLocation.Street" class="form-control" maxlength="200" /></div>
                     <div class="col-md-4"><label asp-for="NewLocation.City" class="form-label">City</label><input asp-for="NewLocation.City" class="form-control" maxlength="100" /></div>
                     <div class="col-md-4"><label asp-for="NewLocation.State" class="form-label">State</label><input asp-for="NewLocation.State" class="form-control" maxlength="100" /></div>
                     <div class="col-md-4"><label asp-for="NewLocation.Country" class="form-label">Country</label><input asp-for="NewLocation.Country" class="form-control" maxlength="100" /></div>
                     <div class="col-md-4"><label asp-for="NewLocation.ZipCode" class="form-label">Zip / postal code</label><input asp-for="NewLocation.ZipCode" class="form-control" maxlength="20" /></div>
                 </div>
+                <h3 class="h6 text-muted text-uppercase mt-3 mb-2">Booking settings for this location</h3>
+                @{ var newLocationSettings = new DineBook.Web.Models.LocationSettingsFields("NewLocation.Settings", Model.NewLocation.Settings); }
+                <partial name="_LocationSettingsFields" model="newLocationSettings" />
                 <button type="submit" class="btn btn-outline-primary">Add location</button>
             </form>
         </details>

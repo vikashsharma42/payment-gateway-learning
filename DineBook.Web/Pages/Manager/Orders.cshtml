@@ -2,18 +2,31 @@
 @model OrdersModel
 @{
     ViewData["Title"] = "Manager · Orders and payments";
-    ViewData["PageCss"] = "~/css/ops-board.css";
+    ViewData["PageCss"] = "~/css/ops-v2.css";
 }
 
-<h1 class="h2 mb-4">Orders and payments</h1>
+<header class="ops-head">
+    <div>
+        <p class="ops-kicker">Manager</p>
+        <h1 class="ops-title">Orders and payments</h1>
+        <p class="ops-sub">Food orders across all locations, with their payment status.</p>
+    </div>
+</header>
 
 @if (Model.Workspace is null)
 {
-    <div class="card p-4 text-center text-muted">You are not assigned to a restaurant yet.</div>
+    <section class="ops-empty">
+        <span class="ops-empty-icon" aria-hidden="true">🧭</span>
+        <p class="ops-empty-title">You are not assigned to a restaurant yet.</p>
+    </section>
 }
 else if (Model.AllOrders.TotalCount == 0)
 {
-    <p class="text-muted">No food orders yet. They'll appear here as guests order.</p>
+    <section class="ops-empty">
+        <span class="ops-empty-icon" aria-hidden="true">🧾</span>
+        <p class="ops-empty-title">No food orders yet.</p>
+        <p class="ops-muted mb-0">They'll appear here as guests order.</p>
+    </section>
 }
 else
 {
@@ -28,8 +41,9 @@ else
         }
         <span class="ops-strip-note">Counts for this page only.</span>
     </div>
-    <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm ops-board">
+
+    <div class="ops-card table-responsive">
+        <table class="table align-middle mb-0 ops-table">
             <thead>
                 <tr>
                     <th scope="col">Order</th>
@@ -45,18 +59,18 @@ else
                 @foreach (var order in Model.AllOrders.Items)
                 {
                     <tr data-status="@order.Status" style="--delay:@(Math.Min(orderRow, 15) * 40)ms">
-                        <td><code>@order.OrderNo</code></td>
-                        <td>@order.Reservation?.Table?.Location · @order.Reservation?.Table?.Label</td>
-                        <td>@order.Reservation?.CustomerName</td>
-                        <td class="text-end">@DineBook.Web.Helpers.Money.Inr(order.BillFor(Model.Workspace.Restaurant).Total.Amount)</td>
-                        <td>
+                        <td data-label="Order"><code>@order.OrderNo</code></td>
+                        <td data-label="Location · table">@order.Reservation?.Table?.Location · @order.Reservation?.Table?.Label</td>
+                        <td data-label="Guest">@order.Reservation?.CustomerName</td>
+                        <td data-label="Total" class="text-end ops-money">@DineBook.Web.Helpers.Money.Inr(order.BillFor(Model.Workspace.Restaurant).Total.Amount)</td>
+                        <td data-label="Status">
                             <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>
                             <span class="badge @(order.IsPaid ? "text-bg-success" : "text-bg-warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
                         </td>
-                        <td class="text-end">
+                        <td class="ops-actions">
                             @if (order.Status == DineBook.Domain.Enums.OrderStatus.Placed)
                             {
-                                <div class="d-flex gap-1 justify-content-end">
+                                <div class="ops-actions-row">
                                     <form method="post" asp-page-handler="Serve" data-submit-once>
                                         <input type="hidden" name="orderId" value="@order.Id" />
                                         <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
