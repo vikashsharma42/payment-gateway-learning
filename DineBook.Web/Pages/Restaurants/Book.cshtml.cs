@@ -243,7 +243,8 @@ namespace DineBook.Web.Pages.Restaurants
                 var account = await _customers.FindProfileAsync(CurrentUserId, ct)
                     ?? throw new DomainException("Please sign in again.");
 
-                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Customer/Reservations";
+                // After paying the advance, Cashfree returns the guest to this booking, not to My dining
+                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}{DetailsUrl(reservation)}";
                 var session = await _payments.CreateDepositAsync(
                     reservation.Code, account.Email, account.Phone, returnUrl, Guid.NewGuid().ToString("N"), ct);
 

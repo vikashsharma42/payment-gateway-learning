@@ -12,6 +12,13 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.SpecialRequests).HasMaxLength(200).IsRequired();
             builder.Property(x => x.CreatedBy).IsRequired();
             builder.Property(x => x.UpdatedBy).IsRequired();
+            builder.Property(x => x.ClientRequestId).HasMaxLength(64);
+
+            // One account cannot save two bookings for the same attempt (see ReservationService.BookAsync)
+            builder.HasIndex(x => new { x.ApplicationUserId, x.ClientRequestId })
+                .IsUnique()
+                .HasFilter("[ClientRequestId] IS NOT NULL")
+                .HasDatabaseName("UX_Reservation_User_ClientRequest");
 
             // Timing limits fixed when the booking is made (see Reservation)
             builder.Property(x => x.ChangeCutoffHours).IsRequired().HasDefaultValue(2);

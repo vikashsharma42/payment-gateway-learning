@@ -129,6 +129,28 @@
         });
     }
 
+    // ---- Cashfree SDK ----
+    // Loads the SDK on demand if the page has not loaded it yet, so confirm never falls back to the details page.
+    var CASHFREE_SRC = "https://sdk.cashfree.com/js/v3/cashfree.js";
+    function loadCashfree() {
+        if (typeof Cashfree !== "undefined") {
+            return Promise.resolve();
+        }
+        return new Promise(function (resolve, reject) {
+            var script = document.querySelector('script[src="' + CASHFREE_SRC + '"]');
+            if (!script) {
+                script = document.createElement("script");
+                script.src = CASHFREE_SRC;
+                script.async = true;
+                document.head.appendChild(script);
+            }
+            script.addEventListener("load", function () { resolve(); });
+            script.addEventListener("error", function () {
+                reject(new Error("The payment library did not load. Refresh the page and try again."));
+            });
+        });
+    }
+
     // ---- Confirm and pay ----
     // Confirm on a booking with a deposit: the server books the table and starts the Cashfree payment (JSON),
     // then Cashfree's checkout opens on this page. No separate deposit page.
@@ -185,28 +207,25 @@
                     window.location.assign(data.redirect);
                     return;
                 }
-                if (typeof Cashfree === "undefined") {
-                    window.location.assign(data.detailsUrl);
-                    return;
-                }
-
                 setBusy(true, "Opening secure checkout…");
-                var cashfree = Cashfree({ mode: data.mode });
-                return cashfree
-                    .checkout({ paymentSessionId: data.sessionId, redirectTarget: "_self" })
-                    .then(function (result) {
-                        // The SDK reports a failure in the result. Show it on this page.
-                        if (result && result.error) {
-                            throw new Error(result.error.message || "Could not open checkout. Pay the deposit from My dining.");
-                        }
-                        // With redirectTarget "_self" the browser is already moving to Cashfree's page. Do not navigate
-                        // here: that would overwrite the payment redirect and land the guest on My dining.
-                        if (result && result.redirect) {
-                            return;
-                        }
-                        // Checkout closed without going to Cashfree: the table stays booked and unpaid until the deposit is paid
-                        fail("Payment was not completed. Your table is booked. Pay the deposit from My dining.");
-                    });
+                // Straight to Cashfree: the SDK is loaded now if the page did not load it yet. No details page in between.
+                return loadCashfree().then(function () {
+                    var cashfree = Cashfree({ mode: data.mode });
+                    return cashfree
+                        .checkout({ paymentSessionId: data.sessionId, redirectTarget: "_self" })
+                        .then(function (result) {
+                            // The SDK reports a failure in the result. Show it on this page.
+                            if (result && result.error) {
+                                throw new Error(result.error.message || "Could not open checkout. Pay the deposit from My dining.");
+                            }
+                            // With redirectTarget "_self" the browser is already moving to Cashfree's page. Do not navigate here.
+                            if (result && result.redirect) {
+                                return;
+                            }
+                            // Checkout closed without going to Cashfree: the table stays booked and unpaid until the deposit is paid
+                            fail("Payment was not completed. Your table is booked. Pay the deposit from My dining.");
+                        });
+                });
             })
             .catch(function (error) {
                 fail(

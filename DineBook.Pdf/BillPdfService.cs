@@ -92,16 +92,33 @@ namespace DineBook.Pdf
                     line));
             }
 
-            var payments = orders
-                .SelectMany(o => o.Payments
-                    .Where(p => p.Status == PaymentStatus.Paid)
-                    .Select(p => new BillPaymentModel(
-                        p.PaidDateTime.HasValue ? ToIndia(p.PaidDateTime.Value) : (DateTime?)null,
-                        o.OrderNo,
-                        PaymentMethodText(p.PaymentMethod, p.Amount.Amount),
-                        p.TransactionId ?? "Not received from gateway",
-                        p.Amount.Amount,
-                        p.AdvanceApplied)))
+            // Booking deposit: a payment with no food order, taken when the booking was made. It is listed here,
+            // otherwise the advance never appears under Payments received.
+            var deposits = await _db.Payments.AsNoTracking().IgnoreQueryFilters()
+                .Where(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Paid)
+                .OrderBy(p => p.PaidDateTime)
+                .ToListAsync(ct);
+
+            var depositRows = deposits.Select(p => new BillPaymentModel(
+                p.PaidDateTime.HasValue ? ToIndia(p.PaidDateTime.Value) : (DateTime?)null,
+                "Booking deposit",
+                PaymentMethodText(p.PaymentMethod, p.Amount.Amount),
+                p.TransactionId ?? "Not received from gateway",
+                0m,
+                p.Amount.Amount));
+
+            // Food payments: the deposit used for an order is shown once, on the deposit row above
+            var orderRows = orders.SelectMany(o => o.Payments
+                .Where(p => p.Status == PaymentStatus.Paid)
+                .Select(p => new BillPaymentModel(
+                    p.PaidDateTime.HasValue ? ToIndia(p.PaidDateTime.Value) : (DateTime?)null,
+                    o.OrderNo,
+                    PaymentMethodText(p.PaymentMethod, p.Amount.Amount),
+                    p.TransactionId ?? "Not received from gateway",
+                    p.Amount.Amount,
+                    0m)));
+
+            var payments = depositRows.Concat(orderRows)
                 .OrderBy(p => p.PaidAt)
                 .ToList();
 

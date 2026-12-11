@@ -173,18 +173,40 @@ namespace DineBook.Application.Services
             var tables = TablesFor(restaurant, location.Id);
             var kind = bookingPolicy.KindFor(request.Guests);
 
+            Reservation reservation = null;
+
+            // SQL Server retry execution strategy
             var strategy = _db.Database.CreateExecutionStrategy();
 
-            return await strategy.ExecuteAsync(async () =>
+            await strategy.ExecuteAsync(async () =>
             {
-                // ReadCommitted: the restaurant lock below does the serializing, not the isolation level
+                // Transaction must be created inside the execution strategy.
                 await using var transaction = _db.Database.IsRelational()
                     ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
                     : null;
 
-                // First step inside the transaction: one booking (or party change) per restaurant at a time.
-                // Every read below happens after this lock, so it sees the latest committed bookings.
+                // Serializes bookings for this restaurant. Must run before any read in this transaction.
                 await BookingRowLock.LockRestaurantAsync(_db, restaurant.Id, ct);
+
+                // Same attempt sent again (double submit or retry): return the booking it already made.
+                // The time and party must match too, so a changed choice is checked as a new booking.
+                if (!string.IsNullOrWhiteSpace(request.ClientRequestId))
+                {
+                    var earlier = await _db.Reservations.AsNoTracking()
+                        .FirstOrDefaultAsync(r => r.ApplicationUserId == customer.Id
+                                                  && r.ClientRequestId == request.ClientRequestId
+                                                  && r.StartsAt == request.StartsAt
+                                                  && r.Guests == request.Guests, ct);
+
+                    if (earlier is not null)
+                    {
+                        if (transaction is not null)
+                            await transaction.CommitAsync(ct);
+
+                        reservation = earlier;
+                        return;
+                    }
+                }
 
                 var existing = await LoadBlockingAsync(
                     restaurant.Id,
@@ -193,7 +215,8 @@ namespace DineBook.Application.Services
                     ct);
 
                 // One booking per time for this guest. Overlapping bookings at any location of this restaurant are refused too.
-                // A booking still awaiting its deposit counts only inside the deposit window; after that it is stale.
+                // A booking still awaiting its deposit counts only inside the deposit window; after that it is stale
+                // The deposit window of each pending booking is its own (see ReservationRules.HoldsTable)
                 var nowUtc = DateTimeOffset.UtcNow;
                 var guestBookings = (await _db.Reservations.AsNoTracking()
                     .Where(r => r.ApplicationUserId == customer.Id
@@ -242,6 +265,8 @@ namespace DineBook.Application.Services
                     bookingPolicy.DepositWindowMinutes,
                     bookingPolicy.MaxDepositRetries);
 
+                newReservation.AssignClientRequestId(request.ClientRequestId);
+
                 // A new booking is confirmed at once when its table is free. With a deposit, it waits for payment:
                 // it is confirmed, and the table is kept, only when the deposit is paid.
                 if (quote.RequiresAdvance)
@@ -271,9 +296,16 @@ namespace DineBook.Application.Services
                 if (transaction is not null)
                     await transaction.CommitAsync(ct);
 
-                return newReservation;
+                reservation = newReservation;
             });
+
+            // A booking awaiting its deposit is confirmed, and emailed, only when the deposit is paid (see PaymentService)
+            if (reservation.Status != ReservationStatus.Confirmed)
+                return reservation;
+
+            return reservation;
         }
+
         public Task<Reservation> FindByCodeAsync(string code, CancellationToken ct = default)
         {
             var normalized = (code ?? string.Empty).Trim().ToUpperInvariant();
@@ -367,7 +399,7 @@ namespace DineBook.Application.Services
         }
 
         // Signed-in customer changes the party size and/or special requests of their own booking.
-        // A new party size picks a free table in the same location. The restaurant lock serializes it with new bookings.
+        // A new party size picks a free table in the same location. The check and save run in a serializable transaction.
         public async Task<Reservation> UpdateOwnBookingAsync(long customerId, string code, int guests, string specialRequests, CancellationToken ct = default)
         {
             var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
@@ -414,7 +446,7 @@ namespace DineBook.Application.Services
                     ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
                     : null;
 
-                // Same restaurant lock as BookAsync, taken before any read
+                // Same restaurant-level lock as BookAsync, so party changes and new bookings cannot deadlock
                 await BookingRowLock.LockRestaurantAsync(_db, restaurant.Id, ct);
 
                 if (partyChanged)
@@ -430,7 +462,9 @@ namespace DineBook.Application.Services
 
                     var selectedTables = ReservationRules.PickTables(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes, ReservationKind.Standard, DateTimeOffset.UtcNow);
                     if (selectedTables.Count == 0)
+                    {
                         throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");
+                    }
 
                     reservation.ChangeParty(
                         guests,
@@ -451,6 +485,7 @@ namespace DineBook.Application.Services
 
             return reservation;
         }
+
         // Occupancy comes from the bookings that are seated now, not from one global flag on the table
         public async Task SeatAsync(long restaurantId, long reservationId, CancellationToken ct = default)
         {
