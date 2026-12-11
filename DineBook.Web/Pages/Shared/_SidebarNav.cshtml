@@ -24,6 +24,13 @@
             <a class="brand" asp-page="@(role == DineBook.Domain.Enums.UserRole.Admin ? "/Admin/Dashboard" : "/Staff/Dashboard")">
                 <span class="brand-mark">@Icons.Svg("utensils", 16)</span>DineBook
             </a>
+            @if (role == UserRole.Admin)
+            {
+                <button type="button" id="sidebar-collapse" class="sidebar-collapse d-none d-lg-inline-flex" aria-controls="app-sidebar"
+                        aria-expanded="true" aria-label="Hide sidebar" title="Hide sidebar">
+                    <span aria-hidden="true">&lsaquo;</span>
+                </button>
+            }
             <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close menu"></button>
         </div>
 

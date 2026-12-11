@@ -2,6 +2,18 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin sidebar, required marks, schema NOT NULL and 2026-12 scripts removed (2026-12-11)
+
+- **Built:** No (no .NET SDK in the agent environment). **Tested:** No. The two new scripts pass `node --check`; the SQL was not run against SQL Server.
+- **Change:**
+  - Admin sidebar: fixed to the window height on desktop with its own scroll (`site.css` / `chrome.css`, `body.admin-shell`). A new button hides it and the topbar button shows it again; the choice is kept in the browser (`wwwroot/js/sidebar-toggle.js`). Phones keep the offcanvas menu.
+  - "New restaurant" removed from the admin dashboard (`Admin/Dashboard.cshtml`). It stays on the restaurant list pages (`Admin/Index.cshtml` and `Admin/Restaurants/Index.cshtml`).
+  - Required fields: a red `*` on the label of every field with the `required` attribute, `aria-required`, or a server `[Required]` rule (`wwwroot/js/required-marks.js`, runs on every page and after navigation).
+  - Schema (`DB-Schema/ddd-domain-migration.sql`): text the domain always fills is `NOT NULL` (restaurant phone, email, description, owner name; location phone; menu and order text; special requests) and so are `CreatedBy` and `UpdatedBy`. `Restaurant.Email` and `OwnerName` and the Cashfree raw-response columns on `Payment` are added. The domain constructor sets these fields to an empty string, and the EF configurations mark them required.
+  - The eight `2026-12-*.sql` upgrade scripts are deleted. Their changes are in the domain script.
+- **Upgrade:** the domain script is for a new database only. An existing database must be rebuilt, or its rows backfilled, before the `NOT NULL` columns can be added. Restaurants without an owner name or email will need one.
+- **Schema:** yes, see above.
+
 ## Booking page: UI class renames and UI notes (2026-12-10)
 
 - **Built:** No. **Tested:** No, run on local dev. Checked in Chromium with sample markup (not the live server): no horizontal scroll at 390/768/1280 px, cart rows do not overlap, Place order stays visible while scrolling, no console errors.

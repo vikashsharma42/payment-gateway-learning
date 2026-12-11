@@ -9,6 +9,9 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Location> builder)
         {
             builder.ToTable(nameof(Location));
+            builder.Property(x => x.Phone).HasMaxLength(15).IsRequired();
+            builder.Property(x => x.CreatedBy).IsRequired();
+            builder.Property(x => x.UpdatedBy).IsRequired();
 
             // A location's web address is unique within its restaurant, not globally
             builder.HasIndex(x => new { x.RestaurantId, x.Slug }).IsUnique();

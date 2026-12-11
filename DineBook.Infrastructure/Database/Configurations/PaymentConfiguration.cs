@@ -9,6 +9,8 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Payment> builder)
         {
             builder.ToTable(nameof(Payment));
+            builder.Property(x => x.CreatedBy).IsRequired();
+            builder.Property(x => x.UpdatedBy).IsRequired();
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
             builder.Property(x => x.FailureReason).HasConversion<string>().HasMaxLength(20);
 

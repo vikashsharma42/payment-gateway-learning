@@ -9,6 +9,9 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Reservation> builder)
         {
             builder.ToTable(nameof(Reservation));
+            builder.Property(x => x.SpecialRequests).HasMaxLength(200).IsRequired();
+            builder.Property(x => x.CreatedBy).IsRequired();
+            builder.Property(x => x.UpdatedBy).IsRequired();
 
             // Timing limits fixed when the booking is made (see Reservation)
             builder.Property(x => x.ChangeCutoffHours).IsRequired().HasDefaultValue(2);

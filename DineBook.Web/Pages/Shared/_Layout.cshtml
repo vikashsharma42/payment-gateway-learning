@@ -84,6 +84,14 @@
                         <span class="menu-icon" aria-hidden="true">☰</span>
                         <span>Menu</span>
                     </button>
+                    @if (isAdminShell)
+                    {
+                        <button class="btn btn-menu sidebar-open" id="sidebar-open" type="button" aria-controls="app-sidebar"
+                                aria-label="Show sidebar" title="Show sidebar">
+                            <span aria-hidden="true">&rsaquo;</span>
+                            <span>Menu</span>
+                        </button>
+                    }
                     <span class="topbar-context">DineBook workspace</span>
                     <span class="secure-badge">Secure workspace</span>
                 </header>
@@ -181,6 +189,8 @@
     <script src="~/js/celebrate.js" asp-append-version="true" defer></script>
     <script src="~/js/ux.js" asp-append-version="true" defer></script>
     <script src="~/js/phone-field.js" asp-append-version="true" defer></script>
+    <script src="~/js/required-marks.js" asp-append-version="true" defer></script>
+    <script src="~/js/sidebar-toggle.js" asp-append-version="true" defer></script>
     @if (shellNav)
     {
         <script src="~/lib/htmx/htmx.min.js" asp-append-version="true" defer></script>

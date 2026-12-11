@@ -122,15 +122,15 @@ namespace DineBook.Web.Pages.Customer
                 return RedirectToPage("/Customer/Reservations");
             }
 
-            // Failed or ended: free the slot, then go back to the booking
-            await _payments.ReleaseIfNotPaidAsync(payment.GatewayOrderId, ct);
-
+            // Failed or ended. A deposit keeps its booking and the customer stays on it, with the Pay button
+            // still there, so the payment can be tried again (a retry starts a new deposit attempt).
             if (isDeposit && hasBooking)
             {
-                ToastError("Payment was not completed, so your table was released. Please book again.");
-                return RedirectToPage("/Restaurants/Book", new { slug = links.RestaurantSlug, locationSlug = links.LocationSlug });
+                ToastError("Payment was not completed, so your table is not booked yet. Please try the payment again.");
+                return RedirectToPage("/Reservations/Details", new { slug = links.RestaurantSlug, locationSlug = links.LocationSlug, code = links.ReservationCode });
             }
 
+            await _payments.ReleaseIfNotPaidAsync(payment.GatewayOrderId, ct);
             ToastError("Payment was not completed. Your order is still unpaid.");
             return RedirectToPage("/Customer/Reservations");
         }

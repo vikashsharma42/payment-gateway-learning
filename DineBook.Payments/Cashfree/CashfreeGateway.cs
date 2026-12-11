@@ -88,11 +88,12 @@ namespace DineBook.Payments.Cashfree
             return cf.GetString()!;
         }
 
-        // GET /orders/{cf_order_id}/payments: the payment_status of every attempt on the order
+        // GET /orders/{order_id}/payments: the payment_status of every attempt on the order
         public async Task<IReadOnlyList<CashfreeAttemptStatus>> GetPaymentAttemptStatusesAsync(string orderId, CancellationToken ct = default)
         {
-            var cfOrderId = await ResolveCfOrderIdAsync(orderId, ct);
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{cfOrderId}/payments");
+            // The payments endpoint takes the merchant order id (the same id used for GET /orders/{id}).
+            // The numeric cf_order_id gives "order_not_found" here.
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}/payments");
             AddHeaders(req);
 
             using var res = await _http.SendAsync(req, ct);
@@ -129,11 +130,12 @@ namespace DineBook.Payments.Cashfree
             return new PaymentStatusResult(orderId, status);
         }
 
-        // GET /orders/{cf_order_id}/payments: the first successful payment's cf_payment_id and payment_group
+        // GET /orders/{order_id}/payments: the first successful payment's cf_payment_id and payment_group
         public async Task<PaidPaymentDetails> GetPaidPaymentAsync(string orderId, CancellationToken ct = default)
         {
-            var cfOrderId = await ResolveCfOrderIdAsync(orderId, ct);
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{cfOrderId}/payments");
+            // The payments endpoint takes the merchant order id (the same id used for GET /orders/{id}).
+            // The numeric cf_order_id gives "order_not_found" here.
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}/payments");
             AddHeaders(req);
 
             using var res = await _http.SendAsync(req, ct);

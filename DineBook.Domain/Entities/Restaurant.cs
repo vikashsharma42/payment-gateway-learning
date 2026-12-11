@@ -35,6 +35,10 @@ namespace DineBook.Domain.Entities
             TaxPercent = DefaultTaxPercent;
             SystemAccessFee = DefaultSystemAccessFee;
             TaxType = "GST";
+            Phone = string.Empty;
+            Description = string.Empty;
+            Email = string.Empty;
+            OwnerName = string.Empty;
         }
 
         public string Name { get; private set; }
