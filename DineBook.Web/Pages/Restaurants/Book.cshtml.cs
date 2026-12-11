@@ -62,6 +62,10 @@ namespace DineBook.Web.Pages.Restaurants
 
         public decimal CancellationFee => Deposit.CancellationCharge;
 
+        // One ID per booking attempt. The form sends it with every submit, so a repeat cannot book twice.
+        [BindProperty]
+        public string BookingAttemptId { get; set; }
+
         // Restaurant and location from the address
         [BindProperty(SupportsGet = true)]
         public string Slug { get; set; }
@@ -267,7 +271,8 @@ namespace DineBook.Web.Pages.Restaurants
             Input.StartsAt,
             Input.Guests,
             (Input.SpecialRequests ?? string.Empty).Trim(),
-            SelectedLocation.Id);
+            SelectedLocation.Id,
+            BookingAttemptId);
 
         private static JsonResult JsonError(string message, int statusCode) =>
             new(new { error = message }) { StatusCode = statusCode };
@@ -285,6 +290,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return false;
 
             Policy = await _reservations.GetBookingPolicyAsync(Restaurant.Id, SelectedLocation.Id, ct);
+            BookingAttemptId ??= Guid.NewGuid().ToString("N");
             return true;
         }
 

@@ -72,5 +72,6 @@ namespace DineBook.Application.Services.Interface
         DateTime StartsAt,
         int Guests,
         string SpecialRequests,
-        long? LocationId = null);
+        long? LocationId = null,
+        string ClientRequestId = null);
 }

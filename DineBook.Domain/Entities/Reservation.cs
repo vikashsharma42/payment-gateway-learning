@@ -99,6 +99,14 @@ namespace DineBook.Domain.Entities
         // Booking code the customer uses to view or cancel the booking
         public string Code { get; private set; }
 
+        // Set once per booking attempt by the client. A repeat of the same attempt returns the booking it made,
+        // instead of being refused as a duplicate.
+        public string ClientRequestId { get; private set; }
+
+        public void AssignClientRequestId(string clientRequestId) =>
+            ClientRequestId = string.IsNullOrWhiteSpace(clientRequestId) ? null : clientRequestId.Trim();
+
+
         public long RestaurantId { get; internal set; }
 
         public long ApplicationUserId { get; private set; }

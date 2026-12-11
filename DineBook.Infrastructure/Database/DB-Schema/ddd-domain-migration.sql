@@ -284,6 +284,7 @@ BEGIN TRY
         ChangeCutoffHours  INT            NOT NULL CONSTRAINT DF_Reservation_ChangeCutoffHours DEFAULT 2,
         DepositWindowMinutes INT          NOT NULL CONSTRAINT DF_Reservation_DepositWindowMinutes DEFAULT 30,
         MaxDepositRetries  INT            NOT NULL CONSTRAINT DF_Reservation_MaxDepositRetries DEFAULT 2,
+        ClientRequestId   NVARCHAR(64)   NULL,
         CreatedDateTime   DATETIMEOFFSET NOT NULL,
         CreatedBy         NVARCHAR(256)  NOT NULL,
         UpdatedDateTime   DATETIMEOFFSET NOT NULL,
@@ -302,6 +303,7 @@ BEGIN TRY
     CREATE UNIQUE INDEX IX_Reservation_Code ON dbo.Reservation (Code);
     CREATE INDEX IX_Reservation_Restaurant_StartsAt ON dbo.Reservation (RestaurantId, StartsAt);
     CREATE INDEX IX_Reservation_ApplicationUserId ON dbo.Reservation (ApplicationUserId);
+    CREATE UNIQUE INDEX UX_Reservation_User_ClientRequest ON dbo.Reservation (ApplicationUserId, ClientRequestId) WHERE ClientRequestId IS NOT NULL;
 
     /* ReservationTable: the tables a booking holds. A party can hold combined tables. TableId on Reservation is the main table. */
     CREATE TABLE dbo.ReservationTable
