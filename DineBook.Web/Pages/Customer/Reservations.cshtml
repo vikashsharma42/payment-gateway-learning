@@ -21,7 +21,7 @@
 {
     <section class="dn-empty">
         <span class="dn-empty-icon" aria-hidden="true">🍽️</span>
-        <h2 class="dn-empty-title">Nothing here yet</h2>
+        <h2 class="dn-empty-title">No reservations yet</h2>
         <p class="dn-sub mb-3">When you book a table, it and any food you order will show up here.</p>
         <a class="btn btn-brand" asp-page="/Customer/Index">Book a table</a>
     </section>
@@ -110,7 +110,7 @@ else
                         <span class="visually-hidden">@booking.StartsAt.ToString("dddd, dd MMMM yyyy") at </span>
                         <strong>@booking.StartsAt.ToString("h:mm tt")</strong>
                         <span class="dn-dot" aria-hidden="true">·</span> @booking.Guests guest@(booking.Guests == 1 ? "" : "s")
-                        <span class="dn-dot" aria-hidden="true">·</span> Table @(booking.Table?.Label ?? "to be assigned")
+                        <span class="dn-dot" aria-hidden="true">·</span> Table @(booking.Table?.Label ?? "Not yet assigned")
                     </p>
 
                     <p class="dn-meta">
@@ -262,7 +262,6 @@ else
                             <div class="bill-row bill-total"><span>Total bill</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Total)</span></div>
                             <div class="bill-row"><span>Booking advance applied</span><span>-@DineBook.Web.Helpers.Money.Inr(bill.AdvanceApplied)</span></div>
                             <div class="bill-row"><span>Previous additional payments</span><span>-@DineBook.Web.Helpers.Money.Inr(bill.PreviousPayments)</span></div>
-                            <div class="bill-row bill-remaining"><span>Remaining balance</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Remaining)</span></div>
                         </div>
 
                         <div class="dn-bill-actions">

@@ -26,106 +26,83 @@
     </div>
 </div>
 
-<h2 class="h5">Risky addresses (last hour)</h2>
+<section class="ad-panel">
+<header class="ad-panel-head"><h2 class="ad-panel-title">Risky addresses (last hour)</h2></header>
 @if (Model.TopRisk.Count == 0)
 {
-    <p class="text-muted">Nothing risky in the last hour.</p>
+    <p class="ad-empty">No risky addresses in the last hour.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm ops-table">
-            <thead>
-                <tr>
-                    <th scope="col">Address</th>
-                    <th scope="col" class="text-end" title="Higher means riskier. Addresses at Critical are refused for up to an hour.">Risk score</th>
-                    <th scope="col">Risk</th>
-                    <th scope="col">Last seen</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @{ var riskRow = 0; }
-                @foreach (var row in Model.TopRisk)
-                {
-                    var level = RiskScoring.LevelOf(row.Score);
-                    var riskWidth = Math.Round((double)row.Score / riskPeak * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                    var badge = level switch
-                    {
-                        RiskLevel.Critical => "text-bg-danger",
-                        RiskLevel.High => "text-bg-warning",
-                        RiskLevel.Medium => "text-bg-info",
-                        _ => "text-bg-success"
-                    };
-                    <tr style="--delay:@(riskRow * 60)ms">
-                        <td><code>@row.IpAddress</code></td>
-                        <td class="text-end"><div class="risk-cell"><div class="risk-meter" aria-hidden="true"><span style="--w:@(riskWidth)%; --delay:@(riskRow * 60)ms"></span></div>@row.Score</div></td>
-                        <td><span class="badge @badge">@level</span></td>
-                        <td>@row.LastSeen.ToLocalTime().ToString("dd MMM HH:mm")</td>
-                        <td class="text-end">
-                            <form method="post" asp-page-handler="Unblock" data-submit-once data-confirm-message="Unblock @row.IpAddress?">
-                                <input type="hidden" name="ipAddress" value="@row.IpAddress" />
-                                <button class="btn btn-sm btn-outline-secondary">Unblock</button>
-                            </form>
-                        </td>
-                    </tr>
-                    riskRow++;
-                }
-            </tbody>
-        </table>
-    </div>
+    <ul class="ad-list">
+        @foreach (var row in Model.TopRisk)
+        {
+            var level = RiskScoring.LevelOf(row.Score);
+            var riskWidth = Math.Round((double)row.Score / riskPeak * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var badge = level switch
+            {
+                RiskLevel.Critical => "ad-badge--danger",
+                RiskLevel.High => "ad-badge--warning",
+                _ => "ad-badge--success"
+            };
+            <li class="ad-list-item">
+                <div class="ad-list-main">
+                    <code class="ad-code">@row.IpAddress</code>
+                    <span class="ad-muted">Score @row.Score · last seen @row.LastSeen.ToLocalTime().ToString("dd MMM HH:mm")</span>
+                    <div class="risk-meter" aria-hidden="true"><span style="--w:@(riskWidth)%"></span></div>
+                </div>
+                <div class="ad-list-meta">
+                    <span class="ad-badge @badge">@level</span>
+                    <form method="post" asp-page-handler="Unblock" data-submit-once data-confirm-message="Unblock @row.IpAddress?">
+                        <input type="hidden" name="ipAddress" value="@row.IpAddress" />
+                        <button class="btn btn-sm btn-outline-secondary">Unblock</button>
+                    </form>
+                </div>
+            </li>
+        }
+    </ul>
 }
+</section>
 
-<h2 class="h5 mt-4">Recent events</h2>
+<section class="ad-panel mt-4">
+<header class="ad-panel-head"><h2 class="ad-panel-title">Recent events</h2></header>
 @if (Model.Events.TotalCount == 0)
 {
-    <p class="text-muted">Nothing has been detected yet.</p>
+    <p class="ad-empty">No security events have been detected yet.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm ops-table">
-            <thead>
-                <tr>
-                    <th scope="col">When</th>
-                    <th scope="col">Event</th>
-                    <th scope="col">Address</th>
-                    <th scope="col">Request</th>
-                    <th scope="col">Account</th>
-                    <th scope="col">Detail</th>
-                    <th scope="col">Result</th>
-                    <th scope="col" class="text-end">Points</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var e in Model.Events.Items)
-                {
-                    <tr>
-                        <td class="small">@e.OccurredAt.ToLocalTime().ToString("dd MMM HH:mm:ss")</td>
-                        <td>@(e.Kind switch
-                        {
-                            DineBook.Domain.Enums.SecurityEventKind.LoginFailed => "Failed sign-in",
-                            DineBook.Domain.Enums.SecurityEventKind.LoginLocked => "Locked after failed sign-ins",
-                            DineBook.Domain.Enums.SecurityEventKind.SqlInjectionSuspected => "Suspicious database input",
-                            DineBook.Domain.Enums.SecurityEventKind.XssSuspected => "Suspicious script input",
-                            DineBook.Domain.Enums.SecurityEventKind.ScannerDetected => "Scanning tool detected",
-                            DineBook.Domain.Enums.SecurityEventKind.HoneypotProbe => "Trap page visited",
-                            DineBook.Domain.Enums.SecurityEventKind.AutomatedClient => "Automated client",
-                            DineBook.Domain.Enums.SecurityEventKind.CsrfRejected => "Rejected form submission",
-                            DineBook.Domain.Enums.SecurityEventKind.RiskRestricted => "Address restricted",
-                            DineBook.Domain.Enums.SecurityEventKind.AddressUnblocked => "Address unblocked",
-                            _ => e.Kind.ToString()
-                        })</td>
-                        <td><code>@e.IpAddress</code></td>
-                        <td class="small"><code>@e.Path</code><div class="text-muted">@e.Method</div></td>
-                        <td class="small">@e.Subject</td>
-                        <td class="small">@e.Detail</td>
-                        <td><span class="badge @(e.Blocked ? "text-bg-danger" : "text-bg-secondary")">@(e.Blocked ? "Blocked" : "Logged")</span></td>
-                        <td class="text-end">@e.Points</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <partial name="_Pager" model="Model.Events" />
+    <ul class="ad-list">
+        @foreach (var e in Model.Events.Items)
+        {
+            <li class="ad-list-item">
+                <div class="ad-list-main">
+                    <span>@(e.Kind switch
+                    {
+                        DineBook.Domain.Enums.SecurityEventKind.LoginFailed => "Failed sign-in",
+                        DineBook.Domain.Enums.SecurityEventKind.LoginLocked => "Locked after failed sign-ins",
+                        DineBook.Domain.Enums.SecurityEventKind.SqlInjectionSuspected => "Suspicious database input",
+                        DineBook.Domain.Enums.SecurityEventKind.XssSuspected => "Suspicious script input",
+                        DineBook.Domain.Enums.SecurityEventKind.ScannerDetected => "Scanning tool detected",
+                        DineBook.Domain.Enums.SecurityEventKind.HoneypotProbe => "Trap page visited",
+                        DineBook.Domain.Enums.SecurityEventKind.AutomatedClient => "Automated client",
+                        DineBook.Domain.Enums.SecurityEventKind.CsrfRejected => "Rejected form submission",
+                        DineBook.Domain.Enums.SecurityEventKind.RiskRestricted => "Address restricted",
+                        DineBook.Domain.Enums.SecurityEventKind.AddressUnblocked => "Address unblocked",
+                        _ => e.Kind.ToString()
+                    })</span>
+                    <span class="ad-muted"><code>@e.IpAddress</code> · <code>@e.Path</code> @e.Method</span>
+                    <span class="ad-muted">@e.Subject @(string.IsNullOrWhiteSpace(e.Detail) ? "" : "· " + e.Detail)</span>
+                </div>
+                <div class="ad-list-meta">
+                    <span class="ad-muted">@e.OccurredAt.ToLocalTime().ToString("dd MMM HH:mm:ss")</span>
+                    <span class="ad-badge @(e.Blocked ? "ad-badge--danger" : "")">@(e.Blocked ? "Blocked" : "Logged")</span>
+                    <span class="ad-amount">@e.Points</span>
+                </div>
+            </li>
+        }
+    </ul>
+}
+</section>
+<partial name="_Pager" model="Model.Events" />
 }

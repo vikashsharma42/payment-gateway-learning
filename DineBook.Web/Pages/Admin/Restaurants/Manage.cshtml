@@ -58,11 +58,11 @@
         }
         else
         {
-            <div class="alert alert-warning py-2 mb-2" role="alert">Not configured. Guests cannot pay at this restaurant until it is entered.</div>
+            <div class="alert alert-warning py-2 mb-2" role="alert">Not configured. Guests cannot pay at this restaurant until the keys are entered.</div>
         }
         <form method="post" asp-page-handler="SetPaymentAccount" class="row g-2 align-items-end" data-submit-once>
             <div class="col-md-5">
-                <label class="form-label small mb-1" for="cf-sandbox-id">Sandbox app id</label>
+                <label class="form-label small mb-1" for="cf-sandbox-id">Sandbox app ID</label>
                 <input id="cf-sandbox-id" name="sandboxAppId" class="form-control form-control-sm" value="@Model.Restaurant.CashfreeSandboxAppId" maxlength="100" />
             </div>
             <div class="col-md-7">
@@ -71,7 +71,7 @@
                        placeholder="@(Model.Restaurant.HasCashfreeKeys("sandbox") ? "Saved. Leave blank to keep it." : "Not saved yet")" />
             </div>
             <div class="col-md-5">
-                <label class="form-label small mb-1" for="cf-production-id">Production app id</label>
+                <label class="form-label small mb-1" for="cf-production-id">Production app ID</label>
                 <input id="cf-production-id" name="productionAppId" class="form-control form-control-sm" value="@Model.Restaurant.CashfreeProductionAppId" maxlength="100" />
             </div>
             <div class="col-md-7">
@@ -245,7 +245,7 @@
 
                 @if (Model.SelectedTables.Count == 0)
                 {
-                    <p class="text-muted">No tables yet. Add one so customers can book this location.</p>
+                    <p class="text-muted">No tables yet. Add a table so customers can book this location.</p>
                 }
                 else
                 {
@@ -305,7 +305,7 @@
 
                 @if (Model.Menu.Count == 0)
                 {
-                    <p class="text-muted">This location's menu is empty. Add a dish below so customers can order.</p>
+                    <p class="text-muted">This location has no dishes yet. Add a dish below so customers can order.</p>
                 }
                 else
                 {

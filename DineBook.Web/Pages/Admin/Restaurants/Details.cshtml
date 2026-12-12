@@ -45,8 +45,8 @@
         <dl class="row mb-0">
             <dt class="col-sm-4">Takes payments with</dt>
             <dd class="col-sm-8">@(restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment ? "Production (real money)" : "Sandbox (testing)")</dd>
-            <dt class="col-sm-4">Sandbox app id</dt><dd class="col-sm-8">@Text(restaurant.CashfreeSandboxAppId)</dd>
-            <dt class="col-sm-4">Production app id</dt><dd class="col-sm-8">@Text(restaurant.CashfreeProductionAppId)</dd>
+            <dt class="col-sm-4">Sandbox app ID</dt><dd class="col-sm-8">@Text(restaurant.CashfreeSandboxAppId)</dd>
+            <dt class="col-sm-4">Production app ID</dt><dd class="col-sm-8">@Text(restaurant.CashfreeProductionAppId)</dd>
         </dl>
     </div>
 </div>

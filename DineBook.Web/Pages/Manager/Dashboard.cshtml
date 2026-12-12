@@ -15,7 +15,7 @@
     <section class="mg-empty" aria-labelledby="unassigned-title">
         <span class="mg-empty-icon" aria-hidden="true">🧭</span>
         <h1 id="unassigned-title" class="mg-empty-title">You are not assigned to a restaurant yet</h1>
-        <p class="mg-muted mb-0">Ask an admin to set your restaurant.</p>
+        <p class="mg-muted mb-0">Ask an admin to assign you to a restaurant.</p>
     </section>
 }
 else
@@ -27,28 +27,20 @@ else
         </div>
     </header>
 
-    <section class="mg-stats" aria-label="Key figures">
-        <div class="mg-stat">
-            <span class="mg-stat-label">Open locations</span>
-            <span class="mg-stat-value">@Model.OpenLocationCount</span>
-        </div>
-        <div class="mg-stat">
-            <span class="mg-stat-label">Tables</span>
-            <span class="mg-stat-value">@Model.TableCount</span>
-        </div>
-        <div class="mg-stat">
-            <span class="mg-stat-label">Dishes at @Model.Workspace.Current.Name</span>
-            <span class="mg-stat-value">@Model.DishCount</span>
-        </div>
-        <div class="mg-stat">
-            <span class="mg-stat-label">Bookings today</span>
-            <span class="mg-stat-value">@Model.TodayBookingCount</span>
-        </div>
-        <div class="mg-stat @(Model.PlacedOrderCount > 0 ? "is-attention" : "")">
-            <span class="mg-stat-label">Orders to serve</span>
-            <span class="mg-stat-value">@Model.PlacedOrderCount</span>
-        </div>
+    <section class="ad-kpis" aria-label="Key figures">
+        <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="ad-kpi-value">@Model.OpenLocationCount</p><p class="ad-kpi-label">Open locations</p></div></article>
+        <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="ad-kpi-value">@Model.TodayBookingCount</p><p class="ad-kpi-label">Bookings today</p></div></article>
+        <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span><div><p class="ad-kpi-value">@Model.PlacedOrderCount</p><p class="ad-kpi-label">Orders to serve</p></div></article>
+        <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("tables", 22)</span><div><p class="ad-kpi-value">@Model.TableCount</p><p class="ad-kpi-label">Tables</p></div></article>
+        <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("menu", 22)</span><div><p class="ad-kpi-value">@Model.DishCount</p><p class="ad-kpi-label">Dishes at @Model.Workspace.Current.Name</p></div></article>
     </section>
+
+    <nav class="ad-quick" aria-label="Quick actions">
+        <a class="ad-quick-tile" asp-page="/Manager/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
+        <a class="ad-quick-tile" asp-page="/Manager/Orders">@Icons.Svg("orders", 20)<span>Orders and payments</span></a>
+        <a class="ad-quick-tile" asp-page="/Manager/Tables">@Icons.Svg("tables", 20)<span>Tables</span></a>
+        <a class="ad-quick-tile" asp-page="/Manager/Menu">@Icons.Svg("menu", 20)<span>Menu</span></a>
+    </nav>
 
     <section class="mg-panel mg-hours" aria-labelledby="hours-heading">
         <div class="mg-panel-head">
@@ -69,57 +61,4 @@ else
         </div>
     </section>
 
-    <div class="mg-groups">
-        <section class="mg-panel" aria-labelledby="ops-heading">
-            <h2 id="ops-heading" class="mg-panel-title">Operations</h2>
-            <div class="mg-links">
-                <a class="mg-link" asp-page="/Manager/Reservations">
-                    <span class="mg-link-icon" aria-hidden="true">📅</span>
-                    <span class="mg-link-text">
-                        <span class="mg-link-name">Bookings</span>
-                        <span class="mg-link-hint">Today's and upcoming reservations</span>
-                    </span>
-                    <span class="mg-link-arrow" aria-hidden="true">›</span>
-                </a>
-                <a class="mg-link" asp-page="/Manager/Orders">
-                    <span class="mg-link-icon" aria-hidden="true">🧾</span>
-                    <span class="mg-link-text">
-                        <span class="mg-link-name">Orders and payments</span>
-                        <span class="mg-link-hint">Food orders and their payment status</span>
-                    </span>
-                    <span class="mg-link-arrow" aria-hidden="true">›</span>
-                </a>
-            </div>
-        </section>
-
-        <section class="mg-panel" aria-labelledby="setup-heading">
-            <h2 id="setup-heading" class="mg-panel-title">Setup</h2>
-            <div class="mg-links">
-                <a class="mg-link" asp-page="/Staff/Details">
-                    <span class="mg-link-icon" aria-hidden="true">🏠</span>
-                    <span class="mg-link-text">
-                        <span class="mg-link-name">Restaurant details</span>
-                        <span class="mg-link-hint">Your restaurant and assigned location (read only)</span>
-                    </span>
-                    <span class="mg-link-arrow" aria-hidden="true">›</span>
-                </a>
-                <a class="mg-link" asp-page="/Manager/Tables">
-                    <span class="mg-link-icon" aria-hidden="true">🪑</span>
-                    <span class="mg-link-text">
-                        <span class="mg-link-name">Tables</span>
-                        <span class="mg-link-hint">Seats and table availability</span>
-                    </span>
-                    <span class="mg-link-arrow" aria-hidden="true">›</span>
-                </a>
-                <a class="mg-link" asp-page="/Manager/Menu">
-                    <span class="mg-link-icon" aria-hidden="true">🍛</span>
-                    <span class="mg-link-text">
-                        <span class="mg-link-name">Menu</span>
-                        <span class="mg-link-hint">Categories and dishes</span>
-                    </span>
-                    <span class="mg-link-arrow" aria-hidden="true">›</span>
-                </a>
-            </div>
-        </section>
-    </div>
 }

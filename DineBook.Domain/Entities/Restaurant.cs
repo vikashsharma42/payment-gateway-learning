@@ -471,7 +471,7 @@ namespace DineBook.Domain.Entities
             var bookingPolicy = FindLocation(tables[0].LocationId).GetBookingPolicy();
             bookingPolicy.EnsureGuests(reservation.Guests);
             DomainValidation<bool>.Ensure(reservation.Kind == bookingPolicy.KindFor(reservation.Guests))
-                .IsTrue("This booking's party kind does not match the limits of its location.");
+                .IsTrue("The party type of this booking does not match the limits of its location.");
             DomainValidation<bool>.Ensure(reservation.Customer?.RestaurantId == Id)
                 .IsTrue("You can only book at restaurants you are registered with.");
 

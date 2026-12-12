@@ -2,6 +2,7 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Admin · Dashboard";
+    var greetName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin").Split(' ', System.StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Admin";
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
 
     // Payment mix of the latest payments on screen (the list is capped at 10 rows)
@@ -43,42 +44,52 @@
     var largestOrder = Math.Max(1, orderBars.Max(b => b.Count));
 }
 
-<header class="ad-page-head">
-    <div>
-        <p class="ad-kicker">Platform administration</p>
-        <h1 class="ad-title">Platform overview</h1>
+<section class="ad-hero" aria-labelledby="welcome-heading">
+    <div class="ad-hero-text">
+        <h1 id="welcome-heading" class="ad-hero-title">Welcome back, @greetName!</h1>
+        <p class="ad-hero-sub">Here is an overview of your restaurants today.</p>
     </div>
-</header>
+    <img class="ad-hero-img" src="~/img/restaurant/hero.webp" alt="" aria-hidden="true" />
+</section>
 
-<nav class="ad-quicklinks" aria-label="Administration">
-    <a asp-page="/Admin/Restaurants/Index" class="ad-quicklink">Restaurants</a>
-    <a asp-page="/Admin/Users/Index" class="ad-quicklink">Users</a>
-    <a asp-page="/Admin/Payments" class="ad-quicklink">Payments</a>
-    <a asp-page="/Admin/Monitoring/Index" class="ad-quicklink">Security</a>
-    <a asp-page="/Admin/Performance/Index" class="ad-quicklink">Performance</a>
-</nav>
+<section class="ad-kpis" aria-label="Key figures">
+    <article class="ad-kpi ad-kpi--terracotta">
+        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span>
+        <div>
+            <p class="ad-kpi-value">@Model.Stats.Restaurants</p>
+            <p class="ad-kpi-label">Restaurants</p>
+            <p class="ad-kpi-foot ad-kpi-foot--good">@Model.Stats.ActiveRestaurants active</p>
+        </div>
+    </article>
+    <article class="ad-kpi ad-kpi--amber">
+        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+        <div>
+            <p class="ad-kpi-value">@Model.Stats.BookingsToday</p>
+            <p class="ad-kpi-label">Today's bookings</p>
+        </div>
+    </article>
+    <article class="ad-kpi ad-kpi--rose">
+        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+        <div>
+            <p class="ad-kpi-value">@Model.Stats.PlacedOrders</p>
+            <p class="ad-kpi-label">Orders to serve</p>
+        </div>
+    </article>
+    <article class="ad-kpi ad-kpi--sand">
+        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span>
+        <div>
+            <p class="ad-kpi-value">@Model.Stats.Customers</p>
+            <p class="ad-kpi-label">Customers</p>
+            <p class="ad-kpi-foot">@Model.Stats.Users accounts</p>
+        </div>
+    </article>
+</section>
 
-<section class="ad-stats" aria-label="Key figures">
-    <div class="ad-stat">
-        <p class="ad-stat-label">Restaurants</p>
-        <p class="ad-stat-value">@Model.Stats.Restaurants</p>
-    </div>
-    <div class="ad-stat">
-        <p class="ad-stat-label">Active</p>
-        <p class="ad-stat-value">@Model.Stats.ActiveRestaurants</p>
-    </div>
-    <div class="ad-stat">
-        <p class="ad-stat-label">Accounts</p>
-        <p class="ad-stat-value">@Model.Stats.Users</p>
-    </div>
-    <div class="ad-stat">
-        <p class="ad-stat-label">Customers</p>
-        <p class="ad-stat-value">@Model.Stats.Customers</p>
-    </div>
-    <div class="ad-stat ad-stat--attention">
-        <p class="ad-stat-label">Orders to serve</p>
-        <p class="ad-stat-value">@Model.Stats.PlacedOrders</p>
-    </div>
+<section class="ad-quick" aria-label="Quick actions">
+    <a asp-page="/Admin/Restaurants/Index" class="ad-quick-tile">@Icons.Svg("store", 20)<span>Manage restaurants</span></a>
+    <a asp-page="/Admin/Users/Index" class="ad-quick-tile">@Icons.Svg("users", 20)<span>Manage users</span></a>
+    <a asp-page="/Admin/Payments" class="ad-quick-tile">@Icons.Svg("card", 20)<span>View payments</span></a>
+    <a asp-page="/Admin/Performance/Index" class="ad-quick-tile">@Icons.Svg("clock", 20)<span>View performance</span></a>
 </section>
 
 <section class="ad-charts" aria-label="Recent activity charts">
@@ -121,13 +132,41 @@
 </section>
 
 <div class="ad-panels">
+    <section class="ad-panel" aria-labelledby="bookings-heading">
+        <header class="ad-panel-head">
+            <h2 id="bookings-heading" class="ad-panel-title">Recent bookings</h2>
+        </header>
+        @if (Model.RecentBookings.Count == 0)
+        {
+            <p class="ad-empty">No bookings have been made yet.</p>
+        }
+        else
+        {
+            <ul class="ad-list">
+                @foreach (var booking in Model.RecentBookings)
+                {
+                    <li class="ad-list-item">
+                        <div class="ad-list-main">
+                            <code class="ad-code">@booking.Code</code>
+                            <span class="ad-muted">@booking.Restaurant?.Name · @booking.Guests @(booking.Guests == 1 ? "guest" : "guests")</span>
+                        </div>
+                        <div class="ad-list-meta">
+                            <span class="ad-muted">@booking.StartsAt.ToString("dd MMM, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)</span>
+                            <span class="ad-badge">@booking.Status</span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
     <section class="ad-panel" aria-labelledby="orders-heading">
         <header class="ad-panel-head">
             <h2 id="orders-heading" class="ad-panel-title">Latest orders</h2>
         </header>
         @if (Model.RecentOrders.Count == 0)
         {
-            <p class="ad-empty">No food orders yet. They'll appear here as guests order.</p>
+            <p class="ad-empty">No food orders yet. They will appear here when guests place an order.</p>
         }
         else
         {
@@ -155,7 +194,7 @@
         </header>
         @if (Model.RecentPayments.Count == 0)
         {
-            <p class="ad-empty">No payments yet.</p>
+            <p class="ad-empty">No payments have been received yet.</p>
         }
         else
         {

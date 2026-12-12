@@ -146,11 +146,11 @@ namespace DineBook.Web.Pages.Reservations
                 if (refund > 0m)
                     ToastSuccess($"{Money.Inr(refund)} will be refunded to your original payment method.");
                 else
-                    ToastWarning("The refund is still being processed. Please check again later.");
+                    ToastWarning("The refund is still being processed. Check again later.");
             }
             catch (Exception ex) when (ex is DomainException or System.Net.Http.HttpRequestException or InvalidOperationException)
             {
-                ToastError("We couldn't send your refund right now. Please try again in a moment.");
+                ToastError("We could not send your refund. Try again shortly.");
             }
 
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });

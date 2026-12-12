@@ -174,7 +174,7 @@
         else if (isConfirmed)
         {
             <aside class="bd-alert bd-alert-soft" role="note">
-                <strong class="d-block mb-1">Changes are closed</strong>
+                <strong class="d-block mb-1">Changes are no longer available</strong>
                 Changes and cancellations close @Model.Reservation.ChangeCutoffHours hours before your booking starts.
                 For any change now, please call the restaurant.
             </aside>
@@ -187,7 +187,7 @@
         <section class="bd-orders" aria-labelledby="orders-title">
             <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
             <h2 class="bd-section-title" id="orders-title">Your food order</h2>
-            <p class="bd-muted">Pay each order when you are ready.</p>
+            <p class="bd-muted">Pay for each order when you are ready.</p>
             <input type="hidden" name="Code" value="@Model.Reservation.Code" />
 
             @foreach (var order in Model.PayableOrders)
@@ -360,7 +360,7 @@
                                 </div>
                             }
 
-                            <button type="submit" class="btn btn-brand btn-lg w-100" data-place-order disabled>Place order &amp; pay</button>
+                            <button type="submit" class="btn btn-brand btn-lg w-100" data-place-order disabled>Place order and pay</button>
                             <p class="cart-hint small text-muted text-center mt-2 mb-0" data-cart-hint>Add a dish to place your order. Nothing is charged until you place it.</p>
                         </div>
                     </aside>

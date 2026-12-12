@@ -103,7 +103,7 @@ namespace DineBook.Web.Pages.Restaurants
 
         private IActionResult RedirectTeamAccount()
         {
-            ToastWarning("Table booking is for customer accounts.");
+            ToastWarning("Table bookings are available to customer accounts only.");
             return RedirectAfterSignIn(CurrentUserRole, null, null);
         }
 
@@ -164,7 +164,7 @@ namespace DineBook.Web.Pages.Restaurants
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check your details and try again.");
+                ToastError("Check your details, then try again.");
                 await LoadSlotsAsync(ct);
                 return Page();
             }
@@ -176,11 +176,11 @@ namespace DineBook.Web.Pages.Restaurants
                 // Post/Redirect/Get: a refresh does not book again. A deposit is paid from the booking's page.
                 if (reservation.IsAwaitingDeposit)
                 {
-                    ToastSuccess("Your booking is created. Pay the deposit to secure your table.");
+                    ToastSuccess("Your booking is created. Pay the deposit to confirm your table.");
                     return RedirectToPage("/Reservations/Details", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
                 }
 
-                ToastSuccess("Your table is booked. See you soon!");
+                ToastSuccess("Your table is booked. We look forward to seeing you.");
                 return RedirectToPage("/Reservations/Details", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
             }
             catch (DomainException ex)
@@ -201,7 +201,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return JsonError(RestaurantNotFoundMessage, StatusCodes.Status404NotFound);
 
             if (IsTeamAccount)
-                return JsonError("Table booking is for customer accounts.", StatusCodes.Status403Forbidden);
+                return JsonError("Table bookings are available to customer accounts only.", StatusCodes.Status403Forbidden);
 
             IsSignedIn = IsCustomerOf(Restaurant.Id);
             if (!IsSignedIn)
@@ -210,7 +210,7 @@ namespace DineBook.Web.Pages.Restaurants
             Input.Date ??= Today;
 
             if (!ModelState.IsValid)
-                return JsonError("Please check your details and try again.", StatusCodes.Status422UnprocessableEntity);
+                return JsonError("Check your details, then try again.", StatusCodes.Status422UnprocessableEntity);
 
             Reservation reservation;
             try
@@ -227,7 +227,7 @@ namespace DineBook.Web.Pages.Restaurants
             // Nothing to pay: the booking is done
             if (!reservation.IsAwaitingDeposit)
             {
-                ToastSuccess("Your table is booked. See you soon!");
+                ToastSuccess("Your table is booked. We look forward to seeing you.");
                 return new JsonResult(new { redirect = detailsUrl });
             }
 

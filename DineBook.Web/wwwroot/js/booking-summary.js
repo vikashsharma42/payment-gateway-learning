@@ -111,7 +111,7 @@
         filterForm.addEventListener("input", checkStale);
 
         // The day chips are a separate form, so they must agree with the fields above.
-        // A chip carries the party size now on screen (not the one from the last load) and moves the "Another date"
+        // A chip carries the party size now on screen (not the one from the last load) and moves the "Choose another date"
         // field to its day. Without this, Show times posted the old date and sent the guest back to the first day.
         // The chip form is replaced after every swap, so the listener sits on the document and finds it each time.
         document.addEventListener("click", function (event) {
@@ -146,7 +146,7 @@
             }
             script.addEventListener("load", function () { resolve(); });
             script.addEventListener("error", function () {
-                reject(new Error("The payment library did not load. Refresh the page and try again."));
+                reject(new Error("The payment service did not load. Refresh the page and try again."));
             });
         });
     }
@@ -200,7 +200,7 @@
             .then(function (result) {
                 var data = result.data;
                 if (!result.ok) {
-                    throw new Error(data.error || "We couldn't book your table. Please try again.");
+                    throw new Error(data.error || "We could not book your table. Try again.");
                 }
                 // Nothing left to pay, or the payment could not start (the booking page then shows the booking)
                 if (data.redirect) {
@@ -216,7 +216,7 @@
                         .then(function (result) {
                             // The SDK reports a failure in the result. Show it on this page.
                             if (result && result.error) {
-                                throw new Error(result.error.message || "Could not open checkout. Pay the deposit from My dining.");
+                                throw new Error(result.error.message || "Checkout could not be opened. Pay the deposit from My dining.");
                             }
                             // With redirectTarget "_self" the browser is already moving to Cashfree's page. Do not navigate here.
                             if (result && result.redirect) {
@@ -231,7 +231,7 @@
                 fail(
                     error && error.message
                         ? error.message
-                        : "Could not open checkout. Your table may be booked but unpaid. Pay the deposit from My dining.",
+                        : "Checkout could not be opened. Your table may be booked but unpaid. Pay the deposit from My dining.",
                 );
             });
     }
@@ -348,7 +348,7 @@
             if (target.closest("[data-next]")) {
                 if (!chosenRadio()) {
                     if (slotError) {
-                        slotError.textContent = "Please choose a time to continue.";
+                        slotError.textContent = "Select a time to continue.";
                     }
                     var first = form.querySelector(".slot-radio");
                     if (first) {
@@ -402,7 +402,7 @@
 
     var boundForm = document.querySelector("[data-slot-form]");
     panel.addEventListener("htmx:afterSettle", function () {
-        // Keep the "Another date" field on the day whose times are shown (a chip click or Show times)
+        // Keep the "Choose another date" field on the day whose times are shown (a chip click or Show times)
         var shown = document.querySelector("[data-results]");
         var dateField = document.querySelector('[data-filter-form] input[type="date"]');
         if (shown && dateField && shown.dataset.date) {

@@ -1,0 +1,43 @@
+@page
+@model CustomersModel
+@{
+    ViewData["Title"] = "Admin · Customers";
+    ViewData["PageCss"] = "~/css/admin-dashboard.css";
+}
+
+<header class="ad-page-head">
+    <div>
+        <p class="ad-kicker">Platform administration</p>
+        <h1 class="ad-title">Customers</h1>
+    </div>
+</header>
+
+<section class="ad-kpis" aria-label="Customer figures">
+    <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.Total</p><p class="ad-kpi-label">Total customers</p></div></article>
+    <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Active</p><p class="ad-kpi-label">Active</p></div></article>
+    <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Inactive</p><p class="ad-kpi-label">Inactive</p></div></article>
+</section>
+
+<section class="ad-panel">
+    @if (Model.Items.Count == 0)
+    {
+        <p class="ad-empty">No customers have registered yet.</p>
+    }
+    else
+    {
+        <ul class="ad-list">
+            @foreach (var c in Model.Items)
+            {
+                <li class="ad-list-item">
+                    <div class="ad-list-main">
+                        <span>@((c.FirstName + " " + c.LastName).Trim())</span>
+                        <span class="ad-muted">@c.Email @(string.IsNullOrWhiteSpace(c.Phone) ? "" : "· " + c.Phone)</span>
+                    </div>
+                    <div class="ad-list-meta">
+                        <span class="ad-badge @(c.IsActive ? "ad-badge--success" : "ad-badge--danger")">@(c.IsActive ? "Active" : "Inactive")</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

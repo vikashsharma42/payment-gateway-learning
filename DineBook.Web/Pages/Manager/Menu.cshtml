@@ -8,14 +8,14 @@
 <header class="mgr-head">
     <p class="mgr-kicker">Manager · Setup</p>
     <h1 class="mgr-title">Menu</h1>
-    <p class="mgr-sub">Each location has its own menu. Pick a location, then add or change its dishes.</p>
+    <p class="mgr-sub">Each location has its own menu. Select a location, then add or change its dishes.</p>
 </header>
 
 @if (Model.Workspace is null)
 {
     <section class="mgr-empty">
         <span class="mgr-empty-icon" aria-hidden="true">🧭</span>
-        <p class="mgr-empty-title">You are not assigned to a restaurant yet.</p>
+        <p class="mgr-empty-title">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
     </section>
 }
 else
@@ -59,8 +59,8 @@ else
     {
         <section class="mgr-empty">
             <span class="mgr-empty-icon" aria-hidden="true">🍛</span>
-            <p class="mgr-empty-title">No dishes at @Model.Workspace.Current.Name yet.</p>
-            <p class="mgr-muted mb-0">Add the first one above.</p>
+            <p class="mgr-empty-title">No dishes have been added at @Model.Workspace.Current.Name yet.</p>
+            <p class="mgr-muted mb-0">Add the first item above.</p>
         </section>
     }
     else

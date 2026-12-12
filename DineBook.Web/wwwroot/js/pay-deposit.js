@@ -19,7 +19,7 @@
       script.onload = resolve;
       script.onerror = function () {
         script.remove();
-        reject(new Error("The payment library did not load. Check your connection and try again."));
+        reject(new Error("The payment service did not load. Check your connection and try again."));
       };
       document.head.appendChild(script);
     });
@@ -31,7 +31,7 @@
         return response.json().catch(function () { return {}; }).then(function (data) {
           // A redirect to a page (for example sign-in) is followed by the browser
           if (response.redirected && !data.sessionId) return { redirect: response.url };
-          if (!response.ok) throw new Error(data.error || "We couldn't start your payment. Please try again.");
+          if (!response.ok) throw new Error(data.error || "We could not start your payment. Try again.");
           return data;
         });
       });
@@ -73,7 +73,7 @@
           window.location.assign(data.redirect);
           return;
         }
-        if (!data.sessionId) throw new Error("We couldn't start your payment. Please try again.");
+        if (!data.sessionId) throw new Error("We could not start your payment. Try again.");
         return loadCashfree().then(function () {
           return Cashfree({ mode: data.mode })
             .checkout({ paymentSessionId: data.sessionId, redirectTarget: "_self" })

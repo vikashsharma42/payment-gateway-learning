@@ -2,6 +2,154 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Display text in bill, email and pages: wording (2026-12-12)
+- Bill PDF and web pages: clearer labels ("Payments received so far", "Paid from booking advance", "Transaction reference", "Not yet received from the payment gateway", "Not yet assigned", empty-state lines).
+- Emails: subjects reworded ("Your refund for order ... has been issued", "We have received your payment for order ...").
+- Left unchanged on purpose: payment-status strings compared in code, stored values (booking advance label, restaurant feature names), refund reason sent to Cashfree, URLs, SQL, headers, format strings, identifiers.
+- Built: No. Tested: No.
+
+## Backend and UI messages: full wording sweep (2026-12-12)
+- Removed informal "Sorry, ..." wording from booking, table and private-dining messages (Application, Web and Payments).
+- Reworded booking party-type, unknown booking type, customer-details and pending-payment messages.
+- Swept the Application, Domain, Infrastructure, Payments, Pdf, Email, Common and Web projects for remaining messages; no "Sorry" wording is left in product code.
+- DineBook.Tests and DineBook.API not changed (per instruction). No test references these strings.
+- Built: No. Tested: No.
+
+## Staff, manager and customer page text: professional wording (2026-12-12)
+- Staff and manager pages: tidied hints and empty-state lines (for example "Choose a date, party size and a time", "Select a location, then add or change its dishes").
+- Customer pages: reworded booking and payment text ("Choose a date, party size and a free time", "Changes are no longer available", "Payment breakdown", "We never see or store your card details", "Place order and pay").
+- Messages, keys and logic unchanged.
+- Built: No. Tested: No.
+
+## Staff and manager pages: figure rows (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** Staff Bookings, Staff Food orders, Manager Bookings and Manager Orders: the status pills above the list are now a row of figure cards (one per status), with "Counts for this page only" under them. Staff Food orders gets a figure row for to serve, served and cancelled. Tables, action buttons, order cards and paging are unchanged.
+- **Not changed:** Staff Details (read-only information, no matching screen in the sheet), Manager Tables and Manager Menu (form-based setup pages, no matching screen in the sheet).
+- **Manual tests:** sign in as staff and manager; check the figure counts on each page against the list; check the Seat, Complete, Served and Confirm buttons still work.
+
+## Staff and manager dashboards: sheet layout (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Manager Dashboard:** the five figures are now the dashboard's figure cards (open locations, bookings today, orders to serve, tables, dishes). The four Operations and Setup link panels are replaced by one row of quick-action tiles (Bookings, Orders and payments, Tables, Menu). The bookings-by-hour chart is unchanged.
+- **Staff Dashboard:** bookings today and orders to serve are figure cards linking to their pages, with a row of quick tiles (Bookings, Orders, Details). The location switch, address and seat plan are unchanged.
+- **Not changed:** the Staff and Manager Reservations, Orders, Details, Tables and Menu pages.
+- **Manual tests:** sign in as staff and as manager; check the figures against the database, the quick tiles, the hours chart and the location switch.
+
+## Professional wording in admin page text (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** admin page text in `Pages/Admin`: the dashboard greeting, the restaurant wizard and closed-restaurant text, the refund confirmation, the administrator field notes, the monitoring and performance descriptions, and the field labels "Sandbox app ID" and "Production app ID". Button labels, headings and field names are unchanged.
+- **Not done yet:** staff, manager and customer page text.
+- **Manual tests:** open the admin dashboard, the restaurant creation page, the refund dialog and the performance page; check the new wording reads correctly.
+
+## Professional wording in frontend scripts (2026-12-12)
+
+- **Built:** No. **Tested:** No. `node --check` passed on the changed scripts: `address-select.js`, `booking-summary.js`, `form-validation.js`, `pay-deposit.js`, `wizard.js`.
+- **Changed:** user-facing messages in `wwwroot/js`: address loading and error messages (address-select.js), booking and checkout messages (booking-summary.js, pay-deposit.js), a validation message (form-validation.js), and two field labels (wizard.js: "Sandbox app ID", "Production app ID").
+- **Not changed:** functional keys such as form field names, header names and technical error text (rum.js "Script error.").
+- **Not done:** the page text in the `.cshtml` files beyond the messages already updated (headings, field labels, placeholders, button text). This is a separate pass.
+- **Manual tests:** on the booking page, trigger a missing date or time, a failed checkout, and the address lists; check the new wording shows.
+
+## Professional wording in the UI (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** success, warning and error messages (toasts and domain errors), empty-state lines and hints across the admin, staff and manager, and customer pages. Wording only; no logic, routes or amounts changed. Examples: "That payment was not found." is now "The payment could not be found."; "Please try again in a moment." is now "Try again shortly."; "Nothing here yet" is now "No reservations yet".
+- **Not changed:** the customer bill and checkout amounts, and any message that is part of a payment or security flow beyond wording.
+- **Manual tests:** trigger a few messages (wrong password, a refund, a booking, an empty list) and check the wording reads correctly on a phone width.
+
+## Remove "Remaining balance" and "Amount due" from the web pages (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Customer/Reservations.cshtml`: the "Remaining balance" row is removed from the bill. `Pages/Restaurants/OrderDetails.cshtml`: the "Remaining balance" row is removed, and the pay button reads "Pay now · amount". `Pages/Checkout.cshtml`: the "Amount due" heading reads "Payment".
+- **Not changed:** the amounts and payment logic. The same values are still calculated and charged. The PDF bill was changed in an earlier entry.
+- **Manual tests:** open a customer's reservation bill and an order's details; check neither shows balance wording, and that the Pay now button still starts a payment with the right amount. Check the checkout page heading.
+
+## Admin Payments: data table with rows-per-page (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Admin/Payments.cshtml`: the payments list is a data table again (date, restaurant, order, customer email, amount, status, refund action). A "Rows per page" picker offers 20, 50 or 100 and uses the existing paging, so the page still loads from the database in pages. The refund dialog is unchanged.
+- **Not changed:** search and sorting on this page; these would need server-side changes to the payments query.
+- **Manual tests:** open Payments; check the 50 and 100 options show more rows; check pager links keep the chosen size; check the refund dialog still opens.
+
+## Admin Security, Performance, Payments and Users: list layout (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** the tables on Security (risky addresses and recent events), Performance (daily trend, slowest and fastest pages, page rows, API requests, recent page views, recent script errors), Payments and Users are now list panels in the dashboard style. The values, the Unblock button, the refund dialog (data attributes kept), the user search and the Add user dialog are unchanged. Pagers are kept.
+- **Moved:** the dashboard card and figure styles (`ad-kpi`, `rs-*`, hero) moved from `admin-dashboard.css` to `chrome.css`, so they load on every page.
+- **Not changed:** the Performance page's own figure cards and trend styles (`performance.css`).
+- **Manual tests:** open Security, Performance, Payments and Users; check the lists show the same values as before, the Unblock and Refund buttons work, the search and Add user dialog still work, and the pagers move between pages.
+
+## Admin existing pages: new layout (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Restaurants:** the table is now a card grid (initial, name and slug, owner, open or closed and payment badges, locations and hours, Details and Edit buttons), with four summary figures for the page. Search, Add restaurant and the pager are unchanged.
+- **Payments:** four summary figures for the page (received, pending, failed, refunded) above the table. The table and refund dialog are unchanged.
+- **Users:** three summary figures for the page (on this page, active, inactive) above the search. The table and Add user dialog are unchanged.
+- **Changed:** `Pages/Admin/Restaurants/Index.cshtml`, `Pages/Admin/Payments.cshtml`, `Pages/Admin/Users/Index.cshtml`, `wwwroot/css/admin-dashboard.css` (card grid styles).
+- **Not changed:** Monitoring (Security) and Performance layouts. The summary figures count only the rows on the current page, not the whole database.
+- **Manual tests:** Restaurants on desktop and phone widths; the Edit and Details buttons; Payments refund dialog still opens; Users Add dialog and search still work.
+
+## Admin pages: Reservations, Orders, Customers, Reports, Settings (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Added:** `Pages/Admin/Reservations` (all bookings, status filter, latest 100), `Pages/Admin/Orders` (orders with status filter and to-serve, served and cancelled counts), `Pages/Admin/Customers` (customer accounts, totals, active and inactive), `Pages/Admin/Reports` (money received and paid payments for 30 days, last 7 days chart, bookings by status), `Pages/Admin/Settings` (read-only monitoring settings from configuration).
+- **Queries:** each page reads `ApplicationDbContext` directly with `AsNoTracking`. Lists are capped at 100 rows. The Reports page groups by UTC day.
+- **Changed:** `Pages/Shared/_SidebarNav.cshtml`: admin sidebar links for the new pages. Users is kept.
+- **Not included:** Settings cannot be edited in the page; a refund or a status change is not offered on the new pages. Reports show no growth percentages and no top restaurants.
+- **Manual tests:** sign in as admin and open each new page; check the status filters, the counts against the database, the empty states, and the 7-day bars.
+
+## Admin sidebar: icon-only rail when collapsed (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Shared/_SidebarNav.cshtml`: each link label is in a `side-label` span, so it can be hidden. `wwwroot/css/chrome.css`: when the admin sidebar is collapsed it becomes a 76px icon-only rail (labels and user details hidden) instead of disappearing. The "Show sidebar" button still opens it.
+- **Not changed:** the admin page layouts (Reservations, Orders, Customers, Reports and Settings are still not built; Restaurants, Payments and other pages keep their current layout).
+- **Manual tests:** on a desktop width, collapse the admin sidebar and check that icons stay visible, that the link title shows the page name on hover, and that the expand button works.
+
+## Shared admin and staff/manager page look (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Shared/_Layout.cshtml`: the staff and manager top bar shows the signed-in user, as the admin one does. `wwwroot/css/chrome.css`: the terracotta sidebar and the page look (headings, cards, table headers, buttons and badges) now apply to admin, manager and staff pages through `body.admin-shell` and `body.ops-shell`. The admin pages' markup is unchanged.
+- **Not changed:** the admin Reservations, Orders, Customers, Reports and Settings pages do not exist yet and need new pages and queries. The Security page is the existing Monitoring page. Per-page layouts (cards and tables) are not rebuilt to match the reference.
+- **Manual tests:** sign in as admin, manager and staff; check Restaurants, Payments, Users, Monitoring and Performance pages for the new colours; check the phone layout.
+
+## Admin top bar: signed-in user and bell (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Shared/_Layout.cshtml`: on admin pages the top bar shows a notification button (no count yet), the signed-in user's initials and name, in place of "DineBook workspace" and "Secure workspace". `wwwroot/css/chrome.css`: styles for the new top-bar block.
+- **Not changed:** the other admin pages in the reference (Restaurants, Reservations, Orders, Payments, Customers, Reports, Settings, Security and the collapsed icon sidebar). These need page-by-page work.
+- **Manual tests:** sign in as admin; check the name and initials on a narrow phone width (name hidden under 576px).
+
+## Admin dashboard and sidebar redesign (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Admin/Dashboard.cshtml`: welcome hero with the restaurant photo, four KPI cards (restaurants and active count, today's bookings, orders to serve, customers and accounts), a quick-action row, the existing payment and order charts, and three lists (recent bookings, latest orders, latest payments). Only figures the platform already tracks are shown. Revenue and growth percentages from the reference design are not included because no data exists for them.
+- **Changed:** `wwwroot/css/admin-dashboard.css` (new styles) and `wwwroot/css/chrome.css` (terracotta admin sidebar, scoped to `body.admin-shell`).
+- **Not changed:** the top bar, notifications bell, restaurant status list (not in the dashboard model), and the staff and manager sidebars.
+- **Manual tests:** sign in as admin; check the four KPI values against the database, the sidebar collapse button, the active link, and the layout at tablet and phone widths.
+
+## Bill PDF: Inter font and restaurant-style totals (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `DineBook.Pdf/BillFonts.cs` sets the bill family to `Inter` (was `Arial`). `DineBook.Pdf/BillDocument.cs`: restaurant name larger, "Total paid" shown as a solid brown band with white figures, and a centred thank-you line.
+- **Font files:** the bill needs `Inter-Regular.ttf` and `Inter-Bold.ttf` in `DineBook.Pdf/Fonts`. These were not in the project, so the bill falls back to QuestPDF's default font until they are added. The website already uses Inter through `wwwroot/fonts/*.woff2`.
+- **Not changed:** the web bill views still show "Remaining balance" and "Amount due". These need a product decision first, because the values are still used for online payments.
+- **Manual tests:** generate a bill and check the font and the centred thank-you line. Check the header and footer on a second page.
+
+## Bill PDF: no balance due, stronger colours (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `DineBook.Pdf/BillDocument.cs` only. The bill no longer shows "Balance due", "Amount due", "Remaining balance" or a "BALANCE DUE" badge. The header shows a "PAID" badge only when the bill is paid in full. The highlight tiles are Total bill, Booking advance, Payments received and Total paid. The bill summary ends with a "Paid" section and "Total paid". Colours: amber accent bar and tints, brown header, green for paid, zebra-free summary box with a light tint.
+- **Not changed:** the web bill views (`Customer/Reservations`, `Restaurants/OrderDetails`, `Reservations/Details`, `Checkout`) still show "Remaining balance" and "Amount due". The data model is unchanged.
+- **Manual tests:** generate a bill for an unpaid, a part-paid and a fully paid visit; check the PAID badge appears only when paid and no balance wording is printed.
+
+## Target framework .NET 10 to .NET 11 (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `TargetFramework` is `net11.0` in all 9 projects. `Microsoft.*` package references in `DineBook.Web`, `DineBook.Payments` and `DineBook.Infrastructure` moved from `10.0.x` to `11.0.0`. `QuestPDF` (2024.12.3) and `Microsoft.VisualStudio.Threading.Analyzers` (17.14.15) were not changed. `docs/codingrules.md` and `docs/testing.md` name .NET 11.
+- **Manual tests:** build the solution with the .NET 11 SDK; run the site; confirm the Cashfree and RUM tests in `docs/testing.md`.
+- **Unverified:** exact 11.0.0 package availability; QuestPDF compatibility with .NET 11.
+
 ## Sandbox and production keys side by side (2026-12-12)
 
 - **Built:** No. **Tested:** No. Verified by reading the code only.

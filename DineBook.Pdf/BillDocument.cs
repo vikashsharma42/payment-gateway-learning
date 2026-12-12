@@ -12,13 +12,14 @@ namespace DineBook.Pdf
     public sealed class BillDocument : IDocument
     {
         private static readonly string Brand = Colors.Brown.Darken2;
-        private static readonly string BrandTint = Colors.Brown.Lighten4;
+        private static readonly string BrandTint = Colors.Amber.Lighten4;
+        private static readonly string Accent = Colors.Amber.Darken2;
         private static readonly string Ink = Colors.Grey.Darken4;
         private static readonly string Muted = Colors.Grey.Darken1;
         private static readonly string Line = Colors.Grey.Lighten2;
         private static readonly string Tint = Colors.Grey.Lighten4;
         private static readonly string Alert = Colors.Red.Darken1;
-        private static readonly string Good = Colors.Green.Darken2;
+        private static readonly string Good = Colors.Green.Medium;
 
         private static readonly CultureInfo IndiaCulture = CultureInfo.GetCultureInfo("en-IN");
 
@@ -93,7 +94,7 @@ namespace DineBook.Pdf
 
                     row.RelativeItem().Column(c =>
                     {
-                        c.Item().Text(_model.RestaurantName).FontSize(17).Bold().FontColor(Brand);
+                        c.Item().Text(_model.RestaurantName).FontSize(20).Bold().FontColor(Brand);
                         c.Item().Text(_model.LocationName).SemiBold().FontSize(10);
                         if (!string.IsNullOrWhiteSpace(_model.LocationAddress))
                             c.Item().Text(_model.LocationAddress).FontColor(Muted);
@@ -131,12 +132,15 @@ namespace DineBook.Pdf
                             text.Span("Booking  ").FontColor(Muted);
                             text.Span(_model.ReservationCode).SemiBold();
                         });
-                        c.Item().PaddingTop(5).AlignRight().Background(StatusColor()).PaddingVertical(3).PaddingHorizontal(8)
-                            .Text(StatusText()).FontSize(8).Bold().FontColor(Colors.White);
+                        if (IsPaidInFull())
+                        {
+                            c.Item().PaddingTop(5).AlignRight().Background(Good).PaddingVertical(3).PaddingHorizontal(8)
+                                .Text("PAID").FontSize(8).Bold().FontColor(Colors.White);
+                        }
                     });
                 });
 
-                column.Item().PaddingTop(10).LineHorizontal(1.2f).LineColor(Brand);
+                column.Item().PaddingTop(10).Height(4).Background(Accent);
             });
         }
 
@@ -190,7 +194,7 @@ namespace DineBook.Pdf
             });
         }
 
-        // Four figures at a glance: what the visit cost, what was paid online, what the advance covered, what is still due
+        // Four figures at a glance: the bill total, the booking advance used, the payments received, and the total paid
         private void ComposeHighlights(IContainer container)
         {
             var t = _model.Totals;
@@ -199,9 +203,9 @@ namespace DineBook.Pdf
             {
                 row.Spacing(8);
                 Tile(row, "Total bill", Inr(t.Total), Ink);
-                Tile(row, "Paid online", Inr(t.PreviousPayments), Ink);
-                Tile(row, "Advance applied", Inr(t.AdvanceApplied), Ink);
-                Tile(row, "Balance due", Inr(t.Remaining), t.Remaining > 0m ? Alert : Good);
+                Tile(row, "Booking advance", Inr(t.AdvanceApplied), Ink);
+                Tile(row, "Payments received so far", Inr(t.PreviousPayments), Ink);
+                Tile(row, "Total paid", Inr(t.AdvanceApplied + t.PreviousPayments), Good);
             });
         }
 
@@ -214,7 +218,7 @@ namespace DineBook.Pdf
 
                 if (_model.Orders.Count == 0)
                 {
-                    column.Item().Text("No food ordered for this visit.").FontColor(Muted);
+                    column.Item().Text("No food has been ordered for this visit.").FontColor(Muted);
                     return;
                 }
 
@@ -222,7 +226,7 @@ namespace DineBook.Pdf
                 {
                     column.Item().Border(0.5f).BorderColor(Line).Column(block =>
                     {
-                        block.Item().Background(Tint).PaddingVertical(6).PaddingHorizontal(8).Row(row =>
+                        block.Item().Background(BrandTint).PaddingVertical(6).PaddingHorizontal(8).Row(row =>
                         {
                             row.RelativeItem().Text(text =>
                             {
@@ -278,10 +282,9 @@ namespace DineBook.Pdf
                                     MoneyRow(c, "Other fees", Inr(order.Totals.AccessFee));
                                     MoneyRow(c, "Order total", Inr(order.Totals.Total), strong: true);
                                     if (order.Totals.AdvanceApplied > 0m)
-                                        MoneyRow(c, "Booking advance applied", "-" + Inr(order.Totals.AdvanceApplied));
+                                        MoneyRow(c, "Paid from booking advance", Inr(order.Totals.AdvanceApplied));
                                     if (order.Totals.PaidOnline > 0m)
-                                        MoneyRow(c, "Paid online", "-" + Inr(order.Totals.PaidOnline));
-                                    MoneyRow(c, "Amount due", Inr(order.Totals.Due), strong: true, color: order.Totals.Due > 0m ? Alert : Good);
+                                        MoneyRow(c, "Paid online", Inr(order.Totals.PaidOnline));
                                 });
                             });
                         });
@@ -307,7 +310,7 @@ namespace DineBook.Pdf
             container.Row(row =>
             {
                 row.RelativeItem();
-                row.ConstantItem(260).Border(0.5f).BorderColor(Line).Padding(10).Column(column =>
+                row.ConstantItem(260).Background(Colors.Brown.Lighten5).Border(0.5f).BorderColor(Line).Padding(10).Column(column =>
                 {
                     column.Spacing(3);
                     column.Item().PaddingBottom(4).Text("Bill summary").FontSize(11).Bold().FontColor(Brand);
@@ -316,14 +319,15 @@ namespace DineBook.Pdf
                     MoneyRow(column, _model.TaxLabel + " " + _model.TaxPercent.ToString("0.##", CultureInfo.InvariantCulture) + "%", Inr(t.Tax));
                     MoneyRow(column, "Other fees", Inr(t.AccessFees));
                     MoneyRow(column, "Total bill", Inr(t.Total), strong: true);
-                    MoneyRow(column, "Booking advance paid", Inr(t.BookingAdvancePaid));
-                    MoneyRow(column, "Booking advance applied", "-" + Inr(t.AdvanceApplied));
-                    MoneyRow(column, "Previous payments", "-" + Inr(t.PreviousPayments));
 
-                    column.Item().PaddingTop(6).BorderTop(1).BorderColor(Brand).PaddingTop(6).Row(row =>
+                    column.Item().PaddingTop(6).Text("Paid").FontSize(8).Bold().FontColor(Muted);
+                    MoneyRow(column, "Booking advance", Inr(t.AdvanceApplied));
+                    MoneyRow(column, "Payments received so far", Inr(t.PreviousPayments));
+
+                    column.Item().PaddingTop(6).Background(Brand).PaddingVertical(6).PaddingHorizontal(8).Row(row =>
                     {
-                        row.RelativeItem().Text("Remaining balance").FontSize(11).Bold().FontColor(Brand);
-                        row.AutoItem().Text(Inr(t.Remaining)).FontSize(11).Bold().FontColor(t.Remaining > 0m ? Alert : Good);
+                        row.RelativeItem().Text("Total paid").FontSize(11).Bold().FontColor(Colors.White);
+                        row.AutoItem().Text(Inr(t.AdvanceApplied + t.PreviousPayments)).FontSize(11).Bold().FontColor(Colors.White);
                     });
                 });
             });
@@ -334,11 +338,11 @@ namespace DineBook.Pdf
             container.Column(column =>
             {
                 column.Spacing(6);
-                column.Item().Text("Payments received").FontSize(11).Bold().FontColor(Brand);
+                column.Item().Text("Payments received so far").FontSize(11).Bold().FontColor(Brand);
 
                 if (_model.Payments.Count == 0)
                 {
-                    column.Item().Text("No payments received yet.").FontColor(Muted);
+                    column.Item().Text("No payments have been received yet.").FontColor(Muted);
                     return;
                 }
 
@@ -359,7 +363,7 @@ namespace DineBook.Pdf
                         header.Cell().Element(HeaderCell).Text("Date").SemiBold();
                         header.Cell().Element(HeaderCell).Text("Order").SemiBold();
                         header.Cell().Element(HeaderCell).Text("Method").SemiBold();
-                        header.Cell().Element(HeaderCell).Text("Transaction ID").SemiBold();
+                        header.Cell().Element(HeaderCell).Text("Transaction reference").SemiBold();
                         header.Cell().Element(HeaderCell).AlignRight().Text("Paid online").SemiBold();
                         header.Cell().Element(HeaderCell).AlignRight().Text("Advance").SemiBold();
                     });
@@ -388,16 +392,12 @@ namespace DineBook.Pdf
                 column.Item().Text("Notes").FontSize(9).Bold().FontColor(Muted);
                 column.Item().Text("The booking advance is deducted from the food bill. Amounts shown include tax and fees as listed.").FontSize(8).FontColor(Muted);
                 column.Item().Text("For a payment query, quote the invoice number and transaction ID to " + LocationContactLine() + ".").FontSize(8).FontColor(Muted);
-                column.Item().PaddingTop(4).Text("Thank you for dining with us. This is a computer-generated bill and needs no signature.").FontSize(8).Italic().FontColor(Muted);
+                column.Item().PaddingTop(8).AlignCenter().Text("Thank you for dining with us. We look forward to welcoming you again.").FontSize(10).SemiBold().FontColor(Brand);
+                column.Item().AlignCenter().Text("This is a computer-generated bill and needs no signature.").FontSize(7.5f).FontColor(Muted);
             });
         }
 
-        private string StatusText() =>
-            _model.Totals.Remaining > 0m
-                ? "BALANCE DUE " + Inr(_model.Totals.Remaining)
-                : "PAID IN FULL";
-
-        private string StatusColor() => _model.Totals.Remaining > 0m ? Alert : Good;
+        private bool IsPaidInFull() => _model.Totals.Remaining <= 0m;
 
         private int TotalItems()
         {

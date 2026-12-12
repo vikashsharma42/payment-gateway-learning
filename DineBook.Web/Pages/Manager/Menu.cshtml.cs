@@ -80,7 +80,7 @@ namespace DineBook.Web.Pages.Manager
         {
             var items = await Admin.GetMenuAsync(restaurantId, locationId, ct);
             if (!items.Any(i => i.Id == menuItemId))
-                throw new DomainException("That dish is not on this location's menu.");
+                throw new DomainException("This dish is not on this location's menu.");
         }
     }
 }

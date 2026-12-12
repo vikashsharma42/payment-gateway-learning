@@ -43,7 +43,7 @@
 {
     <section class="pay-empty">
         <span class="pay-empty-icon" aria-hidden="true">💳</span>
-        <h2 class="pay-empty-title">No payments yet</h2>
+        <h2 class="pay-empty-title">No payments have been made yet</h2>
         <p class="pay-sub mb-0">Payments for food orders and booking deposits appear here. A refund shows here once the restaurant or Cashfree has processed it.</p>
     </section>
 }
@@ -58,7 +58,7 @@ else
             </p>
         </div>
         <div class="pay-card">
-            <h2 class="pay-card-title">Where the money went</h2>
+            <h2 class="pay-card-title">Payment breakdown</h2>
             <div class="pay-bars" role="list">
                 @{ var i = 0; }
                 @foreach (var bar in bars)

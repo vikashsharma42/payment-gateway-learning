@@ -103,7 +103,7 @@ namespace DineBook.Pdf
                 p.PaidDateTime.HasValue ? ToIndia(p.PaidDateTime.Value) : (DateTime?)null,
                 "Booking deposit",
                 PaymentMethodText(p.PaymentMethod, p.Amount.Amount),
-                p.TransactionId ?? "Not received from gateway",
+                p.TransactionId ?? "Not yet received from the payment gateway",
                 0m,
                 p.Amount.Amount));
 
@@ -114,7 +114,7 @@ namespace DineBook.Pdf
                     p.PaidDateTime.HasValue ? ToIndia(p.PaidDateTime.Value) : (DateTime?)null,
                     o.OrderNo,
                     PaymentMethodText(p.PaymentMethod, p.Amount.Amount),
-                    p.TransactionId ?? "Not received from gateway",
+                    p.TransactionId ?? "Not yet received from the payment gateway",
                     p.Amount.Amount,
                     0m)));
 
@@ -142,7 +142,7 @@ namespace DineBook.Pdf
                 ReservationStatus: reservation.Status.ToString(),
                 VisitStart: reservation.StartsAt,
                 Guests: reservation.Guests,
-                TableLabel: reservation.Table?.Label ?? "to be assigned",
+                TableLabel: reservation.Table?.Label ?? "Not yet assigned",
                 Orders: orderModels,
                 Payments: payments,
                 Totals: totals);

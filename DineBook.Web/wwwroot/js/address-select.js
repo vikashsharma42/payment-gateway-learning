@@ -26,7 +26,7 @@
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
     }).then(function (json) {
-      if (json.error) throw new Error(json.msg || "The address service returned an error.");
+      if (json.error) throw new Error(json.msg || "The address service returned an error. Try again shortly.");
       return json.data;
     });
   }
@@ -71,12 +71,12 @@
     var request = ++cityRequest;
 
     if (!country || !state) {
-      fill(citySelect, "Choose a state first", [], "");
+      fill(citySelect, "Select a state first", [], "");
       setStatus("");
       return;
     }
 
-    fill(citySelect, "Loading cities...", [], "");
+    fill(citySelect, "Loading cities…", [], "");
     citySelect.disabled = true;
     setStatus("");
 
@@ -85,14 +85,14 @@
         if (request !== cityRequest) return;
         citySelect.disabled = false;
         var names = Array.isArray(cities) ? sortedNames(cities) : [];
-        fill(citySelect, names.length ? "Choose a city" : "No cities found for this state", names, keepCity);
-        if (!names.length) setStatus("Pick another state, or ask for the city to be added.");
+        fill(citySelect, names.length ? "Select a city" : "No cities found for this state", names, keepCity);
+        if (!names.length) setStatus("Choose another state, or contact support to add the city.");
       })
       .catch(function () {
         if (request !== cityRequest) return;
         citySelect.disabled = false;
-        fill(citySelect, "Cities could not be loaded", [], keepCity);
-        setStatus("Could not load cities. Check the connection and choose the state again.");
+        fill(citySelect, "Cities could not be loaded.", [], keepCity);
+        setStatus("Cities could not be loaded. Check your connection, then select the state again.");
       });
   }
 
@@ -102,14 +102,14 @@
 
     if (!country) {
       stateSelect.disabled = false;
-      fill(stateSelect, "Type the country first", [], "");
-      fill(citySelect, "Choose a state first", [], "");
+      fill(stateSelect, "Enter the country first", [], "");
+      fill(citySelect, "Select a state first", [], "");
       setStatus("");
       return;
     }
 
     stateSelect.disabled = true;
-    fill(stateSelect, "Loading states...", [], "");
+    fill(stateSelect, "Loading states…", [], "");
     setStatus("");
 
     post("/states", { country: country })
@@ -118,16 +118,16 @@
         stateSelect.disabled = false;
         var states = data && Array.isArray(data.states) ? data.states.map(function (s) { return s.name; }) : [];
         var names = sortedNames(states);
-        fill(stateSelect, names.length ? "Choose a state" : "No states found for this country", names, keepState);
+        fill(stateSelect, names.length ? "Select a state" : "No states found for this country", names, keepState);
         if (keepState) loadCities(keepCity);
-        else fill(citySelect, "Choose a state first", [], "");
+        else fill(citySelect, "Select a state first", [], "");
       })
       .catch(function () {
         if (request !== stateRequest) return;
         stateSelect.disabled = false;
-        fill(stateSelect, "States could not be loaded", [], keepState);
-        fill(citySelect, "Choose a state first", [], keepCity);
-        setStatus("Could not load states. Check the connection and change the country to try again.");
+        fill(stateSelect, "States could not be loaded.", [], keepState);
+        fill(citySelect, "Select a state first", [], keepCity);
+        setStatus("States could not be loaded. Check your connection, then change the country and try again.");
       });
   }
 

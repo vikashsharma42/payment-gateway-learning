@@ -105,8 +105,8 @@
     addRow("Amenities", checkedValues("Input.Amenities"), RESTAURANT);
     addRow("Payment methods", checkedValues("Input.PaymentMethods"), RESTAURANT);
     addRow("Take payments with", field("Input.CashfreeEnvironment"), RESTAURANT);
-    addRow("Sandbox app id", field("Input.CashfreeSandboxAppId"), RESTAURANT);
-    addRow("Production app id", field("Input.CashfreeProductionAppId"), RESTAURANT);
+    addRow("Sandbox app ID", field("Input.CashfreeSandboxAppId"), RESTAURANT);
+    addRow("Production app ID", field("Input.CashfreeProductionAppId"), RESTAURANT);
 
     addHeading("First location");
     addRow("Location", field("Input.LocationName"), LOCATION);

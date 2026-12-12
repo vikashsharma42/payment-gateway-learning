@@ -65,11 +65,11 @@ namespace DineBook.Web.Pages.Staff
         {
             var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, Input.LocationId, ct);
             if (workspace is null)
-                throw new DomainException("You are not assigned to a restaurant.");
+                throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
 
             // Only an open location of this user's restaurant can be chosen
             if (workspace.Current.Id != Input.LocationId)
-                throw new DomainException("That location is not available.");
+                throw new DomainException("This location is not available to you.");
 
             Response.Cookies.Append(LocationCookie, Input.LocationId.ToString(CultureInfo.InvariantCulture), new CookieOptions
             {

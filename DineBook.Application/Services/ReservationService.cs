@@ -257,8 +257,8 @@ namespace DineBook.Application.Services
 
                 if (pickedTables.Count == 0)
                     throw new DomainException(kind == ReservationKind.FamilyParty
-                        ? $"Sorry, no private dining room is free for a party of {request.Guests} at that time. Please try another time or call the restaurant."
-                        : "Sorry, no table is free at that time for your party size. Please try another time.");
+                        ? $"No private dining room is available for a party of {request.Guests} at that time. Please try another time or call the restaurant."
+                        : "No table is available at that time for your party size. Please try another time.");
 
                 // The deposit is calculated now from the location's rule for this kind and party size, and saved on the booking.
                 // Later changes to the rules do not change this booking.
@@ -472,7 +472,7 @@ namespace DineBook.Application.Services
                     var selectedTables = ReservationRules.PickTables(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes, ReservationKind.Standard, DateTimeOffset.UtcNow);
                     if (selectedTables.Count == 0)
                     {
-                        throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");
+                        throw new DomainException("No table is available at this time for that party size. Please try another time or call the restaurant.");
                     }
 
                     reservation.ChangeParty(

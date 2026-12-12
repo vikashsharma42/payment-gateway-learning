@@ -124,7 +124,7 @@
                         }
                         else
                         {
-                            <span class="text-muted">@(Model.LatestPaid is null ? "—" : "Not yet confirmed by Cashfree")</span>
+                            <span class="text-muted">@(Model.LatestPaid is null ? "—" : "Awaiting confirmation from Cashfree")</span>
                         }
                     </dd>
                 </div>
@@ -178,7 +178,7 @@
                     <div><dt>Total for this order</dt><dd>@Money.Inr(bill.Total.Amount)</dd></div>
                     <div><dt>Booking advance applied</dt><dd>@Money.Inr(Model.LatestPaid.AdvanceApplied)</dd></div>
                     <div><dt>Paid online</dt><dd>@Money.Inr(Model.LatestPaid.Amount.Amount)</dd></div>
-                    <div><dt>Transaction ID</dt><dd>@(Model.LatestPaid.TransactionId ?? "Not yet confirmed by Cashfree")</dd></div>
+                    <div><dt>Transaction ID</dt><dd>@(Model.LatestPaid.TransactionId ?? "Awaiting confirmation from Cashfree")</dd></div>
                 </dl>
             }
         </section>
@@ -216,13 +216,12 @@
                     <div class="bill-row"><span>Booking advance applied</span><span>-@Money.Inr(Model.Line.AdvanceApplied)</span></div>
                 }
                 <div class="bill-row"><span>Paid online</span><span>@Money.Inr(Model.Line?.PaidOnline ?? 0m)</span></div>
-                <div class="bill-row bill-remaining"><span>Remaining balance</span><span>@Money.Inr(Model.Line?.Due ?? bill.Total.Amount)</span></div>
             </div>
 
             @if (canPay)
             {
                 <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
-                    <button type="submit" class="btn btn-brand w-100 mt-4">Pay remaining balance · @Money.Inr(Model.Line.Due)</button>
+                    <button type="submit" class="btn btn-brand w-100 mt-4">Pay now · @Money.Inr(Model.Line.Due)</button>
                 </form>
             }
         </section>

@@ -3,7 +3,7 @@
 Settings come from `.editorconfig` and `DineBook.Web.csproj`; the rest are conventions seen in the code.
 
 ## Build rules (enforced)
-- .NET 10. `DineBook.Web`, `Application`, `Domain`, `Infrastructure` and `Payments` have `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, `AnalysisLevel=latest-all`. `Common` and `Email` do not (they also set `Nullable` and `ImplicitUsings` to disabled). The VSTHRD analyzers are referenced by `DineBook.Web` only.
+- .NET 11. `DineBook.Web`, `Application`, `Domain`, `Infrastructure` and `Payments` have `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, `AnalysisLevel=latest-all`. `Common` and `Email` do not (they also set `Nullable` and `ImplicitUsings` to disabled). The VSTHRD analyzers are referenced by `DineBook.Web` only.
 - Use `var` (`csharp_style_var_*` are errors).
 - No sync-over-async (VSTHRD002) and no `async void` (VSTHRD100, VSTHRD101). Suppress only with `#pragma` and a reason.
 - 4 spaces. Follow `.editorconfig`.

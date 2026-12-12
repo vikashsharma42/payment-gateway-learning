@@ -1,0 +1,48 @@
+@page
+@model ReservationsModel
+@{
+    ViewData["Title"] = "Admin · Reservations";
+    ViewData["PageCss"] = "~/css/admin-dashboard.css";
+    var statuses = System.Enum.GetValues<DineBook.Domain.Enums.ReservationStatus>();
+}
+
+<header class="ad-page-head">
+    <div>
+        <p class="ad-kicker">Platform administration</p>
+        <h1 class="ad-title">Reservations</h1>
+    </div>
+</header>
+
+<nav class="ad-quicklinks" aria-label="Filter by status">
+    <a asp-page="/Admin/Reservations" class="ad-quicklink @(Model.Filter is null ? "is-active" : "")">All</a>
+    @foreach (var s in statuses)
+    {
+        <a asp-page="/Admin/Reservations" asp-route-status="@s" class="ad-quicklink @(Model.Filter == s ? "is-active" : "")">@s</a>
+    }
+</nav>
+
+<section class="ad-panel">
+    @if (Model.Items.Count == 0)
+    {
+        <p class="ad-empty">No reservations match this filter.</p>
+    }
+    else
+    {
+        <ul class="ad-list">
+            @foreach (var r in Model.Items)
+            {
+                <li class="ad-list-item">
+                    <div class="ad-list-main">
+                        <code class="ad-code">@r.Code</code>
+                        <span class="ad-muted">@r.Restaurant?.Name · @r.Guests @(r.Guests == 1 ? "guest" : "guests")</span>
+                        <span class="ad-muted">@(r.Customer is null ? "" : (r.Customer.FirstName + " " + r.Customer.LastName).Trim())</span>
+                    </div>
+                    <div class="ad-list-meta">
+                        <span class="ad-muted">@r.StartsAt.ToString("dd MMM yyyy, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)</span>
+                        <span class="ad-badge">@r.Status</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

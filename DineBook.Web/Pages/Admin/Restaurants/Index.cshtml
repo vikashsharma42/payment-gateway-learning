@@ -28,67 +28,54 @@
 @if (Model.Restaurants.Items.Count == 0)
 {
     <div class="card p-4 text-center text-muted">
-        @(string.IsNullOrWhiteSpace(Model.Query.Search) ? "No restaurants yet. Add the first one." : "No restaurant matches that search.")
+        @(string.IsNullOrWhiteSpace(Model.Query.Search) ? "No restaurants yet. Add the first restaurant to get started." : "No restaurants match this search.")
     </div>
 }
 else
 {
-    <div class="table-responsive card shadow-sm af-card">
-        <table class="table mb-0 align-middle">
-            <thead>
-                <tr>
-                    @foreach (var (key, label) in columns)
+    <section class="rs-kpis" aria-label="Restaurant figures">
+        <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count</p><p class="ad-kpi-label">On this page</p></div></article>
+        <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => r.IsActive)</p><p class="ad-kpi-label">Open</p></div></article>
+        <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => !r.IsActive)</p><p class="ad-kpi-label">Closed</p></div></article>
+        <article class="ad-kpi ad-kpi--rose"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => !r.HasPaymentAccount)</p><p class="ad-kpi-label">Payments not set</p></div></article>
+    </section>
+
+    <div class="rs-grid">
+        @foreach (var restaurant in Model.Restaurants.Items)
+        {
+            <article class="rs-card">
+                <div class="rs-card-head">
+                    <span class="rs-initial" aria-hidden="true">@(restaurant.Name.Length > 0 ? char.ToUpperInvariant(restaurant.Name[0]).ToString() : "?")</span>
+                    <div class="min-w-0">
+                        <h2 class="rs-name">@restaurant.Name</h2>
+                        <p class="rs-sub">/@restaurant.Slug · @restaurant.OwnerName</p>
+                    </div>
+                </div>
+                <div class="rs-badges">
+                    <span class="badge @(restaurant.IsActive ? "text-bg-success" : "text-bg-light")">@(restaurant.IsActive ? "Open" : "Closed")</span>
+                    @if (!restaurant.HasPaymentAccount)
                     {
-                        var current = string.Equals(Model.Query.Sort, key, StringComparison.Ordinal);
-                        <th scope="col" aria-sort="@(current ? (Model.Query.Desc ? "descending" : "ascending") : "none")">
-                            <a class="text-reset text-decoration-none" asp-page="/Admin/Restaurants/Index"
-                               asp-route-Search="@Model.Query.Search" asp-route-Sort="@key"
-                               asp-route-Desc="@(current && !Model.Query.Desc ? "true" : "false")">
-                                @label <span aria-hidden="true">@(current ? (Model.Query.Desc ? "▼" : "▲") : "")</span>
-                            </a>
-                        </th>
+                        <span class="badge text-bg-danger">Payments not set</span>
                     }
-                    <th scope="col">Locations</th>
-                    <th scope="col">Hours</th>
-                    <th scope="col" class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var restaurant in Model.Restaurants.Items)
-                {
-                    <tr>
-                        <td>
-                            <strong>@restaurant.Name</strong>
-                            <div class="small text-muted">/@restaurant.Slug</div>
-                        </td>
-                        <td>@restaurant.OwnerName</td>
-                        <td>
-                            <span class="badge @(restaurant.IsActive ? "text-bg-success" : "text-bg-light")">@(restaurant.IsActive ? "Open" : "Closed")</span>
-                        </td>
-                        <td>
-                            @if (!restaurant.HasPaymentAccount)
-                            {
-                                <span class="badge text-bg-danger">Not set</span>
-                            }
-                            else if (restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment)
-                            {
-                                <span class="badge text-bg-success">Production</span>
-                            }
-                            else
-                            {
-                                <span class="badge text-bg-warning">Sandbox</span>
-                            }
-                        </td>
-                        <td>@string.Join(", ", restaurant.ActiveLocations.Select(l => l.Name))</td>
-                        <td>@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</td>
-                        <td class="text-end text-nowrap">
-                            <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-secondary" aria-label="Details of @restaurant.Name">Details</a>
-                            <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name">Edit</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                    else if (restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment)
+                    {
+                        <span class="badge text-bg-success">Production</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-warning">Sandbox</span>
+                    }
+                </div>
+                <dl class="rs-facts">
+                    <div><dt>Locations</dt><dd>@string.Join(", ", restaurant.ActiveLocations.Select(l => l.Name))</dd></div>
+                    <div><dt>Hours</dt><dd>@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</dd></div>
+                </dl>
+                <div class="rs-actions">
+                    <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-secondary" aria-label="Details of @restaurant.Name">Details</a>
+                    <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name">Edit</a>
+                </div>
+            </article>
+        }
     </div>
     <partial name="_Pager" model="Model.Restaurants" />
 }

@@ -55,7 +55,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return Restaurant is null || !Restaurant.IsActive ? NotFoundWithToast(RestaurantNotFoundMessage) : NotFoundWithToast(LocationNotFoundMessage);
 
             if (Denied)
-                ToastWarning("This account doesn't have access to that page. Try signing in with a different account.");
+                ToastWarning("This account does not have access to that page. Sign in with a different account.");
 
             // Already signed in here: skip the form and go where this account belongs.
             // A customer of another restaurant stays on this form, so the address never shows another restaurant's pages.
@@ -87,7 +87,7 @@ namespace DineBook.Web.Pages.Restaurants
             {
                 await _security.RecordAsync(SecurityEventKind.LoginLocked, address, agent, Request.Method, path, email,
                     "Sign-in paused after repeated failures", true, ct);
-                ToastError("Too many unsuccessful sign-in attempts. Please wait 15 minutes and try again.");
+                ToastError("Too many failed sign-in attempts. Wait 15 minutes, then try again.");
                 return Page();
             }
 
@@ -96,7 +96,7 @@ namespace DineBook.Web.Pages.Restaurants
             {
                 await _security.RecordAsync(SecurityEventKind.LoginFailed, address, agent, Request.Method, path, email,
                     "Wrong email or password", false, ct);
-                ToastError("That email or password is not correct for this restaurant.");
+                ToastError("The email or password is incorrect for this restaurant.");
                 return Page();
             }
 

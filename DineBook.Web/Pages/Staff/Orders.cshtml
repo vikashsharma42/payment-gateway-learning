@@ -18,19 +18,25 @@
 {
     <section class="st-empty">
         <span class="st-empty-icon" aria-hidden="true">🧭</span>
-        <p class="st-empty-title">You are not assigned to a restaurant yet.</p>
+        <p class="st-empty-title">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
     </section>
 }
 else if (Model.IncomingOrders.TotalCount == 0)
 {
     <section class="st-empty">
         <span class="st-empty-icon" aria-hidden="true">🧾</span>
-        <p class="st-empty-title">No food orders at this location yet.</p>
-        <p class="st-muted mb-0">They'll appear here as guests order.</p>
+        <p class="st-empty-title">No food orders have been placed at this location yet.</p>
+        <p class="st-muted mb-0">They will appear here when guests place an order.</p>
     </section>
 }
 else
 {
+    <section class="ad-kpis" aria-label="Status summary">
+        <article class="ad-kpi ad-kpi--rose"><div><p class="ad-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed)</p><p class="ad-kpi-label">To serve</p></div></article>
+        <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served)</p><p class="ad-kpi-label">Served</p></div></article>
+        <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled)</p><p class="ad-kpi-label">Cancelled</p></div></article>
+    </section>
+    <p class="ad-muted small">Counts for this page only.</p>
     <div class="st-orders">
         @{ var orderRow = 0; }
         @foreach (var order in Model.IncomingOrders.Items)

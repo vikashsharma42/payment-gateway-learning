@@ -9,8 +9,8 @@
 {
     <section class="st-empty">
         <span class="st-empty-icon" aria-hidden="true">🧭</span>
-        <h1 class="st-empty-title">You are not assigned to a restaurant yet</h1>
-        <p class="st-muted mb-0">Ask an admin to set your restaurant.</p>
+        <h1 class="st-empty-title">You are not assigned to a restaurant yet.</h1>
+        <p class="st-muted mb-0">Ask an admin to assign you to a restaurant.</p>
     </section>
 }
 else
@@ -37,18 +37,22 @@ else
         </form>
     </header>
 
-    <section class="st-actions" aria-label="Today's work">
-        <a class="st-action" asp-page="/Staff/Reservations">
-            <span class="st-action-label">Bookings today</span>
-            <span class="st-action-value">@Model.TodayBookingCount</span>
-            <span class="st-action-link">Open bookings <span aria-hidden="true">→</span></span>
+    <section class="ad-kpis" aria-label="Today's work">
+        <a class="ad-kpi ad-kpi--amber" asp-page="/Staff/Reservations" style="text-decoration:none;color:inherit">
+            <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+            <div><p class="ad-kpi-value">@Model.TodayBookingCount</p><p class="ad-kpi-label">Bookings today</p></div>
         </a>
-        <a class="st-action @(Model.PlacedOrderCount > 0 ? "is-attention" : "")" asp-page="/Staff/Orders">
-            <span class="st-action-label">Orders to serve</span>
-            <span class="st-action-value">@Model.PlacedOrderCount</span>
-            <span class="st-action-link">Open orders <span aria-hidden="true">→</span></span>
+        <a class="ad-kpi ad-kpi--rose" asp-page="/Staff/Orders" style="text-decoration:none;color:inherit">
+            <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+            <div><p class="ad-kpi-value">@Model.PlacedOrderCount</p><p class="ad-kpi-label">Orders to serve</p></div>
         </a>
     </section>
+
+    <nav class="ad-quick" aria-label="Quick actions">
+        <a class="ad-quick-tile" asp-page="/Staff/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
+        <a class="ad-quick-tile" asp-page="/Staff/Orders">@Icons.Svg("orders", 20)<span>Orders</span></a>
+        <a class="ad-quick-tile" asp-page="/Staff/Details">@Icons.Svg("store", 20)<span>Details</span></a>
+    </nav>
 
     <div class="st-grid">
         <section class="st-card" aria-labelledby="address-heading">
@@ -71,7 +75,7 @@ else
             }
             @if (tables.Count == 0)
             {
-                <p class="st-muted mb-0">No tables at this location yet. Ask your manager to add some.</p>
+                <p class="st-muted mb-0">No tables have been added at this location yet. Ask your manager to add some.</p>
             }
             else
             {

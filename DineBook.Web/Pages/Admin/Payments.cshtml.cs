@@ -52,11 +52,11 @@ namespace DineBook.Web.Pages.Admin
             {
                 var payment = await _payments.RefundAsync(gatewayOrderId, ct);
                 if (payment is null)
-                    ToastError("That payment was not found.");
+                    ToastError("The payment could not be found.");
                 else if (payment.Status == PaymentStatus.Refunded)
-                    ToastSuccess("The payment was refunded.");
+                    ToastSuccess("The payment has been refunded.");
                 else
-                    ToastWarning("The refund has been requested and is still pending with Cashfree. Press Retry refund later to check it.");
+                    ToastWarning("The refund has been requested and is pending with Cashfree. Use Retry refund later to check its status.");
             }
             catch (DomainException ex)
             {
@@ -66,7 +66,7 @@ namespace DineBook.Web.Pages.Admin
             {
                 // The gateway was unreachable or rejected the request. The refund id is kept, so a retry is safe.
                 _logger.LogWarning(ex, "Admin refund for payment {GatewayOrderId} failed", gatewayOrderId);
-                ToastError("Cashfree could not process the refund right now. Please try again in a moment.");
+                ToastError("Cashfree could not process the refund. Try again shortly.");
             }
 
             // Built by hand: "Page" is also the route value that names a Razor Page, so RedirectToPage would misread it

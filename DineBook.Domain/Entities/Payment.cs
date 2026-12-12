@@ -226,7 +226,7 @@ namespace DineBook.Domain.Entities
         // The row was saved before the gateway call (see PaymentService.AttachGatewaySessionAsync). Adds the session once it is known.
         public void AttachSession(string paymentSessionId)
         {
-            DomainValidation<bool>.Ensure(Status == PaymentStatus.Pending).IsTrue("Only a pending payment can get a session.");
+            DomainValidation<bool>.Ensure(Status == PaymentStatus.Pending).IsTrue("Only a pending payment can have a session created.");
             DomainValidation<bool>.Ensure(string.IsNullOrEmpty(PaymentSessionId)).IsTrue("This payment already has a session.");
             DomainValidation<string>.Ensure(paymentSessionId).IsNotNullOrWhiteSpace();
             PaymentSessionId = paymentSessionId.Trim();

@@ -57,11 +57,11 @@ namespace DineBook.Domain.Entities
             DateTime startsAt,
             DateTime nowLocal)
         {
-            DomainValidation<bool>.Ensure(restaurant.IsActive).IsTrue("Sorry, this restaurant isn't taking bookings right now.");
+            DomainValidation<bool>.Ensure(restaurant.IsActive).IsTrue("This restaurant is not taking bookings right now.");
             bookingPolicy.EnsureGuests(guests);
             DomainValidation<DateTime>.Ensure(startsAt).IsGreaterThanOrEqualTo(nowLocal.AddMinutes(policy.MinNoticeMinutes), $"Please book at least {policy.MinNoticeMinutes} minutes ahead so we can get your table ready.");
             DomainValidation<DateTime>.Ensure(startsAt.Date, nameof(startsAt)).IsLessThanOrEqualTo(nowLocal.Date.AddDays(policy.MaxAdvanceDays), $"You can book up to {policy.MaxAdvanceDays} days ahead.");
-            DomainValidation<bool>.Ensure(restaurant.IsOpenFor(startsAt, policy.DurationMinutes)).IsTrue("Sorry, the restaurant is closed at that time. Please choose another time.");
+            DomainValidation<bool>.Ensure(restaurant.IsOpenFor(startsAt, policy.DurationMinutes)).IsTrue("The restaurant is closed at that time. Please choose another time.");
         }
 
         // The table a party gets for the slot, or none when it does not fit. Only free, in-service tables are used.

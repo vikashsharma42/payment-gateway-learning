@@ -137,7 +137,7 @@ namespace DineBook.Web.Pages
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check your details and try again.");
+                ToastError("Check your details, then try again.");
                 return Page();
             }
 
@@ -178,7 +178,7 @@ namespace DineBook.Web.Pages
             {
                 // Log the error, but never the email or phone
                 _logger.LogError(ex, "Failed to start payment for order {OrderPublicId}", id);
-                ToastError("We couldn't start your payment. Please try again in a moment.");
+                ToastError("We could not start your payment. Try again shortly.");
                 return Page();
             }
         }
@@ -213,7 +213,7 @@ namespace DineBook.Web.Pages
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogError(ex, "Failed to start payment for order {OrderPublicId}", id);
-                return JsonError("We couldn't start your payment. Please try again in a moment.", StatusCodes.Status500InternalServerError);
+                return JsonError("We could not start your payment. Try again shortly.", StatusCodes.Status500InternalServerError);
             }
         }
 

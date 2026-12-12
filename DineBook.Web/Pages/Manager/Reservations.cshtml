@@ -17,29 +17,25 @@
 {
     <section class="ops-empty">
         <span class="ops-empty-icon" aria-hidden="true">🧭</span>
-        <p class="ops-empty-title">You are not assigned to a restaurant yet.</p>
+        <p class="ops-empty-title">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
     </section>
 }
 else if (Model.Bookings.TotalCount == 0)
 {
     <section class="ops-empty">
         <span class="ops-empty-icon" aria-hidden="true">📅</span>
-        <p class="ops-empty-title">No bookings today or coming up at any location.</p>
+        <p class="ops-empty-title">No bookings are scheduled for today or later at any location.</p>
     </section>
 }
 else
 {
-    <div class="ops-strip" aria-label="Status summary">
-        @{ var stripRow = 0; }
+    <section class="ad-kpis" aria-label="Status summary">
         @foreach (var group in Model.Bookings.Items.GroupBy(i => i.Status).OrderBy(g => g.Key.ToString()))
         {
-            <span class="ops-pill" data-status="@group.Key" style="--delay:@(stripRow * 60)ms">
-                <span class="ops-pill-dot" aria-hidden="true"></span>@group.Key <strong>@group.Count()</strong>
-            </span>
-            stripRow++;
+            <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@group.Count()</p><p class="ad-kpi-label">@group.Key</p></div></article>
         }
-        <span class="ops-strip-note">Counts for this page only.</span>
-    </div>
+    </section>
+    <p class="ad-muted small">Counts for this page only.</p>
 
     <div class="ops-card table-responsive">
         <table class="table align-middle mb-0 ops-table">

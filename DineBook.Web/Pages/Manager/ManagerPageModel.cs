@@ -42,7 +42,7 @@ namespace DineBook.Web.Pages.Manager
             try
             {
                 var workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, CookieLocationId(), ct)
-                    ?? throw new DomainException("You are not assigned to a restaurant.");
+                    ?? throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
 
                 await action(workspace);
                 ToastSuccess(success);

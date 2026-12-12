@@ -136,47 +136,29 @@
 <h2 class="h5">Daily trend</h2>
 @if (Model.Trend.Count == 0)
 {
-    <p class="text-muted">No samples in this range.</p>
+    <p class="text-muted">No measurements in this date range.</p>
 }
 else
 {
-    <div class="table-responsive mb-4">
-        <table class="table align-middle bg-white shadow-sm">
-            <thead>
-                <tr>
-                    <th scope="col">Day (UTC)</th>
-                    <th scope="col" class="text-end">Views</th>
-                    <th scope="col" style="min-width: 12rem;">LCP, average</th>
-                    <th scope="col" class="text-end">INP</th>
-                    <th scope="col" class="text-end">TTFB</th>
-                    <th scope="col" class="text-end">API calls</th>
-                    <th scope="col" class="text-end">API average</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var day in Model.Trend)
-                {
-                    var width = maxTrend > 0 && day.Lcp is not null ? Math.Round(day.Lcp.Value / maxTrend * 100, 1) : 0;
-                    <tr>
-                        <td>@day.Day.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</td>
-                        <td class="text-end">@day.Views</td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="flex-grow-1 bg-light rounded" style="height: 8px;" aria-hidden="true">
-                                    <div class="bg-primary rounded h-100 perf-trend-bar" style="width: @(width.ToString(CultureInfo.InvariantCulture))%;"></div>
-                                </div>
-                                <span class="small text-nowrap">@Ms(day.Lcp)</span>
-                            </div>
-                        </td>
-                        <td class="text-end">@Ms(day.Inp)</td>
-                        <td class="text-end">@Ms(day.Ttfb)</td>
-                        <td class="text-end">@day.ApiCalls</td>
-                        <td class="text-end">@Ms(day.ApiAverageMs)</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <section class="ad-panel">
+<ul class="ad-list">
+        @foreach (var day in Model.Trend)
+        {
+            <li class="ad-list-item">
+                <div class="ad-list-main">
+                    <span>@day.Day.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</span>
+                    <span class="ad-muted">@day.Views views · @day.ApiCalls API calls</span>
+                </div>
+                <div class="ad-list-meta">
+                    <span class="ad-muted">LCP @Ms(day.Lcp)</span>
+                    <span class="ad-muted">INP @Ms(day.Inp)</span>
+                    <span class="ad-muted">TTFB @Ms(day.Ttfb)</span>
+                    <span class="ad-muted">API @Ms(day.ApiAverageMs)</span>
+                </div>
+            </li>
+        }
+</ul>
+</section>
 }
 
 <div class="row g-4 mb-4">
@@ -184,42 +166,42 @@ else
         <h2 class="h5">Slowest pages (by @Model.Metric)</h2>
         @if (Model.SlowestPages.Count == 0)
         {
-            <p class="text-muted">No pages with this measure in the range.</p>
+            <p class="text-muted">No pages have measurements for this metric in this date range.</p>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table table-sm align-middle bg-white shadow-sm">
-                    <thead><tr><th scope="col">Page</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">@MetricName(Model.Metric)</th></tr></thead>
-                    <tbody>
-                        @foreach (var page in Model.SlowestPages)
-                        {
-                            <tr><td><code>@(page.Route)</code></td><td class="text-end">@(page.Views)</td><td class="text-end">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</td></tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+            <section class="ad-panel">
+<ul class="ad-list">
+            @foreach (var page in Model.SlowestPages)
+            {
+                <li class="ad-list-item">
+                    <div class="ad-list-main"><code class="ad-code">@(page.Route)</code><span class="ad-muted">@(page.Views) views</span></div>
+                    <div class="ad-list-meta"><span class="ad-amount">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</span></div>
+                </li>
+            }
+</ul>
+</section>
         }
     </div>
     <div class="col-lg-6">
         <h2 class="h5">Fastest pages (by @Model.Metric)</h2>
         @if (Model.FastestPages.Count == 0)
         {
-            <p class="text-muted">No pages with this measure in the range.</p>
+            <p class="text-muted">No pages have measurements for this metric in this date range.</p>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table table-sm align-middle bg-white shadow-sm">
-                    <thead><tr><th scope="col">Page</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">@MetricName(Model.Metric)</th></tr></thead>
-                    <tbody>
-                        @foreach (var page in Model.FastestPages)
-                        {
-                            <tr><td><code>@(page.Route)</code></td><td class="text-end">@(page.Views)</td><td class="text-end">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</td></tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+            <section class="ad-panel">
+<ul class="ad-list">
+            @foreach (var page in Model.FastestPages)
+            {
+                <li class="ad-list-item">
+                    <div class="ad-list-main"><code class="ad-code">@(page.Route)</code><span class="ad-muted">@(page.Views) views</span></div>
+                    <div class="ad-list-meta"><span class="ad-amount">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</span></div>
+                </li>
+            }
+</ul>
+</section>
         }
     </div>
 </div>
@@ -227,153 +209,109 @@ else
 <h2 class="h5">Core Web Vitals and timings by page</h2>
 @if (Model.PageRows.Count == 0)
 {
-    <p class="text-muted">No page views in this range.</p>
+    <p class="text-muted">No page views in this date range.</p>
 }
 else
 {
-    <p class="small text-muted">Up to 200 pages with the most views. Averages of each measure.</p>
-    <div class="table-responsive mb-4">
-        <table class="table table-sm align-middle bg-white shadow-sm">
-            <thead>
-                <tr>
-                    <th scope="col">Page</th>
-                    <th scope="col" class="text-end">Views</th>
-                    <th scope="col" class="text-end">LCP</th>
-                    <th scope="col" class="text-end">INP</th>
-                    <th scope="col" class="text-end">CLS</th>
-                    <th scope="col" class="text-end">FCP</th>
-                    <th scope="col" class="text-end">TTFB</th>
-                    <th scope="col" class="text-end">Page load</th>
-                </tr>
-            </thead>
-            <tbody>
+    <p class="small text-muted">Up to 200 pages with the most views, with the average of each measure.</p>
+    <section class="ad-panel">
+<ul class="ad-list">
                 @foreach (var page in Model.PageRows)
                 {
-                    <tr>
-                        <td><code>@(page.Route)</code></td>
-                        <td class="text-end">@(page.Views)</td>
-                        <td class="text-end">@(Ms(page.Lcp))</td>
-                        <td class="text-end">@(Ms(page.Inp))</td>
-                        <td class="text-end">@(Score(page.Cls))</td>
-                        <td class="text-end">@(Ms(page.Fcp))</td>
-                        <td class="text-end">@(Ms(page.Ttfb))</td>
-                        <td class="text-end">@(Ms(page.NavigationMs))</td>
-                    </tr>
+                    <li class="ad-list-item">
+                        <div class="ad-list-main"><code class="ad-code">@(page.Route)</code><span class="ad-muted">@(page.Views) views</span></div>
+                        <div class="ad-list-meta">
+                            <span class="ad-muted">LCP @(Ms(page.Lcp))</span>
+                            <span class="ad-muted">INP @(Ms(page.Inp))</span>
+                            <span class="ad-muted">CLS @(Score(page.Cls))</span>
+                            <span class="ad-muted">FCP @(Ms(page.Fcp))</span>
+                            <span class="ad-muted">TTFB @(Ms(page.Ttfb))</span>
+                            <span class="ad-muted">Load @(Ms(page.NavigationMs))</span>
+                        </div>
+                    </li>
                 }
-            </tbody>
-        </table>
-    </div>
+</ul>
+</section>
 }
 
 <h2 class="h5">API requests</h2>
 <p class="small text-muted">Time from the request until the response headers arrive, measured in the browser. Not filtered by page route.</p>
 @if (Model.SlowestApis.Count == 0)
 {
-    <p class="text-muted">No API requests in this range.</p>
+    <p class="text-muted">No API requests in this date range.</p>
 }
 else
 {
-    <div class="table-responsive mb-4">
-        <table class="table table-sm align-middle bg-white shadow-sm">
-            <thead>
-                <tr>
-                    <th scope="col">Endpoint</th>
-                    <th scope="col">Handler</th>
-                    <th scope="col" class="text-end">Calls</th>
-                    <th scope="col" class="text-end">Average</th>
-                    <th scope="col" class="text-end">Failures</th>
-                    <th scope="col" class="text-end">Failure rate</th>
-                </tr>
-            </thead>
-            <tbody>
+    <section class="ad-panel">
+<ul class="ad-list">
                 @foreach (var api in Model.SlowestApis)
                 {
-                    <tr>
-                        <td><code>@api.Endpoint</code></td>
-                        <td>@(api.Handler ?? "—")</td>
-                        <td class="text-end">@api.Calls</td>
-                        <td class="text-end">@Ms(api.AverageMs)</td>
-                        <td class="text-end">@api.Failures</td>
-                        <td class="text-end">@Rate(api.Calls, api.Failures)</td>
-                    </tr>
+                    <li class="ad-list-item">
+                        <div class="ad-list-main"><code class="ad-code">@api.Endpoint</code><span class="ad-muted">@(api.Handler ?? "—")</span></div>
+                        <div class="ad-list-meta">
+                            <span class="ad-muted">@api.Calls calls</span>
+                            <span class="ad-amount">@Ms(api.AverageMs)</span>
+                            <span class="ad-muted">@api.Failures failed · @Rate(api.Calls, api.Failures)</span>
+                        </div>
+                    </li>
                 }
-            </tbody>
-        </table>
-    </div>
+</ul>
+</section>
 }
 
 <h2 class="h5">Recent page views</h2>
 @if (Model.RecentViews.TotalCount == 0)
 {
-    <p class="text-muted">No page views in this range.</p>
+    <p class="text-muted">No page views in this date range.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-sm align-middle bg-white shadow-sm">
-            <thead>
-                <tr>
-                    <th scope="col">When</th>
-                    <th scope="col">Page</th>
-                    <th scope="col">Device</th>
-                    <th scope="col">Navigation</th>
-                    <th scope="col" class="text-end">LCP</th>
-                    <th scope="col" class="text-end">INP</th>
-                    <th scope="col" class="text-end">CLS</th>
-                    <th scope="col" class="text-end">FCP</th>
-                    <th scope="col" class="text-end">TTFB</th>
-                </tr>
-            </thead>
-            <tbody>
+    <section class="ad-panel">
+<ul class="ad-list">
                 @foreach (var view in Model.RecentViews.Items)
                 {
-                    <tr>
-                        <td class="text-nowrap">@Stamp(view.OccurredAt)</td>
-                        <td><code>@view.Route</code></td>
-                        <td>@view.DeviceClass</td>
-                        <td>@view.NavigationType</td>
-                        <td class="text-end">@Ms(view.Lcp)</td>
-                        <td class="text-end">@Ms(view.Inp)</td>
-                        <td class="text-end">@Score(view.Cls)</td>
-                        <td class="text-end">@Ms(view.Fcp)</td>
-                        <td class="text-end">@Ms(view.Ttfb)</td>
-                    </tr>
+                    <li class="ad-list-item">
+                        <div class="ad-list-main">
+                            <code class="ad-code">@view.Route</code>
+                            <span class="ad-muted">@view.DeviceClass · @view.NavigationType</span>
+                        </div>
+                        <div class="ad-list-meta">
+                            <span class="ad-muted text-nowrap">@Stamp(view.OccurredAt)</span>
+                            <span class="ad-muted">LCP @Ms(view.Lcp)</span>
+                            <span class="ad-muted">INP @Ms(view.Inp)</span>
+                            <span class="ad-muted">CLS @Score(view.Cls)</span>
+                            <span class="ad-muted">TTFB @Ms(view.Ttfb)</span>
+                        </div>
+                    </li>
                 }
-            </tbody>
-        </table>
-    </div>
+</ul>
+</section>
     <partial name="_Pager" model="Model.RecentViews" />
 }
 
 <h2 class="h5 mt-4">Recent script errors</h2>
-<p class="small text-muted">Uncaught JavaScript errors. Web addresses and e-mail addresses are removed from the message.</p>
+<p class="small text-muted">Unhandled JavaScript errors. Web and e-mail addresses are removed from the message.</p>
 @if (Model.RecentErrors.Count == 0)
 {
-    <p class="text-muted">No script errors in this range.</p>
+    <p class="text-muted">No script errors in this date range.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-sm align-middle bg-white shadow-sm">
-            <thead>
-                <tr>
-                    <th scope="col">When</th>
-                    <th scope="col">Page</th>
-                    <th scope="col">Message</th>
-                    <th scope="col">Script</th>
-                </tr>
-            </thead>
-            <tbody>
+    <section class="ad-panel">
+<ul class="ad-list">
                 @foreach (var error in Model.RecentErrors)
                 {
-                    <tr>
-                        <td class="text-nowrap">@Stamp(error.OccurredAt)</td>
-                        <td><code>@error.Route</code></td>
-                        <td>@error.Message</td>
-                        <td>@(error.Source ?? "—")</td>
-                    </tr>
+                    <li class="ad-list-item">
+                        <div class="ad-list-main">
+                            <code class="ad-code">@error.Route</code>
+                            <span>@error.Message</span>
+                        </div>
+                        <div class="ad-list-meta">
+                            <span class="ad-muted text-nowrap">@Stamp(error.OccurredAt)</span>
+                            <span class="ad-muted">@(error.Source ?? "—")</span>
+                        </div>
+                    </li>
                 }
-            </tbody>
-        </table>
-    </div>
+</ul>
+</section>
 }

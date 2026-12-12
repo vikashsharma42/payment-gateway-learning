@@ -22,7 +22,7 @@
     <div class="sidebar-panel">
         <div class="sidebar-brand d-flex align-items-center justify-content-between">
             <a class="brand" asp-page="@(role == DineBook.Domain.Enums.UserRole.Admin ? "/Admin/Dashboard" : "/Staff/Dashboard")">
-                <span class="brand-mark">@Icons.Svg("utensils", 16)</span>DineBook
+                <span class="brand-mark">@Icons.Svg("utensils", 16)</span><span class="side-label">DineBook</span>
             </a>
             @if (role == UserRole.Admin)
             {
@@ -40,37 +40,42 @@
                 case UserRole.Staff:
                     <div class="nav-group">
                         <div class="nav-group-label">Service</div>
-                        <a class="@Cls(IsActive("/Staff/Dashboard"))" aria-current="@Current(IsActive("/Staff/Dashboard"))" asp-page="/Staff/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
-                        <a class="@Cls(IsActive("/Staff/Reservations"))" aria-current="@Current(IsActive("/Staff/Reservations"))" asp-page="/Staff/Reservations">@Icons.Svg("calendar") Bookings</a>
-                        <a class="@Cls(IsActive("/Staff/Orders"))" aria-current="@Current(IsActive("/Staff/Orders"))" asp-page="/Staff/Orders">@Icons.Svg("orders") Orders</a>
-                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store") Details</a>
+                        <a class="@Cls(IsActive("/Staff/Dashboard"))" aria-current="@Current(IsActive("/Staff/Dashboard"))" asp-page="/Staff/Dashboard">@Icons.Svg("dashboard")<span class="side-label">Dashboard</span></a>
+                        <a class="@Cls(IsActive("/Staff/Reservations"))" aria-current="@Current(IsActive("/Staff/Reservations"))" asp-page="/Staff/Reservations">@Icons.Svg("calendar")<span class="side-label">Bookings</span></a>
+                        <a class="@Cls(IsActive("/Staff/Orders"))" aria-current="@Current(IsActive("/Staff/Orders"))" asp-page="/Staff/Orders">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
+                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store")<span class="side-label">Details</span></a>
                     </div>
                     break;
 
                 case UserRole.Manager:
                     <div class="nav-group">
                         <div class="nav-group-label">Overview</div>
-                        <a class="@Cls(IsActive("/Manager/Dashboard"))" aria-current="@Current(IsActive("/Manager/Dashboard"))" asp-page="/Manager/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
-                        <a class="@Cls(IsActive("/Manager/Reservations"))" aria-current="@Current(IsActive("/Manager/Reservations"))" asp-page="/Manager/Reservations">@Icons.Svg("calendar") Bookings</a>
-                        <a class="@Cls(IsActive("/Manager/Orders"))" aria-current="@Current(IsActive("/Manager/Orders"))" asp-page="/Manager/Orders">@Icons.Svg("orders") Orders</a>
+                        <a class="@Cls(IsActive("/Manager/Dashboard"))" aria-current="@Current(IsActive("/Manager/Dashboard"))" asp-page="/Manager/Dashboard">@Icons.Svg("dashboard")<span class="side-label">Dashboard</span></a>
+                        <a class="@Cls(IsActive("/Manager/Reservations"))" aria-current="@Current(IsActive("/Manager/Reservations"))" asp-page="/Manager/Reservations">@Icons.Svg("calendar")<span class="side-label">Bookings</span></a>
+                        <a class="@Cls(IsActive("/Manager/Orders"))" aria-current="@Current(IsActive("/Manager/Orders"))" asp-page="/Manager/Orders">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
                     </div>
                     <div class="nav-group">
                         <div class="nav-group-label">Restaurant</div>
-                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store") Details</a>
-                        <a class="@Cls(IsActive("/Manager/Tables"))" aria-current="@Current(IsActive("/Manager/Tables"))" asp-page="/Manager/Tables">@Icons.Svg("tables") Tables</a>
-                        <a class="@Cls(IsActive("/Manager/Menu"))" aria-current="@Current(IsActive("/Manager/Menu"))" asp-page="/Manager/Menu">@Icons.Svg("menu") Menu</a>
+                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store")<span class="side-label">Details</span></a>
+                        <a class="@Cls(IsActive("/Manager/Tables"))" aria-current="@Current(IsActive("/Manager/Tables"))" asp-page="/Manager/Tables">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
+                        <a class="@Cls(IsActive("/Manager/Menu"))" aria-current="@Current(IsActive("/Manager/Menu"))" asp-page="/Manager/Menu">@Icons.Svg("menu")<span class="side-label">Menu</span></a>
                     </div>
                     break;
 
                 case UserRole.Admin:
                     <div class="nav-group">
                         <div class="nav-group-label">Platform</div>
-                        <a class="@Cls(IsActive("/Admin/Dashboard"))" aria-current="@Current(IsActive("/Admin/Dashboard"))" asp-page="/Admin/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
-                        <a class="@Cls(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" aria-current="@Current(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" asp-page="/Admin/Restaurants/Index">@Icons.Svg("store") Restaurants</a>
-                        <a class="@Cls(IsActive("/Admin/Users/Index", "/Admin/Users"))" aria-current="@Current(IsActive("/Admin/Users/Index", "/Admin/Users"))" asp-page="/Admin/Users/Index">@Icons.Svg("users") Users</a>
-                        <a class="@Cls(IsActive("/Admin/Payments"))" aria-current="@Current(IsActive("/Admin/Payments"))" asp-page="/Admin/Payments">@Icons.Svg("card") Payments</a>
-                        <a class="@Cls(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" aria-current="@Current(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" asp-page="/Admin/Monitoring/Index">@Icons.Svg("shield") Security</a>
-                        <a class="@Cls(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" aria-current="@Current(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" asp-page="/Admin/Performance/Index">@Icons.Svg("clock") Performance</a>
+                        <a class="@Cls(IsActive("/Admin/Dashboard"))" aria-current="@Current(IsActive("/Admin/Dashboard"))" asp-page="/Admin/Dashboard">@Icons.Svg("dashboard")<span class="side-label">Dashboard</span></a>
+                        <a class="@Cls(IsActive("/Admin/Reservations"))" aria-current="@Current(IsActive("/Admin/Reservations"))" asp-page="/Admin/Reservations">@Icons.Svg("calendar")<span class="side-label">Reservations</span></a>
+                        <a class="@Cls(IsActive("/Admin/Orders"))" aria-current="@Current(IsActive("/Admin/Orders"))" asp-page="/Admin/Orders">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
+                        <a class="@Cls(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" aria-current="@Current(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" asp-page="/Admin/Restaurants/Index">@Icons.Svg("store")<span class="side-label">Restaurants</span></a>
+                        <a class="@Cls(IsActive("/Admin/Customers"))" aria-current="@Current(IsActive("/Admin/Customers"))" asp-page="/Admin/Customers">@Icons.Svg("users")<span class="side-label">Customers</span></a>
+                        <a class="@Cls(IsActive("/Admin/Users/Index", "/Admin/Users"))" aria-current="@Current(IsActive("/Admin/Users/Index", "/Admin/Users"))" asp-page="/Admin/Users/Index">@Icons.Svg("users")<span class="side-label">Users</span></a>
+                        <a class="@Cls(IsActive("/Admin/Payments"))" aria-current="@Current(IsActive("/Admin/Payments"))" asp-page="/Admin/Payments">@Icons.Svg("card")<span class="side-label">Payments</span></a>
+                        <a class="@Cls(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" aria-current="@Current(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" asp-page="/Admin/Monitoring/Index">@Icons.Svg("shield")<span class="side-label">Security</span></a>
+                        <a class="@Cls(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" aria-current="@Current(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" asp-page="/Admin/Performance/Index">@Icons.Svg("clock")<span class="side-label">Performance</span></a>
+                        <a class="@Cls(IsActive("/Admin/Reports"))" aria-current="@Current(IsActive("/Admin/Reports"))" asp-page="/Admin/Reports">@Icons.Svg("bars")<span class="side-label">Reports</span></a>
+                        <a class="@Cls(IsActive("/Admin/Settings"))" aria-current="@Current(IsActive("/Admin/Settings"))" asp-page="/Admin/Settings">@Icons.Svg("menu")<span class="side-label">Settings</span></a>
                     </div>
                     break;
             }

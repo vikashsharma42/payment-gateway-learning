@@ -16,7 +16,7 @@
 {
     <section class="mgr-empty">
         <span class="mgr-empty-icon" aria-hidden="true">🧭</span>
-        <p class="mgr-empty-title">You are not assigned to a restaurant yet.</p>
+        <p class="mgr-empty-title">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
     </section>
 }
 else
@@ -35,7 +35,7 @@ else
 
         @if (Model.Tables.Count == 0)
         {
-            <p class="mgr-muted">No tables yet. Add the first one below.</p>
+            <p class="mgr-muted">No tables have been added yet. Add the first table below.</p>
         }
         else
         {
@@ -152,7 +152,7 @@ else
                         <input id="deposit-window" name="depositWindowMinutes" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.DepositWindowMinutes" required />
                     </div>
                     <div class="mgr-field">
-                        <label class="form-label" for="deposit-retries">Deposit retries</label>
+                        <label class="form-label" for="deposit-retries">Deposit retry attempts</label>
                         <input id="deposit-retries" name="maxDepositRetries" type="number" min="0" class="form-control" value="@Model.CurrentPolicy?.MaxDepositRetries" required />
                     </div>
                     <div class="mgr-span">

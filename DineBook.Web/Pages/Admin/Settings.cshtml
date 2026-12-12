@@ -1,0 +1,23 @@
+@page
+@model SettingsModel
+@{
+    ViewData["Title"] = "Admin · Settings";
+    ViewData["PageCss"] = "~/css/admin-dashboard.css";
+}
+
+<header class="ad-page-head">
+    <div>
+        <p class="ad-kicker">Platform administration</p>
+        <h1 class="ad-title">Settings</h1>
+        <p class="ad-muted">Read only. Change these values in configuration and restart the site.</p>
+    </div>
+</header>
+
+<section class="ad-panel">
+    <header class="ad-panel-head"><h2 class="ad-panel-title">Monitoring (real user monitoring)</h2></header>
+    <ul class="ad-list">
+        <li class="ad-list-item"><div class="ad-list-main"><span>Enabled</span></div><div class="ad-list-meta"><span class="ad-badge @(Model.Monitoring.Enabled ? "ad-badge--success" : "ad-badge--danger")">@(Model.Monitoring.Enabled ? "On" : "Off")</span></div></li>
+        <li class="ad-list-item"><div class="ad-list-main"><span>Sample rate</span></div><div class="ad-list-meta"><span class="ad-amount">@(Model.Monitoring.SampleRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))</span></div></li>
+        <li class="ad-list-item"><div class="ad-list-main"><span>Retention</span></div><div class="ad-list-meta"><span class="ad-amount">@Model.Monitoring.RetentionDays days</span></div></li>
+    </ul>
+</section>

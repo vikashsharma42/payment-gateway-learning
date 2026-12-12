@@ -181,14 +181,31 @@ body.admin-shell .sidebar-open {
     overscroll-behavior: contain;
   }
 
+  /* Icon-only rail: the sidebar stays as a narrow strip with the icons, as in the reference design */
   body.admin-shell.sidebar-collapsed .app-sidebar {
-    flex: 0 0 0;
-    width: 0;
-    border-right-width: 0;
+    flex: 0 0 76px;
+    width: 76px;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-panel {
-    visibility: hidden;
+  body.admin-shell.sidebar-collapsed .side-label,
+  body.admin-shell.sidebar-collapsed .nav-group-label,
+  body.admin-shell.sidebar-collapsed .sidebar-user-name,
+  body.admin-shell.sidebar-collapsed .sidebar-user-role,
+  body.admin-shell.sidebar-collapsed .sidebar-brand .brand .side-label {
+    display: none;
+  }
+
+  body.admin-shell.sidebar-collapsed .sidebar-scroll .side-link {
+    justify-content: center;
+    padding: 10px 0;
+  }
+
+  body.admin-shell.sidebar-collapsed .sidebar-user {
+    justify-content: center;
+  }
+
+  body.admin-shell.sidebar-collapsed .sidebar-user .min-w-0 {
+    display: none;
   }
 
   body.admin-shell.sidebar-collapsed .sidebar-open {
@@ -197,3 +214,256 @@ body.admin-shell .sidebar-open {
     gap: 0.35rem;
   }
 }
+
+
+/* ---------- Admin sidebar, terracotta style (matches the admin reference design) ---------- */
+body.admin-shell, body.ops-shell .app-sidebar {
+  background: linear-gradient(180deg, #b5452c 0%, #92341f 100%);
+  color: #fdf1ec;
+}
+body.admin-shell, body.ops-shell .sidebar-brand .brand { color: #ffffff; }
+body.admin-shell, body.ops-shell .sidebar-scroll .side-link {
+  color: #fdf1ec;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+body.admin-shell, body.ops-shell .sidebar-scroll .side-link:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+body.admin-shell, body.ops-shell .sidebar-scroll .side-link.is-active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+}
+body.admin-shell, body.ops-shell .nav-group-label { color: rgba(253, 241, 236, 0.7); }
+body.admin-shell, body.ops-shell .sidebar-user { border-top: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; }
+body.admin-shell, body.ops-shell .sidebar-user-role { color: rgba(253, 241, 236, 0.75); }
+body.admin-shell, body.ops-shell .sidebar-signout { color: #ffffff; }
+
+
+/* ---------- Admin top bar: signed-in user on the right (matches the admin reference design) ---------- */
+.admin-topbar-user {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-topbar-bell {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted-strong);
+}
+.admin-topbar-avatar {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #b5452c;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.admin-topbar-name { font-size: 0.9rem; font-weight: 600; color: var(--muted-strong); }
+@media (max-width: 575.98px) { .admin-topbar-name { display: none; } }
+
+/* ---------- Shared page look for admin and staff/manager pages (matches the reference design) ---------- */
+body.admin-shell .workspace-main h1.h2,
+body.ops-shell .workspace-main h1.h2 {
+  font-weight: 700;
+  color: #2a1510;
+  letter-spacing: -0.01em;
+}
+body.admin-shell .workspace-main .card,
+body.ops-shell .workspace-main .card,
+body.admin-shell .workspace-main .af-card,
+body.ops-shell .workspace-main .af-card {
+  border: 1px solid #f1e0d8;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(146, 52, 31, 0.06);
+}
+body.admin-shell .workspace-main .table thead th,
+body.ops-shell .workspace-main .table thead th {
+  background: #fdf1ec;
+  color: #7a4a3a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #f1e0d8;
+}
+body.admin-shell .workspace-main .table td,
+body.ops-shell .workspace-main .table td {
+  border-color: #f6ebe6;
+}
+body.admin-shell .workspace-main .btn-brand,
+body.ops-shell .workspace-main .btn-brand {
+  background: #b5452c;
+  border-color: #b5452c;
+  color: #ffffff;
+  border-radius: 10px;
+  font-weight: 600;
+}
+body.admin-shell .workspace-main .btn-brand:hover,
+body.ops-shell .workspace-main .btn-brand:hover {
+  background: #92341f;
+  border-color: #92341f;
+}
+body.admin-shell .workspace-main .btn-outline-primary,
+body.ops-shell .workspace-main .btn-outline-primary {
+  color: #b5452c;
+  border-color: #b5452c;
+  border-radius: 10px;
+}
+body.admin-shell .workspace-main .btn-outline-primary:hover,
+body.ops-shell .workspace-main .btn-outline-primary:hover {
+  background: #b5452c;
+  color: #ffffff;
+}
+body.admin-shell .workspace-main .badge,
+body.ops-shell .workspace-main .badge {
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.4em 0.75em;
+}
+
+
+/* ---------- Redesign: hero, KPI cards, quick actions (matches the admin reference design) ---------- */
+.ad-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 150px;
+  padding: 26px 28px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(100deg, #fbe9e1 0%, #fdf4ee 55%, rgba(253, 244, 238, 0.2) 100%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.ad-hero-text { position: relative; z-index: 1; max-width: 55%; }
+.ad-hero-title { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; color: #3b1d14; margin: 0 0 6px; }
+.ad-hero-sub { color: #7a4a3a; margin: 0; }
+.ad-hero-img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 62%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+          mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+}
+
+.ad-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.ad-kpi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: ad-rise 0.45s ease both;
+}
+.ad-kpi-icon {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #b5452c;
+  background: #fbe0d6;
+}
+.ad-kpi--amber .ad-kpi-icon { color: #b7791f; background: #fdf1d6; }
+.ad-kpi--rose .ad-kpi-icon { color: #b5452c; background: #fbe0d6; }
+.ad-kpi--sand .ad-kpi-icon { color: #8a5a2b; background: #f5ead9; }
+.ad-kpi-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; margin: 0; color: #2a1510; }
+.ad-kpi-label { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+.ad-kpi-foot { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted); }
+.ad-kpi-foot--good { color: #15803d; font-weight: 600; }
+
+.ad-quick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ad-quick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid #f3d5c8;
+  background: #fdf1ec;
+  color: #5a2a1b;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ad-quick-tile svg { color: #b5452c; }
+.ad-quick-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); color: #5a2a1b; }
+
+@media (max-width: 991.98px) {
+  .ad-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-hero-text { max-width: 100%; }
+  .ad-hero-img { width: 100%; opacity: 0.35; }
+}
+@media (max-width: 575.98px) {
+  .ad-kpis, .ad-quick { grid-template-columns: 1fr; }
+  .ad-hero { padding: 20px; }
+}
+
+
+/* ---------- Restaurants card grid (admin) ---------- */
+.rs-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.rs-kpis .ad-kpi { padding: 14px; }
+.rs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rs-card {
+  display: flex; flex-direction: column; gap: 12px; padding: 16px;
+  background: var(--surface); border: 1px solid #f1e0d8; border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(146, 52, 31, 0.06);
+}
+.rs-card-head { display: flex; align-items: center; gap: 12px; }
+.rs-initial {
+  flex: 0 0 44px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; background: #b5452c; color: #fff; font-weight: 700; font-size: 1.1rem;
+}
+.rs-name { font-size: 1rem; font-weight: 700; margin: 0; color: #2a1510; }
+.rs-sub { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+.rs-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-facts { margin: 0; display: grid; gap: 6px; font-size: 0.85rem; }
+.rs-facts div { display: flex; justify-content: space-between; gap: 10px; }
+.rs-facts dt { color: var(--muted); font-weight: 500; }
+.rs-facts dd { margin: 0; text-align: right; }
+.rs-actions { display: flex; gap: 8px; margin-top: auto; }
+@media (max-width: 991.98px) { .rs-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .rs-kpis { grid-template-columns: 1fr; } }
+
+
+/* ---------- Data tables: rows-per-page picker (admin) ---------- */
+.ad-size-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }

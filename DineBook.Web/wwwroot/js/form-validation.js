@@ -45,7 +45,7 @@
 
     if (field.type === "checkbox" || field.type === "radio") {
       // A bool property also gets data-val-required, so only the required attribute counts here
-      return validity.valueMissing ? rule("required") || "Please choose an option." : "";
+      return validity.valueMissing ? rule("required") || "Select an option." : "";
     }
     if (validity.badInput) return rule("number") || "Enter a valid value.";
     if (value.trim() === "") {

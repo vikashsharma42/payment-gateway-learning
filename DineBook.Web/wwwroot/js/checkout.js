@@ -36,7 +36,7 @@
 
     btn.addEventListener('click', async function () {
         if (typeof Cashfree === 'undefined') {
-            showToast('danger', 'The payment library did not load. Refresh the page and try again.');
+            showToast('danger', 'The payment service did not load. Refresh the page and try again.');
             return;
         }
 

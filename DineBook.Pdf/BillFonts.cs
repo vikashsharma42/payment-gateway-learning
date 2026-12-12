@@ -8,7 +8,7 @@ namespace DineBook.Pdf
     // Sets up QuestPDF once: the license and the bill fonts (every *.ttf in the Fonts folder next to the app)
     internal static class BillFonts
     {
-        public const string Family = "Arial";
+        public const string Family = "Inter";
 
         private static readonly object Gate = new object();
         private static bool _registered;

@@ -56,7 +56,7 @@ namespace DineBook.Web.Pages.Staff
         private async Task<IActionResult> ActAsync(long orderId, Func<long, Task> action, string success, CancellationToken ct)
         {
             var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct)
-                ?? throw new DomainException("You are not assigned to a restaurant.");
+                ?? throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
 
             await _work.EnsureOrderAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, orderId, ct);
             await action(workspace.Restaurant.Id);

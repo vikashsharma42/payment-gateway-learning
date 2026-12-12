@@ -13,6 +13,12 @@
     </div>
 </div>
 
+<section class="ad-kpis" aria-label="User figures on this page">
+    <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.Users.Items.Count</p><p class="ad-kpi-label">On this page</p></div></article>
+    <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Users.Items.Count(u => u.IsActive)</p><p class="ad-kpi-label">Active</p></div></article>
+    <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Users.Items.Count(u => !u.IsActive)</p><p class="ad-kpi-label">Inactive</p></div></article>
+</section>
+
 <form method="get" class="d-flex gap-2 mb-3" role="search">
     <div class="position-relative flex-grow-1" data-user-search data-search-url="@Url.Page("/Admin/Users/Index", "Search")">
         <input name="Search" value="@Model.Query.Search" class="form-control" placeholder="Search by name, email or phone"
@@ -29,44 +35,27 @@
 
 @if (Model.Users.Items.Count == 0)
 {
-    <div class="card p-4 text-center text-muted">No users yet.</div>
+    <div class="card p-4 text-center text-muted">No users have been added yet.</div>
 }
 else
 {
-    <div class="table-responsive card shadow-sm">
-        <table class="table mb-0 align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Restaurant</th>
-                    <th scope="col">Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var user in Model.Users.Items)
-                {
-                    <tr>
-                        <td>@user.FullName</td>
-                        <td>@user.Email</td>
-                        <td><span class="af-role" data-role="@user.Role">@user.Role</span></td>
-                        <td>@Model.RestaurantNameFor(user)</td>
-                        <td>
-                            @if (user.IsActive)
-                            {
-                                <span class="badge text-bg-success">Active</span>
-                            }
-                            else
-                            {
-                                <span class="badge text-bg-secondary">Inactive</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <section class="ad-panel">
+    <ul class="ad-list">
+        @foreach (var user in Model.Users.Items)
+        {
+            <li class="ad-list-item">
+                <div class="ad-list-main">
+                    <span>@user.FullName</span>
+                    <span class="ad-muted">@user.Email · @Model.RestaurantNameFor(user)</span>
+                </div>
+                <div class="ad-list-meta">
+                    <span class="af-role" data-role="@user.Role">@user.Role</span>
+                    <span class="ad-badge @(user.IsActive ? "ad-badge--success" : "")">@(user.IsActive ? "Active" : "Inactive")</span>
+                </div>
+            </li>
+        }
+    </ul>
+    </section>
     <partial name="_Pager" model="Model.Users" />
 }
 
@@ -111,7 +100,7 @@ else
                     <div class="mb-3">
                         <label asp-for="Input.RestaurantId" class="form-label"></label>
                         <select asp-for="Input.RestaurantId" asp-items="Model.RestaurantOptions" class="form-select">
-                            <option value="">Choose a restaurant (not needed for Admin)</option>
+                            <option value="">Select a restaurant (not required for Admin)</option>
                         </select>
                         <div class="form-text">Staff and managers switch between this restaurant's locations after sign-in.</div>
                         <span asp-validation-for="Input.RestaurantId" class="text-danger small"></span>
@@ -120,7 +109,7 @@ else
                     <div class="mb-1">
                         <label asp-for="Input.Password" class="form-label"></label>
                         <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
-                        <div class="form-text">At least 12 characters. Ask the user to change it after first sign-in.</div>
+                        <div class="form-text">At least 12 characters. Ask the user to change it after the first sign-in.</div>
                         <span asp-validation-for="Input.Password" class="text-danger small"></span>
                     </div>
                 </div>

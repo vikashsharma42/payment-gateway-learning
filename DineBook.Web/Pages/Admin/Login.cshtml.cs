@@ -37,7 +37,7 @@ namespace DineBook.Web.Pages.Admin
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (Denied)
-                ToastWarning("This account doesn't have access to that page. Try signing in with a different account.");
+                ToastWarning("This account does not have access to that page. Sign in with a different account.");
 
             // Already signed in: skip the form and go to the page for the account's role.
             // Administrators go to their dashboard. Customers go to their restaurant, staff and managers to the staff dashboard.
@@ -73,7 +73,7 @@ namespace DineBook.Web.Pages.Admin
             {
                 await _security.RecordAsync(SecurityEventKind.LoginLocked, address, agent, Request.Method, path, email,
                     "Sign-in paused after repeated failures", true, ct);
-                ToastError("Too many unsuccessful sign-in attempts. Please wait 15 minutes and try again.");
+                ToastError("Too many failed sign-in attempts. Wait 15 minutes, then try again.");
                 return Page();
             }
 
@@ -82,7 +82,7 @@ namespace DineBook.Web.Pages.Admin
             {
                 await _security.RecordAsync(SecurityEventKind.LoginFailed, address, agent, Request.Method, path, email,
                     "Wrong email or password", false, ct);
-                ToastError("That email or password is not correct for an administrator account.");
+                ToastError("The email or password is incorrect for an administrator account.");
                 return Page();
             }
 

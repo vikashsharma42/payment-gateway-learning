@@ -112,7 +112,7 @@ namespace DineBook.Web.Pages.Customer
             // Still being confirmed (for example a bank that has not answered): nothing is ended. The webhook or the next status check decides.
             if (payment.Status == PaymentStatus.Pending)
             {
-                ToastWarning("Your payment is still being confirmed. This page updates when it is done.");
+                ToastWarning("Your payment is still being confirmed. This page updates when it is complete.");
                 if (isDeposit && hasBooking)
                     return RedirectToPage("/Reservations/Details", new { slug = links.RestaurantSlug, locationSlug = links.LocationSlug, code = links.ReservationCode });
 
@@ -123,7 +123,7 @@ namespace DineBook.Web.Pages.Customer
             // still there, so the payment can be tried again (a retry starts a new deposit attempt).
             if (isDeposit && hasBooking)
             {
-                ToastError("Payment was not completed, so your table is not booked yet. Please try the payment again.");
+                ToastError("Payment was not completed, so your table is not booked yet. Try the payment again.");
                 return RedirectToPage("/Reservations/Details", new { slug = links.RestaurantSlug, locationSlug = links.LocationSlug, code = links.ReservationCode });
             }
 
@@ -178,7 +178,7 @@ namespace DineBook.Web.Pages.Customer
         public async Task<IActionResult> OnPostSettleAdvanceAsync(Guid orderId, CancellationToken ct)
         {
             await _payments.SettleFromAdvanceAsync(orderId, CurrentUserId, ct);
-            ToastSuccess("This order is covered by your booking advance. No payment needed.");
+            ToastSuccess("This order is covered by your booking advance. No payment is needed.");
 
             return RedirectToPage();
         }
@@ -228,7 +228,7 @@ namespace DineBook.Web.Pages.Customer
             {
                 // Log the error, but never the email or phone
                 _logger.LogError(ex, "Failed to start deposit payment for booking {Code}", booking.Code);
-                return JsonError("We couldn't start your payment. Please try again in a moment.", StatusCodes.Status500InternalServerError);
+                return JsonError("We could not start your payment. Try again shortly.", StatusCodes.Status500InternalServerError);
             }
         }
 

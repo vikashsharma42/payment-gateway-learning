@@ -69,7 +69,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check the location details and try again.");
+                ToastError("Check the location details, then try again.");
                 return await ReloadAsync(ct);
             }
 
@@ -110,7 +110,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             try
             {
                 await _admin.UpdateLocationContactAsync(Id, targetLocationId, phone, email, ct);
-                ToastSuccess("Location contact saved.");
+                ToastSuccess("Location contact details saved.");
             }
             catch (DomainException ex)
             {
@@ -125,7 +125,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             if (string.IsNullOrWhiteSpace(phone))
             {
-                ToastError("Phone is required.");
+                ToastError("Enter a phone number.");
                 return RedirectToPage(new { id = Id });
             }
 
@@ -179,7 +179,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             try
             {
                 await _admin.SetDefaultLocationAsync(Id, targetLocationId, ct);
-                ToastSuccess("Default location changed.");
+                ToastSuccess("Default location updated.");
             }
             catch (DomainException ex)
             {
@@ -218,7 +218,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check the table details and try again.");
+                ToastError("Check the table details, then try again.");
                 return await ReloadAsync(ct);
             }
 
@@ -234,7 +234,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check the menu item details and try again.");
+                ToastError("Check the menu item details, then try again.");
                 return await ReloadAsync(ct);
             }
 
@@ -251,7 +251,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             // An empty box would otherwise be saved as zero
             if (!ModelState.IsValid)
             {
-                ToastError("Please enter both charges.");
+                ToastError("Enter both charges.");
                 return await ReloadAsync(ct);
             }
 

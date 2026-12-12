@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- .NET 10 SDK (`dotnet --version` starts with `10.`)
+- .NET 10 SDK (`dotnet --version` starts with `11.`)
 - SQL Server (LocalDB works for development). The connection string is `ConnectionStrings:DbConnection`; `appsettings.json` points at `(localdb)\ProjectModels`, database `DineBook`, so change it if your instance differs.
 - Optional: ImageMagick 7 with AVIF and WebP support, only to run `DineBook.Web/tools/optimize-images.sh` (makes the converted photo copies; pages work without them).
 - Internet access for the Cashfree sandbox (and Brevo if email is on). Bootstrap and fonts are served locally.

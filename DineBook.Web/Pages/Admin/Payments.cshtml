@@ -10,14 +10,29 @@
     <a asp-page="/Admin/Dashboard" class="btn btn-outline-secondary">Dashboard</a>
 </div>
 
+<section class="ad-kpis" aria-label="Payment figures on this page">
+    <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@DineBook.Web.Helpers.Money.Inr(Model.Payments.Items.Where(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Paid).Sum(x => x.Amount.Amount))</p><p class="ad-kpi-label">Received on this page</p></div></article>
+    <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Payments.Items.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Pending)</p><p class="ad-kpi-label">Pending</p></div></article>
+    <article class="ad-kpi ad-kpi--rose"><div><p class="ad-kpi-value">@Model.Payments.Items.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Failed)</p><p class="ad-kpi-label">Failed</p></div></article>
+    <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Payments.Items.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Refunded)</p><p class="ad-kpi-label">Refunded</p></div></article>
+</section>
+
 @if (Model.Payments.Items.Count == 0)
 {
-    <div class="card p-4 text-center text-muted">No payments yet.</div>
+    <div class="card p-4 text-center text-muted">No payments have been received yet.</div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm ops-table">
+    <div class="ad-size-picker" aria-label="Rows per page">
+        <span class="ad-muted">Rows per page:</span>
+        @foreach (var size in new[] { 20, 50, 100 })
+        {
+            <a asp-page="/Admin/Payments" asp-route-Page="1" asp-route-PageSize="@size"
+               class="ad-quicklink @(Model.Payments.PageSize == size ? "is-active" : "")">@size</a>
+        }
+    </div>
+    <div class="table-responsive card shadow-sm af-card">
+        <table class="table mb-0 align-middle">
             <thead>
                 <tr>
                     <th scope="col">Date</th>
@@ -30,15 +45,14 @@ else
                 </tr>
             </thead>
             <tbody>
-                @{ var payRow = 0; }
                 @foreach (var payment in Model.Payments.Items)
                 {
-                    <tr style="--delay:@(Math.Min(payRow, 15) * 40)ms">
-                        <td>@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
+                    <tr>
+                        <td class="text-nowrap">@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
                         <td>@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
                         <td><code>@(payment.Order?.OrderNo ?? "Deposit")</code></td>
                         <td class="small">@payment.CustomerEmail</td>
-                        <td class="text-end">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
+                        <td class="text-end text-nowrap">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
                         <td>
                             <span class="badge @StatusBadge.For(payment.Status)">@payment.Status</span>
                             @if (!string.IsNullOrEmpty(payment.RefundId))
@@ -58,7 +72,6 @@ else
                             }
                         </td>
                     </tr>
-                    payRow++;
                 }
             </tbody>
         </table>
@@ -73,7 +86,7 @@ else
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="mb-2">The full amount, <strong id="refund-amount"></strong>, goes back to the customer through Cashfree. This can't be undone.</p>
+                    <p class="mb-2">The full amount, <strong id="refund-amount"></strong>, will be returned to the customer through Cashfree. This action cannot be undone.</p>
                     <p class="text-muted small mb-0">The food order's own status is not changed. Refunding a payment for a booking deposit does not cancel the booking.</p>
                     <input type="hidden" name="gatewayOrderId" id="refund-order" />
                     <input type="hidden" name="pageNumber" value="@Model.Payments.Page" />

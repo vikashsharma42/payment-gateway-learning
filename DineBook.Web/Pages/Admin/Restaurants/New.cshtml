@@ -68,7 +68,7 @@
                 <div class="form-check mb-3">
                     <input asp-for="Input.IsOpen" class="form-check-input" />
                     <label asp-for="Input.IsOpen" class="form-check-label"></label>
-                    <div class="form-text">Closed restaurants take no bookings or sign-ups. You can open them later.</div>
+                    <div class="form-text">Closed restaurants do not accept bookings or sign-ups. You can reopen them later.</div>
                 </div>
 
                 <div class="mb-3">
@@ -115,7 +115,7 @@
                     </div>
                     <div class="row g-3 mt-0">
                         <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeSandboxAppId">Sandbox app id</label>
+                            <label class="form-label" for="Input_CashfreeSandboxAppId">Sandbox app ID</label>
                             <input id="Input_CashfreeSandboxAppId" name="Input.CashfreeSandboxAppId" class="form-control" value="@Model.Input.CashfreeSandboxAppId" maxlength="100" data-cashfree="sandbox" />
                             <span asp-validation-for="Input.CashfreeSandboxAppId" class="text-danger small"></span>
                         </div>
@@ -127,7 +127,7 @@
                     </div>
                     <div class="row g-3 mt-0">
                         <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeProductionAppId">Production app id</label>
+                            <label class="form-label" for="Input_CashfreeProductionAppId">Production app ID</label>
                             <input id="Input_CashfreeProductionAppId" name="Input.CashfreeProductionAppId" class="form-control" value="@Model.Input.CashfreeProductionAppId" maxlength="100" data-cashfree="production" />
                             <span asp-validation-for="Input.CashfreeProductionAppId" class="text-danger small"></span>
                         </div>
@@ -210,7 +210,7 @@
                     <div class="col-sm-6">
                         <label asp-for="Input.State" class="form-label" for="Input_State"></label>
                         <select id="Input_State" name="Input.State" class="form-select" required data-address-state data-selected="@Model.Input.State">
-                            <option value="">Choose a state</option>
+                            <option value="">Select a state</option>
                             @if (!string.IsNullOrEmpty(Model.Input.State))
                             {
                                 <option value="@Model.Input.State" selected>@Model.Input.State</option>
@@ -221,7 +221,7 @@
                     <div class="col-sm-6">
                         <label asp-for="Input.City" class="form-label" for="Input_City"></label>
                         <select id="Input_City" name="Input.City" class="form-select" required data-address-city data-selected="@Model.Input.City">
-                            <option value="">Choose a state first</option>
+                            <option value="">Select a state first</option>
                             @if (!string.IsNullOrEmpty(Model.Input.City))
                             {
                                 <option value="@Model.Input.City" selected>@Model.Input.City</option>
@@ -273,7 +273,7 @@
 
             <section class="wz-panel" data-wizard-step="5" aria-labelledby="wz-h5" hidden>
                 <h2 id="wz-h5" class="wz-title">Review and save</h2>
-                <p class="wz-help">Check the details. Saving creates the restaurant and its first location together.</p>
+                <p class="wz-help">Review the details. Saving creates the restaurant and its first location together.</p>
                 <dl class="wz-review" data-review></dl>
             </section>
 

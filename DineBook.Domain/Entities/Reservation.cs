@@ -34,13 +34,13 @@ namespace DineBook.Domain.Entities
             DomainValidation<ApplicationUser>.Ensure(customer, nameof(customer)).IsNotNull();
             DomainValidation<bool>.Ensure(customer.Role == UserRole.Customer).IsTrue("Only customers can book a table.");
             DomainValidation<bool>.Ensure(customer.IsActive).IsTrue("This account is inactive.");
-            DomainValidation<long>.Ensure(customer.Id, nameof(customer)).IsGreaterThan(0, "Save the customer before booking.");
+            DomainValidation<long>.Ensure(customer.Id, nameof(customer)).IsGreaterThan(0, "Save the customer details before booking.");
 
             DomainValidation<string>.Ensure(code).HasLength(8, "Booking code must be 8 characters.");
             DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
             DomainValidation<int>.Ensure(durationMinutes).IsGreaterThanOrEqualTo(30, "A booking must last at least 30 minutes.");
             DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests)).HasMaxLength(200, "Special requests can be at most 200 characters.");
-            DomainValidation<bool>.Ensure(Enum.IsDefined(kind)).IsTrue("Unknown booking kind.");
+            DomainValidation<bool>.Ensure(Enum.IsDefined(kind)).IsTrue("Unrecognised booking type.");
 
             // The money terms are fixed when the booking is made (a later change to the location's settings never changes them)
             DomainValidation<decimal>.Ensure(depositAmount).IsGreaterThanOrEqualTo(0m, "The booking deposit cannot be negative.");
