@@ -253,8 +253,8 @@ else
                         </div>
                     </div>
 
-                    <div class="dn-bill">
-                        <h4 class="dn-food-title">Bill summary</h4>
+                    <details class="dn-bill">
+                        <summary class="dn-bill-summary"><span>Bill summary</span><strong>@DineBook.Web.Helpers.Money.Inr(bill.Total)</strong></summary>
                         <div class="bill-summary">
                             <div class="bill-row"><span>Food subtotal</span><span>@DineBook.Web.Helpers.Money.Inr(bill.FoodSubtotal)</span></div>
                             <div class="bill-row"><span>Tax</span><span>@DineBook.Web.Helpers.Money.Inr(bill.Tax)</span></div>
@@ -274,7 +274,7 @@ else
                                 <span class="dn-paid-note">All food for this visit is paid.</span>
                             }
                         </div>
-                    </div>
+                    </details>
                 </div>
             }
         </section>

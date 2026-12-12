@@ -248,3 +248,12 @@
   .dn-settle-fill { animation: none; opacity: 1; transform: none; }
   .dn-settle-fill { width: var(--w); }
 }
+
+
+/* Bill summary is collapsed by default to keep the page short */
+.dn-bill { margin-top: 0.75rem; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 0.5rem; }
+.dn-bill-summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; padding: 0.4rem 0; font-weight: 600; }
+.dn-bill-summary::-webkit-details-marker { display: none; }
+.dn-bill-summary::after { content: "Show"; margin-left: 0.75rem; font-size: 0.8rem; color: var(--bs-secondary-color, #6c757d); }
+.dn-bill[open] > .dn-bill-summary::after { content: "Hide"; }
+.dn-bill-summary strong { margin-left: auto; }

@@ -2,6 +2,24 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## My dining: shorter booking cards (2026-12-12)
+- The bill summary on each booking is collapsed by default. Its total shows in the header row, and Show/Hide expands the rows.
+- Built: No. Tested: No.
+
+## Customer header: My dining link on pages without a restaurant (2026-12-12)
+- Signed-in customers on pages with no restaurant (for example My dining) now see a My dining link in the header, and the DineBook logo goes to My dining.
+- Built: No. Tested: No.
+
+## Admin and staff layout: sidebar runs full height (2026-12-12)
+- The footer for admin, manager and staff pages moved inside the content column, so it no longer sits below the sidebar and the dark sidebar reaches the bottom of the page.
+- Customer and anonymous pages keep their footer unchanged.
+- Built: No. Tested: No.
+
+## Seeder: both Cashfree key pairs for sample restaurants (2026-12-12)
+- Sample restaurants now always get a sandbox and a production app id and secret key, because the four key columns are NOT NULL. Without user-secrets a placeholder is used, as for sandbox.
+- Set Cashfree:Production:AppId and Cashfree:Production:SecretKey in user-secrets (and the Sandbox pair) to take real test payments locally.
+- Built: No. Tested: No.
+
 ## Database: Cashfree key columns NOT NULL (2026-12-12)
 - dbo.Restaurant: CashfreeSandboxAppId, CashfreeSandboxSecretKeyEncrypted, CashfreeProductionAppId and CashfreeProductionSecretKeyEncrypted are NOT NULL in ddd-domain-migration.sql (fresh create) and in RestaurantConfiguration (EF IsRequired).
 - New upgrade script DB-Schema/restaurant-cashfree-keys-notnull.sql. It stops, changing nothing, if any restaurant has a blank or missing key. It has not been run against any database.

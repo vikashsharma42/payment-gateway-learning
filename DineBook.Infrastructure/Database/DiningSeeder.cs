@@ -103,15 +103,15 @@ namespace DineBook.Infrastructure.Database
                 chai.AddLocation(new Location("Main",
                     Address.Create("45 Sample Lane", "Sample City", "Sample State", "India", "110016"), "+911100000003", "main.chaiandco@example.com"));
 
-                // Features are NOT NULL columns. The Cashfree keys come from the developer's own configuration,
-                // and the samples always start in sandbox. Production keys are saved only when given.
+                // Features and both Cashfree key pairs are NOT NULL columns. The keys come from the developer's own configuration
+                // (or a placeholder), and the samples always start in sandbox.
                 ArgumentNullException.ThrowIfNull(sandbox);
+                ArgumentNullException.ThrowIfNull(production);
                 foreach (var sample in new[] { spiceRoute, chai })
                 {
                     sample.SetFeatures(["North Indian"], [], ["Cash", "UPI"]);
                     sample.SetCashfreeKeys(Restaurant.SandboxEnvironment, sandbox.AppId, sandbox.ProtectedSecretKey);
-                    if (production is not null)
-                        sample.SetCashfreeKeys(Restaurant.ProductionEnvironment, production.AppId, production.ProtectedSecretKey);
+                    sample.SetCashfreeKeys(Restaurant.ProductionEnvironment, production.AppId, production.ProtectedSecretKey);
                     sample.UseCashfreeEnvironment(Restaurant.SandboxEnvironment);
                 }
 

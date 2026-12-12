@@ -113,6 +113,13 @@
                 <main id="main" class="workspace-main page-stagger" tabindex="@(isAdminShell || isOpsShell ? "-1" : null)">
                     @RenderBody()
                 </main>
+                @* Inside the content column, so the sidebar runs down to the bottom of the page *@
+                <footer class="site-footer">
+                    <div class="container d-flex flex-wrap justify-content-between gap-2">
+                        <span>© @DateTime.UtcNow.Year DineBook</span>
+                        <span>Table reservations</span>
+                    </div>
+                </footer>
             </div>
         </div>
     }
@@ -124,6 +131,10 @@
                 @if (restaurantSlug is not null)
                 {
                     <a class="@(isCustomerShell ? "brand customer-brand" : "brand")" asp-page="/Restaurants/Index" asp-route-slug="@restaurantSlug">DineBook</a>
+                }
+                else if (isCustomerShell && CurrentUser.IsSignedIn(User) && role == UserRole.Customer)
+                {
+                    <a class="brand customer-brand" asp-page="/Customer/Reservations">DineBook</a>
                 }
                 else
                 {
@@ -151,7 +162,11 @@
                     }
                     else
                     {
-                        @if (!CurrentUser.IsSignedIn(User))
+                        @if (CurrentUser.IsSignedIn(User) && role == UserRole.Customer)
+                        {
+                            <a asp-page="/Customer/Reservations">My dining</a>
+                        }
+                        else if (!CurrentUser.IsSignedIn(User))
                         {
                             <a asp-page="/Admin/Login">Admin sign in</a>
                         }
@@ -185,7 +200,7 @@
             </div>
         </footer>
     }
-    else
+    else if (!isWorkspaceRole)
     {
         <footer class="site-footer">
             <div class="container d-flex flex-wrap justify-content-between gap-2">
