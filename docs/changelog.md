@@ -2,6 +2,23 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Database: Cashfree key columns NOT NULL (2026-12-12)
+- dbo.Restaurant: CashfreeSandboxAppId, CashfreeSandboxSecretKeyEncrypted, CashfreeProductionAppId and CashfreeProductionSecretKeyEncrypted are NOT NULL in ddd-domain-migration.sql (fresh create) and in RestaurantConfiguration (EF IsRequired).
+- New upgrade script DB-Schema/restaurant-cashfree-keys-notnull.sql. It stops, changing nothing, if any restaurant has a blank or missing key. It has not been run against any database.
+- restaurant-payment-account-notnull.sql is out of date (it names columns that no longer exist); not changed, do not run it.
+- Built: No. Tested: No.
+
+## Restaurant create: both Cashfree key pairs required (2026-12-12)
+- Creating a restaurant now needs the sandbox and the production app ID and secret key. Editing keeps the saved keys when a field is left blank.
+- Service (RestaurantAdminService): a new restaurant with a blank key pair fails with "Enter the {environment} app id and secret key."
+- wizard.js: all four Cashfree key fields are required in the browser. node --check passed.
+- Built: No. Tested: No.
+
+## Restaurant wizard: Cashfree secret keys in review (2026-12-12)
+- Review step now lists the sandbox and production secret keys as "Entered (hidden)" or "Not entered". The secret values are never shown.
+- wizard.js passes node --check.
+- Built: No. Tested: No.
+
 ## Display text in bill, email and pages: wording (2026-12-12)
 - Bill PDF and web pages: clearer labels ("Payments received so far", "Paid from booking advance", "Transaction reference", "Not yet received from the payment gateway", "Not yet assigned", empty-state lines).
 - Emails: subjects reworded ("Your refund for order ... has been issued", "We have received your payment for order ...").

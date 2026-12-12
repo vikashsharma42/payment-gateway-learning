@@ -107,6 +107,8 @@
     addRow("Take payments with", field("Input.CashfreeEnvironment"), RESTAURANT);
     addRow("Sandbox app ID", field("Input.CashfreeSandboxAppId"), RESTAURANT);
     addRow("Production app ID", field("Input.CashfreeProductionAppId"), RESTAURANT);
+    addRow("Sandbox secret key", field("Input.CashfreeSandboxSecretKey") ? "Entered (hidden)" : "Not entered", RESTAURANT);
+    addRow("Production secret key", field("Input.CashfreeProductionSecretKey") ? "Entered (hidden)" : "Not entered", RESTAURANT);
 
     addHeading("First location");
     addRow("Location", field("Input.LocationName"), LOCATION);
@@ -169,15 +171,10 @@
     show(current - 1);
   });
 
-  // The keys of the environment in use are required; the other pair is optional
-  var environment = form.querySelector('[name="Input.CashfreeEnvironment"]');
-  function requireActiveKeys() {
-    Array.prototype.forEach.call(form.querySelectorAll("[data-cashfree]"), function (el) {
-      el.required = el.getAttribute("data-cashfree") === environment.value;
-    });
-  }
-  environment.addEventListener("change", requireActiveKeys);
-  requireActiveKeys();
+  // Both sandbox and production need an app id and secret key, so both pairs are required
+  Array.prototype.forEach.call(form.querySelectorAll("[data-cashfree]"), function (el) {
+    el.required = true;
+  });
 
   // Enter moves to the next step instead of submitting the form early
   form.addEventListener("keydown", function (event) {
