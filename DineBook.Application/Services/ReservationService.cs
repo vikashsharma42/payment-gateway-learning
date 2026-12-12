@@ -32,6 +32,7 @@ namespace DineBook.Application.Services
         private readonly IEmailService _email;
         private readonly IEmailOutbox _outbox;
         private readonly ILogger<ReservationService> _logger;
+        private readonly Dictionary<string, Restaurant> _restaurantsBySlug = new(StringComparer.OrdinalIgnoreCase);
 
         public ReservationService(
             ApplicationDbContext db,
@@ -75,18 +76,31 @@ namespace DineBook.Application.Services
                 .ToPagedAsync(page, pageSize, ct);
         }
 
+        // Never cached: booking and change checks must read the current rows
         public Task<Restaurant> GetRestaurantAsync(long restaurantId, CancellationToken ct = default) =>
             _db.Restaurants.AsNoTracking()
                 .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct);
 
-        public Task<Restaurant> GetRestaurantBySlugAsync(string slug, CancellationToken ct = default) =>
-            _db.Restaurants
-            .AsNoTracking()
-            .Include(r => r.Tables)
-            .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(r => r.Slug == slug, ct);
+        // A page and the header both ask for the restaurant of the address. This service lives for one request,
+        // so the second call reuses the first answer. For display only: the entity is not tracked.
+        public async Task<Restaurant> GetRestaurantBySlugAsync(string slug, CancellationToken ct = default)
+        {
+            var key = slug ?? string.Empty;
+            if (_restaurantsBySlug.TryGetValue(key, out var loaded))
+                return loaded;
+
+            var restaurant = await _db.Restaurants
+                .AsNoTracking()
+                .Include(r => r.Tables)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(r => r.Slug == slug, ct);
+
+            _restaurantsBySlug[key] = restaurant;
+            return restaurant;
+        }
 
         // The location a booking is for: the one chosen, or the restaurant's default. It must be open for bookings.
         private static Location LocationFor(Restaurant restaurant, long? locationId)
@@ -113,12 +127,11 @@ namespace DineBook.Application.Services
                 ? restaurant.Tables
                 : restaurant.Tables.Where(t => t.LocationId == locationId.Value);
 
-        public async Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(long restaurantId, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default)
+        public async Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(Restaurant restaurant, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default)
         {
             var policy = _options.ToPolicy();
 
-            var restaurant = await GetRestaurantAsync(restaurantId, ct)
-                ?? throw new DomainException("Restaurant not found.");
+            ArgumentNullException.ThrowIfNull(restaurant);
 
             var location = LocationFor(restaurant, locationId);
             var bookingPolicy = location.GetBookingPolicy();
@@ -135,7 +148,7 @@ namespace DineBook.Application.Services
 
             var dayStart = date.ToDateTime(TimeOnly.MinValue);
             var dayEnd = dayStart.AddDays(1);
-            var existing = await LoadBlockingAsync(restaurantId, dayStart - ReservationRules.LookBackFor(policy.DurationMinutes), dayEnd, ct);
+            var existing = await LoadBlockingAsync(restaurant.Id, dayStart - ReservationRules.LookBackFor(policy.DurationMinutes), dayEnd, ct);
 
             var duration = TimeSpan.FromMinutes(policy.DurationMinutes);
             var step = TimeSpan.FromMinutes(policy.SlotMinutes);

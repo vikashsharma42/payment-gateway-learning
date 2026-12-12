@@ -21,15 +21,9 @@
     });
   }
 
+  // form-validation.js shows every message of the step under its field
   function stepIsValid(index) {
-    var fields = steps[index].querySelectorAll("input, select, textarea");
-    for (var i = 0; i < fields.length; i++) {
-      if (!fields[i].checkValidity()) {
-        fields[i].reportValidity();
-        return false;
-      }
-    }
-    return true;
+    return window.dineValidate(steps[index]);
   }
 
   function field(name) {
@@ -107,6 +101,12 @@
 
   next.addEventListener("click", function () {
     if (stepIsValid(current)) show(current + 1);
+  });
+
+  // Save found an invalid field: open the step that holds it
+  form.addEventListener("form:invalid", function (event) {
+    var index = steps.findIndex(function (step) { return step.contains(event.detail); });
+    if (index >= 0) show(index);
   });
 
   back.addEventListener("click", function () {

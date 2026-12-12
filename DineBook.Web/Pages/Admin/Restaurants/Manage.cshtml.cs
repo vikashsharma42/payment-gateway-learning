@@ -209,6 +209,13 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             ValidateOnly("Rates");
 
+            // An empty box would otherwise be saved as zero
+            if (!ModelState.IsValid)
+            {
+                ToastError("Please enter both charges.");
+                return await ReloadAsync(ct);
+            }
+
             await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
             ToastSuccess("Charges saved. New bills at this restaurant use these rates.");
 

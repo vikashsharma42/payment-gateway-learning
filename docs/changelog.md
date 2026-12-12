@@ -2,6 +2,32 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Pay buttons showed another page before Cashfree (2026-12-12)
+
+- **Built:** No. **Tested:** the double submit was reproduced in Chromium with `htmx.min.js`, and the new `pay-deposit.js` run there with stubbed server and SDK. The pages were not run.
+- **Cause:** HTMX boosted the forms that a payment script also handled (book and confirm, pay deposit), so each click posted twice: one request moved to another page while the other opened Cashfree. This also cancelled that page's queries (`OperationCanceledException`). A food order went through the checkout page before Cashfree.
+- **Change:** those forms have `hx-boost="false"`. All Pay buttons and "Place order & pay" open Cashfree from the current page (`pay-deposit.js`, now loaded by `_Layout`; new `Checkout` handler `Start`). The checkout page remains as the fallback.
+- **Schema:** none.
+
+## Deposit stayed Pending after paying from the Book page (2026-12-12)
+
+- **Built:** No. **Tested:** No.
+- **Cause:** Cashfree returns a Book page payment to the booking page with `?order_id=`, which ignored it. On localhost no webhook arrives, so the payment stayed Pending until the reconcile job or a visit to My dining.
+- **Change:** `Reservations/Details` sends a request with `order_id` to the payment return handler of My dining, which confirms the status and returns to the booking.
+- **Schema:** none.
+
+## Form errors shown under every field on submit (2026-12-12)
+
+- **Built:** No. **Tested:** `form-validation.js` checked in Chromium with sample markup only; the changed JavaScript passes `node --check`. The pages were not run.
+- **Cause:** the browser's own check stopped a submit at the first field with `required` (on registration, only Phone), so the other fields showed nothing. Several Admin forms had no field message spans.
+- **Change:**
+  - `wwwroot/js/form-validation.js` (new, loaded by `_Layout.cshtml`): every POST form shows all errors under the fields on submit, using the `data-val-*` and HTML rules. Server validation is unchanged.
+  - Field message spans added to the Admin add-location, add-table and add-dish forms and to `_LocationSettingsFields`. `_PhoneField` now owns the single phone message.
+  - Server errors are also highlighted after a boosted post (`ux.js`). The create-user form loads in full, so its popup reopens with the errors.
+  - The wizard shows inline messages and opens the step with the first error.
+  - Admin charges are no longer saved when `ModelState` is invalid.
+- **Schema:** none.
+
 ## Admin sidebar, required marks, schema NOT NULL and 2026-12 scripts removed (2026-12-11)
 
 - **Built:** No (no .NET SDK in the agent environment). **Tested:** No. The two new scripts pass `node --check`; the SQL was not run against SQL Server.

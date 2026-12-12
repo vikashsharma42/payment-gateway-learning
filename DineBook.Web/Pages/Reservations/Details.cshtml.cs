@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using DineBook.Application.Services.Interface;
@@ -89,6 +90,12 @@ namespace DineBook.Web.Pages.Reservations
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
+            // Cashfree returns here after a deposit paid from the Book page. My dining's return handler confirms
+            // the payment with Cashfree, then comes back to this booking without the order_id.
+            var orderId = Request.Query["order_id"].ToString();
+            if (!string.IsNullOrWhiteSpace(orderId))
+                return RedirectToPage("/Customer/Reservations", new { order_id = orderId });
+
             var denied = await LoadAsync(ct);
             if (denied is not null)
                 return denied;
@@ -182,6 +189,9 @@ namespace DineBook.Web.Pages.Reservations
 
             if (!CanOrderFood)
             {
+                if (WantsJson)
+                    return JsonError("You can order food while your booking is active.");
+
                 ToastError("You can order food while your booking is active.");
                 return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
             }
@@ -217,12 +227,20 @@ namespace DineBook.Web.Pages.Reservations
             }
 
             if (invalid)
-                return Page();
+                return WantsJson ? JsonError(ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage) : Page();
 
             try
             {
                 var order = await _orders.PlaceOrderAsync(CurrentUserId, Code, selections, ct);
-                // Straight to the payment for this order. The checkout page starts the gateway payment itself (autopay).
+                // pay-deposit.js: start this order's payment and open Cashfree from this page. The checkout page is
+                // only the fallback when the payment cannot start.
+                if (WantsJson)
+                {
+                    var route = new { slug = Slug, locationSlug = Restaurant.LocationSlugFor(Reservation), id = order.PublicId };
+                    return new JsonResult(new { next = Url.Page("/Checkout", "Start", route), fallback = Url.Page("/Checkout", route) });
+                }
+
+                // Without the script: the checkout page starts the gateway payment itself (autopay)
                 return RedirectToPage("/Checkout", new
                 {
                     slug = Slug,
@@ -234,10 +252,18 @@ namespace DineBook.Web.Pages.Reservations
             catch (DomainException ex)
             {
                 // Shown on this page with the quantities kept, so the customer can correct the order
+                if (WantsJson)
+                    return JsonError(ex.Message);
+
                 ModelState.AddModelError(string.Empty, ex.Message);
                 return Page();
             }
         }
+
+        private bool WantsJson => Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase);
+
+        private static JsonResult JsonError(string message) =>
+            new(new { error = message }) { StatusCode = StatusCodes.Status422UnprocessableEntity };
 
         private void AddQuantityError(string itemName) =>
             ModelState.AddModelError(string.Empty, $"Quantity for {itemName} must be between 1 and {OrderItem.MaxQuantityPerItem}.");

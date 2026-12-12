@@ -74,7 +74,7 @@ else
 <div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <form method="post" asp-page-handler="Create" data-submit-once>
+            <form method="post" asp-page-handler="Create" hx-boost="false" data-submit-once>
                 <div class="modal-header">
                     <h2 class="h5 modal-title" id="createUserLabel">Add user</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

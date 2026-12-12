@@ -221,11 +221,9 @@
 
             @if (canPay)
             {
-                <a class="btn btn-brand w-100 mt-4"
-                   asp-page="/Checkout"
-                   asp-route-slug="@restaurant.Slug"
-                   asp-route-locationSlug="@Model.LocationSlug"
-                   asp-route-id="@order.PublicId">Pay remaining balance · @Money.Inr(Model.Line.Due)</a>
+                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
+                    <button type="submit" class="btn btn-brand w-100 mt-4">Pay remaining balance · @Money.Inr(Model.Line.Due)</button>
+                </form>
             }
         </section>
     </aside>

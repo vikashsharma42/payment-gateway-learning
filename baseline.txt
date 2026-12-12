@@ -295,3 +295,9 @@ Task 17: your booking page redesign. Reservations/Details.cshtml (top section an
         Built: No. Verified by code reading only.
 Task 20: booking page UI class renames (.booking-hero to .next-step, .preorder-head to .preorder-intro) to avoid clashes with site.css. New docs/booking-page-ui.md.
         Built: No. Checked in Chromium with sample markup only.
+Task 21: form errors under every field on submit. wwwroot/js/form-validation.js (new), ux.js, wizard.js, _Layout, _PhoneField, _LocationSettingsFields, Registration, Admin/Users/Index, Admin/Restaurants/Manage(.cs).
+        Built: No. JavaScript checked in Chromium with sample markup only.
+Task 22: deposit confirmed on return to the booking page. Reservations/Details.cshtml.cs.
+        Built: No. Verified by code reading only.
+Task 23: pay buttons open Cashfree directly. pay-deposit.js, _Layout, Book.cshtml, Reservations/Details(.cs), Customer/Reservations.cshtml, Restaurants/OrderDetails.cshtml, Checkout.cshtml.cs.
+        Built: No. JavaScript checked in Chromium with stubs only.

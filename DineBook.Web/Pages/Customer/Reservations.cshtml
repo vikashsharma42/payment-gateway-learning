@@ -125,9 +125,9 @@ else
                 <div class="dn-actions">
                     @if (needsDeposit || canRetryDeposit)
                     {
-                        <form method="post" asp-page-handler="PayDeposit" class="d-inline" data-pay-deposit>
+                        <form method="post" asp-page-handler="PayDeposit" class="d-inline" hx-boost="false" data-pay>
                             <input type="hidden" name="code" value="@booking.Code" />
-                            <button type="submit" class="btn btn-brand btn-sm" data-pay-deposit-button>@(canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) + " deposit")</button>
+                            <button type="submit" class="btn btn-brand btn-sm">@(canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) + " deposit")</button>
                         </form>
                     }
                     else if (retriesExhausted)
@@ -180,7 +180,9 @@ else
                                             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="false" aria-controls="@collapseId">View details</button>
                                             @if (payable)
                                             {
-                                                <a class="btn btn-sm btn-brand ms-1" asp-page="/Checkout" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-id="@order.PublicId">Pay now @DineBook.Web.Helpers.Money.Inr(line.Due)</a>
+                                                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-id="@order.PublicId" class="d-inline" hx-boost="false" data-pay>
+                                                    <button type="submit" class="btn btn-sm btn-brand ms-1">Pay now @DineBook.Web.Helpers.Money.Inr(line.Due)</button>
+                                                </form>
                                             }
                                             else if (coveredByAdvance)
                                             {
@@ -309,6 +311,5 @@ else
 
 @section Scripts {
     <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
-    <script src="~/js/pay-deposit.js" asp-append-version="true" defer></script>
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
 }

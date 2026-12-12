@@ -49,9 +49,9 @@
                 <p class="bd-next-sub">The @Money.Inr(Model.BookingAdvance) deposit is deducted from your food bill. You pay on Cashfree's secure page.</p>
             </div>
             <div class="bd-next-action">
-                <form method="post" asp-page="/Customer/Reservations" asp-page-handler="PayDeposit" data-pay-deposit>
+                <form method="post" asp-page="/Customer/Reservations" asp-page-handler="PayDeposit" hx-boost="false" data-pay>
                     <input type="hidden" name="code" value="@Model.Reservation.Code" />
-                    <button type="submit" class="btn btn-brand btn-lg" data-pay-deposit-button>Pay @Money.Inr(Model.BookingAdvance)</button>
+                    <button type="submit" class="btn btn-brand btn-lg">Pay @Money.Inr(Model.BookingAdvance)</button>
                 </form>
                 @if (Model.Reservation.IsAwaitingDeposit)
                 {
@@ -227,7 +227,9 @@
                                 <div class="bd-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking deposit</div>
                             }
                         </div>
-                        <a class="btn btn-brand" asp-page="/Checkout" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-id="@order.PublicId">Pay this order</a>
+                        <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
+                            <button type="submit" class="btn btn-brand">Pay this order</button>
+                        </form>
                     </div>
                 </article>
             }
@@ -245,7 +247,7 @@
         var defaultImage = Url.Content("~/img/dishes/default.webp");
         var hasOpenOrder = Model.PayableOrders.Any(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed);
 
-        <form method="post" asp-page-handler="Order" class="menu-order" data-submit-once data-menu-order>
+        <form method="post" asp-page-handler="Order" class="menu-order" hx-boost="false" data-pay data-menu-order>
             <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
             <input type="hidden" name="Code" value="@Model.Reservation.Code" />
 
@@ -363,7 +365,6 @@
 
 @section Scripts {
     <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
-    <script src="~/js/pay-deposit.js" asp-append-version="true" defer></script>
     <script src="~/js/menu-cart.js" asp-append-version="true" defer></script>
     <script src="~/js/menu-chips.js" asp-append-version="true" defer></script>
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>

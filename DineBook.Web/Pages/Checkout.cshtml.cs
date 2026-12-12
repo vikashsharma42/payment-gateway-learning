@@ -4,9 +4,11 @@ using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
+using DineBook.Payments.Gateway;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
@@ -144,17 +146,7 @@ namespace DineBook.Web.Pages
 
             try
             {
-                // Built from configuration, never from the Host header
-                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Customer/Reservations";
-
-                // The food subtotal must reach the booking's minimum. Its message is shown above the button.
-                Order.Reservation.EnsureFoodOrderMeetsMinimum(Order.Total().Amount);
-
-                // The payer is the signed-in account, never typed values. The amount is read from the order inside PaymentService.
-                var account = Account ?? throw new DomainException("Please sign in again.");
-
-                var session = await _payments.CreateOrderAsync(
-                    Order.Id, account.Email, account.Phone, returnUrl, Input.IdempotencyKey, ct);
+                var session = await StartOrderPaymentAsync(Input.IdempotencyKey, ct);
 
                 if (session is null)
                     return NotFound();
@@ -190,6 +182,57 @@ namespace DineBook.Web.Pages
                 return Page();
             }
         }
+
+        // "Pay" buttons outside this page (see pay-deposit.js). Answers JSON { sessionId, mode } to open Cashfree's
+        // checkout where the customer is, { redirect } when nothing is left to pay, or { error }.
+        public async Task<IActionResult> OnPostStartAsync(Guid id, CancellationToken ct)
+        {
+            if (!await LoadOrderAsync(id, ct))
+                return JsonError("We couldn't find that order.", StatusCodes.Status404NotFound);
+
+            if (Order.Status == OrderStatus.Cancelled || Order.IsPaid)
+                return JsonError("This order has already been paid or cancelled.", StatusCodes.Status422UnprocessableEntity);
+
+            try
+            {
+                Account = await _customers.FindProfileAsync(CurrentUserId, ct);
+                var session = await StartOrderPaymentAsync(Guid.NewGuid().ToString("N"), ct);
+                if (session is null)
+                    return JsonError("We couldn't find that order.", StatusCodes.Status404NotFound);
+
+                // The booking deposit covers the whole bill: the payment is already recorded as paid
+                if (session.Amount <= 0m)
+                    return new JsonResult(new { redirect = Url.Page("/Customer/Reservations", new { order_id = session.OrderId }) });
+
+                return new JsonResult(new { sessionId = session.PaymentSessionId, mode = CashfreeMode });
+            }
+            catch (DomainException ex)
+            {
+                return JsonError(ex.Message, StatusCodes.Status422UnprocessableEntity);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Failed to start payment for order {OrderPublicId}", id);
+                return JsonError("We couldn't start your payment. Please try again in a moment.", StatusCodes.Status500InternalServerError);
+            }
+        }
+
+        private Task<PaymentOrderResult> StartOrderPaymentAsync(string idempotencyKey, CancellationToken ct)
+        {
+            // Built from configuration, never from the Host header
+            var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Customer/Reservations";
+
+            // The food subtotal must reach the booking's minimum
+            Order.Reservation.EnsureFoodOrderMeetsMinimum(Order.Total().Amount);
+
+            // The payer is the signed-in account, never typed values. The amount is read from the order inside PaymentService.
+            var account = Account ?? throw new DomainException("Please sign in again.");
+
+            return _payments.CreateOrderAsync(Order.Id, account.Email, account.Phone, returnUrl, idempotencyKey, ct);
+        }
+
+        private static JsonResult JsonError(string message, int statusCode) =>
+            new(new { error = message }) { StatusCode = statusCode };
 
         private PendingPayment ReadPending(long orderId)
         {

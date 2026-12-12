@@ -1,67 +1,102 @@
-// My dining: "Pay deposit" posts to the PayDeposit handler, which starts the Cashfree payment and answers JSON.
-// This script then opens Cashfree's checkout on the same page. No separate deposit page.
+// Every "Pay" button: forms with data-pay. The server answers JSON and Cashfree's checkout opens from the current
+// page, with no page in between. These forms also carry hx-boost="false", so HTMX never submits them as well.
+//  - { sessionId, mode }   open checkout
+//  - { next, fallback }    the food order is placed: post to next to start its payment
+//  - { redirect }          nothing to pay
+//  - { error }             show the message and stay on the page
+// Listens on the document, so it also works after HTMX navigation. No inline script (CSP).
 (function () {
   "use strict";
 
-  document.querySelectorAll("[data-pay-deposit]").forEach(function (form) {
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
+  var SDK = "https://sdk.cashfree.com/js/v3/cashfree.js";
+  var busy = [];
 
-      var button = form.querySelector("[data-pay-deposit-button]");
-      var label = button ? button.textContent : "";
-
-      function setBusy(busy, text) {
-        if (button) {
-          button.disabled = busy;
-          button.textContent = text || label;
-        }
-      }
-
-      function fail(message) {
-        setBusy(false);
-        if (window.showToast) {
-          window.showToast("danger", message);
-        }
-      }
-
-      if (typeof Cashfree === "undefined") {
-        fail("The payment library did not load. Refresh the page and try again.");
-        return;
-      }
-
-      setBusy(true, "Opening secure checkout…");
-
-      fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        credentials: "same-origin",
-        headers: { Accept: "application/json" },
-      })
-        .then(function (response) {
-          return response
-            .json()
-            .catch(function () {
-              return {};
-            })
-            .then(function (data) {
-              return { ok: response.ok, data: data };
-            });
-        })
-        .then(function (result) {
-          if (!result.ok) {
-            throw new Error(result.data.error || "We couldn't start your payment. Please try again.");
-          }
-          var cashfree = Cashfree({ mode: result.data.mode });
-          return cashfree
-            .checkout({ paymentSessionId: result.data.sessionId, redirectTarget: "_self" })
-            .then(function () {
-              // Checkout closed without going to Cashfree's page: the deposit is still unpaid
-              setBusy(false);
-            });
-        })
-        .catch(function (error) {
-          fail(error && error.message ? error.message : "Could not open checkout. Please try again.");
-        });
+  function loadCashfree() {
+    if (typeof Cashfree !== "undefined") return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = SDK;
+      script.onload = resolve;
+      script.onerror = function () {
+        script.remove();
+        reject(new Error("The payment library did not load. Check your connection and try again."));
+      };
+      document.head.appendChild(script);
     });
+  }
+
+  function post(url, body) {
+    return fetch(url, { method: "POST", body: body, credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+          // A redirect to a page (for example sign-in) is followed by the browser
+          if (response.redirected && !data.sessionId) return { redirect: response.url };
+          if (!response.ok) throw new Error(data.error || "We couldn't start your payment. Please try again.");
+          return data;
+        });
+      });
+  }
+
+  function release(item) {
+    delete item.form.dataset.busy;
+    if (item.button) {
+      item.button.disabled = false;
+      item.button.textContent = item.label;
+    }
+  }
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!form.matches || !form.matches("form[data-pay]")) return;
+    event.preventDefault();
+    if (form.dataset.busy) return;
+    form.dataset.busy = "true";
+
+    var button = event.submitter || form.querySelector('[type="submit"]');
+    var item = { form: form, button: button, label: button ? button.textContent : "" };
+    busy.push(item);
+    var body = new FormData(form);
+    var fallback = "";
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Opening secure checkout…";
+    }
+
+    post(form.action, body)
+      .then(function (data) {
+        if (!data.next) return data;
+        fallback = data.fallback;
+        return post(data.next, body);
+      })
+      .then(function (data) {
+        if (data.redirect) {
+          window.location.assign(data.redirect);
+          return;
+        }
+        if (!data.sessionId) throw new Error("We couldn't start your payment. Please try again.");
+        return loadCashfree().then(function () {
+          return Cashfree({ mode: data.mode })
+            .checkout({ paymentSessionId: data.sessionId, redirectTarget: "_self" })
+            .then(function (result) {
+              // The browser is already moving to Cashfree's page
+              if (result && result.redirect) return;
+              throw new Error((result && result.error && result.error.message) || "Payment was not completed.");
+            });
+        });
+      })
+      .catch(function (error) {
+        // The order is already placed: its checkout page offers the payment again, never a second order
+        if (fallback) {
+          window.location.assign(fallback);
+          return;
+        }
+        release(item);
+        if (window.showToast) window.showToast("danger", error.message);
+      });
+  });
+
+  // Back from Cashfree can restore the page from the browser cache with the button still busy
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) busy.splice(0).forEach(release);
   });
 })();

@@ -39,26 +39,31 @@
             .filter(function (el) { return el.type !== 'hidden'; });
     }
 
-    var firstInvalid = null;
-    document.querySelectorAll('[data-valmsg-for]').forEach(function (span) {
-        if (!span.textContent.trim()) return;
-        fieldsFor(span.getAttribute('data-valmsg-for')).forEach(function (field) {
-            field.classList.add('is-invalid');
-            field.setAttribute('aria-invalid', 'true');
-            if (!firstInvalid) firstInvalid = field;
+    function markServerErrors() {
+        var firstInvalid = null;
+        document.querySelectorAll('[data-valmsg-for]').forEach(function (span) {
+            if (!span.textContent.trim()) return;
+            fieldsFor(span.getAttribute('data-valmsg-for')).forEach(function (field) {
+                field.classList.add('is-invalid');
+                field.setAttribute('aria-invalid', 'true');
+                if (!firstInvalid) firstInvalid = field;
 
-            // Clear the highlight as soon as the person starts to correct the field
-            var clear = function () {
-                field.classList.remove('is-invalid');
-                field.removeAttribute('aria-invalid');
-                field.removeEventListener('input', clear);
-            };
-            field.addEventListener('input', clear);
+                // Clear the highlight as soon as the person starts to correct the field
+                var clear = function () {
+                    field.classList.remove('is-invalid');
+                    field.removeAttribute('aria-invalid');
+                    field.removeEventListener('input', clear);
+                };
+                field.addEventListener('input', clear);
+            });
         });
-    });
-    if (firstInvalid && typeof firstInvalid.focus === 'function') {
-        firstInvalid.focus({ preventScroll: false });
+        if (firstInvalid && typeof firstInvalid.focus === 'function') {
+            firstInvalid.focus({ preventScroll: false });
+        }
     }
+    markServerErrors();
+    // A boosted form post swaps the page without a reload, so mark the new messages as well
+    document.addEventListener('htmx:afterSettle', markServerErrors);
 
     // 3. Progress bar while the next page loads (links and forms on this site only)
     var bar = document.getElementById('nav-progress');

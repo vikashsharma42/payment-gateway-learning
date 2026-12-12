@@ -298,3 +298,23 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 3. Add 1 dish and then 16 or more dishes. Check that the cart rows do not overlap, that only the cart list scrolls, and that Place order stays visible while the page scrolls.
 4. On a phone, check that the "View cart" bar appears after the first dish and that it links to the cart.
 5. Check the browser console for errors.
+
+## Form validation (manual, not run)
+
+1. Registration: click Create account with everything empty. Every required field shows a message, and no browser bubble appears.
+2. Enter a bad email, a short password and a different confirmation. Each shows its own message, which clears when corrected.
+3. Repeat the empty submit on sign-in, profile, manager menu and tables, and Admin add location, table and dish.
+4. New restaurant wizard: press Next with empty fields, then Save with a bad value on an earlier step.
+5. Create a user with an email already in use: the popup reopens with the message and the page stays clickable.
+
+## Deposit return (manual, not run)
+
+1. Book a table that needs a deposit and pay from the Book page. The booking page shows no Pay button, the payment is Paid and the address has no `order_id`.
+2. Repeat and close the Cashfree page without paying. A message says the payment was not completed or is still being confirmed.
+
+## Pay buttons (manual, not run)
+
+1. Confirm a deposit booking on the Book page: Cashfree opens with no booking page in between, and one deposit payment row is created.
+2. Pay deposit on the booking page and on My dining: same.
+3. Place order & pay, Pay this order, Pay now and Pay remaining balance: Cashfree opens with no checkout page in between.
+4. Order below the food minimum: a message shows and the chosen quantities stay.

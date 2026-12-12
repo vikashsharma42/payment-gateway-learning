@@ -194,7 +194,7 @@
                         else
                         {
                             <div class="bk-layout">
-                                <form method="post" data-submit-once data-busy-skip data-slot-form data-confirm-url="@confirmUrl" class="bk-form card">
+                                <form method="post" data-submit-once data-busy-skip data-slot-form data-confirm-url="@confirmUrl" hx-boost="@(confirmUrl is null ? null : "false")" class="bk-form card">
                                     <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
 
                                     <input type="hidden" name="Input.Date" value="@selectedDay.ToString("yyyy-MM-dd")" />

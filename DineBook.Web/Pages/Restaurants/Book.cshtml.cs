@@ -290,7 +290,8 @@ namespace DineBook.Web.Pages.Restaurants
             if (SelectedLocation is null)
                 return false;
 
-            Policy = await _reservations.GetBookingPolicyAsync(Restaurant.Id, SelectedLocation.Id, ct);
+            // The location and its settings came with the restaurant, so nothing is read again
+            Policy = SelectedLocation.GetBookingPolicy();
             BookingAttemptId ??= Guid.NewGuid().ToString("N");
             return true;
         }
@@ -302,7 +303,7 @@ namespace DineBook.Web.Pages.Restaurants
 
             try
             {
-                Slots = await _reservations.GetAvailableSlotsAsync(Restaurant.Id, Input.Date.Value, Input.Guests, SelectedLocation?.Id, ct);
+                Slots = await _reservations.GetAvailableSlotsAsync(Restaurant, Input.Date.Value, Input.Guests, SelectedLocation?.Id, ct);
             }
             catch (DomainException ex)
             {

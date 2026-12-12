@@ -7,52 +7,52 @@
 <div class="row g-3 mb-3">
     <div class="col-sm-6">
         <label class="form-label" for="@p.Replace('.', '_')-max">Guests booked straight away online</label>
-        <input id="@p.Replace('.', '_')-max" name="@(p).MaxGuestsPerBooking" type="number" min="1" class="form-control" value="@v.MaxGuestsPerBooking" required />
+        <input id="@p.Replace('.', '_')-max" name="@(p).MaxGuestsPerBooking" type="number" min="1" class="form-control" value="@v.MaxGuestsPerBooking" required />@Html.ValidationMessage(p + ".MaxGuestsPerBooking", new { @class = "text-danger small" })
     </div>
     <div class="col-sm-6">
         <label class="form-label" for="@p.Replace('.', '_')-family">Family party from (guests)</label>
-        <input id="@p.Replace('.', '_')-family" name="@(p).FamilyPartyMinGuests" type="number" min="1" class="form-control" value="@v.FamilyPartyMinGuests" required />
+        <input id="@p.Replace('.', '_')-family" name="@(p).FamilyPartyMinGuests" type="number" min="1" class="form-control" value="@v.FamilyPartyMinGuests" required />@Html.ValidationMessage(p + ".FamilyPartyMinGuests", new { @class = "text-danger small" })
     </div>
     <div class="col-sm-6">
         <label class="form-label" for="@p.Replace('.', '_')-largest">Largest party (guests)</label>
-        <input id="@p.Replace('.', '_')-largest" name="@(p).MaxPartyGuests" type="number" min="1" class="form-control" value="@v.MaxPartyGuests" required />
+        <input id="@p.Replace('.', '_')-largest" name="@(p).MaxPartyGuests" type="number" min="1" class="form-control" value="@v.MaxPartyGuests" required />@Html.ValidationMessage(p + ".MaxPartyGuests", new { @class = "text-danger small" })
     </div>
     <div class="col-sm-6">
         <label class="form-label" for="@p.Replace('.', '_')-cutoff">Changes close (hours before booking)</label>
-        <input id="@p.Replace('.', '_')-cutoff" name="@(p).ChangeCutoffHours" type="number" min="1" class="form-control" value="@v.ChangeCutoffHours" required />
+        <input id="@p.Replace('.', '_')-cutoff" name="@(p).ChangeCutoffHours" type="number" min="1" class="form-control" value="@v.ChangeCutoffHours" required />@Html.ValidationMessage(p + ".ChangeCutoffHours", new { @class = "text-danger small" })
     </div>
     <div class="col-sm-6">
         <label class="form-label" for="@p.Replace('.', '_')-window">Deposit window (minutes)</label>
-        <input id="@p.Replace('.', '_')-window" name="@(p).DepositWindowMinutes" type="number" min="1" class="form-control" value="@v.DepositWindowMinutes" required />
+        <input id="@p.Replace('.', '_')-window" name="@(p).DepositWindowMinutes" type="number" min="1" class="form-control" value="@v.DepositWindowMinutes" required />@Html.ValidationMessage(p + ".DepositWindowMinutes", new { @class = "text-danger small" })
     </div>
     <div class="col-sm-6">
         <label class="form-label" for="@p.Replace('.', '_')-retries">Deposit retries</label>
-        <input id="@p.Replace('.', '_')-retries" name="@(p).MaxDepositRetries" type="number" min="0" class="form-control" value="@v.MaxDepositRetries" required />
+        <input id="@p.Replace('.', '_')-retries" name="@(p).MaxDepositRetries" type="number" min="0" class="form-control" value="@v.MaxDepositRetries" required />@Html.ValidationMessage(p + ".MaxDepositRetries", new { @class = "text-danger small" })
     </div>
     <div class="col-sm-3">
         <label class="form-label" for="@p.Replace('.', '_')-pmin">Private room: fewest seats</label>
-        <input id="@p.Replace('.', '_')-pmin" name="@(p).PrivateDiningMinSeats" type="number" min="1" class="form-control" value="@v.PrivateDiningMinSeats" required />
+        <input id="@p.Replace('.', '_')-pmin" name="@(p).PrivateDiningMinSeats" type="number" min="1" class="form-control" value="@v.PrivateDiningMinSeats" required />@Html.ValidationMessage(p + ".PrivateDiningMinSeats", new { @class = "text-danger small" })
     </div>
     <div class="col-sm-3">
         <label class="form-label" for="@p.Replace('.', '_')-pmax">Private room: most seats</label>
-        <input id="@p.Replace('.', '_')-pmax" name="@(p).PrivateDiningMaxSeats" type="number" min="1" class="form-control" value="@v.PrivateDiningMaxSeats" required />
+        <input id="@p.Replace('.', '_')-pmax" name="@(p).PrivateDiningMaxSeats" type="number" min="1" class="form-control" value="@v.PrivateDiningMaxSeats" required />@Html.ValidationMessage(p + ".PrivateDiningMaxSeats", new { @class = "text-danger small" })
     </div>
     <div class="col-sm-6">
         <label class="form-label" for="@p.Replace('.', '_')-combined">Most tables a large party may combine</label>
-        <input id="@p.Replace('.', '_')-combined" name="@(p).MaxCombinedTables" type="number" min="1" class="form-control" value="@v.MaxCombinedTables" required />
+        <input id="@p.Replace('.', '_')-combined" name="@(p).MaxCombinedTables" type="number" min="1" class="form-control" value="@v.MaxCombinedTables" required />@Html.ValidationMessage(p + ".MaxCombinedTables", new { @class = "text-danger small" })
     </div>
     <div class="col-12">
         <label class="form-label" for="@p.Replace('.', '_')-pminfood">Private dining room minimum food order (₹)</label>
-        <input id="@p.Replace('.', '_')-pminfood" name="@(p).PrivateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@v.PrivateDiningMinimumFoodOrder.ToString(inv)" required />
+        <input id="@p.Replace('.', '_')-pminfood" name="@(p).PrivateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@v.PrivateDiningMinimumFoodOrder.ToString(inv)" required />@Html.ValidationMessage(p + ".PrivateDiningMinimumFoodOrder", new { @class = "text-danger small" })
     </div>
     <div class="col-12">
         <label class="form-label" for="@p.Replace('.', '_')-sizes">Standard table sizes: seats and minimum food order (₹), one per line</label>
-        <textarea id="@p.Replace('.', '_')-sizes" name="@(p).TableSizes" class="form-control font-monospace" rows="4" maxlength="300" required>@v.TableSizes</textarea>
+        <textarea id="@p.Replace('.', '_')-sizes" name="@(p).TableSizes" class="form-control font-monospace" rows="4" maxlength="300" required>@v.TableSizes</textarea>@Html.ValidationMessage(p + ".TableSizes", new { @class = "text-danger small" })
         <div class="form-text">Write each size as "seats: minimum", for example "2: 400".</div>
     </div>
     <div class="col-12">
         <label class="form-label" for="@p.Replace('.', '_')-deposit">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label>
-        <textarea id="@p.Replace('.', '_')-deposit" name="@(p).DepositRules" class="form-control font-monospace" rows="3" maxlength="600" required>@v.DepositRules</textarea>
+        <textarea id="@p.Replace('.', '_')-deposit" name="@(p).DepositRules" class="form-control font-monospace" rows="3" maxlength="600" required>@v.DepositRules</textarea>@Html.ValidationMessage(p + ".DepositRules", new { @class = "text-danger small" })
         <div class="form-text">Kind is Standard or FamilyParty, for example "Standard, 1, 9, 1500, 40, 20". Deposit = base × advance % ÷ 100.</div>
     </div>
 </div>
