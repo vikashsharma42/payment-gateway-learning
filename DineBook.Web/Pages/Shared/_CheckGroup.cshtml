@@ -1,0 +1,21 @@
+@model DineBook.Web.Models.CheckGroup
+@using System.Linq
+@{
+    var id = Model.Name.Replace('.', '_');
+}
+<fieldset class="mb-3">
+    <legend class="form-label fs-6 mb-1">@Model.Legend</legend>
+    <div class="form-text mb-2">@Model.Help</div>
+    <div class="row row-cols-2 row-cols-md-3 g-2">
+        @for (var i = 0; i < Model.Options.Count; i++)
+        {
+            var option = Model.Options[i];
+            <div class="col">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="@(id)-@i" name="@Model.Name" value="@option" checked="@(Model.Selected.Contains(option) ? "checked" : null)" />
+                    <label class="form-check-label" for="@(id)-@i">@option</label>
+                </div>
+            </div>
+        }
+    </div>
+</fieldset>

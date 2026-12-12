@@ -1,6 +1,6 @@
-using DineBook.Pdf;
 using DineBook.Application.Configuration;
 using DineBook.Application.DependencyInjection;
+using DineBook.Application.Security;
 using DineBook.Application.Services;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
@@ -8,6 +8,7 @@ using DineBook.Email;
 using DineBook.Infrastructure.Database;
 using DineBook.Infrastructure.DependencyInjection;
 using DineBook.Payments.DependencyInjection;
+using DineBook.Pdf;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -224,7 +225,8 @@ namespace DineBook.Web
 
             // Database, payments and application services
             services.AddApplicationDatabase(_configuration);
-            services.AddCashfreePayments(_configuration);
+            services.AddCashfreePayments();
+            services.AddSingleton<IPaymentSecretProtector, PaymentSecretProtector>();
             services.AddDineBookApplication();
 
             // HTTP Context Accessor
@@ -389,8 +391,27 @@ namespace DineBook.Web
             {
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                await DiningSeeder.SeedAsync(db);
+                var protector = scope.ServiceProvider.GetRequiredService<IPaymentSecretProtector>();
+                var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+
+                // The developer's own keys, from user-secrets. Without sandbox keys a placeholder is saved, which cannot take payments.
+                var sandbox = ReadSeedKeys(configuration, "Cashfree:Sandbox", protector)
+                    ?? new SeedCashfreeKeys("SAMPLE-APP-ID", protector.Protect("sample-secret-replace-me"));
+                var production = ReadSeedKeys(configuration, "Cashfree:Production", protector);
+
+                await DiningSeeder.SeedAsync(db, sandbox, production);
             }
+        }
+
+        // Null unless both the app id and the secret key are configured
+        private static SeedCashfreeKeys ReadSeedKeys(IConfiguration configuration, string section, IPaymentSecretProtector protector)
+        {
+            var appId = configuration[$"{section}:AppId"];
+            var secretKey = configuration[$"{section}:SecretKey"];
+
+            return string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(secretKey)
+                ? null
+                : new SeedCashfreeKeys(appId.Trim(), protector.Protect(secretKey.Trim()));
         }
     }
 }

@@ -74,13 +74,26 @@ BEGIN TRY
         TaxPercent      DECIMAL(5,2)   NOT NULL,
         SystemAccessFee DECIMAL(18,2)  NOT NULL,
         TaxType         NVARCHAR(20)   NOT NULL,
+        Cuisines        NVARCHAR(300)  NOT NULL,
+        Amenities       NVARCHAR(500)  NOT NULL,
+        PaymentMethods  NVARCHAR(200)  NOT NULL,
+        CashfreeEnvironment                  NVARCHAR(20)   NOT NULL,
+        CashfreeSandboxAppId                 NVARCHAR(100)  NOT NULL,
+        CashfreeSandboxSecretKeyEncrypted    NVARCHAR(500)  NOT NULL,
+        CashfreeProductionAppId              NVARCHAR(100)  NOT NULL,
+        CashfreeProductionSecretKeyEncrypted NVARCHAR(500)  NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NOT NULL,
         CONSTRAINT CK_Restaurant_Status CHECK (Status IN (N'Active', N'Inactive')),
         CONSTRAINT CK_Restaurant_TaxPercent CHECK (TaxPercent BETWEEN 0 AND 28),
-        CONSTRAINT CK_Restaurant_SystemAccessFee CHECK (SystemAccessFee BETWEEN 0 AND 500)
+        CONSTRAINT CK_Restaurant_SystemAccessFee CHECK (SystemAccessFee BETWEEN 0 AND 500),
+        CONSTRAINT CK_Restaurant_CashfreeEnvironment CHECK (CashfreeEnvironment IN (N'sandbox', N'production')),
+        /* The environment in use must have its app id and secret key */
+        CONSTRAINT CK_Restaurant_CashfreeActiveKeys CHECK (
+            (CashfreeEnvironment = N'sandbox' AND CashfreeSandboxAppId IS NOT NULL AND CashfreeSandboxSecretKeyEncrypted IS NOT NULL)
+            OR (CashfreeEnvironment = N'production' AND CashfreeProductionAppId IS NOT NULL AND CashfreeProductionSecretKeyEncrypted IS NOT NULL))
     );
     CREATE UNIQUE INDEX IX_Restaurant_Slug ON dbo.Restaurant (Slug);
 
@@ -381,6 +394,7 @@ BEGIN TRY
         CustomerEmail     NVARCHAR(254)    NOT NULL,
         RefundId          NVARCHAR(100)    NULL,
         TransactionId     NVARCHAR(100)    NULL,
+        GatewayEnvironment NVARCHAR(20)    NULL,
         PaymentMethod     NVARCHAR(50)     NULL,
         PaidDateTime      DATETIMEOFFSET   NULL,
         FailureReason     NVARCHAR(20)     NULL,
@@ -398,6 +412,8 @@ BEGIN TRY
         CONSTRAINT FK_Payment_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id),
         CONSTRAINT FK_Payment_Reservation FOREIGN KEY (ReservationId) REFERENCES dbo.Reservation (Id),
         CONSTRAINT CK_Payment_Target CHECK (OrderId IS NOT NULL OR ReservationId IS NOT NULL),
+        CONSTRAINT CK_Payment_GatewayEnvironment CHECK ((GatewayEnvironment IS NOT NULL AND GatewayEnvironment IN (N'sandbox', N'production'))
+            OR (GatewayEnvironment IS NULL AND PaymentSessionId = N'booking-advance')),
         CONSTRAINT CK_Payment_Amount CHECK (Amount_Amount >= 0 AND (Amount_Amount > 0 OR AdvanceApplied > 0)),
         CONSTRAINT CK_Payment_AdvanceApplied CHECK (AdvanceApplied >= 0),
         CONSTRAINT CK_Payment_RefundedAmount CHECK (RefundedAmount >= 0),

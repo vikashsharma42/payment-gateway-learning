@@ -95,12 +95,6 @@ namespace DineBook.Web.Pages.Restaurants
         // The booking is made in this account's name
         public string BookingName => CurrentUserName;
 
-        // "sandbox" or "production": the Cashfree SDK mode the booking page opens checkout in
-        public string CashfreeMode =>
-            string.Equals(_configuration["Cashfree:Environment"], "production", StringComparison.OrdinalIgnoreCase)
-                ? "production"
-                : "sandbox";
-
         // Where the guest sees the booking and can pay its deposit if the payment did not finish
         private string DetailsUrl(Reservation reservation) =>
             Url.Page("/Reservations/Details", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug, code = reservation.Code });
@@ -251,7 +245,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return new JsonResult(new
                 {
                     sessionId = session.PaymentSessionId,
-                    mode = CashfreeMode,
+                    mode = await _payments.EnvironmentForGatewayOrderAsync(session.OrderId, ct),
                     detailsUrl
                 });
             }

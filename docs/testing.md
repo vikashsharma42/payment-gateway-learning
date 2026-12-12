@@ -36,18 +36,23 @@ In the Development environment, `DiningSeeder` adds sample restaurants at startu
 cd DineBook.Web
 dotnet user-secrets set "Admin:Email" "you@example.com"
 dotnet user-secrets set "Admin:Password" "a-password-of-at-least-12-characters"
-dotnet user-secrets set "Cashfree:AppId" "your_test_app_id"
-dotnet user-secrets set "Cashfree:SecretKey" "your_test_secret_key"
+dotnet user-secrets set "Cashfree:Sandbox:AppId" "your_test_app_id"
+dotnet user-secrets set "Cashfree:Sandbox:SecretKey" "your_test_secret_key"
+# optional: saved on the sample restaurants, which still start in sandbox
+dotnet user-secrets set "Cashfree:Production:AppId" "your_live_app_id"
+dotnet user-secrets set "Cashfree:Production:SecretKey" "your_live_secret_key"
 dotnet user-secrets set "Email:ApiKey" "your_brevo_api_key"   # only needed when Email:Enabled is true
 cd ..
 ```
 
 `AdminAccountSeeder` creates the first admin account at startup when no admin exists. It never changes an existing admin's password, so changing `Admin:Password` later does nothing once an admin exists.
-User-secrets work only in the Development environment. On a server use environment variables (`Admin__Email`, `Admin__Password`, `Cashfree__SecretKey`, `Email__ApiKey`).
+User-secrets work only in the Development environment. On a server use environment variables (`Admin__Email`, `Admin__Password`, `Email__ApiKey`).
 
 The first admin (and, in Development, the sample restaurants) are seeded in `Program.cs` (`Startup.SeedDataAsync`), awaited before the site starts, so the schema from step 2 must exist first.
 
-Startup fails fast (options are validated on start) when `Cashfree:AppId` or `Cashfree:SecretKey` is blank, when `Site:PublicBaseUrl` is not an absolute http(s) address, when a `Dining` value is out of range, or when `Email:Enabled` is true without `Email:ApiKey` and `Email:SenderEmail`.
+The seeder reads the `Cashfree:Sandbox` and `Cashfree:Production` keys only in Development and only when the database has no restaurants. Without sandbox keys it saves a placeholder that cannot take payments. Set the keys before the first run, or enter them later on Admin > Restaurants > Edit.
+
+Startup fails fast (options are validated on start) when `Site:PublicBaseUrl` is not an absolute http(s) address, when a `Dining` value is out of range, or when `Email:Enabled` is true without `Email:ApiKey` and `Email:SenderEmail`.
 
 ## Run
 
@@ -66,7 +71,7 @@ HTTP is also on `http://localhost:5080` (`launchSettings.json`).
 | `ConnectionStrings:DbConnection`                                                      | SQL Server connection                                                                                                                                                                                                                             |
 | `Site:PublicBaseUrl`                                                                  | Base address used for the payment return URL                                                                                                                                                                                                      |
 | `Admin:Email`, `Admin:Password`                                                       | First admin account. Blank in `appsettings.json`. Set both in user-secrets (or `Admin__Email` and `Admin__Password` on a server).                                                                                                                 |
-| `Cashfree:AppId`, `Cashfree:SecretKey`, `Cashfree:Environment`, `Cashfree:ApiVersion` | Payment gateway (`sandbox` or `production`)                                                                                                                                                                                                       |
+| `Cashfree:Sandbox:AppId`, `Cashfree:Sandbox:SecretKey`, `Cashfree:Production:AppId`, `Cashfree:Production:SecretKey` | Development seeding only. Payments read the keys from each restaurant row |
 | `Dining` section                                                                      | `TimeZoneId` (default Asia/Kolkata, must exist on the server), `MinNoticeMinutes` (60; 0-10080), `MaxAdvanceDays` (30; 1-365; also the last day the booking date picker allows), `DefaultDurationMinutes` (90; 30-300), `SlotMinutes` (30; 5-120) |
 | `Email` section                                                                       | `Enabled`, `SenderEmail`, `SenderName`. `Email:ApiKey` goes in user-secrets.                                                                                                                                                                      |
 | `DataProtection:KeysPath`                                                             | Folder that every server can reach, so sign-in cookies work across servers. Keys are saved only when this is set.                                                                                                                                 |
@@ -135,6 +140,15 @@ Not run: the agent that wrote this change had no .NET SDK. Run after your build.
 | 11  | Two customers A and B of the same restaurant. A makes a booking. Signed in as B, open `/{slug}/{locationSlug}/Reservations/{A's code}` and `/Deposit` | Both 404                                                                                                                                          |
 | 12  | Signed in as A, open A's booking with a wrong location slug in the address                                                                            | Redirected to the booking's own location (unchanged)                                                                                              |
 | 13  | Booking and food-order flow at one location: book, pay deposit, pre-order, checkout                                                                   | Works as before                                                                                                                                   |
+
+## Admin restaurants and payment environment (manual, not run)
+
+1. Open `/Admin/Restaurants/New`: the page loads with Sandbox chosen for payments.
+2. Leave the keys of the chosen environment empty: the wizard stays on step 1. The other pair may be empty.
+3. Save a restaurant with no amenity ticked: it saves. With no cuisine ticked: a toast asks for one.
+4. Open `/Admin/Restaurants`: open and closed restaurants are listed. Search, each sortable header, the pager, Add restaurant, Details and Edit work.
+5. On Edit, save production keys and switch to Production: the saved sandbox keys remain. Switch back without retyping secrets.
+6. Pay in sandbox, switch the restaurant to Production, then open My dining: the sandbox payment is still confirmed (`Payment.GatewayEnvironment` is `sandbox`).
 
 ## Errors and validation (manual)
 
@@ -305,6 +319,20 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 2. Enter a bad email, a short password and a different confirmation. Each shows its own message, which clears when corrected.
 3. Repeat the empty submit on sign-in, profile, manager menu and tables, and Admin add location, table and dish.
 4. New restaurant wizard: press Next with empty fields, then Save with a bad value on an earlier step.
+5. New restaurant, location step: the State list loads for the country (India by default), then the City list loads when a state is picked. Change the country and check the state list changes. Turn off the network and check the "Could not load" message appears. Submit with a bad value elsewhere and check the chosen State and City are still selected.
+6. New restaurant, restaurant step: save with no cuisine ticked and check the message "Choose at least one cuisine." appears. Tick cuisines, amenities and payment methods, save, and check the review step lists them.
+7. Existing database: run `restaurant-features-upgrade.sql` once after a backup, then run it again and check it reports no error (idempotent).
+8. New restaurant: leave the Cashfree secret key empty and save; the message is shown and the secret is not in the page. Enter a key, save, and open the restaurant's Manage page: it shows "Configured" with the app id and environment, and no secret.
+9. Existing database: run `restaurant-payment-account-upgrade.sql`, then enter each restaurant's account on Manage, then run `restaurant-payment-account-notnull.sql`. Run that script while one restaurant has no account and check it stops with the message and changes nothing.
+10. Manager login: Details (sidebar) shows the restaurant and only the assigned location, read only, with no payment key or account id anywhere on the page. No Charges link is shown and /Manager/Restaurant is not found.
+11. Admin login: Admin > Restaurants > Manage shows the Restaurant details form; saving it changes the phone and description on the restaurant.
+12. Sandbox payment for a restaurant: enter its Cashfree sandbox account on Manage, book a table with a deposit, pay in the Cashfree sandbox page, and check the booking is confirmed. Check the Pay button opens the sandbox SDK mode.
+13. A second restaurant with a different account: pay a deposit there and check the payment uses that restaurant's account (the order appears under its Cashfree account).
+14. Webhook: send a signed webhook with an unknown order id and check it is refused. Send one for a real order signed with the wrong secret and check it is refused.
+15. Restaurant with no payment account: try to pay; the sign-in and wizard require an account, so this should only happen for restaurants created before step 1 (run the phase 2 script first).
+16. Staff and manager: open Details from the sidebar. Check it shows the restaurant essentials and only the assigned location, with no charges, keys or edit controls. Check a staff member of another restaurant cannot see it.
+17. New restaurant wizard, review step: each section has an Edit link that opens its step, the progress list opens finished steps, and values typed earlier are kept.
+18. New restaurant: add a menu with dishes and save. Check each dish saves with the placeholder image (`/img/dishes/default.webp`) and no SQL error.
 5. Create a user with an email already in use: the popup reopens with the message and the page stays clickable.
 
 ## Deposit return (manual, not run)

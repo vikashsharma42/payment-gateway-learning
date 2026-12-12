@@ -19,6 +19,7 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.AdvanceApplied).HasPrecision(18, 2);
             builder.Property(x => x.RefundedAmount).HasPrecision(18, 2);
             builder.Property(x => x.TransactionId).HasMaxLength(100);
+            builder.Property(x => x.GatewayEnvironment).HasMaxLength(20);
             builder.Property(x => x.PaymentMethod).HasMaxLength(50);
 
             // A booking deposit has no food order, so the booking is linked directly

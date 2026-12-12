@@ -46,6 +46,9 @@ namespace DineBook.Application.Services.Interface
         /// Verifies the webhook signature and marks the order paid (idempotent).
         /// Returns false when the signature is invalid.
         /// </summary>
+        /// <summary>The Cashfree mode ("sandbox" or "production") a gateway order was made in.</summary>
+        Task<string> EnvironmentForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct = default);
+
         Task<bool> HandleWebhookAsync(string rawBody, string timestamp, string signature, CancellationToken ct = default);
 
         /// <summary>

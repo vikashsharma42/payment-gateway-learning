@@ -13,7 +13,7 @@ namespace DineBook.Web.Infrastructure
             "style-src 'self' 'unsafe-inline'; " +
             "font-src 'self'; " +
             "img-src 'self' https: data:; " +
-            "connect-src 'self' https://*.cashfree.com; " +
+            "connect-src 'self' https://*.cashfree.com https://countriesnow.space; " +
             "frame-src https://*.cashfree.com; " +
             "frame-ancestors 'none'; " +
             "base-uri 'self'; " +

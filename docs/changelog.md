@@ -2,6 +2,133 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Sandbox and production keys side by side (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** each restaurant saves both sandbox and production keys and chooses which takes payments. Each payment records its environment. A blank secret on Edit keeps the saved one. The Development seeder reads `Cashfree:Sandbox` and `Cashfree:Production` from user-secrets. New restaurant starts on Sandbox again.
+- **Schema:** breaking, `ddd-domain-migration.sql` only. Drop and recreate the database; the earlier payment-account upgrade scripts do not apply to it.
+
+## Admin restaurant table, New restaurant crash, sandbox or production (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Fixed:** `Admin/Restaurants/New` threw `ArgumentNullException` on first load: `Cuisines`, `Amenities` and `PaymentMethods` were null. `Settings` was also null and would have failed next. All four now start empty or with defaults.
+- **Fixed:** `Admin/Restaurants` listed only open restaurants, so closed ones could not be reached from it.
+- **Fixed:** the payment form on `Manage` always showed Sandbox, so saving new keys could switch a live restaurant to testing. It now shows the saved environment and app id.
+- **Fixed:** `DiningSeeder` did not set the NOT NULL feature and Cashfree columns, so seeding an empty database would fail. Samples now get features and a sandbox placeholder account that cannot take payments.
+- **Changed:**
+  - `Admin/Restaurants` is a table with search, sorting, paging, Add restaurant, Details and Edit. It shows each restaurant's payment environment.
+  - New read-only page `Admin/Restaurants/Details/{id}`.
+  - `New` has no default environment: the admin must choose sandbox or production.
+  - `CashfreeCredentials` refuses any other environment value instead of using sandbox.
+- **Schema:** none.
+
+## New restaurant wizard: review with Edit links (2026-12-12)
+
+- **Built:** No. **Tested:** No. `wizard.js` passes `node --check`.
+- **Change:**
+  - The review step lists every section (Restaurant, First location, Booking settings, Tables and menu) with an Edit link on each row that opens its step.
+  - Finished steps can be opened from the progress list. Later steps cannot be skipped to.
+  - Counts in the review use the same wording everywhere (for example "1 table", "2 tables").
+  - Cashfree app id and environment are listed. The secret key is never listed.
+- **Not changed:** the form fields, the server, and the database. Values typed on a step stay when you go back.
+- **Schema:** none.
+
+## Deleted: unused and duplicate files (2026-12-12)
+
+- **Built:** No.
+- **Confirmed by the developer:** "yes delete" after the list was shown.
+- **Removed:**
+  - `DineBook.Web/Dtos/RestaurantDetailsDto.cs` and `DineBook.Web/Dtos/BookingPhoneDto.cs`: no references.
+  - `DineBook.Web/Pages/Manager/Restaurant.cshtml` and `.cs`: duplicate of the shared `Staff/Details` page. The manager's read-only version of this page is removed with it; managers use `Staff/Details`.
+  - `DineBook.Web/Pages/Manager/Restaurant/Charges.cshtml` and `.cs`: unreachable (closed, and no link).
+  - `DineBook.Web/Infrastructure/RestrictedPages.cs`, and the `NoAccess` policy and convention in `Startup.cs`, which only served the closed pages.
+- **Impact:** no user-visible change beyond `/Manager/Restaurant` and `/Manager/Restaurant/Charges` now returning not found. Managers and staff use `Staff/Details`. Admin pricing and details are on `Admin > Restaurants > Manage`.
+- **Schema:** none.
+
+## Deleted: CashfreeOptions.cs (2026-12-12)
+
+- **Built:** No.
+- **Confirmed by the developer:** "delete CashfreeOptions.cs".
+- **Impact:** the file held the old Cashfree settings class, which nothing used after the per-restaurant change (no references found). Only the file was removed. No other file, setting or database change.
+- **Schema:** none.
+
+## Shared restaurant details for managers and staff (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading.
+- **Change:** `Pages/Staff/Details` (Staff and Manager, read only) shows the restaurant essentials (status, hours, owner, phone, email, about, cuisines, amenities, payment methods) and the assigned location (name, status, address, phone, email). Charges, the Cashfree account and keys are not shown.
+- **Links:** the manager's sidebar and dashboard "Restaurant details" and the staff sidebar now point to this one page. `Manager/Restaurant` stays closed (see the admin-only entry).
+- **Schema:** none.
+
+## Restaurant details and charges: admin only (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading.
+- **Change:** restaurant details (phone, description) and charges (tax, access fee) are changed only by the admin, on `Admin > Restaurants > Manage` (Admin role, `/Admin` folder policy). The manager's `Manager/Restaurant` and `Manager/Restaurant/Charges` pages are closed to all roles (`RestrictedPages.CloseToEveryone`, policy `NoAccess`), and their links are removed from the manager sidebar and dashboard.
+- **Admin Manage:** new "Restaurant details" form (phone, description, saved by `OnPostSaveDetailsAsync` through `UpdateDetailsAsync`).
+- **Not deleted:** the two closed manager pages still exist in the project. Deleting them needs your confirmation.
+- **Not changed:** the customer's own profile (`Restaurants/Profile`).
+- **Schema:** none.
+
+## Per-restaurant Cashfree accounts, steps 2 and 3: payments use the restaurant's account (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading. The payment path has NOT been run against Cashfree sandbox. Test it before relying on it.
+- **Step 2:**
+  - `DineBook.Payments/Configuration/CashfreeCredentials.cs` (new): app id, secret key and environment, with the base URL and API version.
+  - `IPaymentGateway` and `CashfreeGateway`: every call takes `CashfreeCredentials` as its first argument. The gateway no longer reads configuration.
+  - `PaymentService`: each gateway call gets the account of the restaurant that owns the payment (from the gateway order id, through the order or the reservation). Refund and order-creation calls fetch the account before their `try` blocks, so a lookup error is not mistaken for "already refunded".
+  - Webhook: the order id is read from the body first, its restaurant's secret verifies the signature, and only then is anything acted on. Unknown order ids and bodies without an order id are refused (the handler returns false, so Cashfree retries). A malformed body is refused too.
+  - The reconcile and refund-retry jobs call `PaymentService`, so they use each restaurant's account through the same path.
+  - Book, Checkout and Customer Reservations: the SDK mode comes from the restaurant (`EnvironmentForRestaurantAsync`, `EnvironmentForGatewayOrderAsync`), not from configuration.
+- **Step 3:** the `Cashfree` section (`Environment`, `ApiVersion`) is removed from `appsettings.json`. `AddCashfreePayments()` no longer binds options or checks for keys. The API version is a constant in `CashfreeCredentials`.
+- **Not deleted:** `DineBook.Payments/Configuration/CashfreeOptions.cs` is no longer used. Deleting it needs your confirmation. The keys in user-secrets (`Cashfree:AppId`, `Cashfree:SecretKey`) are no longer read and can be removed there.
+- **Schema:** none (done in step 1).
+
+## Per-restaurant Cashfree account, step 1 of 3: storage and entry (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading against the SQL script. No SQL was run.
+- **Decision:** each restaurant has its own Cashfree account (app id, secret key, sandbox or production). Keys live in the database, encrypted with ASP.NET Data Protection.
+- **Schema:** `CashfreeAppId NVARCHAR(100) NOT NULL`, `CashfreeSecretKeyEncrypted NVARCHAR(500) NOT NULL`, `CashfreeEnvironment NVARCHAR(20) NOT NULL` (CHECK sandbox or production). CREATE script. Existing databases use two scripts: `restaurant-payment-account-upgrade.sql` (phase 1, adds the columns as NULL) and `restaurant-payment-account-notnull.sql` (phase 2, makes them NOT NULL and stops if any restaurant still has no account).
+- **Entry:** the New restaurant wizard requires the app id, secret key (password field, not sent back to the page) and environment. Admin > Restaurant > Manage has a form for existing restaurants; it shows only "Configured", the app id and the environment.
+- **Code:** `IPaymentSecretProtector` (Application), `PaymentSecretProtector` (Web, Data Protection, registered in Startup), `RestaurantAdminService.SetPaymentAccountAsync` and the create path encrypt the secret before `Restaurant.ConfigurePaymentAccount` stores it.
+- **Not yet changed (steps 2 and 3):** payments still use the one set of keys from user-secrets (`Cashfree:AppId`, `Cashfree:SecretKey`). Step 2: the 14 gateway calls in `PaymentService` take the restaurant's account; the webhook finds the restaurant from the order before it checks the signature; the reconcile and refund jobs use each restaurant's account; the Customer, Book and Checkout pages read the restaurant's environment instead of `Cashfree:Environment`. Step 3: remove the `Cashfree` settings and the startup check that requires them.
+
+## Restaurant cuisines, amenities and payment methods (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading against the SQL script.
+- **Decision:** each restaurant has its own Cashfree account (app id, secret key, sandbox or production). Keys live in the database, encrypted by the application.
+- **Schema:** `CashfreeAppId NVARCHAR(100) NULL`, `CashfreeSecretKeyEncrypted NVARCHAR(500) NULL`, `CashfreeEnvironment NVARCHAR(20) NULL` (CHECK sandbox or production). NULL until configured. CREATE script and `DB-Schema/restaurant-payment-account-upgrade.sql` (ALTER, idempotent).
+- **Domain:** `Restaurant.ConfigurePaymentAccount` and `HasPaymentAccount`.
+- **Not yet changed (steps 2 and 3):** the gateway still uses the one set of keys from user-secrets (`Cashfree:AppId`, `Cashfree:SecretKey`). Steps still to do: the encryption service and an admin screen that accepts the keys and never shows them again; then `IPaymentGateway` calls take the restaurant's account (14 call sites in `PaymentService`), the webhook finds the restaurant from the order before checking its signature, and the reconcile and refund jobs use each restaurant's account. Only then the global Cashfree keys and their startup check are removed.
+
+## Restaurant cuisines, amenities and payment methods (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading against `ddd-domain-migration.sql`. The upgrade script was not run.
+- **Schema:** three NOT NULL columns on `Restaurant`: `Cuisines NVARCHAR(300)`, `Amenities NVARCHAR(500)`, `PaymentMethods NVARCHAR(200)`. Added to the CREATE script, and to `DB-Schema/restaurant-features-upgrade.sql` (ALTER, one transaction, idempotent). Existing restaurants get an empty value, so their cuisines, amenities and payment methods are blank until set; no screen edits them yet.
+- **Change:**
+  - `DineBook.Domain/ValueObjects/RestaurantFeatures.cs` (new): the allowed lists and the join/check rule.
+  - `Restaurant.SetFeatures`: at least one cuisine and one payment method; amenities optional; values outside the lists are refused.
+  - The wizard (restaurant step) shows tick boxes for the three lists, with the rules above, and the review lists the ticks.
+  - `RestaurantConfiguration`: the three columns, required, with lengths.
+- **Not changed:** the manager's profile page does not show or edit these values yet.
+
+## New restaurant form follows the NOT NULL columns (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading against `ddd-domain-migration.sql`.
+- **Change:** on `Admin/Restaurants/New`, restaurant phone, restaurant email, the "About the restaurant" text and location phone are required, because their columns are NOT NULL. The labels no longer say "(optional)". `RestaurantCreateDto` has `[Required]` on the same fields, so the server checks them too.
+- **Checked:** the length limits of the wizard fields match the script (for example Name 100, Slug 60, Phone 15, Description 500, Category 50, Table label 20, Dish name 100, Dish description 300, ImageUrl 100). The domain fills no NOT NULL column with null.
+- **Schema:** none.
+
+## New restaurant: state and city lists, dish image default (2026-12-12)
+
+- **Built:** No. **Tested:** No. `address-select.js` passes `node --check`. The public API calls were not run (no network in the agent environment), and the endpoint shapes are from the countriesnow.space documentation as remembered, so verify them on the developer's machine.
+- **Cause:** `MenuItem.ImageUrl` is `NOT NULL` in `ddd-domain-migration.sql` and EF, but the add form has no photo field, and `MenuItem.NormalizeImage` returned `null` for an empty value. Every dish saved from the New restaurant wizard failed at INSERT.
+- **Change:**
+  - `MenuItem`: an empty image becomes the placeholder `/img/dishes/default.webp` (`MenuItem.PlaceholderImageUrl`). This also applies to `ChangeImage` and to dishes added on the manager's menu.
+  - `Admin/Restaurants/New`: State and City are selects, not text. State comes first; the city list loads for the chosen state. Country stays a text field: changing it reloads the states.
+  - `wwwroot/js/address-select.js` (new): loads states with `POST https://countriesnow.space/api/v0.1/countries/states` and cities with `POST .../countries/state/cities`. Values the server already has (after a failed post) are kept and selected again. If the service is unreachable, the step shows a message.
+  - `SecurityHeaders`: `connect-src` allows `https://countriesnow.space`.
+- **Not changed:** the Manage page's add-location form still uses text for city and state. The server does not check the posted state or city against the API list.
+- **Schema:** none (the column stays `NOT NULL`; only the domain value changed). Existing rows are not touched.
+
 ## Deposit shown in the food cart (2026-12-12)
 
 - **Built:** No. **Tested:** No; `menu-cart.js` passes `node --check`.

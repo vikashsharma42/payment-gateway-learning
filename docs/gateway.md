@@ -77,3 +77,9 @@ A payment that completes after its booking was released is refunded in full by t
 - Food orders can still be paid again through checkout, which creates a new order.
 - The status names above come from Cashfree's documentation. Check the cancel path once in the sandbox before production.
 - A customer who never returns and never pays: the order expires on Cashfree's side, and the booking is released by the existing reaper.
+
+## Per-restaurant accounts (2026-12-12)
+
+Each restaurant has its own Cashfree account for sandbox and one for production: `Restaurant.CashfreeSandbox*` and `CashfreeProduction*` (secrets encrypted with ASP.NET Data Protection). `CashfreeEnvironment` chooses the one for new payments, and `Payment.GatewayEnvironment` records the one each order was made in, so status checks, webhooks and refunds keep using it after a switch. `PaymentService` decrypts the secret in memory and passes a `CashfreeCredentials` value to every `IPaymentGateway` call.
+
+Webhook: the order id is read from the body first (`data.order.order_id`). Its restaurant's secret then verifies the signature. An unknown order id, or a body without an order id, is refused (the webhook returns false, and Cashfree retries).

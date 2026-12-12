@@ -305,3 +305,29 @@ Task 24: fewer database calls. ReservationService.cs, IReservationService.cs, Re
         Built: No. Verified by code reading only.
 Task 25: deposit shown in the food cart. Reservations/Details.cshtml(.cs), wwwroot/js/menu-cart.js.
         Built: No. Verified by code reading only.
+Task 23: New restaurant form: State and City are selects from a public API (countriesnow.space, address-select.js; CSP connect-src); a dish without a photo saves the placeholder image (MenuItem.NormalizeImage, ImageUrl is NOT NULL). Schema unchanged.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 24: Restaurant gets Cuisines, Amenities, PaymentMethods (NOT NULL, comma-separated, RestaurantFeatures); CREATE script and restaurant-features-upgrade.sql; New restaurant wizard tick boxes; required NOT NULL contact fields.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 25: per-restaurant Cashfree account, step 1 of 3 (storage): Restaurant.CashfreeAppId, CashfreeSecretKeyEncrypted, CashfreeEnvironment (NULL); CREATE script and restaurant-payment-account-upgrade.sql; ConfigurePaymentAccount. Gateway still uses global keys.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 26: per-restaurant Cashfree account, step 1 (storage and entry): NOT NULL columns; phase 1 and phase 2 upgrade scripts; IPaymentSecretProtector (Data Protection); wizard and Manage entry form. Steps 2 and 3 (payments use the restaurant's account, global keys removed) not done.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 27: restaurant details and charges changed by admin only: Manager/Restaurant and Manager/Restaurant/Charges closed (RestrictedPages, NoAccess policy), manager links removed; admin Manage gets a details form. Pages not deleted (needs confirmation).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 28: per-restaurant Cashfree accounts, steps 2 and 3: gateway takes CashfreeCredentials; PaymentService resolves the restaurant per payment; webhook finds the restaurant before the signature check; pages read the restaurant's environment; Cashfree settings removed from appsettings and the startup check. CashfreeOptions.cs unused (not deleted).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only; the payment path not run.
+Task 29: Manager/Restaurant read only (restaurant essentials and assigned location, no keys); Details link restored in manager sidebar and dashboard; Charges stays closed.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 29: shared Staff/Details page (Staff and Manager, read only) with restaurant essentials and assigned location; manager and staff sidebar and manager dashboard link to it.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 30: deleted DineBook.Payments/Configuration/CashfreeOptions.cs (unused after per-restaurant Cashfree accounts), on the developer's confirmation.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 31: deleted unused and duplicate files on the developer's confirmation: RestaurantDetailsDto.cs, BookingPhoneDto.cs, Manager/Restaurant (.cshtml and .cs), Manager/Restaurant/Charges (.cshtml and .cs), RestrictedPages.cs; removed the NoAccess policy and Charges convention from Startup.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 32: New restaurant wizard: review step with Edit links per section; finished steps clickable in the progress list; consistent counts.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 33: admin restaurant table with Details page; New restaurant null crash fixed; sandbox or production must be chosen and is kept on Manage; seeder fills NOT NULL columns.
+        Built: No. Verified by code reading only.
+Task 34: sandbox and production Cashfree keys per restaurant; Payment.GatewayEnvironment; seeder reads keys from user-secrets (schema change, recreate the database).
+        Built: No. Verified by code reading only.

@@ -1,3 +1,4 @@
+using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,12 @@ namespace DineBook.Application.Services.Interface
     /// </summary>
     public interface IRestaurantAdminService
     {
+        /// <summary>
+        /// One page of all restaurants, open and closed, for the admin table. Search matches the name, owner, email or phone.
+        /// Sort is "name", "owner", "status" or "environment"; anything else sorts by name.
+        /// </summary>
+        Task<PagedResult<Restaurant>> SearchRestaurantsAsync(string search, string sort, bool descending, int page, int pageSize, CancellationToken ct = default);
+
         Task UpdateHoursAsync(long restaurantId, TimeOnly opensAt, TimeOnly closesAt, CancellationToken ct = default);
 
         /// <summary>Creates the restaurant and its first location (the address is stored on the location).</summary>
@@ -41,6 +48,12 @@ namespace DineBook.Application.Services.Interface
 
         /// <summary>Sets the GST percent and system access fee that the bills of this restaurant use.</summary>
         Task UpdateChargesAsync(long restaurantId, decimal taxPercent, decimal systemAccessFee, CancellationToken ct = default);
+
+        /// <summary>
+        /// Saves the restaurant's sandbox and production Cashfree keys and chooses which one takes payments.
+        /// A blank secret keeps the saved one. Secrets are encrypted before they are stored and are never returned.
+        /// </summary>
+        Task SetPaymentAccountAsync(long restaurantId, PaymentAccountRequest account, CancellationToken ct = default);
 
         Task<Table> AddTableAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default);
 
@@ -114,7 +127,19 @@ namespace DineBook.Application.Services.Interface
         string TaxType = null,
         bool IsOpen = true,
         System.Collections.Generic.IReadOnlyList<NewTableRequest> Tables = null,
-        System.Collections.Generic.IReadOnlyList<NewMenuDishRequest> Menu = null);
+        System.Collections.Generic.IReadOnlyList<NewMenuDishRequest> Menu = null,
+        System.Collections.Generic.IReadOnlyList<string> Cuisines = null,
+        System.Collections.Generic.IReadOnlyList<string> Amenities = null,
+        System.Collections.Generic.IReadOnlyList<string> PaymentMethods = null,
+        PaymentAccountRequest PaymentAccount = null);
+
+    // Environment is the one that takes new payments: "sandbox" or "production"
+    public sealed record PaymentAccountRequest(
+        string Environment,
+        string SandboxAppId = null,
+        string SandboxSecretKey = null,
+        string ProductionAppId = null,
+        string ProductionSecretKey = null);
 
     // A table of the first location, saved with it
     public sealed record NewTableRequest(string Label, int Capacity, bool IsPrivateDining);

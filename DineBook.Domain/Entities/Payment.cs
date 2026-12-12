@@ -100,6 +100,10 @@ namespace DineBook.Domain.Entities
 
         public PaymentStatus Status { get; private set; }
 
+        // "sandbox" or "production": the Cashfree account that holds this order. Null for a booking-advance settlement.
+        // Status checks, webhooks and refunds use it, so switching the restaurant later does not break them.
+        public string GatewayEnvironment { get; private set; }
+
         // Why the payment failed (null unless Status is Failed) and when it was recorded
         public PaymentFailureReason? FailureReason { get; private set; }
 
@@ -226,6 +230,16 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(string.IsNullOrEmpty(PaymentSessionId)).IsTrue("This payment already has a session.");
             DomainValidation<string>.Ensure(paymentSessionId).IsNotNullOrWhiteSpace();
             PaymentSessionId = paymentSessionId.Trim();
+        }
+
+        // Set once, before the order is sent to Cashfree
+        public void UseGatewayEnvironment(string environment)
+        {
+            DomainValidation<bool>.Ensure(environment is Restaurant.SandboxEnvironment or Restaurant.ProductionEnvironment)
+                .IsTrue("Cashfree environment must be sandbox or production.");
+            DomainValidation<bool>.Ensure(GatewayEnvironment is null).IsTrue("This payment already has an environment.");
+
+            GatewayEnvironment = environment;
         }
 
         // Records the failure and its reason. A paid payment never fails.

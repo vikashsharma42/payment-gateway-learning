@@ -1,48 +1,94 @@
 @page "/Admin/Restaurants"
 @model IndexModel
 @{
-    ViewData["Title"] = "Restaurants";
-    ViewData["PageCss"] = "~/css/discover.css";
+    ViewData["Title"] = "Admin · Restaurants";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+
+    // A column header link sorts by that column; choosing the same column again reverses the order
+    var columns = new (string Key, string Label)[] { ("name", "Name"), ("owner", "Owner"), ("status", "Status"), ("environment", "Payments") };
 }
 
-<div class="page-hero">
-    <h1 class="h2 mb-1">Find a restaurant</h1>
-    <p class="text-muted mb-0">Browse any menu without signing in. Sign in to book a table.</p>
-    <a asp-page="/Admin/Restaurants/New" class="btn btn-brand mt-2">New restaurant</a>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h2 mb-0">Restaurants</h1>
+    <a asp-page="/Admin/Restaurants/New" class="btn btn-brand">Add restaurant</a>
 </div>
+
+<form method="get" class="d-flex gap-2 mb-3" role="search">
+    <input name="Search" value="@Model.Query.Search" class="form-control" maxlength="100"
+           placeholder="Search by name, owner, email or phone" aria-label="Search restaurants" />
+    <input type="hidden" name="Sort" value="@Model.Query.Sort" />
+    <input type="hidden" name="Desc" value="@(Model.Query.Desc ? "true" : "false")" />
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+    @if (!string.IsNullOrWhiteSpace(Model.Query.Search))
+    {
+        <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-secondary">Clear</a>
+    }
+</form>
 
 @if (Model.Restaurants.Items.Count == 0)
 {
-    <p class="text-muted">No restaurants are open for booking yet.</p>
+    <div class="card p-4 text-center text-muted">
+        @(string.IsNullOrWhiteSpace(Model.Query.Search) ? "No restaurants yet. Add the first one." : "No restaurant matches that search.")
+    </div>
 }
 else
 {
-    <div class="disc-grid">
-        @{ var discRow = 0; }
-        @foreach (var restaurant in Model.Restaurants.Items)
-        {
-            <section class="disc-card" style="--delay:@(Math.Min(discRow, 12) * 70)ms" aria-labelledby="r-@restaurant.Id">
-                <div class="disc-head" aria-hidden="true">
-                    <span class="disc-mono">@(restaurant.Name.Length > 0 ? restaurant.Name.Substring(0, 1).ToUpperInvariant() : "?")</span>
-                </div>
-                <div class="disc-body">
-                    <h2 id="r-@restaurant.Id" class="h5 disc-name">
-                        <a asp-page="/Restaurants/Index" asp-route-slug="@restaurant.Slug">@restaurant.Name</a>
-                    </h2>
-                    <p class="disc-hours mb-0">@restaurant.OpensAt.ToString("h:mm tt") to @restaurant.ClosesAt.ToString("h:mm tt")</p>
-                    <div class="disc-locations">
-                        @foreach (var location in restaurant.ActiveLocations)
-                        {
-                            <a class="btn btn-sm btn-outline-primary"
-                               asp-page="/Restaurants/Location"
-                               asp-route-slug="@restaurant.Slug"
-                               asp-route-locationSlug="@location.Slug">@location.Name</a>
-                        }
-                    </div>
-                </div>
-            </section>
-            discRow++;
-        }
+    <div class="table-responsive card shadow-sm af-card">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    @foreach (var (key, label) in columns)
+                    {
+                        var current = string.Equals(Model.Query.Sort, key, StringComparison.Ordinal);
+                        <th scope="col" aria-sort="@(current ? (Model.Query.Desc ? "descending" : "ascending") : "none")">
+                            <a class="text-reset text-decoration-none" asp-page="/Admin/Restaurants/Index"
+                               asp-route-Search="@Model.Query.Search" asp-route-Sort="@key"
+                               asp-route-Desc="@(current && !Model.Query.Desc ? "true" : "false")">
+                                @label <span aria-hidden="true">@(current ? (Model.Query.Desc ? "▼" : "▲") : "")</span>
+                            </a>
+                        </th>
+                    }
+                    <th scope="col">Locations</th>
+                    <th scope="col">Hours</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var restaurant in Model.Restaurants.Items)
+                {
+                    <tr>
+                        <td>
+                            <strong>@restaurant.Name</strong>
+                            <div class="small text-muted">/@restaurant.Slug</div>
+                        </td>
+                        <td>@restaurant.OwnerName</td>
+                        <td>
+                            <span class="badge @(restaurant.IsActive ? "text-bg-success" : "text-bg-light")">@(restaurant.IsActive ? "Open" : "Closed")</span>
+                        </td>
+                        <td>
+                            @if (!restaurant.HasPaymentAccount)
+                            {
+                                <span class="badge text-bg-danger">Not set</span>
+                            }
+                            else if (restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment)
+                            {
+                                <span class="badge text-bg-success">Production</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-warning">Sandbox</span>
+                            }
+                        </td>
+                        <td>@string.Join(", ", restaurant.ActiveLocations.Select(l => l.Name))</td>
+                        <td>@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-secondary" aria-label="Details of @restaurant.Name">Details</a>
+                            <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
     <partial name="_Pager" model="Model.Restaurants" />
 }

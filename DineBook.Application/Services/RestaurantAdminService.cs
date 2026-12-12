@@ -1,3 +1,5 @@
+using DineBook.Application.Paging;
+using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -16,10 +18,40 @@ namespace DineBook.Application.Services
     public sealed class RestaurantAdminService : IRestaurantAdminService
     {
         private readonly ApplicationDbContext _db;
+        private readonly IPaymentSecretProtector _secrets;
 
-        public RestaurantAdminService(ApplicationDbContext db)
+        public RestaurantAdminService(ApplicationDbContext db, IPaymentSecretProtector secrets)
         {
             _db = db;
+            _secrets = secrets;
+        }
+
+        public Task<PagedResult<Restaurant>> SearchRestaurantsAsync(string search, string sort, bool descending, int page, int pageSize, CancellationToken ct = default)
+        {
+            var query = _db.Restaurants.AsNoTracking()
+                .Include(r => r.Locations)
+                .AsSplitQuery()
+                .AsQueryable();
+
+            var term = (search ?? string.Empty).Trim();
+            if (term.Length > 0)
+            {
+                query = query.Where(r =>
+                    r.Name.Contains(term) ||
+                    r.OwnerName.Contains(term) ||
+                    r.Email.Contains(term) ||
+                    r.Phone.Contains(term));
+            }
+
+            var ordered = sort switch
+            {
+                "owner" => descending ? query.OrderByDescending(r => r.OwnerName) : query.OrderBy(r => r.OwnerName),
+                "status" => descending ? query.OrderByDescending(r => r.Status) : query.OrderBy(r => r.Status),
+                "environment" => descending ? query.OrderByDescending(r => r.CashfreeEnvironment) : query.OrderBy(r => r.CashfreeEnvironment),
+                _ => descending ? query.OrderByDescending(r => r.Name) : query.OrderBy(r => r.Name),
+            };
+
+            return ordered.ThenBy(r => r.Id).ToPagedAsync(page, pageSize, ct);
         }
 
         // The restaurant, its first location, tables and menu are saved together, or not at all
@@ -77,9 +109,9 @@ namespace DineBook.Application.Services
 
             restaurant.SetOwnerName(request.OwnerName);
             restaurant.UpdateDetails(request.Phone, request.Description, request.Email);
-            restaurant.UpdateCharges(
-                request.TaxPercent ?? Restaurant.DefaultTaxPercent,
-                request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee);
+            restaurant.UpdateCharges(request.TaxPercent ?? Restaurant.DefaultTaxPercent, request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee);
+            restaurant.SetFeatures(request.Cuisines, request.Amenities, request.PaymentMethods);
+            ApplyPaymentAccount(restaurant, request.PaymentAccount);
 
             var address = CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode);
             restaurant.AddLocation(new Location(request.LocationName, address, request.LocationPhone, request.LocationEmail, request.LocationSlug), request.LocationPolicy);
@@ -117,6 +149,42 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
 
             return restaurant;
+        }
+
+        public async Task SetPaymentAccountAsync(long restaurantId, PaymentAccountRequest account, CancellationToken ct = default)
+        {
+            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            ApplyPaymentAccount(restaurant, account);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        private void ApplyPaymentAccount(Restaurant restaurant, PaymentAccountRequest account)
+        {
+            if (account is null)
+                throw new DomainException("A Cashfree payment account is required.");
+
+            ApplyKeys(restaurant, Restaurant.SandboxEnvironment, account.SandboxAppId, account.SandboxSecretKey);
+            ApplyKeys(restaurant, Restaurant.ProductionEnvironment, account.ProductionAppId, account.ProductionSecretKey);
+            restaurant.UseCashfreeEnvironment(account.Environment);
+        }
+
+        // The secret is encrypted here, so only the encrypted text is stored. A blank secret keeps the saved keys.
+        private void ApplyKeys(Restaurant restaurant, string environment, string appId, string secretKey)
+        {
+            var id = (appId ?? string.Empty).Trim();
+            var secret = (secretKey ?? string.Empty).Trim();
+
+            if (secret.Length == 0)
+            {
+                if (id.Length == 0 || string.Equals(id, restaurant.CashfreeAppIdFor(environment), StringComparison.Ordinal))
+                    return;
+
+                throw new DomainException($"Enter the {environment} secret key for this app id.");
+            }
+
+            restaurant.SetCashfreeKeys(environment, id, _secrets.Protect(secret));
         }
 
         public async Task SetRestaurantActiveAsync(long restaurantId, bool active, CancellationToken ct = default)

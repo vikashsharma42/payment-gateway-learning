@@ -1,8 +1,8 @@
 using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
-using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -20,18 +20,15 @@ namespace DineBook.Payments.Cashfree
         // Order creation is NOT retried: a retry could create a second Cashfree order.
         private const int MaxStatusAttempts = 2;
 
-        private readonly CashfreeOptions _options;
         private readonly HttpClient _http;
 
-        public CashfreeGateway(IOptions<CashfreeOptions> options, HttpClient http)
+        public CashfreeGateway(HttpClient http)
         {
-            _options = options.Value;
             _http = http;
         }
 
-        public async Task<PaymentOrderResult> CreateOrderAsync(
-            decimal amount, string customerId, string customerEmail, string customerPhone,
-            string returnUrl, string orderId, CancellationToken ct = default)
+        public async Task<PaymentOrderResult> CreateOrderAsync(CashfreeCredentials credentials,
+            decimal amount, string customerId, string customerEmail, string customerPhone, string returnUrl, string orderId, CancellationToken ct = default)
         {
             // The caller saves this id before the call, so a lost response can still be matched by the webhook.
 
@@ -49,11 +46,11 @@ namespace DineBook.Payments.Cashfree
                 order_meta = new { return_url = returnUrl + "?order_id={order_id}" }
             };
 
-            using var req = new HttpRequestMessage(HttpMethod.Post, $"{_options.BaseUrl}/orders")
+            using var req = new HttpRequestMessage(HttpMethod.Post, $"{credentials.BaseUrl}/orders")
             {
                 Content = JsonContent.Create(body)
             };
-            AddHeaders(req);
+            AddHeaders(req, credentials);
             // Same order id, same key: a repeated request for one order is recognised, never a second order
             req.Headers.TryAddWithoutValidation("x-idempotency-key", orderId);
 
@@ -71,10 +68,10 @@ namespace DineBook.Payments.Cashfree
 
         // Cashfree's GUID for an order (cf_order_id). The /orders/{id}/payments and terminate calls use this GUID,
         // so we look it up from the order that we stored under our own order_id.
-        private async Task<string> ResolveCfOrderIdAsync(string orderId, CancellationToken ct)
+        private async Task<string> ResolveCfOrderIdAsync(CashfreeCredentials credentials, string orderId, CancellationToken ct)
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}");
-            AddHeaders(req);
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{credentials.BaseUrl}/orders/{orderId}");
+            AddHeaders(req, credentials);
 
             using var res = await _http.SendAsync(req, ct);
             var raw = await res.Content.ReadAsStringAsync(ct);
@@ -89,12 +86,12 @@ namespace DineBook.Payments.Cashfree
         }
 
         // GET /orders/{order_id}/payments: the payment_status of every attempt on the order
-        public async Task<IReadOnlyList<CashfreeAttemptStatus>> GetPaymentAttemptStatusesAsync(string orderId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<CashfreeAttemptStatus>> GetPaymentAttemptStatusesAsync(CashfreeCredentials credentials, string orderId, CancellationToken ct = default)
         {
             // The payments endpoint takes the merchant order id (the same id used for GET /orders/{id}).
             // The numeric cf_order_id gives "order_not_found" here.
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}/payments");
-            AddHeaders(req);
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{credentials.BaseUrl}/orders/{orderId}/payments");
+            AddHeaders(req, credentials);
 
             using var res = await _http.SendAsync(req, ct);
             var raw = await res.Content.ReadAsStringAsync(ct);
@@ -110,14 +107,14 @@ namespace DineBook.Payments.Cashfree
         }
 
         // PATCH /orders/{id} with order_status TERMINATED. Cashfree may answer TERMINATION_REQUESTED and finish later.
-        public async Task<PaymentStatusResult> TerminateOrderAsync(string orderId, CancellationToken ct = default)
+        public async Task<PaymentStatusResult> TerminateOrderAsync(CashfreeCredentials credentials, string orderId, CancellationToken ct = default)
         {
-            var cfOrderId = await ResolveCfOrderIdAsync(orderId, ct);
-            using var req = new HttpRequestMessage(new HttpMethod("PATCH"), $"{_options.BaseUrl}/orders/{cfOrderId}")
+            var cfOrderId = await ResolveCfOrderIdAsync(credentials, orderId, ct);
+            using var req = new HttpRequestMessage(new HttpMethod("PATCH"), $"{credentials.BaseUrl}/orders/{cfOrderId}")
             {
                 Content = new StringContent("{\"order_status\":\"TERMINATED\"}", Encoding.UTF8, "application/json")
             };
-            AddHeaders(req);
+            AddHeaders(req, credentials);
             req.Headers.Add("x-idempotency-key", Guid.NewGuid().ToString());
 
             using var res = await _http.SendAsync(req, ct);
@@ -131,12 +128,12 @@ namespace DineBook.Payments.Cashfree
         }
 
         // GET /orders/{order_id}/payments: the first successful payment's cf_payment_id and payment_group
-        public async Task<PaidPaymentDetails> GetPaidPaymentAsync(string orderId, CancellationToken ct = default)
+        public async Task<PaidPaymentDetails> GetPaidPaymentAsync(CashfreeCredentials credentials, string orderId, CancellationToken ct = default)
         {
             // The payments endpoint takes the merchant order id (the same id used for GET /orders/{id}).
             // The numeric cf_order_id gives "order_not_found" here.
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}/payments");
-            AddHeaders(req);
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{credentials.BaseUrl}/orders/{orderId}/payments");
+            AddHeaders(req, credentials);
 
             using var res = await _http.SendAsync(req, ct);
             var raw = await res.Content.ReadAsStringAsync(ct);
@@ -158,14 +155,14 @@ namespace DineBook.Payments.Cashfree
             return null;
         }
 
-        public async Task<PaymentStatusResult> GetOrderStatusAsync(string orderId, CancellationToken ct = default)
+        public async Task<PaymentStatusResult> GetOrderStatusAsync(CashfreeCredentials credentials, string orderId, CancellationToken ct = default)
         {
             for (var attempt = 1; ; attempt++)
             {
                 try
                 {
-                    using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}");
-                    AddHeaders(req);
+                    using var req = new HttpRequestMessage(HttpMethod.Get, $"{credentials.BaseUrl}/orders/{orderId}");
+                    AddHeaders(req, credentials);
 
                     using var res = await _http.SendAsync(req, ct);
                     var raw = await res.Content.ReadAsStringAsync(ct);
@@ -201,7 +198,7 @@ namespace DineBook.Payments.Cashfree
             }
         }
 
-        public async Task<RefundResult> CreateRefundAsync(
+        public async Task<RefundResult> CreateRefundAsync(CashfreeCredentials credentials,
             string orderId, string refundId, decimal amount, string note, CancellationToken ct = default)
         {
             var body = new
@@ -211,11 +208,11 @@ namespace DineBook.Payments.Cashfree
                 refund_note = note
             };
 
-            using var req = new HttpRequestMessage(HttpMethod.Post, $"{_options.BaseUrl}/orders/{orderId}/refunds")
+            using var req = new HttpRequestMessage(HttpMethod.Post, $"{credentials.BaseUrl}/orders/{orderId}/refunds")
             {
                 Content = JsonContent.Create(body)
             };
-            AddHeaders(req);
+            AddHeaders(req, credentials);
 
             // Not retried here. Callers retry through the same refund id, which Cashfree de-duplicates.
             using var res = await _http.SendAsync(req, ct);
@@ -227,10 +224,10 @@ namespace DineBook.Payments.Cashfree
             return ParseRefund(raw, refundId);
         }
 
-        public async Task<RefundResult> GetRefundStatusAsync(string orderId, string refundId, CancellationToken ct = default)
+        public async Task<RefundResult> GetRefundStatusAsync(CashfreeCredentials credentials, string orderId, string refundId, CancellationToken ct = default)
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{_options.BaseUrl}/orders/{orderId}/refunds/{refundId}");
-            AddHeaders(req);
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{credentials.BaseUrl}/orders/{orderId}/refunds/{refundId}");
+            AddHeaders(req, credentials);
 
             using var res = await _http.SendAsync(req, ct);
             var raw = await res.Content.ReadAsStringAsync(ct);
@@ -251,20 +248,20 @@ namespace DineBook.Payments.Cashfree
         // Cashfree signature = base64(HMAC_SHA256(signedPayload, secretKey)).
         // The docs show two forms: "timestamp.rawBody" (pseudocode) and "timestamp" + rawBody (code samples).
         // Both are accepted; the secret key is still required, so either form proves the sender.
-        public bool VerifyWebhookSignature(string rawBody, string timestamp, string signature)
+        public bool VerifyWebhookSignature(CashfreeCredentials credentials, string rawBody, string timestamp, string signature)
         {
             // A captured webhook cannot be replayed later: its signed timestamp must be recent
             if (!IsFreshWebhookTimestamp(timestamp))
                 return false;
 
             var provided = Encoding.UTF8.GetBytes(signature ?? string.Empty);
-            return SignatureMatches(timestamp + rawBody, provided)
-                || SignatureMatches(timestamp + "." + rawBody, provided);
+            return SignatureMatches(timestamp + rawBody, provided, credentials)
+                || SignatureMatches(timestamp + "." + rawBody, provided, credentials);
         }
 
-        private bool SignatureMatches(string signedPayload, byte[] provided)
+        private static bool SignatureMatches(string signedPayload, byte[] provided, CashfreeCredentials credentials)
         {
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_options.SecretKey));
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(credentials.SecretKey));
             var computed = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(signedPayload)));
             return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(computed), provided);
         }
@@ -272,7 +269,7 @@ namespace DineBook.Payments.Cashfree
         // Accepts a timestamp within five minutes of now. Cashfree sends epoch milliseconds; seconds are also accepted.
         private static bool IsFreshWebhookTimestamp(string timestamp)
         {
-            if (!long.TryParse(timestamp, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value))
+            if (!long.TryParse(timestamp, NumberStyles.None, CultureInfo.InvariantCulture, out var value))
                 return false;
 
             try
@@ -291,11 +288,11 @@ namespace DineBook.Payments.Cashfree
         private static bool IsTransient(HttpStatusCode code) =>
             code == HttpStatusCode.TooManyRequests || (int)code >= 500;
 
-        private void AddHeaders(HttpRequestMessage req)
+        private static void AddHeaders(HttpRequestMessage req, CashfreeCredentials credentials)
         {
-            req.Headers.Add("x-client-id", _options.AppId);
-            req.Headers.Add("x-client-secret", _options.SecretKey);
-            req.Headers.Add("x-api-version", _options.ApiVersion);
+            req.Headers.Add("x-client-id", credentials.AppId);
+            req.Headers.Add("x-client-secret", credentials.SecretKey);
+            req.Headers.Add("x-api-version", CashfreeCredentials.ApiVersion);
         }
     }
 }

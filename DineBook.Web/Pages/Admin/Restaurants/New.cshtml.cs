@@ -3,8 +3,6 @@ using DineBook.Domain.Exceptions;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -22,8 +20,6 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         [BindProperty]
         public RestaurantCreateDto Input { get; set; } = new();
 
-        public Task OnGetAsync(CancellationToken ct) => Task.CompletedTask;
-
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!ModelState.IsValid)
@@ -33,15 +29,15 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             {
                 var restaurant = await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
                     Input.Name, Input.OpensAt, Input.ClosesAt, Input.LocationName, Input.Street, Input.City,
-                    Input.State, Input.Country, Input.ZipCode, Phone: Input.Phone, Email: Input.Email, LocationEmail: Input.LocationEmail,
-                    LocationPolicy: Input.Settings.ToPolicy(),
-                    OwnerName: Input.OwnerName, Description: Input.Description,
-                    TaxPercent: Input.TaxPercent, SystemAccessFee: Input.SystemAccessFee,
-                    LocationPhone: Input.LocationPhone,
-                    Slug: Input.Slug, LocationSlug: Input.LocationSlug,
-                    TaxType: Input.TaxType, IsOpen: Input.IsOpen,
-                    Tables: DineBook.Web.Helpers.BookingPolicyText.ParseTables(Input.TablesText),
-                    Menu: DineBook.Web.Helpers.BookingPolicyText.ParseMenu(Input.MenuText)), ct);
+                    Input.State, Input.Country, Input.ZipCode, Input.Phone, Input.Email, Input.LocationEmail,
+                    Input.Settings.ToPolicy(), Input.OwnerName, Input.Description, Input.TaxPercent,
+                    Input.SystemAccessFee, Input.LocationPhone, Input.Slug, Input.LocationSlug,
+                    Input.TaxType, IsOpen: Input.IsOpen, Helpers.BookingPolicyText.ParseTables(Input.TablesText),
+                    Helpers.BookingPolicyText.ParseMenu(Input.MenuText), Input.Cuisines,
+                    Input.Amenities, Input.PaymentMethods,
+                    new PaymentAccountRequest(Input.CashfreeEnvironment,
+                        Input.CashfreeSandboxAppId, Input.CashfreeSandboxSecretKey,
+                        Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
 
                 ToastSuccess("Restaurant created. Now add its tables and menu.");
                 return RedirectToPage("/Admin/Restaurants/Manage", new { id = restaurant.Id });

@@ -1,0 +1,98 @@
+@page
+@model DetailsModel
+@{
+    ViewData["Title"] = "Restaurant details";
+    ViewData["PageCss"] = "~/css/staff-v2.css";
+}
+
+@if (Model.Workspace is null)
+{
+    <section class="st-empty">
+        <span class="st-empty-icon" aria-hidden="true">🧭</span>
+        <h1 class="st-empty-title">You are not assigned to a restaurant yet</h1>
+        <p class="st-muted mb-0">Ask an admin to set your restaurant.</p>
+    </section>
+}
+else
+{
+    var restaurant = Model.Workspace.Restaurant;
+    var location = Model.Workspace.Current;
+    var address = location.Address;
+
+    <header class="st-head">
+        <div>
+            <p class="st-kicker">Restaurant details (read only)</p>
+            <h1 class="st-title">@restaurant.Name</h1>
+        </div>
+    </header>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <section class="card shadow-sm h-100" aria-labelledby="restaurant-heading">
+                <div class="card-body">
+                    <h2 id="restaurant-heading" class="h6 mb-3">Restaurant</h2>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">@(restaurant.IsActive ? "Open for bookings" : "Closed for bookings")</dd>
+
+                        <dt class="col-sm-4">Hours</dt>
+                        <dd class="col-sm-8">@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</dd>
+
+                        <dt class="col-sm-4">Owner</dt>
+                        <dd class="col-sm-8">@restaurant.OwnerName</dd>
+
+                        <dt class="col-sm-4">Phone</dt>
+                        <dd class="col-sm-8">@restaurant.Phone</dd>
+
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">@restaurant.Email</dd>
+
+                        <dt class="col-sm-4">About</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(restaurant.Description) ? "—" : restaurant.Description)</dd>
+
+                        <dt class="col-sm-4">Cuisines</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(restaurant.Cuisines) ? "—" : restaurant.Cuisines)</dd>
+
+                        <dt class="col-sm-4">Amenities</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(restaurant.Amenities) ? "—" : restaurant.Amenities)</dd>
+
+                        <dt class="col-sm-4">Payment methods</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(restaurant.PaymentMethods) ? "—" : restaurant.PaymentMethods)</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-6">
+            <section class="card shadow-sm h-100" aria-labelledby="location-heading">
+                <div class="card-body">
+                    <h2 id="location-heading" class="h6 mb-3">Your location</h2>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4">Location</dt>
+                        <dd class="col-sm-8">
+                            @location.Name
+                            @if (location.IsDefault)
+                            {
+                                <span class="badge text-bg-light border ms-1">Default</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">@(location.IsActive ? "Open" : "Closed for staff and new bookings")</dd>
+
+                        <dt class="col-sm-4">Address</dt>
+                        <dd class="col-sm-8">
+                            @address.Street, @address.City, @address.State, @address.Country @address.ZipCode
+                        </dd>
+
+                        <dt class="col-sm-4">Phone</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(location.Phone) ? "—" : location.Phone)</dd>
+
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">@location.Email</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+    </div>
+}

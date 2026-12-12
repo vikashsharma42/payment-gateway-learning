@@ -31,7 +31,9 @@
 **Headers and hosting**
 - Cache-Control on pages that do not set their own: signed-in responses get `no-store`, anonymous ones `private, no-cache` (`SecurityHeaders.cs`). Pages that set their own header keep it, and static files keep the header set in `Startup.cs`. Shared caches never store a page.
 - Security headers on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Cross-Origin-Opener-Policy: same-origin`. HSTS and the cookie policy (Lax minimum, HttpOnly, Secure) are production only.
-- Content-Security-Policy is enforced (also in Development, which only adds local `localhost` connections). Scripts come only from the site itself and `https://sdk.cashfree.com` (Bootstrap is served from `wwwroot/lib`). Inline styles are allowed. Images: self, any `https:` and `data:`. `connect-src` and `frame-src` allow `*.cashfree.com`; `form-action` allows self and `*.cashfree.com`; `frame-ancestors` is none.
+- Cashfree keys are not in configuration files. Each restaurant's sandbox and production app ids and secret keys are in its row, and the secrets are encrypted (see below). `Cashfree:Sandbox` and `Cashfree:Production` in user-secrets are read only by the Development seeder. Any old keys in user-secrets (`Cashfree:AppId`, `Cashfree:SecretKey`) are no longer read.
+- Each restaurant's Cashfree secret key is encrypted with ASP.NET Data Protection (purpose `DineBook.Cashfree.SecretKey.v1`) before it is saved in `Restaurant.CashfreeSandboxSecretKeyEncrypted` or `CashfreeProductionSecretKeyEncrypted`. It is never rendered, returned or logged; pages show only the app id and environment. The Data Protection key ring must be kept on the server; if it is lost, the stored secrets cannot be decrypted and each restaurant must enter its key again.
+- Content-Security-Policy is enforced (also in Development, which only adds local `localhost` connections). Scripts come only from the site itself and `https://sdk.cashfree.com` (Bootstrap is served from `wwwroot/lib`). Inline styles are allowed. Images: self, any `https:` and `data:`. `connect-src` allows `*.cashfree.com` and `countriesnow.space` (the public state and city list on the New restaurant form), and `frame-src` allows `*.cashfree.com`; `form-action` allows self and `*.cashfree.com`; `frame-ancestors` is none.
 - Data Protection keys go to `DataProtection:KeysPath` when set, so cookies work across servers. When it is not set, keys are not saved to a shared folder.
 - Forwarded client addresses are used only when `Proxy:TrustForwardedHeaders` is `true`.
 
@@ -82,7 +84,7 @@ PBKDF2 (HMAC-SHA256), 100,000 iterations, 16 byte salt, 32 byte hash, fixed-time
 
 ## Secrets
 
-Never put secrets in `appsettings.json`, code, docs or git. Use user-secrets in Development and environment variables on a server (key list in [testing.md](testing.md)). The app refuses to start without `Cashfree:AppId` and `Cashfree:SecretKey`, and, when `Email:Enabled` is true, without `Email:ApiKey` and a valid `Email:SenderEmail`.
+Never put secrets in `appsettings.json`, code, docs or git. Use user-secrets in Development and environment variables on a server (key list in [testing.md](testing.md)). The app refuses to start, when `Email:Enabled` is true, without `Email:ApiKey` and a valid `Email:SenderEmail`.
 
 ## Old admin password in git history
 

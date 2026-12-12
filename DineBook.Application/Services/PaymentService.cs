@@ -9,6 +9,8 @@ using DineBook.Domain.ValueObjects;
 using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
+using DineBook.Application.Security;
+using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -33,6 +35,7 @@ namespace DineBook.Application.Services
 
         private readonly ApplicationDbContext _db;
         private readonly IPaymentGateway _gateway;
+        private readonly IPaymentSecretProtector _secrets;
         private readonly IEmailOutbox _outbox;
         private readonly IEmailService _email;
         private readonly IDomainEventDispatcher _events;
@@ -41,6 +44,7 @@ namespace DineBook.Application.Services
         public PaymentService(
             ApplicationDbContext db,
             IPaymentGateway gateway,
+            IPaymentSecretProtector secrets,
             IEmailService email,
             IEmailOutbox outbox,
             IDomainEventDispatcher events,
@@ -51,6 +55,7 @@ namespace DineBook.Application.Services
             _outbox = outbox;
             _orderSessionLifetime = TimeSpan.FromMinutes(options.Value.PaymentSessionMinutes);
             _gateway = gateway;
+            _secrets = secrets;
             _email = email;
             _events = events;
             _logger = logger;
@@ -260,6 +265,7 @@ namespace DineBook.Application.Services
                 string.Empty,
                 key,
                 customerEmail);
+            payment.UseGatewayEnvironment(await ActiveEnvironmentAsync(reservation.RestaurantId, ct));
             _db.Payments.Add(payment);
             await _db.SaveChangesAsync(ct);
 
@@ -295,17 +301,18 @@ namespace DineBook.Application.Services
             var refundId = request.RefundId;
             var refundable = request.Amount;
 
-            // Step 2, outside the lock: the gateway call
+            // Step 2, outside the lock: the gateway call, with the restaurant's own Cashfree account
+            var cashfree = await CredentialsForGatewayOrderAsync(deposit.GatewayOrderId, ct);
             RefundResult result;
             try
             {
                 result = await _gateway.CreateRefundAsync(
-                    deposit.GatewayOrderId, refundId, refundable, "Booking cancelled", ct);
+                    cashfree, deposit.GatewayOrderId, refundId, refundable, "Booking cancelled", ct);
             }
             catch (InvalidOperationException)
             {
                 // The gateway already has this refund id from an earlier attempt. Read its status instead.
-                result = await _gateway.GetRefundStatusAsync(deposit.GatewayOrderId, refundId, ct);
+                result = await _gateway.GetRefundStatusAsync(cashfree, deposit.GatewayOrderId, refundId, ct);
             }
             catch (HttpRequestException ex)
             {
@@ -626,7 +633,7 @@ namespace DineBook.Application.Services
         {
             try
             {
-                var details = await _gateway.GetPaidPaymentAsync(payment.GatewayOrderId, ct);
+                var details = await _gateway.GetPaidPaymentAsync(await CredentialsForGatewayOrderAsync(payment.GatewayOrderId, ct), payment.GatewayOrderId, ct);
                 if (details is not null)
                 {
                     payment.RecordGatewayDetails(details.TransactionId, details.PaymentMethod);
@@ -890,6 +897,7 @@ namespace DineBook.Application.Services
                 // The row is saved BEFORE Cashfree hears about the order (see AttachGatewaySessionAsync)
                 var cashfreeOrderId = $"cust_{Guid.NewGuid():N}";
                 var duePayment = new Payment(order, due, cashfreeOrderId, string.Empty, key, customerEmail, credit);
+                duePayment.UseGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
                 _db.Payments.Add(duePayment);
                 await _db.SaveChangesAsync(ct);
 
@@ -944,7 +952,7 @@ namespace DineBook.Application.Services
 
             try
             {
-                var remote = await _gateway.GetOrderStatusAsync(gatewayOrderId, ct);
+                var remote = await _gateway.GetOrderStatusAsync(await CredentialsForGatewayOrderAsync(gatewayOrderId, ct), gatewayOrderId, ct);
                 payment.RecordGatewayOrder(remote.RawJson);
                 await _db.SaveChangesAsync(ct);
 
@@ -970,7 +978,7 @@ namespace DineBook.Application.Services
         // When no attempt is in progress or succeeded, the order is terminated so it cannot be paid later.
         private async Task TerminateIfAbandonedAsync(Payment payment, string gatewayOrderId, CancellationToken ct)
         {
-            var attempts = await _gateway.GetPaymentAttemptStatusesAsync(gatewayOrderId, ct);
+            var attempts = await _gateway.GetPaymentAttemptStatusesAsync(await CredentialsForGatewayOrderAsync(gatewayOrderId, ct), gatewayOrderId, ct);
             var inProgress = attempts.Any(s => s is CashfreeAttemptStatus.Success or CashfreeAttemptStatus.Pending
                 or CashfreeAttemptStatus.NotAttempted or CashfreeAttemptStatus.Flagged);
             if (inProgress)
@@ -983,7 +991,7 @@ namespace DineBook.Application.Services
                 return;
 
             var reason = dropped ? PaymentFailureReason.Abandoned : PaymentFailureReason.Declined;
-            var terminated = await _gateway.TerminateOrderAsync(gatewayOrderId, ct);
+            var terminated = await _gateway.TerminateOrderAsync(await CredentialsForGatewayOrderAsync(gatewayOrderId, ct), gatewayOrderId, ct);
             _logger.LogInformation("Payment {GatewayOrderId} ended ({Reason}); Cashfree reports {Status}", gatewayOrderId, reason, terminated.Status);
 
             // TERMINATION_REQUESTED: the next status check sees TERMINATED and releases the booking
@@ -1003,7 +1011,7 @@ namespace DineBook.Application.Services
             // the payment may still succeed, so it stays pending: the webhook or the status check decides its outcome.
             try
             {
-                await _gateway.TerminateOrderAsync(gatewayOrderId, ct);
+                await _gateway.TerminateOrderAsync(await CredentialsForGatewayOrderAsync(gatewayOrderId, ct), gatewayOrderId, ct);
             }
             catch (InvalidOperationException ex)
             {
@@ -1115,61 +1123,94 @@ namespace DineBook.Application.Services
 
         public async Task<bool> HandleWebhookAsync(string rawBody, string timestamp, string signature, CancellationToken ct = default)
         {
-            if (!_gateway.VerifyWebhookSignature(rawBody, timestamp, signature))
-                return false;
-
-            using var doc = JsonDocument.Parse(rawBody);
-            var root = doc.RootElement;
-
-            // A failed attempt does not end the order (the customer may try again). The status check decides what it means.
-            if (root.TryGetProperty("type", out var eventType) && eventType.GetString() == "PAYMENT_FAILED_WEBHOOK")
-            {
-                if (root.TryGetProperty("data", out var failedData)
-                    && failedData.TryGetProperty("order", out var failedOrder)
-                    && failedOrder.TryGetProperty("order_id", out var failedId)
-                    && !string.IsNullOrWhiteSpace(failedId.GetString()))
-                {
-                    await RecordWebhookAsync(failedId.GetString(), rawBody, root, ct);
-                    await GetOrderStatusAsync(failedId.GetString(), ct);
-                }
-                return true;
-            }
-
-            if (!root.TryGetProperty("type", out var type) || type.GetString() != "PAYMENT_SUCCESS_WEBHOOK")
-                return true; // valid, but an event we do not act on
-
-            var orderJson = root.GetProperty("data").GetProperty("order");
-            var gatewayOrderId = orderJson.GetProperty("order_id").GetString();
-            var paidAmount = orderJson.GetProperty("order_amount").GetDecimal();
-            var paid = ReadWebhookPayment(root.GetProperty("data"));
-
-            if (string.IsNullOrWhiteSpace(gatewayOrderId))
-                return true;
-
-            await RecordWebhookAsync(gatewayOrderId, rawBody, root, ct);
-
-            var payment = await _db.Payments.AsNoTracking().Matching(new PaymentByGatewayOrderIdSpecification(gatewayOrderId)).FirstOrDefaultAsync(ct);
-            if (payment is null)
-            {
-                _logger.LogError("Webhook for unknown payment {GatewayOrderId}: the payment row was never saved", gatewayOrderId);
-                return true;
-            }
-
-            // The signature proves Cashfree sent it, not that the customer paid the right amount
-            if (!IsExpectedAmount(payment, paidAmount, currency: null, "webhook"))
-                return true; // signed, but never mark paid
-
+            // The order id tells us which restaurant's Cashfree account must have signed this. Nothing is acted on before the signature matches.
+            JsonDocument doc;
             try
             {
-                await MarkPaidAsync(gatewayOrderId, paid, ct);
+                doc = JsonDocument.Parse(rawBody);
             }
-            catch (DomainException ex)
+            catch (JsonException)
             {
-                _logger.LogWarning(ex, "Webhook could not change payment {GatewayOrderId}", gatewayOrderId);
+                return false;
             }
 
-            return true;
+            using (doc)
+            {
+                var root = doc.RootElement;
+                var webhookOrderId = WebhookOrderId(root);
+                if (string.IsNullOrWhiteSpace(webhookOrderId))
+                    return false;
+
+                var cashfree = await FindCredentialsForGatewayOrderAsync(webhookOrderId, ct);
+                if (cashfree is null)
+                {
+                    _logger.LogError("Webhook for unknown payment {GatewayOrderId}: the payment row was never saved", webhookOrderId);
+                    return false;
+                }
+
+                if (!_gateway.VerifyWebhookSignature(cashfree, rawBody, timestamp, signature))
+                    return false;
+
+                // A failed attempt does not end the order (the customer may try again). The status check decides what it means.
+                if (root.TryGetProperty("type", out var eventType) && eventType.GetString() == "PAYMENT_FAILED_WEBHOOK")
+                {
+                    await RecordWebhookAsync(webhookOrderId, rawBody, root, ct);
+                    await GetOrderStatusAsync(webhookOrderId, ct);
+                    return true;
+                }
+
+                if (!root.TryGetProperty("type", out var type) || type.GetString() != "PAYMENT_SUCCESS_WEBHOOK")
+                    return true; // valid, but an event we do not act on
+
+                var paidAmount = root.GetProperty("data").GetProperty("order").GetProperty("order_amount").GetDecimal();
+                var paid = ReadWebhookPayment(root.GetProperty("data"));
+
+                await RecordWebhookAsync(webhookOrderId, rawBody, root, ct);
+
+                var payment = await _db.Payments.AsNoTracking().Matching(new PaymentByGatewayOrderIdSpecification(webhookOrderId)).FirstOrDefaultAsync(ct);
+                if (payment is null)
+                    return true;
+
+                // The signature proves Cashfree sent it, not that the customer paid the right amount
+                if (!IsExpectedAmount(payment, paidAmount, currency: null, "webhook"))
+                    return true; // signed, but never mark paid
+
+                try
+                {
+                    await MarkPaidAsync(webhookOrderId, paid, ct);
+                }
+                catch (DomainException ex)
+                {
+                    _logger.LogWarning(ex, "Webhook could not change payment {GatewayOrderId}", webhookOrderId);
+                }
+
+                return true;
+            }
         }
+
+        // The order id of a Cashfree webhook (data.order.order_id), or null when it has none
+        private static string WebhookOrderId(JsonElement root)
+        {
+            if (root.TryGetProperty("data", out var data)
+                && data.TryGetProperty("order", out var order)
+                && order.TryGetProperty("order_id", out var id)
+                && id.ValueKind == JsonValueKind.String)
+            {
+                return id.GetString();
+            }
+
+            return null;
+        }
+
+        public async Task<string> EnvironmentForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct = default) =>
+            (await CredentialsForGatewayOrderAsync(gatewayOrderId, ct)).Environment;
+
+        private async Task<string> ActiveEnvironmentAsync(long restaurantId, CancellationToken ct) =>
+            await _db.Restaurants.AsNoTracking()
+                .Where(r => r.Id == restaurantId)
+                .Select(r => r.CashfreeEnvironment)
+                .FirstOrDefaultAsync(ct)
+            ?? throw new DomainException("Restaurant not found.");
 
         public Task<bool> MarkPaidAsync(string gatewayOrderId, CancellationToken ct = default) =>
             MarkPaidAsync(gatewayOrderId, null, ct);
@@ -1459,16 +1500,17 @@ namespace DineBook.Application.Services
 
             var refundId = payment.RefundId;
 
+            var cashfree = await CredentialsForGatewayOrderAsync(payment.GatewayOrderId, ct);
             RefundResult result;
             try
             {
                 result = await _gateway.CreateRefundAsync(
-                    payment.GatewayOrderId, refundId, payment.Amount.Amount, "Refund issued by merchant", ct);
+                    cashfree, payment.GatewayOrderId, refundId, payment.Amount.Amount, "Refund issued by merchant", ct);
             }
             catch (InvalidOperationException)
             {
                 // Cashfree already has this refund id from an earlier attempt. Read its status instead.
-                result = await _gateway.GetRefundStatusAsync(payment.GatewayOrderId, refundId, ct);
+                result = await _gateway.GetRefundStatusAsync(cashfree, payment.GatewayOrderId, refundId, ct);
             }
 
             payment.RecordGatewayRefund(result.RawJson);
@@ -1565,10 +1607,11 @@ namespace DineBook.Application.Services
             Payment payment, decimal amount, string customerId, string customerEmail, string customerPhone,
             string returnUrl, CancellationToken ct)
         {
+            var cashfree = await CredentialsForGatewayOrderAsync(payment.GatewayOrderId, ct);
             try
             {
                 var session = await _gateway.CreateOrderAsync(
-                    amount, customerId, customerEmail, customerPhone, returnUrl, payment.GatewayOrderId, ct);
+                    cashfree, amount, customerId, customerEmail, customerPhone, returnUrl, payment.GatewayOrderId, ct);
                 payment.AttachSession(session.PaymentSessionId);
                 await _db.SaveChangesAsync(ct);
             }
@@ -1587,12 +1630,55 @@ namespace DineBook.Application.Services
         {
             try
             {
-                await _gateway.TerminateOrderAsync(gatewayOrderId, ct);
+                await _gateway.TerminateOrderAsync(await CredentialsForGatewayOrderAsync(gatewayOrderId, ct), gatewayOrderId, ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogWarning(ex, "Could not end order {GatewayOrderId}", gatewayOrderId);
             }
+        }
+
+        // The Cashfree account of the restaurant that owns a gateway order, or null when no payment row has that order id
+        private async Task<CashfreeCredentials> FindCredentialsForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct)
+        {
+            var owner = await _db.Payments.AsNoTracking()
+                .Where(p => p.GatewayOrderId == gatewayOrderId)
+                .Select(p => new { p.OrderId, p.ReservationId, p.GatewayEnvironment })
+                .FirstOrDefaultAsync(ct);
+            if (owner is null)
+                return null;
+
+            var restaurantId = owner.OrderId is long orderId
+                ? await _db.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.RestaurantId).FirstOrDefaultAsync(ct)
+                : await _db.Reservations.AsNoTracking().Where(r => r.Id == owner.ReservationId).Select(r => r.RestaurantId).FirstOrDefaultAsync(ct);
+            if (restaurantId == 0)
+                return null;
+
+            return await CredentialsForRestaurantAsync(restaurantId, owner.GatewayEnvironment, ct);
+        }
+
+        private async Task<CashfreeCredentials> CredentialsForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct) =>
+            await FindCredentialsForGatewayOrderAsync(gatewayOrderId, ct)
+            ?? throw new InvalidOperationException($"No payment row has gateway order {gatewayOrderId}.");
+
+        // The secret is decrypted here, in memory, only for the call that needs it
+        private async Task<CashfreeCredentials> CredentialsForRestaurantAsync(long restaurantId, string paymentEnvironment, CancellationToken ct)
+        {
+            var account = await _db.Restaurants.AsNoTracking()
+                .Where(r => r.Id == restaurantId)
+                .FirstOrDefaultAsync(ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            // The environment the payment was made in. A booking-advance row has none and takes the active one.
+            var environment = paymentEnvironment ?? account.CashfreeEnvironment;
+            var production = environment == Restaurant.ProductionEnvironment;
+            var appId = account.CashfreeAppIdFor(environment);
+            var protectedSecret = production ? account.CashfreeProductionSecretKeyEncrypted : account.CashfreeSandboxSecretKeyEncrypted;
+
+            if (appId is null || protectedSecret is null)
+                throw new DomainException($"This restaurant has no {environment} Cashfree keys.");
+
+            return new CashfreeCredentials(appId, _secrets.Unprotect(protectedSecret), environment);
         }
 
         // A row without a session cannot be paid by the customer, so it is never returned as a payment to make.

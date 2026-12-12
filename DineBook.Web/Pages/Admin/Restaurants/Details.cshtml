@@ -1,0 +1,78 @@
+@page "{id:long}"
+@model DetailsModel
+@{
+    ViewData["Title"] = $"Admin · {Model.Restaurant.Name}";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    var restaurant = Model.Restaurant;
+    string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@restaurant.Name</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h2 mb-0">@restaurant.Name</h1>
+    <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-brand">Edit</a>
+</div>
+
+<div class="card shadow-sm mb-4 af-card">
+    <div class="card-body">
+        <h2 class="h5">Restaurant</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Web address</dt><dd class="col-sm-8">/@restaurant.Slug</dd>
+            <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@(restaurant.IsActive ? "Open for bookings" : "Closed to guests")</dd>
+            <dt class="col-sm-4">Hours</dt><dd class="col-sm-8">@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</dd>
+            <dt class="col-sm-4">Owner</dt><dd class="col-sm-8">@Text(restaurant.OwnerName)</dd>
+            <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@Text(restaurant.Phone)</dd>
+            <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Text(restaurant.Email)</dd>
+            <dt class="col-sm-4">About</dt><dd class="col-sm-8">@Text(restaurant.Description)</dd>
+            <dt class="col-sm-4">Cuisines</dt><dd class="col-sm-8">@Text(restaurant.Cuisines)</dd>
+            <dt class="col-sm-4">Amenities</dt><dd class="col-sm-8">@Text(restaurant.Amenities)</dd>
+            <dt class="col-sm-4">Payment methods</dt><dd class="col-sm-8">@Text(restaurant.PaymentMethods)</dd>
+            <dt class="col-sm-4">@restaurant.TaxType</dt><dd class="col-sm-8">@restaurant.TaxPercent%</dd>
+            <dt class="col-sm-4">System access fee</dt><dd class="col-sm-8">₹@(restaurant.SystemAccessFee)</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4 af-card">
+    <div class="card-body">
+        <h2 class="h5">Cashfree payment account</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Takes payments with</dt>
+            <dd class="col-sm-8">@(restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment ? "Production (real money)" : "Sandbox (testing)")</dd>
+            <dt class="col-sm-4">Sandbox app id</dt><dd class="col-sm-8">@Text(restaurant.CashfreeSandboxAppId)</dd>
+            <dt class="col-sm-4">Production app id</dt><dd class="col-sm-8">@Text(restaurant.CashfreeProductionAppId)</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="table-responsive card shadow-sm af-card">
+    <table class="table mb-0 align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Location</th>
+                <th scope="col">Address</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-center">Tables</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var location in restaurant.Locations.OrderBy(l => l.Id))
+            {
+                <tr>
+                    <td>@location.Name@(location.IsDefault ? " (default)" : "")</td>
+                    <td>@location.Address.Street, @location.Address.City, @location.Address.State @location.Address.ZipCode</td>
+                    <td>@Text(location.Phone)<br />@Text(location.Email)</td>
+                    <td>@(location.IsActive ? "Open" : "Closed")</td>
+                    <td class="text-center">@restaurant.TablesAt(location.Id).Count</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

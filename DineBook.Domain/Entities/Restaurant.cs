@@ -69,6 +69,77 @@ namespace DineBook.Domain.Entities
         // Label shown on the bill, for example GST or VAT
         public string TaxType { get; private set; }
 
+        // Comma-separated choices from RestaurantFeatures (NOT NULL columns, set by SetFeatures when the restaurant is created)
+        public string Cuisines { get; private set; }
+
+        public string Amenities { get; private set; }
+
+        public string PaymentMethods { get; private set; }
+
+        // The restaurant's own Cashfree account. Null until the admin configures it (NULL in the database).
+        // The secret is stored encrypted by the application (never plain text, never sent to a page).
+        public const string SandboxEnvironment = "sandbox";
+
+        public const string ProductionEnvironment = "production";
+
+        // Which account takes new payments: "sandbox" (testing) or "production" (real money)
+        public string CashfreeEnvironment { get; private set; }
+
+        public string CashfreeSandboxAppId { get; private set; }
+
+        public string CashfreeSandboxSecretKeyEncrypted { get; private set; }
+
+        public string CashfreeProductionAppId { get; private set; }
+
+        public string CashfreeProductionSecretKeyEncrypted { get; private set; }
+
+        public bool HasPaymentAccount => HasCashfreeKeys(CashfreeEnvironment);
+
+        public string CashfreeAppIdFor(string environment) => environment switch
+        {
+            SandboxEnvironment => CashfreeSandboxAppId,
+            ProductionEnvironment => CashfreeProductionAppId,
+            _ => null
+        };
+
+        public bool HasCashfreeKeys(string environment)
+        {
+            var secret = environment == ProductionEnvironment ? CashfreeProductionSecretKeyEncrypted : CashfreeSandboxSecretKeyEncrypted;
+            return !string.IsNullOrWhiteSpace(CashfreeAppIdFor(environment)) && !string.IsNullOrWhiteSpace(secret);
+        }
+
+        // Saves one environment's keys. The caller passes the secret already encrypted.
+        public void SetCashfreeKeys(string environment, string appId, string encryptedSecretKey)
+        {
+            EnsureCashfreeEnvironment(environment);
+            DomainValidation<string>.Ensure(appId, nameof(appId)).IsNotNullOrWhiteSpace("Cashfree app id is required.").HasMaxLength(100);
+            DomainValidation<string>.Ensure(encryptedSecretKey, nameof(encryptedSecretKey)).IsNotNullOrWhiteSpace("Cashfree secret key is required.").HasMaxLength(500);
+
+            if (environment == ProductionEnvironment)
+            {
+                CashfreeProductionAppId = appId.Trim();
+                CashfreeProductionSecretKeyEncrypted = encryptedSecretKey;
+            }
+            else
+            {
+                CashfreeSandboxAppId = appId.Trim();
+                CashfreeSandboxSecretKeyEncrypted = encryptedSecretKey;
+            }
+        }
+
+        // Chooses the account for new payments. Its keys must be saved first.
+        public void UseCashfreeEnvironment(string environment)
+        {
+            EnsureCashfreeEnvironment(environment);
+            DomainValidation<bool>.Ensure(HasCashfreeKeys(environment)).IsTrue($"Enter the {environment} app id and secret key first.");
+
+            CashfreeEnvironment = environment;
+        }
+
+        private static void EnsureCashfreeEnvironment(string environment) =>
+            DomainValidation<bool>.Ensure(environment is SandboxEnvironment or ProductionEnvironment)
+                .IsTrue("Cashfree environment must be sandbox or production.");
+
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -100,6 +171,20 @@ namespace DineBook.Domain.Entities
 
         private readonly List<Reservation> _reservations = [];
         public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
+
+        // What guests see: cuisines and payment methods need at least one choice, amenities may be none
+        public void SetFeatures(IEnumerable<string> cuisines, IEnumerable<string> amenities, IEnumerable<string> paymentMethods)
+        {
+            var cuisineText = RestaurantFeatures.Join(cuisines, RestaurantFeatures.Cuisines, "cuisines", RestaurantFeatures.CuisinesMaxLength);
+            DomainValidation<bool>.Ensure(cuisineText.Length > 0).IsTrue("Choose at least one cuisine.");
+
+            var payments = RestaurantFeatures.Join(paymentMethods, RestaurantFeatures.PaymentMethods, "payment methods", RestaurantFeatures.PaymentMethodsMaxLength);
+            DomainValidation<bool>.Ensure(payments.Length > 0).IsTrue("Choose at least one payment method.");
+
+            Cuisines = cuisineText;
+            Amenities = RestaurantFeatures.Join(amenities, RestaurantFeatures.Amenities, "amenities", RestaurantFeatures.AmenitiesMaxLength);
+            PaymentMethods = payments;
+        }
 
         public void UpdateDetails(string phone, string description, string email = null)
         {

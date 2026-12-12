@@ -1,5 +1,6 @@
 // Admin wizard for creating a restaurant and its first location.
 // Steps are shown one at a time. Nothing is posted until the last step's Save button, which creates both together.
+// The review step lists every section with an Edit link back to its step. Finished steps can be opened from the progress list.
 (function () {
   "use strict";
 
@@ -13,6 +14,9 @@
   var save = form.querySelector("[data-wizard-save]");
   var review = form.querySelector("[data-review]");
   var current = 0;
+
+  // Step numbers (0-based) for the review sections
+  var RESTAURANT = 0, LOCATION = 1, BOOKING = 2, TABLES_MENU = 3;
 
   // A step with a server-side validation message is where the guest needs to go
   function hasServerError(step) {
@@ -31,16 +35,52 @@
     return el ? el.value.trim() : "";
   }
 
-  function addRow(label, value) {
+  // The ticked values of a group of check boxes, joined for the review
+  function checkedValues(name) {
+    return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (el) {
+      return el.value;
+    }).join(", ");
+  }
+
+  function lines(name) {
+    return field(name).split("\n").filter(function (l) { return l.trim().length > 0; }).length;
+  }
+
+  function plural(count, one, many) {
+    return count + " " + (count === 1 ? one : many);
+  }
+
+  // One review row. A step number adds an Edit button that opens that step.
+  function addRow(label, value, stepIndex) {
     var row = document.createElement("div");
     row.className = "wz-review-row";
+
     var dt = document.createElement("dt");
     dt.textContent = label;
+
     var dd = document.createElement("dd");
     dd.textContent = value || "—";
+
+    if (typeof stepIndex === "number") {
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "btn btn-link btn-sm p-0 ms-2 wz-edit";
+      edit.textContent = "Edit";
+      edit.setAttribute("aria-label", "Edit " + label);
+      edit.addEventListener("click", function () { show(stepIndex); });
+      dd.appendChild(edit);
+    }
+
     row.appendChild(dt);
     row.appendChild(dd);
     review.appendChild(row);
+  }
+
+  function addHeading(text) {
+    var heading = document.createElement("dt");
+    heading.className = "wz-review-heading";
+    heading.textContent = text;
+    review.appendChild(heading);
   }
 
   function fillReview() {
@@ -48,34 +88,43 @@
     var openBox = form.querySelector('input[type="checkbox"][name="Input.IsOpen"]');
     var street = [field("Input.Street"), field("Input.City"), field("Input.State"), field("Input.ZipCode"), field("Input.Country")]
       .filter(function (p) { return p.length > 0; }).join(", ");
-    var rules = field("Input.Settings.DepositRules").split("\n").filter(function (l) { return l.trim().length > 0; }).length;
-    var sizes = field("Input.Settings.TableSizes").split("\n").filter(function (l) { return l.trim().length > 0; }).length;
 
-    addRow("Restaurant", field("Input.Name"));
-    addRow("Web address", "/" + (field("Input.Slug") || "(from name)"));
-    addRow("Status", openBox && openBox.checked ? "Open for bookings" : "Closed");
-    addRow("Owner", field("Input.OwnerName"));
-    addRow("Restaurant phone", field("Input.Phone"));
-    addRow("Restaurant email", field("Input.Email"));
-    addRow("About", field("Input.Description"));
-    addRow("Opens", field("Input.OpensAt") + " to " + field("Input.ClosesAt"));
-    addRow("Tax type", field("Input.TaxType"));
-    addRow("Tax", field("Input.TaxPercent") + "%");
-    addRow("System access fee", "₹" + field("Input.SystemAccessFee"));
-    addRow("Location", field("Input.LocationName"));
-    addRow("Location web address", field("Input.LocationSlug") || "(from name)");
-    addRow("Location phone", field("Input.LocationPhone"));
-    addRow("Location email", field("Input.LocationEmail"));
-    addRow("Address", street);
-    addRow("Guests booked straight away", field("Input.Settings.MaxGuestsPerBooking"));
-    addRow("Family party from", field("Input.Settings.FamilyPartyMinGuests") + " guests");
-    addRow("Largest party", field("Input.Settings.MaxPartyGuests") + " guests");
-    addRow("Standard table sizes", sizes + (sizes === 1 ? " size" : " sizes"));
-    var tables = field("Input.TablesText").split("\n").filter(function (l) { return l.trim().length > 0; }).length;
-    var dishes = field("Input.MenuText").split("\n").filter(function (l) { return l.trim().length > 0; }).length;
-    addRow("Tables", tables + (tables === 1 ? " table" : " tables"));
-    addRow("Menu dishes", dishes + (dishes === 1 ? " dish" : " dishes"));
-    addRow("Deposit rules", rules + (rules === 1 ? " rule" : " rules"));
+    addHeading("Restaurant");
+    addRow("Restaurant", field("Input.Name"), RESTAURANT);
+    addRow("Web address", "/" + (field("Input.Slug") || "(from name)"), RESTAURANT);
+    addRow("Status", openBox && openBox.checked ? "Open for bookings" : "Closed", RESTAURANT);
+    addRow("Owner", field("Input.OwnerName"), RESTAURANT);
+    addRow("Phone", field("Input.Phone"), RESTAURANT);
+    addRow("Email", field("Input.Email"), RESTAURANT);
+    addRow("About", field("Input.Description"), RESTAURANT);
+    addRow("Opens", field("Input.OpensAt") + " to " + field("Input.ClosesAt"), RESTAURANT);
+    addRow("Tax type", field("Input.TaxType"), RESTAURANT);
+    addRow("Tax", field("Input.TaxPercent") + "%", RESTAURANT);
+    addRow("System access fee", "₹" + field("Input.SystemAccessFee"), RESTAURANT);
+    addRow("Cuisines", checkedValues("Input.Cuisines"), RESTAURANT);
+    addRow("Amenities", checkedValues("Input.Amenities"), RESTAURANT);
+    addRow("Payment methods", checkedValues("Input.PaymentMethods"), RESTAURANT);
+    addRow("Take payments with", field("Input.CashfreeEnvironment"), RESTAURANT);
+    addRow("Sandbox app id", field("Input.CashfreeSandboxAppId"), RESTAURANT);
+    addRow("Production app id", field("Input.CashfreeProductionAppId"), RESTAURANT);
+
+    addHeading("First location");
+    addRow("Location", field("Input.LocationName"), LOCATION);
+    addRow("Location web address", field("Input.LocationSlug") || "(from name)", LOCATION);
+    addRow("Location phone", field("Input.LocationPhone"), LOCATION);
+    addRow("Location email", field("Input.LocationEmail"), LOCATION);
+    addRow("Address", street, LOCATION);
+
+    addHeading("Booking settings");
+    addRow("Guests booked straight away", field("Input.Settings.MaxGuestsPerBooking"), BOOKING);
+    addRow("Family party from", plural(Number(field("Input.Settings.FamilyPartyMinGuests")) || 0, "guest", "guests"), BOOKING);
+    addRow("Largest party", plural(Number(field("Input.Settings.MaxPartyGuests")) || 0, "guest", "guests"), BOOKING);
+    addRow("Standard table sizes", plural(lines("Input.Settings.TableSizes"), "size", "sizes"), BOOKING);
+    addRow("Deposit rules", plural(lines("Input.Settings.DepositRules"), "rule", "rules"), BOOKING);
+
+    addHeading("Tables and menu");
+    addRow("Tables", plural(lines("Input.TablesText"), "table", "tables"), TABLES_MENU);
+    addRow("Menu dishes", plural(lines("Input.MenuText"), "dish", "dishes"), TABLES_MENU);
   }
 
   function show(index) {
@@ -103,6 +152,13 @@
     if (stepIsValid(current)) show(current + 1);
   });
 
+  // Finished steps (before the current one) can be opened from the progress list. Later steps cannot be skipped to.
+  indicators.forEach(function (item, i) {
+    item.addEventListener("click", function () {
+      if (i < current) show(i);
+    });
+  });
+
   // Save found an invalid field: open the step that holds it
   form.addEventListener("form:invalid", function (event) {
     var index = steps.findIndex(function (step) { return step.contains(event.detail); });
@@ -112,6 +168,16 @@
   back.addEventListener("click", function () {
     show(current - 1);
   });
+
+  // The keys of the environment in use are required; the other pair is optional
+  var environment = form.querySelector('[name="Input.CashfreeEnvironment"]');
+  function requireActiveKeys() {
+    Array.prototype.forEach.call(form.querySelectorAll("[data-cashfree]"), function (el) {
+      el.required = el.getAttribute("data-cashfree") === environment.value;
+    });
+  }
+  environment.addEventListener("change", requireActiveKeys);
+  requireActiveKeys();
 
   // Enter moves to the next step instead of submitting the form early
   form.addEventListener("keydown", function (event) {

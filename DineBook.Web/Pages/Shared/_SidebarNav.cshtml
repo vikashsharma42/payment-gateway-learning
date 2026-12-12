@@ -43,6 +43,7 @@
                         <a class="@Cls(IsActive("/Staff/Dashboard"))" aria-current="@Current(IsActive("/Staff/Dashboard"))" asp-page="/Staff/Dashboard">@Icons.Svg("dashboard") Dashboard</a>
                         <a class="@Cls(IsActive("/Staff/Reservations"))" aria-current="@Current(IsActive("/Staff/Reservations"))" asp-page="/Staff/Reservations">@Icons.Svg("calendar") Bookings</a>
                         <a class="@Cls(IsActive("/Staff/Orders"))" aria-current="@Current(IsActive("/Staff/Orders"))" asp-page="/Staff/Orders">@Icons.Svg("orders") Orders</a>
+                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store") Details</a>
                     </div>
                     break;
 
@@ -55,10 +56,9 @@
                     </div>
                     <div class="nav-group">
                         <div class="nav-group-label">Restaurant</div>
-                        <a class="@Cls(IsActive("/Manager/Restaurant"))" aria-current="@Current(IsActive("/Manager/Restaurant"))" asp-page="/Manager/Restaurant">@Icons.Svg("store") Details</a>
+                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store") Details</a>
                         <a class="@Cls(IsActive("/Manager/Tables"))" aria-current="@Current(IsActive("/Manager/Tables"))" asp-page="/Manager/Tables">@Icons.Svg("tables") Tables</a>
                         <a class="@Cls(IsActive("/Manager/Menu"))" aria-current="@Current(IsActive("/Manager/Menu"))" asp-page="/Manager/Menu">@Icons.Svg("menu") Menu</a>
-                        <a class="@Cls(IsActive("/Manager/Restaurant/Charges"))" aria-current="@Current(IsActive("/Manager/Restaurant/Charges"))" asp-page="/Manager/Restaurant/Charges">@Icons.Svg("percent") Charges</a>
                     </div>
                     break;
 

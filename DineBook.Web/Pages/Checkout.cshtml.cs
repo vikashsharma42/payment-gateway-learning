@@ -100,10 +100,8 @@ namespace DineBook.Web.Pages
         // Null when there is no live payment session for this order
         public PendingPayment Pending { get; private set; }
 
-        public string CashfreeMode =>
-            string.Equals(_configuration["Cashfree:Environment"], "production", StringComparison.OrdinalIgnoreCase)
-                ? "production"
-                : "sandbox";
+        // "sandbox" or "production": where the live payment session was made
+        public string CashfreeMode { get; private set; }
 
         public async Task<IActionResult> OnGetAsync(Guid id, CancellationToken ct)
         {
@@ -119,6 +117,8 @@ namespace DineBook.Web.Pages
                 return RedirectToSettled();
 
             Pending = ReadPending(Order.Id);
+            if (Pending is not null)
+                CashfreeMode = await _payments.EnvironmentForGatewayOrderAsync(Pending.OrderId, ct);
             Input.IdempotencyKey = Guid.NewGuid().ToString("N");
             Account = await _customers.FindProfileAsync(CurrentUserId, ct);
             return Page();
@@ -204,7 +204,7 @@ namespace DineBook.Web.Pages
                 if (session.Amount <= 0m)
                     return new JsonResult(new { redirect = Url.Page("/Customer/Reservations", new { order_id = session.OrderId }) });
 
-                return new JsonResult(new { sessionId = session.PaymentSessionId, mode = CashfreeMode });
+                return new JsonResult(new { sessionId = session.PaymentSessionId, mode = await _payments.EnvironmentForGatewayOrderAsync(session.OrderId, ct) });
             }
             catch (DomainException ex)
             {

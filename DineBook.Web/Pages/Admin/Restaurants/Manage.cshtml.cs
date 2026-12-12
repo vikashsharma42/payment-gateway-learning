@@ -120,6 +120,45 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             return RedirectToPage(new { id = Id, locationId = targetLocationId });
         }
 
+        // Phone and description shown to guests (admin only)
+        public async Task<IActionResult> OnPostSaveDetailsAsync(string phone, string description, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+            {
+                ToastError("Phone is required.");
+                return RedirectToPage(new { id = Id });
+            }
+
+            try
+            {
+                await _admin.UpdateDetailsAsync(Id, phone, description ?? string.Empty, ct);
+                ToastSuccess("Restaurant details saved.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+            return RedirectToPage(new { id = Id });
+        }
+
+        // The restaurant's sandbox and production Cashfree keys, and which one takes payments.
+        public async Task<IActionResult> OnPostSetPaymentAccountAsync(
+            string cashfreeEnvironment, string sandboxAppId, string sandboxSecretKey,
+            string productionAppId, string productionSecretKey, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.SetPaymentAccountAsync(Id, new PaymentAccountRequest(
+                    cashfreeEnvironment, sandboxAppId, sandboxSecretKey, productionAppId, productionSecretKey), ct);
+                ToastSuccess("Payment account saved. Secret keys are stored encrypted and are not shown again.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+            return RedirectToPage(new { id = Id });
+        }
+
         public async Task<IActionResult> OnPostSetOwnerAsync(string ownerName, CancellationToken ct)
         {
             try

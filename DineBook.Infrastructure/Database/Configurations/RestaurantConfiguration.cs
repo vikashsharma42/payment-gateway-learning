@@ -18,6 +18,14 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.TaxPercent).HasPrecision(5, 2);
             builder.Property(x => x.SystemAccessFee).HasPrecision(18, 2);
             builder.Property(x => x.OwnerName).HasMaxLength(150);
+            builder.Property(x => x.Cuisines).HasMaxLength(300).IsRequired();
+            builder.Property(x => x.Amenities).HasMaxLength(500).IsRequired();
+            builder.Property(x => x.PaymentMethods).HasMaxLength(200).IsRequired();
+            builder.Property(x => x.CashfreeSandboxAppId).HasMaxLength(100);
+            builder.Property(x => x.CashfreeSandboxSecretKeyEncrypted).HasMaxLength(500);
+            builder.Property(x => x.CashfreeProductionAppId).HasMaxLength(100);
+            builder.Property(x => x.CashfreeProductionSecretKeyEncrypted).HasMaxLength(500);
+            builder.Property(x => x.CashfreeEnvironment).HasMaxLength(20).IsRequired();
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
             // Restaurant web address is unique

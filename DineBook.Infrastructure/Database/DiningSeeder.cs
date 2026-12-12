@@ -15,6 +15,9 @@ namespace DineBook.Infrastructure.Database
     /// Menus are added one dish at a time, by name, so running this on an existing database adds only the
     /// dishes that are missing. A dish that was removed from a menu is not added back.
     /// </summary>
+    // One Cashfree account for the sample restaurants. The secret is already encrypted.
+    public sealed record SeedCashfreeKeys(string AppId, string ProtectedSecretKey);
+
     public static class DiningSeeder
     {
         // One sample dish. A null category means the dish has no category and is listed under "Other".
@@ -82,7 +85,7 @@ namespace DineBook.Infrastructure.Database
             ("G5", 10),
         ];
 
-        public static async Task SeedAsync(ApplicationDbContext db, CancellationToken ct = default)
+        public static async Task SeedAsync(ApplicationDbContext db, SeedCashfreeKeys sandbox, SeedCashfreeKeys production, CancellationToken ct = default)
         {
             if (!await db.Restaurants.AnyAsync(ct))
             {
@@ -99,6 +102,18 @@ namespace DineBook.Infrastructure.Database
                 chai.UpdateDetails(string.Empty, string.Empty, "chaiandco@example.com");
                 chai.AddLocation(new Location("Main",
                     Address.Create("45 Sample Lane", "Sample City", "Sample State", "India", "110016"), "+911100000003", "main.chaiandco@example.com"));
+
+                // Features are NOT NULL columns. The Cashfree keys come from the developer's own configuration,
+                // and the samples always start in sandbox. Production keys are saved only when given.
+                ArgumentNullException.ThrowIfNull(sandbox);
+                foreach (var sample in new[] { spiceRoute, chai })
+                {
+                    sample.SetFeatures(["North Indian"], [], ["Cash", "UPI"]);
+                    sample.SetCashfreeKeys(Restaurant.SandboxEnvironment, sandbox.AppId, sandbox.ProtectedSecretKey);
+                    if (production is not null)
+                        sample.SetCashfreeKeys(Restaurant.ProductionEnvironment, production.AppId, production.ProtectedSecretKey);
+                    sample.UseCashfreeEnvironment(Restaurant.SandboxEnvironment);
+                }
 
                 db.Restaurants.AddRange(spiceRoute, chai);
                 await db.SaveChangesAsync(ct);

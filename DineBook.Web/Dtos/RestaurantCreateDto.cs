@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Dtos
@@ -31,17 +32,21 @@ namespace DineBook.Web.Dtos
         [Display(Name = "Owner name")]
         public string OwnerName { get; set; }
 
+        // NOT NULL in ddd-domain-migration.sql, so required here
+        [Required(ErrorMessage = "Restaurant phone is required.")]
         [StringLength(15)]
-        [Display(Name = "Phone (optional)")]
+        [Display(Name = "Phone")]
         public string Phone { get; set; }
 
+        [Required(ErrorMessage = "Restaurant email is required.")]
         [EmailAddress(ErrorMessage = "Enter a valid email.")]
         [StringLength(254)]
-        [Display(Name = "Email (optional)")]
+        [Display(Name = "Email")]
         public string Email { get; set; }
 
+        [Required(ErrorMessage = "A short description of the restaurant is required.")]
         [StringLength(500)]
-        [Display(Name = "About the restaurant (optional)")]
+        [Display(Name = "About the restaurant")]
         public string Description { get; set; }
 
         [Required(ErrorMessage = "Opening time is required.")]
@@ -62,14 +67,48 @@ namespace DineBook.Web.Dtos
         [Display(Name = "System access fee (₹)")]
         public decimal SystemAccessFee { get; set; } = 10m;
 
+        [Display(Name = "Cuisines")]
+        public Collection<string> Cuisines { get; set; } = [];
+
+        [Display(Name = "Amenities")]
+        public Collection<string> Amenities { get; set; } = [];
+
+        [Display(Name = "Payment methods")]
+        public Collection<string> PaymentMethods { get; set; } = [];
+
+        // ----- The restaurant's own Cashfree keys. Secrets are encrypted before they are saved. -----
+        // The environment in use must have both its app id and secret key (checked by the domain).
+        [Required(ErrorMessage = "Choose sandbox or production.")]
+        [RegularExpression("^(sandbox|production)$", ErrorMessage = "Choose sandbox or production.")]
+        [Display(Name = "Take payments with")]
+        public string CashfreeEnvironment { get; set; } = "sandbox";
+
+        [StringLength(100)]
+        [Display(Name = "Sandbox app id")]
+        public string CashfreeSandboxAppId { get; set; }
+
+        [StringLength(200, ErrorMessage = "The secret key is too long.")]
+        [Display(Name = "Sandbox secret key")]
+        public string CashfreeSandboxSecretKey { get; set; }
+
+        [StringLength(100)]
+        [Display(Name = "Production app id")]
+        public string CashfreeProductionAppId { get; set; }
+
+        [StringLength(200, ErrorMessage = "The secret key is too long.")]
+        [Display(Name = "Production secret key")]
+        public string CashfreeProductionSecretKey { get; set; }
+
         // ----- First location -----
         [Required(ErrorMessage = "Location name is required.")]
         [StringLength(100)]
         [Display(Name = "Location name")]
         public string LocationName { get; set; }
 
+        // NOT NULL in ddd-domain-migration.sql, so required here
+        [Required(ErrorMessage = "Location phone is required.")]
         [StringLength(15)]
-        [Display(Name = "Location phone (optional)")]
+        [Display(Name = "Location phone")]
         public string LocationPhone { get; set; }
 
         [StringLength(60, ErrorMessage = "The web address can be up to 60 characters.")]

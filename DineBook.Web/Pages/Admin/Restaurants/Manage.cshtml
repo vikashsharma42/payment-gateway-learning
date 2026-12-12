@@ -21,6 +21,26 @@
 {
     <div class="alert alert-warning py-2 mb-3" role="alert">This restaurant has no owner name yet. Add it below.</div>
 }
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <h2 class="h6 mb-1">Restaurant details</h2>
+        <p class="small text-muted mb-2">Email @Model.Restaurant.Email · Shown to guests and on the bill.</p>
+        <form method="post" asp-page-handler="SaveDetails" class="row g-2 align-items-end" data-submit-once>
+            <div class="col-md-4">
+                <label class="form-label small mb-1" for="det-phone">Phone</label>
+                <input id="det-phone" name="phone" class="form-control form-control-sm" value="@Model.Restaurant.Phone" maxlength="15" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small mb-1" for="det-description">About the restaurant</label>
+                <input id="det-description" name="description" class="form-control form-control-sm" value="@Model.Restaurant.Description" maxlength="500" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save details</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <form method="post" asp-page-handler="SetOwner" class="d-flex flex-wrap gap-2 align-items-end mb-2" data-submit-once>
     <div>
         <label class="form-label small mb-1" for="owner-name">Owner name</label>
@@ -28,6 +48,50 @@
     </div>
     <button type="submit" class="btn btn-sm btn-outline-primary">Save owner</button>
 </form>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h6 mb-1">Cashfree payment account</h2>
+        @if (Model.Restaurant.HasPaymentAccount)
+        {
+            <p class="small text-muted mb-2">Taking payments with <strong>@Model.Restaurant.CashfreeEnvironment</strong>. Secret keys are stored encrypted and are not shown.</p>
+        }
+        else
+        {
+            <div class="alert alert-warning py-2 mb-2" role="alert">Not configured. Guests cannot pay at this restaurant until it is entered.</div>
+        }
+        <form method="post" asp-page-handler="SetPaymentAccount" class="row g-2 align-items-end" data-submit-once>
+            <div class="col-md-5">
+                <label class="form-label small mb-1" for="cf-sandbox-id">Sandbox app id</label>
+                <input id="cf-sandbox-id" name="sandboxAppId" class="form-control form-control-sm" value="@Model.Restaurant.CashfreeSandboxAppId" maxlength="100" />
+            </div>
+            <div class="col-md-7">
+                <label class="form-label small mb-1" for="cf-sandbox-secret">Sandbox secret key</label>
+                <input id="cf-sandbox-secret" name="sandboxSecretKey" type="password" autocomplete="new-password" class="form-control form-control-sm" maxlength="200"
+                       placeholder="@(Model.Restaurant.HasCashfreeKeys("sandbox") ? "Saved. Leave blank to keep it." : "Not saved yet")" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small mb-1" for="cf-production-id">Production app id</label>
+                <input id="cf-production-id" name="productionAppId" class="form-control form-control-sm" value="@Model.Restaurant.CashfreeProductionAppId" maxlength="100" />
+            </div>
+            <div class="col-md-7">
+                <label class="form-label small mb-1" for="cf-production-secret">Production secret key</label>
+                <input id="cf-production-secret" name="productionSecretKey" type="password" autocomplete="new-password" class="form-control form-control-sm" maxlength="200"
+                       placeholder="@(Model.Restaurant.HasCashfreeKeys("production") ? "Saved. Leave blank to keep it." : "Not saved yet")" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small mb-1" for="cf-env">Take payments with</label>
+                <select id="cf-env" name="cashfreeEnvironment" class="form-select form-select-sm" required>
+                    <option value="sandbox" selected="@(Model.Restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.SandboxEnvironment ? "selected" : null)">Sandbox (testing)</option>
+                    <option value="production" selected="@(Model.Restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment ? "selected" : null)">Production (real money)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save account</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <form method="post" asp-page-handler="SetRestaurantActive" class="mb-4" data-submit-once data-confirm-message="@(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "Close " + Model.Restaurant.Name + "? Guests cannot book while it is closed." : null)">
     <input type="hidden" name="active" value="@(Model.Restaurant.Status != DineBook.Domain.Enums.RestaurantStatus.Active ? "true" : "false")" />

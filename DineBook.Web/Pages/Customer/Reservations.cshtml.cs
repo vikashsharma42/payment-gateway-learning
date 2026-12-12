@@ -51,12 +51,6 @@ namespace DineBook.Web.Pages.Customer
             _logger = logger;
         }
 
-        // "sandbox" or "production": the Cashfree SDK mode used to open checkout from this page
-        public string CashfreeMode =>
-            string.Equals(_configuration["Cashfree:Environment"], "production", StringComparison.OrdinalIgnoreCase)
-                ? "production"
-                : "sandbox";
-
         public IReadOnlyList<DiningReservation> Stays { get; private set; } = Array.Empty<DiningReservation>();
 
         // Cashfree returns the customer here with ?order_id=... (see Deposit and Checkout). Only then is this a payment return.
@@ -224,7 +218,7 @@ namespace DineBook.Web.Pages.Customer
                 var session = await _payments.CreateDepositAsync(
                     booking.Code, account.Email, account.Phone, returnUrl, Guid.NewGuid().ToString("N"), ct);
 
-                return new JsonResult(new { sessionId = session.PaymentSessionId, mode = CashfreeMode });
+                return new JsonResult(new { sessionId = session.PaymentSessionId, mode = await _payments.EnvironmentForGatewayOrderAsync(session.OrderId, ct) });
             }
             catch (DomainException ex)
             {
