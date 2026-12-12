@@ -51,7 +51,7 @@ namespace DineBook.Web
             services.AddHostedService<EmailOutboxSenderService>();
             services.AddHostedService<RefundRetryService>();
             services.AddHostedService<PaymentReconcileService>();
-            var razorPages = services.AddRazorPages(options =>
+            services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
                 options.Conventions.AllowAnonymousToPage("/Admin/Login");
@@ -63,13 +63,11 @@ namespace DineBook.Web
                 options.Conventions.AuthorizeFolder("/Customer", "CustomerOnly");
                 options.Conventions.AuthorizeFolder("/Staff", "StaffArea");
                 options.Conventions.AuthorizeFolder("/Manager", "ManagerOnly");
+            }).AddMvcOptions(options =>
+            {
+                // Convert unhandled DomainException on POST into a toast and redirect.
+                options.Filters.Add<DomainErrorPageFilter>();
             });
-
-            if (_environment.IsDevelopment())
-                razorPages.AddRazorRuntimeCompilation();
-
-            // A refused business rule on a form post becomes a toast and a redirect.
-            razorPages.AddMvcOptions(options => options.Filters.Add<DomainErrorPageFilter>());
 
             // ProblemDetails for JSON requests, and the one place where unhandled exceptions are logged (see GlobalExceptionHandler)
             services.AddProblemDetails();

@@ -77,7 +77,7 @@ namespace DineBook.Web.Dtos
         public Collection<string> PaymentMethods { get; set; } = [];
 
         // ----- The restaurant's own Cashfree keys. Secrets are encrypted before they are saved. -----
-        // The environment in use must have both its app id and secret key (checked by the domain).
+        // Both environments need an app id and secret key when a restaurant is created (checked by the service).
         [Required(ErrorMessage = "Choose sandbox or production.")]
         [RegularExpression("^(sandbox|production)$", ErrorMessage = "Choose sandbox or production.")]
         [Display(Name = "Take payments with")]

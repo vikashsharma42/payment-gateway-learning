@@ -47,7 +47,7 @@
     };
 
     // Table headers say the unit: CLS is a score, the others are milliseconds
-    string MetricName(string metric) => metric == "CLS" ? "CLS (score)" : metric + " (ms)";
+   // string MetricName(string metric) => metric == "CLS" ? "CLS (score)" : metric + " (ms)";
 
     var pages = Model.Overview.Pages;
     var maxTrend = Model.Trend.Where(t => t.Lcp is not null).Select(t => t.Lcp.Value).DefaultIfEmpty(0).Max();

@@ -2,7 +2,6 @@ using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -270,7 +269,7 @@ namespace DineBook.Payments.Cashfree
         // Accepts a timestamp within five minutes of now. Cashfree sends epoch milliseconds; seconds are also accepted.
         private static bool IsFreshWebhookTimestamp(string timestamp)
         {
-            if (!long.TryParse(timestamp, NumberStyles.None, CultureInfo.InvariantCulture, out var value))
+            if (!long.TryParse(timestamp, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value))
                 return false;
 
             try

@@ -178,6 +178,10 @@ namespace DineBook.Application.Services
 
             if (secret.Length == 0)
             {
+                // A new restaurant must have both app id and secret key for each environment.
+                if (id.Length == 0 && !restaurant.HasCashfreeKeys(environment))
+                    throw new DomainException($"Enter the {environment} app id and secret key.");
+
                 if (id.Length == 0 || string.Equals(id, restaurant.CashfreeAppIdFor(environment), StringComparison.Ordinal))
                     return;
 
