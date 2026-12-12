@@ -301,3 +301,7 @@ Task 22: deposit confirmed on return to the booking page. Reservations/Details.c
         Built: No. Verified by code reading only.
 Task 23: pay buttons open Cashfree directly. pay-deposit.js, _Layout, Book.cshtml, Reservations/Details(.cs), Customer/Reservations.cshtml, Restaurants/OrderDetails.cshtml, Checkout.cshtml.cs.
         Built: No. JavaScript checked in Chromium with stubs only.
+Task 24: fewer database calls. ReservationService.cs, IReservationService.cs, Restaurants/Book.cshtml.cs, Restaurants/Location.cshtml.cs.
+        Built: No. Verified by code reading only.
+Task 25: deposit shown in the food cart. Reservations/Details.cshtml(.cs), wwwroot/js/menu-cart.js.
+        Built: No. Verified by code reading only.

@@ -314,7 +314,7 @@
                         }
                     </div>
 
-                    <aside class="cart" id="cart" aria-labelledby="cart-title" data-max-qty="@DineBook.Domain.Entities.OrderItem.MaxQuantityPerItem" data-tax-percent="@taxAttr" data-access-fee="@feeAttr" data-minimum-food-order="@Model.FoodMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-default-image="@defaultImage">
+                    <aside class="cart" id="cart" aria-labelledby="cart-title" data-max-qty="@DineBook.Domain.Entities.OrderItem.MaxQuantityPerItem" data-tax-percent="@taxAttr" data-access-fee="@feeAttr" data-minimum-food-order="@Model.FoodMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-deposit-left="@((Model.OrderBill?.AdvanceRemaining ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" data-default-image="@defaultImage">
                         <div class="cart-head">
                             <h2 class="cart-title" id="cart-title">Your cart</h2>
                             <span class="cart-count" data-cart-count aria-live="polite">0 items</span>
@@ -329,8 +329,23 @@
                                 <div><dt>Tax (@taxText%)</dt><dd data-tax>₹0.00</dd></div>
                                 <div><dt>System access fee</dt><dd data-fee>₹0.00</dd></div>
                                 <div class="cart-grand"><dt>Order total</dt><dd data-total>₹0.00</dd></div>
+                                @if ((Model.OrderBill?.AdvanceRemaining ?? 0m) > 0m)
+                                {
+                                    <div><dt>Booking deposit (@Money.Inr(Model.OrderBill.AdvanceRemaining) available)</dt><dd data-deposit>₹0.00</dd></div>
+                                    <div class="cart-grand"><dt>To pay now</dt><dd data-payable>₹0.00</dd></div>
+                                }
                             </dl>
-                            <p class="cart-note small text-muted mb-2">The final amount is worked out when you place the order. Your booking advance is deducted from the bill.</p>
+                            <p class="cart-note small text-muted mb-2">
+                                The final amount is worked out when you place the order.
+                                @if (Model.NeedsDeposit)
+                                {
+                                    @:Your @Money.Inr(Model.BookingAdvance) deposit is not paid yet, so it is not deducted.
+                                }
+                                else if (Model.BookingAdvance > 0m && (Model.OrderBill?.AdvanceRemaining ?? 0m) == 0m)
+                                {
+                                    @:Your booking deposit has no unused amount left.
+                                }
+                            </p>
 
                             <p class="small mb-1">Minimum food order for your table: @Money.Inr(Model.FoodMinimum).</p>
                             <p class="small fw-semibold mb-2" data-minimum-status aria-live="polite" hidden></p>

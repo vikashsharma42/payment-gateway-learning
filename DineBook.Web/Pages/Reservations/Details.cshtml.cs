@@ -1,12 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -14,6 +5,15 @@ using DineBook.Domain.Exceptions;
 using DineBook.Web.Dtos;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Reservations
 {
@@ -299,7 +299,8 @@ namespace DineBook.Web.Pages.Reservations
                 Menu = await _menu.GetAvailableItemsAsync(Reservation.RestaurantId, Reservation.Table.LocationId, ct);
 
             PayableOrders = await LoadPayableOrdersAsync(ct);
-            if (PayableOrders.Count > 0)
+            // Also needed for the cart, which shows how much of the deposit is still unused
+            if (PayableOrders.Count > 0 || (CanOrderFood && BookingAdvance > 0m))
                 OrderBill = await _payments.GetReservationBillAsync(Reservation.Id, ct);
 
             return null;

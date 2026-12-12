@@ -21,6 +21,8 @@
     var accessFee = parseFloat(cart.getAttribute('data-access-fee')) || 0;
     // The least food per food order for this booking. The server rendered it as data-minimum-food-order on #cart.
     var minimumPaise = Math.round((parseFloat(cart.getAttribute('data-minimum-food-order')) || 0) * 100);
+    // Unused booking deposit, from the server's bill. Shown here only; the server decides what is charged.
+    var depositLeft = parseFloat(cart.getAttribute('data-deposit-left')) || 0;
     var defaultImage = cart.getAttribute('data-default-image') || '';
     var selections = new Map();
     var count = 0;
@@ -40,6 +42,8 @@
     var taxTargets = document.querySelectorAll('[data-tax]');
     var feeTargets = document.querySelectorAll('[data-fee]');
     var totalTargets = document.querySelectorAll('[data-total]');
+    var depositTargets = document.querySelectorAll('[data-deposit]');
+    var payableTargets = document.querySelectorAll('[data-payable]');
     var mobileCountTargets = document.querySelectorAll('[data-mobile-count]');
     var mobileTotalTargets = document.querySelectorAll('[data-mobile-total]');
 
@@ -203,6 +207,9 @@
         setAll(taxTargets, money(tax));
         setAll(feeTargets, money(fee));
         setAll(totalTargets, money(total));
+        var credit = Math.min(depositLeft, total);
+        setAll(depositTargets, '−' + money(credit));
+        setAll(payableTargets, money(round2(total - credit)));
         placeOrder.disabled = count === 0 || belowMinimum;
 
         // The hint explains why Place order is off. Once the order can be placed, the CSS hides the hint.

@@ -2,6 +2,21 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Deposit shown in the food cart (2026-12-12)
+
+- **Built:** No. **Tested:** No; `menu-cart.js` passes `node --check`.
+- **Change:** the cart on the booking page shows the unused booking deposit and the amount to pay now. The figure comes from the reservation bill (`AdvanceRemaining`); the server still calculates the charge.
+- **Schema:** none.
+
+## Fewer database calls on restaurant pages (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading; query counts not measured.
+- **Change:**
+  - `GetRestaurantBySlugAsync` reuses its result for the rest of the request (page and header location picker).
+  - The Book and Location pages take the booking policy from the restaurant already loaded. `GetAvailableSlotsAsync` now takes that restaurant instead of its id.
+  - `GetRestaurantAsync` uses split queries, so tables, table sizes and deposit rules no longer multiply the rows.
+- **Schema:** none.
+
 ## Pay buttons showed another page before Cashfree (2026-12-12)
 
 - **Built:** No. **Tested:** the double submit was reproduced in Chromium with `htmx.min.js`, and the new `pay-deposit.js` run there with stubbed server and SDK. The pages were not run.

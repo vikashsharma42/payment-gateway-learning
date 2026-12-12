@@ -318,3 +318,15 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 2. Pay deposit on the booking page and on My dining: same.
 3. Place order & pay, Pay this order, Pay now and Pay remaining balance: Cashfree opens with no checkout page in between.
 4. Order below the food minimum: a message shows and the chosen quantities stay.
+
+## Database calls (manual, not run)
+
+1. Open the Location, Book and Booking details pages and count `Executed DbCommand` lines in the Output window before and after.
+2. Change the date, party size and location on the Book page: times and limits are unchanged from before.
+3. Book a table, including one for a time that was just taken.
+
+## Deposit in the cart (manual, not run)
+
+1. With a paid deposit, add dishes: Booking deposit and To pay now show, and To pay now equals the amount on Cashfree.
+2. Order a second time after the deposit is used up: the note says no unused amount is left.
+3. With an order total below the deposit, To pay now is ₹0.00.
