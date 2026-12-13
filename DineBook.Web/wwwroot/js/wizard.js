@@ -209,6 +209,8 @@
 
   // Both sandbox and production need an app id and secret key, so both pairs are required
   Array.prototype.forEach.call(form.querySelectorAll("[data-cashfree]"), function (el) {
+    // Edit keeps the stored secret when the box is blank, so a secret marked data-keep-stored is not required
+    if (el.hasAttribute("data-keep-stored")) return;
     el.required = true;
   });
 

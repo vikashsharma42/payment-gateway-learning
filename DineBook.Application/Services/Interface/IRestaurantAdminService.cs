@@ -49,6 +49,12 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Sets the GST percent and system access fee that the bills of this restaurant use.</summary>
         Task UpdateChargesAsync(long restaurantId, decimal taxPercent, decimal systemAccessFee, CancellationToken ct = default);
 
+        /// <summary>Saves the restaurant's own details (name, hours, owner, contact, cuisines, amenities, open flag, Cashfree account).</summary>
+        Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default);
+
+        /// <summary>Saves the name, address and contact of one location.</summary>
+        Task UpdateLocationDetailsAsync(long restaurantId, long locationId, string name, string street, string city, string state, string country, string zipCode, string phone, string email, CancellationToken ct = default);
+
         /// <summary>
         /// Saves the restaurant's sandbox and production Cashfree keys and chooses which one takes payments.
         /// A blank secret keeps the saved one. Secrets are encrypted before they are stored and are never returned.

@@ -1,5 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
+using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using System.Threading;
@@ -28,6 +29,9 @@ namespace DineBook.Web.Pages.Manager
         public int DishCount { get; private set; }
         public int TodayBookingCount { get; private set; }
         public int PlacedOrderCount { get; private set; }
+        
+        // Orders placed per day, week, month and year, for this view
+        public OrderChart Chart { get; private set; } = new(OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData);
 
         // Today's bookings counted by the hour they start (index 0 = midnight)
         public int[] BookingsPerHour { get; private set; } = new int[24];
@@ -55,6 +59,10 @@ namespace DineBook.Web.Pages.Manager
 
             var orders = await _work.GetRestaurantOrdersAsync(restaurantId, ct);
             PlacedOrderCount = orders.Count(o => o.Status == OrderStatus.Placed);
+            
+            var now = _reservations.LocalNow();
+            var times = await _work.GetOrderTimesAsync(restaurantId, null, OrderChartBuilder.Since(now), ct);
+            Chart = OrderChartBuilder.Build(times, now);
 
             return Page();
         }

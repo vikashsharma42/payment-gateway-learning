@@ -77,6 +77,17 @@ namespace DineBook.Application.Services
                 .ToListAsync(ct);
         }
 
+        public async Task<IReadOnlyList<DateTimeOffset>> GetOrderTimesAsync(long restaurantId, long? locationId, DateTimeOffset since, CancellationToken ct = default)
+        {
+            var query = _db.Orders.AsNoTracking().IgnoreQueryFilters()
+                .Where(o => o.RestaurantId == restaurantId && o.CreatedDateTime >= since);
+
+            if (locationId is long location)
+                query = query.Where(o => LocationTableIds(location).Contains(o.Reservation.TableId));
+
+            return await query.Select(o => o.CreatedDateTime).ToListAsync(ct);
+        }
+
         public Task<PagedResult<Reservation>> GetReservationsPageAsync(long restaurantId, long locationId, DateTime from, int page, int pageSize, CancellationToken ct = default) =>
             _db.Reservations.AsNoTracking().IgnoreQueryFilters()
                 .Include(r => r.Customer)

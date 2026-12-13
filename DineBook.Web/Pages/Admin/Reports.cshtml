@@ -38,7 +38,7 @@
             </div>
         </header>
         <div class="ad-chart-canvas">
-            <canvas data-chart="@dailyChart" role="img" aria-label="Money received per day for the last 7 days"></canvas>
+            <div class="ad-amchart" data-chart="@dailyChart" role="img" aria-label="Money received per day for the last 7 days"></div>
         </div>
     </section>
 
@@ -68,3 +68,10 @@
         }
     </section>
 </div>
+
+@section Scripts {
+    <script src="~/lib/amcharts/index.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/xy.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
+}

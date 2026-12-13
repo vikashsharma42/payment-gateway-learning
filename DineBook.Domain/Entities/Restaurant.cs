@@ -44,36 +44,64 @@ namespace DineBook.Domain.Entities
             string productionEncryptedSecretKey)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
+
+            UseSlug(string.IsNullOrWhiteSpace(slug) ? RestaurantSlug.FromName(name.Trim()) : slug.Trim().ToLowerInvariant());
+            Update(name, opensAt, closesAt, ownerName, phone, description, email, taxType, taxPercent, systemAccessFee,
+                cuisines, amenities, isOpen, cashfreeEnvironment, sandboxAppId, sandboxEncryptedSecretKey,
+                productionAppId, productionEncryptedSecretKey);
+        }
+
+        /// <summary>
+        /// Sets every editable detail of the restaurant. The constructor and the edit page both use this, with the same
+        /// arguments and the same rules. The URL (Slug) is not changed here. A blank secret key keeps the stored one.
+        /// </summary>
+        public void Update(
+            string name,
+            TimeOnly opensAt,
+            TimeOnly closesAt,
+            string ownerName,
+            string phone,
+            string description,
+            string email,
+            string taxType,
+            decimal taxPercent,
+            decimal systemAccessFee,
+            IEnumerable<string> cuisines,
+            IEnumerable<string> amenities,
+            bool isOpen,
+            string cashfreeEnvironment,
+            string sandboxAppId,
+            string sandboxEncryptedSecretKey,
+            string productionAppId,
+            string productionEncryptedSecretKey)
+        {
+            DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<bool>.Ensure(closesAt != opensAt).IsTrue("Opening and closing times cannot be the same.");
+            DomainValidation<string>.Ensure(nameof(ownerName)).IsNotNullOrWhiteSpace("Owner name is required.").HasMaxLength(150);
+            DomainValidation<string>.Ensure(nameof(phone)).HasMaxLength(15);
+            DomainValidation<string>.Ensure(nameof(description)).HasMaxLength(500);
+            DomainValidation<string>.Ensure(nameof(email)).HasMaxLength(254);
+            DomainValidation<decimal>.Ensure(taxPercent).IsBetween(0m, MaxTaxPercent, $"Tax must be between 0% and {MaxTaxPercent}%.");
+            DomainValidation<decimal>.Ensure(systemAccessFee).IsBetween(0m, MaxSystemAccessFee, $"System access fee must be between 0 and {MaxSystemAccessFee}.");
 
             Name = name.Trim();
             OpensAt = opensAt;
             ClosesAt = closesAt;
-            Status = RestaurantStatus.Active;
-            TaxPercent = DefaultTaxPercent;
-            SystemAccessFee = DefaultSystemAccessFee;
+            Status = isOpen ? RestaurantStatus.Active : RestaurantStatus.Inactive;
             TaxType = taxType.Trim();
+            OwnerName = ownerName.Trim();
             Phone = phone.Trim();
             Description = description.Trim();
             Email = email.Trim();
-            OwnerName = ownerName.Trim();
+            TaxPercent = decimal.Round(taxPercent, 2, MidpointRounding.AwayFromZero);
+            SystemAccessFee = decimal.Round(systemAccessFee, 2, MidpointRounding.AwayFromZero);
+            Cuisines = RestaurantFeatures.Join(cuisines, RestaurantFeatures.Cuisines, "cuisines", RestaurantFeatures.CuisinesMaxLength); ;
+            Amenities = RestaurantFeatures.Join(amenities, RestaurantFeatures.Amenities, "amenities", RestaurantFeatures.AmenitiesMaxLength);
 
-            UseSlug(string.IsNullOrWhiteSpace(slug) ? RestaurantSlug.FromName(Name) : slug.Trim().ToLowerInvariant());
-
-            if (!string.IsNullOrWhiteSpace(taxType))
-                SetTaxType(taxType);
-
-            SetOwnerName(ownerName);
-            UpdateDetails(phone, description, email);
-            UpdateCharges(taxPercent, systemAccessFee);
-            SetFeatures(cuisines, amenities);
-
-            SetCashfreeKeys(SandboxEnvironment, sandboxAppId, sandboxEncryptedSecretKey);
-            SetCashfreeKeys(ProductionEnvironment, productionAppId, productionEncryptedSecretKey);
+            // A blank secret keeps the stored one (on edit); on create there is none, so the validation below asks for it
+            SetCashfreeKeys(SandboxEnvironment, sandboxAppId, string.IsNullOrWhiteSpace(sandboxEncryptedSecretKey) ? CashfreeSandboxSecretKeyEncrypted : sandboxEncryptedSecretKey);
+            SetCashfreeKeys(ProductionEnvironment, productionAppId, string.IsNullOrWhiteSpace(productionEncryptedSecretKey) ? CashfreeProductionSecretKeyEncrypted : productionEncryptedSecretKey);
             UseCashfreeEnvironment(cashfreeEnvironment);
-
-            if (!isOpen)
-                Deactivate();
         }
 
         public string Name { get; private set; }
@@ -193,32 +221,6 @@ namespace DineBook.Domain.Entities
             CashfreeEnvironment = environment;
         }
 
-        public void SetFeatures(IEnumerable<string> cuisines, IEnumerable<string> amenities)
-        {
-            var cuisineText = RestaurantFeatures.Join(cuisines, RestaurantFeatures.Cuisines, "cuisines", RestaurantFeatures.CuisinesMaxLength);
-            DomainValidation<bool>.Ensure(cuisineText.Length > 0).IsTrue("Choose at least one cuisine.");
-
-
-            Cuisines = cuisineText;
-            Amenities = RestaurantFeatures.Join(amenities, RestaurantFeatures.Amenities, "amenities", RestaurantFeatures.AmenitiesMaxLength);
-        }
-
-        public void UpdateDetails(string phone, string description, string email = null)
-        {
-            var trimmedPhone = (phone ?? string.Empty).Trim();
-            var trimmedDescription = (description ?? string.Empty).Trim();
-
-            DomainValidation<string>.Ensure(trimmedPhone, nameof(phone)).HasMaxLength(15);
-            DomainValidation<string>.Ensure(trimmedDescription, nameof(description)).HasMaxLength(500);
-
-            var trimmedEmail = (email ?? string.Empty).Trim();
-            DomainValidation<string>.Ensure(trimmedEmail, nameof(email)).HasMaxLength(254);
-
-            Phone = trimmedPhone;
-            Description = trimmedDescription;
-            Email = trimmedEmail;
-        }
-
         private void UseSlug(string slug)
         {
             DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The restaurant URL is not valid.");
@@ -241,42 +243,10 @@ namespace DineBook.Domain.Entities
 
         public void Deactivate() => Status = RestaurantStatus.Inactive;
 
-        public void Rename(string name)
-        {
-            DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
-
-            Name = name.Trim();
-        }
-
         public void UpdateLocationContact(Location location, string phone, string email)
         {
             EnsureLocation(location);
             location.UpdateContact(location.Address, phone, email);
-        }
-
-        public void SetTaxType(string taxType)
-        {
-            var trimmed = (taxType ?? string.Empty).Trim();
-            DomainValidation<string>.Ensure(trimmed, nameof(taxType)).IsNotNullOrWhiteSpace("Tax type is required.").HasMaxLength(20);
-
-            TaxType = trimmed;
-        }
-
-        public void SetOwnerName(string ownerName)
-        {
-            var trimmed = (ownerName ?? string.Empty).Trim();
-            DomainValidation<string>.Ensure(trimmed, nameof(ownerName)).IsNotNullOrWhiteSpace("Owner name is required.").HasMaxLength(150);
-
-            OwnerName = trimmed;
-        }
-
-        public void UpdateCharges(decimal taxPercent, decimal systemAccessFee)
-        {
-            DomainValidation<decimal>.Ensure(taxPercent, nameof(taxPercent)).IsBetween(0m, MaxTaxPercent, $"Tax must be between 0% and {MaxTaxPercent}%.");
-            DomainValidation<decimal>.Ensure(systemAccessFee, nameof(systemAccessFee)).IsBetween(0m, MaxSystemAccessFee, $"System access fee must be between 0 and {MaxSystemAccessFee}.");
-
-            TaxPercent = decimal.Round(taxPercent, 2, MidpointRounding.AwayFromZero);
-            SystemAccessFee = decimal.Round(systemAccessFee, 2, MidpointRounding.AwayFromZero);
         }
 
         public bool IsOpenFor(DateTime startsAt, int durationMinutes)

@@ -69,6 +69,22 @@
   to { opacity: 1; transform: none; }
 }
 
+/* Keep the overview and its panels visible (the revenue chart was collapsing to display: none) */
+body.admin-shell .workspace-main .ad-overview,
+body.admin-shell .workspace-main .ad-overview > .ad-panel,
+body.admin-shell .workspace-main .ad-revenue {
+  display: block !important;
+  min-height: 0;
+}
+body.admin-shell .workspace-main .ad-overview {
+  display: grid !important;
+}
+body.admin-shell .workspace-main .ad-chart-canvas {
+  display: block !important;
+  height: 240px !important;
+  min-height: 240px;
+}
+
 @media (max-width: 767.98px) {
   .ad-charts { grid-template-columns: 1fr; }
 }

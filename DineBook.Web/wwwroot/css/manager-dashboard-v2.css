@@ -188,3 +188,15 @@
   .mg-col-bar { animation: none; }
   .mg-link, .mg-link-arrow { transition: none; }
 }
+
+/* Orders chart panel (shared _OrderChartPanel partial) */
+.oc-panel { background: #fff; border: 1px solid #f1e5dd; border-radius: 16px; box-shadow: 0 1px 2px rgba(120, 53, 15, 0.04), 0 6px 18px rgba(120, 53, 15, 0.05); margin: 0 0 1.25rem; overflow: hidden; }
+.oc-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid #f1e5dd; }
+.oc-title { margin: 0; font-size: 1rem; font-weight: 700; color: #1c1917; }
+.oc-note { margin: 0.15rem 0 0; font-size: 0.8rem; color: #78716c; }
+.oc-period { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: #fbf3ee; }
+.oc-period-btn { border: 0; border-radius: 8px; padding: 4px 12px; font-size: 0.85rem; color: #78716c; background: transparent; }
+.oc-period-btn.is-active { background: #fff; color: #b85b3f; font-weight: 600; box-shadow: 0 1px 2px rgba(120, 53, 15, 0.08); }
+.oc-period-btn:focus-visible { outline: 2px solid #b85b3f; outline-offset: 2px; }
+.oc-body { padding: 1rem 1.25rem 1.25rem; }
+.oc-chart { width: 100%; height: 240px; }

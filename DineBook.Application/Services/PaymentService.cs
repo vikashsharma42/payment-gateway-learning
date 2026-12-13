@@ -1,6 +1,5 @@
 using DineBook.Application.Configuration;
 using DineBook.Application.Events;
-using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -10,6 +9,7 @@ using DineBook.Domain.ValueObjects;
 using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
+using DineBook.Application.Security;
 using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;

@@ -5,6 +5,21 @@
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
     var statuses = System.Enum.GetValues<DineBook.Domain.Enums.OrderStatus>();
     var items = Model.Items;
+    // Orders chart data: the browser switches between the four periods without reloading
+    var orderChart = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        type = "bar",
+        money = false,
+        colors = new[] { "#b85b3f" },
+        defaultPeriod = "day",
+        periods = new
+        {
+            day = new { labels = Model.Chart.Day.Labels, values = Model.Chart.Day.Values },
+            week = new { labels = Model.Chart.Week.Labels, values = Model.Chart.Week.Values },
+            month = new { labels = Model.Chart.Month.Labels, values = Model.Chart.Month.Values },
+            year = new { labels = Model.Chart.Year.Labels, values = Model.Chart.Year.Values }
+        }
+    });
 }
 
 <div class="ad-page-top">
@@ -19,6 +34,26 @@
     <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@Model.PlacedCount</p><p class="ad-kpi-label">To serve</p></div></article>
     <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@Model.ServedCount</p><p class="ad-kpi-label">Served</p></div></article>
     <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="ad-kpi-value">@Model.CancelledCount</p><p class="ad-kpi-label">Cancelled</p></div></article>
+</section>
+
+<section class="ad-panel ad-chart-panel" aria-labelledby="orders-chart-heading">
+    <header class="ad-panel-head ad-chart-head">
+        <div>
+            <h2 id="orders-chart-heading" class="ad-panel-title">Orders trend</h2>
+            <p class="ad-chart-note">Orders placed, all restaurants · @(Model.Filter?.ToString() ?? "All statuses")</p>
+        </div>
+        <div class="ad-period" role="group" aria-label="Chart period">
+            <button type="button" class="ad-period-btn is-active" data-chart-target="orders-chart" data-chart-period="day" aria-pressed="true">Day</button>
+            <button type="button" class="ad-period-btn" data-chart-target="orders-chart" data-chart-period="week" aria-pressed="false">Week</button>
+            <button type="button" class="ad-period-btn" data-chart-target="orders-chart" data-chart-period="month" aria-pressed="false">Month</button>
+            <button type="button" class="ad-period-btn" data-chart-target="orders-chart" data-chart-period="year" aria-pressed="false">Year</button>
+        </div>
+    </header>
+    <div class="ad-chart-body">
+        <div class="ad-chart-canvas">
+            <div id="orders-chart" class="ad-amchart" data-chart="@orderChart" data-period="day" role="img" aria-label="Number of orders placed per period"></div>
+        </div>
+    </div>
 </section>
 
 <nav class="ad-tabs" aria-label="Filter by status">
@@ -66,3 +101,10 @@
         </div>
     }
 </section>
+
+@section Scripts {
+    <script src="~/lib/amcharts/index.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/xy.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
+}

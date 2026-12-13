@@ -2,6 +2,28 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant entity cleanup (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Added:** `Restaurant.Update(...)`, with the same parameters as the constructor. It holds the editable rules: name, hours, owner, contact, tax type, charges, cuisines and amenities, the open flag and the Cashfree keys. A blank secret key keeps the stored one. The URL (Slug) is not changed.
+- **Changed:** the constructor sets the slug and calls `Update`, so creating and updating use the same rules.
+- **Removed:** `SetFeatures` and `SetTaxType`, which had no callers outside the constructor. Their logic is in `Update`.
+- **Not yet:** the Edit page is not a replica of Add, and `UpdateRestaurantAsync` is not added to the service. Other public methods are unchanged, because the admin service still calls them.
+- **Schema:** none.
+
+## Reports graph restored (2026-12-13)
+
+- **Built:** No. **Tested:** No.
+- **Fixed:** `Admin/Reports` lost its `Scripts` section when the page was rewritten, so Chart.js and `admin-charts.js` did not load and the revenue trend graph was blank. The section is restored.
+- **Schema:** none.
+
+## Restaurant entity: one Update method (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Removed from `Restaurant`:** `SetOwnerName`, `UpdateDetails` and `UpdateCharges`. Their checks and assignments are now inside `Restaurant.Update`, which the constructor and the edit page both use.
+- **Changed:** `RestaurantAdminService.SetOwnerNameAsync`, `UpdateDetailsAsync` and `UpdateChargesAsync` keep their signatures. They call a private `Reapply` helper, which calls `Restaurant.Update` with the stored values for every other field. Cashfree secrets are passed as null, so they are kept.
+- **Schema:** none.
+
 ## Restaurant pages renamed Add and Edit (2026-12-13)
 
 - **Built:** No. **Tested:** No. Verified by reading the code.

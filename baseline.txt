@@ -359,3 +359,9 @@ Task 61: restaurant Add/Edit labels; Edit uses wizard look; tables and menu tabl
         Built: No. Verified by code reading.
 Task 62: rename Admin/Restaurants pages New->Add and Manage->Edit (files, classes, routes, links).
         Built: No. Verified by code reading.
+Task 63: Restaurant.Update replica of constructor; constructor delegates; removed SetFeatures and SetTaxType.
+        Built: No. Verified by code reading.
+Task 63: Restaurant entity: SetOwnerName, UpdateDetails, UpdateCharges removed; logic inside Update; service uses Reapply helper.
+        Built: No. Verified by code reading.
+Task 64: restore Scripts section on Admin/Reports (chart was blank).
+        Built: No.

@@ -35,6 +35,8 @@ else
         <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("menu", 22)</span><div><p class="ad-kpi-value">@Model.DishCount</p><p class="ad-kpi-label">Dishes at @Model.Workspace.Current.Name</p></div></article>
     </section>
 
+    @await Html.PartialAsync("_OrderChartPanel", new DineBook.Web.Infrastructure.OrderChartPanel(Model.Chart, "manager-orders-chart", "Orders placed across all locations"))
+
     <nav class="ad-quick" aria-label="Quick actions">
         <a class="ad-quick-tile" asp-page="/Manager/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
         <a class="ad-quick-tile" asp-page="/Manager/Orders">@Icons.Svg("orders", 20)<span>Orders and payments</span></a>
@@ -61,4 +63,11 @@ else
         </div>
     </section>
 
+}
+
+@section Scripts {
+    <script src="~/lib/amcharts/index.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/xy.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
 }

@@ -86,7 +86,7 @@
             <span class="ad-range" aria-label="Date range">Last 7 days</span>
         </header>
         <div class="ad-chart-canvas">
-            <canvas data-chart="@revenueChart" role="img" aria-label="Paid money per day for the last 7 days, total @DineBook.Web.Helpers.Money.Inr(revenueTotal)"></canvas>
+            <div class="ad-amchart" data-chart="@revenueChart" role="img" aria-label="Paid money per day for the last 7 days, total @DineBook.Web.Helpers.Money.Inr(revenueTotal)"></div>
         </div>
     </section>
 
@@ -210,6 +210,8 @@
 </div>
 
 @section Scripts {
-    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/index.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/xy.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
 }

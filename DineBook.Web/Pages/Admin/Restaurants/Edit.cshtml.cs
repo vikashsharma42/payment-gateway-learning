@@ -1,6 +1,8 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.ValueObjects;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +32,10 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         [BindProperty(SupportsGet = true)]
         public long LocationId { get; set; }
 
+        // The restaurant and its first location, bound to the wizard form (same fields as Add). Filled on GET.
+        [BindProperty]
+        public RestaurantCreateDto Input { get; set; } = new();
+
         // Each form on this page has its own DTO. Their field names are prefixed by the property name.
         [BindProperty]
         public NewLocationDto NewLocation { get; set; } = new();
@@ -40,7 +46,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         [BindProperty]
         public NewMenuItemDto NewItem { get; set; } = new();
 
-        // Bill charges form. Range is checked by the domain (UpdateCharges), so a bad value shows as a toast.
+        // Bill charges form. Range is checked by the domain (Restaurant.Update), so a bad value shows as a toast.
         [BindProperty]
         public RestaurantChargesDto Rates { get; set; } = new();
 
@@ -59,6 +65,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             if (!await LoadAsync(ct))
                 return NotFound();
+
+            FillInput();
 
             return Page();
         }
@@ -303,6 +311,130 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             ToastSuccess(available ? "Item is available again." : "Item hidden from customers.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
+        }
+
+        // The wizard form: saves the restaurant, its first location and its booking settings in one go
+        public async Task<IActionResult> OnPostSaveRestaurantAsync(CancellationToken ct)
+        {
+            // Tables and menu are managed in the sections below, so their text boxes are not part of this form
+            ModelState.Remove("Input.TablesText");
+            ModelState.Remove("Input.MenuText");
+            ValidateOnly("Input");
+
+            // Stored with the dial code, for example +919876543210
+            var phone = ResolvePhone(Input.PhoneCountry, Input.Phone, "Input.Phone");
+            var locationPhone = ResolvePhone(Input.LocationPhoneCountry, Input.LocationPhone, "Input.LocationPhone");
+            if (!ModelState.IsValid)
+            {
+                ToastError("Check the details, then try again.");
+                return await ReloadAsync(ct);
+            }
+
+            try
+            {
+                await _admin.UpdateRestaurantAsync(Id, new UpdateRestaurantRequest(
+                    Input.Name, Input.OpensAt, Input.ClosesAt, Input.OwnerName, phone, Input.Email, Input.Description,
+                    Input.TaxType, Input.TaxPercent, Input.SystemAccessFee, Input.Cuisines, Input.Amenities, Input.IsOpen,
+                    new PaymentAccountRequest(Input.CashfreeEnvironment,
+                        Input.CashfreeSandboxAppId, Input.CashfreeSandboxSecretKey,
+                        Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
+
+                await _admin.UpdateLocationDetailsAsync(Id, LocationId, Input.LocationName, Input.Street, Input.City,
+                    Input.State, Input.Country, Input.ZipCode, locationPhone, Input.LocationEmail, ct);
+
+                await _admin.SetLocationBookingPolicyAsync(Id, LocationId, Input.Settings.ToPolicy(), ct);
+
+                ToastSuccess("Restaurant saved.");
+                return RedirectToPage(new { id = Id, locationId = LocationId });
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+                return await ReloadAsync(ct);
+            }
+        }
+
+        // Fills the wizard from the saved restaurant and its first location. Secrets are never shown: a blank box keeps the stored key.
+        private void FillInput()
+        {
+            var r = Restaurant;
+            var location = SelectedLocation;
+            var policy = location?.TryGetBookingPolicy();
+
+            Input = new RestaurantCreateDto
+            {
+                Name = r.Name,
+                TaxType = r.TaxType,
+                IsOpen = r.IsActive,
+                OwnerName = r.OwnerName,
+                Phone = WithoutIndianCode(r.Phone),
+                PhoneCountry = CountryRules.Default,
+                Email = r.Email,
+                Description = r.Description,
+                OpensAt = r.OpensAt,
+                ClosesAt = r.ClosesAt,
+                TaxPercent = r.TaxPercent,
+                SystemAccessFee = r.SystemAccessFee,
+                Cuisines = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Cuisines)),
+                Amenities = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Amenities)),
+                CashfreeEnvironment = r.CashfreeEnvironment ?? "sandbox",
+                CashfreeSandboxAppId = r.CashfreeSandboxAppId,
+                CashfreeProductionAppId = r.CashfreeProductionAppId,
+
+                LocationName = location?.Name,
+                LocationPhone = WithoutIndianCode(location?.Phone),
+                LocationPhoneCountry = CountryRules.Default,
+                LocationEmail = location?.Email,
+                Street = location?.Address?.Street,
+                City = location?.Address?.City,
+                State = location?.Address?.State,
+                Country = location?.Address?.Country,
+                ZipCode = location?.Address?.ZipCode,
+
+                Settings = policy is null ? new LocationSettingsDto() : ToSettings(policy),
+            };
+        }
+
+        private static LocationSettingsDto ToSettings(LocationBookingPolicy p) => new()
+        {
+            MaxGuestsPerBooking = p.MaxGuestsPerBooking,
+            FamilyPartyMinGuests = p.FamilyPartyMinGuests,
+            MaxPartyGuests = p.MaxPartyGuests,
+            PrivateDiningMinSeats = p.PrivateDiningMinSeats,
+            PrivateDiningMaxSeats = p.PrivateDiningMaxSeats,
+            MaxCombinedTables = p.MaxCombinedTables,
+            PrivateDiningMinimumFoodOrder = p.PrivateDiningMinimumFoodOrder,
+            TableSizes = string.Join("\n", p.TableSizes.Select(t => $"{t.Seats}: {t.MinimumFoodOrder:0.##}")),
+            DepositRules = string.Join("\n", p.DepositRules.Select(d =>
+                $"{d.Kind}, {d.MinGuests}, {d.MaxGuests}, {d.BaseAmount:0.##}, {d.AdvancePercent:0.##}, {d.CancellationPercent:0.##}")),
+            ChangeCutoffHours = p.ChangeCutoffHours,
+            DepositWindowMinutes = p.DepositWindowMinutes,
+            MaxDepositRetries = p.MaxDepositRetries,
+        };
+
+        // The phone is stored with +91; the form takes the number without it
+        private static string WithoutIndianCode(string phone) =>
+            string.IsNullOrWhiteSpace(phone) ? null
+            : phone.StartsWith("+91", StringComparison.Ordinal) ? phone.Substring(3)
+            : phone;
+
+        private static List<string> SplitStored(string text) =>
+            string.IsNullOrWhiteSpace(text)
+                ? new List<string>()
+                : text.Split(RestaurantFeatures.Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+        // A wrong number is shown under its own field, so the wizard opens that step
+        private string ResolvePhone(Country country, string typed, string field)
+        {
+            try
+            {
+                return "+" + PhoneNumbers.Resolve(country, typed);
+            }
+            catch (DomainException ex)
+            {
+                ModelState.AddModelError(field, ex.Message);
+                return null;
+            }
         }
 
         // Only the submitted form is validated. The other forms are bound too, but their errors must not block this one.

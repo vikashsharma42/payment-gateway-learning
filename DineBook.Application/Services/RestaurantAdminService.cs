@@ -257,7 +257,7 @@ namespace DineBook.Application.Services
             var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            restaurant.SetOwnerName(ownerName);
+            Reapply(restaurant, ownerName: ownerName);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -266,7 +266,7 @@ namespace DineBook.Application.Services
             var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            restaurant.UpdateDetails(phone, description, restaurant.Email);
+            Reapply(restaurant, phone: phone, description: description);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -275,9 +275,30 @@ namespace DineBook.Application.Services
             var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            restaurant.UpdateCharges(taxPercent, systemAccessFee);
+            Reapply(restaurant, taxPercent: taxPercent, systemAccessFee: systemAccessFee);
             await _db.SaveChangesAsync(ct);
         }
+
+        // Sets the restaurant through its single Update method. Only the given fields change; everything else keeps its stored value,
+        // and the Cashfree secrets are left alone (null keeps the stored key).
+        private static void Reapply(Restaurant restaurant, string ownerName = null, string phone = null, string description = null,
+            decimal? taxPercent = null, decimal? systemAccessFee = null)
+        {
+            restaurant.Update(
+                restaurant.Name, restaurant.OpensAt, restaurant.ClosesAt,
+                ownerName ?? restaurant.OwnerName, phone ?? restaurant.Phone, description ?? restaurant.Description,
+                restaurant.Email, restaurant.TaxType,
+                taxPercent ?? restaurant.TaxPercent, systemAccessFee ?? restaurant.SystemAccessFee,
+                SplitStored(restaurant.Cuisines), SplitStored(restaurant.Amenities), restaurant.IsActive,
+                restaurant.CashfreeEnvironment ?? Restaurant.SandboxEnvironment,
+                restaurant.CashfreeSandboxAppId, null,
+                restaurant.CashfreeProductionAppId, null);
+        }
+
+        private static string[] SplitStored(string text) =>
+            string.IsNullOrWhiteSpace(text)
+                ? Array.Empty<string>()
+                : text.Split(RestaurantFeatures.Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         public async Task<Table> AddTableAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default)
         {
@@ -512,6 +533,41 @@ namespace DineBook.Application.Services
             var item = await FindMenuItemAsync(menuItemId, ct);
 
             item.Remove();
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default)
+        {
+            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            var name = (request.Name ?? string.Empty).Trim();
+            if (await _db.Restaurants.AnyAsync(r => r.Name == name && r.Id != restaurantId, ct))
+                throw new DomainException("Another restaurant already has this name.");
+
+            // The stored Cashfree secrets are passed as null, so they are kept; ApplyPaymentAccount then sets the account
+            restaurant.Update(
+                name, request.OpensAt, request.ClosesAt,
+                request.OwnerName, request.Phone, request.Description,
+                request.Email, request.TaxType,
+                request.TaxPercent, request.SystemAccessFee,
+                request.Cuisines, request.Amenities, request.IsOpen,
+                restaurant.CashfreeEnvironment ?? Restaurant.SandboxEnvironment,
+                restaurant.CashfreeSandboxAppId, null,
+                restaurant.CashfreeProductionAppId, null);
+
+            ApplyPaymentAccount(restaurant, request.PaymentAccount);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task UpdateLocationDetailsAsync(long restaurantId, long locationId, string name, string street, string city, string state, string country, string zipCode, string phone, string email, CancellationToken ct = default)
+        {
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+            var location = restaurant.Locations.FirstOrDefault(l => l.Id == locationId)
+                ?? throw new DomainException("Location not found.");
+
+            location.Rename(name);
+            location.UpdateContact(CreateAddress(street, city, state, country, zipCode), phone, email);
             await _db.SaveChangesAsync(ct);
         }
 

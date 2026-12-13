@@ -53,7 +53,7 @@
         else
         {
             <div class="ad-chart-canvas">
-                <canvas data-chart="@trendChart" role="img" aria-label="Paid money per day on this page"></canvas>
+                <div class="ad-amchart" data-chart="@trendChart" role="img" aria-label="Paid money per day on this page"></div>
             </div>
         }
     </section>
@@ -180,7 +180,9 @@ else
 }
 
 @section Scripts {
-    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/index.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/xy.js" asp-append-version="true" defer></script>
+    <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-refund.js" asp-append-version="true" defer></script>
 }
