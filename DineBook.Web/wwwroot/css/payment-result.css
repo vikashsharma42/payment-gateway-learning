@@ -1,0 +1,94 @@
+/* Payment status page. Uses the site tokens from site.css. Tones: success, muted, danger, warning. */
+
+.pr {
+  --pr-tone: var(--warning);
+  --pr-tone-soft: var(--subtle);
+  max-width: 34rem;
+  margin: 1.5rem auto 0;
+  padding: 2rem 1.75rem 1.75rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--pr-tone);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  animation: pr-in 0.45s ease both;
+}
+.pr-success { --pr-tone: var(--success); --pr-tone-soft: rgba(47, 133, 90, 0.12); }
+.pr-muted { --pr-tone: var(--muted); --pr-tone-soft: var(--subtle); }
+.pr-danger { --pr-tone: var(--danger); --pr-tone-soft: rgba(180, 60, 60, 0.1); }
+.pr-warning { --pr-tone: var(--warning); --pr-tone-soft: rgba(200, 140, 30, 0.14); }
+
+.pr-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: var(--pr-tone-soft);
+  color: var(--pr-tone);
+  font-size: 2rem;
+  font-weight: 700;
+  animation: pr-pop 0.5s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: 0.1s;
+}
+.pr-headline { margin: 0 0 6px; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+.pr-detail { margin: 0 auto; max-width: 26rem; color: var(--muted-strong); }
+
+.pr-amount {
+  margin: 1.25rem 0 1rem;
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Receipt facts */
+.pr-facts {
+  margin: 0 0 1.25rem;
+  padding: 0.25rem 0;
+  border-top: 1px dashed var(--line-strong);
+  border-bottom: 1px dashed var(--line-strong);
+  text-align: left;
+}
+.pr-facts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.pr-facts > div:last-child { border-bottom: 0; }
+.pr-facts dt { margin: 0; font-size: 0.88rem; color: var(--muted-strong); }
+.pr-facts dd { margin: 0; text-align: right; color: var(--ink); overflow-wrap: anywhere; }
+.pr-status-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--pr-tone-soft);
+  color: var(--pr-tone);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.pr-actions { display: grid; gap: 10px; }
+.pr-actions .btn { width: 100%; }
+
+@keyframes pr-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pr-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 575.98px) {
+  .pr { padding: 1.5rem 1.1rem 1.25rem; }
+  .pr-headline { font-size: 1.35rem; }
+  .pr-amount { font-size: 2rem; }
+  .pr-facts > div { flex-direction: column; gap: 2px; }
+  .pr-facts dd { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr, .pr-badge { animation: none; }
+}

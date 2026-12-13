@@ -108,17 +108,26 @@ namespace DineBook.Domain.Entities
 
         internal void SetCategoryName(string categoryName) => Category = categoryName;
 
+        // ImageUrl is NOT NULL in the database, so a dish without a photo uses the placeholder image
+        public const string PlaceholderImageUrl = "/img/dishes/default.webp";
+
         private static string NormalizeImage(string imageUrl)
         {
             var value = (imageUrl ?? string.Empty).Trim();
             DomainValidation<string>.Ensure(value, nameof(imageUrl)).HasMaxLength(100);
 
-            return value.Length == 0 ? null : value;
+            return value.Length == 0 ? PlaceholderImageUrl : value;
         }
 
-        private static void EnsurePrice(decimal price) =>
+        private static void EnsurePrice(decimal price)
+        {
             DomainValidation<decimal>.Ensure(price)
                 .IsGreaterThan(0m, "Price must be greater than zero and at most 100000.")
                 .IsLessThanOrEqualTo(100000m, "Price must be greater than zero and at most 100000.");
+
+            // Whole paise: order lines then never need rounding that the bill does not show
+            DomainValidation<bool>.Ensure(price == decimal.Round(price, 2, MidpointRounding.AwayFromZero))
+                .IsTrue("Price can have at most 2 decimal places.");
+        }
     }
 }

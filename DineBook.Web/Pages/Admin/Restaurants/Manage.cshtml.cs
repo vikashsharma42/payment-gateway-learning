@@ -53,6 +53,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public IReadOnlyList<MenuItem> Menu { get; private set; } = Array.Empty<MenuItem>();
 
+        public IReadOnlyList<MenuCategory> Categories { get; private set; } = Array.Empty<MenuCategory>();
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
@@ -67,7 +69,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check the location details and try again.");
+                ToastError("Check the location details, then try again.");
                 return await ReloadAsync(ct);
             }
 
@@ -75,7 +77,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             {
                 var location = await _admin.AddLocationAsync(Id, new AddLocationRequest(
                     NewLocation.Name, NewLocation.Street, NewLocation.City, NewLocation.State,
-                    NewLocation.Country, NewLocation.ZipCode, NewLocation.Phone), ct);
+                    NewLocation.Country, NewLocation.ZipCode, NewLocation.Phone, NewLocation.Email,
+                    NewLocation.Settings.ToPolicy()), ct);
 
                 ToastSuccess($"{location.Name} added. Add its tables next.");
                 return RedirectToPage(new { id = Id, locationId = location.Id });
@@ -87,17 +90,124 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             }
         }
 
-        public async Task<IActionResult> OnPostSetLocationActiveAsync(long targetLocationId, bool active, CancellationToken ct)
+        public async Task<IActionResult> OnPostSetRestaurantActiveAsync(bool active, CancellationToken ct)
         {
             try
             {
-                await _admin.SetLocationActiveAsync(Id, targetLocationId, active, ct);
-                ToastSuccess(active ? "Location reopened." : "Location closed for staff and new bookings.");
+                await _admin.SetRestaurantActiveAsync(Id, active, ct);
+                ToastSuccess(active ? "Restaurant is open." : "Restaurant is closed. Guests cannot book until it is reopened.");
             }
             catch (DomainException ex)
             {
                 ToastError(ex.Message);
             }
+
+            return RedirectToPage(new { id = Id });
+        }
+
+        public async Task<IActionResult> OnPostUpdateLocationContactAsync(long targetLocationId, string phone, string email, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.UpdateLocationContactAsync(Id, targetLocationId, phone, email, ct);
+                ToastSuccess("Location contact details saved.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id, locationId = targetLocationId });
+        }
+
+        // Phone and description shown to guests (admin only)
+        public async Task<IActionResult> OnPostSaveDetailsAsync(string phone, string description, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+            {
+                ToastError("Enter a phone number.");
+                return RedirectToPage(new { id = Id });
+            }
+
+            try
+            {
+                await _admin.UpdateDetailsAsync(Id, phone, description ?? string.Empty, ct);
+                ToastSuccess("Restaurant details saved.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+            return RedirectToPage(new { id = Id });
+        }
+
+        // The restaurant's sandbox and production Cashfree keys, and which one takes payments.
+        public async Task<IActionResult> OnPostSetPaymentAccountAsync(
+            string cashfreeEnvironment, string sandboxAppId, string sandboxSecretKey,
+            string productionAppId, string productionSecretKey, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.SetPaymentAccountAsync(Id, new PaymentAccountRequest(
+                    cashfreeEnvironment, sandboxAppId, sandboxSecretKey, productionAppId, productionSecretKey), ct);
+                ToastSuccess("Payment account saved. Secret keys are stored encrypted and are not shown again.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+            return RedirectToPage(new { id = Id });
+        }
+
+        public async Task<IActionResult> OnPostSetOwnerAsync(string ownerName, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.SetOwnerNameAsync(Id, ownerName, ct);
+                ToastSuccess("Owner name saved.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id });
+        }
+
+        public async Task<IActionResult> OnPostSetDefaultLocationAsync(long targetLocationId, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.SetDefaultLocationAsync(Id, targetLocationId, ct);
+                ToastSuccess("Default location updated.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id, locationId = targetLocationId });
+        }
+
+        public async Task<IActionResult> OnPostChangeLocationSlugAsync(long targetLocationId, string slug, CancellationToken ct)
+        {
+            try
+            {
+                await _admin.ChangeLocationSlugAsync(Id, targetLocationId, (slug ?? string.Empty).Trim().ToLowerInvariant(), ct);
+                ToastSuccess("Web address saved.");
+            }
+            catch (DomainException ex)
+            {
+                ToastError(ex.Message);
+            }
+
+            return RedirectToPage(new { id = Id, locationId = targetLocationId });
+        }
+
+        public async Task<IActionResult> OnPostSetLocationActiveAsync(long targetLocationId, bool active, CancellationToken ct)
+        {
+            await _admin.SetLocationActiveAsync(Id, targetLocationId, active, ct);
+            ToastSuccess(active ? "Location reopened." : "Location closed for staff and new bookings.");
 
             return RedirectToPage(new { id = Id, locationId = targetLocationId });
         }
@@ -108,19 +218,12 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check the table details and try again.");
+                ToastError("Check the table details, then try again.");
                 return await ReloadAsync(ct);
             }
 
-            try
-            {
-                await _admin.AddTableAsync(Id, LocationId, NewTable.TableLabel.Trim(), NewTable.TableCapacity, ct);
-                ToastSuccess($"Table {NewTable.TableLabel.Trim()} added.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _admin.AddTableAsync(Id, LocationId, NewTable.TableLabel.Trim(), NewTable.TableCapacity, ct);
+            ToastSuccess($"Table {NewTable.TableLabel.Trim()} added.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }
@@ -131,19 +234,12 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check the menu item details and try again.");
+                ToastError("Check the menu item details, then try again.");
                 return await ReloadAsync(ct);
             }
 
-            try
-            {
-                await _admin.AddMenuItemAsync(Id, LocationId, NewItem.ItemName, NewItem.ItemDescription, NewItem.ItemCategory, NewItem.ItemPrice, ct);
-                ToastSuccess($"{NewItem.ItemName.Trim()} added to the menu.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _admin.AddMenuItemAsync(Id, LocationId, NewItem.ItemName, NewItem.ItemDescription, NewItem.ItemCategory, NewItem.ItemPrice, ct);
+            ToastSuccess($"{NewItem.ItemName.Trim()} added to the menu.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }
@@ -152,30 +248,59 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             ValidateOnly("Rates");
 
-            try
+            // An empty box would otherwise be saved as zero
+            if (!ModelState.IsValid)
             {
-                await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
-                ToastSuccess("Charges saved. New bills at this restaurant use these rates.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
+                ToastError("Enter both charges.");
+                return await ReloadAsync(ct);
             }
 
+            await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
+            ToastSuccess("Charges saved. New bills at this restaurant use these rates.");
+
+            return RedirectToPage(new { id = Id, locationId = LocationId });
+        }
+
+        public async Task<IActionResult> OnPostAddCategoryAsync(string categoryName, CancellationToken ct)
+        {
+            ModelState.Clear();
+            await _admin.AddMenuCategoryAsync(Id, LocationId, categoryName, ct);
+            ToastSuccess("Category added.");
+
+            return RedirectToPage(new { id = Id, locationId = LocationId });
+        }
+
+        public async Task<IActionResult> OnPostRenameCategoryAsync(long categoryId, string categoryName, CancellationToken ct)
+        {
+            ModelState.Clear();
+            await _admin.RenameMenuCategoryAsync(Id, categoryId, categoryName, ct);
+            ToastSuccess("Category renamed.");
+
+            return RedirectToPage(new { id = Id, locationId = LocationId });
+        }
+
+        // Name, description and price of a dish, and optionally another category. The photo is kept.
+        public async Task<IActionResult> OnPostUpdateItemAsync(long itemId, string name, string description, decimal price, long? categoryId, CancellationToken ct)
+        {
+            // A price that is not a number binds as zero, which the domain refuses
+            ModelState.Clear();
+
+            var item = (await _admin.GetMenuAsync(Id, LocationId, ct)).FirstOrDefault(i => i.Id == itemId)
+                ?? throw new DomainException("That dish is not on this location's menu.");
+
+            await _admin.UpdateMenuItemAsync(Id, itemId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(), price, item.ImageUrl, ct);
+
+            if (categoryId is long target && target != item.MenuCategoryId)
+                await _admin.MoveMenuItemAsync(Id, itemId, target, ct);
+
+            ToastSuccess("Dish saved.");
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }
 
         public async Task<IActionResult> OnPostToggleItemAsync(long itemId, bool available, CancellationToken ct)
         {
-            try
-            {
-                await _admin.SetMenuItemAvailabilityAsync(itemId, available, ct);
-                ToastSuccess(available ? "Item is available again." : "Item hidden from customers.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _admin.SetMenuItemAvailabilityAsync(itemId, available, ct);
+            ToastSuccess(available ? "Item is available again." : "Item hidden from customers.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
         }
@@ -211,6 +336,10 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             Menu = SelectedLocation is null
                 ? Array.Empty<MenuItem>()
                 : await _admin.GetMenuAsync(Id, SelectedLocation.Id, ct);
+
+            Categories = SelectedLocation is null
+                ? Array.Empty<MenuCategory>()
+                : await _admin.GetMenuCategoriesAsync(Id, SelectedLocation.Id, ct);
             return true;
         }
     }

@@ -1,10 +1,15 @@
+using DineBook.Application.Paging;
+using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,13 +19,62 @@ namespace DineBook.Application.Services
     public sealed class RestaurantAdminService : IRestaurantAdminService
     {
         private readonly ApplicationDbContext _db;
+        private readonly IPaymentSecretProtector _secrets;
 
-        public RestaurantAdminService(ApplicationDbContext db)
+        public RestaurantAdminService(ApplicationDbContext db, IPaymentSecretProtector secrets)
         {
             _db = db;
+            _secrets = secrets;
         }
 
+        public Task<PagedResult<Restaurant>> SearchRestaurantsAsync(string search, string sort, bool descending, int page, int pageSize, CancellationToken ct = default)
+        {
+            var query = _db.Restaurants.AsNoTracking()
+                .Include(r => r.Locations)
+                .AsSplitQuery()
+                .AsQueryable();
+
+            var term = (search ?? string.Empty).Trim();
+            if (term.Length > 0)
+            {
+                query = query.Where(r =>
+                    r.Name.Contains(term) ||
+                    r.OwnerName.Contains(term) ||
+                    r.Email.Contains(term) ||
+                    r.Phone.Contains(term));
+            }
+
+            var ordered = sort switch
+            {
+                "owner" => descending ? query.OrderByDescending(r => r.OwnerName) : query.OrderBy(r => r.OwnerName),
+                "status" => descending ? query.OrderByDescending(r => r.Status) : query.OrderBy(r => r.Status),
+                "environment" => descending ? query.OrderByDescending(r => r.CashfreeEnvironment) : query.OrderBy(r => r.CashfreeEnvironment),
+                _ => descending ? query.OrderByDescending(r => r.Name) : query.OrderBy(r => r.Name),
+            };
+
+            return ordered.ThenBy(r => r.Id).ToPagedAsync(page, pageSize, ct);
+        }
+
+        // The restaurant, its first location, tables and menu are saved together, or not at all
         public async Task<Restaurant> CreateRestaurantAsync(CreateRestaurantRequest request, CancellationToken ct = default)
+        {
+            var strategy = _db.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = _db.Database.IsRelational()
+                    ? await _db.Database.BeginTransactionAsync(ct)
+                    : null;
+
+                var restaurant = await CreateRestaurantCoreAsync(request, ct);
+
+                if (transaction is not null)
+                    await transaction.CommitAsync(ct);
+
+                return restaurant;
+            });
+        }
+
+        private async Task<Restaurant> CreateRestaurantCoreAsync(CreateRestaurantRequest request, CancellationToken ct)
         {
             var name = (request.Name ?? string.Empty).Trim();
 
@@ -30,22 +84,112 @@ namespace DineBook.Application.Services
             // Name, address and time rules are checked by the domain objects
             var restaurant = new Restaurant(name, request.OpensAt, request.ClosesAt);
 
-            // The URL slug must be unique. If the name's slug is taken, use the next free number ("spice-garden-2").
-            var baseSlug = restaurant.Slug;
-            var slug = baseSlug;
-            for (var number = 2; await _db.Restaurants.AnyAsync(r => r.Slug == slug, ct); number++)
+            // A web address the admin chose must be free. Otherwise the URL slug is made from the name, and a taken one gets the next free number ("spice-garden-2").
+            var chosenSlug = (request.Slug ?? string.Empty).Trim().ToLowerInvariant();
+            if (chosenSlug.Length > 0)
             {
-                slug = RestaurantSlug.WithSuffix(baseSlug, number);
+                if (await _db.Restaurants.AnyAsync(r => r.Slug == chosenSlug, ct))
+                    throw new DomainException("Another restaurant already uses this web address.");
+                restaurant.UseSlug(chosenSlug);
             }
-            restaurant.UseSlug(slug);
+            else
+            {
+                var baseSlug = restaurant.Slug;
+                var slug = baseSlug;
+                for (var number = 2; await _db.Restaurants.AnyAsync(r => r.Slug == slug, ct); number++)
+                {
+                    slug = RestaurantSlug.WithSuffix(baseSlug, number);
+                }
+                restaurant.UseSlug(slug);
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.TaxType))
+                restaurant.SetTaxType(request.TaxType);
+            if (!request.IsOpen)
+                restaurant.Deactivate();
+
+            restaurant.SetOwnerName(request.OwnerName);
+            restaurant.UpdateDetails(request.Phone, request.Description, request.Email);
+            restaurant.UpdateCharges(request.TaxPercent ?? Restaurant.DefaultTaxPercent, request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee);
+            restaurant.SetFeatures(request.Cuisines, request.Amenities, request.PaymentMethods);
+            ApplyPaymentAccount(restaurant, request.PaymentAccount);
 
             var address = CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode);
-            restaurant.AddLocation(new Location(request.LocationName, address, request.Phone));
+            restaurant.AddLocation(new Location(request.LocationName, address, request.LocationPhone, request.LocationEmail, request.LocationSlug), request.LocationPolicy);
+
+            if (request.Tables is null || request.Tables.Count == 0)
+                throw new DomainException("Add at least one table to the first location.");
 
             _db.Restaurants.Add(restaurant);
             await _db.SaveChangesAsync(ct);
 
+            // The location has its id now: add its tables, then its menu (categories first, so the dishes can point at them)
+            var locationId = restaurant.Locations.Single().Id;
+
+            foreach (var table in request.Tables)
+                restaurant.AddTable(locationId, new Table(table.Label, table.Capacity, table.IsPrivateDining));
+            await _db.SaveChangesAsync(ct);
+
+            var dishes = request.Menu ?? Array.Empty<NewMenuDishRequest>();
+            var categoryNames = dishes
+                .Select(d => (d.Category ?? string.Empty).Trim())
+                .Where(c => c.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+            foreach (var categoryName in categoryNames)
+                restaurant.AddMenuCategory(locationId, new MenuCategory(categoryName));
+            await _db.SaveChangesAsync(ct);
+
+            foreach (var dish in dishes)
+            {
+                var categoryName = (dish.Category ?? string.Empty).Trim();
+                long? categoryId = categoryName.Length == 0
+                    ? null
+                    : restaurant.MenuCategories.First(c => string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase)).Id;
+                restaurant.AddMenuItem(locationId, categoryId, new MenuItem(dish.Name, dish.Description, dish.Price));
+            }
+            await _db.SaveChangesAsync(ct);
+
             return restaurant;
+        }
+
+        public async Task SetPaymentAccountAsync(long restaurantId, PaymentAccountRequest account, CancellationToken ct = default)
+        {
+            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            ApplyPaymentAccount(restaurant, account);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        private void ApplyPaymentAccount(Restaurant restaurant, PaymentAccountRequest account)
+        {
+            if (account is null)
+                throw new DomainException("A Cashfree payment account is required.");
+
+            ApplyKeys(restaurant, Restaurant.SandboxEnvironment, account.SandboxAppId, account.SandboxSecretKey);
+            ApplyKeys(restaurant, Restaurant.ProductionEnvironment, account.ProductionAppId, account.ProductionSecretKey);
+            restaurant.UseCashfreeEnvironment(account.Environment);
+        }
+
+        // The secret is encrypted here, so only the encrypted text is stored. A blank secret keeps the saved keys.
+        private void ApplyKeys(Restaurant restaurant, string environment, string appId, string secretKey)
+        {
+            var id = (appId ?? string.Empty).Trim();
+            var secret = (secretKey ?? string.Empty).Trim();
+
+            if (secret.Length == 0)
+            {
+                // A new restaurant must have both app id and secret key for each environment.
+                if (id.Length == 0 && !restaurant.HasCashfreeKeys(environment))
+                    throw new DomainException($"Enter the {environment} app id and secret key.");
+
+                if (id.Length == 0 || string.Equals(id, restaurant.CashfreeAppIdFor(environment), StringComparison.Ordinal))
+                    return;
+
+                throw new DomainException($"Enter the {environment} secret key for this app id.");
+            }
+
+            restaurant.SetCashfreeKeys(environment, id, _secrets.Protect(secret));
         }
 
         public async Task SetRestaurantActiveAsync(long restaurantId, bool active, CancellationToken ct = default)
@@ -65,8 +209,8 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            var location = new Location(request.Name, CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode), request.Phone);
-            restaurant.AddLocation(location);
+            var location = new Location(request.Name, CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode), request.Phone, request.Email);
+            restaurant.AddLocation(location, request.Policy);
             await _db.SaveChangesAsync(ct);
 
             return location;
@@ -80,12 +224,28 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        public async Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default)
+        {
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+            restaurant.UpdateLocationContact(locationId, phone, email);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task SetOwnerNameAsync(long restaurantId, string ownerName, CancellationToken ct = default)
+        {
+            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            restaurant.SetOwnerName(ownerName);
+            await _db.SaveChangesAsync(ct);
+        }
+
         public async Task UpdateDetailsAsync(long restaurantId, string phone, string description, CancellationToken ct = default)
         {
             var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            restaurant.UpdateDetails(phone, description);
+            restaurant.UpdateDetails(phone, description, restaurant.Email);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -108,6 +268,35 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
 
             return table;
+        }
+
+        public async Task<Table> AddPrivateDiningRoomAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default)
+        {
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+
+            // A private room can seat any number up to the maximum, so it is not limited to the location's table sizes
+            var table = new Table(label, capacity, isPrivateDining: true);
+            restaurant.AddTable(locationId, table);
+            await _db.SaveChangesAsync(ct);
+
+            return table;
+        }
+
+        public async Task SetLocationBookingPolicyAsync(long restaurantId, long locationId, LocationBookingPolicy policy, CancellationToken ct = default)
+        {
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+
+            restaurant.SetLocationBookingPolicy(locationId, policy);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task SetTablePrivateDiningAsync(long restaurantId, long tableId, bool isPrivateDining, CancellationToken ct = default)
+        {
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+
+            restaurant.SetTablePrivateDining(tableId, isPrivateDining);
+            await EnsureBookingsFitTableAsync(restaurantId, tableId, restaurant.Tables.First(t => t.Id == tableId).Capacity, isPrivateDining, ct);
+            await _db.SaveChangesAsync(ct);
         }
 
         public async Task RenameTableAsync(long restaurantId, long tableId, string label, CancellationToken ct = default)
@@ -146,11 +335,11 @@ namespace DineBook.Application.Services
 
         public async Task ChangeTableCapacityAsync(long restaurantId, long tableId, int capacity, CancellationToken ct = default)
         {
-            var table = await _db.Tables
-                .FirstOrDefaultAsync(t => t.Id == tableId && t.RestaurantId == restaurantId, ct)
-                ?? throw new DomainException("Table not found.");
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            table.ChangeCapacity(capacity);
+            // The restaurant checks the size against the table's location
+            restaurant.ChangeTableCapacity(tableId, capacity);
+            await EnsureBookingsFitTableAsync(restaurantId, tableId, capacity, restaurant.Tables.First(t => t.Id == tableId).IsPrivateDining, ct);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -166,11 +355,33 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        public async Task UpdateHoursAsync(long restaurantId, TimeOnly opensAt, TimeOnly closesAt, CancellationToken ct = default)
+        {
+            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            restaurant.ChangeHours(opensAt, closesAt);
+            await _db.SaveChangesAsync(ct);
+        }
+
         public async Task RemoveTableAsync(long restaurantId, long tableId, CancellationToken ct = default)
         {
             var table = await _db.Tables
                 .FirstOrDefaultAsync(t => t.Id == tableId && t.RestaurantId == restaurantId, ct)
                 ?? throw new DomainException("Table not found.");
+
+            // A booking keeps its table, so a table with bookings that have not finished cannot be removed.
+            // A day of margin covers bookings still on their way to being seated, and the restaurant's own timezone.
+            var from = DateTime.UtcNow.AddDays(-1);
+            var hasOpenBookings = await _db.Reservations.AsNoTracking().AnyAsync(r =>
+                r.RestaurantId == restaurantId
+                && r.StartsAt >= from
+                && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
+                    || r.Status == ReservationStatus.PendingPayment || r.Status == ReservationStatus.AwaitingManagerConfirmation)
+                && r.HeldTables.Any(h => h.TableId == tableId), ct);
+
+            if (hasOpenBookings)
+                throw new DomainException($"Table {table.Label} has bookings that are not finished. Move them to another table before removing it.");
 
             table.Delete();
             await _db.SaveChangesAsync(ct);
@@ -186,11 +397,61 @@ namespace DineBook.Application.Services
                 .ToListAsync(ct);
         }
 
+        public async Task<IReadOnlyList<MenuCategory>> GetMenuCategoriesAsync(long restaurantId, long locationId, CancellationToken ct = default)
+        {
+            return await _db.MenuCategories.AsNoTracking()
+                .Where(c => c.RestaurantId == restaurantId && c.LocationId == locationId)
+                .OrderBy(c => c.Name)
+                .ToListAsync(ct);
+        }
+
+        public async Task AddMenuCategoryAsync(long restaurantId, long locationId, string name, CancellationToken ct = default)
+        {
+            var restaurant = await LoadMenuAsync(restaurantId, ct);
+
+            // The domain checks the name, the location and that the name is new there
+            restaurant.AddMenuCategory(locationId, new MenuCategory(name));
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task RenameMenuCategoryAsync(long restaurantId, long categoryId, string name, CancellationToken ct = default)
+        {
+            var restaurant = await LoadMenuAsync(restaurantId, ct);
+            var category = restaurant.MenuCategories.FirstOrDefault(c => c.Id == categoryId)
+                ?? throw new DomainException("Menu category not found.");
+
+            var newName = (name ?? string.Empty).Trim();
+            if (restaurant.MenuCategories.Any(c => c.Id != category.Id && c.LocationId == category.LocationId
+                    && string.Equals(c.Name, newName, System.StringComparison.OrdinalIgnoreCase)))
+                throw new DomainException("This location already has a category with this name.");
+
+            category.Rename(newName);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task MoveMenuItemAsync(long restaurantId, long menuItemId, long categoryId, CancellationToken ct = default)
+        {
+            var restaurant = await LoadMenuAsync(restaurantId, ct);
+
+            restaurant.MoveMenuItem(menuItemId, categoryId);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        // The restaurant with its locations, categories and dishes, for category changes
+        private async Task<Restaurant> LoadMenuAsync(long restaurantId, CancellationToken ct) =>
+            await _db.Restaurants
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.MenuCategories).ThenInclude(c => c.MenuItems)
+                .Include(r => r.MenuItems)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
+            ?? throw new DomainException("Restaurant not found.");
+
         public async Task<MenuItem> AddMenuItemAsync(
             long restaurantId, long locationId, string name, string description, string category, decimal price,
             CancellationToken ct = default)
         {
-            var restaurant = await _db.Restaurants.Include(r => r.Locations).Include(r => r.MenuCategories)
+            var restaurant = await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules).Include(r => r.MenuCategories)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
@@ -246,9 +507,33 @@ namespace DineBook.Application.Services
             Address.Create(street, city, state, country, zipCode);
 
         private async Task<Restaurant> LoadRestaurantAsync(long restaurantId, CancellationToken ct) =>
-            await _db.Restaurants.Include(r => r.Locations).Include(r => r.Tables)
+            await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules).Include(r => r.Tables)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
             ?? throw new DomainException("Restaurant not found.");
+
+        // Bookings still to come on this table must fit it after the change: their party size, and the kind of room they need.
+        // Bookings from the last two days are checked too, because a seated or unfinished party may still be there.
+        private async Task EnsureBookingsFitTableAsync(long restaurantId, long tableId, int capacity, bool isPrivateDining, CancellationToken ct)
+        {
+            var since = DateTime.UtcNow.AddDays(-2);
+            var bookings = await _db.Reservations.AsNoTracking()
+                .Where(r => r.RestaurantId == restaurantId && r.StartsAt >= since
+                            && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.PendingPayment
+                                || r.Status == ReservationStatus.AwaitingManagerConfirmation || r.Status == ReservationStatus.Seated)
+                            && r.HeldTables.Any(h => h.TableId == tableId))
+                .Select(r => new { r.Code, r.Guests, r.Kind, r.StartsAt })
+                .ToListAsync(ct);
+
+            foreach (var booking in bookings)
+            {
+                var when = booking.StartsAt.ToString("d MMM HH:mm", CultureInfo.InvariantCulture);
+                if (booking.Guests > capacity)
+                    throw new DomainException($"Booking {booking.Code} on {when} has {booking.Guests} guests, more than this table would seat. Move that booking first.");
+
+                if ((booking.Kind == ReservationKind.FamilyParty) != isPrivateDining)
+                    throw new DomainException($"Booking {booking.Code} on {when} needs {(booking.Kind == ReservationKind.FamilyParty ? "a private dining room" : "a standard table")}. Move that booking first.");
+            }
+        }
 
         private async Task<MenuItem> FindMenuItemAsync(long menuItemId, CancellationToken ct) =>
             await _db.MenuItems.FirstOrDefaultAsync(m => m.Id == menuItemId, ct)

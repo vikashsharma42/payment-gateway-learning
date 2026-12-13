@@ -1,0 +1,1207 @@
+# Changelog
+
+> Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
+
+## Build timing rule and .NET SDK (2026-12-13)
+
+- **Built:** No. **Tested:** No. Docs only.
+- **Changed:** `docs/agents.md` adds "Build timing": builds use IST; an agent builds when the time is before 19:00 IST and not at or after it. The build bullet now points to that section.
+- **Note:** the .NET 11 SDK (conda-forge `dotnet-sdk` 11.0.100) is installed in the agent sandbox. Restore failed because `api.nuget.org` and `globalcdn.nuget.org` are blocked, so no build has run.
+
+## Super Admin visual theme (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** the Super Admin area (`/Admin/*`) follows the Super Admin Panel showcase: terracotta sidebar with white icons and a white pill for the active item, peach page background, white top bar with a search field, rounded cards, white KPI cards with tinted icon chips, light table headers with pill status badges, and underline tabs.
+- **Added:** `wwwroot/css/admin-theme.css`, loaded only when `body.admin-shell` is set (from `_Layout.cshtml`, after `chrome.css`).
+- **Added:** a search field in the admin top bar (`_Layout.cshtml`). It is visual only and does not search yet.
+- **Not changed:** markup, class names, handlers, routes and the sidebar's menu items. Manager, Staff and customer pages are not affected.
+- **Schema:** none.
+
+## New restaurant wizard layout (2026-12-13)
+
+- **Built:** No. **Tested:** No. The markup was previewed in a browser with the real CSS and JavaScript, not through Razor.
+- **Changed:** `/Admin/Restaurants/New` has a line stepper, section headers with icons, a three-column step 1, an open switch, a description counter, and a photo with a Restaurant Features panel that lists what is ticked. Tax type is a list (GST, VAT).
+- **Fixed:** selectors in `chrome.css` applied sidebar colours and padding to the whole Admin page body (white default text). The Admin sidebar looks as before.
+- **Added:** `wwwroot/img/restaurant/wizard-dining.webp`, a `star` icon.
+- **Changed:** both phone fields use the country code picker from Registration. Numbers are saved with the code (`+919876543210`), and a wrong digit count is shown under its field.
+- **Changed:** `phone-field.js` also sets up pickers after in-app navigation.
+- **Removed:** the restaurant and location web address (slug) fields from the wizard. The backend makes both from the names and adds `-2`, `-3` when taken. An admin can no longer choose one here.
+- **Schema:** none.
+
+## Payments, infrastructure and email review fixes (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Fixed:** the webhook checks the order currency as well as the amount.
+- **Fixed:** a webhook payment that cannot be recorded returns an error, so Cashfree sends it again. It returned success before, so the payment was lost until a status check.
+- **Fixed:** deposit refunds that Cashfree leaves pending are asked again by the retry job, through the booking path.
+- **Fixed:** a second deposit paid on a booking that already holds one is refunded in full. Before, its money was kept and only one deposit was refunded on cancellation.
+- **Changed (policy):** a deposit is refunded minus the cancellation charge even when food was paid from it, since that food is cancelled with the booking. The code comment already said this; the code blocked it.
+- **Fixed:** an expired payment attempt for a food order still blocks adding food, because its Cashfree session stays payable. Paying the order again ends the old session.
+- **Fixed:** an order whose Cashfree session is only TERMINATION_REQUESTED is not marked failed.
+- **Fixed:** menu prices must have at most 2 decimal places, so order totals never need rounding the bill does not show.
+- **Fixed:** the payment return page checks the payment belongs to the signed-in account before it reads or ends the payment.
+- **Fixed:** the bill shows a deposit net of its refund, and no longer fails when a restaurant has no location.
+- **Fixed:** the cart computes tax and total in whole paise, rounded half up, so the total shown matches the charge.
+- **Fixed:** staff bookings and orders are no longer dropped for removed tables (soft-delete filter on the Table join).
+- **Fixed:** a fresh database starts without production Cashfree keys, using the placeholder as sandbox does.
+- **Fixed:** email is off: queued mail stays queued, not marked sent.
+- **Fixed:** an email that runs out of attempts is logged as an error.
+- **Fixed:** the email length limit is 254 characters, as the database column.
+- **Fixed:** `drop-schema.sql` refuses to run outside the DineBook database. It is still destructive and is not run.
+- **Not changed (decide or confirm):**
+  - Refund webhooks are still ignored. The retry job covers pending refunds.
+  - `Orders.IsPaid` still means "any payment paid". Blocking food changes removes the case that needed it.
+  - `PaymentPaidEmailHandler` is unregistered dead code. Not deleted, because deletion needs your confirmation.
+  - Booking confirmation renders its email when it is queued, so a view error rolls back the booking. Moving the render into the sender needs a design decision.
+  - `booking-summary.js` hard-codes the party-size labels (5 and 10).
+  - EF delete behaviour (Cascade) differs from SQL (NO ACTION) on five tables. No code deletes those rows.
+  - Deposit as a percentage per person by party size: not changed (see the earlier entry).
+- **Schema:** none.
+
+## Bug fixes: bookings, accounts, payments, sign-in (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Fixed:** a party above the online limit (`LargeParty`) waits for the restaurant to confirm it. It was confirmed at once before, so the manager's Confirm and Decline never ran.
+- **Fixed:** the overlap look-back uses the maximum booking length (300 minutes), not the current default duration.
+- **Fixed:** a repeated booking attempt that matches a cancelled booking is refused with a clear message, not reported as booked.
+- **Fixed:** the webhook reads its body in chunks and stops at 64 KB.
+- **Fixed:** `manager`, `monitoring`, `payments`, `performance` and `telemetry` are reserved restaurant slugs.
+- **Fixed:** editing a table's seats or private-room flag checks the bookings still to come on that table (and the last two days). A change that would strand a party is refused, and the message names the booking.
+- **Fixed:** a no-show can be recorded only after the booking's start time.
+- **Changed:** seating refuses a table while another party is seated at it, whatever the booking times. The table is freed when that party is completed, or 3 hours after that party's booking ends (`ReservationRules.StaleSeatingGrace`), so a party never completed cannot block its table all day.
+- **Fixed:** the change-booking form no longer hard-codes 1 to 10 guests. The location's online limit decides.
+- **Fixed:** Admin > Users has Turn on / Turn off. An admin cannot turn off their own account. Each signed-in request re-reads the account, so a turned-off account, or one whose role or restaurant changed, is signed out at once. This adds one query per signed-in request.
+- **Fixed:** the payment result page shows the booking code only to the signed-in account that made the booking.
+- **Fixed:** an admin refund of a payment already partly refunded is refused. Concurrent refund requests store one refund id.
+- **Fixed:** the live email check is limited to 60 requests a minute per address (`emailcheck`).
+- **Unchanged:** sign-in lockout stays as it was: 5 failed sign-ins lock an account for 15 minutes from any address. This means one person can lock out another account. Chosen by the developer.
+- **Fixed:** signing in to an unknown email does the same hashing work as a real account.
+- **Changed:** new password hashes use 600,000 PBKDF2 iterations. The count is stored in each hash, so existing hashes still verify and need no schema change.
+- **Open:** deposit as a percentage per person by party size. The current model has a flat amount per guest band, so a per-person percentage needs a new per-person field and a conversion of existing rules. Not changed. Large parties still take no deposit.
+- **Not checked by rendering:** the Admin > Users turn on / off button was checked by reading the markup only. The project was not built.
+- **Schema:** none.
+
+## My dining: shorter booking cards (2026-12-12)
+- The bill summary on each booking is collapsed by default. Its total shows in the header row, and Show/Hide expands the rows.
+- Built: No. Tested: No.
+
+## Customer header: My dining link on pages without a restaurant (2026-12-12)
+- Signed-in customers on pages with no restaurant (for example My dining) now see a My dining link in the header, and the DineBook logo goes to My dining.
+- Built: No. Tested: No.
+
+## Admin and staff layout: sidebar runs full height (2026-12-12)
+- The footer for admin, manager and staff pages moved inside the content column, so it no longer sits below the sidebar and the dark sidebar reaches the bottom of the page.
+- Customer and anonymous pages keep their footer unchanged.
+- Built: No. Tested: No.
+
+## Seeder: both Cashfree key pairs for sample restaurants (2026-12-12)
+- Sample restaurants now always get a sandbox and a production app id and secret key, because the four key columns are NOT NULL. Without user-secrets a placeholder is used, as for sandbox.
+- Set Cashfree:Production:AppId and Cashfree:Production:SecretKey in user-secrets (and the Sandbox pair) to take real test payments locally.
+- Built: No. Tested: No.
+
+## Database: Cashfree key columns NOT NULL (2026-12-12)
+- dbo.Restaurant: CashfreeSandboxAppId, CashfreeSandboxSecretKeyEncrypted, CashfreeProductionAppId and CashfreeProductionSecretKeyEncrypted are NOT NULL in ddd-domain-migration.sql (fresh create) and in RestaurantConfiguration (EF IsRequired).
+- New upgrade script DB-Schema/restaurant-cashfree-keys-notnull.sql. It stops, changing nothing, if any restaurant has a blank or missing key. It has not been run against any database.
+- restaurant-payment-account-notnull.sql is out of date (it names columns that no longer exist); not changed, do not run it.
+- Built: No. Tested: No.
+
+## Restaurant create: both Cashfree key pairs required (2026-12-12)
+- Creating a restaurant now needs the sandbox and the production app ID and secret key. Editing keeps the saved keys when a field is left blank.
+- Service (RestaurantAdminService): a new restaurant with a blank key pair fails with "Enter the {environment} app id and secret key."
+- wizard.js: all four Cashfree key fields are required in the browser. node --check passed.
+- Built: No. Tested: No.
+
+## Restaurant wizard: Cashfree secret keys in review (2026-12-12)
+- Review step now lists the sandbox and production secret keys as "Entered (hidden)" or "Not entered". The secret values are never shown.
+- wizard.js passes node --check.
+- Built: No. Tested: No.
+
+## Display text in bill, email and pages: wording (2026-12-12)
+- Bill PDF and web pages: clearer labels ("Payments received so far", "Paid from booking advance", "Transaction reference", "Not yet received from the payment gateway", "Not yet assigned", empty-state lines).
+- Emails: subjects reworded ("Your refund for order ... has been issued", "We have received your payment for order ...").
+- Left unchanged on purpose: payment-status strings compared in code, stored values (booking advance label, restaurant feature names), refund reason sent to Cashfree, URLs, SQL, headers, format strings, identifiers.
+- Built: No. Tested: No.
+
+## Backend and UI messages: full wording sweep (2026-12-12)
+- Removed informal "Sorry, ..." wording from booking, table and private-dining messages (Application, Web and Payments).
+- Reworded booking party-type, unknown booking type, customer-details and pending-payment messages.
+- Swept the Application, Domain, Infrastructure, Payments, Pdf, Email, Common and Web projects for remaining messages; no "Sorry" wording is left in product code.
+- DineBook.Tests and DineBook.API not changed (per instruction). No test references these strings.
+- Built: No. Tested: No.
+
+## Staff, manager and customer page text: professional wording (2026-12-12)
+- Staff and manager pages: tidied hints and empty-state lines (for example "Choose a date, party size and a time", "Select a location, then add or change its dishes").
+- Customer pages: reworded booking and payment text ("Choose a date, party size and a free time", "Changes are no longer available", "Payment breakdown", "We never see or store your card details", "Place order and pay").
+- Messages, keys and logic unchanged.
+- Built: No. Tested: No.
+
+## Staff and manager pages: figure rows (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** Staff Bookings, Staff Food orders, Manager Bookings and Manager Orders: the status pills above the list are now a row of figure cards (one per status), with "Counts for this page only" under them. Staff Food orders gets a figure row for to serve, served and cancelled. Tables, action buttons, order cards and paging are unchanged.
+- **Not changed:** Staff Details (read-only information, no matching screen in the sheet), Manager Tables and Manager Menu (form-based setup pages, no matching screen in the sheet).
+- **Manual tests:** sign in as staff and manager; check the figure counts on each page against the list; check the Seat, Complete, Served and Confirm buttons still work.
+
+## Staff and manager dashboards: sheet layout (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Manager Dashboard:** the five figures are now the dashboard's figure cards (open locations, bookings today, orders to serve, tables, dishes). The four Operations and Setup link panels are replaced by one row of quick-action tiles (Bookings, Orders and payments, Tables, Menu). The bookings-by-hour chart is unchanged.
+- **Staff Dashboard:** bookings today and orders to serve are figure cards linking to their pages, with a row of quick tiles (Bookings, Orders, Details). The location switch, address and seat plan are unchanged.
+- **Not changed:** the Staff and Manager Reservations, Orders, Details, Tables and Menu pages.
+- **Manual tests:** sign in as staff and as manager; check the figures against the database, the quick tiles, the hours chart and the location switch.
+
+## Professional wording in admin page text (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** admin page text in `Pages/Admin`: the dashboard greeting, the restaurant wizard and closed-restaurant text, the refund confirmation, the administrator field notes, the monitoring and performance descriptions, and the field labels "Sandbox app ID" and "Production app ID". Button labels, headings and field names are unchanged.
+- **Not done yet:** staff, manager and customer page text.
+- **Manual tests:** open the admin dashboard, the restaurant creation page, the refund dialog and the performance page; check the new wording reads correctly.
+
+## Professional wording in frontend scripts (2026-12-12)
+
+- **Built:** No. **Tested:** No. `node --check` passed on the changed scripts: `address-select.js`, `booking-summary.js`, `form-validation.js`, `pay-deposit.js`, `wizard.js`.
+- **Changed:** user-facing messages in `wwwroot/js`: address loading and error messages (address-select.js), booking and checkout messages (booking-summary.js, pay-deposit.js), a validation message (form-validation.js), and two field labels (wizard.js: "Sandbox app ID", "Production app ID").
+- **Not changed:** functional keys such as form field names, header names and technical error text (rum.js "Script error.").
+- **Not done:** the page text in the `.cshtml` files beyond the messages already updated (headings, field labels, placeholders, button text). This is a separate pass.
+- **Manual tests:** on the booking page, trigger a missing date or time, a failed checkout, and the address lists; check the new wording shows.
+
+## Professional wording in the UI (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** success, warning and error messages (toasts and domain errors), empty-state lines and hints across the admin, staff and manager, and customer pages. Wording only; no logic, routes or amounts changed. Examples: "That payment was not found." is now "The payment could not be found."; "Please try again in a moment." is now "Try again shortly."; "Nothing here yet" is now "No reservations yet".
+- **Not changed:** the customer bill and checkout amounts, and any message that is part of a payment or security flow beyond wording.
+- **Manual tests:** trigger a few messages (wrong password, a refund, a booking, an empty list) and check the wording reads correctly on a phone width.
+
+## Remove "Remaining balance" and "Amount due" from the web pages (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Customer/Reservations.cshtml`: the "Remaining balance" row is removed from the bill. `Pages/Restaurants/OrderDetails.cshtml`: the "Remaining balance" row is removed, and the pay button reads "Pay now · amount". `Pages/Checkout.cshtml`: the "Amount due" heading reads "Payment".
+- **Not changed:** the amounts and payment logic. The same values are still calculated and charged. The PDF bill was changed in an earlier entry.
+- **Manual tests:** open a customer's reservation bill and an order's details; check neither shows balance wording, and that the Pay now button still starts a payment with the right amount. Check the checkout page heading.
+
+## Admin Payments: data table with rows-per-page (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Admin/Payments.cshtml`: the payments list is a data table again (date, restaurant, order, customer email, amount, status, refund action). A "Rows per page" picker offers 20, 50 or 100 and uses the existing paging, so the page still loads from the database in pages. The refund dialog is unchanged.
+- **Not changed:** search and sorting on this page; these would need server-side changes to the payments query.
+- **Manual tests:** open Payments; check the 50 and 100 options show more rows; check pager links keep the chosen size; check the refund dialog still opens.
+
+## Admin Security, Performance, Payments and Users: list layout (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** the tables on Security (risky addresses and recent events), Performance (daily trend, slowest and fastest pages, page rows, API requests, recent page views, recent script errors), Payments and Users are now list panels in the dashboard style. The values, the Unblock button, the refund dialog (data attributes kept), the user search and the Add user dialog are unchanged. Pagers are kept.
+- **Moved:** the dashboard card and figure styles (`ad-kpi`, `rs-*`, hero) moved from `admin-dashboard.css` to `chrome.css`, so they load on every page.
+- **Not changed:** the Performance page's own figure cards and trend styles (`performance.css`).
+- **Manual tests:** open Security, Performance, Payments and Users; check the lists show the same values as before, the Unblock and Refund buttons work, the search and Add user dialog still work, and the pagers move between pages.
+
+## Admin existing pages: new layout (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Restaurants:** the table is now a card grid (initial, name and slug, owner, open or closed and payment badges, locations and hours, Details and Edit buttons), with four summary figures for the page. Search, Add restaurant and the pager are unchanged.
+- **Payments:** four summary figures for the page (received, pending, failed, refunded) above the table. The table and refund dialog are unchanged.
+- **Users:** three summary figures for the page (on this page, active, inactive) above the search. The table and Add user dialog are unchanged.
+- **Changed:** `Pages/Admin/Restaurants/Index.cshtml`, `Pages/Admin/Payments.cshtml`, `Pages/Admin/Users/Index.cshtml`, `wwwroot/css/admin-dashboard.css` (card grid styles).
+- **Not changed:** Monitoring (Security) and Performance layouts. The summary figures count only the rows on the current page, not the whole database.
+- **Manual tests:** Restaurants on desktop and phone widths; the Edit and Details buttons; Payments refund dialog still opens; Users Add dialog and search still work.
+
+## Admin pages: Reservations, Orders, Customers, Reports, Settings (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Added:** `Pages/Admin/Reservations` (all bookings, status filter, latest 100), `Pages/Admin/Orders` (orders with status filter and to-serve, served and cancelled counts), `Pages/Admin/Customers` (customer accounts, totals, active and inactive), `Pages/Admin/Reports` (money received and paid payments for 30 days, last 7 days chart, bookings by status), `Pages/Admin/Settings` (read-only monitoring settings from configuration).
+- **Queries:** each page reads `ApplicationDbContext` directly with `AsNoTracking`. Lists are capped at 100 rows. The Reports page groups by UTC day.
+- **Changed:** `Pages/Shared/_SidebarNav.cshtml`: admin sidebar links for the new pages. Users is kept.
+- **Not included:** Settings cannot be edited in the page; a refund or a status change is not offered on the new pages. Reports show no growth percentages and no top restaurants.
+- **Manual tests:** sign in as admin and open each new page; check the status filters, the counts against the database, the empty states, and the 7-day bars.
+
+## Admin sidebar: icon-only rail when collapsed (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Shared/_SidebarNav.cshtml`: each link label is in a `side-label` span, so it can be hidden. `wwwroot/css/chrome.css`: when the admin sidebar is collapsed it becomes a 76px icon-only rail (labels and user details hidden) instead of disappearing. The "Show sidebar" button still opens it.
+- **Not changed:** the admin page layouts (Reservations, Orders, Customers, Reports and Settings are still not built; Restaurants, Payments and other pages keep their current layout).
+- **Manual tests:** on a desktop width, collapse the admin sidebar and check that icons stay visible, that the link title shows the page name on hover, and that the expand button works.
+
+## Shared admin and staff/manager page look (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Shared/_Layout.cshtml`: the staff and manager top bar shows the signed-in user, as the admin one does. `wwwroot/css/chrome.css`: the terracotta sidebar and the page look (headings, cards, table headers, buttons and badges) now apply to admin, manager and staff pages through `body.admin-shell` and `body.ops-shell`. The admin pages' markup is unchanged.
+- **Not changed:** the admin Reservations, Orders, Customers, Reports and Settings pages do not exist yet and need new pages and queries. The Security page is the existing Monitoring page. Per-page layouts (cards and tables) are not rebuilt to match the reference.
+- **Manual tests:** sign in as admin, manager and staff; check Restaurants, Payments, Users, Monitoring and Performance pages for the new colours; check the phone layout.
+
+## Admin top bar: signed-in user and bell (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Shared/_Layout.cshtml`: on admin pages the top bar shows a notification button (no count yet), the signed-in user's initials and name, in place of "DineBook workspace" and "Secure workspace". `wwwroot/css/chrome.css`: styles for the new top-bar block.
+- **Not changed:** the other admin pages in the reference (Restaurants, Reservations, Orders, Payments, Customers, Reports, Settings, Security and the collapsed icon sidebar). These need page-by-page work.
+- **Manual tests:** sign in as admin; check the name and initials on a narrow phone width (name hidden under 576px).
+
+## Admin dashboard and sidebar redesign (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `Pages/Admin/Dashboard.cshtml`: welcome hero with the restaurant photo, four KPI cards (restaurants and active count, today's bookings, orders to serve, customers and accounts), a quick-action row, the existing payment and order charts, and three lists (recent bookings, latest orders, latest payments). Only figures the platform already tracks are shown. Revenue and growth percentages from the reference design are not included because no data exists for them.
+- **Changed:** `wwwroot/css/admin-dashboard.css` (new styles) and `wwwroot/css/chrome.css` (terracotta admin sidebar, scoped to `body.admin-shell`).
+- **Not changed:** the top bar, notifications bell, restaurant status list (not in the dashboard model), and the staff and manager sidebars.
+- **Manual tests:** sign in as admin; check the four KPI values against the database, the sidebar collapse button, the active link, and the layout at tablet and phone widths.
+
+## Bill PDF: Inter font and restaurant-style totals (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `DineBook.Pdf/BillFonts.cs` sets the bill family to `Inter` (was `Arial`). `DineBook.Pdf/BillDocument.cs`: restaurant name larger, "Total paid" shown as a solid brown band with white figures, and a centred thank-you line.
+- **Font files:** the bill needs `Inter-Regular.ttf` and `Inter-Bold.ttf` in `DineBook.Pdf/Fonts`. These were not in the project, so the bill falls back to QuestPDF's default font until they are added. The website already uses Inter through `wwwroot/fonts/*.woff2`.
+- **Not changed:** the web bill views still show "Remaining balance" and "Amount due". These need a product decision first, because the values are still used for online payments.
+- **Manual tests:** generate a bill and check the font and the centred thank-you line. Check the header and footer on a second page.
+
+## Bill PDF: no balance due, stronger colours (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `DineBook.Pdf/BillDocument.cs` only. The bill no longer shows "Balance due", "Amount due", "Remaining balance" or a "BALANCE DUE" badge. The header shows a "PAID" badge only when the bill is paid in full. The highlight tiles are Total bill, Booking advance, Payments received and Total paid. The bill summary ends with a "Paid" section and "Total paid". Colours: amber accent bar and tints, brown header, green for paid, zebra-free summary box with a light tint.
+- **Not changed:** the web bill views (`Customer/Reservations`, `Restaurants/OrderDetails`, `Reservations/Details`, `Checkout`) still show "Remaining balance" and "Amount due". The data model is unchanged.
+- **Manual tests:** generate a bill for an unpaid, a part-paid and a fully paid visit; check the PAID badge appears only when paid and no balance wording is printed.
+
+## Target framework .NET 10 to .NET 11 (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** `TargetFramework` is `net11.0` in all 9 projects. `Microsoft.*` package references in `DineBook.Web`, `DineBook.Payments` and `DineBook.Infrastructure` moved from `10.0.x` to `11.0.0`. `QuestPDF` (2024.12.3) and `Microsoft.VisualStudio.Threading.Analyzers` (17.14.15) were not changed. `docs/codingrules.md` and `docs/testing.md` name .NET 11.
+- **Manual tests:** build the solution with the .NET 11 SDK; run the site; confirm the Cashfree and RUM tests in `docs/testing.md`.
+- **Unverified:** exact 11.0.0 package availability; QuestPDF compatibility with .NET 11.
+
+## Sandbox and production keys side by side (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** each restaurant saves both sandbox and production keys and chooses which takes payments. Each payment records its environment. A blank secret on Edit keeps the saved one. The Development seeder reads `Cashfree:Sandbox` and `Cashfree:Production` from user-secrets. New restaurant starts on Sandbox again.
+- **Schema:** breaking, `ddd-domain-migration.sql` only. Drop and recreate the database; the earlier payment-account upgrade scripts do not apply to it.
+
+## Admin restaurant table, New restaurant crash, sandbox or production (2026-12-12)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Fixed:** `Admin/Restaurants/New` threw `ArgumentNullException` on first load: `Cuisines`, `Amenities` and `PaymentMethods` were null. `Settings` was also null and would have failed next. All four now start empty or with defaults.
+- **Fixed:** `Admin/Restaurants` listed only open restaurants, so closed ones could not be reached from it.
+- **Fixed:** the payment form on `Manage` always showed Sandbox, so saving new keys could switch a live restaurant to testing. It now shows the saved environment and app id.
+- **Fixed:** `DiningSeeder` did not set the NOT NULL feature and Cashfree columns, so seeding an empty database would fail. Samples now get features and a sandbox placeholder account that cannot take payments.
+- **Changed:**
+  - `Admin/Restaurants` is a table with search, sorting, paging, Add restaurant, Details and Edit. It shows each restaurant's payment environment.
+  - New read-only page `Admin/Restaurants/Details/{id}`.
+  - `New` has no default environment: the admin must choose sandbox or production.
+  - `CashfreeCredentials` refuses any other environment value instead of using sandbox.
+- **Schema:** none.
+
+## New restaurant wizard: review with Edit links (2026-12-12)
+
+- **Built:** No. **Tested:** No. `wizard.js` passes `node --check`.
+- **Change:**
+  - The review step lists every section (Restaurant, First location, Booking settings, Tables and menu) with an Edit link on each row that opens its step.
+  - Finished steps can be opened from the progress list. Later steps cannot be skipped to.
+  - Counts in the review use the same wording everywhere (for example "1 table", "2 tables").
+  - Cashfree app id and environment are listed. The secret key is never listed.
+- **Not changed:** the form fields, the server, and the database. Values typed on a step stay when you go back.
+- **Schema:** none.
+
+## Deleted: unused and duplicate files (2026-12-12)
+
+- **Built:** No.
+- **Confirmed by the developer:** "yes delete" after the list was shown.
+- **Removed:**
+  - `DineBook.Web/Dtos/RestaurantDetailsDto.cs` and `DineBook.Web/Dtos/BookingPhoneDto.cs`: no references.
+  - `DineBook.Web/Pages/Manager/Restaurant.cshtml` and `.cs`: duplicate of the shared `Staff/Details` page. The manager's read-only version of this page is removed with it; managers use `Staff/Details`.
+  - `DineBook.Web/Pages/Manager/Restaurant/Charges.cshtml` and `.cs`: unreachable (closed, and no link).
+  - `DineBook.Web/Infrastructure/RestrictedPages.cs`, and the `NoAccess` policy and convention in `Startup.cs`, which only served the closed pages.
+- **Impact:** no user-visible change beyond `/Manager/Restaurant` and `/Manager/Restaurant/Charges` now returning not found. Managers and staff use `Staff/Details`. Admin pricing and details are on `Admin > Restaurants > Manage`.
+- **Schema:** none.
+
+## Deleted: CashfreeOptions.cs (2026-12-12)
+
+- **Built:** No.
+- **Confirmed by the developer:** "delete CashfreeOptions.cs".
+- **Impact:** the file held the old Cashfree settings class, which nothing used after the per-restaurant change (no references found). Only the file was removed. No other file, setting or database change.
+- **Schema:** none.
+
+## Shared restaurant details for managers and staff (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading.
+- **Change:** `Pages/Staff/Details` (Staff and Manager, read only) shows the restaurant essentials (status, hours, owner, phone, email, about, cuisines, amenities, payment methods) and the assigned location (name, status, address, phone, email). Charges, the Cashfree account and keys are not shown.
+- **Links:** the manager's sidebar and dashboard "Restaurant details" and the staff sidebar now point to this one page. `Manager/Restaurant` stays closed (see the admin-only entry).
+- **Schema:** none.
+
+## Restaurant details and charges: admin only (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading.
+- **Change:** restaurant details (phone, description) and charges (tax, access fee) are changed only by the admin, on `Admin > Restaurants > Manage` (Admin role, `/Admin` folder policy). The manager's `Manager/Restaurant` and `Manager/Restaurant/Charges` pages are closed to all roles (`RestrictedPages.CloseToEveryone`, policy `NoAccess`), and their links are removed from the manager sidebar and dashboard.
+- **Admin Manage:** new "Restaurant details" form (phone, description, saved by `OnPostSaveDetailsAsync` through `UpdateDetailsAsync`).
+- **Not deleted:** the two closed manager pages still exist in the project. Deleting them needs your confirmation.
+- **Not changed:** the customer's own profile (`Restaurants/Profile`).
+- **Schema:** none.
+
+## Per-restaurant Cashfree accounts, steps 2 and 3: payments use the restaurant's account (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading. The payment path has NOT been run against Cashfree sandbox. Test it before relying on it.
+- **Step 2:**
+  - `DineBook.Payments/Configuration/CashfreeCredentials.cs` (new): app id, secret key and environment, with the base URL and API version.
+  - `IPaymentGateway` and `CashfreeGateway`: every call takes `CashfreeCredentials` as its first argument. The gateway no longer reads configuration.
+  - `PaymentService`: each gateway call gets the account of the restaurant that owns the payment (from the gateway order id, through the order or the reservation). Refund and order-creation calls fetch the account before their `try` blocks, so a lookup error is not mistaken for "already refunded".
+  - Webhook: the order id is read from the body first, its restaurant's secret verifies the signature, and only then is anything acted on. Unknown order ids and bodies without an order id are refused (the handler returns false, so Cashfree retries). A malformed body is refused too.
+  - The reconcile and refund-retry jobs call `PaymentService`, so they use each restaurant's account through the same path.
+  - Book, Checkout and Customer Reservations: the SDK mode comes from the restaurant (`EnvironmentForRestaurantAsync`, `EnvironmentForGatewayOrderAsync`), not from configuration.
+- **Step 3:** the `Cashfree` section (`Environment`, `ApiVersion`) is removed from `appsettings.json`. `AddCashfreePayments()` no longer binds options or checks for keys. The API version is a constant in `CashfreeCredentials`.
+- **Not deleted:** `DineBook.Payments/Configuration/CashfreeOptions.cs` is no longer used. Deleting it needs your confirmation. The keys in user-secrets (`Cashfree:AppId`, `Cashfree:SecretKey`) are no longer read and can be removed there.
+- **Schema:** none (done in step 1).
+
+## Per-restaurant Cashfree account, step 1 of 3: storage and entry (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading against the SQL script. No SQL was run.
+- **Decision:** each restaurant has its own Cashfree account (app id, secret key, sandbox or production). Keys live in the database, encrypted with ASP.NET Data Protection.
+- **Schema:** `CashfreeAppId NVARCHAR(100) NOT NULL`, `CashfreeSecretKeyEncrypted NVARCHAR(500) NOT NULL`, `CashfreeEnvironment NVARCHAR(20) NOT NULL` (CHECK sandbox or production). CREATE script. Existing databases use two scripts: `restaurant-payment-account-upgrade.sql` (phase 1, adds the columns as NULL) and `restaurant-payment-account-notnull.sql` (phase 2, makes them NOT NULL and stops if any restaurant still has no account).
+- **Entry:** the New restaurant wizard requires the app id, secret key (password field, not sent back to the page) and environment. Admin > Restaurant > Manage has a form for existing restaurants; it shows only "Configured", the app id and the environment.
+- **Code:** `IPaymentSecretProtector` (Application), `PaymentSecretProtector` (Web, Data Protection, registered in Startup), `RestaurantAdminService.SetPaymentAccountAsync` and the create path encrypt the secret before `Restaurant.ConfigurePaymentAccount` stores it.
+- **Not yet changed (steps 2 and 3):** payments still use the one set of keys from user-secrets (`Cashfree:AppId`, `Cashfree:SecretKey`). Step 2: the 14 gateway calls in `PaymentService` take the restaurant's account; the webhook finds the restaurant from the order before it checks the signature; the reconcile and refund jobs use each restaurant's account; the Customer, Book and Checkout pages read the restaurant's environment instead of `Cashfree:Environment`. Step 3: remove the `Cashfree` settings and the startup check that requires them.
+
+## Restaurant cuisines, amenities and payment methods (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading against the SQL script.
+- **Decision:** each restaurant has its own Cashfree account (app id, secret key, sandbox or production). Keys live in the database, encrypted by the application.
+- **Schema:** `CashfreeAppId NVARCHAR(100) NULL`, `CashfreeSecretKeyEncrypted NVARCHAR(500) NULL`, `CashfreeEnvironment NVARCHAR(20) NULL` (CHECK sandbox or production). NULL until configured. CREATE script and `DB-Schema/restaurant-payment-account-upgrade.sql` (ALTER, idempotent).
+- **Domain:** `Restaurant.ConfigurePaymentAccount` and `HasPaymentAccount`.
+- **Not yet changed (steps 2 and 3):** the gateway still uses the one set of keys from user-secrets (`Cashfree:AppId`, `Cashfree:SecretKey`). Steps still to do: the encryption service and an admin screen that accepts the keys and never shows them again; then `IPaymentGateway` calls take the restaurant's account (14 call sites in `PaymentService`), the webhook finds the restaurant from the order before checking its signature, and the reconcile and refund jobs use each restaurant's account. Only then the global Cashfree keys and their startup check are removed.
+
+## Restaurant cuisines, amenities and payment methods (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading against `ddd-domain-migration.sql`. The upgrade script was not run.
+- **Schema:** three NOT NULL columns on `Restaurant`: `Cuisines NVARCHAR(300)`, `Amenities NVARCHAR(500)`, `PaymentMethods NVARCHAR(200)`. Added to the CREATE script, and to `DB-Schema/restaurant-features-upgrade.sql` (ALTER, one transaction, idempotent). Existing restaurants get an empty value, so their cuisines, amenities and payment methods are blank until set; no screen edits them yet.
+- **Change:**
+  - `DineBook.Domain/ValueObjects/RestaurantFeatures.cs` (new): the allowed lists and the join/check rule.
+  - `Restaurant.SetFeatures`: at least one cuisine and one payment method; amenities optional; values outside the lists are refused.
+  - The wizard (restaurant step) shows tick boxes for the three lists, with the rules above, and the review lists the ticks.
+  - `RestaurantConfiguration`: the three columns, required, with lengths.
+- **Not changed:** the manager's profile page does not show or edit these values yet.
+
+## New restaurant form follows the NOT NULL columns (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading against `ddd-domain-migration.sql`.
+- **Change:** on `Admin/Restaurants/New`, restaurant phone, restaurant email, the "About the restaurant" text and location phone are required, because their columns are NOT NULL. The labels no longer say "(optional)". `RestaurantCreateDto` has `[Required]` on the same fields, so the server checks them too.
+- **Checked:** the length limits of the wizard fields match the script (for example Name 100, Slug 60, Phone 15, Description 500, Category 50, Table label 20, Dish name 100, Dish description 300, ImageUrl 100). The domain fills no NOT NULL column with null.
+- **Schema:** none.
+
+## New restaurant: state and city lists, dish image default (2026-12-12)
+
+- **Built:** No. **Tested:** No. `address-select.js` passes `node --check`. The public API calls were not run (no network in the agent environment), and the endpoint shapes are from the countriesnow.space documentation as remembered, so verify them on the developer's machine.
+- **Cause:** `MenuItem.ImageUrl` is `NOT NULL` in `ddd-domain-migration.sql` and EF, but the add form has no photo field, and `MenuItem.NormalizeImage` returned `null` for an empty value. Every dish saved from the New restaurant wizard failed at INSERT.
+- **Change:**
+  - `MenuItem`: an empty image becomes the placeholder `/img/dishes/default.webp` (`MenuItem.PlaceholderImageUrl`). This also applies to `ChangeImage` and to dishes added on the manager's menu.
+  - `Admin/Restaurants/New`: State and City are selects, not text. State comes first; the city list loads for the chosen state. Country stays a text field: changing it reloads the states.
+  - `wwwroot/js/address-select.js` (new): loads states with `POST https://countriesnow.space/api/v0.1/countries/states` and cities with `POST .../countries/state/cities`. Values the server already has (after a failed post) are kept and selected again. If the service is unreachable, the step shows a message.
+  - `SecurityHeaders`: `connect-src` allows `https://countriesnow.space`.
+- **Not changed:** the Manage page's add-location form still uses text for city and state. The server does not check the posted state or city against the API list.
+- **Schema:** none (the column stays `NOT NULL`; only the domain value changed). Existing rows are not touched.
+
+## Deposit shown in the food cart (2026-12-12)
+
+- **Built:** No. **Tested:** No; `menu-cart.js` passes `node --check`.
+- **Change:** the cart on the booking page shows the unused booking deposit and the amount to pay now. The figure comes from the reservation bill (`AdvanceRemaining`); the server still calculates the charge.
+- **Schema:** none.
+
+## Fewer database calls on restaurant pages (2026-12-12)
+
+- **Built:** No. **Tested:** No. Checked by code reading; query counts not measured.
+- **Change:**
+  - `GetRestaurantBySlugAsync` reuses its result for the rest of the request (page and header location picker).
+  - The Book and Location pages take the booking policy from the restaurant already loaded. `GetAvailableSlotsAsync` now takes that restaurant instead of its id.
+  - `GetRestaurantAsync` uses split queries, so tables, table sizes and deposit rules no longer multiply the rows.
+- **Schema:** none.
+
+## Pay buttons showed another page before Cashfree (2026-12-12)
+
+- **Built:** No. **Tested:** the double submit was reproduced in Chromium with `htmx.min.js`, and the new `pay-deposit.js` run there with stubbed server and SDK. The pages were not run.
+- **Cause:** HTMX boosted the forms that a payment script also handled (book and confirm, pay deposit), so each click posted twice: one request moved to another page while the other opened Cashfree. This also cancelled that page's queries (`OperationCanceledException`). A food order went through the checkout page before Cashfree.
+- **Change:** those forms have `hx-boost="false"`. All Pay buttons and "Place order & pay" open Cashfree from the current page (`pay-deposit.js`, now loaded by `_Layout`; new `Checkout` handler `Start`). The checkout page remains as the fallback.
+- **Schema:** none.
+
+## Deposit stayed Pending after paying from the Book page (2026-12-12)
+
+- **Built:** No. **Tested:** No.
+- **Cause:** Cashfree returns a Book page payment to the booking page with `?order_id=`, which ignored it. On localhost no webhook arrives, so the payment stayed Pending until the reconcile job or a visit to My dining.
+- **Change:** `Reservations/Details` sends a request with `order_id` to the payment return handler of My dining, which confirms the status and returns to the booking.
+- **Schema:** none.
+
+## Form errors shown under every field on submit (2026-12-12)
+
+- **Built:** No. **Tested:** `form-validation.js` checked in Chromium with sample markup only; the changed JavaScript passes `node --check`. The pages were not run.
+- **Cause:** the browser's own check stopped a submit at the first field with `required` (on registration, only Phone), so the other fields showed nothing. Several Admin forms had no field message spans.
+- **Change:**
+  - `wwwroot/js/form-validation.js` (new, loaded by `_Layout.cshtml`): every POST form shows all errors under the fields on submit, using the `data-val-*` and HTML rules. Server validation is unchanged.
+  - Field message spans added to the Admin add-location, add-table and add-dish forms and to `_LocationSettingsFields`. `_PhoneField` now owns the single phone message.
+  - Server errors are also highlighted after a boosted post (`ux.js`). The create-user form loads in full, so its popup reopens with the errors.
+  - The wizard shows inline messages and opens the step with the first error.
+  - Admin charges are no longer saved when `ModelState` is invalid.
+- **Schema:** none.
+
+## Admin sidebar, required marks, schema NOT NULL and 2026-12 scripts removed (2026-12-11)
+
+- **Built:** No (no .NET SDK in the agent environment). **Tested:** No. The two new scripts pass `node --check`; the SQL was not run against SQL Server.
+- **Change:**
+  - Admin sidebar: fixed to the window height on desktop with its own scroll (`site.css` / `chrome.css`, `body.admin-shell`). A new button hides it and the topbar button shows it again; the choice is kept in the browser (`wwwroot/js/sidebar-toggle.js`). Phones keep the offcanvas menu.
+  - "New restaurant" removed from the admin dashboard (`Admin/Dashboard.cshtml`). It stays on the restaurant list pages (`Admin/Index.cshtml` and `Admin/Restaurants/Index.cshtml`).
+  - Required fields: a red `*` on the label of every field with the `required` attribute, `aria-required`, or a server `[Required]` rule (`wwwroot/js/required-marks.js`, runs on every page and after navigation).
+  - Schema (`DB-Schema/ddd-domain-migration.sql`): text the domain always fills is `NOT NULL` (restaurant phone, email, description, owner name; location phone; menu and order text; special requests) and so are `CreatedBy` and `UpdatedBy`. `Restaurant.Email` and `OwnerName` and the Cashfree raw-response columns on `Payment` are added. The domain constructor sets these fields to an empty string, and the EF configurations mark them required.
+  - The eight `2026-12-*.sql` upgrade scripts are deleted. Their changes are in the domain script.
+- **Upgrade:** the domain script is for a new database only. An existing database must be rebuilt, or its rows backfilled, before the `NOT NULL` columns can be added. Restaurants without an owner name or email will need one.
+- **Schema:** yes, see above.
+
+## Booking page: UI class renames and UI notes (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Checked in Chromium with sample markup (not the live server): no horizontal scroll at 390/768/1280 px, cart rows do not overlap, Place order stays visible while scrolling, no console errors.
+- **Change:**
+  - `Pages/Reservations/Details.cshtml` and `wwwroot/css/booking-detail.css`: renamed `.booking-hero` to `.next-step` and `.preorder-head` to `.preorder-intro`. `site.css` already defines both names for other components (a dark venue hero, and a top border on the pre-order header), which caused a dark hero box and a doubled divider.
+  - `docs/booking-page-ui.md` (new): layout, rules for future UI changes, the `data-*` hooks used by `menu-cart.js` and `menu-chips.js`, and the verification checklist.
+- **Docs:** `testing.md` (manual booking page UI checks) and `agents.md` (task table row).
+- **Schema:** none.
+
+## Unused shared partials removed (2026-12-10)
+
+- **Built:** No. **Tested:** No. Verified by code reading only.
+- **Deleted (confirmed by the developer):** `DineBook.Web/Pages/Shared/_LocationPill.cshtml` (replaced by the `LocationPill` view component) and `DineBook.Web/Pages/Shared/_RoleNav.cshtml` (no references).
+- **Schema:** none.
+
+## Deposit page removed (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Deleted:** `DineBook.Web/Pages/Reservations/Deposit.cshtml` and `Deposit.cshtml.cs` (confirmed by the developer). The `PendingDeposit` record went with them.
+- **Replaced by:** `PayDeposit` on `Pages/Customer/Reservations.cshtml.cs`, used by My dining and the booking details page.
+- **Docs:** the Deposit route is removed from `api.md`, and so is its rate-limit entry.
+- **Schema:** none.
+
+## Your booking page redesign (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Change:**
+  - `Pages/Reservations/Details.cshtml`: new layout. Status badge and "Next step" banner, a booking summary card with the time as the headline and a dashed tear line above the facts, and a two-column layout (summary, deposit, orders and change form on the left and right). All form fields, handlers and the pre-order block are unchanged.
+  - "Pay ₹X" on the details page now posts to `Customer/Reservations?handler=PayDeposit` (the same path as My dining). It loads the Cashfree SDK and `pay-deposit.js`. The old Deposit page is no longer linked from this page.
+  - `wwwroot/css/booking-detail.css`: new rules under `.booking-page`, plus cart row rules under `.menu-order`. These fix the overlap of the quantity controls and line total in the pre-order cart. The deposit page's rules are unchanged.
+- **Schema:** none.
+
+## Your booking page redesign (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Change:**
+  - `Pages/Reservations/Details.cshtml`: the page opens with the next step in one card, with its button beside it (pay the deposit, waiting for the restaurant, or booked). Date and time are the headline of the booking ticket. Food orders show the amount to pay and one payment button per order. Change guests and cancel are under "Manage your booking": the change form sits in a collapsible section, and cancel opens the same confirmation as before. The menu and cart markup and their JavaScript are unchanged.
+  - `wwwroot/css/booking-detail.css`: the "Your booking page" section is replaced. The deposit page's rules and the pre-order cart rules are unchanged.
+  - Form fields, handler names and data attributes are unchanged, so no handler or script changed.
+- **Schema:** none.
+
+## My dining pays deposits directly (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Change:**
+  - `Pages/Customer/Reservations.cshtml.cs`: new `PayDeposit` handler (`?handler=PayDeposit`, field `code`). It checks that the booking belongs to the signed-in customer, has a deposit, and is not already paid, then starts the Cashfree payment and answers JSON `{ sessionId, mode }`, or `{ error }`.
+  - `Pages/Customer/Reservations.cshtml`: "Pay deposit" and "Try deposit again" are buttons in a form that posts to `PayDeposit`. Loads the Cashfree SDK and `pay-deposit.js`.
+  - `wwwroot/js/pay-deposit.js`: new. Opens Cashfree's checkout for the session from `PayDeposit`.
+  - `Pages/Reservations/Deposit.cshtml(.cs)`: still present. Still linked from the booking details page. Deletion is pending confirmation.
+- **Schema:** none.
+
+## Book and pay in one step (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev. Verified by code reading only.
+- **Before:** Booking a table with a deposit showed three steps (Time, Review, Deposit). Confirm redirected to the Deposit page, which had a second Pay button before Cashfree opened. The review step looked like the deposit page.
+- **Change:**
+  - `Pages/Restaurants/Book.cshtml.cs`: new `Confirm` handler. It books the table and creates the deposit session on the server, then answers JSON for the page to open Cashfree. If nothing is due, or the payment cannot start, it answers with a redirect to the booking's My dining page. The no-JavaScript post now sends a deposit booking to its details page.
+  - `Pages/Restaurants/Book.cshtml`: two steps, Time and Review and pay. The review step has a payment summary (amount, deducted from the bill, cancellation terms). The button reads "Confirm and pay ₹X". The Cashfree SDK script is loaded on this page.
+  - `Pages/Shared/_BookingSteps.cshtml`: two steps.
+  - `wwwroot/js/booking-summary.js`: Confirm on a deposit booking posts to `Confirm` and opens Cashfree's checkout. Errors show under the button and as a toast.
+  - `wwwroot/css/booking.css`: styles for the review heading and payment summary.
+  - `Pages/Reservations/Deposit.cshtml`: the booking steps are removed. The page is kept only as the pay-later route. It is no longer part of the booking flow. Delete it only after confirmation.
+  - `Pages/Customer/Reservations.cshtml`: "Book a table" button in the empty My dining state (links to the Home page, where the restaurant is chosen).
+- **Schema:** none.
+- **Open:** when the Cashfree checkout closes without a payment, the page goes to the booking's details page, where the deposit can be paid. Confirm this on the test server.
+
+## Customer portal width (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev.
+- **Before:** The customer header, main column and footer were capped at 1200px, which left large empty bands on wide screens. My dining had its own 1180px cap.
+- **Change:** `wwwroot/css/site.css` (end of file): one width for all customer pages, 1440px, with side gutters that scale with the screen. The header, main column and footer share it. `wwwroot/css/dining.css`: the My dining-only width cap is removed, so it follows the shared width.
+- **Schema:** none.
+
+## My dining layout density (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev.
+- **Before:** The My dining column used the full container width, and dish photos in the expanded order tables rendered at their natural size. Order tables cut off the action buttons.
+- **Change:** `wwwroot/css/dining.css` only. `main.customer-main:has(.dining-card)` is capped at 1180px. Dish photos in dining cards are forced to 56px thumbnails. Order-table cells are tighter and the table scrolls horizontally. Other pages are not affected.
+- **Schema:** none.
+- **Not changed:** the header and the other customer pages still use the wider container. Check that the header and the page edge still line up on a wide screen.
+
+## Fresh-install schema brought up to date (2026-12-10)
+
+- **Built:** No. **Tested:** No. The script was not run.
+- **Before:** `ddd-domain-migration.sql` (fresh install) lacked the 2026-12 changes: the booking-policy columns on `LocationSetting` and `Reservation`, the `RefundPending` payment status, the payment status index, and the `OutboxMessage` table.
+- **Change:** `DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql` now creates those, matching the EF configurations and the 2026-12 upgrade scripts. The table count in the header is 17.
+- **Pending confirmation, not done:** the three `2026-12-*.sql` upgrade scripts are still in `DB-Schema/`. They are no longer needed for a fresh install, but nothing has been deleted yet. Deletion waits for the developer's explicit confirmation.
+- **Schema:** the fresh-install script changes. Existing databases still need the upgrade scripts.
+
+## Bill PDF download and the DineBook.Pdf project (2026-12-10)
+
+- **Built:** No. **Tested:** No, run on local dev.
+- **Before:** `DineBook.Pdf` existed with the bill layout (QuestPDF) and `BillPdfService`, but was not in `DineBook.slnx`, was not referenced by the web app, had no logo provider, and had no download link.
+- **Change:**
+  - `DineBook.slnx` lists `DineBook.Pdf`. `DineBook.Web` references it, and `Startup` calls `AddDineBookPdf()` and registers `WebRootBillLogoProvider`.
+  - Logo: `wwwroot/img/restaurant/<slug>-logo.png` (or `.jpg`). No file is included. Without one, the bill prints without a logo.
+  - Fonts: the web project copies `DineBook.Pdf/Fonts/*.ttf` next to the app (the rupee sign needs a TTF; see `Fonts/README.txt`).
+  - Download: `/Customer/Reservations?handler=Bill&code=...` returns `Bill-<code>.pdf`. The button shows on a booking that has food orders. `BillPdfService` checks that the booking belongs to the signed-in customer and returns 404 otherwise.
+  - The figures come from `IPaymentService.GetReservationBillAsync`, the same calculation as My dining.
+- **Schema:** none.
+- **Known gaps:** no logo file is shipped. The rupee glyph depends on the TTF being present. The download button also shows when all food orders are cancelled, and then returns 404.
+- **Code and documentation discrepancies:** none found in the bill code.
+
+## Party sizes, table sizes and family party rules (2026-12-08)
+
+- **Built:** No. **Tested:** No, run on local dev.
+- **Before:** Standard parties up to 10 guests. Parties of 11 to 19 (LargeParty) and 20 and up (FamilyParty) waited for manager confirmation. A family party could combine tables. The overlap look-back was a fixed 5 hours. Table sizes were 2, 4, 6, 8, 10 in the seed data. Deposits could only be on Standard bookings.
+- **Change:**
+  - Labels (display only, never stored): 1 Solo, 2 Duo, 3 Trio, 4 Quad, 5 to 9 Group, 10 and up Family (`Web/Helpers/PartyLabel.cs`, and the booking page).
+  - Kinds: Standard is 1 to `MaxGuestsPerBooking` (9 by default). FamilyParty is `FamilyPartyMinGuests` (10 by default) and up. LargeParty is unused for new bookings, but its enum value and CHECK stay.
+  - Table choice (`ReservationRules.PickTables`): Standard takes the smallest free, in-service, shared table that seats the party, with no combining. Family takes the smallest free, in-service private room that seats the party. Shared tables and combined rooms are never used for a family party. If none fits, the booking is refused and nothing is held.
+  - Confirmation: a new booking is confirmed at once when its table or room is free. The manager-confirmation branch is removed from `BookAsync`. `AwaitingManagerConfirmation` stays, so existing rows still load, can be confirmed, and can be cancelled.
+  - Deposits: apply to Standard and Family. The rule in the Reservation constructor that refused a deposit for non-Standard kinds is removed. The other money rules are kept.
+  - Look-back: `ReservationRules.LookBackFor(policy.DurationMinutes)` replaces the fixed 5 hours.
+  - Family slots: `GetAvailableSlotsAsync` offers Family times only while a private room is free.
+  - Booking page: the "Large party" type is removed. The Family note now says a private room is used. The label shows next to the guest count and updates as the count changes. The deposit box shows the deposit per guest.
+  - Manager Tables page: notes that a family party needs a free private room, and that tables are never combined.
+  - Seed data (new installs): limits 9 and 10, a 3-seat table added, Standard deposit band 1 to 9, Family deposit band 10 to 40. The LargeParty band is removed.
+- **Not changed:** the Serializable transaction, the double-booking re-check, the minimum food order calculation, refund and cancellation, payment idempotency, `MaxCombinedTables` (still stored, but no longer used by any booking), and the deposit amount formula.
+- **Schema:** no table or column changes. Fresh install: `DB-Schema/ddd-domain-migration.sql` (comment only). Existing databases: `DB-Schema/upgrade-party-sizes.sql`.
+- **Upgrade order:** 1) Back up the database. 2) Run `upgrade-party-sizes.sql` once. Its preflight stops with no change if a rule is broken. It stops while LargeParty deposit rows exist. After the manual flush, it passes. 3) Deploy the new code. Do not run the new code before the upgrade: the old deposit bands would make the policy fail to load.
+- **Open questions (not decided, not implemented):**
+  - Deposit formula: decided as the existing rule. Base amount x advance % / 100, then cancellation % of the advance. Code unchanged.
+  - Per-guest deposit line on the booking page: "About ₹X per guest" (deposit / guests, display only).
+  - Existing LargeParty deposit rows (11 to 19 guests): the developer will flush the database by hand. The upgrade's preflight stops until those rows are gone.
+  - The FamilyParty deposit band for existing locations (10 to 19 guests) is not added by the upgrade. Fresh installs get 10 to 40 from the seed.
+  - Minimum food orders for the new 3-seat row (the upgrade uses the seed value 500, and 8 and 10 use 1000 and 1200). Check each location.
+- **Code and documentation discrepancies:** `testing.md` and `database.md` referred to `party-bookings-upgrade.sql` and `location-settings-upgrade.sql`. Neither file is in `DB-Schema/` in this snapshot. Not changed. Please confirm which scripts exist on your machine.
+
+## Booking page: Show times updates only the times (2026-12-08)
+
+- **Built:** No. **Tested:** the .NET app was not run. `node --check` passed. The scripts were checked in a headless browser against a stand-in page.
+- **Before:** the shell navigation replaced all of `<main>` for Show times, with the skeleton screen and a scroll to the top, so it looked like a page reload.
+- **Change:** Show times replaces only `#booking-results` and the day chips (`#booking-days`). The server still renders the whole page; HTMX picks those parts. `booking-summary.js` binds the new time list after each swap.
+- **Back and Forward:** a cached copy of the booking page is loaded again, so its script works.
+- **Not changed:** the day chips and the "Try next day" link still use shell navigation.
+
+## Build fix: navigation attributes moved off the body tag (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. Reported by the developer's build: "The tag helper 'body' must not have C# in the element's attribute declaration area."
+- **Cause:** `_Layout.cshtml` put a C# call (`@Html.Raw(...)`) in the `<body>` tag's attribute area. Razor does not allow that there. A second C# call sat in the `<main>` tag of the workspace shell.
+- **Change:** the navigation attributes now sit on a wrapper `<div id="shell-root">` placed just inside `<body>`. It holds the page, and closes before the toast host, so the page scripts and the sign-out dialog stay outside it. Its values are quoted expressions, the form the layout already uses for the body class. The `<main>` tabindex is a quoted expression too (a null value omits the attribute). The no-boost marker moved from `<body>` to `#shell-root`, and `shell-nav.js` reads it there.
+- **Effect:** the sign-out dialog is outside the boosted area, so its form posts as a normal full page. The result is the same as before.
+
+## Skeleton screens for page loads (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** while a page loads inside a shell, its content is hidden and a shimmer block shows in its place. The block appears after 0.15 s, so quick navigations do not flicker. It covers the three shells: customer (`.customer-main`), Admin and operations (`.workspace-main`). Reduced motion shows a static block.
+- **Scope:** `wwwroot/css/site.css` only. No markup or script changed.
+- **Not yet:** the page redesigns themselves. They are listed in `redesign-checklist.md` in the order proposed there.
+
+## Pending items: restaurant help text, soft navigation in RUM (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. `node --check` passed on `rum.js` and `shell-nav.js`.
+- **Manager Restaurant details:** the phone and description fields have help text. It was checked against `Restaurants/Location`: the venue page shows the location's phone and falls back to the restaurant's; the description shows at the top, with a default line when it is empty.
+- **RUM soft navigation:** before, a page moved inside the shell was not timed. Now `shell-nav.js` times each swap and calls `window.dineRumSoftNavigation(route, ms)`, which `rum.js` defines only for sampled page views. It sends one sample with `navigation: "soft"`. The server stores unknown types as "other", so these are kept apart from real page loads. `NavigationMs` is the time from click to new content.
+- **Not changed, with reasons:** Manager Menu and Tables layouts (large forms; a layout change needs a browser). Performance and Monitoring layouts (charts and tables need a visual check). Restaurants Index and New, Users and Login (scan found no clear issue).
+
+## Admin: Performance and Monitoring labels (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Performance:** the "Slowest pages" and "Fastest pages" tables name the unit in the header: "LCP (ms)", "CLS (score)". Before, only the short name was shown. Layout and charts are unchanged.
+- **Monitoring:** the "Score" column is "Risk score", with a tooltip that says higher means riskier.
+- **Limit:** the layout and chart review still needs a browser. Nothing else on these pages was changed.
+
+## Admin: remaining pages, confirms and readable labels (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Restaurants/Manage:** "Close location" asks first ("Close X? You can reopen it later."). Reopen does not ask. Dish show/hide is reversible, so it does not ask.
+- **Monitoring:** "Unblock" asks first. Security event kinds show readable labels (for example "Failed sign-in" instead of `LoginFailed`). The raw names are still shown for unknown kinds.
+- **Scanned, no change:** Restaurants Index and New, Users (roles already read well), Login, Performance and Monitoring layout. The scan found no raw enum or destructive action in them. A full visual review of Performance (314 lines) and Monitoring still needs a browser.
+
+## Admin: dashboard status colours (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Review:** the only destructive action in Admin is the refund on Payments. It already asks for confirmation in a dialog, so it is unchanged. Payments status colours were done earlier.
+- **Change:** Admin Dashboard shows order status and payment status with colours (order: Served green, Cancelled red, otherwise amber; payment: Paid green, Failed red, Pending amber). `site.css` gets an `ad-badge--danger` variant, scoped to `body.admin-shell`.
+- **Not reviewed in this pass:** Restaurants (Index, Manage, New), Monitoring, Performance, Login and Users beyond their actions. These are the rest of Admin.
+
+## Manager: confirm before removing, clearer tax help (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. `node --check` passed on `ux.js`.
+- **Gap:** "Remove dish" (Menu) and "Remove" (Tables) deleted at once, with no question.
+- **Change:** `ux.js` has one shared rule: a form with `data-confirm-message` asks the user to confirm before it is sent. It runs in the capture phase, so cancelling also stops HTMX from sending the form. Used on Menu (remove dish) and Tables (remove table). The rule is opt-in, so no other form changes.
+- **Charges:** the tax field has help text ("A percentage from 0 to 100, added to each food order."), and the tax type says it is set by DineBook.
+- **Reviewed, no change:** Dashboard (already clear). Restaurant details: its helper text would need facts I have not checked, so it is left as it is.
+
+## Manager: status colours and deposit help text (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Manager/Reservations` and `Manager/Orders` use the shared `StatusBadge` colours. `Manager/Locations` shows Open green and Closed grey (was grey for both). `Manager/Tables` deposit help text is in plain words, and the formula is the same as before.
+- **Reviewed, no change:** Dashboard, Menu, Restaurant and Restaurant/Charges. No raw enum or unclear text was found that could be fixed safely without a browser test.
+
+## Staff: food orders status colours (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Staff/Orders` order status badge uses the shared `StatusBadge` colours (Placed yellow, Served green, Cancelled red). The Paid and Unpaid badges and the Mark served and Cancel actions are unchanged.
+- **Remaining for Staff:** nothing else on the list. `Staff/Index` only shows the location, and `Dashboard` was completed earlier.
+
+## Venue page redesign: hero and featured dishes (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Hero:** stronger shadow, a divider above the facts, clearer spacing, and on phones the two action buttons sit side by side at full width.
+- **Featured dishes:** on phones they form a swipeable row (one card per swipe, snap to start). On wider screens the grid is unchanged. Prices are bolder.
+- **Scope:** `Restaurants/Location` (one class on the dish grid) and `site.css` (`body.customer-shell` selectors only).
+- **Registration:** checked. It already uses the auth layout, so it is marked done without changes.
+
+## Booking sticky summary and cart announcements (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. `node --check` passed on both scripts.
+- **Default chosen:** the product decision was not made, so the default is: on desktop (992 px and up), the time-slot form has a summary panel beside it (restaurant, date, guests, time, deposit). The panel is sticky. The time updates when the guest chooses one. On phones the page is unchanged, the panel is hidden, and the page does not get wider.
+- **Booking page:** `Restaurants/Book` wraps the slot form in `.booking-layout` and adds `aside.booking-aside`. Steps, the review step, the deposit and the server rules are unchanged.
+- **Cart:** the mobile bar link reads "Review order" once there are items, and "View cart" when empty. The item count and the cart count are live regions, so screen readers announce changes.
+
+## Admin: payments status colours (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Admin/Payments` status badges use the shared `StatusBadge` colours (Paid green, Pending yellow, Failed red). They were plain grey before. The refund action, its confirmation dialog and the data are unchanged.
+- **Not done in this slice:** the other Admin pages (Users, Restaurants, Monitoring, Performance, Login). Restaurants/Manage and Performance are the largest.
+
+## Staff: bookings status colours (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Staff/Reservations` status badges use the same `StatusBadge` colours as the customer pages (they were plain grey before). Buttons, data and actions are unchanged.
+- **Not done in this slice:** the Staff Orders page, and the sticky summary on the booking page (item 2), which needs a layout change on the booking card and a product decision first.
+
+## Booking cart: hint matches the state (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. `node --check` passed on `menu-cart.js`.
+- **Gap:** the hint under Place order always said "Add a dish", even when dishes were chosen but the minimum food order was not yet reached.
+- **Change:** `menu-cart.js` writes the hint text (`data-cart-hint`) on each change: "Add a dish..." with an empty cart; "Place order unlocks once the minimum food order is reached." below the minimum; hidden by CSS once Place order is enabled. The enable/disable logic, quantities, totals and the minimum amount are unchanged.
+
+## Batch 3 (order flow), complete (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Order progress:** `Restaurants/OrderDetails` shows a timeline: Placed, Served, Paid. For a cancelled order it shows Cancelled. The steps come from `Order.Status` and `Order.IsPaid`. Styles are in `site.css` (`.order-timeline`, customer shell only).
+- **Cart bar:** the mobile bar on the booking details page says "View cart and order".
+- **Orders page:** `Restaurants/Orders` is only a redirect to My dining (`Customer/Reservations`), which already lists the orders. It has no view, so nothing was redesigned there.
+- **Not changed:** the order logic, `menu-cart.js` (quantities and totals), and payment.
+
+## Batch 3 (order flow), booking cart hint (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Gap:** the "Place order" button is disabled until a dish is added, but nothing said why.
+- **Change:** `Reservations/Details` shows a line under the button: "Add a dish to place your order. Nothing is charged until you place it." `site.css` hides it with `:has()` when the button is enabled, so no script is needed.
+- **Not changed:** `menu-cart.js` (quantities, totals, minimum order), the server order handler and the payment flow. The cart logic is the part that needs a browser test before any larger change.
+
+## Batch 4 (account), profile layout (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Restaurants/Profile` has a header with one line on what the details are for. The form is split into Account, Personal details and Contact sections. The email help text says it cannot be changed here. The phone help text says why the number is needed. The save button is full width on phones.
+- **Kept:** every field, validation message, the phone field and the post handler.
+- **Checked:** `Customer/Index` is a route only (`@page "/customer"`) with no view, so it has no UI to redesign. `LocationLogin` already uses the auth layout, so it was not changed.
+
+## Batch 4 (account), payment history labels (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Customer/Payments` shows customer words for each status: Paid, Processing (Pending), Not paid (Failed), Refunded. Before, the raw enum names were shown. A refund shows its reference with a label. The empty state explains when refunds appear.
+- **Kept:** the table, the amounts and the data. No payment logic changed.
+
+## Batch 1 (booking), second slice: next-step banner (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Reservations/Details` shows one line under the heading that says the next step: pay the deposit, wait for the restaurant to confirm, or pre-order food for a confirmed table. The deposit callout and all actions are unchanged.
+- **Default chosen:** the product decision on the sticky summary is not made yet, so the Book page layout is unchanged. The summary can still be made sticky later.
+
+## Menu: book CTA and how ordering works (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Gap:** the public menu had no way to book or order, and did not say that ordering is part of a booking.
+- **Change:** `Restaurants/Menu` (batch 3, order flow) shows one line for guests: ordering is done with the table booking. On phones it also shows the same bottom bar as the venue page ("Book a table", "Venue details"). Staff, managers and admins see neither, as on the venue page. The menu itself is unchanged.
+- **Reused:** the `venue-dock` styles from the venue page.
+- **Still open for batch 3:** the cart on the booking details page, the order status timeline, and Orders/OrderDetails.
+
+## Deposit retries: clear button, limit of 2 (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Rule:** after a failed deposit, the customer can retry up to 2 times. That is 3 attempts in total: the first attempt plus 2 retries. `ReservationRules.MaxDepositRetries = 2` in Domain is the single source of this number.
+- **Server:** `PaymentService.CreateDepositUnderLockAsync` counts the Failed deposit payments of the booking and refuses a new attempt once the limit is reached. The check runs under the booking lock, so two quick requests cannot bypass it.
+- **Customer:** the bill carries `FailedDepositAttempts`. My dining shows "Try deposit again (N left)" while retries are left, and "No deposit retries left. Please contact the restaurant." after that. The "Deposit due" badge and the failure reason are unchanged.
+- **Assumption:** "max 2 retry" was read as 2 retries after the first failed attempt. If it should mean 2 attempts in total, change `MaxDepositRetries` to 1.
+
+## My dining: retry a failed deposit (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Gap:** a deposit that failed showed "Deposit not paid: <reason>", but no button to pay it again. The deposit page already allows a retry, so the customer was stuck.
+- **Change:** `Customer/Reservations` shows a "Try deposit again" button for an upcoming booking whose deposit failed. The "Deposit due" badge and the failure reason are unchanged. The button still goes to the deposit page, where the server checks the booking again.
+
+## Checkout: pay first on phones (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `Checkout` (batch 2, payment). On phones the payment card now comes before the bill, so the guest does not scroll the whole bill to find the pay button. On desktop the layout is unchanged (bill on the right). The payment card now says what the amount is for.
+- **Kept:** the Cashfree SDK, the `NoBoost` setting (full page load), the payment logic and all amounts.
+- **Still open for batch 2:** the payment result and retry message on My dining. Not changed in this slice.
+
+## Booking flow: clearer review step (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** on `Restaurants/Book`, the review step says "Step 2 of 2" and that nothing is booked until the guest confirms. The Back button is now "Change time", so its job is clear. Its behaviour is unchanged: `booking-summary.js` finds it by `data-back`, not by its text.
+- **Kept on purpose:** the two-step flow, the deposit rule and the redirect to the deposit screen after confirm. These were not changed in this slice.
+- **Still open for batch 1:** a sticky summary for desktop, and a next-step banner on the booking details page. Waiting on the product decisions asked earlier.
+
+## Venue page: phone action bar (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** on phones, the venue page (`Restaurants/Location`) shows a bar fixed to the bottom with "Book a table" and "View menu". The hero buttons scroll away, so this keeps the booking action in reach while guests browse the dishes. Hidden on wider screens. The page bottom gets extra padding so the bar does not cover content. Styles are scoped to `body.customer-shell`.
+- **Scope:** `Restaurants/Location.cshtml` (new `nav.venue-dock` only) and `wwwroot/css/site.css`. The uncommitted change that removes the Location details section is not touched.
+- **Still open for this page:** the checklist lists the hero and featured dishes as redesigned in this slice only in part. Menu is next.
+
+## Deposit rules were not loaded with the restaurant (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Cause:** the rules are in `LocationDepositRule` and map into the booking policy (`LocationSetting.ToPolicy`). But every query that loads a restaurant included `Locations.Setting.TableSizes` and not `Locations.Setting.DepositRules`. So the rules were empty in memory, `DepositFor` returned no deposit, and a booking confirmed without the payment screen. Introduced with the deposit rules change (commit `ec15906`, Task 14). The database rows were correct.
+- **Change:** `DepositRules` is included next to `TableSizes` in `ReservationService` (4 queries), `StaffLocationService` (1) and `RestaurantAdminService` (3). Nothing else changes.
+- **Check:** with the Spice Route sample data (Standard 1 to 10 guests, advance 100%), a 2-guest booking should now go to the deposit screen and take the advance.
+
+## Navigation for Manager and Staff (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** signed-in Manager and Staff pages (`body.ops-shell`) use the same HTMX navigation as the other shells. Links and forms swap `<main>`, the sidebar (active link) and the page's scripts. Back and Forward work. Toasts and dialogs behave as on Admin pages. The workspace `<main>` on Admin, Manager and Staff pages gets `tabindex="-1"`.
+- **Scope:** `_Layout.cshtml` enables the navigation for three shells: customer, Admin and operations. Permissions are unchanged, and the server still checks every request. A Manager or Staff user following a link to a page they may not use gets the normal server response, which loads in full when it is outside the shell.
+- **Checks:** the Manager and Staff pages were reviewed before the change. None has a file upload, polling, or a page-level script that depends on a full load, so no page needed `NoBoost`.
+- **Known limits:** the real-user monitoring script (`rum.js`) records a page load only once per full load, so navigations inside a shell are not timed yet. Manager and Staff pages are not redesigned. Skeleton screens are not built.
+
+## Admin navigation and the shell-nav rename (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** signed-in Admin pages (`body.admin-shell`) use the same HTMX navigation as customer pages. Links and forms swap `<main>`, the sidebar (so the active link updates) and the page's scripts. Back and Forward work. Toasts and celebration come from the response. Open dialogs and the mobile menu close on navigation.
+- **Rename:** `wwwroot/js/customer-nav.js` is now `wwwroot/js/shell-nav.js`, because it serves two shells. The rule is unchanged: a response that is not in the same shell (for example, sign-out to the public page), or a page marked `data-no-boost`, loads in full.
+- **Scope:** `_Layout.cshtml` enables the navigation for the Admin shell only. Manager and Staff pages get no change. The Admin `<main>` gets `tabindex="-1"` so focus moves to the new page, as on customer pages. The `/Admin/Login` sign-in page stays a full page.
+- **Styles:** `body.admin-shell .workspace-main` gets the same loading dim and transition as the customer shell.
+- **Known limits:** Admin pages are not redesigned yet, and their tables and forms still post as full pages except where a form is boosted. Skeleton screens are not built.
+
+## Customer navigation layer: HTMX and Alpine.js (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** Customer pages (the customer shell: public and customer pages, not `/Admin/*`) navigate without full page reloads. HTMX boosts internal links and forms and swaps `<main>`. The header and the page's scripts are swapped out of band. Back and Forward use HTMX history. Alpine.js (CSP build) is loaded for the interactive components that come next; no page uses it yet.
+- **Vendored:** htmx 2.0.4 (`wwwroot/lib/htmx/htmx.min.js`, BSD-2-Clause) and Alpine.js 3.14.9 CSP build (`wwwroot/lib/alpine/cdn.min.js`, MIT). Both are served from this site, so the Content-Security-Policy is unchanged.
+- **Scope:** `_Layout.cshtml` adds the navigation attributes and scripts only in the customer branch. Manager, Staff and Admin pages never load them. `Checkout` and `Reservations/Deposit` set `ViewData["NoBoost"]`, so they always load as full pages (Cashfree SDK and redirects). A link into them is a full load too.
+- **Behaviour:** a response that is not a customer page (another shell, or a page marked `data-no-boost`) is loaded as a full page, so the right layout and scripts run (for example, staff sign-in redirects to the staff workspace). Toasts and the celebration effect come from the response. Network or server failures show an error toast. Open modals close on navigation. Page scripts run again for each page and bind to its new elements.
+- **Known limits:** the page dims while it loads, but there are no skeleton screens yet. AJAX search, filters, pagination and the cart are not converted yet; they come in later slices.
+
+## Signed-in users skip the admin sign-in (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** `/Admin/Login` sends a signed-in user to their own page, the same rule as after sign-in: administrator to the admin dashboard, customer to their restaurant's home page, staff and manager to the staff dashboard. It used to send only administrators away.
+
+## Sign-out redirect by role (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Cause:** the header and sidebar sign-out modal posts to `/Logout` with no `?slug=`, so no restaurant was found and the user went to `/`, which redirects to `/Admin/Login`.
+- **Change:** `Logout` uses the restaurant of the page when there is one, and otherwise the signed-in account's own restaurant (`CurrentUserRestaurantId`). Then: customer goes to their restaurant's home page, staff and manager to their restaurant's default location sign-in, and administrator to `/Admin/Login`.
+
+## Current user id name (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK.
+- **Change:** the `UserId` alias in `AppPageModel` is removed. Pages use `CurrentUserId` (the signed-in user's id, set from the sign-in claims) everywhere. Behaviour is unchanged.
+
+## Deposit rules by reservation kind (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. Needs an EF migration before running (see below).
+- **Rule:** the advance is `BaseAmount x AdvancePercent / 100`, and the cancellation charge is `Advance x CancellationPercent / 100` (rounded to paise). The base amount is the location's minimum booking value for that kind and party size. Advance is taken at booking time, before any food order, so it never depends on the food bill.
+- **Settings:** `LocationSetting` no longer has `AdvanceAmount` and `CancellationCharge`. Its child rows `LocationDepositRule` hold one band per kind: `Kind` (Standard, LargeParty, FamilyParty), `MinGuests`, `MaxGuests`, `BaseAmount`, `AdvancePercent`, `CancellationPercent`. Bands of one kind must not overlap, and a band must sit inside its kind's party range. The manager's settings page edits them as one line per rule (`Standard, 1, 10, 1500, 40, 20`).
+- **Snapshot:** `ReservationService` calculates the quote with `LocationBookingPolicy.DepositFor(guests)` when the booking is made and saves it on the reservation. Later rule changes do not change existing bookings.
+- **Booking flow:** a Standard booking with an advance waits for payment (as before). A LargeParty or FamilyParty booking keeps its manager confirmation, and its deposit is saved but not collected yet. This is the open point; a decision is needed on how a large party pays its deposit.
+- **Pages:** the booking page shows the deposit for the chosen party size. The location page shows the deposit for a party of one.
+- **Migration needed:** drop `AdvanceAmount` and `CancellationCharge` from `LocationSetting`, and create `LocationDepositRule` (unique index on `LocationSettingId, Kind, MinGuests`). For example `dotnet ef migrations add ReplaceDepositWithDepositRules`. To keep existing locations' deposits, copy each row's old amounts into one Standard rule in the same migration (base = old advance amount, advance 100%, cancellation percent = old charge / old advance x 100). Otherwise, set the rules on the manager settings page after migrating.
+
+## Deposit failure reason (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. Needs an EF migration before running (see below).
+- **Stored reason:** `Payment` has `FailureReason` (`PaymentFailureReason`: `Declined`, `Abandoned`, `GatewayError`, `Cancelled`) and `FailedDateTime`. Set when a payment is marked `Failed`.
+  - Declined: Cashfree attempts are `FAILED` or `VOID` and nothing is in progress; the order is terminated.
+  - Abandoned: attempt `USER_DROPPED` (existing rule).
+  - GatewayError: Cashfree could not be reached while the order was being closed (`HttpRequestException`).
+  - Cancelled: order `EXPIRED` or `TERMINATED` at the gateway, or the order closed by the system.
+- **My dining:** a cancelled booking shows "Deposit refunded" only when its deposit payment was refunded (`ReservationBill.DepositRefunded`). A cancelled booking whose deposit failed shows "Deposit not paid: <reason>". Otherwise it shows "Not paid" or nothing.
+- **Migration needed:** add `FailureReason` (string, max 20, nullable) and `FailedDateTime` (datetimeoffset, nullable) to the `Payment` table, for example `dotnet ef migrations add AddPaymentFailureReason`. Existing failed rows keep a null reason and show "payment was not completed".
+
+## Booking page, payment return and root URL (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK. The change was checked by reading the code only. Run the manual tests in [testing.md](testing.md) before release.
+- **Booking page:** reservation type choice (Standard, Large party, Family party). Each type's guest range comes from `LocationBookingPolicy` (`MaxGuestsPerBooking`, `FamilyPartyMinGuests`, `MaxPartyGuests`). The −/+ buttons stay inside the chosen type's range. Changing the day or guests only marks the times as out of date until **Show times** is pressed.
+- **Cashfree status:** `EXPIRED` and `TERMINATED` count as cancelled. A customer who leaves the payment page keeps the order `ACTIVE` with an attempt `USER_DROPPED`; when nothing is in progress, the order is terminated (`PATCH /orders/{id}`). Attempts and terminate use the GUID `cf_order_id`. Statuses are enums (`CashfreeStatus`, parsed once in the gateway). See [gateway.md](gateway.md).
+- **Payment return:** the `/Payment/Result` page is deleted. Cashfree returns to `/Customer/Reservations?order_id=...` (My dining), which only redirects. A paid payment goes to the booking or My dining. An unpaid payment ends the Cashfree order and frees an unpaid deposit's booking, and the customer goes back to the booking page. Retry for deposits is removed.
+- **Root `/`:** `Pages/Directory.cshtml` and `.cshtml.cs` are deleted. `Startup.cs` maps `/` to `/Admin/Login`. This supersedes the entry below.
+- **Not found:** `RestaurantNotFound`, `LocationNotFound` and `TenantNotFound`, their partials and `TenantNotFoundResult` are removed. Callers use `NotFoundWithToast(message)`, which shows a toast and returns a plain 404.
+- **Toast icons:** use Keenicons classes (`ki-filled ki-check-circle` and so on). The icon files are not in `wwwroot/lib` yet, so the icon is blank until they are added.
+
+## Platform root URL and tenant not-found pages (2026-12-06)
+
+- **Built:** No. **Tested:** No. The agent environment had no .NET SDK and no network, and `agents.md` forbids agent builds. The change was checked by reading the code and the diff only. Run the manual tests in [testing.md](testing.md) ("Root URL and tenant routes").
+- **Root `/`:** was the "We couldn't find a restaurant" page (404). It is now the platform entry point. `Pages/Directory.cshtml.cs` redirects through the existing `AppPageModel.RedirectAfterSignIn`: administrator to `/Admin/Dashboard`, staff and manager to `/Staff/Dashboard`, customer to their own restaurant (as before), anyone else to `/Admin/Login`. `Directory.cshtml` keeps `@page "/"` and has no markup. There is no `SuperAdmin` role in this code: the platform administrator is `UserRole.Admin` under policy `AdminOnly`, and that is what "SuperAdmin" maps to.
+- **Restaurant not found:** the explanation moved to `Pages/Shared/_RestaurantNotFound.cshtml` (its example address no longer names a restaurant). `AppPageModel.RestaurantNotFound()` returns it with status 404 at the requested address.
+- **Location not found (new):** `Pages/Shared/_LocationNotFound.cshtml`, returned by `AppPageModel.LocationNotFound(restaurant)` with status 404, when the restaurant exists but the location slug is not one of its open locations. It names the restaurant and links back to it (values from the resolved restaurant, nothing hard-coded). `TenantNotFound(restaurant)` picks between the two for pages whose `LoadAsync` covers both steps.
+- `OnPageHandlerExecuted` no longer remembers the slug in the `DineBook.Restaurant` cookie when the result is a not-found page (`TenantNotFoundResult`), so an unknown restaurant is not remembered.
+- **Pages changed to use the helpers:** `Restaurants/Index`, `Location`, `Menu`, `Book`, `LocationLogin`, `Registration`, `Profile`, `Bookings`, and `Reservations/Details` and `Deposit` (restaurant only). `Checkout` is unchanged: its service call returns null for an unknown restaurant, order or owner alike, and it still answers a plain 404. Restaurant and location resolution still happens in each page as before (no shared resolver exists); only the answer for "not resolved" is shared.
+- **Ownership fix (`Reservations/Deposit`):** the page loaded a booking by code and checked only that the booking belongs to the restaurant, so a signed-in customer of the same restaurant who knew another customer's booking code could open that booking's deposit page and start a payment session for it. `LoadAsync` now refuses (404) when the signed-in customer is not the booking's owner. `Details` and `Checkout` already checked the owner.
+- **Layout:** the header brand link goes to the restaurant when a restaurant is known; the "Restaurants" header link (which would now lead to the admin sign-in) was removed. There is still no public restaurant list.
+- No database, policy, role, route-template or EF change. `docs/agents.md` rule "check git status first": the tree was clean before this change.
+- Code and documentation discrepancies: `security.md` says no page serves `/{slug}/login`, but `Startup.cs` maps `{slug}/login` to `Restaurants/LocationLogin`. Not changed here; verify at runtime.
+
+## Image sourcing utility (2026-12-05)
+
+- **Built:** No (the script has not been run; the build sandbox has no internet access).
+- Added `tools/image-sourcing/Get-DineBookImages.ps1` and `README.md`. A Windows PowerShell utility that finds Pexels photos for each restaurant slug, dish photo seed, and the sign-in, registration and admin sign-in pages, validates each download, converts it to WebP, and writes `docs/image-credits.md`.
+- Requires the `PEXELS_API_KEY` environment variable and a WebP encoder (`cwebp` or ImageMagick). No key is stored in the project.
+- No application code or image references were changed by this entry.
+
+## Image removal (2026-12-05)
+
+- **Built:** No.
+- Deleted permanently, on the developer's explicit confirmation: all 50 WebP images under `DineBook.Web/wwwroot/img/` (dishes, restaurant, auth). No replacement images were added yet.
+- Kept: the SVG flag icons in `img/flags/` (used by the phone country picker).
+- Effect: pages that show these images will show broken images until new photos are added.
+
+## Build fixes: deposit contract and table size analyzer (2026-12-05)
+
+- **Built:** No (no .NET SDK or NuGet access in the agent environment; checked by reading the code).
+- Fixed CS1061: `IPaymentService.DepositHeldAsync` is restored and implemented in `PaymentService`. It returns the paid booking deposit not yet refunded (same filters as the bill's deposit). The callers in `Reservations/Deposit` and `Reservations/Details` are unchanged.
+- Restored the double-deposit guard in `CreateDepositAsync` ("The booking deposit is already paid."), which an earlier uncommitted edit had commented out. Its interface doc already said it throws in this case.
+- Fixed CA1859 on `Manager/Tables` `ParseTableSizes`: the method keeps its `IReadOnlyList<TableSizeOption>` return type, and the analyzer is suppressed on that method only, with a justification.
+- Manual tests: open a booking with no deposit paid and check the deposit button is shown; pay the deposit and check the button is gone and that a second deposit request is refused; save Manager Tables booking settings with valid and invalid table size lines.
+
+## Food minimums per table size (2026-12-05)
+
+- **Built:** No.
+- Minimum food per food order is set per location and per table size (`LocationTableSize.MinimumFoodOrder`) and for private dining rooms (`LocationSetting.PrivateDiningMinimumFoodOrder`). Default 0 means no minimum. Manager Tables page: "Booking settings" (one "seats: minimum" per line).
+- Each booking takes its minimum from its held tables when they are held (`Reservation.MinimumFoodOrder`). Combined tables add their minimums. Later changes to a location's settings do not change existing bookings.
+- The food order amount is the items subtotal, before GST and the access fee. Enforced when the order is placed, on checkout and before payment. Shown in the cart (remaining amount, live) and on checkout.
+- Removed: the rule that a food order must exceed the booking deposit (`EnsureFoodBillCanUseDeposit`, `UnusedDepositAsync`).
+- Fixed: a food order fully covered by the deposit used to fail at save, because `CK_Payment_Amount` required an amount above zero. A zero gateway amount is now allowed only with a deposit credit (`AdvanceApplied`). Such a payment is recorded as paid and does not call the gateway.
+- Keep separate: booking deposit (paid to hold the table), food minimum (per order), cancellation charge (kept on cancellation).
+- Upgrade: `DB-Schema/location-settings-upgrade.sql` (new columns, payment check, default 0).
+
+## Location deposits, typed settings, sign-in links and food order validation (2026-12-05)
+
+- **Built:** No.
+- `LocationSetting` is one row per location with typed columns (no name/value rows). Table sizes move to `LocationTableSize`. New per-location columns: `AdvanceAmount` (deposit) and `CancellationCharge`. The deposit (default 600) and cancellation charge (default 100) were in `Dining` configuration. They are removed from `Dining` and read from the location's settings only.
+- Upgrade: `DB-Schema/location-settings-upgrade.sql`, after `party-bookings-upgrade.sql`. Existing values are copied. The old table is kept as `LocationSetting_Legacy` for checking; drop it by hand afterwards.
+- A food order must cost more than the location's booking deposit. Rejected when the order is placed, again before any payment request, and shown on checkout and the booking page. Invalid payment requests no longer reach the gateway.
+- Food order quantities: whole numbers from 1 to `OrderItem.MaxQuantityPerItem` (20). Rejected orders keep the customer's selections and show the message.
+- Sign-in links: `/{slug}/{locationSlug}/login` links point to `Restaurants/LocationLogin` (the old `/Restaurants/Login` page was removed). `/{slug}/login` now resolves to the default location's login page. A location with the slug `login` would clash with this route.
+- Each booking stores its own deposit (`Reservation.DepositAmount`) and cancellation charge (`Reservation.CancellationCharge`), fixed when it is made. Later changes to a location's settings do not change existing bookings. Existing bookings were backfilled from their paid deposit, or from the location's values when none was paid.
+- The food rule is scoped: while a standard booking's deposit is unused, each food order must total more than the deposit, because the deposit is credited to the first order in full. Once it is used, later orders are not limited. Enforced when the order is placed, on checkout and before any payment request. Tradeoff to confirm: a customer cannot pay a small order out of the deposit and keep the rest for later; the existing partial-credit code could do that if the business prefers it.
+- Known edge: a pending payment that expires frees its deposit again, so an earlier small order can then fail the rule at payment with a message. Customers place a new order in that case.
+- Manual tests: open `/{slug}/{loc}/login` signed out and use "Sign in" in the header; open `/{slug}/login`; sign in from Bookings or Profile and come back; save a deposit of 250 on Manager Tables and check a 250 order is refused with a message; place a 600 order and check it is refused; a valid order above the deposit pays online; cancel a booking and check the refund is deposit minus the location's cancellation charge.
+
+## Party bookings, table sizes and private dining rooms (2026-12-05)
+
+- **Built:** No.
+- Party sizes are set per location: the online limit, the family party minimum and the largest party (`LocationSetting`). Guests above the online limit need manager confirmation (status `AwaitingManagerConfirmation`); from the family party minimum the party is a family party. Their tables are held, no deposit is taken, and the manager confirms or declines on `/Manager/Reservations`. Confirm emails the guest; decline releases the tables.
+- The most tables a large or family party may combine is set per location (`MaxCombinedTables`, default 4 for migrated locations). It was a code constant before.
+- Table sizes and private room seats are set per location in `LocationSetting` (one row per size, plus the private range). Manager Tables page: "Booking settings" form. Nothing is hardcoded in code or in `Dining`; a location with no saved settings takes no bookings until its manager saves them.
+- Private dining rooms (`Table.IsPrivateDining`) seat the location's private range (`PrivateDiningMinSeats` to `PrivateDiningMaxSeats`) and are offered first to family parties. They are not limited to the table sizes.
+- A party can hold combined tables (up to 4) when no single table fits. `ReservationTable` holds every table of a booking; `Reservation.TableId` is the main table. Blocking checks, seating and completion use all held tables.
+- Schema: new `LocationSetting` and `ReservationTable`; new `Reservation.Kind`, `Table.IsPrivateDining`, status `AwaitingManagerConfirmation`. CHECK rules are general only: seats at least 1, guests at least 1, known kinds. Existing databases: run `DineBook.Infrastructure/Database/DB-Schema/party-bookings-upgrade.sql` once. It copies the old `Location.TableCapacities` sizes into `LocationSetting`, gives each location the limits that were in force (10 / 20 / 40 / 20-40), then drops that column. It stops with no change if an existing row breaks a general rule.
+- Not automated yet: no test project exists in this tree. Required tests are listed in testing.md (two locations with different limits and sizes).
+- Not done: a confirmed large party cannot change its size online (the customer is told to call); a party is not split across two locations; the guest gets no email until the manager confirms.
+- Manual test: see `testing.md` (Booking rows).
+
+## Admin menu management; booking for customers only (2026-12-05)
+
+- **Built:** No.
+- Admin restaurant page: add and rename menu categories; edit a dish's name, description, price and category.
+- Admin, manager and staff accounts see no "Book a table" links and are redirected from the booking page. Staff and manager booking management is unchanged.
+- Admin dashboard no longer shows bookings.
+- Manual test: as admin add a restaurant, location, category and dish, change its price, rename and move it; open a booking address as admin, manager and staff; book as a customer.
+
+## Booking and payment flow fixes (2026-12-05)
+
+- **Built:** No. Found by reading the code.
+- Deposit page: a pending payment session is now tied to its booking, so it can no longer show on another booking's page. A booking whose deposit is paid goes to its details page.
+- Checkout: a refused business rule shows its own message instead of the generic payment error.
+- Booking details: a booking awaiting its deposit can be cancelled.
+- Manual test: start a deposit for booking A, open booking B's deposit page (no pay button for A); cancel an unpaid booking; open the deposit address of a paid booking.
+
+## Seeder: tables for larger parties (2026-12-05)
+
+- **Built:** No.
+- Sample locations had too few large tables (largest: 4 or 6 seats), so bigger parties found no free table. The development seeder now adds G1-G5 (4, 4, 6, 8, 10 seats) to each sample location, on new and existing databases.
+- Manual test: restart in Development, then check free times for 4, 6, 8 and 10 guests at each location.
+
+## Booking page redesign and real photos (2026-12-05)
+
+- **Built:** No. `node --check` on `booking-summary.js` only.
+- Booking page: photo header, restyled day chips, sticky action bar, free times reload automatically after a day or party-size change.
+- Real Wikimedia Commons photos for 11 sample dishes and the restaurant pictures, with the old artwork as fallback ([image-credits.md](image-credits.md)). No database change.
+- Manual test: open a booking page, change guests and date, check times reload; book through to deposit; check photos load and credits.
+
+## Exception handling and validation: one place for unhandled errors, business rules on a shared filter (2026-12-05)
+
+- **Built:** No. Not compiled in the agent environment. The developer builds on their own machine and runs the steps in testing.md, "Errors and validation (manual)".
+- **Tests:** none executed. The repository has no automated test project (owner decision, testing.md), so the checks are manual. Static checks done: every new type's namespace is imported, brace and parenthesis counts balance in all changed files, and every page that lost a catch derives from `AppPageModel`.
+- **Behaviour:**
+  - A refused business rule on a form post now shows its message as a toast and redirects to the same page (without the `handler=` parameter). Before, 15 pages did this with their own `catch`; the page now looks the same, and the address bar no longer shows `handler=`.
+  - An unhandled error on a JSON request returns ProblemDetails with a `traceId`, not an HTML page. An unhandled error on a page still shows the error page.
+  - Telemetry errors (400, 403, 404, 413) are ProblemDetails with a `traceId`.
+  - Each unhandled exception is logged once, with the trace id, method and path. Before, `UseExceptionHandler` logged nothing for JSON requests.
+- **Changed:**
+  1. **`Infrastructure/GlobalExceptionHandler.cs` (new).** `IExceptionHandler`. Logs once; JSON requests get ProblemDetails (422 for `DomainException`, 409 for `DbUpdateConcurrencyException`, 500 otherwise, with fixed text); other requests return false to the error page. An aborted request is not reported.
+  2. **`Infrastructure/DomainErrorPageFilter.cs` (new).** `IPageFilter`, registered with `AddMvcOptions`. Handles a `DomainException` that escapes a POST handler: toast, redirect to the same page. GET is never handled, so no redirect loop.
+  3. **`Infrastructure/AppPageModel.cs`.** `ReportBusinessRule(message)`, used by the filter.
+  4. **`Startup.cs`.** `AddMvcOptions(... DomainErrorPageFilter)`, `AddProblemDetails()`, `AddExceptionHandler<GlobalExceptionHandler>()`, and the `Microsoft.AspNetCore.Diagnostics` using.
+  5. **15 redundant `catch (DomainException ex) { ToastError(ex.Message); }` blocks removed**, in `Pages/Staff/Index`, `Staff/Orders`, `Staff/Dashboard`, `Staff/Reservations`, `Customer/Reservations` (2), `Admin/Restaurants/Manage` (5), `Reservations/Details` (3) and `Restaurants/Bookings` (1). The handler bodies are unchanged apart from the indentation.
+  6. **`Pages/Telemetry/Collect.cshtml.cs`.** Error answers use `ProblemAnswer(status, title)` with a `traceId`.
+  7. **Docs:** api.md (responses and errors, ProblemDetails table), architecture.md (errors and validation, four layers), security.md (what is logged and shown), codingrules.md (catch policy), testing.md (manual checks), projectstructure.md.
+- **Intentional catches kept (39 `catch` sites in the code, reviewed):**
+  - _Pages that show the form again (`Page()`) or set field errors:_ `Restaurants/Registration`, `Restaurants/Profile`, `Restaurants/Book` (2), `Admin/Restaurants/New`, `Reservations/Deposit`, `Admin/Users/Index`. These keep the typed values, which a filter cannot do.
+  - _Pages that show a toast and reload data:_ `Manager/ManagerPageModel.RunAsync` (shared helper with a computed return route), `Admin/Restaurants/Manage` (reload after a failed add), `Admin/Payments` (refund, two catches).
+  - _Recovery from the payment gateway:_ `Reservations/Details` (refund retry), `Admin/Payments` (refund unreachable, safe to retry), `Deposit` and `Checkout` (log, show a message), `Application/PaymentService` (8: refund id reused on a repeat, Cashfree unreachable, status read after a failure, webhook change that cannot be applied, deposit refund after an unconfirmed booking, email best-effort), `Payments/CashfreeGateway` (retry on a network blip).
+  - _Best-effort side effects, so a saved change is never undone:_ `ReservationService` and `PaymentService` (email), `PaymentPaidEmailHandler` (receipt), `DomainEventDispatcher` (one subscriber's failure does not stop the others).
+  - _Translation of a unique-key violation into a domain message:_ `RegistrationService`, `RestaurantAdminService`, `CustomerService` (`DbUpdateException`).
+  - _Security and telemetry, which must not block the page:_ `SecurityMiddleware` (2), `Telemetry/Collect` (413 and 400 mapping; a failed save is logged, answered 204), `SecurityLogCleanupService` (retry each run).
+  - _Parsing:_ `Application/Security/PasswordHasher` (`FormatException` means a wrong hash).
+  - _Customer order list:_ `Reservations/Details` returns an empty list when a `DomainException` is thrown while reading orders.
+- **Not changed, and why:**
+  - _No controllers exist._ The app is Razor Pages. The JSON endpoints are page handlers, and the scripts in `wwwroot/js` expect 200 responses from them, so they keep their contracts. Changing `IsEmailAvailable` or `Search` to 400 ValidationProblemDetails would need changes to `email-availability.js` and `user-search.js` first.
+  - _No generic `ModelState` filter._ Several handlers load page data after the check and before `Page()`, so a filter that returns early would show an empty page. The explicit checks stay.
+  - _Development keeps the developer exception page_, by design, so ProblemDetails appear in production and staging only.
+- **Measured:** nothing. No server, database or browser in the agent environment.
+- **Not verified:** the C# build and the analyzer rules (`TreatWarningsAsErrors`, `latest-all`); whether `DomainErrorPageFilter` runs for page handlers (the Razor Pages `IPageFilter` path, to be confirmed in testing step 1); the ProblemDetails shape on a real 500; the trace id format behind a proxy.
+- **Open items:** an automated test project (xUnit) would cover the filter, the handler and the validation rules. It needs an owner decision and a package, so it is not added here.
+- **Files:** `DineBook.Web/Infrastructure/GlobalExceptionHandler.cs` (new), `DineBook.Web/Infrastructure/DomainErrorPageFilter.cs` (new), `DineBook.Web/Infrastructure/AppPageModel.cs`, `DineBook.Web/Startup.cs`, `DineBook.Web/Pages/Telemetry/Collect.cshtml.cs`, `DineBook.Web/Pages/Staff/Index.cshtml.cs`, `DineBook.Web/Pages/Staff/Orders.cshtml.cs`, `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs`, `DineBook.Web/Pages/Staff/Reservations.cshtml.cs`, `DineBook.Web/Pages/Customer/Reservations.cshtml.cs`, `DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml.cs`, `DineBook.Web/Pages/Reservations/Details.cshtml.cs`, `DineBook.Web/Pages/Restaurants/Bookings.cshtml.cs`, `docs/api.md`, `docs/architecture.md`, `docs/codingrules.md`, `docs/security.md`, `docs/testing.md`, `docs/projectstructure.md`, `docs/changelog.md`.
+
+---
+
+## Pictures: WebP, named by dish and restaurant, own sign-in pictures (2026-12-05)
+
+- **Built:** No. Not compiled in the agent environment. The developer builds on their own machine and runs the steps in testing.md, "Pictures (local)".
+- **Behaviour:** dish, restaurant, sign-in, register and administrator sign-in pictures are WebP. Each dish picture is named after its dish (`img/dishes/<photo name>.webp`), each restaurant's Location page uses `img/restaurant/<slug>.webp` when it exists and the shared `hero.webp` otherwise. Login, register and administrator sign-in each have their own picture. The administrator sign-in page now has a picture panel, like the other sign-in pages.
+- **Changed:**
+  1. **SVG removed from pictures.** 47 SVG picture files were deleted, after a WebP was made for each: 44 dish files (including `default`), `auth/signin`, `auth/register` and `restaurant/hero`. The SVG favicon (`favicon.svg`) was deleted and its link removed from the shared layout; `favicon.ico` remains. The `image/svg+xml` compression addition in `Startup.cs` was removed.
+  2. **New WebP files.** Created by `DineBook.Web/tools/make-images.py`: 44 dish files (names taken from `DiningSeeder.cs`, list in `tools/dish-list.json`), 3 auth files (`signin`, `register`, `admin-login`, new), 3 restaurant files (`hero`, `spice-route`, `chai-co`).
+  3. **References updated.** `DiningSeeder` builds `.webp` paths for new databases. `site.css` uses WebP for the auth and hero backgrounds, adds `.auth-media--admin`, and reads a per-restaurant hero through `--venue-image`. `Location.cshtml` chooses the restaurant's picture by slug (checked in the web root). The default dish image is `default.webp` in `_MenuGrid`, `Details` and `Location`. `Admin/Login.cshtml` now uses the auth split layout with the admin picture.
+  4. **Database.** `DB-Schema/image-update.sql` changes `MenuItem.ImageUrl` and `OrderItem.ImageUrl` from `.svg` to `.webp` for `/img/dishes/` paths only. Idempotent, in a transaction.
+- **Not done, and why:**
+  - **Real photographs are not included.** The pictures are generated placeholders (colour, shape and the dish or restaurant name). No photographs were available in the agent environment and none were downloaded. To use real photos, follow testing.md, "Pictures (local)". The name is the link, so the same file names work.
+  - **Flag icons are still SVG** (24 files, `img/flags/`). They use large path sets, and no SVG renderer is available in the agent environment, so they could not be converted. The conversion command and the one-line change are in testing.md.
+  - **Inline icons are not picture files** (`Icons.Svg`, drawn inline in the HTML). They are unchanged.
+- **Tests run:**
+  - `python3 tools/make-images.py`: ran, wrote 50 WebP files. Two samples viewed at full size (a dish card and the administrator sign-in picture). Not yet checked at the size they are shown on the pages.
+  - Text search of the project's own files: no remaining references to the removed SVG pictures, except the flag icons above.
+  - Not run: the .NET build, the SQL script, the pages in a browser, and the layout on a phone.
+- **Not verified:** the pages and the sign-in, register and administrator sign-in layouts in a browser; the per-restaurant hero (it only changes when a file named after a restaurant's slug exists); the database script on a real database.
+- **Files:** `DineBook.Web/tools/make-images.py`, `DineBook.Web/tools/dish-list.json`, `DineBook.Web/wwwroot/img/dishes/*.webp`, `DineBook.Web/wwwroot/img/auth/*.webp`, `DineBook.Web/wwwroot/img/restaurant/*.webp`, `DineBook.Web/wwwroot/css/site.css`, `DineBook.Web/Pages/Admin/Login.cshtml`, `DineBook.Web/Pages/Restaurants/Location.cshtml`, `DineBook.Web/Pages/Shared/_MenuGrid.cshtml`, `DineBook.Web/Pages/Reservations/Details.cshtml`, `DineBook.Web/Pages/Shared/_Layout.cshtml`, `DineBook.Web/Startup.cs`, `DineBook.Infrastructure/Database/DiningSeeder.cs`, `DineBook.Infrastructure/Database/DB-Schema/image-update.sql`, `docs/architecture.md`, `docs/database.md`, `docs/projectstructure.md`, `docs/testing.md`, `docs/changelog.md`.
+
+---
+
+## Real user monitoring and performance dashboard (2026-12-05)
+
+- **Built:** No. The .NET SDK, SQL Server and a browser are not in the agent environment, so nothing was compiled, migrated, or run in a browser. What was run: the browser script with Node (see Tests). What was checked by reading: the C# and Razor code (usings, types, DTO names against the JSON the script sends). The developer runs `dotnet build`, the SQL script, and the steps in testing.md, "Real user monitoring (local)".
+- **Behaviour:** new. Browser performance samples are collected for each sampled page view, stored, and shown to administrators. No existing page, route, or payment flow changed. The layout adds two data attributes to `<body>` and one deferred script, only when monitoring is on.
+- **Changed:**
+  1. **Browser collector (`wwwroot/js/rum.js`).** Observers for LCP, FCP, CLS and INP (`PerformanceObserver`), navigation timing for TTFB and page load, a wrapper around `fetch` that times same-site requests and records their status (the wrapper does not read response bodies), and listeners for uncaught errors and unhandled rejections. One batch per page view, sent with `sendBeacon` when the page is first hidden or closed. API timings and errors are buffered and sent every 60 seconds. Sampling is decided once per page view (`Monitoring:SampleRate`). Nothing is sent with Do Not Track on. Duplicate errors are not sent twice.
+  2. **Telemetry endpoint (`Pages/Telemetry/Collect`).** `POST` only, anonymous, `[IgnoreAntiforgeryToken]`, with the checks in security.md: JSON only, same-site `Origin`, 16 KB cap, field checks, and a `telemetry` rate limit of 300 per minute per address. Returns 204 for a well-formed batch, even when the write fails. Logs the exception type only.
+  3. **Validation (`PerformanceService.RecordAsync`).** Each value is checked on its own: routes and paths against a pattern, handlers against letters and digits, methods against GET and POST, status 0 to 599, timings 0 to 120000 ms, CLS 0 to 10, and error text cut to 300 characters with web and e-mail addresses removed. Batch lists are capped at 25 API calls and 10 errors.
+  4. **Storage.** Three tables: `PageViewMetric`, `ApiCallMetric`, `ClientScriptError`. Entities, EF configurations, DbSets, and `DB-Schema/performance-monitoring.sql` (idempotent). No EF migration, as the project does not use them.
+  5. **Dashboard (`/Admin/Performance`).** Overview averages, daily trend, slowest and fastest pages by a chosen metric, a page table, an API table (slowest endpoints, failure rate), paged recent page views, and the 20 latest script errors. Date range (default 7 days, up to 90) and route filter. Averages only: the 75th-percentile values that Core Web Vitals assessments use are not computed.
+  6. **Retention.** `SecurityLogCleanupService` also deletes samples older than `Monitoring:RetentionDays` (default 30), every six hours.
+  7. **Options (`Monitoring` section).** `Enabled`, `SampleRate` (0 to 1), `RetentionDays` (1 to 365), validated at startup.
+- **Tests run:**
+  - `node --check DineBook.Web/wwwroot/js/rum.js`: syntax OK.
+  - `node DineBook.Web/tools/test-rum.js`: 14 tests passed (Node 22, stub browser, real script). Covers: no run without the attribute; no run with Do Not Track on, or with sampling at 0; one page payload per view; route only; masking of ids and of query values; cross-site and telemetry requests not timed; a failed request recorded as status 0 with the error still reaching the caller; LCP after input ignored; FCP; CLS session windows and input exclusion; INP slowest interaction; duplicate and opaque script errors dropped; errors sent without addresses.
+  - Not run: the .NET build, unit or integration tests, the SQL script, the endpoint, the dashboard, the rate limit, and any browser test.
+- **Measured:** no server or database figures, because neither runs here. `rum.js` is 12,072 bytes raw, 3,781 bytes gzip and 3,213 bytes Brotli at maximum quality (zlib). The server compresses static files at Brotli's Fastest level, so the served size is a little larger than the Brotli figure. Per page view the script sends one `sendBeacon` when the page is hidden. A 60-second timer sends only when there is data.
+- **Not verified:** the C# build and the analyzer rules (`TreatWarningsAsErrors` with `latest-all`). Only a build can show warnings. Real browser behaviour of the observers. Dashboard results on real data. The rate limit. Whether the production proxy forwards `Origin` and `Host` unchanged (the endpoint compares them).
+- **Known limits:**
+  - A page that stays open without being hidden is not reported until it is hidden or closed.
+  - The values are the browser's own, not the Chrome User Experience Report, so they will not match Google's field data.
+  - Server-side database query counts and times are not collected in this step. Only the browser's view of API response time is.
+  - `database-creation.sql` does not list `SecurityEvent`, so it is already behind the incremental scripts. This step does not change it: the performance tables are in `performance-monitoring.sql`.
+- **Files:** `DineBook.Web/wwwroot/js/rum.js`, `DineBook.Web/tools/test-rum.js`, `DineBook.Web/Pages/Telemetry/Collect.cshtml`, `DineBook.Web/Pages/Telemetry/Collect.cshtml.cs`, `DineBook.Web/Pages/Admin/Performance/Index.cshtml`, `DineBook.Web/Pages/Admin/Performance/Index.cshtml.cs`, `DineBook.Web/Dtos/TelemetryBatchDto.cs`, `DineBook.Web/Dtos/PerformanceQuery.cs`, `DineBook.Web/Pages/Shared/_Layout.cshtml`, `DineBook.Web/Pages/Shared/_SidebarNav.cshtml`, `DineBook.Web/Startup.cs`, `DineBook.Web/Infrastructure/SecurityLogCleanupService.cs`, `DineBook.Web/appsettings.json`, `DineBook.Application/Services/PerformanceService.cs`, `DineBook.Application/Services/Interface/IPerformanceService.cs`, `DineBook.Application/Configuration/MonitoringOptions.cs`, `DineBook.Application/Configuration/MonitoringOptionsRegistration.cs`, `DineBook.Application/DependencyInjection/IServiceCollectionExtensions.cs`, `DineBook.Domain/Entities/PageViewMetric.cs`, `DineBook.Domain/Entities/ApiCallMetric.cs`, `DineBook.Domain/Entities/ClientScriptError.cs`, `DineBook.Infrastructure/Database/ApplicationDbContext.cs`, `DineBook.Infrastructure/Database/Configurations/PageViewMetricConfiguration.cs`, `DineBook.Infrastructure/Database/Configurations/ApiCallMetricConfiguration.cs`, `DineBook.Infrastructure/Database/Configurations/ClientScriptErrorConfiguration.cs`, `DineBook.Infrastructure/Database/DB-Schema/performance-monitoring.sql`, and the docs `api.md`, `database.md`, `security.md`, `architecture.md`, `projectstructure.md`, `prd.md`, `testing.md`.
+
+---
+
+## Network and infrastructure performance: compression, cache headers, dependencies (2026-12-05)
+
+- **Built:** No. The .NET SDK is not in the agent environment, so nothing was compiled. The developer runs `dotnet build` on the Mac, then the Network checks in testing.md on the server.
+- **Behaviour:** SVG responses are now compressed. Signed-in pages and anonymous pages now get a default `Cache-Control` where they had none. No page, route, form or payment flow changed.
+- **Changed:**
+  1. **SVG compression (`Startup.cs`).** The framework's default compressible types do not include `image/svg+xml`. It is added, so the 72 SVG files (dish artwork, icons, favicon) are compressed. Measured with zlib: 257,979 bytes raw, 68,237 bytes Brotli, 68,646 bytes Gzip.
+  2. **Default Cache-Control for dynamic pages (`SecurityHeaders.cs`).** A response that sets no `Cache-Control` gets `no-store` when the visitor is signed in (shared restaurant terminals keep no copy) and `private, no-cache` otherwise. Responses that set their own header (`/Admin/Users`, `/Restaurants/Registration`) are unchanged, and static files keep the headers from `Startup.CacheControlFor`.
+  3. **Unused package removed (`DineBook.Infrastructure.csproj`).** `SixLabors.ImageSharp` 3.1.12 had no references in any `.cs` or `.cshtml` file. Nothing else depended on it. Removed.
+- **Checked, no change needed:**
+  - Brotli and Gzip are already registered, Brotli first, and run before static files. Fonts (`woff2`) and images are not in the compressible list.
+  - Versioned CSS and JavaScript (`asp-append-version`) are cached for a year, `/img/` and `/fonts/` for a day, the rest for an hour.
+  - Every local JavaScript file is referenced by at least one page. Every NuGet package other than ImageSharp is used (`Microsoft.Extensions.Http`, `Options.ConfigurationExtensions`, `Configuration.Abstractions`, `EntityFrameworkCore.SqlServer`, `RuntimeCompilation` for development, the analyzers).
+  - There are no npm packages (no `package.json`), so there is nothing to prune on that side.
+  - Third-party scripts: only the Cashfree SDK (`sdk.cashfree.com`) is loaded, and only on the checkout and deposit pages, with `defer`. It is payment-critical and stays where it is. Nothing else is loaded from another origin.
+  - Local scripts are `defer` except `boot.js` (346 bytes, sync in the head on purpose so the page class is set before first paint).
+  - Pages are server-rendered Razor Pages. No framework is involved, so no SSR or SSG change is needed.
+- **Measured (zlib, not the server):** The JavaScript and CSS files were not changed, so their sizes are the same as before. For reference, `site.css` 66,738 bytes raw, 12,738 gzip, 14,082 Brotli. `bootstrap.min.css` 232,803 raw, 30,665 gzip, 33,206 Brotli. `bootstrap.bundle.min.js` 80,721 raw, 23,799 gzip, 24,464 Brotli.
+- **Not done, and why:** no minification or bundling. The project has no build pipeline for it, and adding one would be a new architecture. No tree-shaking of `site.css` or Bootstrap: no tool is in the repo, and removing rules without a visual check is risky. No SRI on the Cashfree SDK: the SDK version changes on the vendor's side, so a fixed hash would break payments. No CDN: the site is not behind one in the repo, and authenticated pages must not be cached at the edge.
+- **Files:** `DineBook.Web/Startup.cs`, `DineBook.Web/Infrastructure/SecurityHeaders.cs`, `DineBook.Infrastructure/DineBook.Infrastructure.csproj`, `docs/architecture.md`, `docs/security.md`, `docs/testing.md`, `docs/changelog.md`.
+- **Not verified:** the .NET build, the `Content-Encoding` and `Cache-Control` headers on a running server, and the pages' behaviour with the new headers. Hosting and proxy settings are not in this repo, so a proxy that compresses on its own would double-compress; the Network checks in testing.md are how to see that.
+
+---
+
+## Remaining bottlenecks: cart totals, admin dashboard queries (2026-12-05)
+
+- **Built:** No. Not built in the agent environment. The developer builds the solution and the frontend on their localhost Mac (`dotnet build`) and runs the manual tests Pre-order cart and Admin dashboard in testing.md before release. Backend code was checked by reading it, not compiled. The JavaScript was run in headless Chromium (see Measured).
+- **Behaviour:** unchanged. Same counts, same recent lists (the newest 10 of each), same cart totals and limits.
+- **Changed:**
+  1. **Cart totals (`menu-cart.js`).** The count and subtotal are now running totals, updated by each quantity change, instead of a loop over every chosen dish on each change. Money is kept in whole paise, so repeated additions and removals cannot drift from the rupee amounts the server calculates.
+  2. **Admin dashboard counts (`PlatformMonitorService.GetStatsAsync`).** Six sequential counts became four queries: restaurants (total and active) and users (total and customers) each come from one grouped query. Bookings today and placed orders are still single counts.
+  3. **Admin dashboard lists (`PlatformMonitorService`, `IPlatformMonitorService`, `Admin/Dashboard`).** The dashboard loaded 50 rows per list (with restaurants, items and payments) and kept 10 in C#. The query now takes exactly the rows shown (`take` = 10), capped at `MaxRows` (50) by the service, so each list loads 10 rows.
+- **Measured:**
+  - Cart: the same 35 browser steps as the original `menu-cart.js` (git HEAD) gave identical DOM after every step (0 differences), including the 99.99 and 180.50 prices. Final cart: subtotal 2,399.81 + tax 431.97 + fee 10.00 = 2,841.78.
+  - Search: loaded, failed and cached states were rechecked after the change, with the same results as before.
+  - Backend: not measured (no build, no database in the agent environment). Expected effect: 6 to 4 count queries on the dashboard; 50 to 10 rows loaded for each recent list.
+- **Files:** `DineBook.Web/wwwroot/js/menu-cart.js`, `DineBook.Application/Services/PlatformMonitorService.cs`, `DineBook.Application/Services/Interface/IPlatformMonitorService.cs`, `DineBook.Web/Pages/Admin/Dashboard.cshtml.cs`, `docs/testing.md`, `docs/changelog.md`.
+- **Not verified:** the .NET build, and the dashboard against a real database.
+- **Still open:** other full-entity loads on customer and staff pages (for example `PaymentService` and `CustomerService` list queries) were not reviewed in this step.
+
+## Front-end rendering: pre-order cart and admin user search (2026-12-05)
+
+- **Built:** No. The .NET solution was not built in the agent environment. The developer builds on their localhost Mac (`dotnet build`) and runs the manual tests Pre-order cart and Admin user search in testing.md before release. The JavaScript was checked with `node --check` and run in headless Chromium (see Measured).
+- **Behaviour:** unchanged for guests and staff. Same totals, same limit of 1 to 20 per dish, same default-image fallback, same search rules (2 characters, 300 ms wait, 8 per page). Nothing is shown before the server answers, so there are no optimistic updates.
+- **Changed:**
+  1. **Pre-order cart (`menu-cart.js`).** Before, every change emptied the cart list and rebuilt every row, with new elements, image, error listener and buttons, and each change searched the page for the dish card. Now a dish's row is built once, when the dish is first chosen. Later changes update only that row's quantity and line total. A row is removed when its quantity reaches 0, and a new row is put in the order the dishes were chosen. The card controls are looked up once at start-up. Cart thumbnails also use `decoding="async"`.
+  2. **Admin user search (`user-search.js`, `site.css`).** While the first page loads, three placeholder rows (`.suggest-skel`, hidden from assistive technology) keep the panel's size, and the panel is `aria-busy` until the reply arrives. A page already answered for the same term is shown at once, without placeholders. A failed request empties the panel, so no placeholder or old row is left. The status line still says "Searching…" for screen readers. The placeholders pulse; the animation stops under `prefers-reduced-motion`.
+  3. **Menu chips (`menu-chips.js`).** The chip for the section under the sticky bar was found by measuring every section on each scroll frame. Now the section positions are read once and again only when the layout changes (resize, or a size change seen by a `ResizeObserver`); each scroll frame compares the cached positions with the scroll position. Chip clicks, the bottom-of-page rule and the highlight in gaps between sections are unchanged.
+- **Measured (headless Chromium, harness pages that copy the real markup; the harness is not kept in the repo):**
+  - Cart: the original `menu-cart.js` (git HEAD) and the new one were run through the same 35 steps (adds, +, −, Remove, the cap at 20, re-adding a dish, changing order). The DOM matched after every step (0 differences). Totals were checked by hand (for example, the final cart in the test: subtotal 2,399.81 + 18% tax 431.97 + 10.00 fee = 2,841.78).
+  - Row identity: after two other dishes changed, the existing rows were the same elements, so they were updated, not rebuilt.
+  - Search: loading (3 placeholders, panel busy, "Searching…"), loaded (results, placeholders removed, busy cleared), failed (no rows, "Suggestions are unavailable right now."), an older reply ignored while a newer term loads, and a cached term shown without placeholders (checked after the reply, not during the flash).
+  - Thumbnails: a photo that cannot load falls back to the default image.
+  - Menu chips: the original and new scripts were compared at 111 scroll positions (forward and back sweeps, gaps between sections, the short last section, a chip click, a resize). The highlighted chip matched at every position. Layout reads during 60 scroll steps: 318 before, 6 after.
+- **Images:** no change beyond `decoding="async"` on the cart thumbnails. These were already in place and were checked in the code: AVIF/WebP `<picture>` with srcset, explicit width and height, the first dish eager with high fetch priority, the others `loading="lazy"`, deferred scripts.
+- **Not changed, and why:** list virtualization (the server already pages long lists to 200 rows or fewer, and the cart holds only the dishes chosen); optimistic updates for orders, payments, bookings and staff actions (a wrong temporary state there could show a price, table or status that the server then rejects).
+- **Files:** `DineBook.Web/wwwroot/js/menu-cart.js`, `DineBook.Web/wwwroot/js/user-search.js`, `DineBook.Web/wwwroot/js/menu-chips.js`, `DineBook.Web/wwwroot/css/site.css`, `docs/architecture.md`, `docs/testing.md`, `docs/changelog.md`.
+- **Not verified:** the .NET build, and the real pages on a server with Bootstrap and the real data (the harness reproduced the markup, not the full page).
+- **Remaining bottlenecks (front end):** none open after the 2026-12-05 cart and dashboard entry above.
+
+## A booking is confirmed only when its deposit is paid (2026-12-05)
+
+- **Built:** No. Not built or run in the agent environment. The developer builds on their localhost Mac (`dotnet build`) and runs the new manual tests in testing.md before release.
+- **Behaviour before:** a booking was confirmed and emailed at once, and held the table, even if the deposit was never paid.
+- **Behaviour now:** when a deposit is required (`Dining:BookingAdvance` above 0), a new booking is saved as `PendingPayment`. It holds no table, sends no confirmation email, cannot take food orders and cannot be seated.
+  1. **Paid:** the deposit is marked paid (Result page, webhook or status check). Under the booking lock, `PaymentService.ConfirmPaidDepositAsync` checks that the table is still free. If it is, the booking is confirmed and the confirmation email is sent.
+  2. **Not paid:** the customer leaves the payment screen, or the payment fails. The booking stays `Awaiting deposit` and the customer can pay again or cancel it from My dining. The Result page warns that the table is not booked yet.
+  3. **Table taken meanwhile:** if another booking took the table, or the customer cancelled while paying, the booking is released and the deposit is refunded in full (`RefundAsync`, refund email). A cancellation fee is not charged in this case.
+  4. **Late payment:** after 30 minutes (`ReservationRules.DepositWindow`) the deposit page refuses the payment, and a pending booking no longer blocks that guest's other bookings at the same time.
+  5. **Cancel while pending:** no refund and no cancellation email, because nothing was paid or confirmed.
+- **Files:** `DineBook.Domain` (`ReservationStatus.PendingPayment`, `Reservation.AwaitDeposit/ConfirmDeposit/ReleaseUnpaid/CanCustomerCancel`, `ReservationRules.DepositWindow`), `ReservationService` (`BookAsync`, `CancelAndNotifyAsync`), `PaymentService` (`MarkPaidAsync`, `GetOrderStatusAsync`, `CreateDepositUnderLockAsync`, `ConfirmPaidDepositAsync`, `DecideDepositAsync`, `TableTakenAsync`), Web pages (My dining, booking details, Result page) and `StatusBadge`. The SQL check constraint `CK_Reservation_Status` now allows `PendingPayment`.
+- **Existing databases:** the check constraint is changed in the create script only. Run this once on a database created before this change:
+  ```sql
+  ALTER TABLE dbo.Reservation DROP CONSTRAINT CK_Reservation_Status;
+  ALTER TABLE dbo.Reservation ADD CONSTRAINT CK_Reservation_Status CHECK (Status IN (N'Confirmed', N'Seated', N'Completed', N'Cancelled', N'NoShow', N'PendingPayment'));
+  ```
+- **Known limits:** two customers can both book the same free table while both bookings wait for their deposits. The first deposit to be paid takes the table; the second is refunded. The availability list does not show a waiting booking as taken.
+- **Not verified:** the build, the manual tests in testing.md, and the Cashfree sandbox flow end to end.
+
+## Backend and database performance (2026-12-05)
+
+- **Built:** No. This change was not built or run in the agent environment. The developer builds the solution on their localhost Mac (`dotnet build`) and runs the manual tests in testing.md (My dining bills, Security summary) before release.
+- **Behaviour:** unchanged. Routes, pages, amounts, the advance rule (`PaymentService.AllocateAdvance`) and the security rules are the same. Only the number of queries, the indexes and the retry policy changed.
+- **Changed:**
+  1. **N+1 on My dining.** `Customer/Reservations` called `GetReservationBillAsync` once per booking, about five queries each. New `IPaymentService.GetReservationBillsAsync` loads the orders and deposit sums for all bookings in a fixed number of queries. The single-booking bill uses the same code (`BuildBill`).
+  2. **Missing indexes.** SQL Server does not index foreign keys, and these columns are filtered on by the customer, bill, advance and refund queries without an index: `Reservation.ApplicationUserId`, `Orders.ReservationId`, `Orders.(RestaurantId, CreatedDateTime)`, `OrderItem.OrderId`, `Payment.OrderId`, `Payment.ReservationId`. Added to `ddd-domain-migration.sql` and to the EF configurations (`ReservationConfiguration`, `OrdersConfiguration`, `OrderItemsConfiguration`, `PaymentConfiguration`).
+  3. **Security summary.** `SecurityService.GetSummaryAsync` read the last 24 hours twice (total and blocked). It now makes one query.
+  4. **Retry policy.** `EnableRetryOnFailure` was 10 tries with a 30 s delay cap, so a database outage could hold one web request for minutes. It is now 3 tries with a 5 s cap. Every transaction already runs inside `CreateExecutionStrategy`, so retries stay safe.
+- **Existing databases:** the new indexes are in the create script only. A database created before this change needs them added once, by hand:
+  ```sql
+  CREATE INDEX IX_Reservation_ApplicationUserId ON dbo.Reservation (ApplicationUserId);
+  CREATE INDEX IX_Orders_ReservationId ON dbo.Orders (ReservationId);
+  CREATE INDEX IX_Orders_Restaurant_CreatedDateTime ON dbo.Orders (RestaurantId, CreatedDateTime);
+  CREATE INDEX IX_OrderItem_OrderId ON dbo.OrderItem (OrderId);
+  CREATE INDEX IX_Payment_OrderId ON dbo.Payment (OrderId);
+  CREATE INDEX IX_Payment_ReservationId ON dbo.Payment (ReservationId);
+  ```
+- **Checked, not changed:**
+  - Cashfree (20 s) and Brevo (15 s) clients already have timeouts and use `IHttpClientFactory`. Only status reads retry (3 attempts). Order creation and refunds are not retried, to avoid duplicate charges.
+  - `DbContext` is scoped, and SQL connection pooling is the ADO.NET default. `AddDbContextPool` was not adopted: it needs a review of the context's constructor and state.
+  - One `DbContext` cannot run queries in parallel (`Task.WhenAll` on it is not allowed). The admin dashboard counts therefore stay sequential.
+  - Staff and admin lists still load whole entities, including `ApplicationUser.PasswordHash` through `Include(r => r.Customer)`. Moving them to DTO projections changes page models, so it is left for a later change.
+  - `FoodOrderService.PlaceOrderAsync` reads the table's location in a separate query. Merging it would change a query that ignores the soft-delete filter, so it is left as is.
+- **Not verified:** the build, the manual tests in testing.md, the runtime query counts, and whether SQL Server uses the new indexes (check the execution plans after the change).
+
+## Documentation audit against the code (2026-12-05)
+
+- **Method:** every documentation file was compared with the source (routes and handlers, `Startup`, security code, services, entities, EF configuration, SQL script, options, project files). No .NET SDK was available, so nothing was built or run.
+- **Corrected:**
+  - `/Admin/Restaurants/{id}` is `/Admin/Restaurants/Manage/{id}`.
+  - `/{slug}` redirects to the default location (it is not a restaurant page); `/` redirects a signed-in customer.
+  - `/customer` and `/{slug}/Orders` only redirect.
+  - The webhook returns 200 for ignored events and amount mismatches, and has no timestamp window (the old "Webhook timestamp window." line in `prd.md` was an unfinished note).
+  - Rate limits apply to specific pages (list in `api.md`), not to all booking and payment pages.
+  - Audit, cascade and soft-delete wording in `database.md` (only `Table` and `MenuItem` are soft-deleted; EF cascade settings differ from the SQL script).
+  - Project descriptions: `Domain` references `Common`; `Common.IDomainEvent` is unused; project build rules differ per project.
+  - The sign-in entry below said `/{slug}/Login` forwards and that both sign-in pages share one `LoginModel`. Neither is true now (see the next list).
+- **Added:** startup validation and fail-fast settings, `Compression:CompressHtmlOverHttps`, cookies (`DineBook.Location`, `DineBook.Restaurant`), CSP and header details, honeypot form list, Cashfree URLs and timeout, a status table in `prd.md`, a dependency list, `tools/optimize-images.sh`, the image helper and static-file caching, agents routing improvements.
+- **Code and documentation discrepancies found (code was not changed):**
+  1. **`/Restaurants/Login` does not exist.** `Restaurants/Login.cshtml(.cs)` was deleted in commit `8c7a349`, but `SignInRedirect` (`/{slug}/login`), `_Layout.cshtml`, `_RoleNav.cshtml`, `Registration.cshtml`, `Restaurants/Bookings`, `Profile`, `OrderDetails` still link or redirect to it. By static analysis a signed-out visit to `/Customer`, `/{slug}/Bookings` and similar will not reach a sign-in page. Not confirmed at runtime.
+  2. `DiningOptions.FreshBookingAdvanceMustExceed` (500) is declared with a comment saying it is validated, but nothing uses it.
+  3. `SixLabors.ImageSharp` is referenced by `DineBook.Infrastructure` but no code uses it.
+  4. `DineBook.Common/Domain/IDomainEvent` is unused; the live interface is `DineBook.Domain/Abstractions/IDomainEvent`.
+  5. `DineBook.Email/README.txt` and comments in `EmailServiceCollectionExtensions.cs` and `DineBook.Web.csproj` still mention `DineBook.API`, which does not exist; the README also names an `Admin:ApiKey` no code reads.
+  6. `/Admin/Login.OnGet` is synchronous and `Webhook`, `Admin/Logout` and `Error` do not derive from `AppPageModel`, against `codingrules.md` (kept as the rule; exceptions listed there).
+  7. A comment in `PaymentService.GetOrderStatusAsync` mentions a "reaper"; no such job exists.
+  8. `.githooks` in the repository root is a text file that holds a shell command which would write `.githooks/pre-push`; it is not a hook folder, and `core.hooksPath` is not set by the repository.
+  9. `PaymentService` is registered under the comment "Legacy single-product payment flow" although it is the only payment service.
+  10. `Payment.IdempotencyKey` is NOT NULL but its unique index is filtered on NOT NULL.
+- No source code changed.
+
+## Documentation corrected and tidied
+
+- Fixed: script sources in the security policy, internet requirements, the `/{slug}/Orders` redirect, which entities are audited.
+- Added column types, form fields and responses. Removed repeated text. Older entries moved to `changelog-archive.md`.
+- No source code changed.
+
+## Documentation updated with owner notes
+
+- Admin password reported changed; the long rotation steps in `security.md` are replaced by a short note.
+- Recorded: new database, so no old migration scripts; no automated tests for now; API project planned later.
+- No source code changed.
+
+## Documentation moved to `docs/`
+
+- Added `docs/`: prd, architecture, database, projectstructure, api, codingrules, security, testing, changelog, agents. Root `AGENTS.md` points to `docs/agents.md`.
+- Moved: `architecture.md` (security and authorization parts to `security.md`), `CHANGES.md` (now this file), `PHASE-0-SECRETS.md` (into `security.md`), and `README.md` details into the files above.
+- No source code changed.
+
+## Sticky menu navigation
+
+- **Navbar and chip bar stick together:** the customer header is `position: sticky; top: 0`, and the chip bar (`menu-chips-sticky`) sticks just below it (`--menu-top`, set by `menu-chips.js` from the header's height). Section scroll offsets include both bars (`--menu-nav-h`).
+- **Click a chip:** smooth scroll to its section, stopping just below the bar. The URL is never changed: no `#menu-section-N` hash is written, and the page does not scroll on load.
+- **Scrolling:** the chip of the section under the bar is highlighted and kept in view in the chip row (only the row scrolls sideways). The highlight pauses while a chip-click scroll runs, so it does not flicker through the chips in between. The last chip is highlighted at the page bottom.
+- **Offset:** `menu-chips.js` writes the bar's height to `--menu-nav-h` (also on resize); `.menu-section` uses it for `scroll-margin-top`. The fixed 8rem/1rem margins are removed.
+- **Pre-order ids** changed from `cat-N` to `menu-section-N`, same as the menu page. Reduced-motion users get an instant scroll.
+- **Not compiled or run in the app.** Checked in a browser on static markup at 1000px and 390px wide. Check on the real pages: chip click, scroll up and down, hash link, the cart still sticky beside the menu.
+- Files: `wwwroot/js/menu-chips.js`, `wwwroot/css/site.css`, `Pages/Shared/_MenuGrid.cshtml`, `Pages/Reservations/Details.cshtml`.
+
+## Menu and pre-order card layout
+
+- **Menu page and pre-order section** now share one look: round category chips on top, an accent-coloured heading per category, and a card grid. The pre-order cards have a round **+** on the photo that becomes a − / count / + stepper once a dish is added. The cart is unchanged.
+- **No search box.** It is removed from the pre-order section (and its code from `menu-cart.js`); the old pill-style category bar is replaced by the chips, which use `menu-chips.js` (highlights the section on screen). On the pre-order page the chip row stays at the top while scrolling.
+- **Default image:** a dish or category with no photo, or whose photo fails to load, shows `wwwroot/img/dishes/default.svg` (menu, pre-order, chips, cart thumbnails, location page). `img-fallback.js` swaps a failed `img[data-fallback]` to that image; the letter tile is only a last resort if the default also fails.
+- **Not changed:** services, entities, DineBook.API, DineBook.Tests. No migration.
+- **Not compiled or tested here** (no .NET SDK). The card, chip and + button layout was checked in a browser on static markup with `site.css`. Check: menu and pre-order pages with a dish that has no image, one with a broken image URL, adding and removing dishes, the cart totals, chip highlight on scroll, narrow phone width.
+- Files: `Pages/Shared/_MenuGrid.cshtml`, `Pages/Restaurants/Menu.cshtml`, `Pages/Restaurants/Location.cshtml`, `Pages/Reservations/Details.cshtml`, `wwwroot/js/menu-cart.js`, `img-fallback.js`, `wwwroot/css/site.css`.
+
+## Booking and payment UI/UX
+
+- **Fixed:** Book page showed the buttons of both steps at once (`d-flex` overrode `hidden`). Changing guests or date now hides the old times until Show times is selected. Booking details showed an empty Name (`FindOwnBookingAsync` now includes the customer). The payment result header uses the payment's restaurant.
+- **Redesigned:** Book, Deposit, Payment result (deposit and food wording differ), Booking details, and My dining (upcoming first, then past and cancelled; Pay deposit button).
+- **Not compiled or tested here** (no .NET SDK, no database).
+
+## Sign-in addresses
+
+- **Customers, staff and managers sign in at `/{restaurantSlug}/{locationSlug}/login`** (page `Restaurants/LocationLogin`). The restaurant must be active and the location must be one of its open locations, otherwise "not found". A customer returns to that location after signing in (or to `ReturnUrl`).
+- **Administrators sign in at `/admin/login`** (page `Admin/Login`, now the real page instead of a redirect). The shared `/Login` page is removed. Both pages use the same `LoginModel`: with no restaurant in the address it signs in administrators only; with one it signs in that restaurant's accounts only.
+- **Old `/{slug}/Login`** (superseded: the forwarder page no longer exists, see the 2026-12-05 audit above) was meant to forward to the restaurant's default location sign-in, with `ReturnUrl` and `Denied` kept. Pages that only know the restaurant (profile, bookings, header links) use it; pages that know the location (book, booking details, deposit) link straight to the location sign-in.
+- **Not signed in / access denied:** the cookie handler no longer uses one `LoginPath`. `SignInRedirect` sends `/Admin/...` to `/admin/login`, other pages to the account's or last-opened restaurant's sign-in, and a visitor with no known restaurant to `/`. Sign-out sends staff and managers to their restaurant's sign-in and administrators to `/admin/login`.
+- **Lowercase addresses:** the three sign-in routes are declared in lowercase (`/admin/login`, `/{slug}/{locationSlug}/login`, `/{slug}/login`), so links and redirects the app generates show the lowercase form. Matching is case-insensitive, so `/Admin/Login` still works.
+- **Not changed:** `/{slug}/Registration` stays at the restaurant address. Accounts still belong to a restaurant, not a location.
+- **Not compiled or tested here.** Check: `/admin/login` signs in an admin and refuses a customer; `/{slug}/{location}/login` signs in a customer, staff and manager, and refuses an admin; `/{slug}/login` forwards; opening `/Staff` or `/Customer` signed out lands on a sign-in; a wrong location slug gives "not found".
+- Files: `Pages/Login.cshtml(.cs)` (view removed, model kept), `Pages/Admin/Login.cshtml` (stub removed), `Pages/Restaurants/LocationLogin.cshtml` (new address), `Pages/Restaurants/Login.cshtml(.cs)` (now the forwarder), `Infrastructure/SignInRedirect.cs` (new), `Infrastructure/AppPageModel.cs`, `Startup.cs`, `Pages/Logout.cshtml(.cs)`, `Pages/Shared/_Layout.cshtml`, `Pages/Reservations/Details.cshtml.cs`, `Deposit.cshtml.cs`, `Pages/Restaurants/Book.cshtml(.cs)`, `README.md`, `architecture.md`.
+
+Older entries: [changelog-archive.md](changelog-archive.md).

@@ -26,22 +26,23 @@ namespace DineBook.Application.Services
         private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         private const int CodeLength = 8;
 
-        // Longest booking. Reservations that start up to this long before a slot can still overlap it.
-        private static readonly TimeSpan LookBack = TimeSpan.FromHours(5);
-
         private readonly ApplicationDbContext _db;
         private readonly DiningOptions _options;
         private readonly TimeZoneInfo _zone;
         private readonly IEmailService _email;
+        private readonly IEmailOutbox _outbox;
         private readonly ILogger<ReservationService> _logger;
+        private readonly Dictionary<string, Restaurant> _restaurantsBySlug = new(StringComparer.OrdinalIgnoreCase);
 
         public ReservationService(
             ApplicationDbContext db,
             IOptions<DiningOptions> options,
             IEmailService email,
+            IEmailOutbox outbox,
             ILogger<ReservationService> logger)
         {
             _db = db;
+            _outbox = outbox;
             _options = options.Value;
             _zone = TimeZoneInfo.FindSystemTimeZoneById(_options.TimeZoneId);
             _email = email;
@@ -53,7 +54,7 @@ namespace DineBook.Application.Services
         public async Task<IReadOnlyList<Restaurant>> GetRestaurantsAsync(CancellationToken ct = default)
         {
             return await _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
                 .OrderBy(r => r.Name)
                 .ToListAsync(ct);
         }
@@ -61,7 +62,7 @@ namespace DineBook.Application.Services
         public Task<PagedResult<Restaurant>> GetRestaurantsPageAsync(int page, int pageSize, bool openOnly, CancellationToken ct = default)
         {
             var query = _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
                 .AsSplitQuery()
                 .AsQueryable();
 
@@ -75,27 +76,49 @@ namespace DineBook.Application.Services
                 .ToPagedAsync(page, pageSize, ct);
         }
 
+        // Never cached: booking and change checks must read the current rows
         public Task<Restaurant> GetRestaurantAsync(long restaurantId, CancellationToken ct = default) =>
             _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct);
 
-        public Task<Restaurant> GetRestaurantBySlugAsync(string slug, CancellationToken ct = default) =>
-            _db.Restaurants
-            .AsNoTracking()
-            .Include(r => r.Tables)
-            .Include(r => r.Locations)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(r => r.Slug == slug, ct);
-
-        // A location can only be booked while it is open
-        private static void EnsureLocationOpen(Restaurant restaurant, long? locationId)
+        // A page and the header both ask for the restaurant of the address. This service lives for one request,
+        // so the second call reuses the first answer. For display only: the entity is not tracked.
+        public async Task<Restaurant> GetRestaurantBySlugAsync(string slug, CancellationToken ct = default)
         {
-            if (locationId is null)
-                return;
+            var key = slug ?? string.Empty;
+            if (_restaurantsBySlug.TryGetValue(key, out var loaded))
+                return loaded;
 
-            if (!restaurant.ActiveLocations.Any(l => l.Id == locationId.Value))
-                throw new DomainException("This location is not open for bookings.");
+            var restaurant = await _db.Restaurants
+                .AsNoTracking()
+                .Include(r => r.Tables)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(r => r.Slug == slug, ct);
+
+            _restaurantsBySlug[key] = restaurant;
+            return restaurant;
+        }
+
+        // The location a booking is for: the one chosen, or the restaurant's default. It must be open for bookings.
+        private static Location LocationFor(Restaurant restaurant, long? locationId)
+        {
+            var id = locationId ?? restaurant.DefaultLocation?.Id
+                ?? throw new DomainException("Choose a location for your booking.");
+
+            return restaurant.ActiveLocations.FirstOrDefault(l => l.Id == id)
+                ?? throw new DomainException("This location is not open for bookings.");
+        }
+
+        // The booking limits of the chosen location (or the default one). Throws when that location has no settings yet.
+        public async Task<LocationBookingPolicy> GetBookingPolicyAsync(long restaurantId, long? locationId, CancellationToken ct = default)
+        {
+            var restaurant = await GetRestaurantAsync(restaurantId, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            return LocationFor(restaurant, locationId).GetBookingPolicy();
         }
 
         // Tables of the chosen location, or every table of the restaurant when no location is chosen
@@ -104,17 +127,17 @@ namespace DineBook.Application.Services
                 ? restaurant.Tables
                 : restaurant.Tables.Where(t => t.LocationId == locationId.Value);
 
-        public async Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(long restaurantId, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default)
+        public async Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(Restaurant restaurant, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default)
         {
             var policy = _options.ToPolicy();
-            if (guests < 1 || guests > policy.MaxGuests)
-                throw new DomainException($"Please choose between 1 and {policy.MaxGuests} guests for your party.");
 
-            var restaurant = await GetRestaurantAsync(restaurantId, ct)
-                ?? throw new DomainException("Restaurant not found.");
+            ArgumentNullException.ThrowIfNull(restaurant);
 
-            EnsureLocationOpen(restaurant, locationId);
-            var tables = TablesFor(restaurant, locationId);
+            var location = LocationFor(restaurant, locationId);
+            var bookingPolicy = location.GetBookingPolicy();
+            bookingPolicy.EnsureGuests(guests);
+            var kind = bookingPolicy.KindFor(guests);
+            var tables = TablesFor(restaurant, location.Id);
 
             var now = LocalNow();
             var slots = new List<DateTime>();
@@ -125,11 +148,11 @@ namespace DineBook.Application.Services
 
             var dayStart = date.ToDateTime(TimeOnly.MinValue);
             var dayEnd = dayStart.AddDays(1);
-            var existing = await LoadBlockingAsync(restaurantId, dayStart - LookBack, dayEnd, ct);
+            var existing = await LoadBlockingAsync(restaurant.Id, dayStart - ReservationRules.LookBackFor(), dayEnd, ct);
 
             var duration = TimeSpan.FromMinutes(policy.DurationMinutes);
             var step = TimeSpan.FromMinutes(policy.SlotMinutes);
-            var close = restaurant.ClosesAt.ToTimeSpan();
+            var close = restaurant.ServiceEnd;
 
             for (var offset = restaurant.OpensAt.ToTimeSpan(); offset + duration <= close; offset += step)
             {
@@ -137,7 +160,7 @@ namespace DineBook.Application.Services
                 if (start < now.AddMinutes(policy.MinNoticeMinutes))
                     continue;
 
-                if (ReservationRules.PickTable(tables, existing, guests, start, policy.DurationMinutes) is not null)
+                if (ReservationRules.PickTables(tables, existing, guests, start, policy.DurationMinutes, kind, DateTimeOffset.UtcNow).Count > 0)
                     slots.Add(start);
             }
 
@@ -157,9 +180,11 @@ namespace DineBook.Application.Services
             if (customer.RestaurantId != restaurant.Id)
                 throw new DomainException("Sign in at this restaurant to book a table.");
 
-            ReservationRules.EnsureBookable(restaurant, policy, request.Guests, request.StartsAt, LocalNow());
-            EnsureLocationOpen(restaurant, request.LocationId);
-            var tables = TablesFor(restaurant, request.LocationId);
+            var location = LocationFor(restaurant, request.LocationId);
+            var bookingPolicy = location.GetBookingPolicy();
+            ReservationRules.EnsureBookable(restaurant, policy, bookingPolicy, request.Guests, request.StartsAt, LocalNow());
+            var tables = TablesFor(restaurant, location.Id);
+            var kind = bookingPolicy.KindFor(request.Guests);
 
             Reservation reservation = null;
 
@@ -170,34 +195,78 @@ namespace DineBook.Application.Services
             {
                 // Transaction must be created inside the execution strategy.
                 await using var transaction = _db.Database.IsRelational()
-                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct)
+                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
                     : null;
+
+                // Serializes bookings for this restaurant. Must run before any read in this transaction.
+                await BookingRowLock.LockRestaurantAsync(_db, restaurant.Id, ct);
+
+                // Same attempt sent again (double submit or retry): return the booking it already made.
+                // The time and party must match too, so a changed choice is checked as a new booking.
+                if (!string.IsNullOrWhiteSpace(request.ClientRequestId))
+                {
+                    var earlier = await _db.Reservations.AsNoTracking()
+                        .FirstOrDefaultAsync(r => r.ApplicationUserId == customer.Id
+                                                  && r.ClientRequestId == request.ClientRequestId
+                                                  && r.StartsAt == request.StartsAt
+                                                  && r.Guests == request.Guests, ct);
+
+                    if (earlier is not null)
+                    {
+                        // The unique index allows one booking per attempt id, so a cancelled attempt cannot be booked again
+                        if (earlier.Status == ReservationStatus.Cancelled)
+                            throw new DomainException("This booking was already cancelled. Please start a new booking.");
+
+                        if (transaction is not null)
+                            await transaction.CommitAsync(ct);
+
+                        reservation = earlier;
+                        return;
+                    }
+                }
 
                 var existing = await LoadBlockingAsync(
                     restaurant.Id,
-                    request.StartsAt - LookBack,
+                    request.StartsAt - ReservationRules.LookBackFor(),
                     request.StartsAt.AddMinutes(policy.DurationMinutes),
                     ct);
 
                 // One booking per time for this guest. Overlapping bookings at any location of this restaurant are refused too.
-                var guestBookings = await _db.Reservations.AsNoTracking()
+                // A booking still awaiting its deposit counts only inside the deposit window; after that it is stale
+                // The deposit window of each pending booking is its own (see ReservationRules.HoldsTable)
+                var nowUtc = DateTimeOffset.UtcNow;
+                var guestBookings = (await _db.Reservations.AsNoTracking()
                     .Where(r => r.ApplicationUserId == customer.Id
                                 && r.RestaurantId == restaurant.Id
-                                && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated)
-                                && r.StartsAt >= request.StartsAt - LookBack
+                                && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
+                                    || r.Status == ReservationStatus.AwaitingManagerConfirmation
+                                    || r.Status == ReservationStatus.PendingPayment)
+                                && r.StartsAt >= request.StartsAt - ReservationRules.LookBackFor()
                                 && r.StartsAt < request.StartsAt.AddMinutes(policy.DurationMinutes))
-                    .ToListAsync(ct);
+                    .ToListAsync(ct))
+                    .Where(r => ReservationRules.HoldsTable(r, nowUtc))
+                    .ToList();
 
                 if (guestBookings.Any(r => ReservationRules.Overlaps(r.StartsAt, r.DurationMinutes, request.StartsAt, policy.DurationMinutes)))
                     throw new DomainException("You already have a booking at this time. Check your bookings before booking again.");
 
-                var table = ReservationRules.PickTable(
+                var pickedTables = ReservationRules.PickTables(
                     tables,
                     existing,
                     request.Guests,
                     request.StartsAt,
-                    policy.DurationMinutes)
-                    ?? throw new DomainException("Sorry, no table is free at that time for your party size. Please try another time.");
+                    policy.DurationMinutes,
+                    kind,
+                    DateTimeOffset.UtcNow);
+
+                if (pickedTables.Count == 0)
+                    throw new DomainException(kind == ReservationKind.FamilyParty
+                        ? $"Sorry, no private dining room is free for a party of {request.Guests} at that time. Please try another time or call the restaurant."
+                        : "Sorry, no table is free at that time for your party size. Please try another time.");
+
+                // The deposit is calculated now from the location's rule for this kind and party size, and saved on the booking.
+                // Later changes to the rules do not change this booking.
+                var quote = bookingPolicy.DepositFor(request.Guests);
 
                 var newReservation = new Reservation(
                     await NewCodeAsync(ct),
@@ -205,12 +274,42 @@ namespace DineBook.Application.Services
                     request.Guests,
                     request.StartsAt,
                     policy.DurationMinutes,
-                    request.SpecialRequests);
+                    request.SpecialRequests,
+                    kind,
+                    quote.Advance,
+                    quote.CancellationCharge,
+                    bookingPolicy.ChangeCutoffHours,
+                    bookingPolicy.DepositWindowMinutes,
+                    bookingPolicy.MaxDepositRetries);
 
-                // The restaurant checks the table and that the customer is registered with it
-                restaurant.AddReservation(table.Id, newReservation);
+                newReservation.AssignClientRequestId(request.ClientRequestId);
+
+                // A new booking is confirmed at once when its table is free. With a deposit, it waits for payment:
+                // it is confirmed, and the table is kept, only when the deposit is paid.
+                // A party above the online limit waits for the restaurant to confirm it (ReservationKind.LargeParty)
+                if (kind == ReservationKind.LargeParty)
+                    newReservation.AwaitManagerConfirmation();
+                else if (quote.RequiresAdvance)
+                    newReservation.AwaitDeposit();
+
+                // The restaurant checks the tables and that the customer is registered with it
+                restaurant.AddReservation(pickedTables.Select(t => t.Id), newReservation);
 
                 _db.Reservations.Add(newReservation);
+
+                // The confirmation is written in the same save as the booking; the outbox job sends it
+                if (newReservation.Status == ReservationStatus.Confirmed)
+                {
+                    await _outbox.EnqueueAsync(
+                        new ReservationConfirmedEmailModel(
+                            newReservation.CustomerEmail,
+                            newReservation.CustomerName,
+                            restaurant.Name,
+                            newReservation.Code,
+                            newReservation.StartsAt,
+                            newReservation.Guests),
+                        ct);
+                }
 
                 await _db.SaveChangesAsync(ct);
 
@@ -220,16 +319,9 @@ namespace DineBook.Application.Services
                 reservation = newReservation;
             });
 
-            // Sent only after the booking is saved
-            await SendSafelyAsync(
-                new ReservationConfirmedEmailModel(
-                    reservation.CustomerEmail,
-                    reservation.CustomerName,
-                    restaurant.Name,
-                    reservation.Code,
-                    reservation.StartsAt,
-                    reservation.Guests),
-                ct);
+            // A booking awaiting its deposit is confirmed, and emailed, only when the deposit is paid (see PaymentService)
+            if (reservation.Status != ReservationStatus.Confirmed)
+                return reservation;
 
             return reservation;
         }
@@ -260,33 +352,64 @@ namespace DineBook.Application.Services
         {
             var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
 
-            var reservation = await _db.Reservations.Include(r => r.Customer)
-                .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct)
-                ?? throw new DomainException("We couldn't find that booking on your account.");
+            // Locks the booking before its status is read, so a food order placed at the same moment waits for this cancel
+            var strategy = _db.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = _db.Database.IsRelational()
+                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
+                    : null;
 
-            return await CancelAndNotifyAsync(reservation, ct);
+                var bookingId = await _db.Reservations.AsNoTracking()
+                    .Where(r => r.Code == normalizedCode && r.ApplicationUserId == customerId)
+                    .Select(r => (long?)r.Id)
+                    .FirstOrDefaultAsync(ct)
+                    ?? throw new DomainException("We couldn't find that booking on your account.");
+
+                await BookingRowLock.LockBookingAsync(_db, bookingId, ct);
+
+                var reservation = await _db.Reservations.Include(r => r.Customer).Include(r => r.Restaurant)
+                    .FirstAsync(r => r.Id == bookingId, ct);
+
+                var cancelled = await CancelAndNotifyAsync(reservation, ct);
+
+                if (transaction is not null)
+                    await transaction.CommitAsync(ct);
+
+                return cancelled;
+            });
         }
 
         // The cutoff rule is checked by the domain. The email is sent only after the cancellation is saved,
         // and a failed email never undoes it.
         private async Task<Reservation> CancelAndNotifyAsync(Reservation reservation, CancellationToken ct)
         {
+            // A booking that was never confirmed gets no cancellation email: the customer never received a confirmation
+            var wasConfirmed = reservation.Status == ReservationStatus.Confirmed;
+
             reservation.CancelByCustomer(LocalNow());
+
+            // Food not yet paid is cancelled with the booking. Paid food is refunded by the payment service.
+            var openOrders = await _db.Orders.Include(o => o.Payments)
+                .Where(o => o.ReservationId == reservation.Id && o.Status == OrderStatus.Placed)
+                .ToListAsync(ct);
+            foreach (var order in openOrders.Where(o => !o.IsPaid))
+                order.Cancel();
+
+            if (wasConfirmed)
+            {
+                // The restaurant is loaded with the booking (see CancelOwnBookingAsync), so no extra query
+                await _outbox.EnqueueAsync(
+                    new ReservationCancelledEmailModel(
+                        reservation.CustomerEmail,
+                        reservation.CustomerName,
+                        reservation.Restaurant?.Name ?? "your restaurant",
+                        reservation.Code,
+                        reservation.StartsAt),
+                    ct);
+            }
+
             await _db.SaveChangesAsync(ct);
-
-            var restaurantName = await _db.Restaurants.AsNoTracking()
-                .Where(r => r.Id == reservation.RestaurantId)
-                .Select(r => r.Name)
-                .FirstOrDefaultAsync(ct);
-
-            await SendSafelyAsync(
-                new ReservationCancelledEmailModel(
-                    reservation.CustomerEmail,
-                    reservation.CustomerName,
-                    restaurantName ?? "your restaurant",
-                    reservation.Code,
-                    reservation.StartsAt),
-                ct);
 
             return reservation;
         }
@@ -295,11 +418,10 @@ namespace DineBook.Application.Services
         // A new party size picks a free table in the same location. The check and save run in a serializable transaction.
         public async Task<Reservation> UpdateOwnBookingAsync(long customerId, string code, int guests, string specialRequests, CancellationToken ct = default)
         {
-            var policy = _options.ToPolicy();
             var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
             var now = LocalNow();
 
-            var reservation = await _db.Reservations.Include(r => r.Customer)
+            var reservation = await _db.Reservations.Include(r => r.Customer).Include(r => r.HeldTables)
                 .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct)
                 ?? throw new DomainException("We couldn't find that booking on your account.");
 
@@ -313,39 +435,59 @@ namespace DineBook.Application.Services
 
             reservation.EnsureCustomerCanChange(now);
 
-            if (partyChanged && (guests < 1 || guests > policy.MaxGuests))
-                throw new DomainException($"Please choose between 1 and {policy.MaxGuests} guests for your party.");
+            if (partyChanged && reservation.Kind != ReservationKind.Standard)
+                throw new DomainException("To change a party of 11 or more, please call the restaurant.");
 
             var restaurant = await GetRestaurantAsync(reservation.RestaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            // The booking stays in the location of its current table
-            var currentTable = restaurant.Tables.FirstOrDefault(t => t.Id == reservation.TableId);
-            var tables = TablesFor(restaurant, currentTable?.LocationId);
+            // The booking stays in the location of its current table, and its limits are that location's
+            var currentTable = restaurant.Tables.FirstOrDefault(t => t.Id == reservation.TableId)
+                ?? throw new DomainException("This booking has no table.");
+            var location = restaurant.Locations.FirstOrDefault(l => l.Id == currentTable.LocationId)
+                ?? throw new DomainException("Location not found.");
+            var bookingPolicy = location.GetBookingPolicy();
+
+            // Online changes are limited to the location's online party size
+            if (partyChanged)
+                bookingPolicy.EnsureOnlineGuests(guests);
+
+            var tables = TablesFor(restaurant, location.Id);
 
             var strategy = _db.Database.CreateExecutionStrategy();
 
             await strategy.ExecuteAsync(async () =>
             {
                 await using var transaction = _db.Database.IsRelational()
-                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct)
+                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
                     : null;
+
+                // Same restaurant-level lock as BookAsync, so party changes and new bookings cannot deadlock
+                await BookingRowLock.LockRestaurantAsync(_db, restaurant.Id, ct);
 
                 if (partyChanged)
                 {
                     var existing = await LoadBlockingAsync(
                         restaurant.Id,
-                        reservation.StartsAt - LookBack,
+                        reservation.StartsAt - ReservationRules.LookBackFor(),
                         reservation.EndsAt,
                         ct);
 
                     // The booking's own table must not count as taken by itself
                     var others = existing.Where(r => r.Id != reservation.Id).ToList();
 
-                    var table = ReservationRules.PickTable(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes)
-                        ?? throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");
+                    var selectedTables = ReservationRules.PickTables(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes, ReservationKind.Standard, DateTimeOffset.UtcNow);
+                    if (selectedTables.Count == 0)
+                    {
+                        throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");
+                    }
 
-                    reservation.ChangeParty(guests, table, now);
+                    reservation.ChangeParty(
+                        guests,
+                        selectedTables[0],
+                        bookingPolicy.MinimumFoodOrderFor(new[] { selectedTables[0] }, guests),
+                        bookingPolicy.DepositFor(guests),
+                        now);
                 }
 
                 if (requestsChanged)
@@ -360,27 +502,123 @@ namespace DineBook.Application.Services
             return reservation;
         }
 
-        public Task SeatAsync(long restaurantId, long reservationId, CancellationToken ct = default) =>
-            ChangeStatusAsync(restaurantId, reservationId, r =>
-            {
-                r.Seat();
-                r.Table.Occupy();
-            }, ct);
+        // Occupancy comes from the bookings that are seated now, not from one global flag on the table
+        public async Task SeatAsync(long restaurantId, long reservationId, CancellationToken ct = default)
+        {
+            var reservation = await LoadForStatusAsync(restaurantId, reservationId, ct);
+            var now = LocalNow();
 
-        public Task CompleteAsync(long restaurantId, long reservationId, CancellationToken ct = default) =>
-            ChangeStatusAsync(restaurantId, reservationId, r =>
-            {
-                r.Complete();
-                r.Table.Release();
-            }, ct);
+            if (!ReservationRules.IsSeatingTime(reservation.StartsAt, reservation.EndsAt, now))
+                throw new DomainException("Guests can be seated from 30 minutes before their booking time until it ends.");
 
-        public Task MarkNoShowAsync(long restaurantId, long reservationId, CancellationToken ct = default) =>
-            ChangeStatusAsync(restaurantId, reservationId, r => r.MarkNoShow(), ct);
+            // Another party seated at an overlapping time holds the same table: refuse rather than seat two parties on one table
+            foreach (var held in reservation.HeldTables)
+            {
+                if (await SeatedOnTableAsync(reservation, held.TableId, ct))
+                    throw new DomainException($"Table {held.Table?.Label} is still held by another seated party. Seat this party at another table.");
+            }
+
+            reservation.Seat();
+
+            // A party seated across combined tables occupies all of them
+            foreach (var held in reservation.HeldTables)
+                held.Table.Occupy();
+
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task CompleteAsync(long restaurantId, long reservationId, CancellationToken ct = default)
+        {
+            var reservation = await LoadForStatusAsync(restaurantId, reservationId, ct);
+            reservation.Complete();
+
+            // A table is released only when no other party is seated at it
+            foreach (var held in reservation.HeldTables)
+            {
+                var seatedElsewhere = await _db.Reservations.AsNoTracking().AnyAsync(o =>
+                    o.Id != reservation.Id && o.Status == ReservationStatus.Seated && o.HeldTables.Any(h => h.TableId == held.TableId), ct);
+
+                if (!seatedElsewhere)
+                    held.Table.Release();
+            }
+
+            await _db.SaveChangesAsync(ct);
+        }
+
+        private async Task<Reservation> LoadForStatusAsync(long restaurantId, long reservationId, CancellationToken ct)
+        {
+            // Tables removed since the booking are still needed to seat, release or close it
+            return await _db.Reservations.IgnoreQueryFilters()
+                .Include(r => r.HeldTables).ThenInclude(h => h.Table)
+                .FirstOrDefaultAsync(r => r.Id == reservationId && r.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Booking not found.");
+        }
+
+        // True when a party is still seated at this table. A seated party holds the table whatever the booking times,
+        // until it is completed or the stale-seating grace after its booking end has passed.
+        private async Task<bool> SeatedOnTableAsync(Reservation booking, long tableId, CancellationToken ct)
+        {
+            var seated = await _db.Reservations.AsNoTracking()
+                .Where(o => o.Id != booking.Id && o.RestaurantId == booking.RestaurantId && o.Status == ReservationStatus.Seated
+                            && o.HeldTables.Any(h => h.TableId == tableId))
+                .Select(o => new { o.StartsAt, o.DurationMinutes })
+                .ToListAsync(ct);
+
+            var staleBefore = LocalNow() - ReservationRules.StaleSeatingGrace;
+            return seated.Any(o => o.StartsAt.AddMinutes(o.DurationMinutes) > staleBefore);
+        }
+
+        public Task MarkNoShowAsync(long restaurantId, long reservationId, CancellationToken ct = default)
+        {
+            var now = LocalNow();
+            return ChangeStatusAsync(restaurantId, reservationId, r => r.MarkNoShow(now), ct);
+        }
+
+        // Manager confirms a party of 11 or more. Its tables were held when it was asked for, so only the status changes.
+        public async Task ConfirmPartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default)
+        {
+            var reservation = await LoadPartyRequestAsync(restaurantId, reservationId, ct);
+            reservation.ConfirmRequest();
+
+            await _outbox.EnqueueAsync(
+                new ReservationConfirmedEmailModel(
+                    reservation.CustomerEmail,
+                    reservation.CustomerName,
+                    reservation.Restaurant.Name,
+                    reservation.Code,
+                    reservation.StartsAt,
+                    reservation.Guests),
+                ct);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        // Manager declines a party of 11 or more. Its tables are released.
+        public async Task DeclinePartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default)
+        {
+            var reservation = await LoadPartyRequestAsync(restaurantId, reservationId, ct);
+            reservation.CancelRequest();
+
+            await _outbox.EnqueueAsync(
+                new ReservationCancelledEmailModel(
+                    reservation.CustomerEmail,
+                    reservation.CustomerName,
+                    reservation.Restaurant.Name,
+                    reservation.Code,
+                    reservation.StartsAt),
+                ct);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        private async Task<Reservation> LoadPartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct) =>
+            await _db.Reservations.Include(r => r.Customer).Include(r => r.Restaurant)
+                .FirstOrDefaultAsync(r => r.Id == reservationId && r.RestaurantId == restaurantId, ct)
+            ?? throw new DomainException("Booking not found.");
 
         private async Task ChangeStatusAsync(long restaurantId, long reservationId, Action<Reservation> change, CancellationToken ct)
         {
             // Tables removed since the booking are still needed to seat, release or close it
-            var reservation = await _db.Reservations.IgnoreQueryFilters().Include(r => r.Table)
+            var reservation = await _db.Reservations.IgnoreQueryFilters()
+                .Include(r => r.HeldTables).ThenInclude(h => h.Table)
                 .FirstOrDefaultAsync(r => r.Id == reservationId && r.RestaurantId == restaurantId, ct)
                 ?? throw new DomainException("Booking not found.");
 
@@ -389,13 +627,19 @@ namespace DineBook.Application.Services
         }
 
         private Task<List<Reservation>> LoadBlockingAsync(
-            long restaurantId, DateTime from, DateTime to, CancellationToken ct) =>
-            _db.Reservations
+            long restaurantId, DateTime from, DateTime to, CancellationToken ct)
+        {
+            // Pending bookings are included here; PickTables keeps only those whose deposit window is still open
+            return _db.Reservations
+                .Include(r => r.HeldTables)
                 .Where(r => r.RestaurantId == restaurantId
                             && r.StartsAt >= from
                             && r.StartsAt < to
-                            && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated))
+                            && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
+                                || r.Status == ReservationStatus.AwaitingManagerConfirmation
+                                || r.Status == ReservationStatus.PendingPayment))
                 .ToListAsync(ct);
+        }
 
         private async Task<string> NewCodeAsync(CancellationToken ct)
         {
@@ -415,17 +659,5 @@ namespace DineBook.Application.Services
             throw new DomainException("Could not create a booking code. Please try again.");
         }
 
-        private async Task SendSafelyAsync(BaseEmailModel message, CancellationToken ct)
-        {
-            try
-            {
-                await _email.SendAsync(message, ct);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                // A failed email must never undo a booking or cancellation that is already saved
-                _logger.LogWarning(ex, "Email '{Subject}' could not be sent", message.Subject);
-            }
-        }
     }
 }

@@ -1,0 +1,366 @@
+/* Booking details and deposit pages: staggered cards, a highlighted amount, and a pulsing next-step note. Loaded through ViewData["PageCss"]. */
+
+.flow-panel > .card,
+.flow-panel > header,
+.flow-panel > .flow-panel-body > .card {
+  animation: bd-rise 0.45s ease both;
+}
+.flow-panel > header { animation-delay: 0ms; }
+.flow-panel > .card:nth-of-type(1) { animation-delay: 80ms; }
+.flow-panel > .card:nth-of-type(2) { animation-delay: 160ms; }
+
+.pay-amount {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: bd-pop 0.5s cubic-bezier(.2,.8,.3,1.3) 0.2s both;
+}
+
+.pay-terms li { position: relative; padding-left: 18px; }
+.pay-terms li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0.55em;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* Next-step note on the details page */
+.alert.alert-light[role="status"] {
+  animation: bd-nudge 2.6s ease-in-out 0.6s infinite;
+  border-left: 4px solid var(--brand) !important;
+}
+@keyframes bd-nudge {
+  0%, 100% { box-shadow: 0 0 0 0 var(--brand-ring); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+.callout-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.callout-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.fact-grid > div {
+  animation: bd-rise 0.4s ease both;
+}
+.fact-grid > div:nth-child(1) { animation-delay: 120ms; }
+.fact-grid > div:nth-child(2) { animation-delay: 170ms; }
+.fact-grid > div:nth-child(3) { animation-delay: 220ms; }
+.fact-grid > div:nth-child(4) { animation-delay: 270ms; }
+
+@keyframes bd-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bd-pop {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-panel > .card, .flow-panel > header, .pay-amount, .fact-grid > div, .alert.alert-light[role="status"] {
+    animation: none !important;
+  }
+  .callout-card:hover { transform: none; }
+}
+
+/* ---- Your booking page (Reservations/Details). Scoped to .booking-page and .menu-order. ---- */
+.booking-page .back-link { display: inline-block; margin-bottom: 1rem; }
+
+.booking-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.booking-head > div { min-width: 0; }
+.booking-kicker {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.booking-title {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.booking-status { font-size: 0.85rem; padding: 0.45em 0.8em; }
+
+/* Next step: one card, one button. The guest sees what to do before anything else. */
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radius-md, 0.75rem);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.next-step.is-action {
+  background: linear-gradient(135deg, var(--brand-tint), var(--surface));
+  border-color: var(--brand-soft);
+  border-left-color: var(--brand);
+}
+.next-step-text { flex: 1 1 280px; min-width: 0; }
+.next-step-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.next-step-title { font-size: 1.15rem; font-weight: 700; }
+.next-step-sub { color: var(--muted); }
+.next-step-action { display: flex; flex-direction: column; align-items: stretch; flex: 0 1 auto; }
+.next-step-action .btn { font-weight: 700; white-space: nowrap; }
+@media (min-width: 576px) {
+  .next-step-action { align-items: flex-end; }
+}
+
+.booking-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius-md, 0.75rem);
+  background: #fff7e6;
+  border: 1px solid #f1d28a;
+  color: #6b4a00;
+  font-size: 0.92rem;
+}
+.booking-alert-soft { background: var(--surface); border-color: var(--line); color: var(--muted); }
+
+/* Summary and manage side by side. Both cards stretch to the same height, so neither column looks empty. */
+.booking-top {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.booking-top > * { min-width: 0; }
+@media (min-width: 992px) {
+  .booking-top { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .booking-top.is-single { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Date and time are the headline. The facts sit below a dashed line. */
+.booking-ticket {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.booking-when {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, var(--brand-tint), var(--surface));
+}
+.booking-date {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.booking-time {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+.booking-facts {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  align-content: start;
+  gap: 1rem 1.25rem;
+  margin: 0;
+  padding: 1.1rem 1.5rem 1.4rem;
+  border-top: 2px dashed var(--line);
+}
+.booking-facts dt {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.booking-facts dd { margin: 0.15rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.booking-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--brand); }
+
+/* Manage: details and cancel, kept out of the way until needed */
+.booking-manage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+}
+.booking-change { margin-top: 0.5rem; border-top: 1px solid var(--line); }
+.booking-change > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.85rem 0;
+  font-weight: 600;
+  color: var(--brand);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.booking-change > summary::-webkit-details-marker { display: none; }
+.booking-change > summary::after { content: "+"; font-size: 1.2rem; line-height: 1; }
+.booking-change[open] > summary::after { content: "−"; }
+.booking-change-form { padding-bottom: 0.5rem; }
+.booking-cancel-row {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.booking-manage-closed { align-self: stretch; margin: 0; }
+
+/* Food already ordered: each order is a block with its total and one payment button */
+.booking-orders { margin-top: 1.5rem; }
+.booking-orders-body { padding: 1.25rem 1.5rem; }
+.booking-order { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1rem; }
+.booking-order-table th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.booking-order-due {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.booking-due-amount { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
+/* Pre-order: menu on the left, a cart that stays in view on the right */
+.preorder {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.preorder-intro { margin-bottom: 1rem; }
+.preorder-title {
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.menu-order .menu-layout { gap: 1.5rem; }
+@media (min-width: 992px) {
+  .menu-order .menu-layout { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+.menu-order .menu-grid {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+.menu-order .qty-control { right: 0.5rem; bottom: 0.5rem; }
+
+/* Cart: the header, totals and Place order stay put; only the list of dishes scrolls */
+.menu-order .cart {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+}
+@media (min-width: 992px) {
+  .menu-order .cart {
+    position: sticky;
+    top: calc(var(--menu-top, 4.5rem) + 1rem);
+    max-height: calc(100vh - var(--menu-top, 4.5rem) - 2rem);
+  }
+}
+.menu-order .cart-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding-right: 0.25rem;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu-order .cart-footer {
+  flex: 0 0 auto;
+  margin-top: 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.menu-order .cart-note { line-height: 1.45; }
+
+/* One row per dish: photo on the left; name and price on top; stepper and line total below. */
+.menu-order .cart-item {
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "thumb info info"
+    "thumb ctrl line";
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.75rem 0;
+}
+.menu-order .cart-thumb { grid-area: thumb; }
+.menu-order .cart-item-info { grid-area: info; min-width: 0; }
+.menu-order .cart-item-name { overflow-wrap: anywhere; line-height: 1.25; }
+.menu-order .cart-item-controls { grid-area: ctrl; margin-top: 0; min-width: 0; }
+.menu-order .cart-item-controls .qty-btn {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.menu-order .cart-item-controls .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.menu-order .cart-item-controls .qty-value {
+  min-width: 1.75rem;
+  text-align: center;
+  font-weight: 600;
+}
+.menu-order .cart-item-line {
+  grid-area: line;
+  grid-column: auto;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.1rem;
+}
+.menu-order .cart-item-line strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cart-mobile-summary { display: flex; flex-direction: column; line-height: 1.2; }
+
+@media (max-width: 991.98px) {
+  /* On a phone the cart sits under the menu and the whole page scrolls, so the list does not scroll on its own */
+  .menu-order .cart { max-height: none; }
+  .menu-order .cart-list { overflow: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-page * { transition: none !important; animation: none !important; }
+}
+
+/* Shared focus style for the controls on this page */
+.booking-page a:focus-visible,
+.booking-page button:focus-visible,
+.booking-page summary:focus-visible,
+.booking-page input:focus-visible,
+.booking-page textarea:focus-visible {
+  outline: 3px solid var(--brand-ring, rgba(160, 74, 43, 0.35));
+  outline-offset: 2px;
+}

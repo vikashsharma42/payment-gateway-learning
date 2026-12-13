@@ -3,9 +3,12 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.ValueObjects;
+using DineBook.Payments.Gateway;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
@@ -25,8 +28,7 @@ namespace DineBook.Web.Pages
     {
         private const string PendingKey = "PendingPayment";
 
-        // Cashfree payment sessions expire. Confirm the lifetime in the Cashfree docs.
-        private static readonly TimeSpan SessionLifetime = TimeSpan.FromMinutes(30);
+        private readonly TimeSpan _sessionLifetime;
 
         private readonly ICustomerService _customers;
         private readonly IPaymentService _payments;
@@ -39,9 +41,11 @@ namespace DineBook.Web.Pages
             ICustomerService customers,
             IConfiguration configuration,
             IOptions<SiteOptions> site,
+            IOptions<DiningOptions> dining,
             ILogger<CheckoutModel> logger)
         {
             _payments = payments;
+            _sessionLifetime = TimeSpan.FromMinutes(dining.Value.PaymentSessionMinutes);
             _customers = customers;
             _configuration = configuration;
             _site = site.Value;
@@ -59,6 +63,12 @@ namespace DineBook.Web.Pages
         // The location of this order's booking, used for links back to the booking
         public string BookingLocationSlug { get; private set; } = string.Empty;
 
+        // Set when the cart sent the guest here after placing an order: the payment starts without another click
+        [BindProperty(SupportsGet = true, Name = "autopay")]
+        public int AutoPayFlag { get; set; }
+
+        public bool AutoPay => AutoPayFlag == 1;
+
         // The idempotency key (see CheckoutDto). The payer details come from the account.
         [BindProperty]
         public CheckoutDto Input { get; set; } = new();
@@ -73,6 +83,15 @@ namespace DineBook.Web.Pages
 
         public string RestaurantName { get; private set; } = string.Empty;
 
+        // What the guest pays for this order: food, tax and the access fee. The bill is what the payment is checked against.
+        public Bill Bill { get; private set; }
+
+        // The least food per food order for this booking. The food subtotal of this order must reach it.
+        public decimal FoodMinimum { get; private set; }
+
+        // True when the food subtotal of this order reaches the booking's minimum (checked by the domain)
+        public bool FoodMinimumMet => Order is not null && Order.Reservation.RemainingFoodAmount(Order.Total().Amount) == 0m;
+
         // The booking advance applied to this order, and what is still due after it
         public decimal Credit { get; private set; }
 
@@ -81,10 +100,8 @@ namespace DineBook.Web.Pages
         // Null when there is no live payment session for this order
         public PendingPayment Pending { get; private set; }
 
-        public string CashfreeMode =>
-            string.Equals(_configuration["Cashfree:Environment"], "production", StringComparison.OrdinalIgnoreCase)
-                ? "production"
-                : "sandbox";
+        // "sandbox" or "production": where the live payment session was made
+        public string CashfreeMode { get; private set; }
 
         public async Task<IActionResult> OnGetAsync(Guid id, CancellationToken ct)
         {
@@ -100,8 +117,10 @@ namespace DineBook.Web.Pages
                 return RedirectToSettled();
 
             Pending = ReadPending(Order.Id);
+            if (Pending is not null)
+                CashfreeMode = await _payments.EnvironmentForGatewayOrderAsync(Pending.OrderId, ct);
             Input.IdempotencyKey = Guid.NewGuid().ToString("N");
-            Account = await _customers.FindProfileAsync(UserId, ct);
+            Account = await _customers.FindProfileAsync(CurrentUserId, ct);
             return Page();
         }
 
@@ -111,14 +130,14 @@ namespace DineBook.Web.Pages
                 return NotFound();
 
             // Loaded first so the form still shows the account details if the payment fails to start
-            Account = await _customers.FindProfileAsync(UserId, ct);
+            Account = await _customers.FindProfileAsync(CurrentUserId, ct);
 
             if (Order.Status == OrderStatus.Cancelled || Order.IsPaid)
                 return RedirectToSettled();
 
             if (!ModelState.IsValid)
             {
-                ToastError("Please check your details and try again.");
+                ToastError("Check your details, then try again.");
                 return Page();
             }
 
@@ -127,24 +146,14 @@ namespace DineBook.Web.Pages
 
             try
             {
-                // Built from configuration, never from the Host header
-                var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Payment/Result";
-
-                // The payer is the signed-in account, never typed values. The amount is read from the order inside PaymentService.
-                var account = Account ?? throw new DomainException("Please sign in again.");
-
-                var session = await _payments.CreateOrderAsync(
-                    Order.Id, account.Email, account.Phone, returnUrl, Input.IdempotencyKey, ct);
+                var session = await StartOrderPaymentAsync(Input.IdempotencyKey, ct);
 
                 if (session is null)
                     return NotFound();
 
-                // The booking advance covers the whole bill: nothing to pay, the order is settled
+                // The booking deposit covers the whole bill: nothing to pay, and the payment is already recorded as paid
                 if (session.Amount <= 0m)
-                {
-                    ToastSuccess("Your booking advance covers this order. No payment is needed.");
-                    return RedirectToPage("/Reservations/Details", new { slug = Slug, locationSlug = BookingLocationSlug, code = ReservationCode });
-                }
+                    return RedirectToPage("/Customer/Reservations", new { order_id = session.OrderId });
 
                 var pending = new PendingPayment(
                     Order.Id, session.OrderId, session.PaymentSessionId, session.Amount, DateTimeOffset.UtcNow);
@@ -155,17 +164,75 @@ namespace DineBook.Web.Pages
                 {
                     slug = Slug,
                     locationSlug = string.IsNullOrEmpty(BookingLocationSlug) ? LocationSlug : BookingLocationSlug,
-                    id
+                    id,
+                    autopay = AutoPay ? (int?)1 : null
                 });
+            }
+            catch (DomainException ex)
+            {
+                // A refused rule has a message the customer can act on. It shows above the button, and the form keeps its values.
+                ModelState.AddModelError(string.Empty, ex.Message);
+                return Page();
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // Log the error, but never the email or phone
                 _logger.LogError(ex, "Failed to start payment for order {OrderPublicId}", id);
-                ToastError("We couldn't start your payment. Please try again in a moment.");
+                ToastError("We could not start your payment. Try again shortly.");
                 return Page();
             }
         }
+
+        // "Pay" buttons outside this page (see pay-deposit.js). Answers JSON { sessionId, mode } to open Cashfree's
+        // checkout where the customer is, { redirect } when nothing is left to pay, or { error }.
+        public async Task<IActionResult> OnPostStartAsync(Guid id, CancellationToken ct)
+        {
+            if (!await LoadOrderAsync(id, ct))
+                return JsonError("We couldn't find that order.", StatusCodes.Status404NotFound);
+
+            if (Order.Status == OrderStatus.Cancelled || Order.IsPaid)
+                return JsonError("This order has already been paid or cancelled.", StatusCodes.Status422UnprocessableEntity);
+
+            try
+            {
+                Account = await _customers.FindProfileAsync(CurrentUserId, ct);
+                var session = await StartOrderPaymentAsync(Guid.NewGuid().ToString("N"), ct);
+                if (session is null)
+                    return JsonError("We couldn't find that order.", StatusCodes.Status404NotFound);
+
+                // The booking deposit covers the whole bill: the payment is already recorded as paid
+                if (session.Amount <= 0m)
+                    return new JsonResult(new { redirect = Url.Page("/Customer/Reservations", new { order_id = session.OrderId }) });
+
+                return new JsonResult(new { sessionId = session.PaymentSessionId, mode = await _payments.EnvironmentForGatewayOrderAsync(session.OrderId, ct) });
+            }
+            catch (DomainException ex)
+            {
+                return JsonError(ex.Message, StatusCodes.Status422UnprocessableEntity);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Failed to start payment for order {OrderPublicId}", id);
+                return JsonError("We could not start your payment. Try again shortly.", StatusCodes.Status500InternalServerError);
+            }
+        }
+
+        private Task<PaymentOrderResult> StartOrderPaymentAsync(string idempotencyKey, CancellationToken ct)
+        {
+            // Built from configuration, never from the Host header
+            var returnUrl = $"{_site.PublicBaseUrl.TrimEnd('/')}/Customer/Reservations";
+
+            // The food subtotal must reach the booking's minimum
+            Order.Reservation.EnsureFoodOrderMeetsMinimum(Order.Total().Amount);
+
+            // The payer is the signed-in account, never typed values. The amount is read from the order inside PaymentService.
+            var account = Account ?? throw new DomainException("Please sign in again.");
+
+            return _payments.CreateOrderAsync(Order.Id, account.Email, account.Phone, returnUrl, idempotencyKey, ct);
+        }
+
+        private static JsonResult JsonError(string message, int statusCode) =>
+            new(new { error = message }) { StatusCode = statusCode };
 
         private PendingPayment ReadPending(long orderId)
         {
@@ -176,7 +243,7 @@ namespace DineBook.Web.Pages
             if (pending is null || pending.FoodOrderId != orderId)
                 return null;
 
-            if (DateTimeOffset.UtcNow - pending.CreatedUtc > SessionLifetime)
+            if (DateTimeOffset.UtcNow - pending.CreatedUtc > _sessionLifetime)
                 return null;
 
             return pending;
@@ -186,7 +253,7 @@ namespace DineBook.Web.Pages
         {
             // The service checks that the order belongs to this restaurant and this customer.
             // Anything else comes back as null, which the page shows as "not found".
-            Order = await _payments.GetOrderForCustomerAsync(id, Slug, UserId, ct);
+            Order = await _payments.GetOrderForCustomerAsync(id, Slug, CurrentUserId, ct);
             if (Order is null)
                 return false;
 
@@ -194,8 +261,11 @@ namespace DineBook.Web.Pages
             BookingLocationSlug = Order.Restaurant?.LocationSlugFor(Order.Reservation) ?? string.Empty;
             RestaurantName = Order.Restaurant?.Name ?? string.Empty;
 
+            Bill = Order.BillFor(Order.Restaurant);
+            FoodMinimum = Order.Reservation.MinimumFoodOrder;
+
             Credit = await _payments.AdvanceCreditAsync(Order, ct);
-            AmountDue = Order.BillFor(Order.Restaurant).Total.Amount - Credit;
+            AmountDue = Bill.Total.Amount - Credit;
             return true;
         }
 

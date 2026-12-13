@@ -9,6 +9,8 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Orders> builder)
         {
             builder.ToTable(nameof(Orders));
+            builder.Property(x => x.CreatedBy).IsRequired();
+            builder.Property(x => x.UpdatedBy).IsRequired();
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
             // Order numbers are unique across all orders
@@ -17,6 +19,10 @@ namespace DineBook.Infrastructure.Database.Configurations
             // Customer-facing order id. Unique, and never the integer key.
             builder.Property(x => x.PublicId).IsRequired();
             builder.HasIndex(x => x.PublicId).IsUnique();
+
+            // Orders of one booking (bill, checkout, customer and staff pages), and a restaurant's orders by time
+            builder.HasIndex(x => x.ReservationId);
+            builder.HasIndex(x => new { x.RestaurantId, x.CreatedDateTime });
 
             // Many orders belong to one restaurant. Restrict: restaurants with orders are never deleted.
             builder.HasOne(x => x.Restaurant)

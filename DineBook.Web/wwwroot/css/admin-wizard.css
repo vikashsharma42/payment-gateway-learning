@@ -1,0 +1,169 @@
+/* Admin wizard: new restaurant with its first location. Uses the site tokens from site.css. */
+
+/* Page heading */
+.wz-page { width: 100%; max-width: 80rem; }
+.wz-crumbs { margin-bottom: 0.9rem; font-size: 0.85rem; }
+.wz-crumbs .breadcrumb-item + .breadcrumb-item::before { content: "\203A"; }
+.wz-heading { margin: 0 0 0.25rem; font-size: 1.9rem; }
+.wz-lead { margin: 0 0 1.25rem; color: var(--muted-strong); }
+
+/* Stepper: numbered circles joined by a line, names underneath */
+.wz-steps { display: flex; list-style: none; padding: 0; margin: 0 0 1.25rem; }
+.wz-step {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted-strong);
+}
+.wz-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: calc(50% + 18px);
+  width: calc(100% - 36px);
+  height: 2px;
+  background: var(--line-strong);
+}
+.wz-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--field);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wz-step.is-current { color: var(--ink); font-weight: 700; }
+.wz-step.is-current .wz-step-num { border-color: var(--brand); background: var(--brand); color: #fff; }
+.wz-step.is-current:not(:last-child)::after { background: linear-gradient(90deg, var(--brand) 55%, var(--line-strong) 55%); }
+.wz-step.is-done { color: var(--ink); cursor: pointer; }
+.wz-step.is-done .wz-step-num { border-color: var(--brand); color: var(--brand); }
+.wz-step.is-done:not(:last-child)::after { background: var(--brand); }
+
+/* Card and section header */
+.wz-card > .card-body { padding: 1.5rem; }
+.wz-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.wz-head > div { flex: 1; min-width: 0; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
+.wz-head-icon {
+  flex: 0 0 4rem;
+  width: 4rem;
+  height: 4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.wz-title { margin: 0 0 2px; font-size: 1.5rem; font-weight: 700; color: var(--ink); scroll-margin-top: 6rem; }
+.wz-title:focus:not(:focus-visible) { outline: 0; }
+.wz-help { margin: 0; font-size: 0.9rem; color: var(--muted-strong); }
+
+/* Step 1: form on the left, photo and features on the right */
+.wz-split { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem; align-items: start; }
+.wz-main { min-width: 0; }
+.wz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1rem; align-items: start; }
+.wz-span-2 { grid-column: span 2; }
+.wz-icon-field { position: relative; }
+.wz-icon-field > .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.wz-icon-field > .form-control { padding-left: 2.35rem; }
+.wz-switch { margin-bottom: 1rem; padding-left: 3.25rem; }
+.wz-switch .form-check-input { width: 2.5rem; height: 1.35rem; margin-left: -3.25rem; }
+.wz-switch .form-check-input:checked { background-color: var(--brand); border-color: var(--brand); }
+.wz-switch .form-check-label { font-weight: 600; }
+.wz-switch .req-mark { display: none; }
+.wz-anchor { scroll-margin-top: 1rem; }
+
+.wz-aside { display: grid; gap: 0.75rem; }
+.wz-photo { display: block; width: 100%; height: auto; border-radius: var(--radius-md, 12px); }
+.wz-features { padding: 0.85rem; border-radius: var(--radius-md, 12px); background: var(--brand-soft); }
+.wz-features h3 { margin: 0 0 0.6rem; font-size: 0.95rem; font-weight: 700; }
+.wz-feature { display: flex; align-items: center; gap: 0.7rem; padding: 0.35rem 0; text-decoration: none; color: var(--ink); }
+.wz-feature > span:last-child { min-width: 0; }
+.wz-feature strong { display: block; font-size: 0.82rem; }
+.wz-feature small { display: block; font-size: 0.75rem; color: var(--muted-strong); overflow-wrap: anywhere; }
+.wz-feature:hover strong { color: var(--brand); }
+.wz-feature-icon {
+  flex: 0 0 2.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--brand);
+}
+.wz-panel[hidden] { display: none !important; }
+.wz-panel { animation: wz-in 0.3s ease both; }
+
+.wz-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.wz-nav .btn[hidden] { display: none !important; }
+.wz-spacer { flex: 1 1 auto; }
+
+.wz-review {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+  background: var(--subtle);
+  overflow: hidden;
+}
+.wz-review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.wz-review-row:last-child { border-bottom: 0; }
+.wz-review-row dt { margin: 0; font-size: 0.86rem; font-weight: 600; color: var(--muted-strong); }
+.wz-review-row dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+@keyframes wz-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1199.98px) {
+  .wz-split { grid-template-columns: minmax(0, 1fr); }
+  .wz-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .wz-photo { max-height: 14rem; object-fit: cover; }
+}
+@media (max-width: 991.98px) {
+  .wz-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .wz-span-2 { grid-column: auto; }
+}
+@media (max-width: 767.98px) {
+  .wz-aside { grid-template-columns: minmax(0, 1fr); }
+  .wz-step-label { font-size: 0.72rem; }
+  .wz-card > .card-body { padding: 1rem; }
+  .wz-head-icon { flex-basis: 3rem; width: 3rem; height: 3rem; }
+  .wz-review-row { grid-template-columns: 1fr; gap: 2px; }
+  .wz-nav { flex-wrap: wrap; }
+  .wz-nav .btn { flex: 1 1 auto; }
+  .wz-spacer { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wz-panel { animation: none; }
+  .wz-step { transition: none; }
+}
+
+/* The error span after the number stops Bootstrap rounding its right corners */
+.wz .phone-field > .phone-national { border-top-right-radius: var(--radius); border-bottom-right-radius: var(--radius); }

@@ -1,9 +1,11 @@
 @page "/{slug}/{locationSlug}"
 @model LocationModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
     ViewData["Title"] = Model.Restaurant.Name + " · " + Model.SelectedLocation.Name;
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
+    var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
     var address = Model.SelectedLocation.Address;
     var phone = string.IsNullOrWhiteSpace(Model.SelectedLocation.Phone) ? Model.Restaurant.Phone : Model.SelectedLocation.Phone;
     var description = string.IsNullOrWhiteSpace(Model.Restaurant.Description)
@@ -11,16 +13,18 @@
         : Model.Restaurant.Description;
     var hours = Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + Model.Restaurant.ClosesAt.ToString("h:mm tt");
     var otherLocations = Model.Restaurant.ActiveLocations.Where(l => l.Id != Model.SelectedLocation.Id).OrderBy(l => l.Name).ToList();
+    ViewData["PageCss"] = "~/css/location.css";
 }
 
 <partial name="_RestaurantHeader" model="header" />
 
-@section HeaderLocation {
-    @await Html.PartialAsync("_LocationPill", new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview"))
-}
-
 <section class="venue-hero" aria-labelledby="venue-title">
-    <div class="venue-hero-image" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
+    @{
+        // One picture per restaurant, named by its slug (wwwroot/img/restaurant/<slug>.webp). Shared hero otherwise.
+        var heroPath = "/img/restaurant/" + Model.Restaurant.Slug + ".webp";
+        var heroUrl = Env.WebRootFileProvider.GetFileInfo(heroPath).Exists ? heroPath : "/img/restaurant/hero.webp";
+    }
+    <div class="venue-hero-image" style="--venue-image: @DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), heroUrl);" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
     <div class="venue-hero-body">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
             <p class="venue-kicker mb-0">@Model.SelectedLocation.Name</p>
@@ -41,14 +45,19 @@
         </ul>
 
         <div class="venue-actions">
-            <a class="btn btn-brand btn-lg" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+            @if (canBook)
+            {
+                <a class="btn btn-brand btn-lg" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+            }
             <a class="btn btn-outline-primary btn-lg" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
         </div>
     </div>
 </section>
 
+@if (canBook)
+{
 <!-- Quick booking: pick a day and party size, then see the free times -->
-<form method="get" class="quick-book card shadow-sm mb-5" aria-labelledby="quick-book-title"
+<form method="get" class="quick-book mb-5" aria-labelledby="quick-book-title"
       asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
     <div class="quick-book-text">
         <h2 id="quick-book-title" class="h5 mb-1">Find a table</h2>
@@ -64,7 +73,7 @@
         <div>
             <label class="form-label small mb-1" for="qb-guests">Guests</label>
             <input id="qb-guests" name="Input.Guests" type="number" inputmode="numeric" class="form-control"
-                   value="2" min="1" max="@Model.MaxGuests" required />
+                   value="2" min="1" max="@Model.Policy.MaxPartyGuests" required />
         </div>
         <button type="submit" class="btn btn-brand btn-lg">Check availability</button>
     </div>
@@ -73,12 +82,12 @@
 <section class="how-booking mb-5" aria-labelledby="how-title">
     <h2 id="how-title" class="h4 mb-3">How booking works</h2>
     <ol class="how-steps">
-        <li class="how-step card card-body shadow-sm">
+        <li class="how-step">
             <span class="how-step-num" aria-hidden="true">1</span>
             <h3 class="h6 mb-1">Choose a time</h3>
-            <p class="text-muted small mb-0">Pick a day, your party size and a free time that suits you.</p>
+            <p class="text-muted small mb-0">Choose a date, party size and a free time that suits you.</p>
         </li>
-        <li class="how-step card card-body shadow-sm">
+        <li class="how-step">
             <span class="how-step-num" aria-hidden="true">2</span>
             <h3 class="h6 mb-1">Secure it with a deposit</h3>
             <p class="text-muted small mb-0">
@@ -92,13 +101,14 @@
                 }
             </p>
         </li>
-        <li class="how-step card card-body shadow-sm">
+        <li class="how-step">
             <span class="how-step-num" aria-hidden="true">3</span>
             <h3 class="h6 mb-1">Order ahead, if you like</h3>
             <p class="text-muted small mb-0">Pre-order from the menu on your booking, and pay the rest when you're done.</p>
         </li>
     </ol>
 </section>
+}
 
 @if (Model.FeaturedItems.Count > 0)
 {
@@ -113,12 +123,12 @@
             </a>
         </div>
 
-        <div class="dish-grid">
+        <div class="dish-grid venue-dish-rail">
             @foreach (var dish in Model.FeaturedItems)
             {
                 <article class="dish-card">
                     <div class="dish-card-media media-skel">
-                        @Images.Render(dish.ImageUrl, dish.Name, 400, 300, null, Url.Content("~/img/dishes/default.svg"), false, "(min-width: 768px) 25vw, 50vw")
+                        @Images.Render(dish.ImageUrl, dish.Name, 400, 300, null, Url.Content("~/img/dishes/default.webp"), false, "(min-width: 768px) 25vw, 50vw")
                     </div>
                     <div class="dish-card-body">
                         <h3 class="dish-card-name">@dish.Name</h3>
@@ -133,21 +143,14 @@
         </div>
     </section>
 }
-
-<div class="row g-4 mb-4">
-    <section class="col-lg-7" aria-labelledby="details-heading">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <h2 id="details-heading" class="h5 mb-3">Location details</h2>
-                <dl class="location-details mb-0">
-                    <div><dt>Address</dt><dd>@address.Street, @address.City, @address.State @address.ZipCode, @address.Country</dd></div>
-                    <div><dt>Phone</dt><dd>@(string.IsNullOrWhiteSpace(phone) ? "Not listed" : phone)</dd></div>
-                    <div><dt>Opening hours</dt><dd>@hours</dd></div>
-                </dl>
-            </div>
-        </div>
-    </section>
-</div>
+@* Phone-only action bar. The hero buttons scroll away, so these stay in reach while the guest browses. *@
+<nav class="venue-dock" aria-label="Quick actions">
+    @if (canBook)
+    {
+        <a class="btn btn-brand" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+    }
+    <a class="btn btn-outline-primary" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
+</nav>
 
 @section Scripts {
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>

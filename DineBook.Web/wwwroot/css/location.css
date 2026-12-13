@@ -1,0 +1,55 @@
+/* Restaurant location page: slow hero zoom, facts that slide in, and a connected "how booking works" flow. Loaded through ViewData["PageCss"]. */
+
+.venue-hero-image {
+  animation: venue-zoom 26s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+@keyframes venue-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.venue-facts li {
+  opacity: 0;
+  transform: translateX(-8px);
+  animation: venue-slide 0.45s ease forwards;
+  animation-delay: var(--delay, 0ms);
+}
+.venue-facts li:nth-child(1) { --delay: 150ms; }
+.venue-facts li:nth-child(2) { --delay: 230ms; }
+.venue-facts li:nth-child(3) { --delay: 310ms; }
+@keyframes venue-slide { to { opacity: 1; transform: none; } }
+
+/* Connecting line behind the step numbers */
+.how-steps { position: relative; }
+.how-step { position: relative; animation: venue-rise 0.5s ease both; animation-delay: var(--delay, 0ms); }
+.how-step:nth-child(1) { --delay: 0ms; }
+.how-step:nth-child(2) { --delay: 120ms; }
+.how-step:nth-child(3) { --delay: 240ms; }
+.how-step-num { position: relative; z-index: 1; }
+.how-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 44px;
+  right: -8px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand), var(--line-strong));
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: venue-line 0.6s ease forwards;
+  animation-delay: calc(var(--delay, 0ms) + 350ms);
+}
+@keyframes venue-line { to { transform: scaleX(1); } }
+@keyframes venue-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venue-hero-image, .venue-facts li, .how-step, .how-step:not(:last-child)::after {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -29,6 +29,9 @@ namespace DineBook.Web.Pages.Manager
         public int TodayBookingCount { get; private set; }
         public int PlacedOrderCount { get; private set; }
 
+        // Today's bookings counted by the hour they start (index 0 = midnight)
+        public int[] BookingsPerHour { get; private set; } = new int[24];
+
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             await LoadWorkspaceAsync(null, ct);
@@ -44,7 +47,11 @@ namespace DineBook.Web.Pages.Manager
             DishCount = (await Admin.GetMenuAsync(restaurantId, Workspace.Current.Id, ct)).Count;
 
             var bookings = await _work.GetRestaurantReservationsAsync(restaurantId, today, ct);
-            TodayBookingCount = bookings.Count(b => b.StartsAt.Date == today);
+            foreach (var booking in bookings.Where(b => b.StartsAt.Date == today))
+            {
+                TodayBookingCount++;
+                BookingsPerHour[booking.StartsAt.Hour]++;
+            }
 
             var orders = await _work.GetRestaurantOrdersAsync(restaurantId, ct);
             PlacedOrderCount = orders.Count(o => o.Status == OrderStatus.Placed);

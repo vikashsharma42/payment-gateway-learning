@@ -1,6 +1,5 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Domain.Exceptions;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -40,10 +39,10 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return NotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             if (!IsCustomerOf(Restaurant.Id))
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
 
             await LoadBookingsAsync(ct);
             return Page();
@@ -52,31 +51,24 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnPostCancelAsync(string code, CancellationToken ct)
         {
             if (!await LoadAsync(ct))
-                return NotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             if (!IsCustomerOf(Restaurant.Id))
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
 
             // Only the customer's own booking at this restaurant can be cancelled here
             var booking = await _reservations.FindByCodeAsync(code, ct);
-            if (booking is null || booking.ApplicationUserId != UserId || booking.RestaurantId != Restaurant.Id)
+            if (booking is null || booking.ApplicationUserId != CurrentUserId || booking.RestaurantId != Restaurant.Id)
                 return NotFound();
 
-            try
-            {
-                // The signed-in customer owns this booking, so no phone number is asked again
-                await _reservations.CancelOwnBookingAsync(UserId, booking.Code, ct);
+            // The signed-in customer owns this booking, so no phone number is asked again
+            await _reservations.CancelOwnBookingAsync(CurrentUserId, booking.Code, ct);
 
-                // The deposit, less the cancellation fee, goes back to the customer
-                var refund = await _payments.RefundCancelledBookingAsync(booking.Code, ct);
-                ToastSuccess(refund > 0
-                    ? $"Your booking has been cancelled. {Money.Inr(refund)} will be refunded."
-                    : "Your booking has been cancelled.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            // The deposit, less the cancellation fee, goes back to the customer
+            var refund = await _payments.RefundCancelledBookingAsync(booking.Code, ct);
+            ToastSuccess(refund > 0
+                ? $"Your booking has been cancelled. {Money.Inr(refund)} will be refunded."
+                : "Your booking has been cancelled.");
 
             return RedirectToPage(new { slug = Slug });
         }
@@ -89,7 +81,7 @@ namespace DineBook.Web.Pages.Restaurants
 
         private async Task LoadBookingsAsync(CancellationToken ct)
         {
-            var all = await _customers.GetReservationsAsync(UserId, ct);
+            var all = await _customers.GetReservationsAsync(CurrentUserId, ct);
             Bookings = all.Where(r => r.RestaurantId == Restaurant.Id).ToList();
         }
     }

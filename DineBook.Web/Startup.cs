@@ -1,5 +1,6 @@
 using DineBook.Application.Configuration;
 using DineBook.Application.DependencyInjection;
+using DineBook.Application.Security;
 using DineBook.Application.Services;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
@@ -7,8 +8,10 @@ using DineBook.Email;
 using DineBook.Infrastructure.Database;
 using DineBook.Infrastructure.DependencyInjection;
 using DineBook.Payments.DependencyInjection;
+using DineBook.Pdf;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.CookiePolicy;
@@ -18,10 +21,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -46,21 +51,30 @@ namespace DineBook.Web
         {
             // Razor Pages. Everything under /Admin needs the admin role, except sign-in and sign-out.
             services.AddHostedService<SecurityLogCleanupService>();
-            var razorPages = services.AddRazorPages(options =>
+            services.AddHostedService<EmailOutboxSenderService>();
+            services.AddHostedService<RefundRetryService>();
+            services.AddHostedService<PaymentReconcileService>();
+            services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
                 options.Conventions.AllowAnonymousToPage("/Admin/Login");
                 options.Conventions.AllowAnonymousToPage("/Restaurants/LocationLogin");
+                options.Conventions.AddPageRoute("/Restaurants/LocationLogin", "{slug}/login");
                 options.Conventions.AllowAnonymousToPage("/Admin/Logout");
 
                 // Each dashboard is limited to its own role. Restaurant scope is checked on each page.
                 options.Conventions.AuthorizeFolder("/Customer", "CustomerOnly");
                 options.Conventions.AuthorizeFolder("/Staff", "StaffArea");
                 options.Conventions.AuthorizeFolder("/Manager", "ManagerOnly");
+            }).AddMvcOptions(options =>
+            {
+                // Convert unhandled DomainException on POST into a toast and redirect.
+                options.Filters.Add<DomainErrorPageFilter>();
             });
 
-            if (_environment.IsDevelopment())
-                razorPages.AddRazorRuntimeCompilation();
+            // ProblemDetails for JSON requests, and the one place where unhandled exceptions are logged (see GlobalExceptionHandler)
+            services.AddProblemDetails();
+            services.AddExceptionHandler<GlobalExceptionHandler>();
 
             // Response caching is used by the error pages in production
             services.AddResponseCaching();
@@ -119,7 +133,7 @@ namespace DineBook.Web
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
-                    // Lax, not Strict: the payment gateway sends the browser back to /Payment/Result with a
+                    // Lax, not Strict: the payment gateway sends the browser back to /Customer/Reservations with a
                     // cross-site navigation, and browsers drop Strict cookies on that request, so the customer
                     // looked signed out after paying. Lax still sends the cookie on top-level GET navigations
                     // only; cross-site POSTs (CSRF) do not get it, and form posts are also checked by antiforgery.
@@ -128,6 +142,31 @@ namespace DineBook.Web
 
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);
                     options.SlidingExpiration = true;
+
+                    // Checked on every request: a session ends when its account is off, or its role or restaurant has changed
+                    options.Events.OnValidatePrincipal = async context =>
+                    {
+                        var principal = context.Principal!;
+                        var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+
+                        var current = long.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId)
+                            ? await db.Users.AsNoTracking()
+                                .Where(u => u.Id == userId)
+                                .Select(u => new { u.IsActive, u.Role, u.RestaurantId })
+                                .FirstOrDefaultAsync(context.HttpContext.RequestAborted)
+                            : null;
+
+                        var stillValid = current is not null
+                            && current.IsActive
+                            && principal.FindFirstValue(ClaimTypes.Role) == current.Role.ToString()
+                            && principal.FindFirstValue(UserClaimsFactory.RestaurantIdClaim) == current.RestaurantId?.ToString(CultureInfo.InvariantCulture);
+
+                        if (!stillValid)
+                        {
+                            context.RejectPrincipal();
+                            await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        }
+                    };
                 });
 
             // Authorization
@@ -160,6 +199,47 @@ namespace DineBook.Web
                             })
                         : RateLimitPartition.GetNoLimiter("read"));
 
+                // Live "is this email free" check while typing. It answers for any address, so it gets its own budget per client.
+                options.AddPolicy("emailcheck", context =>
+                    context.Request.Method == HttpMethods.Get && IsEmailCheck(context)
+                        ? RateLimitPartition.GetFixedWindowLimiter(
+                            "email:" + ClientKey(context),
+                            _ => new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit = 60,
+                                Window = TimeSpan.FromMinutes(1),
+                                QueueLimit = 0
+                            })
+                        : RateLimitPartition.GetNoLimiter("read"));
+
+                // Browser performance samples (Pages/Telemetry/Collect). A page view sends at most a few batches,
+                // so this is generous per address, and it limits abuse of the endpoint.
+                options.AddPolicy("telemetry", context =>
+                    context.Request.Method == HttpMethods.Post
+                        ? RateLimitPartition.GetFixedWindowLimiter(
+                            "ip:" + ClientKey(context),
+                            _ => new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit = 300,
+                                Window = TimeSpan.FromMinutes(1),
+                                QueueLimit = 0
+                            })
+                        : RateLimitPartition.GetNoLimiter("read"));
+
+                // Payment provider callbacks, per client address. Cashfree sends a few events per order, and retries
+                // failed deliveries, so this is far above normal traffic. A flood of requests is cut off before the HMAC check.
+                options.AddPolicy("webhook", context =>
+                    context.Request.Method == HttpMethods.Post
+                        ? RateLimitPartition.GetFixedWindowLimiter(
+                            "ip:" + ClientKey(context),
+                            _ => new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit = 300,
+                                Window = TimeSpan.FromMinutes(1),
+                                QueueLimit = 0
+                            })
+                        : RateLimitPartition.GetNoLimiter("read"));
+
                 // Bookings, orders, cancel and payment, per signed-in account (or per address when anonymous).
                 // A customer can retry a failed payment straight away.
                 options.AddPolicy("checkout", context =>
@@ -184,7 +264,8 @@ namespace DineBook.Web
 
             // Database, payments and application services
             services.AddApplicationDatabase(_configuration);
-            services.AddCashfreePayments(_configuration);
+            services.AddCashfreePayments();
+            services.AddSingleton<IPaymentSecretProtector, PaymentSecretProtector>();
             services.AddDineBookApplication();
 
             // HTTP Context Accessor
@@ -192,6 +273,8 @@ namespace DineBook.Web
 
             // Picture markup for photos (AVIF and WebP sources, responsive sizes)
             services.AddSingleton<ResponsiveImage>();
+            services.AddDineBookPdf();
+            services.AddSingleton<IBillLogoProvider, WebRootBillLogoProvider>();
 
             // Web-specific Cookie Authentication Service
             services.AddScoped<IWebAuthenticationService, WebAuthenticationService>();
@@ -199,6 +282,9 @@ namespace DineBook.Web
 
             // Site configuration
             services.AddSiteOptions(_configuration);
+
+            // Real user monitoring settings (Monitoring section)
+            services.AddMonitoringOptions(_configuration);
 
             // Dining configuration
             services.AddDiningOptions(_configuration);
@@ -226,7 +312,7 @@ namespace DineBook.Web
                 // Configure cookie policies for security.
                 // MinimumSameSitePolicy is Lax, not Strict. A Strict minimum upgraded the DineBook.Auth cookie
                 // (set to Lax on purpose above) to Strict in production, so the browser dropped it on the
-                // cross-site return from Cashfree to /Payment/Result and the customer looked signed out.
+                // cross-site return from Cashfree to /Customer/Reservations and the customer looked signed out.
                 // A Lax minimum never lowers a cookie: the antiforgery, staff and restaurant cookies that
                 // set Strict themselves stay Strict.
                 app.UseCookiePolicy(new CookiePolicyOptions
@@ -283,6 +369,13 @@ namespace DineBook.Web
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapRazorPages();
+
+                // The platform root opens the administrator sign-in directly (there is no home page)
+                endpoints.MapGet("/", context =>
+                {
+                    context.Response.Redirect("/Admin/Login");
+                    return Task.CompletedTask;
+                });
             });
         }
 
@@ -320,6 +413,10 @@ namespace DineBook.Web
         }
 
         // Client IP address
+        private static bool IsEmailCheck(HttpContext context) =>
+            string.Equals(context.Request.Query["handler"], "IsEmailAvailable", StringComparison.OrdinalIgnoreCase)
+            || (context.Request.Path.Value?.EndsWith("/IsEmailAvailable", StringComparison.OrdinalIgnoreCase) ?? false);
+
         private static string ClientKey(HttpContext context) =>
             context.Connection.RemoteIpAddress?.ToString()
             ?? "unknown";
@@ -337,8 +434,28 @@ namespace DineBook.Web
             {
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                await DiningSeeder.SeedAsync(db);
+                var protector = scope.ServiceProvider.GetRequiredService<IPaymentSecretProtector>();
+                var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+
+                // The developer's own keys, from user-secrets. Without sandbox keys a placeholder is saved, which cannot take payments.
+                var sandbox = ReadSeedKeys(configuration, "Cashfree:Sandbox", protector)
+                    ?? new SeedCashfreeKeys("SAMPLE-APP-ID", protector.Protect("sample-secret-replace-me"));
+                var production = ReadSeedKeys(configuration, "Cashfree:Production", protector)
+                    ?? new SeedCashfreeKeys("SAMPLE-APP-ID", protector.Protect("sample-secret-replace-me"));
+
+                await DiningSeeder.SeedAsync(db, sandbox, production);
             }
+        }
+
+        // Null unless both the app id and the secret key are configured
+        private static SeedCashfreeKeys ReadSeedKeys(IConfiguration configuration, string section, IPaymentSecretProtector protector)
+        {
+            var appId = configuration[$"{section}:AppId"];
+            var secretKey = configuration[$"{section}:SecretKey"];
+
+            return string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(secretKey)
+                ? null
+                : new SeedCashfreeKeys(appId.Trim(), protector.Protect(secretKey.Trim()));
         }
     }
 }

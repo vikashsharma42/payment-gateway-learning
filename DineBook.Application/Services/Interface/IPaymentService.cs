@@ -1,6 +1,7 @@
 using DineBook.Domain.Entities;
-using System;
+using DineBook.Domain.Enums;
 using DineBook.Payments.Gateway;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,16 +39,27 @@ namespace DineBook.Application.Services.Interface
         /// </summary>
         Task<Payment> GetOrderStatusAsync(string gatewayOrderId, CancellationToken ct = default);
 
+        // Asks Cashfree about the customer's pending deposits, so a paid deposit is recorded when My dining opens
+        Task<int> RefreshPendingDepositsAsync(long customerId, CancellationToken ct = default);
+
         /// <summary>
         /// Verifies the webhook signature and marks the order paid (idempotent).
         /// Returns false when the signature is invalid.
         /// </summary>
+        /// <summary>The Cashfree mode ("sandbox" or "production") a gateway order was made in.</summary>
+        Task<string> EnvironmentForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct = default);
+
         Task<bool> HandleWebhookAsync(string rawBody, string timestamp, string signature, CancellationToken ct = default);
 
         /// <summary>
         /// Marks a pending payment paid and sends the receipt email. Returns true only when the status changed.
         /// </summary>
         Task<bool> MarkPaidAsync(string gatewayOrderId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Marks a pending payment paid, storing the transaction id Cashfree sent for this payment (from the webhook).
+        /// </summary>
+        Task<bool> MarkPaidAsync(string gatewayOrderId, PaidPaymentDetails paid, CancellationToken ct = default);
 
         /// <summary>
         /// Refunds a paid order in full. Safe to call again: it resumes or re-checks an earlier attempt.
@@ -68,24 +80,20 @@ namespace DineBook.Application.Services.Interface
         /// </summary>
         Task<PaymentBookingLinks> GetBookingLinksAsync(long orderId, CancellationToken ct = default);
 
-        /// <summary>The booking advance in rupees, from configuration (Dining:BookingAdvance).</summary>
-        decimal BookingAdvance { get; }
-
         /// <summary>
         /// How much of the booking advance is applied to this food order's bill: the advance still
         /// unused for the booking, capped at the bill. Counts paid, refunded and recent pending payments.
         /// </summary>
         Task<decimal> AdvanceCreditAsync(Orders order, CancellationToken ct = default);
 
-        /// <summary>The part of the deposit kept when a booking is cancelled, in rupees.</summary>
-        decimal CancellationFee { get; }
-
         /// <summary>
         /// True when a cancelled booking still has a deposit refund to send or confirm. Reads the database only; it never calls the gateway.
         /// </summary>
         Task<bool> IsDepositRefundDueAsync(string reservationCode, CancellationToken ct = default);
 
-        /// <summary>Deposit paid for a booking and not yet refunded.</summary>
+        /// <summary>
+        /// Deposit paid for a booking and not yet refunded: the amount still held. Zero when no deposit is held.
+        /// </summary>
         Task<decimal> DepositHeldAsync(long reservationId, CancellationToken ct = default);
 
         /// <summary>
@@ -110,6 +118,9 @@ namespace DineBook.Application.Services.Interface
         /// <summary>The booking code and restaurant address of any payment, for the return page links.</summary>
         Task<PaymentBookingLinks> GetPaymentLinksAsync(string gatewayOrderId, CancellationToken ct = default);
 
+        /// <summary>The customer came back without completing the payment: ends the Cashfree order and frees the unpaid booking. Paid payments are left alone.</summary>
+        Task ReleaseIfNotPaidAsync(string gatewayOrderId, CancellationToken ct = default);
+
         /// <summary>
         /// The consolidated bill of one reservation: every food order's bill (from the Domain's Restaurant.CalculateBill),
         /// less the booking advance that is actually paid, less the online payments already made.
@@ -117,14 +128,33 @@ namespace DineBook.Application.Services.Interface
         /// </summary>
         Task<ReservationBill> GetReservationBillAsync(long reservationId, CancellationToken ct = default);
 
+        // Fills in missing transaction ids of a booking's paid food payments from the gateway
+        Task RefreshGatewayDetailsAsync(long reservationId, CancellationToken ct = default);
+
+        /// <summary>
+        /// The same bills for several reservations, loaded in a fixed number of queries instead of several per reservation.
+        /// Use this for a list of bookings. Every requested reservation has an entry (empty bill when it has no orders).
+        /// </summary>
+        Task<IReadOnlyDictionary<long, ReservationBill>> GetReservationBillsAsync(IReadOnlyCollection<long> reservationIds, CancellationToken ct = default);
+
         /// <summary>
         /// Marks an order paid from the booking advance alone, when the advance covers the whole order.
         /// No Cashfree transaction is created. Throws DomainException when the advance does not cover the order.
         /// </summary>
         Task SettleFromAdvanceAsync(Guid orderPublicId, long customerId, CancellationToken ct = default);
+
+        /// <summary>
+        /// Retries deposits that are owed back but still RefundPending. Returns how many were refunded.
+        /// </summary>
+        Task<int> RetryPendingRefundsAsync(CancellationToken ct = default);
+
+        /// <summary>
+        /// Checks payments that are still pending after three minutes with the gateway. Returns how many were checked.
+        /// </summary>
+        Task<int> ReconcileStalePendingAsync(CancellationToken ct = default);
     }
 
-    public sealed record PaymentBookingLinks(string ReservationCode, string RestaurantSlug, string LocationSlug);
+    public sealed record PaymentBookingLinks(string ReservationCode, string RestaurantSlug, string LocationSlug, long? CustomerId = null);
 
     /// <summary>
     /// Totals across the reservation's active food orders.
@@ -140,7 +170,10 @@ namespace DineBook.Application.Services.Interface
         decimal AdvanceRemaining,
         decimal PreviousPayments,
         decimal Remaining,
-        IReadOnlyList<ReservationOrderBill> Orders);
+        IReadOnlyList<ReservationOrderBill> Orders,
+        bool DepositRefunded,
+        PaymentFailureReason? DepositFailure,
+        int FailedDepositAttempts);
 
     /// <summary>One food order's share of the reservation bill.</summary>
     public sealed record ReservationOrderBill(

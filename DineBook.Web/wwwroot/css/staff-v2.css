@@ -1,0 +1,185 @@
+/* Staff portal: dashboard, location tables, and food orders. Uses the site tokens from site.css. */
+
+.st-head,
+.st-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.st-kicker {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.st-title { margin: 0; font-size: 1.8rem; font-weight: 700; color: var(--ink); }
+.st-muted { margin: 0; font-size: 0.88rem; color: var(--muted-strong); }
+
+.st-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.st-empty-icon { display: block; font-size: 2rem; margin-bottom: 0.5rem; }
+.st-empty-title { margin: 0 0 4px; font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+
+/* Location switch */
+.st-switch {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin: 0;
+}
+.st-switch-field { min-width: 16rem; }
+.st-switch-field .form-label { font-size: 0.8rem; margin-bottom: 4px; color: var(--muted-strong); }
+
+/* Today's work */
+.st-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 1.25rem;
+}
+.st-action {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.st-action:hover,
+.st-action:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  border-color: var(--brand-ring, var(--brand));
+}
+.st-action.is-attention { border-color: var(--warning); background: linear-gradient(180deg, var(--brand-tint), var(--surface) 70%); }
+.st-action-label { font-size: 0.82rem; color: var(--muted-strong); letter-spacing: 0.02em; }
+.st-action-value { font-size: 2.2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.st-action-link { font-size: 0.88rem; font-weight: 600; color: var(--brand); }
+
+/* Address and tables */
+.st-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.st-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+}
+.st-card-title { margin: 0 0 0.75rem; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+.st-address { font-style: normal; color: var(--ink); line-height: 1.6; margin-bottom: 0.6rem; }
+.st-phone { margin: 0; color: var(--muted-strong); }
+
+.st-plan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+.st-seat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0.9rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--subtle);
+  animation: st-in 0.4s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+.st-table-label { font-weight: 700; color: var(--ink); }
+.st-seat-table {
+  position: relative;
+  width: 84px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+}
+.st-seat-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.st-seat-meta { font-size: 0.8rem; color: var(--muted-strong); }
+
+.st-table-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.st-table-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+  background: var(--subtle);
+}
+
+/* Food orders as cards */
+.st-orders { display: grid; gap: 12px; }
+.st-order {
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  animation: st-in 0.35s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+.st-order[data-status="Served"],
+.st-order[data-status="Completed"] { border-left-color: var(--success); }
+.st-order[data-status="Cancelled"] { border-left-color: var(--line-strong); opacity: 0.8; }
+.st-order-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.6rem; }
+.st-order-id { display: flex; flex-direction: column; min-width: 0; }
+.st-order-no { font-size: 0.95rem; font-weight: 700; }
+.st-order-meta { font-size: 0.86rem; color: var(--muted-strong); }
+.st-order-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.st-lines { list-style: none; margin: 0 0 0.85rem; padding: 0; display: grid; gap: 4px; }
+.st-lines li { font-size: 0.95rem; color: var(--ink); }
+.st-line-qty { display: inline-block; min-width: 2.2rem; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+.st-order-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-order-actions form { margin: 0; }
+
+/* Ops list extras (bookings) */
+.ops-note { display: block; font-size: 0.82rem; font-style: italic; color: var(--muted-strong); }
+
+@keyframes st-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 991.98px) {
+  .st-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 767.98px) {
+  .st-actions { grid-template-columns: 1fr; }
+  .st-title { font-size: 1.5rem; }
+  .st-switch { width: 100%; }
+  .st-switch-field { flex: 1 1 auto; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-seat-tile, .st-order { animation: none; }
+  .st-action { transition: none; }
+}

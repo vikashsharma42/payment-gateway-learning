@@ -29,36 +29,49 @@ namespace DineBook.Application.Services
             var dayStart = day.Date;
             var nextDay = dayStart.AddDays(1);
 
-            var restaurants = await _db.Restaurants.CountAsync(ct);
-            var activeRestaurants = await _db.Restaurants.CountAsync(r => r.Status == RestaurantStatus.Active, ct);
-            var users = await _db.Users.CountAsync(ct);
-            var customers = await _db.Users.CountAsync(u => u.Role == UserRole.Customer, ct);
+            // Restaurants and users each need a total and a filtered count. Both come from one grouped query
+            // per table (an empty table returns no group, so the result can be null).
+            var restaurants = await _db.Restaurants.GroupBy(_ => 1)
+                .Select(g => new { Total = g.Count(), Active = g.Sum(r => r.Status == RestaurantStatus.Active ? 1 : 0) })
+                .FirstOrDefaultAsync(ct);
+            var users = await _db.Users.GroupBy(_ => 1)
+                .Select(g => new { Total = g.Count(), Customers = g.Sum(u => u.Role == UserRole.Customer ? 1 : 0) })
+                .FirstOrDefaultAsync(ct);
             var bookingsToday = await _db.Reservations.CountAsync(r => r.StartsAt >= dayStart && r.StartsAt < nextDay, ct);
             var placedOrders = await _db.Orders.CountAsync(o => o.Status == OrderStatus.Placed, ct);
 
-            return new PlatformStats(restaurants, activeRestaurants, users, customers, bookingsToday, placedOrders);
+            return new PlatformStats(
+                restaurants?.Total ?? 0,
+                restaurants?.Active ?? 0,
+                users?.Total ?? 0,
+                users?.Customers ?? 0,
+                bookingsToday,
+                placedOrders);
         }
 
-        public async Task<IReadOnlyList<Reservation>> GetRecentReservationsAsync(CancellationToken ct = default)
+        public async Task<IReadOnlyList<Reservation>> GetRecentReservationsAsync(int take, CancellationToken ct = default)
         {
             return await _db.Reservations.AsNoTracking()
                 .Include(r => r.Restaurant)
                 .OrderByDescending(r => r.StartsAt)
-                .Take(MaxRows)
+                .Take(ClampRows(take))
                 .ToListAsync(ct);
         }
 
-        public async Task<IReadOnlyList<Orders>> GetRecentOrdersAsync(CancellationToken ct = default)
+        public async Task<IReadOnlyList<Orders>> GetRecentOrdersAsync(int take, CancellationToken ct = default)
         {
             return await _db.Orders.AsNoTracking()
                 .Include(o => o.Restaurant)
                 .Include(o => o.Items)
                 .Include(o => o.Payments)
                 .OrderByDescending(o => o.CreatedDateTime)
-                .Take(MaxRows)
+                .Take(ClampRows(take))
                 .AsSplitQuery()
                 .ToListAsync(ct);
         }
+
+        // The caller asks for the rows it shows; the page never loads more than MaxRows
+        private static int ClampRows(int take) => Math.Clamp(take, 1, MaxRows);
 
         public Task<PagedResult<Payment>> GetPaymentsPageAsync(int page, int pageSize, CancellationToken ct = default) =>
             _db.Payments.AsNoTracking()
@@ -68,13 +81,13 @@ namespace DineBook.Application.Services
                 .ThenByDescending(p => p.Id)
                 .ToPagedAsync(page, pageSize, ct);
 
-        public async Task<IReadOnlyList<Payment>> GetRecentPaymentsAsync(CancellationToken ct = default)
+        public async Task<IReadOnlyList<Payment>> GetRecentPaymentsAsync(int take, CancellationToken ct = default)
         {
             return await _db.Payments.AsNoTracking()
                 .Include(p => p.Order)
                 .ThenInclude(o => o.Restaurant)
                 .OrderByDescending(p => p.CreatedDateTime)
-                .Take(MaxRows)
+                .Take(ClampRows(take))
                 .ToListAsync(ct);
         }
     }

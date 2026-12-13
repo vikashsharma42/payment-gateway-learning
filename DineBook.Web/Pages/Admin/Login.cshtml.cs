@@ -16,11 +16,13 @@ namespace DineBook.Web.Pages.Admin
     {
         private readonly IWebAuthenticationService _authentication;
         private readonly ISecurityService _security;
+        private readonly IReservationService _reservations;
 
-        public LoginModel(IWebAuthenticationService authentication, ISecurityService security)
+        public LoginModel(IWebAuthenticationService authentication, ISecurityService security, IReservationService reservations)
         {
             _authentication = authentication;
             _security = security;
+            _reservations = reservations;
         }
 
         [BindProperty]
@@ -32,14 +34,26 @@ namespace DineBook.Web.Pages.Admin
         [BindProperty(SupportsGet = true)]
         public bool Denied { get; set; }
 
-        public IActionResult OnGet()
+        public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (Denied)
-                ToastWarning("This account doesn't have access to that page. Try signing in with a different account.");
+                ToastWarning("This account does not have access to that page. Sign in with a different account.");
 
-            // Already signed in as an administrator: skip the form
-            if (IsAuthenticated && CurrentUserRole == UserRole.Admin)
-                return RedirectAfterSignIn(UserRole.Admin, null, ReturnUrl);
+            // Already signed in: skip the form and go to the page for the account's role.
+            // Administrators go to their dashboard. Customers go to their restaurant, staff and managers to the staff dashboard.
+            if (IsAuthenticated)
+            {
+                if (CurrentUserRole == UserRole.Admin)
+                    return RedirectAfterSignIn(UserRole.Admin, null, ReturnUrl);
+
+                var restaurant = CurrentUserRestaurantId == 0
+                    ? null
+                    : await _reservations.GetRestaurantAsync(CurrentUserRestaurantId, ct);
+
+                var redirect = RedirectAfterSignIn(CurrentUserRole, restaurant?.Slug, ReturnUrl);
+                if (redirect is not null)
+                    return redirect;
+            }
 
             return Page();
         }
@@ -59,7 +73,7 @@ namespace DineBook.Web.Pages.Admin
             {
                 await _security.RecordAsync(SecurityEventKind.LoginLocked, address, agent, Request.Method, path, email,
                     "Sign-in paused after repeated failures", true, ct);
-                ToastError("Too many unsuccessful sign-in attempts. Please wait 15 minutes and try again.");
+                ToastError("Too many failed sign-in attempts. Wait 15 minutes, then try again.");
                 return Page();
             }
 
@@ -68,7 +82,7 @@ namespace DineBook.Web.Pages.Admin
             {
                 await _security.RecordAsync(SecurityEventKind.LoginFailed, address, agent, Request.Method, path, email,
                     "Wrong email or password", false, ct);
-                ToastError("That email or password is not correct for an administrator account.");
+                ToastError("The email or password is incorrect for an administrator account.");
                 return Page();
             }
 

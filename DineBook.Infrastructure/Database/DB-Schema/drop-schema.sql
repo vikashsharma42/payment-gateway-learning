@@ -1,5 +1,9 @@
 SET NOCOUNT ON;
 
+-- Destructive: drops every table. Runs only in the DineBook database.
+IF DB_NAME() <> N'DineBook'
+    THROW 51000, 'Run this script only in the DineBook database.', 1;
+
 -- Remove every foreign key first, so tables can be dropped in any order
 DECLARE @sql NVARCHAR(MAX) = N'';
 SELECT @sql += N'ALTER TABLE ' + QUOTENAME(SCHEMA_NAME(t.schema_id)) + N'.' + QUOTENAME(t.name)

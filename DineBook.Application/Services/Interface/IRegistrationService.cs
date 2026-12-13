@@ -28,6 +28,9 @@ namespace DineBook.Application.Services.Interface
         /// Used for live validation on the forms.
         /// </summary>
         Task<bool> IsEmailAvailableAsync(string email, long? restaurantId, CancellationToken ct = default);
+
+        // Turns an account on or off. An account that is off cannot sign in, and its open sessions end at their next request.
+        Task SetUserActiveAsync(long userId, bool isActive, CancellationToken ct = default);
     }
 
     /// <summary>RestaurantId is the restaurant the customer registers with. They can then book at any of its locations.</summary>

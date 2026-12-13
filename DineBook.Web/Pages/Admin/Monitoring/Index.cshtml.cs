@@ -33,7 +33,7 @@ namespace DineBook.Web.Pages.Admin.Monitoring
         {
             if (string.IsNullOrWhiteSpace(ipAddress) || ipAddress.Length > 45)
             {
-                ToastError("That address was not recognised.");
+                ToastError("This address could not be found.");
                 return RedirectToPage();
             }
 

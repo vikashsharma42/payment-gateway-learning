@@ -21,18 +21,15 @@ namespace DineBook.Web.Pages.Restaurants
 
         private readonly IReservationService _reservations;
         private readonly IMenuService _menu;
-        private readonly IPaymentService _payments;
         private readonly DiningOptions _dining;
 
         public LocationModel(
             IReservationService reservations,
             IMenuService menu,
-            IPaymentService payments,
             IOptions<DiningOptions> dining)
         {
             _reservations = reservations;
             _menu = menu;
-            _payments = payments;
             _dining = dining.Value;
         }
 
@@ -41,11 +38,15 @@ namespace DineBook.Web.Pages.Restaurants
 
         public DateOnly LastBookableDay => Today.AddDays(_dining.MaxAdvanceDays);
 
-        public int MaxGuests => _dining.MaxGuestsPerBooking;
+        // Booking limits of this location, saved by its manager
+        public LocationBookingPolicy Policy { get; private set; }
 
-        public decimal BookingAdvance => _payments.BookingAdvance;
+        // The booking deposit and cancellation charge of a party of one (the smallest party), shown before a party size is chosen
+        public DepositQuote Deposit => Policy?.DepositFor(1) ?? DepositQuote.None;
 
-        public decimal CancellationFee => _payments.CancellationFee;
+        public decimal BookingAdvance => Deposit.Advance;
+
+        public decimal CancellationFee => Deposit.CancellationCharge;
 
         // Whether the restaurant is open right now, and a short line such as "Open now · until 11:00 PM"
         public bool IsOpenNow { get; private set; }
@@ -69,12 +70,14 @@ namespace DineBook.Web.Pages.Restaurants
         {
             Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
             if (Restaurant is null || !Restaurant.IsActive)
-                return NotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             SelectedLocation = Restaurant.ActiveLocations
                 .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
             if (SelectedLocation is null)
-                return NotFound();
+                return NotFoundWithToast(LocationNotFoundMessage);
+
+            Policy = SelectedLocation.GetBookingPolicy();
 
             var now = _reservations.LocalNow();
             Today = DateOnly.FromDateTime(now);

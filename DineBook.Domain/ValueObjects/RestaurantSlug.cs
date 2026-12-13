@@ -15,7 +15,8 @@ namespace DineBook.Domain.ValueObjects
         private static readonly string[] Reserved =
         {
             "admin", "api", "bookings", "checkout", "css", "error", "img", "index", "js", "lib",
-            "customer", "login", "logout", "orders", "payment", "profile", "registration", "reservations", "restaurants", "staff"
+            "customer", "login", "logout", "manager", "monitoring", "orders", "payment", "payments", "performance", "profile",
+            "registration", "reservations", "restaurants", "staff", "telemetry"
         };
 
         private static readonly Regex Valid = new Regex("^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.Compiled);

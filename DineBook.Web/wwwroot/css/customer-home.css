@@ -1,0 +1,204 @@
+/* Customer home (/Customer). Loaded through ViewData["PageCss"]. Uses the site tokens from site.css. */
+
+.home-greeting {
+  margin-bottom: 1.5rem;
+}
+.home-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.home-title {
+  margin: 0 0 4px;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.home-sub {
+  margin: 0;
+  color: var(--muted-strong);
+}
+
+/* Next visit: the one thing that matters most, given the most room */
+.home-next {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm, none);
+}
+.home-next.is-empty {
+  border-left-color: var(--line-strong);
+}
+.home-next-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 4.5rem;
+  padding: 0.6rem 0.5rem;
+  background: var(--brand-soft, var(--subtle));
+  border-radius: var(--radius-md, 12px);
+  color: var(--brand);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.home-next-date span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.home-next-date strong {
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+.home-next-body {
+  min-width: 0;
+}
+.home-next-title {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.home-next-when {
+  margin: 0;
+  color: var(--muted-strong);
+  font-variant-numeric: tabular-nums;
+}
+.home-next-when strong {
+  color: var(--ink);
+}
+.home-next-link {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 2px solid var(--brand-ring, var(--line-strong));
+}
+.home-next-link:hover,
+.home-next-link:focus-visible {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+/* At a glance */
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 1.75rem;
+}
+.home-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.home-stat-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.home-stat-label {
+  font-size: 0.85rem;
+  color: var(--muted-strong);
+}
+
+/* Quick links */
+.home-section-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.home-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.home-link:hover,
+.home-link:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand-ring, var(--line-strong));
+  color: var(--ink);
+}
+.home-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--subtle);
+  font-size: 1.2rem;
+}
+.home-link-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.home-link-title {
+  font-weight: 600;
+}
+.home-link-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.home-link-arrow {
+  margin-left: auto;
+  font-size: 1.4rem;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.home-link:hover .home-link-arrow {
+  transform: translateX(4px);
+}
+
+@media (max-width: 575.98px) {
+  .home-next {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .home-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-link,
+  .home-link-arrow {
+    transition: none;
+  }
+  .home-link:hover {
+    transform: none;
+  }
+}

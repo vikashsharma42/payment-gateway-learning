@@ -1,0 +1,60 @@
+@page
+@model ReportsModel
+@{
+    ViewData["Title"] = "Admin · Reports";
+    ViewData["PageCss"] = "~/css/admin-dashboard.css";
+}
+
+<header class="ad-page-head">
+    <div>
+        <p class="ad-kicker">Platform administration</p>
+        <h1 class="ad-title">Reports</h1>
+        <p class="ad-muted">Last 30 days</p>
+    </div>
+</header>
+
+<section class="ad-kpis" aria-label="Report figures">
+    <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@DineBook.Web.Helpers.Money.Inr(Model.Revenue)</p><p class="ad-kpi-label">Money received</p></div></article>
+    <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.PaidPayments</p><p class="ad-kpi-label">Paid payments</p></div></article>
+    @foreach (var b in Model.Bookings.Take(2))
+    {
+        <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@b.Count</p><p class="ad-kpi-label">@b.Status bookings</p></div></article>
+    }
+</section>
+
+<section class="ad-chart">
+    <h2>Money received, last 7 days</h2>
+    <p class="ad-chart-note">Paid payments per UTC day.</p>
+    <div class="ad-bars">
+        @foreach (var d in Model.Daily)
+        {
+            <div class="ad-bar-row">
+                <span>@d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)</span>
+                <div class="ad-bar-track" aria-hidden="true">
+                    <div class="ad-bar-fill" style="--w:@((d.Amount * 100m / Model.MaxDay).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%; --fill:var(--brand)"></div>
+                </div>
+                <span class="ad-bar-count">@DineBook.Web.Helpers.Money.Inr(d.Amount)</span>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="ad-panel">
+    <header class="ad-panel-head"><h2 class="ad-panel-title">Bookings by status, last 30 days</h2></header>
+    @if (Model.Bookings.Count == 0)
+    {
+        <p class="ad-empty">No bookings in the last 30 days.</p>
+    }
+    else
+    {
+        <ul class="ad-list">
+            @foreach (var b in Model.Bookings)
+            {
+                <li class="ad-list-item">
+                    <div class="ad-list-main"><span>@b.Status</span></div>
+                    <div class="ad-list-meta"><span class="ad-amount">@b.Count</span></div>
+                </li>
+            }
+        </ul>
+    }
+</section>

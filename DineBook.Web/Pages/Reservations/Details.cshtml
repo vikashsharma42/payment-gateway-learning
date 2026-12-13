@@ -3,144 +3,154 @@
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
     ViewData["Title"] = "Your booking";
+    var isConfirmed = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed;
+    var awaitingRestaurant = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation;
+    var showManage = isConfirmed && Model.CanChange;
 
     var badge = Model.Reservation.Status switch
     {
         DineBook.Domain.Enums.ReservationStatus.Confirmed => "text-bg-success",
         DineBook.Domain.Enums.ReservationStatus.Seated => "text-bg-primary",
         DineBook.Domain.Enums.ReservationStatus.Completed => "text-bg-secondary",
+        DineBook.Domain.Enums.ReservationStatus.PendingPayment => "text-bg-warning",
+        DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation => "text-bg-warning",
         _ => "text-bg-danger"
     };
-    var isConfirmed = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed;
+    var statusLabel = Model.Reservation.Status switch
+    {
+        DineBook.Domain.Enums.ReservationStatus.PendingPayment => "Awaiting deposit",
+        DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation => "Awaiting confirmation",
+        DineBook.Domain.Enums.ReservationStatus.Confirmed => "Confirmed",
+        DineBook.Domain.Enums.ReservationStatus.Seated => "Seated",
+        DineBook.Domain.Enums.ReservationStatus.Completed => "Completed",
+        _ => Model.Reservation.Status.ToString()
+    };
+    ViewData["PageCss"] = "~/css/booking-detail-v2.css";
 }
 
-<a class="back-link" asp-page="/Customer/Reservations">&larr; My dining</a>
+<div class="bd">
+    <a class="bd-back" asp-page="/Customer/Reservations">&larr; My dining</a>
 
-<header class="d-flex flex-wrap align-items-center gap-3 mb-4">
-    <h1 class="h2 mb-0">Your booking</h1>
-    <span class="badge @badge">@Model.Reservation.Status</span>
-</header>
+    <header class="bd-head">
+        <div>
+            <p class="bd-kicker">@(Model.Restaurant?.Name ?? "Reservation")</p>
+            <h1 class="bd-title">Your booking</h1>
+        </div>
+        <span class="badge @badge bd-status">@statusLabel</span>
+    </header>
 
-<div class="row g-4 align-items-start">
-    <div class="col-lg-7 d-flex flex-column gap-3">
-        <section class="card shadow-sm" aria-label="Booking summary">
-            <div class="card-body p-4">
-                <h2 class="h4 mb-3">@(Model.Restaurant?.Name ?? "—")</h2>
-                <dl class="fact-grid mb-0">
-                    <div><dt>Date</dt><dd>@Model.Reservation.StartsAt.ToString("ddd, dd MMM yyyy")</dd></div>
-                    <div><dt>Time</dt><dd>@Model.Reservation.StartsAt.ToString("h:mm tt")</dd></div>
-                    <div><dt>Guests</dt><dd>@Model.Reservation.Guests</dd></div>
-                    <div><dt>Table</dt><dd>@(Model.Reservation.Table?.Label ?? "To be assigned")</dd></div>
-                    @if (!string.IsNullOrWhiteSpace(Model.Reservation.CustomerName))
-                    {
-                        <div><dt>Name</dt><dd>@Model.Reservation.CustomerName</dd></div>
-                    }
-                    <div><dt>Booking code</dt><dd><code>@Model.Reservation.Code</code></dd></div>
-                </dl>
+    @* 1. The one thing to do next, with its button right beside it *@
+    @if (Model.NeedsDeposit)
+    {
+        <section class="bd-next is-action" aria-labelledby="next-step-title">
+            <div class="bd-next-text">
+                <p class="bd-next-label">Next step</p>
+                <h2 class="bd-next-title" id="next-step-title">Pay your deposit to keep this table</h2>
+                <p class="bd-next-sub">The @Money.Inr(Model.BookingAdvance) deposit is deducted from your food bill. You pay on Cashfree's secure page.</p>
+            </div>
+            <div class="bd-next-action">
+                <form method="post" asp-page="/Customer/Reservations" asp-page-handler="PayDeposit" hx-boost="false" data-pay>
+                    <input type="hidden" name="code" value="@Model.Reservation.Code" />
+                    <button type="submit" class="btn btn-brand btn-lg">Pay @Money.Inr(Model.BookingAdvance)</button>
+                </form>
+                @if (Model.Reservation.IsAwaitingDeposit)
+                {
+                    <form method="post" asp-page-handler="Cancel" class="mt-2" data-submit-once>
+                        <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+                        <button type="submit" class="btn btn-link link-danger btn-sm p-0">Cancel this unpaid booking</button>
+                    </form>
+                }
             </div>
         </section>
+    }
+    else if (awaitingRestaurant)
+    {
+        <section class="bd-next" aria-labelledby="next-step-title">
+            <div class="bd-next-text">
+                <p class="bd-next-label">Next step</p>
+                <h2 class="bd-next-title" id="next-step-title">Waiting for the restaurant</h2>
+                <p class="bd-next-sub">The restaurant will confirm your party shortly. No payment is needed yet.</p>
+            </div>
+        </section>
+    }
+    else if (isConfirmed)
+    {
+        <section class="bd-next is-done" aria-labelledby="next-step-title">
+            <div class="bd-next-text">
+                <p class="bd-next-label">You're all set</p>
+                <h2 class="bd-next-title" id="next-step-title">Your table is booked</h2>
+                <p class="bd-next-sub">Pre-order food below if you like, or just come along on time.</p>
+            </div>
+        </section>
+    }
 
-        @if (Model.RefundDue)
-        {
-            <form method="post" asp-page-handler="RetryRefund" class="alert alert-warning mb-0 d-flex flex-wrap align-items-center gap-3" data-submit-once>
-                <span class="small flex-grow-1">Your deposit refund has not gone through yet.</span>
-                <input type="hidden" name="Code" value="@Model.Reservation.Code" />
-                <button type="submit" class="btn btn-sm btn-outline-dark">Retry refund</button>
-            </form>
-        }
+    @if (Model.RefundDue)
+    {
+        <form method="post" asp-page-handler="RetryRefund" class="bd-alert" data-submit-once>
+            <span class="bd-alert-text">Your deposit refund has not gone through yet.</span>
+            <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+            <button type="submit" class="btn btn-sm btn-outline-dark">Retry refund</button>
+        </form>
+    }
 
-        @if (Model.NeedsDeposit)
-        {
-            <div class="card shadow-sm callout-card">
-                <div class="card-body">
-                    <h2 class="h6">Pay your booking deposit</h2>
-                    <p class="small text-muted">Pay the @Money.Inr(Model.BookingAdvance) deposit to secure your table. It is deducted from your food bill.</p>
-                    <a class="btn btn-brand btn-lg w-100" asp-page="/Reservations/Deposit" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-code="@Model.Reservation.Code">Pay @Money.Inr(Model.BookingAdvance)</a>
+    @* 2. Booking summary, and the manage panel beside it when the guest can still change things *@
+    <div class="bd-top @(showManage ? "" : "is-single")">
+        <section class="bd-ticket" aria-label="Booking details">
+            <div class="bd-when">
+                <div>
+                    <p class="bd-label">Date</p>
+                    <span class="bd-date">@Model.Reservation.StartsAt.ToString("dddd, dd MMM yyyy")</span>
+                </div>
+                <div>
+                    <p class="bd-label">Time</p>
+                    <span class="bd-time">@Model.Reservation.StartsAt.ToString("h:mm tt")</span>
                 </div>
             </div>
-        }
+            <dl class="bd-facts">
+                <div><dt>Guests</dt><dd>@Model.Reservation.Guests</dd></div>
+                <div><dt>Table</dt><dd>@(Model.Reservation.Table?.Label ?? "To be assigned")</dd></div>
+                @if (!string.IsNullOrWhiteSpace(Model.Reservation.CustomerName))
+                {
+                    <div><dt>Name</dt><dd>@Model.Reservation.CustomerName</dd></div>
+                }
+                <div><dt>Booking code</dt><dd class="bd-code">@Model.Reservation.Code</dd></div>
+            </dl>
+        </section>
 
-        @if (Model.PayableOrders.Count > 0)
+        @if (showManage)
         {
-            <form method="post" asp-page-handler="PayOrder" class="card shadow-sm callout-card" data-submit-once>
-                <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-                <div class="card-body">
-                    <h2 class="h6">Choose an order to pay</h2>
-                    <input type="hidden" name="Code" value="@Model.Reservation.Code" />
-
-                    @foreach (var order in Model.PayableOrders)
-                    {
-                        <div class="border-top pt-3 mt-3">
-                            <p class="small text-muted mb-2">Order <code>@order.OrderNo</code></p>
-                            <div class="table-responsive">
-                            <table class="table table-sm align-middle mb-2">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Category</th>
-                                        <th scope="col">Item</th>
-                                        <th scope="col" class="text-end">Qty</th>
-                                        <th scope="col" class="text-end">Price</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var line in order.Items)
-                                    {
-                                        <tr>
-                                            <td class="small text-muted">@line.DisplayCategory</td>
-                                            <td>@line.ItemName</td>
-                                            <td class="text-end">@line.Quantity</td>
-                                            <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                @{ var dueLine = Model.OrderBill?.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId); }
-                            <div>
-                                <strong>Due @Money.Inr(dueLine?.Due ?? order.BillFor(Model.Restaurant).Total.Amount)</strong>
-                                @if (dueLine is not null && dueLine.AdvanceApplied > 0m)
-                                {
-                                    <div class="small text-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking advance</div>
-                                }
-                            </div>
-                                <button type="submit" name="orderId" value="@order.PublicId" class="btn btn-brand">Pay this order</button>
-                            </div>
-                        </div>
-                    }
+            <section class="bd-manage" aria-labelledby="manage-title">
+                <div>
+                    <h2 class="bd-manage-title" id="manage-title">Manage your booking</h2>
+                    <p class="bd-manage-note">You can change this until <strong>@Model.Reservation.ChangeDeadline.ToString("ddd dd MMM, h:mm tt")</strong>.</p>
                 </div>
-            </form>
-        }
-    </div>
 
-    <div class="col-lg-5 d-flex flex-column gap-3">
-        @if (isConfirmed && Model.CanChange)
-        {
-            <form method="post" asp-page-handler="Update" class="card shadow-sm" data-submit-once>
-                <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-                <div class="card-body p-4">
-                    <h2 class="h6 mb-1">Change your booking</h2>
-                    <p class="small text-muted mb-2">Open until <strong>@Model.Reservation.ChangeDeadline.ToString("ddd dd MMM, h:mm tt")</strong>.</p>
-                    <p class="small text-muted">Need a different number of guests, or want to add a note for the restaurant? Update it here. To change the date, time or table, cancel and book again.</p>
-                    <input type="hidden" name="Code" value="@Model.Reservation.Code" />
-                    <div class="row g-3">
-                        <div class="col-sm-5">
-                            <label class="form-label" for="change-guests">Guests</label>
-                            <input id="change-guests" asp-for="Change.Guests" type="number" min="1" max="10" class="form-control" />
-                            <span asp-validation-for="Change.Guests" class="text-danger small"></span>
+                <details class="bd-change" @(ModelState.ErrorCount > 0 ? "open" : null)>
+                    <summary>Change guests or add a note</summary>
+                    <form method="post" asp-page-handler="Update" class="bd-change-form" data-submit-once>
+                        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                        <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+                        <div class="row g-3">
+                            <div class="col-sm-5">
+                                <label class="form-label" for="change-guests">Guests</label>
+                                <input id="change-guests" asp-for="Change.Guests" type="number" min="1" max="10" class="form-control" />
+                                <span asp-validation-for="Change.Guests" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="change-requests">Special requests (optional)</label>
+                                <textarea id="change-requests" asp-for="Change.SpecialRequests" class="form-control" rows="2" maxlength="200" placeholder="e.g. a high chair, allergies or a birthday"></textarea>
+                                <span asp-validation-for="Change.SpecialRequests" class="text-danger small"></span>
+                            </div>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label" for="change-requests">Special requests (optional)</label>
-                            <textarea id="change-requests" asp-for="Change.SpecialRequests" class="form-control" rows="2" maxlength="200" placeholder="e.g. a high chair, allergies or a birthday"></textarea>
-                            <span asp-validation-for="Change.SpecialRequests" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="d-flex flex-wrap justify-content-between gap-2 mt-3">
-                        <button type="button" class="btn btn-link link-danger px-0" data-bs-toggle="modal" data-bs-target="#cancel-booking-modal">Cancel booking</button>
+                        <p class="bd-manage-note mt-3 mb-3">To change the date, time or table, cancel and book again.</p>
                         <button type="submit" class="btn btn-brand">Save changes</button>
-                    </div>
+                    </form>
+                </details>
+
+                <div class="bd-cancel-row">
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancel-booking-modal">Cancel booking</button>
                 </div>
-            </form>
+            </section>
 
             <div class="modal fade" id="cancel-booking-modal" tabindex="-1" aria-labelledby="cancel-booking-title" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
@@ -163,114 +173,213 @@
         }
         else if (isConfirmed)
         {
-            <div class="alert alert-warning small mb-0" role="note">
-                Changes and cancellations close @DineBook.Domain.Entities.ReservationRules.CustomerChangeCutoff.TotalHours hours before your booking starts.
+            <aside class="bd-alert bd-alert-soft" role="note">
+                <strong class="d-block mb-1">Changes are no longer available</strong>
+                Changes and cancellations close @Model.Reservation.ChangeCutoffHours hours before your booking starts.
                 For any change now, please call the restaurant.
-            </div>
+            </aside>
         }
     </div>
-</div>
 
-@if (Model.CanOrderFood && Model.Menu.Count > 0)
-{
-    var categories = Model.Menu.GroupBy(i => i.DisplayCategory).ToList();
-    var taxText = Model.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-    var taxAttr = Model.Restaurant.TaxPercent.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    var feeAttr = Model.Restaurant.SystemAccessFee.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    // Shown when a dish or category has no photo, or its photo fails to load
-    var defaultImage = Url.Content("~/img/dishes/default.svg");
+    @* 3. Food already ordered for this visit: pay each order on its own *@
+    @if (Model.PayableOrders.Count > 0)
+    {
+        <section class="bd-orders" aria-labelledby="orders-title">
+            <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+            <h2 class="bd-section-title" id="orders-title">Your food order</h2>
+            <p class="bd-muted">Pay for each order when you are ready.</p>
+            <input type="hidden" name="Code" value="@Model.Reservation.Code" />
 
-    <form method="post" asp-page-handler="Order" class="menu-order" data-submit-once data-menu-order>
-        <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-        <input type="hidden" name="Code" value="@Model.Reservation.Code" />
-
-        <header id="preorder" class="preorder-head">
-            <h2 class="h4 mb-1">Pre-order food for your visit</h2>
-            <p class="text-muted mb-0">Optional. Your booking advance is deducted from the bill.</p>
-        </header>
-
-        <div class="menu-layout">
-            <div class="menu-main">
-                <nav class="menu-chips menu-chips-sticky" aria-label="Menu categories">
-                    <ul class="menu-chip-list">
-                        @for (var i = 0; i < categories.Count; i++)
-                        {
-                            var photo = categories[i].FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl;
-                            <li>
-                                <a class="menu-chip" href="#menu-section-@i">
-                                    <span class="menu-chip-media media-skel">
-                                        @Images.Render(photo ?? defaultImage, "", 68, 68, null, defaultImage, false, "68px")
-                                    </span>
-                                    <span class="menu-chip-label">@categories[i].Key</span>
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </nav>
-
-                @for (var i = 0; i < categories.Count; i++)
-                {
-                    <section class="menu-section" id="menu-section-@i" data-section>
-                        <h3 class="menu-section-title">@categories[i].Key</h3>
-                        <div class="menu-grid">
-                            @foreach (var item in categories[i])
+            @foreach (var order in Model.PayableOrders)
+            {
+                <article class="bd-order">
+                    <div class="bd-order-head">
+                        <span class="bd-order-no">Order <code>@order.OrderNo</code></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0 bd-order-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Item</th>
+                                    <th scope="col" class="text-end">Qty</th>
+                                    <th scope="col" class="text-end">Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var line in order.Items)
+                                {
+                                    <tr>
+                                        <td>@line.ItemName <span class="bd-muted">@line.DisplayCategory</span></td>
+                                        <td class="text-end">@line.Quantity</td>
+                                        <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bd-order-due">
+                        @{ var dueLine = Model.OrderBill?.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId); }
+                        <div>
+                            <span class="bd-label d-block">To pay</span>
+                            <strong class="bd-due-amount">@Money.Inr(dueLine?.Due ?? order.BillFor(Model.Restaurant).Total.Amount)</strong>
+                            @if (dueLine is not null && dueLine.AdvanceApplied > 0m)
                             {
-                                <article class="menu-card" data-item data-id="@item.Id" data-name="@item.Name" data-price="@item.Price.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                                    <div class="menu-card-media media-skel">
-                                        @Images.Render(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl, item.Name, 400, 300, null, defaultImage, false, "(min-width: 768px) 210px, 45vw")
-                                        <div class="qty-control">
-                                            <button type="button" class="qty-add" data-add aria-label="Add @item.Name to cart">+</button>
-                                            <div class="qty-stepper" data-stepper hidden>
-                                                <button type="button" class="qty-btn" data-dec aria-label="Remove one @item.Name">−</button>
-                                                <span class="qty-value" data-qty aria-live="polite">0</span>
-                                                <button type="button" class="qty-btn" data-inc aria-label="Add one @item.Name">+</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="menu-card-body">
-                                        <h4 class="menu-card-name">@item.Name</h4>
-                                        @if (!string.IsNullOrWhiteSpace(item.Description))
-                                        {
-                                            <p class="menu-card-desc">@item.Description</p>
-                                        }
-                                        <p class="menu-card-price">@Money.Inr(item.Price.Amount)</p>
-                                        <input type="hidden" name="qty_@item.Id" value="0" data-qty-input />
-                                    </div>
-                                </article>
+                                <div class="bd-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking deposit</div>
                             }
                         </div>
-                    </section>
-                }
-            </div>
+                        <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
+                            <button type="submit" class="btn btn-brand">Pay this order</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </section>
+    }
 
-            <aside class="cart" id="cart" aria-label="Your cart" data-tax-percent="@taxAttr" data-access-fee="@feeAttr" data-default-image="@defaultImage">
-                <div class="cart-head">
-                    <h2 class="cart-title">Your cart</h2>
-                    <span class="cart-count" data-cart-count>0 items</span>
+    @* 4. Pre-order: menu on the left, a cart that stays in view on the right *@
+    @if (Model.CanOrderFood && Model.Menu.Count > 0)
+    {
+        var categories = Model.Menu.GroupBy(i => i.DisplayCategory).ToList();
+        var taxText = Model.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        var taxAttr = Model.Restaurant.TaxPercent.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var feeAttr = Model.Restaurant.SystemAccessFee.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        // Shown when a dish or category has no photo, or its photo fails to load
+        var defaultImage = Url.Content("~/img/dishes/default.webp");
+        var hasOpenOrder = Model.PayableOrders.Any(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed);
+
+        <form method="post" asp-page-handler="Order" class="menu-order" hx-boost="false" data-pay data-menu-order>
+            <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+            <input type="hidden" name="Code" value="@Model.Reservation.Code" />
+
+            <section id="preorder" class="preorder" aria-labelledby="preorder-title">
+                <header class="preorder-intro">
+                    <div>
+                        <p class="booking-kicker mb-1">Food</p>
+                        <h2 class="preorder-title mb-1" id="preorder-title">@(hasOpenOrder ? "Add to your order" : "Pre-order food for your visit")</h2>
+                        <p class="text-muted mb-0">@(hasOpenOrder ? "New items are added to your current order and paid together." : "Optional. Your booking advance is deducted from the bill.")</p>
+                    </div>
+                </header>
+
+                <div class="menu-layout">
+                    <div class="menu-main">
+                        <nav class="menu-chips menu-chips-sticky" aria-label="Menu categories">
+                            <ul class="menu-chip-list">
+                                @for (var i = 0; i < categories.Count; i++)
+                                {
+                                    var photo = categories[i].FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl;
+                                    <li>
+                                        <a class="menu-chip" href="#menu-section-@i">
+                                            <span class="menu-chip-media media-skel">
+                                                @Images.Render(photo ?? defaultImage, "", 56, 56, null, defaultImage, false, "56px")
+                                            </span>
+                                            <span class="menu-chip-label">@categories[i].Key</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+
+                        @for (var i = 0; i < categories.Count; i++)
+                        {
+                            <section class="menu-section" id="menu-section-@i" data-section>
+                                <h3 class="menu-section-title">@categories[i].Key</h3>
+                                <div class="menu-grid">
+                                    @foreach (var item in categories[i])
+                                    {
+                                        <article class="menu-card" data-item data-id="@item.Id" data-name="@item.Name" data-price="@item.Price.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                            <div class="menu-card-media media-skel">
+                                                @Images.Render(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl, item.Name, 400, 300, null, defaultImage, false, "(min-width: 768px) 210px, 45vw")
+                                                <div class="qty-control">
+                                                    <button type="button" class="qty-add" data-add aria-label="Add @item.Name to cart">+</button>
+                                                    <div class="qty-stepper" data-stepper hidden>
+                                                        <button type="button" class="qty-btn" data-dec aria-label="Remove one @item.Name">−</button>
+                                                        <span class="qty-value" data-qty aria-live="polite">0</span>
+                                                        <button type="button" class="qty-btn" data-inc aria-label="Add one @item.Name">+</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="menu-card-body">
+                                                <h4 class="menu-card-name">@item.Name</h4>
+                                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                                {
+                                                    <p class="menu-card-desc">@item.Description</p>
+                                                }
+                                                <p class="menu-card-price">@Money.Inr(item.Price.Amount)</p>
+                                                <input type="hidden" name="qty_@item.Id" value="@Model.QuantityFor(item.Id)" data-qty-input />
+                                            </div>
+                                        </article>
+                                    }
+                                </div>
+                            </section>
+                        }
+                    </div>
+
+                    <aside class="cart" id="cart" aria-labelledby="cart-title" data-max-qty="@DineBook.Domain.Entities.OrderItem.MaxQuantityPerItem" data-tax-percent="@taxAttr" data-access-fee="@feeAttr" data-minimum-food-order="@Model.FoodMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-deposit-left="@((Model.OrderBill?.AdvanceRemaining ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" data-default-image="@defaultImage">
+                        <div class="cart-head">
+                            <h2 class="cart-title" id="cart-title">Your cart</h2>
+                            <span class="cart-count" data-cart-count aria-live="polite">0 items</span>
+                        </div>
+
+                        <p class="cart-empty" data-cart-empty>Add dishes from the menu to start your order.</p>
+                        <ul class="cart-list" data-cart-list></ul>
+
+                        <div class="cart-footer">
+                            <dl class="cart-totals">
+                                <div><dt>Food subtotal</dt><dd data-subtotal>₹0.00</dd></div>
+                                <div><dt>Tax (@taxText%)</dt><dd data-tax>₹0.00</dd></div>
+                                <div><dt>System access fee</dt><dd data-fee>₹0.00</dd></div>
+                                <div class="cart-grand"><dt>Order total</dt><dd data-total>₹0.00</dd></div>
+                                @if ((Model.OrderBill?.AdvanceRemaining ?? 0m) > 0m)
+                                {
+                                    <div><dt>Booking deposit (@Money.Inr(Model.OrderBill.AdvanceRemaining) available)</dt><dd data-deposit>₹0.00</dd></div>
+                                    <div class="cart-grand"><dt>To pay now</dt><dd data-payable>₹0.00</dd></div>
+                                }
+                            </dl>
+                            <p class="cart-note small text-muted mb-2">
+                                The final amount is worked out when you place the order.
+                                @if (Model.NeedsDeposit)
+                                {
+                                    @:Your @Money.Inr(Model.BookingAdvance) deposit is not paid yet, so it is not deducted.
+                                }
+                                else if (Model.BookingAdvance > 0m && (Model.OrderBill?.AdvanceRemaining ?? 0m) == 0m)
+                                {
+                                    @:Your booking deposit has no unused amount left.
+                                }
+                            </p>
+
+                            <p class="small mb-1">Minimum food order for your table: @Money.Inr(Model.FoodMinimum).</p>
+                            <p class="small fw-semibold mb-2" data-minimum-status aria-live="polite" hidden></p>
+
+                            @if (ModelState.TryGetValue(string.Empty, out var orderErrors) && orderErrors.Errors.Count > 0)
+                            {
+                                <div class="alert alert-danger small py-2 mb-2" role="alert">
+                                    @foreach (var orderError in orderErrors.Errors)
+                                    {
+                                        <div>@orderError.ErrorMessage</div>
+                                    }
+                                </div>
+                            }
+
+                            <button type="submit" class="btn btn-brand btn-lg w-100" data-place-order disabled>Place order and pay</button>
+                            <p class="cart-hint small text-muted text-center mt-2 mb-0" data-cart-hint>Add a dish to place your order. Nothing is charged until you place it.</p>
+                        </div>
+                    </aside>
                 </div>
-                <p class="cart-empty" data-cart-empty>Add dishes from the menu to start your order.</p>
-                <ul class="cart-list" data-cart-list></ul>
-                <dl class="cart-totals">
-                    <div><dt>Food subtotal</dt><dd data-subtotal>₹0.00</dd></div>
-                    <div><dt>Tax (@taxText%)</dt><dd data-tax>₹0.00</dd></div>
-                    <div><dt>System access fee</dt><dd data-fee>₹0.00</dd></div>
-                    <div class="cart-grand"><dt>Order total</dt><dd data-total>₹0.00</dd></div>
-                </dl>
-                <p class="small text-muted mb-3">The final amount is calculated on the server when you place the order, and the booking advance is deducted from your bill.</p>
+            </section>
 
-                <button type="submit" class="btn btn-brand btn-lg w-100" data-place-order disabled>Place order</button>
-            </aside>
-        </div>
-
-        <div class="cart-mobile-bar" data-mobile-bar hidden>
-            <span data-mobile-count>0 items</span>
-            <strong data-mobile-total>₹0.00</strong>
-            <a class="btn btn-brand btn-sm" href="#cart">View cart</a>
-        </div>
-    </form>
-}
+            <div class="cart-mobile-bar" data-mobile-bar hidden>
+                <div class="cart-mobile-summary">
+                    <span class="small text-muted" data-mobile-count aria-live="polite">0 items</span>
+                    <strong data-mobile-total>₹0.00</strong>
+                </div>
+                <a class="btn btn-brand" href="#cart" data-mobile-link>View cart</a>
+            </div>
+        </form>
+    }
+</div>
 
 @section Scripts {
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
     <script src="~/js/menu-cart.js" asp-append-version="true" defer></script>
     <script src="~/js/menu-chips.js" asp-append-version="true" defer></script>
     <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>

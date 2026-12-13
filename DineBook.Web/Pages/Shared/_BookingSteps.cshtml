@@ -1,8 +1,8 @@
 @model int
-@* Booking progress: 1 Time, 2 Review, 3 Deposit. The model is the current step; 4 means all are done.
+@* Booking progress: 1 Time, 2 Review and pay. The model is the current step; 3 means all are done.
    booking-summary.js moves between steps 1 and 2 using data-progress. *@
 @{
-    var steps = new[] { ("choose", "Time"), ("review", "Review"), ("done", "Deposit") };
+    var steps = new[] { ("choose", "Time"), ("review", "Review and pay") };
 }
 <ol class="booking-steps mb-4" aria-label="Booking progress">
     @for (var i = 0; i < steps.Length; i++)

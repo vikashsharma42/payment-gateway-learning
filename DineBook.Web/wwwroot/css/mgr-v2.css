@@ -1,0 +1,199 @@
+/* Manager setup pages: Restaurant, Menu, Tables, Locations, Charges. Uses the site tokens from site.css. */
+
+.mgr-head { margin-bottom: 1.25rem; }
+.mgr-kicker {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.mgr-title { margin: 0 0 4px; font-size: 1.75rem; font-weight: 700; color: var(--ink); }
+.mgr-sub { margin: 0; color: var(--muted-strong); }
+.mgr-muted { margin: 0; font-size: 0.86rem; color: var(--muted); }
+
+.mgr-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.mgr-empty-icon { display: block; font-size: 2rem; margin-bottom: 0.5rem; }
+.mgr-empty-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+
+.mgr-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.mgr-panel-title { margin: 0 0 0.9rem; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+.mgr-alert { color: var(--danger); margin-bottom: 0.9rem; }
+
+.mgr-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.mgr-field { margin-bottom: 1rem; min-width: 0; }
+.mgr-grid-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 1rem;
+  align-items: start;
+}
+.mgr-span { grid-column: 1 / -1; }
+.mgr-actions { display: flex; justify-content: flex-end; margin-top: 0.25rem; }
+
+.mgr-facts { display: grid; gap: 0.75rem; margin: 0 0 0.9rem; }
+.mgr-facts > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; }
+.mgr-facts dt { font-size: 0.82rem; color: var(--muted-strong); margin: 0; }
+.mgr-facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+/* Location tabs */
+.mgr-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.25rem; }
+.mgr-tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.mgr-tab:hover { border-color: var(--brand); color: var(--brand); }
+.mgr-tab.is-active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* Dishes */
+.mgr-dishes { display: grid; gap: 10px; }
+.mgr-dish {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.mgr-dish[open] { border-color: var(--line-strong); }
+.mgr-dish-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+}
+.mgr-dish-head::-webkit-details-marker { display: none; }
+.mgr-dish-head:hover { background: var(--brand-tint); }
+.mgr-dish-main { display: flex; flex-direction: column; min-width: 0; }
+.mgr-dish-name { font-weight: 600; color: var(--ink); }
+.mgr-dish-side { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+.mgr-dish-price { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.mgr-dish-body {
+  padding: 1rem 1.1rem 1.1rem;
+  border-top: 1px solid var(--line);
+  background: var(--subtle);
+}
+.mgr-dish-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.25rem; }
+.mgr-dish-tools form { margin: 0; }
+
+@media (max-width: 991.98px) {
+  .mgr-two { grid-template-columns: 1fr; }
+  .mgr-grid-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+  .mgr-grid-form { grid-template-columns: 1fr; }
+  .mgr-facts > div { grid-template-columns: 1fr; gap: 2px; }
+  .mgr-dish-head { flex-direction: column; align-items: flex-start; }
+  .mgr-dish-side { width: 100%; justify-content: space-between; }
+  .mgr-title { font-size: 1.5rem; }
+}
+
+/* Tables */
+.mgr-table-list { display: grid; gap: 10px; }
+.mgr-table-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: end;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
+  animation: mgr-in 0.35s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+.mgr-table-field { margin: 0; min-width: 0; }
+.mgr-mini-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+}
+.mgr-inline { display: flex; gap: 6px; align-items: center; }
+.mgr-inline .form-control { min-width: 0; }
+.mgr-seats { max-width: 6.5rem; }
+.mgr-table-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+.mgr-table-tools form { margin: 0; }
+.mgr-private { white-space: nowrap; }
+.mgr-panel-note { background: var(--subtle); }
+.mgr-fieldset {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 1rem 0 0;
+  margin: 0 0 1.25rem;
+  min-width: 0;
+}
+.mgr-fieldset legend {
+  float: none;
+  width: auto;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.mgr-fieldset .mgr-grid-form { margin-bottom: 0; }
+.mgr-two .mgr-grid-form { grid-template-columns: 1fr; }
+.mgr-two .mgr-grid-form.mgr-grid-form-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@keyframes mgr-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 767.98px) {
+  .mgr-table-row { grid-template-columns: 1fr; }
+  .mgr-table-tools { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mgr-table-row { animation: none; }
+}
+
+/* Charges */
+.mgr-bill-bar {
+  display: flex;
+  height: 14px;
+  margin: 1rem 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--subtle);
+}
+.mgr-seg { display: block; width: var(--w, 0%); height: 100%; }
+.mgr-seg-food { background: var(--brand); }
+.mgr-seg-tax { background: #d9774f; }
+.mgr-seg-fee { background: var(--muted); }
+.mgr-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.92rem; }
+.mgr-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.mgr-legend-total { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 700; color: var(--ink); }
+.mgr-legend-amount { font-variant-numeric: tabular-nums; }
+.mgr-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }
+
+

@@ -1,0 +1,164 @@
+/* Guest pages: my bookings, and one order's details. Uses the site tokens from site.css. */
+
+.gp-head { margin-bottom: 1.25rem; }
+.gp-head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.75rem; }
+.gp-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.gp-title { margin: 0; font-size: 1.85rem; font-weight: 700; color: var(--ink); }
+.gp-sub { margin: 0; color: var(--muted-strong); }
+.gp-note { margin: 1rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.gp-crumbs { margin-bottom: 0.75rem; }
+.gp-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.gp-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.gp-empty-icon { display: block; font-size: 2rem; margin-bottom: 0.5rem; color: var(--brand); }
+.gp-empty-title { margin: 0 0 4px; font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+
+.gp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.gp-card-title { margin: 0 0 0.85rem; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+.gp-card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.85rem; }
+.gp-card-head .gp-card-title { margin: 0; }
+
+/* Bookings table */
+.gp-card.table-responsive { padding: 0; overflow: hidden; }
+.gp-table thead th {
+  background: var(--subtle);
+  color: var(--muted-strong);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--line);
+  padding: 11px 14px;
+  white-space: nowrap;
+}
+.gp-table tbody td { padding: 12px 14px; border-color: var(--line); vertical-align: middle; }
+.gp-table tbody tr {
+  opacity: 0;
+  animation: gp-in 0.35s ease forwards;
+  animation-delay: var(--delay, 0ms);
+}
+.gp-table tbody tr:hover { background: var(--brand-tint); }
+.gp-when-day { display: block; font-weight: 600; color: var(--ink); }
+.gp-when-time { display: block; font-size: 0.86rem; color: var(--muted-strong); font-variant-numeric: tabular-nums; }
+.gp-actions { text-align: right; white-space: nowrap; }
+.gp-dish { display: flex; align-items: center; gap: 0.85rem; }
+
+/* Order progress */
+.gp-timeline {
+  display: flex;
+  gap: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  counter-reset: none;
+}
+.gp-timeline li {
+  flex: 1 1 0;
+  position: relative;
+  padding-top: 26px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.gp-timeline li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--subtle);
+  border: 2px solid var(--line-strong);
+  box-sizing: border-box;
+}
+.gp-timeline li::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--line);
+}
+.gp-timeline li:first-child::after { left: 50%; }
+.gp-timeline li:last-child::after { right: 50%; }
+.gp-timeline li.is-done { color: var(--ink); }
+.gp-timeline li.is-done::before { background: var(--success); border-color: var(--success); }
+.gp-timeline li.is-done::after { background: var(--success); }
+.gp-timeline li.is-current { color: var(--brand); font-weight: 600; }
+.gp-timeline li.is-current::before { background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring, rgba(160,74,43,0.15)); }
+.gp-timeline li.is-cancelled { color: var(--danger); }
+.gp-timeline li.is-cancelled::before { background: var(--danger); border-color: var(--danger); }
+
+/* Two columns: details on the left, bill on the right */
+.gp-layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.gp-main, .gp-side { min-width: 0; }
+.gp-card .table-responsive { overflow-x: auto; }
+
+/* Facts list */
+.gp-facts { display: grid; gap: 0.6rem; margin: 0; }
+.gp-facts > div { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px; }
+.gp-facts dt { font-weight: 400; color: var(--muted-strong); margin: 0; }
+.gp-facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+.gp-receipt { border-style: dashed; }
+.gp-back { margin-top: 1.25rem; }
+
+@keyframes gp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 991.98px) {
+  .gp-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 767.98px) {
+  .gp-title { font-size: 1.5rem; }
+  .gp-table thead { display: none; }
+  .gp-table, .gp-table tbody, .gp-table tr, .gp-table td { display: block; width: 100%; }
+  .gp-table tbody tr { padding: 12px 14px; border-bottom: 1px solid var(--line); opacity: 1; animation: none; }
+  .gp-table tbody td { border: 0; padding: 3px 0; text-align: left !important; }
+  .gp-table tbody td[data-label]::before { content: attr(data-label); display: inline-block; min-width: 80px; font-size: 0.76rem; color: var(--muted); }
+  .gp-actions { text-align: left; padding-top: 8px !important; }
+  .gp-timeline li { font-size: 0.75rem; }
+  .gp-facts > div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-table tbody tr { animation: none; opacity: 1; }
+}
+
+/* Printing the receipt: only the receipt is printed */
+@media print {
+  body * { visibility: hidden; }
+  .gp-receipt, .gp-receipt * { visibility: visible; }
+  .gp-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+  .gp-receipt [data-print] { display: none !important; }
+}

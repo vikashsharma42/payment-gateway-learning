@@ -1,0 +1,146 @@
+# DineBook - Rules for AI Agents
+
+Work like a disciplined developer: read little, change little, verify, report honestly.
+Documentation lives in `docs/` (this folder). The root `AGENTS.md` only points here.
+
+## Reading order
+
+1. This file.
+2. Only the docs for your task (table below). In long docs, search the headings and read the section you need.
+3. Only the source files for that task.
+4. Never read the whole repository or zip for a small task.
+
+Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fonts`, and `changelog-archive.md` unless the task is about them.
+
+| Task | Read first |
+|------|-----------|
+| New feature or business rule | prd.md, architecture.md, projectstructure.md, codingrules.md |
+| Page, route, form, JSON, webhook | api.md, codingrules.md, security.md |
+| Booking page layout or styling | booking-page-ui.md, testing.md |
+| Table, column, constraint, query | database.md, architecture.md |
+| Sign-in, roles, secrets, rate limits | security.md, api.md |
+| Payment, refund, booking money | architecture.md, security.md, api.md |
+| Email | architecture.md, testing.md |
+| Bug fix | projectstructure.md, then the doc for that area |
+| Run, setup, test | testing.md |
+| Docs-only change | The doc being changed, plus the source it describes |
+
+## Domain-driven design rules
+
+- Domain is the single source of truth for business rules.
+- Never duplicate business rules in Razor Pages, controllers, or infrastructure.
+- Keep Domain independent of EF Core, ASP.NET Core, and external services.
+- Application orchestrates use cases; Infrastructure implements interfaces.
+- Never bypass entity methods to modify domain state directly.
+- Keep EF Core configurations aligned with Domain constructors, properties, relationships, and invariants.
+
+## Deletion and removal
+
+- When the developer asks to delete, remove, or clear any file, folder, image, or data, first state exactly what will be removed and the impact.
+- Ask for final confirmation. Do not delete anything yet.
+- Delete only after the developer replies with an explicit confirmation such as "ok" or "yes, delete". A question, a general instruction, or silence is not confirmation.
+- Prefer moving files to an archive folder (for example `wwwroot/img-archive/`) when the developer has not asked for permanent removal.
+- Record each confirmed deletion in `changelog.md`.
+
+## Database safety
+
+- Never execute destructive SQL scripts or modify existing production data.
+- Never assume a CREATE-ONLY script is an update script.
+- Check SQL constraints, indexes, foreign keys, nullability, and EF mappings together.
+- Preserve existing data when proposing schema changes. Upgrade scripts check existing rows before adding a constraint, and stop if any row would break it.
+- Provide separate CREATE and ALTER scripts when appropriate.
+- Never introduce EF migrations; this project uses SQL scripts.
+- Never hardcode a limit in SQL that the `Dining` configuration can change. Check the limit in Domain, and keep SQL checks to invariants that never change.
+
+## Error handling
+
+- Use centralized exception-handling middleware for unexpected exceptions.
+- Never add repetitive try-catch blocks without a specific recovery requirement.
+- Use ModelState validation consistently for Razor Pages.
+- Business rule failures are `DomainException`s, shown by `DomainErrorPageFilter` (see codingrules.md).
+- Never swallow exceptions or return success after a failed operation.
+- Log unexpected exceptions with appropriate context, without sensitive data.
+
+## Security
+
+- Validate authorization on the server for every protected operation.
+- Never trust RestaurantId, LocationId, UserId, prices, or payment amounts supplied by clients.
+- Enforce restaurant and location ownership at the application/domain boundary.
+- Protect against IDOR, CSRF, SQL injection, and over-posting.
+- Never expose passwords, tokens, payment secrets, or internal exception details.
+
+## Task workflow
+
+1. Restate the task in one line.
+2. If requirements are unclear, ask one focused question before implementation.
+3. If the task involves destructive or irreversible operations, explain the impact and obtain explicit approval.
+4. Never assume permission to delete, overwrite, or migrate existing data.
+5. Check `git status` and `git diff --stat` first. Existing uncommitted changes belong to the user.
+6. Name the files you will change before changing them.
+7. Make the smallest change. No unrelated renames, reformatting, or line-ending changes.
+8. Verify (see below), then update the docs the change affects.
+
+## Build rule
+
+- Agents run `dotnet build` only as set out in "Build timing" below. Other compile steps (npm builds) are not run by agents.
+- The developer builds on their own machine as well.
+- Check JavaScript with `node --check`, and check backend code by reading it.
+- Put "Built: No" in every changelog entry and list the manual tests in `testing.md`.
+
+## Build timing
+
+- Build timing uses Indian Standard Time (Asia/Kolkata, IST).
+- If the current IST time is before 19:00 (7 PM), a build must be made. At or after 19:00 IST, no build is made.
+- An agent build uses the .NET 11 SDK (`dotnet build` on the solution). Record the result as "Built: Yes" or "Built: No", with the reason.
+- Package restore needs `api.nuget.org` and `globalcdn.nuget.org`. If they are unreachable, report the build as not run. Never claim it passed.
+
+## Docs to update after a change
+
+| You changed | Update |
+|-------------|--------|
+| Feature, rule, default | prd.md (architecture.md if a flow changes) |
+| Flow, pattern, layer | architecture.md |
+| Table, column, key, check constraint | database.md |
+| Folder, project, file responsibility | projectstructure.md |
+| Route, handler, form field, JSON, rate limit | api.md |
+| Naming, convention | codingrules.md |
+| Sign-in, roles, secrets, limits | security.md |
+| Setup, setting key, script, manual test | testing.md |
+| Anything above | changelog.md (new entry at the top, newest first) |
+
+## Do not
+
+- Change, rename, or delete files unrelated to the task.
+- Discard uncommitted work, rewrite git history, run `drop-schema.sql`, or push without being asked.
+- Commit or push without being asked.
+- Add secrets to any file.
+- Weaken security checks, payment amount checks, or build rules to make something pass.
+- Mark a feature Implemented in the docs unless you saw it in the code.
+
+## Final report
+
+Every task ends with this report, concise and factual:
+
+1. Task summary
+2. Files changed
+3. Changes implemented
+4. Verification performed
+5. Manual tests required
+6. Build status: Built: No
+7. Known issues or unverified assumptions
+
+Rules for the report:
+- Never claim tests passed unless they were actually executed.
+- Never claim a build passed.
+- Mention existing user modifications only when relevant.
+
+## When docs and code disagree
+
+The code is what runs. Investigate, report the difference, and ask before changing code to match a doc. Record real defects in changelog.md under the date, as "Code and documentation discrepancies".
+
+## Delivering changed files
+
+- Count the changed files for the task, not counting `baseline.txt` or any `.md` file.
+- If the count is more than 5, package the full project as a zip for download (exclude `bin/` and `obj/`).
+- If the count is 5 or fewer, send each changed file in the chat, with the updated `.md` or `baseline.txt`.
+- Either way, update `baseline.txt` with the task's changes.

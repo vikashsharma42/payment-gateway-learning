@@ -15,11 +15,11 @@ namespace DineBook.Application.DependencyInjection
         public static IServiceCollection AddDineBookApplication(this IServiceCollection services)
         {
             // Legacy single-product payment flow
+            services.AddScoped<IEmailOutbox, EmailOutbox>();
             services.AddScoped<IPaymentService, PaymentService>();
 
             // Side effects that run after a change is saved (receipts, notifications)
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
-            services.AddScoped<IDomainEventSubscriber<PaymentPaidEvent>, PaymentPaidEmailHandler>();
 
             // Restaurant table reservations
             services.AddScoped<IReservationService, ReservationService>();
@@ -51,6 +51,9 @@ namespace DineBook.Application.DependencyInjection
 
             // Security monitor: event log, sign-in lockouts and risk scores
             services.AddScoped<ISecurityService, SecurityService>();
+
+            // Real user monitoring: browser performance samples and dashboard queries
+            services.AddScoped<IPerformanceService, PerformanceService>();
 
             // First admin account, created from configuration when none exists
             services.AddScoped<AdminAccountSeeder>();

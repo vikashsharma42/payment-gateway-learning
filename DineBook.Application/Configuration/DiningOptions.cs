@@ -3,7 +3,7 @@ using DineBook.Domain.Entities;
 namespace DineBook.Application.Configuration
 {
     /// <summary>
-    /// Booking rules. Bound from the "Dining" section of appsettings.json.
+    /// Booking timing rules. Bound from the "Dining" section of appsettings.json. Deposits and limits are per location (LocationSetting).
     /// </summary>
     public sealed class DiningOptions
     {
@@ -11,8 +11,6 @@ namespace DineBook.Application.Configuration
 
         // Restaurant local time. Used for "now", notice and advance-booking checks.
         public string TimeZoneId { get; set; } = "Asia/Kolkata";
-
-        public int MaxGuestsPerBooking { get; set; } = 10;
 
         public int MinNoticeMinutes { get; set; } = 60;
 
@@ -23,16 +21,11 @@ namespace DineBook.Application.Configuration
         // Time slots are offered every SlotMinutes
         public int SlotMinutes { get; set; } = 30;
 
-        // Booking advance in rupees. Deducted from the food bill once per booking, at checkout.
-        // Fresh bookings must pay an advance strictly greater than this amount (validated on the server)
-        public const decimal FreshBookingAdvanceMustExceed = 500m;
+        // Booking deposit, cancellation charge, change cutoff, deposit window and deposit retries are per location (LocationSetting).
 
-        public decimal BookingAdvance { get; set; } = 600m;
+        // How long a food payment (Cashfree session) may wait before it expires. Deposit sessions follow the booking's deposit window.
+        public int PaymentSessionMinutes { get; set; } = 30;
 
-        // Kept from the deposit when a booking is cancelled. The rest is refunded.
-        public decimal CancellationFee { get; set; } = 100m;
-
-        public ReservationPolicy ToPolicy() => new ReservationPolicy(
-            MaxGuestsPerBooking, MinNoticeMinutes, MaxAdvanceDays, DefaultDurationMinutes, SlotMinutes);
+        public ReservationPolicy ToPolicy() => new ReservationPolicy(MinNoticeMinutes, MaxAdvanceDays, DefaultDurationMinutes, SlotMinutes);
     }
 }

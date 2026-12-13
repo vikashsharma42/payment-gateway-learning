@@ -2,86 +2,214 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Admin · Dashboard";
+    var greetName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin").Split(' ', System.StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Admin";
+    ViewData["PageCss"] = "~/css/admin-dashboard.css";
+
+    // Payment mix of the latest payments on screen (the list is capped at 10 rows)
+    var payTotal = Model.RecentPayments.Count;
+    var payPaid = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Paid);
+    var payPending = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Pending);
+    var payFailed = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Failed);
+    var payOther = payTotal - payPaid - payPending - payFailed;
+    var paySlices = new (string Label, int Count, string Color)[]
+    {
+        ("Paid", payPaid, "var(--success)"),
+        ("Processing", payPending, "var(--warning)"),
+        ("Not paid", payFailed, "var(--danger)"),
+        ("Refunded or other", payOther, "var(--muted)")
+    };
+    // Build the conic-gradient stops from the shares, so each slice starts where the last one ends
+    var stops = new List<string>();
+    double acc = 0;
+    foreach (var slice in paySlices)
+    {
+        if (slice.Count == 0 || payTotal == 0) continue;
+        var start = acc;
+        acc += slice.Count * 100.0 / payTotal;
+        stops.Add(slice.Color + " " + start.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "% " + acc.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%");
+    }
+    var donutBg = stops.Count == 0 ? "var(--subtle)" : "conic-gradient(" + string.Join(", ", stops) + ")";
+
+    // Order states of the latest orders on screen
+    var ordTotal = Model.RecentOrders.Count;
+    var ordServed = Model.RecentOrders.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served);
+    var ordCancelled = Model.RecentOrders.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled);
+    var ordOpen = ordTotal - ordServed - ordCancelled;
+    var orderBars = new (string Label, int Count, string Fill)[]
+    {
+        ("Served", ordServed, "var(--success)"),
+        ("Still open", ordOpen, "var(--warning)"),
+        ("Cancelled", ordCancelled, "var(--danger)")
+    };
+    var largestOrder = Math.Max(1, orderBars.Max(b => b.Count));
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="h2 mb-0">Platform overview</h1>
-    <div class="d-flex flex-wrap gap-2">
-        <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-secondary">Restaurants</a>
-        <a asp-page="/Admin/Users/Index" class="btn btn-outline-secondary">Users</a>
-        <a asp-page="/Admin/Payments" class="btn btn-outline-secondary">Payments</a>
-        <a asp-page="/Admin/Restaurants/New" class="btn btn-brand">New restaurant</a>
-        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#logout-modal">Sign out</button>
+<section class="ad-hero" aria-labelledby="welcome-heading">
+    <div class="ad-hero-text">
+        <h1 id="welcome-heading" class="ad-hero-title">Welcome back, @greetName!</h1>
+        <p class="ad-hero-sub">Here is an overview of your restaurants today.</p>
     </div>
-</div>
+    <img class="ad-hero-img" src="~/img/restaurant/hero.webp" alt="" aria-hidden="true" />
+</section>
 
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Restaurants</div><div class="fs-3 fw-semibold">@Model.Stats.Restaurants</div></div></div>
-    <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Active</div><div class="fs-3 fw-semibold">@Model.Stats.ActiveRestaurants</div></div></div>
-    <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Accounts</div><div class="fs-3 fw-semibold">@Model.Stats.Users</div></div></div>
-    <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Customers</div><div class="fs-3 fw-semibold">@Model.Stats.Customers</div></div></div>
-    <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Bookings today</div><div class="fs-3 fw-semibold">@Model.Stats.BookingsToday</div></div></div>
-    <div class="col-6 col-lg-2"><div class="card card-body shadow-sm h-100"><div class="small text-muted">Orders to serve</div><div class="fs-3 fw-semibold">@Model.Stats.PlacedOrders</div></div></div>
-</div>
+<section class="ad-kpis" aria-label="Key figures">
+    <article class="ad-kpi ad-kpi--terracotta">
+        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span>
+        <div>
+            <p class="ad-kpi-value">@Model.Stats.Restaurants</p>
+            <p class="ad-kpi-label">Restaurants</p>
+            <p class="ad-kpi-foot ad-kpi-foot--good">@Model.Stats.ActiveRestaurants active</p>
+        </div>
+    </article>
+    <article class="ad-kpi ad-kpi--amber">
+        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+        <div>
+            <p class="ad-kpi-value">@Model.Stats.BookingsToday</p>
+            <p class="ad-kpi-label">Today's bookings</p>
+        </div>
+    </article>
+    <article class="ad-kpi ad-kpi--rose">
+        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+        <div>
+            <p class="ad-kpi-value">@Model.Stats.PlacedOrders</p>
+            <p class="ad-kpi-label">Orders to serve</p>
+        </div>
+    </article>
+    <article class="ad-kpi ad-kpi--sand">
+        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span>
+        <div>
+            <p class="ad-kpi-value">@Model.Stats.Customers</p>
+            <p class="ad-kpi-label">Customers</p>
+            <p class="ad-kpi-foot">@Model.Stats.Users accounts</p>
+        </div>
+    </article>
+</section>
 
-<div class="row g-4">
-    <section class="col-lg-6" aria-labelledby="bookings-heading">
-        <h2 id="bookings-heading" class="h5">Latest bookings</h2>
+<section class="ad-quick" aria-label="Quick actions">
+    <a asp-page="/Admin/Restaurants/Index" class="ad-quick-tile">@Icons.Svg("store", 20)<span>Manage restaurants</span></a>
+    <a asp-page="/Admin/Users/Index" class="ad-quick-tile">@Icons.Svg("users", 20)<span>Manage users</span></a>
+    <a asp-page="/Admin/Payments" class="ad-quick-tile">@Icons.Svg("card", 20)<span>View payments</span></a>
+    <a asp-page="/Admin/Performance/Index" class="ad-quick-tile">@Icons.Svg("clock", 20)<span>View performance</span></a>
+</section>
+
+<section class="ad-charts" aria-label="Recent activity charts">
+    <article class="ad-chart">
+        <h2>Payment status mix</h2>
+        <p class="ad-chart-note">Latest @payTotal payment@(payTotal == 1 ? "" : "s") on this page.</p>
+        <div class="ad-donut-wrap">
+            <div class="ad-donut" data-total="@payTotal" style="--chart-bg:@donutBg" role="img" aria-label="Payment status mix: @payPaid paid, @payPending processing, @payFailed not paid, @payOther refunded or other"></div>
+            <ul class="ad-legend">
+                @foreach (var slice in paySlices)
+                {
+                    <li>
+                        <span class="ad-swatch" style="background:@slice.Color" aria-hidden="true"></span>
+                        <span>@slice.Label</span>
+                        <span class="ad-count">@slice.Count</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </article>
+
+    <article class="ad-chart">
+        <h2>Order states</h2>
+        <p class="ad-chart-note">Latest @ordTotal order@(ordTotal == 1 ? "" : "s") on this page.</p>
+        <div class="ad-bars">
+            @{ var n = 0; }
+            @foreach (var bar in orderBars)
+            {
+                <div class="ad-bar-row">
+                    <span>@bar.Label</span>
+                    <div class="ad-bar-track" aria-hidden="true">
+                        <div class="ad-bar-fill" style="--w:@((bar.Count * 100.0 / largestOrder).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%; --fill:@bar.Fill; --delay:@(n * 120)ms"></div>
+                    </div>
+                    <span class="ad-bar-count">@bar.Count</span>
+                </div>
+                n++;
+            }
+        </div>
+    </article>
+</section>
+
+<div class="ad-panels">
+    <section class="ad-panel" aria-labelledby="bookings-heading">
+        <header class="ad-panel-head">
+            <h2 id="bookings-heading" class="ad-panel-title">Recent bookings</h2>
+        </header>
         @if (Model.RecentBookings.Count == 0)
         {
-            <p class="text-muted">No bookings yet.</p>
+            <p class="ad-empty">No bookings have been made yet.</p>
         }
         else
         {
-            <ul class="list-group shadow-sm">
+            <ul class="ad-list">
                 @foreach (var booking in Model.RecentBookings)
                 {
-                    <li class="list-group-item d-flex justify-content-between">
-                        <span><strong>@booking.Restaurant.Name</strong> <span class="text-muted small">· @booking.StartsAt.ToString("dd MMM HH:mm") · @booking.Guests guests</span></span>
-                        <span class="badge text-bg-light border">@booking.Status</span>
+                    <li class="ad-list-item">
+                        <div class="ad-list-main">
+                            <code class="ad-code">@booking.Code</code>
+                            <span class="ad-muted">@booking.Restaurant?.Name · @booking.Guests @(booking.Guests == 1 ? "guest" : "guests")</span>
+                        </div>
+                        <div class="ad-list-meta">
+                            <span class="ad-muted">@booking.StartsAt.ToString("dd MMM, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)</span>
+                            <span class="ad-badge">@booking.Status</span>
+                        </div>
                     </li>
                 }
             </ul>
         }
     </section>
 
-    <section class="col-lg-6" aria-labelledby="orders-heading">
-        <h2 id="orders-heading" class="h5">Latest orders</h2>
+    <section class="ad-panel" aria-labelledby="orders-heading">
+        <header class="ad-panel-head">
+            <h2 id="orders-heading" class="ad-panel-title">Latest orders</h2>
+        </header>
         @if (Model.RecentOrders.Count == 0)
         {
-            <p class="text-muted">No food orders yet. They'll appear here as guests order.</p>
+            <p class="ad-empty">No food orders yet. They will appear here when guests place an order.</p>
         }
         else
         {
-            <ul class="list-group shadow-sm">
+            <ul class="ad-list">
                 @foreach (var order in Model.RecentOrders)
                 {
-                    <li class="list-group-item d-flex justify-content-between">
-                        <span><code>@order.OrderNo</code> <span class="text-muted small">· @order.Restaurant.Name</span></span>
-                        <span>
-                            <span class="badge text-bg-light border">@order.Status</span>
-                            <span class="badge @(order.IsPaid ? "text-bg-success" : "text-bg-warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
-                        </span>
+                    <li class="ad-list-item">
+                        <div class="ad-list-main">
+                            <code class="ad-code">@order.OrderNo</code>
+                            <span class="ad-muted">@order.Restaurant.Name</span>
+                        </div>
+                        <div class="ad-list-meta">
+                            <span class="ad-badge @(order.Status == DineBook.Domain.Enums.OrderStatus.Served ? "ad-badge--success" : order.Status == DineBook.Domain.Enums.OrderStatus.Cancelled ? "ad-badge--danger" : "ad-badge--warning")">@order.Status</span>
+                            <span class="ad-badge @(order.IsPaid ? "ad-badge--success" : "ad-badge--warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
+                        </div>
                     </li>
                 }
             </ul>
         }
     </section>
 
-    <section class="col-12" aria-labelledby="payments-heading">
-        <h2 id="payments-heading" class="h5">Latest payments</h2>
+    <section class="ad-panel" aria-labelledby="payments-heading">
+        <header class="ad-panel-head">
+            <h2 id="payments-heading" class="ad-panel-title">Latest payments</h2>
+        </header>
         @if (Model.RecentPayments.Count == 0)
         {
-            <p class="text-muted">No payments yet.</p>
+            <p class="ad-empty">No payments have been received yet.</p>
         }
         else
         {
-            <ul class="list-group shadow-sm">
+            <ul class="ad-list">
                 @foreach (var payment in Model.RecentPayments)
                 {
-                    <li class="list-group-item d-flex justify-content-between">
-                        <span><code>@(payment.Order?.OrderNo ?? "Deposit")</code> <span class="text-muted small">· @(payment.Order?.Restaurant.Name ?? "Booking deposit")</span></span>
-                        <span>@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount) <span class="badge text-bg-light border ms-1">@payment.Status</span></span>
+                    <li class="ad-list-item">
+                        <div class="ad-list-main">
+                            <code class="ad-code">@(payment.Order?.OrderNo ?? "Deposit")</code>
+                            <span class="ad-muted">@(payment.Order?.Restaurant.Name ?? "Booking deposit")</span>
+                        </div>
+                        <div class="ad-list-meta">
+                            <span class="ad-amount">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</span>
+                            <span class="ad-badge @(payment.Status == DineBook.Domain.Enums.PaymentStatus.Paid ? "ad-badge--success" : payment.Status == DineBook.Domain.Enums.PaymentStatus.Failed ? "ad-badge--danger" : payment.Status == DineBook.Domain.Enums.PaymentStatus.Pending ? "ad-badge--warning" : "")">@payment.Status</span>
+                        </div>
                     </li>
                 }
             </ul>

@@ -9,6 +9,7 @@
     var DELAY_MS = 300;
     var MIN_CHARS = 2;     // matches the server rule
     var PAGE_SIZE = 8;
+    var SKELETON_ROWS = 3; 
 
     var box = document.querySelector('[data-user-search]');
     if (!box) return;
@@ -111,19 +112,48 @@
         open();
     }
 
+    // Placeholder rows keep the panel's size while the first page loads. They are hidden from assistive
+    // technology; the status line carries the same message for screen readers.
+    function showSkeleton() {
+        list.innerHTML = '';
+        for (var i = 0; i < SKELETON_ROWS; i++) {
+            var li = document.createElement('li');
+            li.className = 'suggest-skel';
+            li.setAttribute('aria-hidden', 'true');
+            var wide = document.createElement('span');
+            wide.className = 'skel-line';
+            var short = document.createElement('span');
+            short.className = 'skel-line skel-line-short';
+            li.appendChild(wide);
+            li.appendChild(short);
+            list.appendChild(li);
+        }
+    }
+
     function search(term) {
         // A newer term makes the request still in flight pointless, so cancel it before the term changes
         if (controller) controller.abort();
         currentTerm = term;
         nextPage = 1;
-        list.innerHTML = '';
-        setStatus('Searching…');
         more.hidden = true;
+        // A page already answered for this term is shown at once, without placeholders
+        if (answers[term + '|1']) list.innerHTML = '';
+        else showSkeleton();
+        setStatus('Searching…');
+        panel.setAttribute('aria-busy', 'true');
         open();
 
         fetchPage(term, 1).then(function (data) {
-            if (data) render(data, term);
-            else if (term === currentTerm) { setStatus('Suggestions are unavailable right now.'); open(); }
+            if (term !== currentTerm) return; // a newer term has taken over the panel
+            panel.removeAttribute('aria-busy');
+            if (data) {
+                render(data, term);
+            } else {
+                // Failed: no placeholder or stale rows stay in the panel
+                list.innerHTML = '';
+                setStatus('Suggestions are unavailable right now.');
+                open();
+            }
         });
     }
 

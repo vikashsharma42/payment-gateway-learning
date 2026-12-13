@@ -9,6 +9,9 @@ namespace DineBook.Domain.Entities
     // Added through Orders.AddOrderItem.
     public class OrderItem : Entity, IAuditableEntity
     {
+        // The most units of one dish an order can hold. Orders.AddOrderItem enforces it.
+        public const int MaxQuantityPerItem = 20;
+
         // Required by EF Core
         private OrderItem()
         {
@@ -59,6 +62,16 @@ namespace DineBook.Domain.Entities
         public virtual MenuItem MenuItem { get; private set; }
 
         public Money LineTotal() => UnitPrice.Multiply(Quantity);
+
+        // Adds units to this dish (see Orders.IncreaseOrderItem). The 1 to MaxQuantityPerItem limit still applies.
+        internal void IncreaseQuantity(int units)
+        {
+            DomainValidation<int>.Ensure(units).IsGreaterThanOrEqualTo(1);
+            var next = Quantity + units;
+            DomainValidation<int>.Ensure(next).IsBetween(1, MaxQuantityPerItem,
+                $"{ItemName} can have at most {MaxQuantityPerItem} units in one order.");
+            Quantity = next;
+        }
 
         private static string NormalizeCategory(string categoryName)
         {

@@ -1,2 +1,80 @@
-@page "/customer"
-@model DineBook.Web.Pages.Customer.IndexModel
+@page
+@model IndexModel
+@{
+    ViewData["FullTitle"] = "My account | DineBook";
+    ViewData["PageCss"] = "~/css/customer-home.css";
+    var next = Model.NextVisit;
+}
+
+<section class="home-greeting">
+    <p class="home-eyebrow">Your account</p>
+    <h1 class="home-title">Hello, @Model.Name</h1>
+    <p class="home-sub">Your next visit, and where to find your bookings and payments.</p>
+</section>
+
+<section class="home-next @(next is null ? "is-empty" : "")" aria-labelledby="next-visit-title">
+    @if (next is not null)
+    {
+        <div class="home-next-date" aria-hidden="true">
+            <span>@next.StartsAt.ToString("MMM")</span>
+            <strong>@next.StartsAt.ToString("dd")</strong>
+            <span>@next.StartsAt.ToString("ddd")</span>
+        </div>
+        <div class="home-next-body">
+            <p class="home-eyebrow">Next visit</p>
+            <h2 id="next-visit-title" class="home-next-title">@(next.Restaurant?.Name ?? "Your booking")</h2>
+            <p class="home-next-when">
+                @next.StartsAt.ToString("dddd, d MMMM yyyy") at <strong>@next.StartsAt.ToString("h:mm tt")</strong>
+            </p>
+            <a class="home-next-link"
+               asp-page="/Reservations/Details"
+               asp-route-slug="@next.Restaurant?.Slug"
+               asp-route-locationSlug="@next.Restaurant?.LocationSlugFor(next)"
+               asp-route-code="@next.Code">See booking details</a>
+        </div>
+    }
+    else
+    {
+        <div class="home-next-body">
+            <h2 id="next-visit-title" class="home-next-title">No visits coming up</h2>
+            <p class="home-sub mb-0">When you book a table, the next visit appears here.</p>
+        </div>
+    }
+</section>
+
+<section class="home-stats" aria-label="Your dining at a glance">
+    <div class="home-stat">
+        <span class="home-stat-value">@Model.UpcomingCount</span>
+        <span class="home-stat-label">Visits to come</span>
+    </div>
+    <div class="home-stat">
+        <span class="home-stat-value">@Model.TotalVisits</span>
+        <span class="home-stat-label">Bookings in total</span>
+    </div>
+    <div class="home-stat">
+        <span class="home-stat-value">@Model.SeatedOrCompletedCount</span>
+        <span class="home-stat-label">Visits completed</span>
+    </div>
+</section>
+
+<section aria-labelledby="quick-links-title">
+    <h2 id="quick-links-title" class="home-section-title">Quick links</h2>
+    <div class="home-links">
+        <a class="home-link" asp-page="/Customer/Reservations">
+            <span class="home-link-icon" aria-hidden="true">🍽️</span>
+            <span class="home-link-text">
+                <span class="home-link-title">My dining</span>
+                <span class="home-link-note">Bookings, food orders and bills</span>
+            </span>
+            <span class="home-link-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="home-link" asp-page="/Customer/Payments">
+            <span class="home-link-icon" aria-hidden="true">💳</span>
+            <span class="home-link-text">
+                <span class="home-link-title">Payments and refunds</span>
+                <span class="home-link-note">Everything you have paid, and refunds</span>
+            </span>
+            <span class="home-link-arrow" aria-hidden="true">›</span>
+        </a>
+    </div>
+</section>

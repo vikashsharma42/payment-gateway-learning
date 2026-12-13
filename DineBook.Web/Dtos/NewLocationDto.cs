@@ -37,5 +37,13 @@ namespace DineBook.Web.Dtos
         [StringLength(15)]
         [Display(Name = "Phone (optional)")]
         public string Phone { get; set; }
+
+        [Required(ErrorMessage = "Location email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid location email.")]
+        [StringLength(254)]
+        [Display(Name = "Email")]
+        public string Email { get; set; }
+
+        public LocationSettingsDto Settings { get; set; } = new();
     }
 }

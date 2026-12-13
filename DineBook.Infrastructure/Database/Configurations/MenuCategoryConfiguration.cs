@@ -9,6 +9,8 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<MenuCategory> builder)
         {
             builder.ToTable(nameof(MenuCategory));
+            builder.Property(x => x.CreatedBy).IsRequired();
+            builder.Property(x => x.UpdatedBy).IsRequired();
 
             // Many categories belong to one restaurant. Deleting a restaurant removes its categories.
             builder.HasOne(x => x.Restaurant)

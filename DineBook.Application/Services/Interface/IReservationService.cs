@@ -24,7 +24,10 @@ namespace DineBook.Application.Services.Interface
         Task<Restaurant> GetRestaurantBySlugAsync(string slug, CancellationToken ct = default);
 
         /// <summary>Start times on a day that still have a free table for the party size.</summary>
-        Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(long restaurantId, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default);
+
+        Task<LocationBookingPolicy> GetBookingPolicyAsync(long restaurantId, long? locationId, CancellationToken ct = default);
+
+        Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(Restaurant restaurant, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default);
 
         /// <summary>Books the best-fit free table for a registered customer. Throws DomainException when the request breaks a rule.</summary>
         Task<Reservation> BookAsync(BookingRequest request, CancellationToken ct = default);
@@ -44,6 +47,12 @@ namespace DineBook.Application.Services.Interface
         Task<Reservation> UpdateOwnBookingAsync(long customerId, string code, int guests, string specialRequests, CancellationToken ct = default);
 
         /// <summary>Staff: guests have arrived. The table becomes occupied.</summary>
+        /// <summary>Manager: confirms a party of 11 or more. Its tables are already held.</summary>
+        Task ConfirmPartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default);
+
+        /// <summary>Manager: declines a party of 11 or more and releases its tables.</summary>
+        Task DeclinePartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default);
+
         Task SeatAsync(long restaurantId, long reservationId, CancellationToken ct = default);
 
         /// <summary>Staff: the visit is over. The table is released.</summary>
@@ -64,5 +73,6 @@ namespace DineBook.Application.Services.Interface
         DateTime StartsAt,
         int Guests,
         string SpecialRequests,
-        long? LocationId = null);
+        long LocationId,
+        string ClientRequestId = null);
 }

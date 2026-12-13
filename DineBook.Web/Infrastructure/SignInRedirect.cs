@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using System;
 
 namespace DineBook.Web.Infrastructure
@@ -25,7 +26,14 @@ namespace DineBook.Web.Infrastructure
             if (string.IsNullOrEmpty(slug))
                 return request.PathBase + "/";
 
-            return $"{request.PathBase}/{slug}/login?ReturnUrl={returnUrl}{deniedPart}";
+            // Keep the location in the address when the page was opened under this same restaurant's slug
+            var routeSlug = request.HttpContext.GetRouteValue("slug") as string;
+            var locationSlug = string.Equals(routeSlug, slug, StringComparison.OrdinalIgnoreCase)
+                ? request.HttpContext.GetRouteValue("locationSlug") as string
+                : null;
+            var locationPart = string.IsNullOrEmpty(locationSlug) ? string.Empty : "/" + Uri.EscapeDataString(locationSlug);
+
+            return $"{request.PathBase}/{slug}{locationPart}/login?ReturnUrl={returnUrl}{deniedPart}";
         }
     }
 }

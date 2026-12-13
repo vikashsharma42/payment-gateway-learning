@@ -1,0 +1,129 @@
+/* Manager operations lists: Bookings and Orders. Loaded through ViewData["PageCss"]. Uses the site tokens from site.css. */
+
+.ops-head { margin-bottom: 1.25rem; }
+.ops-kicker {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.ops-title { margin: 0 0 4px; font-size: 1.75rem; font-weight: 700; color: var(--ink); }
+.ops-sub { margin: 0; color: var(--muted-strong); }
+.ops-muted { margin: 0; font-size: 0.84rem; color: var(--muted); }
+
+.ops-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.ops-empty-icon { display: block; font-size: 2rem; margin-bottom: 0.5rem; }
+.ops-empty-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+
+/* Status summary */
+.ops-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.ops-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: var(--ink);
+  animation: ops-in 0.35s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+.ops-pill strong { font-variant-numeric: tabular-nums; }
+.ops-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.ops-pill[data-status="Confirmed"] .ops-pill-dot,
+.ops-pill[data-status="Completed"] .ops-pill-dot,
+.ops-pill[data-status="Served"] .ops-pill-dot { background: var(--success); }
+.ops-pill[data-status="Placed"] .ops-pill-dot,
+.ops-pill[data-status="PendingPayment"] .ops-pill-dot,
+.ops-pill[data-status="AwaitingManagerConfirmation"] .ops-pill-dot { background: var(--warning); }
+.ops-pill[data-status="Seated"] .ops-pill-dot { background: var(--brand); }
+.ops-strip-note { margin-left: auto; font-size: 0.8rem; color: var(--muted); }
+
+/* Table card */
+.ops-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.ops-table thead th {
+  background: var(--subtle);
+  color: var(--muted-strong);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--line);
+  padding: 11px 14px;
+  white-space: nowrap;
+}
+.ops-table tbody td {
+  padding: 12px 14px;
+  border-color: var(--line);
+  vertical-align: middle;
+}
+.ops-table tbody tr {
+  transition: background-color 0.15s ease;
+  opacity: 0;
+  animation: ops-in 0.35s ease forwards;
+  animation-delay: var(--delay, 0ms);
+}
+.ops-table tbody tr:hover { background: var(--brand-tint); }
+.ops-table tbody tr:last-child td { border-bottom: 0; }
+@keyframes ops-in { to { opacity: 1; transform: none; } }
+
+.ops-when-day { display: block; font-weight: 600; color: var(--ink); }
+.ops-when-time { display: block; font-size: 0.86rem; color: var(--muted-strong); font-variant-numeric: tabular-nums; }
+.ops-guest { display: block; font-weight: 600; color: var(--ink); }
+.ops-money { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ops-actions { text-align: right; white-space: nowrap; }
+.ops-actions-row { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.ops-actions-row form { margin: 0; }
+
+/* Phones: each row becomes a labelled card */
+@media (max-width: 767.98px) {
+  .ops-strip-note { margin-left: 0; width: 100%; }
+  .ops-card { overflow: visible; background: transparent; border: 0; box-shadow: none; }
+  .ops-table thead { display: none; }
+  .ops-table, .ops-table tbody, .ops-table tr, .ops-table td { display: block; width: 100%; }
+  .ops-table tbody tr {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .ops-table tbody td { border: 0; padding: 4px 0; text-align: left !important; white-space: normal; }
+  .ops-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 110px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .ops-actions { text-align: left; padding-top: 8px !important; }
+  .ops-actions-row { justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-pill, .ops-table tbody tr { animation: none; opacity: 1; }
+  .ops-table tbody tr { transition: none; }
+}

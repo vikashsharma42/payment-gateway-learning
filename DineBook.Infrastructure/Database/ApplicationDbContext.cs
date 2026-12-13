@@ -23,6 +23,9 @@ namespace DineBook.Infrastructure.Database
 
         public DbSet<Reservation> Reservations { get; set; }
 
+        // The tables a booking holds (more than one for a combined party)
+        public DbSet<ReservationTable> ReservationTables { get; set; }
+
         // Menu
         public DbSet<MenuCategory> MenuCategories { get; set; }
 
@@ -37,6 +40,15 @@ namespace DineBook.Infrastructure.Database
 
         // Security events (failed sign-ins, blocked attacks, probes) for the security log and risk scores
         public DbSet<SecurityEvent> SecurityEvents { get; set; }
+
+        // Real user monitoring: browser performance samples (see docs/database.md, Performance monitoring)
+        public DbSet<PageViewMetric> PageViewMetrics { get; set; }
+
+        public DbSet<ApiCallMetric> ApiCallMetrics { get; set; }
+
+        public DbSet<ClientScriptError> ClientScriptErrors { get; set; }
+
+        public DbSet<OutboxMessage> OutboxMessages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

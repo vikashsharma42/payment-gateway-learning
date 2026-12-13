@@ -2,44 +2,63 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Manager · Dashboard";
+    ViewData["PageCss"] = "~/css/manager-dashboard-v2.css";
+
+    // Hours shown on the chart: from 10:00 to 23:00, or wider if a booking falls outside that
+    var hourFrom = Math.Min(10, Enumerable.Range(0, 24).FirstOrDefault(h => Model.BookingsPerHour[h] > 0, 10));
+    var hourTo = Math.Max(23, Enumerable.Range(0, 24).LastOrDefault(h => Model.BookingsPerHour[h] > 0, 23));
+    var hourPeak = Math.Max(1, Model.BookingsPerHour.Max());
 }
 
 @if (Model.Workspace is null)
 {
-    <div class="card p-4 text-center text-muted">You are not assigned to a restaurant yet. Ask an admin to set your restaurant.</div>
+    <section class="mg-empty" aria-labelledby="unassigned-title">
+        <span class="mg-empty-icon" aria-hidden="true">🧭</span>
+        <h1 id="unassigned-title" class="mg-empty-title">You are not assigned to a restaurant yet</h1>
+        <p class="mg-muted mb-0">Ask an admin to assign you to a restaurant.</p>
+    </section>
 }
 else
 {
-    <div class="page-hero mb-4">
-        <h1 class="h2 mb-1">@Model.Workspace.Restaurant.Name</h1>
-        <p class="text-muted mb-0">Overview across all locations</p>
-    </div>
+    <header class="mg-head">
+        <div>
+            <p class="mg-kicker">Manager · Overview across all locations</p>
+            <h1 class="mg-title">@Model.Workspace.Restaurant.Name</h1>
+        </div>
+    </header>
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Open locations</div><div class="fs-3 fw-semibold">@Model.OpenLocationCount</div></div>
-        </div>
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Tables</div><div class="fs-3 fw-semibold">@Model.TableCount</div></div>
-        </div>
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Dishes at @Model.Workspace.Current.Name</div><div class="fs-3 fw-semibold">@Model.DishCount</div></div>
-        </div>
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Bookings today</div><div class="fs-3 fw-semibold">@Model.TodayBookingCount</div></div>
-        </div>
-        <div class="col-6 col-lg">
-            <div class="card card-body shadow-sm h-100"><div class="small text-muted">Orders to serve</div><div class="fs-3 fw-semibold">@Model.PlacedOrderCount</div></div>
-        </div>
-    </div>
+    <section class="ad-kpis" aria-label="Key figures">
+        <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="ad-kpi-value">@Model.OpenLocationCount</p><p class="ad-kpi-label">Open locations</p></div></article>
+        <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="ad-kpi-value">@Model.TodayBookingCount</p><p class="ad-kpi-label">Bookings today</p></div></article>
+        <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span><div><p class="ad-kpi-value">@Model.PlacedOrderCount</p><p class="ad-kpi-label">Orders to serve</p></div></article>
+        <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("tables", 22)</span><div><p class="ad-kpi-value">@Model.TableCount</p><p class="ad-kpi-label">Tables</p></div></article>
+        <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("menu", 22)</span><div><p class="ad-kpi-value">@Model.DishCount</p><p class="ad-kpi-label">Dishes at @Model.Workspace.Current.Name</p></div></article>
+    </section>
 
-    <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-primary" asp-page="/Manager/Restaurant">Restaurant details</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Restaurant/Charges">Tax and access fee</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Locations">Locations</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Tables">Tables</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Menu">Menu</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Reservations">Bookings</a>
-        <a class="btn btn-outline-primary" asp-page="/Manager/Orders">Orders and payments</a>
-    </div>
+    <nav class="ad-quick" aria-label="Quick actions">
+        <a class="ad-quick-tile" asp-page="/Manager/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
+        <a class="ad-quick-tile" asp-page="/Manager/Orders">@Icons.Svg("orders", 20)<span>Orders and payments</span></a>
+        <a class="ad-quick-tile" asp-page="/Manager/Tables">@Icons.Svg("tables", 20)<span>Tables</span></a>
+        <a class="ad-quick-tile" asp-page="/Manager/Menu">@Icons.Svg("menu", 20)<span>Menu</span></a>
+    </nav>
+
+    <section class="mg-panel mg-hours" aria-labelledby="hours-heading">
+        <div class="mg-panel-head">
+            <h2 id="hours-heading" class="mg-panel-title">Bookings by start time today</h2>
+            <p class="mg-muted mb-0">@Model.TodayBookingCount booking@(Model.TodayBookingCount == 1 ? "" : "s") across all locations.</p>
+        </div>
+        <div class="mg-columns" role="list">
+            @for (var hour = hourFrom; hour <= hourTo; hour++)
+            {
+                var count = Model.BookingsPerHour[hour];
+                var height = count * 100.0 / hourPeak;
+                <div class="mg-col" role="listitem" aria-label="@hour:00, @count booking@(count == 1 ? "" : "s")">
+                    <span class="mg-col-count">@(count > 0 ? count.ToString() : "")</span>
+                    <div class="mg-col-bar @(count == 0 ? "is-empty" : "")" style="--h:@(count == 0 ? "2px" : height.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%"); --delay:@((hour - hourFrom) * 40)ms"></div>
+                    <span class="mg-col-label">@hour.ToString("00")</span>
+                </div>
+            }
+        </div>
+    </section>
+
 }

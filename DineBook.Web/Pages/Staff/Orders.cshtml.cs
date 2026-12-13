@@ -39,7 +39,7 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            Workspace = await _staffLocations.GetWorkspaceAsync(UserId, ReadCookieLocationId(), ct);
+            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct);
             if (Workspace is not null)
                 IncomingOrders = await _work.GetOrdersPageAsync(Workspace.Restaurant.Id, Workspace.Current.Id, Query.Page, Query.PageSize, ct);
 
@@ -55,19 +55,12 @@ namespace DineBook.Web.Pages.Staff
         // Checks the order is at this location, runs the action, then shows the result
         private async Task<IActionResult> ActAsync(long orderId, Func<long, Task> action, string success, CancellationToken ct)
         {
-            try
-            {
-                var workspace = await _staffLocations.GetWorkspaceAsync(UserId, ReadCookieLocationId(), ct)
-                    ?? throw new DomainException("You are not assigned to a restaurant.");
+            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct)
+                ?? throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
 
-                await _work.EnsureOrderAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, orderId, ct);
-                await action(workspace.Restaurant.Id);
-                ToastSuccess(success);
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            await _work.EnsureOrderAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, orderId, ct);
+            await action(workspace.Restaurant.Id);
+            ToastSuccess(success);
 
             return RedirectToPage(new { Query.Page, Query.PageSize });
         }

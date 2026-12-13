@@ -23,7 +23,7 @@ namespace DineBook.Web.Pages.Customer
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            Payments = await _customers.GetPaymentsAsync(UserId, ct);
+            Payments = await _customers.GetPaymentsAsync(CurrentUserId, ct);
             return Page();
         }
     }

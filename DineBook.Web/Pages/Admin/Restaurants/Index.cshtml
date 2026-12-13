@@ -1,42 +1,80 @@
 @page "/Admin/Restaurants"
 @model IndexModel
 @{
-    ViewData["Title"] = "Restaurants";
+    ViewData["Title"] = "Admin · Restaurants";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+
+    // A column header link sorts by that column; choosing the same column again reverses the order
+    var columns = new (string Key, string Label)[] { ("name", "Name"), ("owner", "Owner"), ("status", "Status"), ("environment", "Payments") };
 }
 
-<div class="page-hero">
-    <h1 class="h2 mb-1">Find a restaurant</h1>
-    <p class="text-muted mb-0">Browse any menu without signing in. Sign in to book a table.</p>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h2 mb-0">Restaurants</h1>
+    <a asp-page="/Admin/Restaurants/New" class="btn btn-brand">Add restaurant</a>
 </div>
+
+<form method="get" class="d-flex gap-2 mb-3" role="search">
+    <input name="Search" value="@Model.Query.Search" class="form-control" maxlength="100"
+           placeholder="Search by name, owner, email or phone" aria-label="Search restaurants" />
+    <input type="hidden" name="Sort" value="@Model.Query.Sort" />
+    <input type="hidden" name="Desc" value="@(Model.Query.Desc ? "true" : "false")" />
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+    @if (!string.IsNullOrWhiteSpace(Model.Query.Search))
+    {
+        <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-secondary">Clear</a>
+    }
+</form>
 
 @if (Model.Restaurants.Items.Count == 0)
 {
-    <p class="text-muted">No restaurants are open for booking yet.</p>
+    <div class="card p-4 text-center text-muted">
+        @(string.IsNullOrWhiteSpace(Model.Query.Search) ? "No restaurants yet. Add the first restaurant to get started." : "No restaurants match this search.")
+    </div>
 }
 else
 {
-    <div class="row row-cols-1 row-cols-md-2 g-3 mt-1">
+    <section class="rs-kpis" aria-label="Restaurant figures">
+        <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count</p><p class="ad-kpi-label">On this page</p></div></article>
+        <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => r.IsActive)</p><p class="ad-kpi-label">Open</p></div></article>
+        <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => !r.IsActive)</p><p class="ad-kpi-label">Closed</p></div></article>
+        <article class="ad-kpi ad-kpi--rose"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => !r.HasPaymentAccount)</p><p class="ad-kpi-label">Payments not set</p></div></article>
+    </section>
+
+    <div class="rs-grid">
         @foreach (var restaurant in Model.Restaurants.Items)
         {
-            <div class="col">
-                <section class="card h-100 shadow-sm" aria-labelledby="r-@restaurant.Id">
-                    <div class="card-body">
-                        <h2 id="r-@restaurant.Id" class="h5 mb-1">
-                            <a asp-page="/Restaurants/Index" asp-route-slug="@restaurant.Slug" class="text-decoration-none">@restaurant.Name</a>
-                        </h2>
-                        <p class="small text-muted mb-2">@restaurant.OpensAt.ToString("h:mm tt") to @restaurant.ClosesAt.ToString("h:mm tt")</p>
-                        <div class="d-flex flex-wrap gap-2">
-                            @foreach (var location in restaurant.ActiveLocations)
-                            {
-                                <a class="btn btn-sm btn-outline-primary"
-                                   asp-page="/Restaurants/Location"
-                                   asp-route-slug="@restaurant.Slug"
-                                   asp-route-locationSlug="@location.Slug">@location.Name</a>
-                            }
-                        </div>
+            <article class="rs-card">
+                <div class="rs-card-head">
+                    <span class="rs-initial" aria-hidden="true">@(restaurant.Name.Length > 0 ? char.ToUpperInvariant(restaurant.Name[0]).ToString() : "?")</span>
+                    <div class="min-w-0">
+                        <h2 class="rs-name">@restaurant.Name</h2>
+                        <p class="rs-sub">/@restaurant.Slug · @restaurant.OwnerName</p>
                     </div>
-                </section>
-            </div>
+                </div>
+                <div class="rs-badges">
+                    <span class="badge @(restaurant.IsActive ? "text-bg-success" : "text-bg-light")">@(restaurant.IsActive ? "Open" : "Closed")</span>
+                    @if (!restaurant.HasPaymentAccount)
+                    {
+                        <span class="badge text-bg-danger">Payments not set</span>
+                    }
+                    else if (restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment)
+                    {
+                        <span class="badge text-bg-success">Production</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-warning">Sandbox</span>
+                    }
+                </div>
+                <dl class="rs-facts">
+                    <div><dt>Locations</dt><dd>@string.Join(", ", restaurant.ActiveLocations.Select(l => l.Name))</dd></div>
+                    <div><dt>Hours</dt><dd>@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</dd></div>
+                </dl>
+                <div class="rs-actions">
+                    <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-secondary" aria-label="Details of @restaurant.Name">Details</a>
+                    <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name">Edit</a>
+                </div>
+            </article>
         }
     </div>
     <partial name="_Pager" model="Model.Restaurants" />

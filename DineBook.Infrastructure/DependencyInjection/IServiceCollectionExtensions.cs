@@ -1,7 +1,7 @@
+using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using DineBook.Infrastructure.Database;
 using System;
 
 namespace DineBook.Infrastructure.DependencyInjection
@@ -21,9 +21,8 @@ namespace DineBook.Infrastructure.DependencyInjection
                     connectionString,
                     sqlServer =>
                     {
-                        // Retry transient SQL failures
                         sqlServer.EnableRetryOnFailure(
-                            maxRetryCount: 10,
+                            maxRetryCount: 5,
                             maxRetryDelay: TimeSpan.FromSeconds(30),
                             errorNumbersToAdd: null);
 

@@ -2,6 +2,11 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Admin · Restaurants";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    // Totals for the restaurants on this page
+    var pageRestaurants = Model.Restaurants.Items;
+    var pageLocations = pageRestaurants.Sum(r => r.ActiveLocations.Count());
+    var pageTables = pageRestaurants.Sum(r => r.Tables.Count);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -15,11 +20,19 @@
 
 @if (Model.Restaurants.Items.Count == 0)
 {
-    <div class="card p-4 text-center text-muted">No restaurants yet. Create the first one.</div>
+    <div class="card p-4 text-center text-muted">No restaurants yet. Create the first restaurant to get started.</div>
 }
 else
 {
-    <div class="table-responsive card shadow-sm">
+    <div class="setup-progress" aria-label="Totals on this page">
+        <ul class="setup-steps" style="font-size:0.95rem">
+            <li class="is-done"><strong>@pageRestaurants.Count</strong>&nbsp;restaurant@(pageRestaurants.Count == 1 ? "" : "s") on this page</li>
+            <li class="is-done"><strong>@pageLocations</strong>&nbsp;open location@(pageLocations == 1 ? "" : "s")</li>
+            <li class="is-done"><strong>@pageTables</strong>&nbsp;table@(pageTables == 1 ? "" : "s")</li>
+        </ul>
+    </div>
+
+    <div class="table-responsive card shadow-sm af-card">
         <table class="table mb-0 align-middle">
             <thead>
                 <tr>

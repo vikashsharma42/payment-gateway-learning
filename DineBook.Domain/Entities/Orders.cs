@@ -84,13 +84,29 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(menuItem.IsAvailable).IsTrue($"{menuItem.Name} is not available right now.");
             DomainValidation<bool>.Ensure(menuItem.IsDeleted).IsFalse($"{menuItem.Name} is no longer on the menu.");
             DomainValidation<bool>.Ensure(_items.Any(i => i.MenuItemId == menuItem.Id)).IsFalse("Each item can appear only once in an order.");
-            DomainValidation<int>.Ensure(quantity).IsBetween(1, 20, $"Quantity for {menuItem.Name} must be between 1 and 20.");
+            DomainValidation<int>.Ensure(quantity).IsBetween(1, OrderItem.MaxQuantityPerItem, $"Quantity for {menuItem.Name} must be between 1 and {OrderItem.MaxQuantityPerItem}.");
             DomainValidation<int>.Ensure(_items.Count).IsLessThanOrEqualTo(29, "An order can have at most 30 different items.");
 
             var item = new OrderItem(menuItem.Name, menuItem.Price, quantity, menuItem.ImageUrl, menuItem.Category);
             item.MenuItemId = menuItem.Id;
             item.OrderId = Id;
             _items.Add(item);
+        }
+
+        // Adds units of a dish to this order. A dish already in the order gets more units; a new dish is added.
+        // Used when food is added to the visit's open order.
+        public void IncreaseOrderItem(MenuItem menuItem, int quantity)
+        {
+            DomainValidation<MenuItem>.Ensure(menuItem, "Item").IsNotNull();
+
+            var existing = _items.FirstOrDefault(i => i.MenuItemId == menuItem.Id);
+            if (existing is null)
+            {
+                AddOrderItem(menuItem, quantity);
+                return;
+            }
+
+            existing.IncreaseQuantity(quantity);
         }
 
         public void MarkServed() => MoveFrom(OrderStatus.Placed, OrderStatus.Served, "Only placed orders can be served.");

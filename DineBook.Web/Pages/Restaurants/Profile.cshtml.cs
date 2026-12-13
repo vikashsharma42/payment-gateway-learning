@@ -42,7 +42,7 @@ namespace DineBook.Web.Pages.Restaurants
             if (denied is not null)
                 return denied;
 
-            var profile = await _customers.GetProfileAsync(UserId, ct);
+            var profile = await _customers.GetProfileAsync(CurrentUserId, ct);
             Email = profile.Email;
             Input = new CustomerProfileDto
             {
@@ -68,7 +68,7 @@ namespace DineBook.Web.Pages.Restaurants
 
             try
             {
-                await _customers.UpdateProfileAsync(UserId, Input.FirstName, Input.LastName, Input.CountryCode,
+                await _customers.UpdateProfileAsync(CurrentUserId, Input.FirstName, Input.LastName, Input.CountryCode,
                     DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone), ct);
                 ToastSuccess("Your profile has been updated.");
                 return RedirectToPage(new { slug = Slug });
@@ -86,18 +86,18 @@ namespace DineBook.Web.Pages.Restaurants
         {
             Restaurant = await _reservations.GetRestaurantBySlugAsync(Slug, ct);
             if (Restaurant is null || !Restaurant.IsActive)
-                return NotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             // Only customers of this restaurant have a profile here. Everyone else signs in here first.
             if (!IsCustomerOf(Restaurant.Id))
-                return RedirectToPage("/Restaurants/Login", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
+                return RedirectToPage("/Restaurants/LocationLogin", new { slug = Slug, ReturnUrl = Request.Path.ToString() });
 
             return null;
         }
 
         private async Task LoadEmailAsync(CancellationToken ct)
         {
-            Email = (await _customers.GetProfileAsync(UserId, ct)).Email;
+            Email = (await _customers.GetProfileAsync(CurrentUserId, ct)).Email;
         }
     }
 }

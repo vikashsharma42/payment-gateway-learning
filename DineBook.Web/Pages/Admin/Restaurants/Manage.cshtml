@@ -2,6 +2,10 @@
 @model ManageModel
 @{
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name}";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    // Setup steps: each is done once it has at least one of its items
+    var setupDone = (Model.Restaurant.Locations.Count > 0 ? 1 : 0) + (Model.SelectedTables.Count > 0 ? 1 : 0) + (Model.Menu.Count > 0 ? 1 : 0);
+    var setupPct = setupDone * 100 / 3;
 }
 
 <nav aria-label="breadcrumb" class="mb-3">
@@ -12,9 +16,103 @@
 </nav>
 
 <h1 class="h2 mb-1">@Model.Restaurant.Name</h1>
-<p class="text-muted mb-4">Open @Model.Restaurant.OpensAt.ToString("HH:mm") to @Model.Restaurant.ClosesAt.ToString("HH:mm") · @Model.Restaurant.Locations.Count location(s)</p>
+<p class="text-muted mb-2">Open @Model.Restaurant.OpensAt.ToString("HH:mm") to @Model.Restaurant.ClosesAt.ToString("HH:mm") · @Model.Restaurant.Locations.Count location(s)</p>
+@if (string.IsNullOrWhiteSpace(Model.Restaurant.OwnerName))
+{
+    <div class="alert alert-warning py-2 mb-3" role="alert">This restaurant has no owner name yet. Add it below.</div>
+}
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <h2 class="h6 mb-1">Restaurant details</h2>
+        <p class="small text-muted mb-2">Email @Model.Restaurant.Email · Shown to guests and on the bill.</p>
+        <form method="post" asp-page-handler="SaveDetails" class="row g-2 align-items-end" data-submit-once>
+            <div class="col-md-4">
+                <label class="form-label small mb-1" for="det-phone">Phone</label>
+                <input id="det-phone" name="phone" class="form-control form-control-sm" value="@Model.Restaurant.Phone" maxlength="15" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small mb-1" for="det-description">About the restaurant</label>
+                <input id="det-description" name="description" class="form-control form-control-sm" value="@Model.Restaurant.Description" maxlength="500" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save details</button>
+            </div>
+        </form>
+    </div>
+</div>
 
-<section class="card shadow-sm mb-4" aria-labelledby="charges-heading">
+<form method="post" asp-page-handler="SetOwner" class="d-flex flex-wrap gap-2 align-items-end mb-2" data-submit-once>
+    <div>
+        <label class="form-label small mb-1" for="owner-name">Owner name</label>
+        <input id="owner-name" name="ownerName" class="form-control form-control-sm" value="@Model.Restaurant.OwnerName" maxlength="150" required />
+    </div>
+    <button type="submit" class="btn btn-sm btn-outline-primary">Save owner</button>
+</form>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h6 mb-1">Cashfree payment account</h2>
+        @if (Model.Restaurant.HasPaymentAccount)
+        {
+            <p class="small text-muted mb-2">Taking payments with <strong>@Model.Restaurant.CashfreeEnvironment</strong>. Secret keys are stored encrypted and are not shown.</p>
+        }
+        else
+        {
+            <div class="alert alert-warning py-2 mb-2" role="alert">Not configured. Guests cannot pay at this restaurant until the keys are entered.</div>
+        }
+        <form method="post" asp-page-handler="SetPaymentAccount" class="row g-2 align-items-end" data-submit-once>
+            <div class="col-md-5">
+                <label class="form-label small mb-1" for="cf-sandbox-id">Sandbox app ID</label>
+                <input id="cf-sandbox-id" name="sandboxAppId" class="form-control form-control-sm" value="@Model.Restaurant.CashfreeSandboxAppId" maxlength="100" />
+            </div>
+            <div class="col-md-7">
+                <label class="form-label small mb-1" for="cf-sandbox-secret">Sandbox secret key</label>
+                <input id="cf-sandbox-secret" name="sandboxSecretKey" type="password" autocomplete="new-password" class="form-control form-control-sm" maxlength="200"
+                       placeholder="@(Model.Restaurant.HasCashfreeKeys("sandbox") ? "Saved. Leave blank to keep it." : "Not saved yet")" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small mb-1" for="cf-production-id">Production app ID</label>
+                <input id="cf-production-id" name="productionAppId" class="form-control form-control-sm" value="@Model.Restaurant.CashfreeProductionAppId" maxlength="100" />
+            </div>
+            <div class="col-md-7">
+                <label class="form-label small mb-1" for="cf-production-secret">Production secret key</label>
+                <input id="cf-production-secret" name="productionSecretKey" type="password" autocomplete="new-password" class="form-control form-control-sm" maxlength="200"
+                       placeholder="@(Model.Restaurant.HasCashfreeKeys("production") ? "Saved. Leave blank to keep it." : "Not saved yet")" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small mb-1" for="cf-env">Take payments with</label>
+                <select id="cf-env" name="cashfreeEnvironment" class="form-select form-select-sm" required>
+                    <option value="sandbox" selected="@(Model.Restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.SandboxEnvironment ? "selected" : null)">Sandbox (testing)</option>
+                    <option value="production" selected="@(Model.Restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment ? "selected" : null)">Production (real money)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save account</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<form method="post" asp-page-handler="SetRestaurantActive" class="mb-4" data-submit-once data-confirm-message="@(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "Close " + Model.Restaurant.Name + "? Guests cannot book while it is closed." : null)">
+    <input type="hidden" name="active" value="@(Model.Restaurant.Status != DineBook.Domain.Enums.RestaurantStatus.Active ? "true" : "false")" />
+    <button type="submit" class="btn btn-sm @(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "btn-outline-secondary" : "btn-outline-success")">
+        @(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "Close restaurant" : "Reopen restaurant")
+    </button>
+    <span class="small text-muted ms-2">@(Model.Restaurant.Status == DineBook.Domain.Enums.RestaurantStatus.Active ? "Open for bookings" : "Closed to guests")</span>
+</form>
+
+<section class="setup-progress" aria-label="Setup progress">
+    <div class="setup-ring" style="--p:@setupPct" role="img" aria-label="Setup @setupDone of 3 steps done">
+        <span class="setup-ring-inner">@setupDone/3</span>
+    </div>
+    <ul class="setup-steps">
+        <li class="@(Model.Restaurant.Locations.Count > 0 ? "is-done" : "")">Location added</li>
+        <li class="@(Model.SelectedTables.Count > 0 ? "is-done" : "")">Tables at this location</li>
+        <li class="@(Model.Menu.Count > 0 ? "is-done" : "")">Menu dishes at this location</li>
+    </ul>
+</section>
+
+<section class="card shadow-sm mb-4 af-card" aria-labelledby="charges-heading">
     <div class="card-body">
         <h2 id="charges-heading" class="h5">Bill charges</h2>
         <p class="text-muted small mb-3">Added to every bill here: food items, system access fee and GST.</p>
@@ -63,8 +161,28 @@
                     {
                         <br /><span>☎ @Model.SelectedLocation.Phone</span>
                     }
+                    @if (!string.IsNullOrEmpty(Model.SelectedLocation.Email))
+                    {
+                        <br /><span>✉ @Model.SelectedLocation.Email</span>
+                    }
                 </address>
-                <form method="post" asp-page-handler="SetLocationActive" data-submit-once>
+                <form method="post" asp-page-handler="UpdateLocationContact" class="row g-2 align-items-end mb-3" data-submit-once>
+                    <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                    <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
+                    <div class="col-sm-5">
+                        <label class="form-label small mb-1" for="loc-phone">Location phone</label>
+                        <input id="loc-phone" name="phone" type="tel" class="form-control form-control-sm" value="@Model.SelectedLocation.Phone" maxlength="15" />
+                    </div>
+                    <div class="col-sm-5">
+                        <label class="form-label small mb-1" for="loc-email">Location email</label>
+                        <input id="loc-email" name="email" type="email" class="form-control form-control-sm" value="@Model.SelectedLocation.Email" maxlength="254" required />
+                    </div>
+                    <div class="col-sm-2">
+                        <button type="submit" class="btn btn-sm btn-outline-primary w-100">Save contact</button>
+                    </div>
+                </form>
+
+                <form method="post" asp-page-handler="SetLocationActive" data-submit-once data-confirm-message="@(Model.SelectedLocation.IsActive ? "Close " + Model.SelectedLocation.Name + "? You can reopen it later." : null)">
                 <input type="hidden" name="LocationId" value="@Model.LocationId" />
                     <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
                     <input type="hidden" name="active" value="@(!Model.SelectedLocation.IsActive)" />
@@ -73,22 +191,46 @@
                     </button>
                 </form>
             </div>
+
+            <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+                @if (!Model.SelectedLocation.IsDefault && Model.SelectedLocation.IsActive)
+                {
+                    <form method="post" asp-page-handler="SetDefaultLocation" data-submit-once>
+                        <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                        <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Make default location</button>
+                    </form>
+                }
+                <form method="post" asp-page-handler="ChangeLocationSlug" class="d-flex gap-2 align-items-end" data-submit-once>
+                    <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                    <input type="hidden" name="targetLocationId" value="@Model.SelectedLocation.Id" />
+                    <div>
+                        <label class="form-label small mb-1" for="admin-location-slug">Web address</label>
+                        <input id="admin-location-slug" name="slug" class="form-control form-control-sm" value="@Model.SelectedLocation.Slug" maxlength="60" required />
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Save address</button>
+                </form>
+            </div>
         }
 
-        <details>
+        <details open="@(ViewData.ModelState.Any(e => e.Key.StartsWith("NewLocation.", StringComparison.Ordinal) && e.Value.Errors.Count > 0))">
             <summary class="fw-semibold mb-2">Add a location</summary>
             <form method="post" asp-page-handler="AddLocation" class="mt-3" data-submit-once>
                 <input type="hidden" name="LocationId" value="@Model.LocationId" />
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
                 <div class="row g-2 mb-2">
-                    <div class="col-md-6"><label asp-for="NewLocation.Name" class="form-label">Location name</label><input asp-for="NewLocation.Name" class="form-control" maxlength="100" /></div>
-                    <div class="col-md-6"><label asp-for="NewLocation.Phone" class="form-label">Phone (optional)</label><input asp-for="NewLocation.Phone" class="form-control" maxlength="15" /></div>
-                    <div class="col-md-12"><label asp-for="NewLocation.Street" class="form-label">Street</label><input asp-for="NewLocation.Street" class="form-control" maxlength="200" /></div>
-                    <div class="col-md-4"><label asp-for="NewLocation.City" class="form-label">City</label><input asp-for="NewLocation.City" class="form-control" maxlength="100" /></div>
-                    <div class="col-md-4"><label asp-for="NewLocation.State" class="form-label">State</label><input asp-for="NewLocation.State" class="form-control" maxlength="100" /></div>
-                    <div class="col-md-4"><label asp-for="NewLocation.Country" class="form-label">Country</label><input asp-for="NewLocation.Country" class="form-control" maxlength="100" /></div>
-                    <div class="col-md-4"><label asp-for="NewLocation.ZipCode" class="form-label">Zip / postal code</label><input asp-for="NewLocation.ZipCode" class="form-control" maxlength="20" /></div>
+                    <div class="col-md-6"><label asp-for="NewLocation.Name" class="form-label">Location name</label><input asp-for="NewLocation.Name" class="form-control" maxlength="100" /><span asp-validation-for="NewLocation.Name" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="NewLocation.Phone" class="form-label">Phone (optional)</label><input asp-for="NewLocation.Phone" class="form-control" maxlength="15" /><span asp-validation-for="NewLocation.Phone" class="text-danger small"></span></div>
+                    <div class="col-md-6"><label asp-for="NewLocation.Email" class="form-label">Email</label><input asp-for="NewLocation.Email" type="email" class="form-control" maxlength="254" /><span asp-validation-for="NewLocation.Email" class="text-danger small"></span></div>
+                    <div class="col-md-12"><label asp-for="NewLocation.Street" class="form-label">Street</label><input asp-for="NewLocation.Street" class="form-control" maxlength="200" /><span asp-validation-for="NewLocation.Street" class="text-danger small"></span></div>
+                    <div class="col-md-4"><label asp-for="NewLocation.City" class="form-label">City</label><input asp-for="NewLocation.City" class="form-control" maxlength="100" /><span asp-validation-for="NewLocation.City" class="text-danger small"></span></div>
+                    <div class="col-md-4"><label asp-for="NewLocation.State" class="form-label">State</label><input asp-for="NewLocation.State" class="form-control" maxlength="100" /><span asp-validation-for="NewLocation.State" class="text-danger small"></span></div>
+                    <div class="col-md-4"><label asp-for="NewLocation.Country" class="form-label">Country</label><input asp-for="NewLocation.Country" class="form-control" maxlength="100" /><span asp-validation-for="NewLocation.Country" class="text-danger small"></span></div>
+                    <div class="col-md-4"><label asp-for="NewLocation.ZipCode" class="form-label">Zip / postal code</label><input asp-for="NewLocation.ZipCode" class="form-control" maxlength="20" /><span asp-validation-for="NewLocation.ZipCode" class="text-danger small"></span></div>
                 </div>
+                <h3 class="h6 text-muted text-uppercase mt-3 mb-2">Booking settings for this location</h3>
+                @{ var newLocationSettings = new DineBook.Web.Models.LocationSettingsFields("NewLocation.Settings", Model.NewLocation.Settings); }
+                <partial name="_LocationSettingsFields" model="newLocationSettings" />
                 <button type="submit" class="btn btn-outline-primary">Add location</button>
             </form>
         </details>
@@ -103,7 +245,7 @@
 
                 @if (Model.SelectedTables.Count == 0)
                 {
-                    <p class="text-muted">No tables yet. Add one so customers can book this location.</p>
+                    <p class="text-muted">No tables yet. Add a table so customers can book this location.</p>
                 }
                 else
                 {
@@ -124,11 +266,11 @@
                     <div class="row g-2 align-items-end">
                         <div class="col-6">
                             <label asp-for="NewTable.TableLabel" class="form-label"></label>
-                            <input asp-for="NewTable.TableLabel" class="form-control" maxlength="20" />
+                            <input asp-for="NewTable.TableLabel" class="form-control" maxlength="20" /><span asp-validation-for="NewTable.TableLabel" class="text-danger small"></span>
                         </div>
                         <div class="col-3">
                             <label asp-for="NewTable.TableCapacity" class="form-label"></label>
-                            <input asp-for="NewTable.TableCapacity" type="number" min="1" max="20" class="form-control" />
+                            <input asp-for="NewTable.TableCapacity" type="number" min="1" class="form-control" /><span asp-validation-for="NewTable.TableCapacity" class="text-danger small"></span>
                         </div>
                         <div class="col-3">
                             <button type="submit" class="btn btn-outline-primary w-100">Add table</button>
@@ -145,9 +287,25 @@
                 <h2 id="menu-heading" class="h5">Menu: @Model.SelectedLocation?.Name</h2>
                 <p class="small text-muted">Each location has its own menu. These dishes are shown, and can be ordered, only at this location.</p>
 
+                <h3 class="h6">Categories</h3>
+                @foreach (var category in Model.Categories)
+                {
+                    <form method="post" asp-page-handler="RenameCategory" class="input-group input-group-sm mb-2" data-submit-once>
+                        <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                        <input type="hidden" name="categoryId" value="@category.Id" />
+                        <input name="categoryName" class="form-control" value="@category.Name" maxlength="50" required aria-label="Category name" />
+                        <button type="submit" class="btn btn-outline-secondary">Rename</button>
+                    </form>
+                }
+                <form method="post" asp-page-handler="AddCategory" class="input-group mb-3" data-submit-once>
+                    <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                    <input name="categoryName" class="form-control" maxlength="50" placeholder="New category, e.g. Starters" required aria-label="New category name" />
+                    <button type="submit" class="btn btn-outline-primary">Add category</button>
+                </form>
+
                 @if (Model.Menu.Count == 0)
                 {
-                    <p class="text-muted">This location's menu is empty. Add a dish below so customers can order.</p>
+                    <p class="text-muted">This location has no dishes yet. Add a dish below so customers can order.</p>
                 }
                 else
                 {
@@ -166,7 +324,31 @@
                                 @foreach (var item in Model.Menu)
                                 {
                                     <tr>
-                                        <td>@item.Name</td>
+                                        <td>
+                                            @item.Name
+                                            <details class="small">
+                                                <summary>Edit dish and price</summary>
+                                                <form method="post" asp-page-handler="UpdateItem" class="d-grid gap-2 mt-2" data-submit-once>
+                                                    <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                                                    <input type="hidden" name="itemId" value="@item.Id" />
+                                                    <input name="name" class="form-control form-control-sm" value="@item.Name" maxlength="100" required aria-label="Name" />
+                                                    <input name="description" class="form-control form-control-sm" value="@item.Description" maxlength="300" aria-label="Description" />
+                                                    <input name="price" type="number" step="0.01" min="0.01" max="100000" class="form-control form-control-sm"
+                                                           value="@item.Price.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)" required aria-label="Price" />
+                                                    <select name="categoryId" class="form-select form-select-sm" aria-label="Category">
+                                                        @if (item.MenuCategoryId is null)
+                                                        {
+                                                            <option value="">No category</option>
+                                                        }
+                                                        @foreach (var category in Model.Categories)
+                                                        {
+                                                            <option value="@category.Id" selected="@(category.Id == item.MenuCategoryId)">@category.Name</option>
+                                                        }
+                                                    </select>
+                                                    <button type="submit" class="btn btn-sm btn-brand">Save dish</button>
+                                                </form>
+                                            </details>
+                                        </td>
                                         <td>@item.DisplayCategory</td>
                                         <td class="text-end">@Money.Inr(item.Price.Amount)</td>
                                         <td>
@@ -203,20 +385,20 @@
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
                             <label asp-for="NewItem.ItemName" class="form-label"></label>
-                            <input asp-for="NewItem.ItemName" class="form-control" maxlength="100" />
+                            <input asp-for="NewItem.ItemName" class="form-control" maxlength="100" /><span asp-validation-for="NewItem.ItemName" class="text-danger small"></span>
                         </div>
                         <div class="col-md-3">
                             <label asp-for="NewItem.ItemCategory" class="form-label"></label>
-                            <input asp-for="NewItem.ItemCategory" class="form-control" maxlength="50" placeholder="Mains (optional)" />
+                            <input asp-for="NewItem.ItemCategory" class="form-control" maxlength="50" placeholder="Mains (optional)" /><span asp-validation-for="NewItem.ItemCategory" class="text-danger small"></span>
                         </div>
                         <div class="col-md-3">
                             <label asp-for="NewItem.ItemPrice" class="form-label"></label>
-                            <input asp-for="NewItem.ItemPrice" type="number" step="0.01" min="0.01" max="100000" class="form-control" />
+                            <input asp-for="NewItem.ItemPrice" type="number" step="0.01" min="0.01" max="100000" class="form-control" /><span asp-validation-for="NewItem.ItemPrice" class="text-danger small"></span>
                         </div>
                     </div>
                     <div class="mb-2">
                         <label asp-for="NewItem.ItemDescription" class="form-label"></label>
-                        <input asp-for="NewItem.ItemDescription" class="form-control" maxlength="300" />
+                        <input asp-for="NewItem.ItemDescription" class="form-control" maxlength="300" /><span asp-validation-for="NewItem.ItemDescription" class="text-danger small"></span>
                     </div>
                     <button type="submit" class="btn btn-brand">Add dish</button>
                 </form>

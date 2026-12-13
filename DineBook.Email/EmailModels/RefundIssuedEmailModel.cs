@@ -5,7 +5,7 @@ namespace DineBook.Email.EmailModels
         public RefundIssuedEmailModel(string toAddress, string orderReference, decimal amount)
         {
             ToAddress = toAddress;
-            Subject = $"Refund issued for order {orderReference}";
+            Subject = $"Your refund for order {orderReference} has been issued";
             OrderReference = orderReference;
             Amount = FormatMoney(amount);
         }

@@ -34,7 +34,7 @@ namespace DineBook.Web.Pages.Staff
         public async Task<IActionResult> OnGetAsync(long? locationId, CancellationToken ct)
         {
             var requested = locationId ?? ReadCookieLocationId();
-            Workspace = await _staffLocations.GetWorkspaceAsync(UserId, requested, ct);
+            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, requested, ct);
 
             // The user has no restaurant (or no open location): the page explains that
             if (Workspace is not null)
@@ -45,31 +45,24 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnPostSwitchAsync(CancellationToken ct)
         {
-            try
+            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, Input.LocationId, ct);
+            if (workspace is null)
+                throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
+
+            // Only an open location of this user's restaurant can be chosen
+            if (workspace.Current.Id != Input.LocationId)
+                throw new DomainException("This location is not available to you.");
+
+            Response.Cookies.Append(LocationCookie, Input.LocationId.ToString(CultureInfo.InvariantCulture), new CookieOptions
             {
-                var workspace = await _staffLocations.GetWorkspaceAsync(UserId, Input.LocationId, ct);
-                if (workspace is null)
-                    throw new DomainException("You are not assigned to a restaurant.");
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                IsEssential = true,
+                Expires = DateTimeOffset.UtcNow.AddDays(30)
+            });
 
-                // Only an open location of this user's restaurant can be chosen
-                if (workspace.Current.Id != Input.LocationId)
-                    throw new DomainException("That location is not available.");
-
-                Response.Cookies.Append(LocationCookie, Input.LocationId.ToString(CultureInfo.InvariantCulture), new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.Strict,
-                    IsEssential = true,
-                    Expires = DateTimeOffset.UtcNow.AddDays(30)
-                });
-
-                ToastSuccess($"Now working at {workspace.Current.Name}.");
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
+            ToastSuccess($"Now working at {workspace.Current.Name}.");
 
             return RedirectToPage();
         }

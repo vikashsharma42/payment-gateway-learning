@@ -1,0 +1,339 @@
+DineBook baseline: files changed by development tasks
+Solution root: DineBook.slnx. Counts are the number of development tasks that changed the file.
+Task 1: party bookings and table sizes (changes against the original snapshot).
+Task 2: location booking settings (LocationSetting).
+Task 3: MaxCombinedTables as a location setting.
+Task 4: ParseSizes returns ReadOnlyCollection<int>.
+Task 5: not-found page shows no header navigation or 404 label.
+Task 6: build fixes for CS1061 (DepositHeldAsync contract restored) and CA1859 (ParseTableSizes keeps IReadOnlyList; analyzer suppressed on that method).
+Task 7: platform root URL (/) redirects to /Admin/Login or the admin dashboard; separate restaurant-not-found and location-not-found 404 pages; Deposit page owner check.
+Task 8: party-size stepper with a 1 to location-max range; Cashfree payment-status handling (cancelled, expired, abandoned, GUID lookups, enums);
+        Directory page and the restaurant and location not-found partials removed (not-found now shows a toast and a plain 404); root URL opens /Admin/Login.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 9: reservation type (Standard, Large party, Family party) chosen on the booking page; guest +/- limited to that type's range.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 10: payment status page removed; unpaid payments end the Cashfree order and free the booking slot; the return URL redirects only.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 11: documentation brought in line with Tasks 8 to 10 (api, changelog, architecture, prd, project structure, redesign checklist).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 12: payment return moved from the removed /Payment/Result page to My dining (/Customer/Reservations?order_id=...); Result page and PaymentResultQuery deleted; return URLs in Deposit and Checkout repointed.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 13: a deposit payment that is declined, abandoned, cancelled or hits a gateway error stores its failure reason (PaymentFailureReason) and time on the Payment row; My dining shows "Deposit not paid: <reason>" instead of "Deposit refunded" for a cancelled booking that never paid a deposit; "Refunded" now needs a refunded deposit payment. Needs an EF migration (FailureReason, FailedDateTime on Payment).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 14: deposit is calculated per reservation kind and party size from LocationDepositRule rows (base amount, advance %, cancellation %), saved on the booking when it is made; LocationSetting.AdvanceAmount and CancellationCharge removed; manager settings page edits the rules; a LargeParty or FamilyParty deposit is saved but not yet collected. Needs an EF migration.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 15: AppPageModel.UserId alias removed; pages use CurrentUserId (same value, no behaviour change).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 16: sign-out from the header or sidebar modal (no ?slug=) redirects by role: customer to their restaurant, staff and manager to their location sign-in, administrator to /Admin/Login.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 17: /Admin/Login redirects any signed-in user by role (customer to their restaurant, staff and manager to the staff dashboard, administrator to the admin dashboard).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 18: customer navigation layer (HTMX and Alpine.js) for the customer shell: boosted links and forms swap main, header and page scripts; payment pages load in full; htmx 2.0.4 and Alpine.js 3.14.9 CSP build vendored in wwwroot/lib.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 19: Admin navigation (Admin shell uses the same HTMX layer; sidebar swapped with main); customer-nav.js renamed to shell-nav.js (serves both shells).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 20: navigation extended to Manager and Staff (operations shell); workspace main gets tabindex for focus after navigation on Admin, Manager and Staff.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 21: skeleton screens while a shell page loads (site.css, scoped to the three shells); redesign order added to the redesign checklist.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 22: build fix. Navigation attributes moved from the body tag to a wrapper div (shell-root) so no C# sits in the body tag (Razor error); main tabindex uses a quoted expression.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 23: deposit rules (LocationDepositRule) included when restaurants load, so booking deposits are calculated (Task 14 omission).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 24: UI redesign slice, Restaurants/Location: phone action bar (venue-dock) with Book and Menu buttons, scoped to the customer shell.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 25: batch 1 (booking flow), first slice: clearer review step and Back button label on Restaurants/Book.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 26: batch 2 (payment), first slice: Checkout puts the payment card first on phones, and states the amount due.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 27: batch 2 (payment), My dining: retry button for a failed deposit on upcoming bookings.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 28: deposit retries limited to 2 (3 attempts in total). Rule in Domain (ReservationRules), enforced in PaymentService under the booking lock, shown on My dining with retries left.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 29: batch 3 (order flow), first slice: Menu page shows the ordering note, a book CTA bar on phones (guests only).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 30: batch 1 (booking), next-step banner on Reservations/Details.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 31: batch 4 (account), first slice: payment history shows customer status labels and a labelled refund reference.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 32: batch 4 (account), profile page: header line and Account, Personal and Contact sections.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 33: batch 3 (order flow), booking cart: hint under Place order while it is disabled (markup and CSS only).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 34: batch 3 (order flow) complete: order progress timeline on OrderDetails; cart bar label on booking details.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 35: booking cart (item 1): hint text follows the cart state; logic unchanged.
+        Built: No (no .NET SDK in the agent environment). node --check passed on menu-cart.js.
+Task 36: item 3 (Staff): bookings status badges use StatusBadge colours.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 37: item 5 (Admin), payments status badges use StatusBadge colours; refund flow unchanged.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 38: item 1 (mobile bar label, live regions) and item 2 (booking sticky summary, desktop only, default layout).
+        Built: No (no .NET SDK in the agent environment). node --check passed on both scripts.
+Task 39: venue page redesign (hero and featured dishes as a phone swipe row); Registration checked, no change.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 40: Staff Orders status badges use StatusBadge colours.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 41: Manager pages: status colours (Reservations, Orders, Locations) and plain deposit help text (Tables).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 42: Manager: confirm before removing a dish or table (shared opt-in rule in ux.js); tax field help text.
+        Built: No (no .NET SDK in the agent environment). node --check passed on ux.js.
+Task 43: Admin, start: dashboard order and payment status colours; ad-badge--danger variant.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 44: Admin remaining pages: confirm on close location and unblock; readable security event labels.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 45: Admin Performance table headers show units; Monitoring score column renamed Risk score.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 46: pending items: restaurant help text (checked against the venue page); RUM soft-navigation samples from shell-nav.js via rum.js hook.
+        Built: No (no .NET SDK in the agent environment). node --check passed on rum.js and shell-nav.js.
+Task 47: booking page Show times updates only the times and day chips (HTMX partial update); no whole-page swap.
+        Built: No. Verified by node --check and a headless browser test of the scripts on a stand-in page.
+Built: No for all tasks (no build or test was run; Tasks 6 and 7 verified by code reading only: no .NET SDK or NuGet access in the agent environment).
+Path                                                                                       Status    Changes
+------------------------------------------------------------------------------------------------------------
+DineBook.Application/Configuration/DiningOptions.cs                                        Modified        1
+DineBook.Application/Configuration/DiningOptionsRegistration.cs                            Modified        1
+DineBook.Application/Services/Interface/IPaymentService.cs                                Modified  4
+DineBook.Application/Services/Interface/IReservationService.cs                             Modified        2
+DineBook.Application/Services/Interface/IRestaurantAdminService.cs                         Modified        2
+DineBook.Application/Services/PaymentService.cs                                           Modified  6
+DineBook.Application/Services/ReservationService.cs                                       Modified  6
+DineBook.Application/Services/RestaurantAdminService.cs                                   Modified  3
+DineBook.Application/Services/StaffLocationService.cs                                     Modified  3
+DineBook.Domain/Entities/Location.cs                                                       Modified        3
+DineBook.Domain/Entities/LocationBookingPolicy.cs                                         Created   3
+DineBook.Domain/Entities/LocationSetting.cs                                               Created   3
+DineBook.Domain/Entities/Payment.cs                                                       Modified  1
+DineBook.Domain/Entities/Reservation.cs                                                   Modified  3
+DineBook.Domain/Entities/ReservationPolicy.cs                                              Modified        1
+DineBook.Domain/Entities/ReservationRules.cs                                              Modified  5
+DineBook.Domain/Entities/ReservationTable.cs                                               Created         0
+DineBook.Domain/Entities/Restaurant.cs                                                     Modified        2
+DineBook.Domain/Entities/Table.cs                                                          Modified        2
+DineBook.Domain/Enums/PaymentFailureReason.cs                                             Created   1
+DineBook.Domain/Enums/ReservationKind.cs                                                   Created         1
+DineBook.Domain/Enums/ReservationStatus.cs                                                 Modified        1
+DineBook.Infrastructure/Database/ApplicationDbContext.cs                                   Modified        1
+DineBook.Infrastructure/Database/Configurations/LocationConfiguration.cs                   Modified        2
+DineBook.Infrastructure/Database/Configurations/LocationDepositRuleConfiguration.cs       Created   1
+DineBook.Infrastructure/Database/Configurations/LocationSettingConfiguration.cs           Created   2
+DineBook.Infrastructure/Database/Configurations/PaymentConfiguration.cs                   Modified  1
+DineBook.Infrastructure/Database/Configurations/ReservationConfiguration.cs                Modified        1
+DineBook.Infrastructure/Database/Configurations/ReservationTableConfiguration.cs           Created         0
+DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql                       Modified  4
+DineBook.Infrastructure/Database/DB-Schema/party-bookings-upgrade.sql                      Created         2
+DineBook.Infrastructure/Database/DiningSeeder.cs                                          Modified  5
+DineBook.Payments/Cashfree/CashfreeGateway.cs                                              Modified        1
+DineBook.Payments/Gateway/IPaymentGateway.cs                                               Modified        1
+DineBook.Payments/Gateway/PaymentResults.cs                                                Modified        1
+DineBook.Web/Dtos/BookingDto.cs                                                            Modified        2
+DineBook.Web/Dtos/NewTableDto.cs                                                           Modified        2
+DineBook.Web/Dtos/PaymentResultQuery.cs                                                    Deleted         1
+DineBook.Web/Helpers/StatusBadge.cs                                                        Modified        1
+DineBook.Web/Infrastructure/AppPageModel.cs                                               Modified  3
+DineBook.Web/Pages/Admin/Dashboard.cshtml                                                 Modified  2
+DineBook.Web/Pages/Admin/Login.cshtml.cs                                                  Modified  1
+DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml                                        Modified  3
+DineBook.Web/Pages/Checkout.cshtml.cs                                                     Modified  2
+DineBook.Web/Pages/Customer/Payments.cshtml.cs                                            Modified  1
+DineBook.Web/Pages/Customer/Reservations.cshtml                                           Modified  5
+DineBook.Web/Pages/Customer/Reservations.cshtml.cs                                        Modified  4
+DineBook.Web/Pages/Directory.cshtml                                                        Deleted         5
+DineBook.Web/Pages/Directory.cshtml.cs                                                     Deleted         2
+DineBook.Web/Pages/Error.cshtml                                                            Modified        2
+DineBook.Web/Pages/Logout.cshtml                                                           Modified        1
+DineBook.Web/Pages/Logout.cshtml.cs                                                       Modified  1
+DineBook.Web/Pages/Manager/Dashboard.cshtml                                                Modified        1
+DineBook.Web/Pages/Manager/ManagerPageModel.cs                                            Modified  1
+DineBook.Web/Pages/Manager/Reservations.cshtml                                            Modified  2
+DineBook.Web/Pages/Manager/Reservations.cshtml.cs                                          Modified        1
+DineBook.Web/Pages/Manager/Tables.cshtml                                                  Modified  7
+DineBook.Web/Pages/Manager/Tables.cshtml.cs                                               Modified  6
+DineBook.Web/Pages/Payments/Result.cshtml                                                  Deleted         3
+DineBook.Web/Pages/Payments/Result.cshtml.cs                                               Deleted         3
+DineBook.Web/Pages/Reservations/Deposit.cshtml.cs                                         Modified  4
+DineBook.Web/Pages/Reservations/Details.cshtml                                            Modified  6
+DineBook.Web/Pages/Reservations/Details.cshtml.cs                                         Modified  3
+DineBook.Web/Pages/Restaurants/Book.cshtml                                                Modified  8
+DineBook.Web/Pages/Restaurants/Book.cshtml.cs                                             Modified  7
+DineBook.Web/Pages/Restaurants/Bookings.cshtml.cs                                         Modified  3
+DineBook.Web/Pages/Restaurants/Index.cshtml                                                Modified        1
+DineBook.Web/Pages/Restaurants/Index.cshtml.cs                                             Modified        2
+DineBook.Web/Pages/Restaurants/Location.cshtml                                            Modified  5
+DineBook.Web/Pages/Restaurants/Location.cshtml.cs                                         Modified  5
+DineBook.Web/Pages/Restaurants/LocationLogin.cshtml                                        Modified        1
+DineBook.Web/Pages/Restaurants/LocationLogin.cshtml.cs                                     Modified        2
+DineBook.Web/Pages/Restaurants/Menu.cshtml.cs                                              Modified        2
+DineBook.Web/Pages/Restaurants/OrderDetails.cshtml.cs                                     Modified  1
+DineBook.Web/Pages/Restaurants/Profile.cshtml.cs                                          Modified  3
+DineBook.Web/Pages/Restaurants/Registration.cshtml                                         Modified        1
+DineBook.Web/Pages/Restaurants/Registration.cshtml.cs                                      Modified        2
+DineBook.Web/Pages/Shared/_Layout.cshtml                                                  Modified  14
+DineBook.Web/Pages/Shared/_LocationNotFound.cshtml                                         Deleted         2
+DineBook.Web/Pages/Shared/_RestaurantNotFound.cshtml                                       Deleted         2
+DineBook.Web/Pages/Shared/_SidebarNav.cshtml                                               Modified        1
+DineBook.Web/Pages/Staff/Dashboard.cshtml                                                  Modified        1
+DineBook.Web/Pages/Staff/Dashboard.cshtml.cs                                              Modified  1
+DineBook.Web/Pages/Staff/Index.cshtml.cs                                                  Modified  1
+DineBook.Web/Pages/Staff/Orders.cshtml.cs                                                 Modified  1
+DineBook.Web/Pages/Staff/Reservations.cshtml.cs                                           Modified  1
+DineBook.Web/Startup.cs                                                                    Modified        2
+DineBook.Web/wwwroot/css/site.css                                                         Modified  21
+DineBook.Web/wwwroot/img/auth/admin-login.webp                                             Deleted         1
+DineBook.Web/wwwroot/img/auth/register.webp                                                Deleted         1
+DineBook.Web/wwwroot/img/auth/signin.webp                                                  Deleted         1
+DineBook.Web/wwwroot/img/dishes/bottled-water.webp                                         Deleted         1
+DineBook.Web/wwwroot/img/dishes/bread-pakora.webp                                          Deleted         1
+DineBook.Web/wwwroot/img/dishes/brownie.webp                                               Deleted         1
+DineBook.Web/wwwroot/img/dishes/butter-cookies.webp                                        Deleted         1
+DineBook.Web/wwwroot/img/dishes/butter-naan.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/cheese-toast.webp                                          Deleted         1
+DineBook.Web/wwwroot/img/dishes/cheesecake.webp                                            Deleted         1
+DineBook.Web/wwwroot/img/dishes/chilli-potato.webp                                         Deleted         1
+DineBook.Web/wwwroot/img/dishes/cold-coffee.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/dal-makhani.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/default.webp                                               Deleted         1
+DineBook.Web/wwwroot/img/dishes/filter-coffee.webp                                         Deleted         1
+DineBook.Web/wwwroot/img/dishes/fruit-bowl.webp                                            Deleted         1
+DineBook.Web/wwwroot/img/dishes/garlic-naan.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/green-salad.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/gulab-jamun.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/hot-chocolate.webp                                         Deleted         1
+DineBook.Web/wwwroot/img/dishes/jeera-rice.webp                                            Deleted         1
+DineBook.Web/wwwroot/img/dishes/kulfi.webp                                                 Deleted         1
+DineBook.Web/wwwroot/img/dishes/lemon-iced-tea.webp                                        Deleted         1
+DineBook.Web/wwwroot/img/dishes/mango-lassi.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/mango-smoothie.webp                                        Deleted         1
+DineBook.Web/wwwroot/img/dishes/masala-chai.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/masala-papad.webp                                          Deleted         1
+DineBook.Web/wwwroot/img/dishes/mint-raita.webp                                            Deleted         1
+DineBook.Web/wwwroot/img/dishes/onion-pakora.webp                                          Deleted         1
+DineBook.Web/wwwroot/img/dishes/palak-paneer.webp                                          Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-bhurji.webp                                         Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-butter-masala.webp                                  Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-kathi-roll.webp                                     Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-pakora.webp                                         Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-paratha.webp                                        Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-puff.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-sandwich.webp                                       Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-tikka.webp                                          Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-toast.webp                                          Deleted         1
+DineBook.Web/wwwroot/img/dishes/paneer-wrap.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/samosa.webp                                                Deleted         1
+DineBook.Web/wwwroot/img/dishes/soya-tikka-roll.webp                                       Deleted         1
+DineBook.Web/wwwroot/img/dishes/sweet-lassi.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/tandoori-roti.webp                                         Deleted         1
+DineBook.Web/wwwroot/img/dishes/vada-pav.webp                                              Deleted         1
+DineBook.Web/wwwroot/img/dishes/veg-biryani.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/dishes/veg-sandwich.webp                                          Deleted         1
+DineBook.Web/wwwroot/img/restaurant/chai-co.webp                                           Deleted         1
+DineBook.Web/wwwroot/img/restaurant/hero.webp                                              Deleted         1
+DineBook.Web/wwwroot/img/restaurant/spice-route.webp                                       Deleted         1
+DineBook.Web/wwwroot/js/app.js                                                             Modified        1
+DineBook.Web/wwwroot/js/booking-summary.js                                                Modified  5
+baseline.txt                                                                               Created         0
+docs/agents.md                                                                             Modified        2
+docs/api.md                                                                               Modified  9
+docs/architecture.md                                                                      Modified  12
+docs/changelog.md                                                                         Modified  44
+docs/database.md                                                                          Modified  4
+docs/gateway.md                                                                            Created         3
+docs/prd.md                                                                               Modified  9
+docs/projectstructure.md                                                                  Modified  3
+docs/redesign-checklist.md                                                                Created   14
+docs/security.md                                                                           Modified        1
+docs/testing.md                                                                           Modified  10
+tools/image-sourcing/Get-DineBookImages.ps1                                                Created         1
+tools/image-sourcing/README.md                                                             Created         1
+DineBook.Web/Pages/Checkout.cshtml                                                        Modified  2
+DineBook.Web/Pages/Reservations/Deposit.cshtml                                            Modified  1
+DineBook.Web/wwwroot/js/shell-nav.js                                                      Created   6
+DineBook.Web/wwwroot/lib/htmx/htmx.min.js                                                 Created   1
+DineBook.Web/wwwroot/lib/htmx/LICENSE                                                     Created   1
+DineBook.Web/wwwroot/lib/alpine/cdn.min.js                                                Created   1
+DineBook.Web/Pages/Restaurants/Menu.cshtml                                                Modified  1
+DineBook.Web/Pages/Customer/Payments.cshtml                                               Modified  1
+DineBook.Web/Pages/Restaurants/Profile.cshtml                                             Modified  1
+DineBook.Web/Pages/Restaurants/OrderDetails.cshtml                                        Modified  1
+DineBook.Web/wwwroot/js/menu-cart.js                                                      Modified  2
+DineBook.Web/Pages/Staff/Reservations.cshtml                                              Modified  1
+DineBook.Web/Pages/Admin/Payments.cshtml                                                  Modified  1
+DineBook.Web/Pages/Staff/Orders.cshtml                                                    Modified  1
+DineBook.Web/Pages/Manager/Orders.cshtml                                                  Modified  1
+DineBook.Web/Pages/Manager/Locations.cshtml                                               Modified  1
+DineBook.Web/wwwroot/js/ux.js                                                             Modified  1
+DineBook.Web/Pages/Manager/Menu.cshtml                                                    Modified  1
+DineBook.Web/Pages/Manager/Restaurant/Charges.cshtml                                      Modified  1
+DineBook.Web/Pages/Admin/Monitoring/Index.cshtml                                          Modified  2
+DineBook.Web/Pages/Admin/Performance/Index.cshtml                                         Modified  1
+DineBook.Web/Pages/Manager/Restaurant.cshtml                                              Modified  1
+DineBook.Web/wwwroot/js/rum.js                                                            Modified  1
+DineBook.Domain/Enums/ReservationKind.cs                                                  Modified  1
+DineBook.Infrastructure/Database/DB-Schema/upgrade-party-sizes.sql                        New  1
+DineBook.Web/Helpers/PartyLabel.cs                                                        New  1
+
+Total files: 180
+Task 11: bill PDF. DineBook.Pdf added to DineBook.slnx and referenced by DineBook.Web; logo provider (wwwroot/img/restaurant/<slug>-logo); download link on My dining (Customer/Reservations ?handler=Bill).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 12: My dining layout density. wwwroot/css/dining.css only (page width cap, thumbnail dish photos, tighter order tables).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 13: fresh-install schema (ddd-domain-migration.sql) updated with 2026-12 changes; the three 2026-12 upgrade scripts are pending deletion, not yet deleted.
+        Built: No. Not run against any database.
+Task 14: customer portal width. wwwroot/css/site.css (end of file) and wwwroot/css/dining.css (My dining cap removed).
+        Built: No. Verified by code reading only.
+Task 15: book and pay in one step. Restaurants/Book.cshtml(.cs) (Confirm handler), Shared/_BookingSteps.cshtml, wwwroot/js/booking-summary.js, wwwroot/css/booking.css, Reservations/Deposit.cshtml (steps removed), Customer/Reservations.cshtml (Book a table button).
+        Built: No. Verified by code reading only.
+Task 16: My dining pays deposits directly. Customer/Reservations.cshtml(.cs) (PayDeposit handler), wwwroot/js/pay-deposit.js (new).
+        Built: No. Verified by code reading only.
+Task 17: booking details page redesign. Reservations/Details.cshtml (layout, PayDeposit form), wwwroot/css/booking-detail.css (scoped rules).
+        Built: No. Verified by code reading only.
+Task 18: Deposit page deleted (Reservations/Deposit.cshtml and .cs). Payment handled by Customer/Reservations PayDeposit.
+        Built: No. Verified by code reading only.
+Task 19: unused partials deleted: Shared/_LocationPill.cshtml, Shared/_RoleNav.cshtml.
+        Built: No. Verified by code reading only.
+Task 17: your booking page redesign. Reservations/Details.cshtml (top section and manage area), wwwroot/css/booking-detail.css (Your booking page section).
+        Built: No. Verified by code reading only.
+Task 20: booking page UI class renames (.booking-hero to .next-step, .preorder-head to .preorder-intro) to avoid clashes with site.css. New docs/booking-page-ui.md.
+        Built: No. Checked in Chromium with sample markup only.
+Task 21: form errors under every field on submit. wwwroot/js/form-validation.js (new), ux.js, wizard.js, _Layout, _PhoneField, _LocationSettingsFields, Registration, Admin/Users/Index, Admin/Restaurants/Manage(.cs).
+        Built: No. JavaScript checked in Chromium with sample markup only.
+Task 22: deposit confirmed on return to the booking page. Reservations/Details.cshtml.cs.
+        Built: No. Verified by code reading only.
+Task 23: pay buttons open Cashfree directly. pay-deposit.js, _Layout, Book.cshtml, Reservations/Details(.cs), Customer/Reservations.cshtml, Restaurants/OrderDetails.cshtml, Checkout.cshtml.cs.
+        Built: No. JavaScript checked in Chromium with stubs only.
+Task 24: fewer database calls. ReservationService.cs, IReservationService.cs, Restaurants/Book.cshtml.cs, Restaurants/Location.cshtml.cs.
+        Built: No. Verified by code reading only.
+Task 25: deposit shown in the food cart. Reservations/Details.cshtml(.cs), wwwroot/js/menu-cart.js.
+        Built: No. Verified by code reading only.
+Task 23: New restaurant form: State and City are selects from a public API (countriesnow.space, address-select.js; CSP connect-src); a dish without a photo saves the placeholder image (MenuItem.NormalizeImage, ImageUrl is NOT NULL). Schema unchanged.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 24: Restaurant gets Cuisines, Amenities, PaymentMethods (NOT NULL, comma-separated, RestaurantFeatures); CREATE script and restaurant-features-upgrade.sql; New restaurant wizard tick boxes; required NOT NULL contact fields.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 25: per-restaurant Cashfree account, step 1 of 3 (storage): Restaurant.CashfreeAppId, CashfreeSecretKeyEncrypted, CashfreeEnvironment (NULL); CREATE script and restaurant-payment-account-upgrade.sql; ConfigurePaymentAccount. Gateway still uses global keys.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 26: per-restaurant Cashfree account, step 1 (storage and entry): NOT NULL columns; phase 1 and phase 2 upgrade scripts; IPaymentSecretProtector (Data Protection); wizard and Manage entry form. Steps 2 and 3 (payments use the restaurant's account, global keys removed) not done.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 27: restaurant details and charges changed by admin only: Manager/Restaurant and Manager/Restaurant/Charges closed (RestrictedPages, NoAccess policy), manager links removed; admin Manage gets a details form. Pages not deleted (needs confirmation).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 28: per-restaurant Cashfree accounts, steps 2 and 3: gateway takes CashfreeCredentials; PaymentService resolves the restaurant per payment; webhook finds the restaurant before the signature check; pages read the restaurant's environment; Cashfree settings removed from appsettings and the startup check. CashfreeOptions.cs unused (not deleted).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only; the payment path not run.
+Task 29: Manager/Restaurant read only (restaurant essentials and assigned location, no keys); Details link restored in manager sidebar and dashboard; Charges stays closed.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 29: shared Staff/Details page (Staff and Manager, read only) with restaurant essentials and assigned location; manager and staff sidebar and manager dashboard link to it.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 30: deleted DineBook.Payments/Configuration/CashfreeOptions.cs (unused after per-restaurant Cashfree accounts), on the developer's confirmation.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 31: deleted unused and duplicate files on the developer's confirmation: RestaurantDetailsDto.cs, BookingPhoneDto.cs, Manager/Restaurant (.cshtml and .cs), Manager/Restaurant/Charges (.cshtml and .cs), RestrictedPages.cs; removed the NoAccess policy and Charges convention from Startup.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 32: New restaurant wizard: review step with Edit links per section; finished steps clickable in the progress list; consistent counts.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check only.
+Task 33: admin restaurant table with Details page; New restaurant null crash fixed; sandbox or production must be chosen and is kept on Manage; seeder fills NOT NULL columns.
+        Built: No. Verified by code reading only.
+Task 34: sandbox and production Cashfree keys per restaurant; Payment.GatewayEnvironment; seeder reads keys from user-secrets (schema change, recreate the database).
+        Built: No. Verified by code reading only.
+Task 48: bug fixes (2026-12-13): large parties, lookback, idempotency, webhook body, slugs, table edits vs bookings, no-show time, seating, change-form limit, account on/off and session check, result page owner, refund guard, email-check limit, per-address lockout, PBKDF2 600,000. Built: No.
+Task 49: payments, infrastructure and email review fixes (2026-12-13). Built: No.
+Task 50: Super Admin visual theme (admin-theme.css, admin top bar search field). Changed: _Layout.cshtml, admin-theme.css (new).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 51: build timing rule in agents.md (docs only).
+        Built: No. Docs only.

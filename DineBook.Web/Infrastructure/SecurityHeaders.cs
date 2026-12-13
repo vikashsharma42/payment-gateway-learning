@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Builder;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Infrastructure
 {
@@ -12,7 +13,7 @@ namespace DineBook.Web.Infrastructure
             "style-src 'self' 'unsafe-inline'; " +
             "font-src 'self'; " +
             "img-src 'self' https: data:; " +
-            "connect-src 'self' https://*.cashfree.com; " +
+            "connect-src 'self' https://*.cashfree.com https://countriesnow.space; " +
             "frame-src https://*.cashfree.com; " +
             "frame-ancestors 'none'; " +
             "base-uri 'self'; " +
@@ -38,6 +39,22 @@ namespace DineBook.Web.Infrastructure
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
                 headers["Cross-Origin-Opener-Policy"] = "same-origin";
                 headers["Content-Security-Policy"] = policy;
+
+                // Dynamic pages hold per-user or per-order data, so no cache may keep them. Signed-in pages are
+                // not stored at all (shared terminals in restaurants); anonymous pages must be revalidated.
+                // A page that set its own Cache-Control is left alone, and static files set theirs earlier
+                // (Startup.CacheControlFor), so they are not changed here.
+                context.Response.OnStarting(() =>
+                {
+                    if (!headers.ContainsKey("Cache-Control"))
+                    {
+                        headers["Cache-Control"] = context.User.Identity?.IsAuthenticated == true
+                            ? "no-store"
+                            : "private, no-cache";
+                    }
+
+                    return Task.CompletedTask;
+                });
 
                 await next();
             });

@@ -27,10 +27,6 @@ namespace DineBook.Web.Infrastructure
 
         protected bool IsAuthenticated { get; private set; }
 
-        protected bool IsAdmin => IsAuthenticated && CurrentUserRole == UserRole.Admin;
-
-        protected long UserId => CurrentUserId;
-
         // True only when the signed-in account is a customer registered with this restaurant.
         // The sign-in cookie covers the whole site, so being signed in elsewhere must not open this restaurant's pages.
         protected bool IsCustomerOf(long restaurantId) =>
@@ -76,6 +72,9 @@ namespace DineBook.Web.Infrastructure
 
         protected void ToastError(string message) => SetToast("danger", message);
 
+        // Used by DomainErrorPageFilter: a business rule refused the post, so its message becomes the toast
+        public void ReportBusinessRule(string message) => ToastError(message);
+
         protected void ToastWarning(string message) => SetToast("warning", message);
 
         private void SetToast(string type, string message) => TempData[ToastKey] = JsonSerializer.Serialize(new ToastMessage(type, message));
@@ -104,6 +103,16 @@ namespace DineBook.Web.Infrastructure
                         ? RedirectToPage("/Restaurants/Index", new { slug = restaurantSlug })
                         : RedirectToPage("/Restaurants/Location", new { slug = restaurantSlug, locationSlug });
             }
+        }
+
+        public const string RestaurantNotFoundMessage = "We couldn't find a restaurant at this address.";
+        public const string LocationNotFoundMessage = "We couldn't find that location at this restaurant.";
+
+        // The address does not resolve. Shows the reason as a toast and answers a plain 404.
+        protected IActionResult NotFoundWithToast(string message)
+        {
+            ToastError(message);
+            return NotFound();
         }
 
         // A page under /{slug}/... remembers that restaurant, so the header can link to it elsewhere.

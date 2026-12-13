@@ -1,11 +1,11 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.ValueObjects;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -42,7 +42,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             if (!await LoadRestaurantAsync(ct))
-                return NotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             // Already signed in: nothing to register, so go to the restaurant
             if (IsAuthenticated)
@@ -64,7 +64,7 @@ namespace DineBook.Web.Pages.Restaurants
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!await LoadRestaurantAsync(ct))
-                return NotFound();
+                return NotFoundWithToast(RestaurantNotFoundMessage);
 
             if (!ModelState.IsValid)
                 return Page();
@@ -72,14 +72,14 @@ namespace DineBook.Web.Pages.Restaurants
             try
             {
                 // What was typed becomes the stored form (dial code + number) for the chosen country
-                var phone = DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone);
+                var phone = PhoneNumbers.Resolve(Input.CountryCode, Input.Phone);
                 await _registration.RegisterCustomerAsync(new CustomerRegistrationRequest(
                     Input.FirstName, Input.LastName, Input.Email, Input.CountryCode, phone, Input.Password, Restaurant.Id), ct);
 
                 // Signed in straight away, through the same sign-in as the login page
                 await _authentication.LoginAsync(Input.Email, Input.Password, Restaurant.Id, ct);
 
-                ToastSuccess("Welcome to DineBook! Your account is ready.");
+                ToastSuccess("Welcome to DineBook. Your account is ready.");
                 return RedirectToPage("/Restaurants/Index", new { slug = Restaurant.Slug });
             }
             catch (DomainException ex)

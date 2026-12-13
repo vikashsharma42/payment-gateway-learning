@@ -2,7 +2,6 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Web.Infrastructure;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -28,12 +27,15 @@ namespace DineBook.Web.Pages.Admin
 
         public IReadOnlyList<Payment> RecentPayments { get; private set; }
 
+        // Rows shown in each recent list. The query takes only these rows (it used to load 50 and keep 10).
+        private const int RecentRows = 10;
+
         public async Task OnGetAsync(CancellationToken ct)
         {
             Stats = await _monitor.GetStatsAsync(_reservations.LocalNow(), ct);
-            RecentBookings = (await _monitor.GetRecentReservationsAsync(ct)).Take(10).ToList();
-            RecentOrders = (await _monitor.GetRecentOrdersAsync(ct)).Take(10).ToList();
-            RecentPayments = (await _monitor.GetRecentPaymentsAsync(ct)).Take(10).ToList();
+            RecentBookings = await _monitor.GetRecentReservationsAsync(RecentRows, ct);
+            RecentOrders = await _monitor.GetRecentOrdersAsync(RecentRows, ct);
+            RecentPayments = await _monitor.GetRecentPaymentsAsync(RecentRows, ct);
         }
     }
 }

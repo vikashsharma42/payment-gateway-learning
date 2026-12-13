@@ -8,11 +8,12 @@
     host.setAttribute('aria-live', 'polite');
     host.setAttribute('aria-atomic', 'false');
 
+    // Metronic Keenicons classes (wwwroot/lib/keenicons). Check the names against the downloaded set.
     var ICONS = {
-        success: '✅',   // green check
-        danger: '⚠️', // warning sign
-        warning: '⚠️',
-        info: 'ℹ️'    // info
+        success: 'ki-filled ki-check-circle',
+        danger: 'ki-filled ki-cross-circle',
+        warning: 'ki-filled ki-information-5',
+        info: 'ki-filled ki-information-2'
     };
 
     // Errors stay a little longer so people can read them
@@ -55,9 +56,9 @@
         var body = document.createElement('div');
         body.className = 'toast-body d-flex align-items-start gap-2 fw-semibold';
 
-        var icon = document.createElement('span');
+        var icon = document.createElement('i');
         icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = ICONS[type];
+        icon.className = ICONS[type] + ' fs-3 flex-shrink-0';
 
         var text = document.createElement('span');
         text.textContent = message;

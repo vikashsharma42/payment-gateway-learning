@@ -20,7 +20,7 @@ namespace DineBook.Domain.Entities
             string phone,
             long? restaurantId)
         {
-            DomainValidation<string>.Ensure(email).IsNotNullOrWhiteSpace().HasMaxLength(325).IsEmail("A valid email is required.");
+            DomainValidation<string>.Ensure(email).IsNotNullOrWhiteSpace().HasMaxLength(254).IsEmail("A valid email is required.");
             DomainValidation<string>.Ensure(passwordHash).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(firstName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(lastName).IsNotNullOrWhiteSpace().HasMaxLength(100);
@@ -127,7 +127,7 @@ namespace DineBook.Domain.Entities
 
         public void ChangeEmail(string email)
         {
-            DomainValidation<string>.Ensure(email).IsNotNullOrWhiteSpace().HasMaxLength(325).IsEmail("A valid email is required.");
+            DomainValidation<string>.Ensure(email).IsNotNullOrWhiteSpace().HasMaxLength(254).IsEmail("A valid email is required.");
             Email = NormalizeEmail(email);
         }
 

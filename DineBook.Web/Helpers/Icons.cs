@@ -26,6 +26,7 @@ namespace DineBook.Web.Helpers
             ["plus"] = "<path d=\"M12 5v14M5 12h14\"/>",
             ["arrow"] = "<path d=\"M5 12h14M13 6l6 6-6 6\"/>",
             ["clock"] = "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>",
+            ["star"] = "<path d=\"m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z\"/>",
             ["check"] = "<path d=\"M20 6 9 17l-5-5\"/>",
             ["utensils"] = "<path d=\"M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2\"/><path d=\"M6 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7\"/>",
             ["mail"] = "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"m22 6-10 7L2 6\"/>",

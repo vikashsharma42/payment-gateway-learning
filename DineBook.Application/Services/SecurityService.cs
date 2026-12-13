@@ -97,22 +97,41 @@ namespace DineBook.Application.Services
 
         public async Task<IReadOnlyList<RiskSummary>> GetTopRiskAsync(int take, CancellationToken ct = default)
         {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(take);
+
             var since = DateTimeOffset.UtcNow - RiskScoring.Window;
-            return await _db.SecurityEvents.AsNoTracking()
+            return await _db.SecurityEvents
+                .AsNoTracking()
                 .Where(e => e.OccurredAt >= since)
                 .GroupBy(e => e.IpAddress)
-                .Select(g => new RiskSummary(g.Key, g.Sum(e => e.Points), g.Max(e => e.OccurredAt)))
-                .OrderByDescending(r => r.Score)
+                .Select(g => new
+                {
+                    IpAddress = g.Key,
+                    Score = g.Sum(e => e.Points),
+                    LastOccurredAt = g.Max(e => e.OccurredAt)
+                })
+                .OrderByDescending(x => x.Score)
+                .ThenBy(x => x.IpAddress)
                 .Take(take)
+                .Select(x => new RiskSummary(
+                    x.IpAddress,
+                    x.Score,
+                    x.LastOccurredAt))
                 .ToListAsync(ct);
         }
 
         public async Task<SecuritySummary> GetSummaryAsync(CancellationToken ct = default)
         {
             var since = DateTimeOffset.UtcNow.AddHours(-24);
-            var total = await _db.SecurityEvents.AsNoTracking().CountAsync(e => e.OccurredAt >= since, ct);
-            var blocked = await _db.SecurityEvents.AsNoTracking().CountAsync(e => e.OccurredAt >= since && e.Blocked, ct);
-            return new SecuritySummary(total, blocked);
+
+            // Both counts in one query: one scan of the last 24 hours instead of two
+            var counts = await _db.SecurityEvents.AsNoTracking()
+                .Where(e => e.OccurredAt >= since)
+                .GroupBy(_ => 1)
+                .Select(g => new { Total = g.Count(), Blocked = g.Sum(e => e.Blocked ? 1 : 0) })
+                .FirstOrDefaultAsync(ct);
+
+            return new SecuritySummary(counts?.Total ?? 0, counts?.Blocked ?? 0);
         }
     }
 }

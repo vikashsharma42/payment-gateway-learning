@@ -9,21 +9,24 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
-    // Every restaurant, open or closed, one page at a time
+    // Every restaurant, open or closed, in a table with search, sorting and paging
     public class IndexModel : AppPageModel
     {
-        private readonly IReservationService _reservations;
+        private readonly IRestaurantAdminService _admin;
 
-        public IndexModel(IReservationService reservations)
+        public IndexModel(IRestaurantAdminService admin)
         {
-            _reservations = reservations;
+            _admin = admin;
         }
 
         public PagedResult<Restaurant> Restaurants { get; private set; }
 
-        public async Task OnGetAsync([FromQuery] PageQuery query, CancellationToken ct)
+        public RestaurantListQuery Query { get; private set; }
+
+        public async Task OnGetAsync([FromQuery] RestaurantListQuery query, CancellationToken ct)
         {
-            Restaurants = await _reservations.GetRestaurantsPageAsync(query.Page, query.PageSize, openOnly: true, ct);
+            Query = query;
+            Restaurants = await _admin.SearchRestaurantsAsync(query.Search, query.Sort, query.Desc, query.Page, query.PageSize, ct);
         }
     }
 }
