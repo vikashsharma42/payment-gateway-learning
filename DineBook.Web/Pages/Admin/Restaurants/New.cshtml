@@ -10,9 +10,6 @@
     var amenityGroup = new DineBook.Web.Models.CheckGroup("Amenities", "Input.Amenities",
         "Tick what the place offers. Optional.",
         DineBook.Domain.ValueObjects.RestaurantFeatures.Amenities, Model.Input.Amenities);
-    var paymentGroup = new DineBook.Web.Models.CheckGroup("Payment methods", "Input.PaymentMethods",
-        "Tick how guests can pay at the restaurant. Choose at least one.",
-        DineBook.Domain.ValueObjects.RestaurantFeatures.PaymentMethods, Model.Input.PaymentMethods);
 }
 
 <div class="wz-page">
@@ -105,7 +102,6 @@
 
                 <div id="wz-cuisines" class="wz-anchor"><partial name="_CheckGroup" model="cuisineGroup" /></div>
                 <div id="wz-amenities" class="wz-anchor"><partial name="_CheckGroup" model="amenityGroup" /></div>
-                <div id="wz-payments" class="wz-anchor"><partial name="_CheckGroup" model="paymentGroup" /></div>
 
                 <fieldset class="mb-3">
                     <legend class="form-label fs-6 mb-1">Cashfree payment account</legend>
@@ -186,10 +182,6 @@
                         <a class="wz-feature" href="#wz-amenities">
                             <span class="wz-feature-icon">@Icons.Svg("star", 20)</span>
                             <span><strong>Amenities</strong><small data-summary="Input.Amenities">What's available at your place?</small></span>
-                        </a>
-                        <a class="wz-feature" href="#wz-payments">
-                            <span class="wz-feature-icon">@Icons.Svg("card", 20)</span>
-                            <span><strong>Payment Methods</strong><small data-summary="Input.PaymentMethods">How guests can pay</small></span>
                         </a>
                     </div>
                 </aside>

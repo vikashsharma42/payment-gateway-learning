@@ -1,4 +1,5 @@
 using DineBook.Domain.Abstractions;
+using System;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using System.Collections.Generic;
@@ -6,7 +7,7 @@ using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
-    public class LocationSetting : Entity
+    public class LocationSetting : Entity, IAuditableEntity
     {
         private readonly List<LocationTableSize> _tableSizes = [];
         private readonly List<LocationDepositRule> _depositRules = [];
@@ -23,6 +24,14 @@ namespace DineBook.Domain.Entities
         }
 
         public long LocationId { get; internal set; }
+
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
 
         public int MaxGuestsPerBooking { get; private set; }
 
@@ -92,7 +101,7 @@ namespace DineBook.Domain.Entities
         }
     }
 
-    public class LocationTableSize : Entity
+    public class LocationTableSize : Entity, IAuditableEntity
     {
         private LocationTableSize()
         {
@@ -111,12 +120,20 @@ namespace DineBook.Domain.Entities
 
         public int Seats { get; private set; }
 
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
+
         public decimal MinimumFoodOrder { get; private set; }
 
         public virtual LocationSetting LocationSetting { get; private set; }
     }
 
-    public class LocationDepositRule : Entity
+    public class LocationDepositRule : Entity, IAuditableEntity
     {
         private LocationDepositRule()
         {
@@ -137,6 +154,14 @@ namespace DineBook.Domain.Entities
         public long LocationSettingId { get; internal set; }
 
         public ReservationKind Kind { get; private set; }
+
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
 
         public int MinGuests { get; private set; }
 

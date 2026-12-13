@@ -69,7 +69,6 @@ namespace DineBook.Domain.Entities
 
         public string Amenities { get; private set; }
 
-        public string PaymentMethods { get; private set; }
 
         public string CashfreeEnvironment { get; private set; }
 
@@ -112,6 +111,9 @@ namespace DineBook.Domain.Entities
 
         private readonly List<MenuItem> _menuItems = [];
         public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
+
+        private readonly List<Orders> _orders = [];
+        public virtual IReadOnlyCollection<Orders> Orders => _orders.AsReadOnly();
 
         private readonly List<Reservation> _reservations = [];
         public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
@@ -156,17 +158,14 @@ namespace DineBook.Domain.Entities
             CashfreeEnvironment = environment;
         }
 
-        public void SetFeatures(IEnumerable<string> cuisines, IEnumerable<string> amenities, IEnumerable<string> paymentMethods)
+        public void SetFeatures(IEnumerable<string> cuisines, IEnumerable<string> amenities)
         {
             var cuisineText = RestaurantFeatures.Join(cuisines, RestaurantFeatures.Cuisines, "cuisines", RestaurantFeatures.CuisinesMaxLength);
             DomainValidation<bool>.Ensure(cuisineText.Length > 0).IsTrue("Choose at least one cuisine.");
 
-            var payments = RestaurantFeatures.Join(paymentMethods, RestaurantFeatures.PaymentMethods, "payment methods", RestaurantFeatures.PaymentMethodsMaxLength);
-            DomainValidation<bool>.Ensure(payments.Length > 0).IsTrue("Choose at least one payment method.");
 
             Cuisines = cuisineText;
             Amenities = RestaurantFeatures.Join(amenities, RestaurantFeatures.Amenities, "amenities", RestaurantFeatures.AmenitiesMaxLength);
-            PaymentMethods = payments;
         }
 
         public void UpdateDetails(string phone, string description, string email = null)
@@ -214,9 +213,9 @@ namespace DineBook.Domain.Entities
             Name = name.Trim();
         }
 
-        public void UpdateLocationContact(long locationId, string phone, string email)
+        public void UpdateLocationContact(Location location, string phone, string email)
         {
-            var location = FindLocation(locationId);
+            EnsureLocation(location);
             location.UpdateContact(location.Address, phone, email);
         }
 
@@ -271,7 +270,6 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<Location>.Ensure(location).IsNotNull();
 
-            location.RestaurantId = Id;
             location.SetSlug(UniqueLocationSlug(location.Slug, excludeLocationId: null));
             _locations.Add(location);
 
@@ -289,31 +287,31 @@ namespace DineBook.Domain.Entities
             location.ApplyBookingPolicy(policy);
         }
 
-        public void ChangeLocationSlug(long locationId, string slug)
+        public void ChangeLocationSlug(Location location, string slug)
         {
-            var location = FindLocation(locationId);
+            EnsureLocation(location);
             DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The location URL is not valid.");
             DomainValidation<bool>.Ensure(
-                _locations.Any(l => l.Id != locationId && string.Equals(l.Slug, slug, StringComparison.Ordinal)) == false)
+                _locations.Any(l => !ReferenceEquals(l, location) && string.Equals(l.Slug, slug, StringComparison.Ordinal)) == false)
                 .IsTrue("Another location of this restaurant already uses this URL.");
 
             location.SetSlug(slug);
         }
 
-        public void SetDefaultLocation(long locationId)
+        public void SetDefaultLocation(Location location)
         {
-            var location = FindLocation(locationId);
+            EnsureLocation(location);
             DomainValidation<bool>.Ensure(location.IsActive).IsTrue("Open the location before making it the default.");
 
             foreach (var other in _locations)
             {
-                other.SetDefault(other.Id == location.Id);
+                other.SetDefault(ReferenceEquals(other, location));
             }
         }
 
-        public void SetLocationActive(long locationId, bool active)
+        public void SetLocationActive(Location location, bool active)
         {
-            var location = FindLocation(locationId);
+            EnsureLocation(location);
 
             if (active)
             {
@@ -331,151 +329,154 @@ namespace DineBook.Domain.Entities
         }
 
         public string LocationSlugFor(Reservation reservation) =>
-            Locations.FirstOrDefault(l => l.Id == reservation?.Table?.LocationId)?.Slug;
+            Locations.FirstOrDefault(l => l.Tables.Any(t => ReferenceEquals(t, reservation?.Table)))?.Slug;
 
-        public IReadOnlyList<Table> TablesAt(long locationId) =>
-            _tables.Where(t => t.LocationId == locationId).ToList();
-
-        public void AddMenuCategory(long locationId, MenuCategory menuCategory)
+        public IReadOnlyList<Table> TablesAt(Location location)
         {
-            DomainValidation<MenuCategory>.Ensure(menuCategory).IsNotNull();
+            EnsureLocation(location);
 
-            var location = FindLocation(locationId);
+            return location.Tables.ToList();
+        }
+
+        public void AddMenuCategory(Location location, MenuCategory menuCategory)
+        {
+            EnsureLocation(location);
+            DomainValidation<MenuCategory>.Ensure(menuCategory).IsNotNull();
             DomainValidation<bool>.Ensure(
-                _menuCategories.Any(c => c.LocationId == location.Id && string.Equals(c.Name, menuCategory.Name, StringComparison.OrdinalIgnoreCase)))
+                _menuCategories.Any(c => ReferenceEquals(c.Location, location) && string.Equals(c.Name, menuCategory.Name, StringComparison.OrdinalIgnoreCase)))
                 .IsFalse("This location already has a category with this name.");
 
-            menuCategory.RestaurantId = Id;
-            menuCategory.LocationId = location.Id;
+            location.AddMenuCategory(menuCategory);
             _menuCategories.Add(menuCategory);
         }
 
-        public void AddTable(long locationId, Table table)
+        public void AddTable(Location location, Table table)
         {
+            EnsureLocation(location);
             DomainValidation<Table>.Ensure(table).IsNotNull();
-
-            var location = _locations.FirstOrDefault(l => l.Id == locationId)
-                ?? throw new DomainException("Location not found.");
 
             var policy = location.GetBookingPolicy();
             DomainValidation<bool>.Ensure(policy.AllowsTable(table.IsPrivateDining, table.Capacity)).IsTrue(policy.TableRule);
-
             DomainValidation<bool>.Ensure(
-                _tables.Any(t => t.LocationId == location.Id && string.Equals(t.Label, table.Label, StringComparison.OrdinalIgnoreCase)))
+                location.Tables.Any(t => string.Equals(t.Label, table.Label, StringComparison.OrdinalIgnoreCase)))
                 .IsFalse("A table with this label already exists at this location.");
 
-            table.RestaurantId = Id;
-            table.AssignLocation(location);
-            _tables.Add(table);
             location.AddTable(table);
+            _tables.Add(table);
         }
 
-        public void MoveMenuItem(long menuItemId, long menuCategoryId)
-        {
-            var item = _menuItems.FirstOrDefault(i => i.Id == menuItemId)
-                ?? throw new DomainException("Menu item not found.");
-            var target = _menuCategories.FirstOrDefault(c => c.Id == menuCategoryId)
-                ?? throw new DomainException("Menu category not found.");
-
-            DomainValidation<bool>.Ensure(item.IsDeleted).IsFalse("A removed menu item cannot be moved.");
-            DomainValidation<bool>.Ensure(target.LocationId == item.LocationId).IsTrue("A dish can only move to a category of its own location's menu.");
-
-            var current = _menuCategories.FirstOrDefault(c => c.Id == item.MenuCategoryId);
-            current?.RemoveMenuItem(item);
-
-            item.MenuCategoryId = target.Id;
-            target.AddMenuItem(item);
-        }
-
-        public void AddMenuItem(long locationId, long? menuCategoryId, MenuItem menuItem)
+        public void MoveMenuItem(MenuItem menuItem, MenuCategory targetCategory)
         {
             DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
+            DomainValidation<MenuCategory>.Ensure(targetCategory).IsNotNull();
+            DomainValidation<bool>.Ensure(menuItem.IsDeleted).IsFalse("A removed menu item cannot be moved.");
+            DomainValidation<bool>.Ensure(ReferenceEquals(targetCategory.Location, menuItem.Location)).IsTrue("A dish can only move to a category of its own location's menu.");
 
-            var location = FindLocation(locationId);
+            var current = _menuCategories.FirstOrDefault(c => c.MenuItems.Any(i => ReferenceEquals(i, menuItem)));
+            current?.RemoveMenuItem(menuItem);
 
-            menuItem.RestaurantId = Id;
-            menuItem.LocationId = location.Id;
+            targetCategory.AddMenuItem(menuItem);
+        }
 
-            if (menuCategoryId is null)
+        public void AddMenuItem(Location location, MenuCategory menuCategory, MenuItem menuItem)
+        {
+            EnsureLocation(location);
+            DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
+
+            location.AddMenuItem(menuItem);
+
+            if (menuCategory is null)
             {
-                menuItem.MenuCategoryId = null;
                 menuItem.SetCategoryName(string.Empty);
             }
             else
             {
-                var category = _menuCategories.FirstOrDefault(c => c.Id == menuCategoryId.Value && c.LocationId == location.Id)
-                    ?? throw new DomainException("Menu category not found.");
+                DomainValidation<bool>.Ensure(ReferenceEquals(menuCategory.Location, location))
+                    .IsTrue("Menu category not found.");
 
-                menuItem.MenuCategoryId = category.Id;
-                category.AddMenuItem(menuItem);
+                menuCategory.AddMenuItem(menuItem);
             }
 
             _menuItems.Add(menuItem);
         }
 
-        public void AddReservation(IEnumerable<long> tableIds, Reservation reservation)
+        public void AddOrder(Orders order)
+        {
+            DomainValidation<Orders>.Ensure(order).IsNotNull();
+
+            _orders.Add(order);
+        }
+
+        public void AddReservation(IEnumerable<Table> tables, Reservation reservation, ApplicationUser customer)
         {
             DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
 
-            var tables = tableIds.Select(id => _tables.FirstOrDefault(t => t.Id == id)
-                ?? throw new DomainException("Table not found.")).ToList();
+            var held = tables?.ToList() ?? new List<Table>();
+            DomainValidation<bool>.Ensure(held.Count > 0).IsTrue("A booking needs at least one table.");
+            DomainValidation<bool>.Ensure(held.All(t => t.IsActive)).IsTrue("This table is out of service.");
+            var tableLocation = LocationOf(held[0]);
+            DomainValidation<bool>.Ensure(held.All(t => ReferenceEquals(LocationOf(t), tableLocation))).IsTrue("Tables for one booking must be at the same location.");
+            DomainValidation<bool>.Ensure(held.Sum(t => t.Capacity) >= reservation.Guests).IsTrue("Those tables cannot seat this party.");
 
-            DomainValidation<bool>.Ensure(tables.Count > 0).IsTrue("A booking needs at least one table.");
-            DomainValidation<bool>.Ensure(tables.All(t => t.IsActive)).IsTrue("This table is out of service.");
-            DomainValidation<bool>.Ensure(tables.All(t => t.LocationId == tables[0].LocationId)).IsTrue("Tables for one booking must be at the same location.");
-            DomainValidation<bool>.Ensure(tables.Sum(t => t.Capacity) >= reservation.Guests).IsTrue("Those tables cannot seat this party.");
-
-            var bookingPolicy = FindLocation(tables[0].LocationId).GetBookingPolicy();
+            var bookingPolicy = tableLocation.GetBookingPolicy();
             bookingPolicy.EnsureGuests(reservation.Guests);
             DomainValidation<bool>.Ensure(reservation.Kind == bookingPolicy.KindFor(reservation.Guests))
                 .IsTrue("The party type of this booking does not match the limits of its location.");
-            DomainValidation<bool>.Ensure(reservation.Customer?.RestaurantId == Id)
+            DomainValidation<bool>.Ensure(customer?.RestaurantId == Id)
                 .IsTrue("You can only book at restaurants you are registered with.");
 
-            reservation.RestaurantId = Id;
-            reservation.HoldTables(tables, bookingPolicy.MinimumFoodOrderFor(tables, reservation.Guests));
+            reservation.HoldTables(held, bookingPolicy.MinimumFoodOrderFor(held, reservation.Guests));
             _reservations.Add(reservation);
         }
 
-        public void ChangeTableCapacity(long tableId, int capacity)
+        public void ChangeTableCapacity(Table table, int capacity)
         {
-            var table = _tables.FirstOrDefault(t => t.Id == tableId)
-                ?? throw new DomainException("Table not found.");
-            var location = FindLocation(table.LocationId);
+            EnsureTable(table);
 
-            var policy = location.GetBookingPolicy();
+            var policy = LocationOf(table).GetBookingPolicy();
             DomainValidation<bool>.Ensure(policy.AllowsTable(table.IsPrivateDining, capacity)).IsTrue(policy.TableRule);
 
             table.ChangeCapacity(capacity);
         }
 
-        public void SetTablePrivateDining(long tableId, bool isPrivateDining)
+        public void SetTablePrivateDining(Table table, bool isPrivateDining)
         {
-            var table = _tables.FirstOrDefault(t => t.Id == tableId)
-                ?? throw new DomainException("Table not found.");
+            EnsureTable(table);
 
-            var policy = FindLocation(table.LocationId).GetBookingPolicy();
+            var policy = LocationOf(table).GetBookingPolicy();
             DomainValidation<bool>.Ensure(policy.AllowsTable(isPrivateDining, table.Capacity))
                 .IsTrue($"A table seating {table.Capacity} does not fit that kind of table here. {policy.TableRule}");
 
             table.SetPrivateDining(isPrivateDining);
         }
 
-        public void SetLocationBookingPolicy(long locationId, LocationBookingPolicy policy)
+        public void SetLocationBookingPolicy(Location location, LocationBookingPolicy policy)
         {
-            var location = FindLocation(locationId);
+            EnsureLocation(location);
             DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
 
-            var stranded = _tables.FirstOrDefault(t => t.LocationId == locationId && !policy.AllowsTable(t.IsPrivateDining, t.Capacity));
+            var stranded = location.Tables.FirstOrDefault(t => !policy.AllowsTable(t.IsPrivateDining, t.Capacity));
             DomainValidation<bool>.Ensure(stranded is null)
                 .IsTrue(stranded is null ? string.Empty : $"Table {stranded.Label} seats {stranded.Capacity}, which these settings do not allow. Change its seats first.");
 
             location.ApplyBookingPolicy(policy);
         }
 
-        private Location FindLocation(long locationId) =>
-            _locations.FirstOrDefault(l => l.Id == locationId)
-            ?? throw new DomainException("Location not found.");
+        private void EnsureLocation(Location location)
+        {
+            DomainValidation<Location>.Ensure(location).IsNotNull();
+            DomainValidation<bool>.Ensure(_locations.Any(l => ReferenceEquals(l, location))).IsTrue("Location not found.");
+        }
+
+        private Location LocationOf(Table table) =>
+            _locations.FirstOrDefault(l => l.Tables.Any(t => ReferenceEquals(t, table)))
+            ?? throw new DomainException("Table not found.");
+
+        private void EnsureTable(Table table)
+        {
+            DomainValidation<Table>.Ensure(table).IsNotNull();
+            LocationOf(table);
+        }
 
         private string UniqueLocationSlug(string baseSlug, long? excludeLocationId)
         {

@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<MenuCategory> builder)
         {
             builder.ToTable(nameof(MenuCategory));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.CreatedBy).IsRequired();
             builder.Property(x => x.UpdatedBy).IsRequired();
 
@@ -20,7 +21,7 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // A category is on one location's menu. Deleting a location is blocked while it has menu categories.
             builder.HasOne(x => x.Location)
-                .WithMany()
+                .WithMany(l => l.MenuCategories)
                 .HasForeignKey(x => x.LocationId)
                 .OnDelete(DeleteBehavior.Restrict);
 

@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<ApplicationUser> builder)
         {
             builder.ToTable(nameof(ApplicationUser));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.CreatedBy).IsRequired();
             builder.Property(x => x.UpdatedBy).IsRequired();
             builder.Property(x => x.Role).HasConversion<string>().HasMaxLength(20).IsRequired();

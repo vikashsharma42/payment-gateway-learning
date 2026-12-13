@@ -42,7 +42,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     Input.SystemAccessFee, locationPhone, Slug: null, LocationSlug: null,
                     Input.TaxType, IsOpen: Input.IsOpen, Helpers.BookingPolicyText.ParseTables(Input.TablesText),
                     Helpers.BookingPolicyText.ParseMenu(Input.MenuText), Input.Cuisines,
-                    Input.Amenities, Input.PaymentMethods,
+                    Input.Amenities,
                     new PaymentAccountRequest(Input.CashfreeEnvironment,
                         Input.CashfreeSandboxAppId, Input.CashfreeSandboxSecretKey,
                         Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);

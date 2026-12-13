@@ -210,7 +210,7 @@ namespace DineBook.Application.Services
                 return ToResult(existing);
             }
 
-            var reservation = await _db.Reservations.AsNoTracking()
+            var reservation = await _db.Reservations
                 .Include(r => r.Customer)
                 .FirstOrDefaultAsync(r => r.Id == reservationId, ct)
                 ?? throw new DomainException("Booking not found.");
@@ -259,13 +259,14 @@ namespace DineBook.Application.Services
             // The row is saved BEFORE Cashfree hears about the order, so no order can exist without a row
             var gatewayOrderId = $"dep_{Guid.NewGuid():N}";
             var payment = new Payment(
-                reservation.Id,
+                reservation,
                 Money.Create(reservation.DepositAmount, Money.DefaultCurrency),
                 gatewayOrderId,
                 string.Empty,
                 key,
                 customerEmail);
             payment.UseGatewayEnvironment(await ActiveEnvironmentAsync(reservation.RestaurantId, ct));
+            reservation.AddPayment(payment);
             _db.Payments.Add(payment);
             await _db.SaveChangesAsync(ct);
 
@@ -522,7 +523,7 @@ namespace DineBook.Application.Services
 
         private async Task SettleUnderLockAsync(Guid orderPublicId, long customerId, CancellationToken ct)
         {
-            var order = await _db.Orders.AsNoTracking().IgnoreQueryFilters()
+            var order = await _db.Orders.IgnoreQueryFilters()
                 .Include(o => o.Items)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant)
@@ -558,6 +559,8 @@ namespace DineBook.Application.Services
                 order, Money.Create(0m, Money.DefaultCurrency), $"adv_{key}", "booking-advance",
                 $"idem_{key}", order.Reservation.Customer.Email, credit);
 
+            order.AddPayment(payment);
+            order.Reservation.AddPayment(payment);
             _db.Payments.Add(payment);
             payment.MarkAsPaid();
             payment.RecordGatewayDetails(null, "Booking advance");
@@ -838,7 +841,7 @@ namespace DineBook.Application.Services
                 return ToResult(existing);
             }
 
-            var order = await _db.Orders.AsNoTracking()
+            var order = await _db.Orders
                 .Include(o => o.Items)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant)
@@ -896,6 +899,8 @@ namespace DineBook.Application.Services
                 var cashfreeOrderId = $"cust_{Guid.NewGuid():N}";
                 var duePayment = new Payment(order, due, cashfreeOrderId, string.Empty, key, customerEmail, credit);
                 duePayment.UseGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
+                order.AddPayment(duePayment);
+                order.Reservation.AddPayment(duePayment);
                 _db.Payments.Add(duePayment);
                 await _db.SaveChangesAsync(ct);
 
@@ -910,6 +915,8 @@ namespace DineBook.Application.Services
 
             // The booking advance covers the whole order: nothing is sent to the gateway
             var advancePayment = new Payment(order, due, $"adv_{Guid.NewGuid():N}", "booking-advance", key, customerEmail, credit);
+            order.AddPayment(advancePayment);
+            order.Reservation.AddPayment(advancePayment);
             _db.Payments.Add(advancePayment);
             await _db.SaveChangesAsync(ct);
 

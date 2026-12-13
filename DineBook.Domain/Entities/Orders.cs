@@ -20,9 +20,9 @@ namespace DineBook.Domain.Entities
 
         public Guid PublicId { get; private set; }
 
-        public long ReservationId { get; internal set; }
+        public long ReservationId { get; private set; }
 
-        public long RestaurantId { get; internal set; }
+        public long RestaurantId { get; private set; }
 
         public OrderStatus Status { get; private set; }
 
@@ -52,6 +52,13 @@ namespace DineBook.Domain.Entities
             .Where(p => p.Status == PaymentStatus.Paid)
             .Sum(p => p.Amount.Amount + p.AdvanceApplied);
 
+        public void AddPayment(Payment payment)
+        {
+            DomainValidation<Payment>.Ensure(payment).IsNotNull();
+
+            _payments.Add(payment);
+        }
+
         public Money Total() => _items.Aggregate(Money.Zero(), (sum, item) => sum.Add(item.LineTotal()));
 
         public decimal BalanceDueFor(Restaurant restaurant) =>
@@ -67,9 +74,6 @@ namespace DineBook.Domain.Entities
         public void AddOrderItem(MenuItem menuItem, int quantity)
         {
             DomainValidation<MenuItem>.Ensure(menuItem, "Item").IsNotNull();
-            DomainValidation<long>.Ensure(RestaurantId, nameof(RestaurantId)).IsGreaterThan(0, "Attach the order to a booking first.");
-
-            DomainValidation<long>.Ensure(menuItem.RestaurantId, nameof(menuItem)).IsEqualTo(RestaurantId);
             DomainValidation<bool>.Ensure(menuItem.IsAvailable).IsTrue($"{menuItem.Name} is not available right now.");
             DomainValidation<bool>.Ensure(menuItem.IsDeleted).IsFalse($"{menuItem.Name} is no longer on the menu.");
             DomainValidation<bool>.Ensure(_items.Any(i => i.MenuItemId == menuItem.Id)).IsFalse("Each item can appear only once in an order.");
@@ -77,8 +81,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<int>.Ensure(_items.Count).IsLessThanOrEqualTo(29, "An order can have at most 30 different items.");
 
             var item = new OrderItem(menuItem.Name, menuItem.Price, quantity, menuItem.ImageUrl, menuItem.Category);
-            item.MenuItemId = menuItem.Id;
-            item.OrderId = Id;
+            menuItem.AddOrderItem(item);
             _items.Add(item);
         }
 

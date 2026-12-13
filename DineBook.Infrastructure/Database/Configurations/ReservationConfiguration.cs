@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Reservation> builder)
         {
             builder.ToTable(nameof(Reservation));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.SpecialRequests).HasMaxLength(200).IsRequired();
             builder.Property(x => x.CreatedBy).IsRequired();
             builder.Property(x => x.UpdatedBy).IsRequired();
@@ -38,12 +39,12 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // The guest is a customer account. Name, phone and email are read from it.
             builder.HasOne(x => x.Customer)
-               .WithMany()
+               .WithMany(c => c.Reservations)
                .HasForeignKey(x => x.ApplicationUserId)
                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Table)
-                .WithMany()
+                .WithMany(t => t.Reservations)
                 .HasForeignKey(x => x.TableId)
                 .OnDelete(DeleteBehavior.Restrict);
 

@@ -111,7 +111,7 @@ namespace DineBook.Application.Services
             restaurant.SetOwnerName(request.OwnerName);
             restaurant.UpdateDetails(request.Phone, request.Description, request.Email);
             restaurant.UpdateCharges(request.TaxPercent ?? Restaurant.DefaultTaxPercent, request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee);
-            restaurant.SetFeatures(request.Cuisines, request.Amenities, request.PaymentMethods);
+            restaurant.SetFeatures(request.Cuisines, request.Amenities);
             ApplyPaymentAccount(restaurant, request.PaymentAccount);
 
             var address = CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode);
@@ -124,10 +124,10 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
 
             // The location has its id now: add its tables, then its menu (categories first, so the dishes can point at them)
-            var locationId = restaurant.Locations.Single().Id;
+            var location = restaurant.Locations.Single();
 
             foreach (var table in request.Tables)
-                restaurant.AddTable(locationId, new Table(table.Label, table.Capacity, table.IsPrivateDining));
+                restaurant.AddTable(location, new Table(table.Label, table.Capacity, table.IsPrivateDining));
             await _db.SaveChangesAsync(ct);
 
             var dishes = request.Menu ?? Array.Empty<NewMenuDishRequest>();
@@ -136,16 +136,17 @@ namespace DineBook.Application.Services
                 .Where(c => c.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase);
             foreach (var categoryName in categoryNames)
-                restaurant.AddMenuCategory(locationId, new MenuCategory(categoryName));
+                restaurant.AddMenuCategory(location, new MenuCategory(categoryName));
             await _db.SaveChangesAsync(ct);
 
             foreach (var dish in dishes)
             {
                 var categoryName = (dish.Category ?? string.Empty).Trim();
-                long? categoryId = categoryName.Length == 0
+                var category = categoryName.Length == 0
                     ? null
-                    : restaurant.MenuCategories.First(c => string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase)).Id;
-                restaurant.AddMenuItem(locationId, categoryId, new MenuItem(dish.Name, dish.Description, dish.Price));
+                    : restaurant.MenuCategories.First(c => ReferenceEquals(c.Location, location)
+                        && string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase));
+                restaurant.AddMenuItem(location, category, new MenuItem(dish.Name, dish.Description, dish.Price));
             }
             await _db.SaveChangesAsync(ct);
 
@@ -220,14 +221,14 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            restaurant.SetLocationActive(locationId, active);
+            restaurant.SetLocationActive(RequireLocation(restaurant, locationId), active);
             await _db.SaveChangesAsync(ct);
         }
 
         public async Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default)
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
-            restaurant.UpdateLocationContact(locationId, phone, email);
+            restaurant.UpdateLocationContact(RequireLocation(restaurant, locationId), phone, email);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -264,7 +265,7 @@ namespace DineBook.Application.Services
 
             // The domain checks the location, the label and the capacity
             var table = new Table(label, capacity);
-            restaurant.AddTable(locationId, table);
+            restaurant.AddTable(RequireLocation(restaurant, locationId), table);
             await _db.SaveChangesAsync(ct);
 
             return table;
@@ -276,7 +277,7 @@ namespace DineBook.Application.Services
 
             // A private room can seat any number up to the maximum, so it is not limited to the location's table sizes
             var table = new Table(label, capacity, isPrivateDining: true);
-            restaurant.AddTable(locationId, table);
+            restaurant.AddTable(RequireLocation(restaurant, locationId), table);
             await _db.SaveChangesAsync(ct);
 
             return table;
@@ -286,7 +287,7 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            restaurant.SetLocationBookingPolicy(locationId, policy);
+            restaurant.SetLocationBookingPolicy(RequireLocation(restaurant, locationId), policy);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -294,8 +295,9 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            restaurant.SetTablePrivateDining(tableId, isPrivateDining);
-            await EnsureBookingsFitTableAsync(restaurantId, tableId, restaurant.Tables.First(t => t.Id == tableId).Capacity, isPrivateDining, ct);
+            var table = RequireTable(restaurant, tableId);
+            restaurant.SetTablePrivateDining(table, isPrivateDining);
+            await EnsureBookingsFitTableAsync(restaurantId, tableId, table.Capacity, isPrivateDining, ct);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -314,7 +316,7 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            restaurant.SetDefaultLocation(locationId);
+            restaurant.SetDefaultLocation(RequireLocation(restaurant, locationId));
             await _db.SaveChangesAsync(ct);
         }
 
@@ -322,7 +324,7 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            restaurant.ChangeLocationSlug(locationId, slug);
+            restaurant.ChangeLocationSlug(RequireLocation(restaurant, locationId), slug);
             try
             {
                 await _db.SaveChangesAsync(ct);
@@ -338,8 +340,9 @@ namespace DineBook.Application.Services
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
             // The restaurant checks the size against the table's location
-            restaurant.ChangeTableCapacity(tableId, capacity);
-            await EnsureBookingsFitTableAsync(restaurantId, tableId, capacity, restaurant.Tables.First(t => t.Id == tableId).IsPrivateDining, ct);
+            var table = RequireTable(restaurant, tableId);
+            restaurant.ChangeTableCapacity(table, capacity);
+            await EnsureBookingsFitTableAsync(restaurantId, tableId, capacity, table.IsPrivateDining, ct);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -410,7 +413,7 @@ namespace DineBook.Application.Services
             var restaurant = await LoadMenuAsync(restaurantId, ct);
 
             // The domain checks the name, the location and that the name is new there
-            restaurant.AddMenuCategory(locationId, new MenuCategory(name));
+            restaurant.AddMenuCategory(RequireLocation(restaurant, locationId), new MenuCategory(name));
             await _db.SaveChangesAsync(ct);
         }
 
@@ -433,55 +436,44 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadMenuAsync(restaurantId, ct);
 
-            restaurant.MoveMenuItem(menuItemId, categoryId);
+            restaurant.MoveMenuItem(RequireMenuItem(restaurant, menuItemId), RequireCategory(restaurant, categoryId));
             await _db.SaveChangesAsync(ct);
         }
 
         // The restaurant with its locations, categories and dishes, for category changes
         private async Task<Restaurant> LoadMenuAsync(long restaurantId, CancellationToken ct) =>
-            await _db.Restaurants
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
-                .Include(r => r.MenuCategories).ThenInclude(c => c.MenuItems)
-                .Include(r => r.MenuItems)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
-            ?? throw new DomainException("Restaurant not found.");
+            await LoadGraphAsync(restaurantId, ct);
 
         public async Task<MenuItem> AddMenuItemAsync(
             long restaurantId, long locationId, string name, string description, string category, decimal price,
             CancellationToken ct = default)
         {
-            var restaurant = await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules).Include(r => r.MenuCategories)
-                .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
-                ?? throw new DomainException("Restaurant not found.");
+            var restaurant = await LoadGraphAsync(restaurantId, ct);
 
             // The location must be one of this restaurant's (a manager cannot add to another restaurant's location)
-            if (restaurant.Locations.All(l => l.Id != locationId))
-                throw new DomainException("Location not found.");
+            var location = RequireLocation(restaurant, locationId);
 
             // The category is optional. A dish without one is listed under "Other".
             var categoryName = (category ?? string.Empty).Trim();
 
-            long? categoryId = null;
+            MenuCategory menuCategory = null;
             if (categoryName.Length > 0)
             {
-                var menuCategory = restaurant.MenuCategories
-                    .FirstOrDefault(c => c.LocationId == locationId && c.Name == categoryName);
+                menuCategory = restaurant.MenuCategories
+                    .FirstOrDefault(c => ReferenceEquals(c.Location, location) && c.Name == categoryName);
 
                 if (menuCategory is null)
                 {
                     menuCategory = new MenuCategory(categoryName);
-                    restaurant.AddMenuCategory(locationId, menuCategory);
+                    restaurant.AddMenuCategory(location, menuCategory);
 
                     // Saved first so the category has its id
                     await _db.SaveChangesAsync(ct);
                 }
-
-                categoryId = menuCategory.Id;
             }
 
             var item = new MenuItem(name, description, price);
-            restaurant.AddMenuItem(locationId, categoryId, item);
+            restaurant.AddMenuItem(location, menuCategory, item);
             await _db.SaveChangesAsync(ct);
 
             return item;
@@ -507,9 +499,38 @@ namespace DineBook.Application.Services
             Address.Create(street, city, state, country, zipCode);
 
         private async Task<Restaurant> LoadRestaurantAsync(long restaurantId, CancellationToken ct) =>
-            await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules).Include(r => r.Tables)
+            await LoadGraphAsync(restaurantId, ct);
+
+        // The restaurant with its locations (settings, tables), categories and dishes, with the locations loaded
+        // on each category and dish, so the domain can check them
+        private async Task<Restaurant> LoadGraphAsync(long restaurantId, CancellationToken ct) =>
+            await _db.Restaurants
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Locations).ThenInclude(l => l.Tables)
+                .Include(r => r.MenuCategories).ThenInclude(c => c.Location)
+                .Include(r => r.MenuCategories).ThenInclude(c => c.MenuItems).ThenInclude(i => i.Location)
+                .Include(r => r.MenuItems).ThenInclude(i => i.Location)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
             ?? throw new DomainException("Restaurant not found.");
+
+        // Finds an entity that belongs to this restaurant, by id
+        private static Location RequireLocation(Restaurant restaurant, long locationId) =>
+            restaurant.Locations.FirstOrDefault(l => l.Id == locationId)
+            ?? throw new DomainException("Location not found.");
+
+        private static Table RequireTable(Restaurant restaurant, long tableId) =>
+            restaurant.Locations.SelectMany(l => l.Tables).FirstOrDefault(t => t.Id == tableId)
+            ?? throw new DomainException("Table not found.");
+
+        private static MenuCategory RequireCategory(Restaurant restaurant, long categoryId) =>
+            restaurant.MenuCategories.FirstOrDefault(c => c.Id == categoryId)
+            ?? throw new DomainException("Menu category not found.");
+
+        private static MenuItem RequireMenuItem(Restaurant restaurant, long menuItemId) =>
+            restaurant.MenuItems.FirstOrDefault(i => i.Id == menuItemId)
+            ?? throw new DomainException("Menu item not found.");
 
         // Bookings still to come on this table must fit it after the change: their party size, and the kind of room they need.
         // Bookings from the last two days are checked too, because a seated or unfinished party may still be there.

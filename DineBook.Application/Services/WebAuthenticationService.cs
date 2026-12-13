@@ -37,8 +37,8 @@ namespace DineBook.Application.Services
             // The same email can belong to different restaurants, so a restaurant must be named.
             // Admins have no restaurant and are looked up platform-wide.
             var user = restaurantId is null
-                ? await _db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == null, ct)
-                : await _db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == restaurantId.Value, ct);
+                ? await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == null, ct)
+                : await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == restaurantId.Value, ct);
 
             if (user is null)
             {

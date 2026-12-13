@@ -25,26 +25,26 @@ namespace DineBook.Application.Services
 
         public async Task<ApplicationUser> FindProfileAsync(long customerId, CancellationToken ct = default)
         {
-            return await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == customerId, ct);
+            return await _db.ApplicationUsers.AsNoTracking().FirstOrDefaultAsync(u => u.Id == customerId, ct);
         }
 
         public async Task<ApplicationUser> GetProfileAsync(long customerId, CancellationToken ct = default)
         {
-            return await _db.Users.AsNoTracking()
+            return await _db.ApplicationUsers.AsNoTracking()
                 .FirstOrDefaultAsync(u => u.Id == customerId && u.Role == UserRole.Customer, ct)
                 ?? throw new DomainException("Account not found. Please sign in again.");
         }
 
         public async Task UpdateProfileAsync(long customerId, string firstName, string lastName, Country countryCode, string phone, CancellationToken ct = default)
         {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == customerId && u.Role == UserRole.Customer, ct)
+            var user = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == customerId && u.Role == UserRole.Customer, ct)
                 ?? throw new DomainException("Account not found. Please sign in again.");
 
             // The domain validates and normalizes the name and phone
             user.UpdateProfile(firstName, lastName, countryCode, phone);
 
             // Phone is unique per restaurant, so another account at the same restaurant cannot use it
-            var phoneTaken = await _db.Users.AnyAsync(
+            var phoneTaken = await _db.ApplicationUsers.AnyAsync(
                 u => u.Id != user.Id && u.RestaurantId == user.RestaurantId && u.Phone == user.Phone, ct);
             if (phoneTaken)
                 throw new DomainException("An account already exists for this phone number at this restaurant.");

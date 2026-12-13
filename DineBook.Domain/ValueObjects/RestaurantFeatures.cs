@@ -6,7 +6,7 @@ using System.Linq;
 namespace DineBook.Domain.ValueObjects
 {
     // The choices an owner ticks when creating a restaurant. The lists live here, and the wizard reads them.
-    // Each restaurant stores its choices as one comma-separated text column (Cuisines, Amenities, PaymentMethods).
+    // Each restaurant stores its choices as one comma-separated text column (Cuisines, Amenities).
     // The database only limits the length; the list and the rules are checked here.
     public static class RestaurantFeatures
     {
@@ -14,7 +14,6 @@ namespace DineBook.Domain.ValueObjects
 
         public const int CuisinesMaxLength = 300;
         public const int AmenitiesMaxLength = 500;
-        public const int PaymentMethodsMaxLength = 200;
 
         public static readonly IReadOnlyList<string> Cuisines = new[]
         {
@@ -26,11 +25,6 @@ namespace DineBook.Domain.ValueObjects
         {
             "Parking", "Wheelchair access", "Wi-Fi", "Outdoor seating", "Live music",
             "Pet friendly", "Kids area", "Bar", "Air conditioning",
-        };
-
-        public static readonly IReadOnlyList<string> PaymentMethods = new[]
-        {
-            "Cash", "Credit or debit card", "UPI", "Net banking", "Wallet",
         };
 
         // Checks each chosen value against its list, removes duplicates, and returns the stored text (in list spelling)

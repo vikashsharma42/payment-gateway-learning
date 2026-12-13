@@ -42,7 +42,7 @@ namespace DineBook.Application.Services
             var phone = ApplicationUser.NormalizePhone(request.Phone);
 
             // Phone is unique per restaurant, so the same number can register at another restaurant
-            if (await _db.Users.AnyAsync(u => u.RestaurantId == request.RestaurantId && u.Phone == phone, ct))
+            if (await _db.ApplicationUsers.AnyAsync(u => u.RestaurantId == request.RestaurantId && u.Phone == phone, ct))
                 throw new DomainException("An account already exists for this phone number at this restaurant.");
 
             var user = new ApplicationUser(
@@ -55,7 +55,7 @@ namespace DineBook.Application.Services
                 phone,
                 request.RestaurantId);
 
-            _db.Users.Add(user);
+            _db.ApplicationUsers.Add(user);
             await SaveAsync(ct);
 
             return user;
@@ -89,7 +89,7 @@ namespace DineBook.Application.Services
                 phone: null,
                 restaurantId);
 
-            _db.Users.Add(user);
+            _db.ApplicationUsers.Add(user);
             await SaveAsync(ct);
 
             return user;
@@ -99,7 +99,7 @@ namespace DineBook.Application.Services
         {
             var term = (search ?? string.Empty).Trim();
 
-            var query = _db.Users.AsNoTracking().AsQueryable();
+            var query = _db.ApplicationUsers.AsNoTracking().AsQueryable();
             if (term.Length > 0)
             {
                 query = query.Where(u =>
@@ -128,7 +128,7 @@ namespace DineBook.Application.Services
 
         public async Task SetUserActiveAsync(long userId, bool isActive, CancellationToken ct = default)
         {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct)
+            var user = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == userId, ct)
                 ?? throw new DomainException("User not found.");
 
             if (isActive)
@@ -148,8 +148,8 @@ namespace DineBook.Application.Services
         // Email is unique per restaurant. Admins (no restaurant) are checked against other admins only.
         private Task<bool> EmailTakenAsync(string email, long? restaurantId, CancellationToken ct) =>
             restaurantId is null
-                ? _db.Users.AnyAsync(u => u.Email == email && u.RestaurantId == null, ct)
-                : _db.Users.AnyAsync(u => u.Email == email && u.RestaurantId == restaurantId.Value, ct);
+                ? _db.ApplicationUsers.AnyAsync(u => u.Email == email && u.RestaurantId == null, ct)
+                : _db.ApplicationUsers.AnyAsync(u => u.Email == email && u.RestaurantId == restaurantId.Value, ct);
 
         // A concurrent sign-up can take the same email or phone between the check and the save
         private async Task SaveAsync(CancellationToken ct)

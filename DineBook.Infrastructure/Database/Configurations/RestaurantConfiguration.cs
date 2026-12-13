@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Restaurant> builder)
         {
             builder.ToTable(nameof(Restaurant));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.Phone).HasMaxLength(15).IsRequired();
             builder.Property(x => x.Description).HasMaxLength(500).IsRequired();
             builder.Property(x => x.Email).HasMaxLength(254).IsRequired();
@@ -20,7 +21,6 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.OwnerName).HasMaxLength(150);
             builder.Property(x => x.Cuisines).HasMaxLength(300).IsRequired();
             builder.Property(x => x.Amenities).HasMaxLength(500).IsRequired();
-            builder.Property(x => x.PaymentMethods).HasMaxLength(200).IsRequired();
             builder.Property(x => x.CashfreeSandboxAppId).HasMaxLength(100).IsRequired();
             builder.Property(x => x.CashfreeSandboxSecretKeyEncrypted).HasMaxLength(500).IsRequired();
             builder.Property(x => x.CashfreeProductionAppId).HasMaxLength(100).IsRequired();

@@ -46,8 +46,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<int>.Ensure(maxDepositRetries).IsGreaterThanOrEqualTo(0, "Deposit retries cannot be negative.");
 
             Code = code;
-            Customer = customer;
-            ApplicationUserId = customer.Id;
             Guests = guests;
             StartsAt = startsAt;
             DurationMinutes = durationMinutes;
@@ -81,11 +79,11 @@ namespace DineBook.Domain.Entities
 
         public string ClientRequestId { get; private set; }
 
-        public long RestaurantId { get; internal set; }
+        public long RestaurantId { get; private set; }
 
         public long ApplicationUserId { get; private set; }
 
-        public long TableId { get; internal set; }
+        public long TableId { get; private set; }
 
         public ReservationKind Kind { get; private set; }
 
@@ -133,6 +131,9 @@ namespace DineBook.Domain.Entities
         public IReadOnlyCollection<ReservationTable> HeldTables => _heldTables.AsReadOnly();
 
         public IEnumerable<long> HeldTableIds => _heldTables.Select(h => h.TableId);
+
+        private readonly List<Payment> _payments = [];
+        public IReadOnlyCollection<Payment> Payments => _payments.AsReadOnly();
 
         private readonly List<Orders> _foodOrders = [];
         public IReadOnlyCollection<Orders> FoodOrders => _foodOrders.AsReadOnly();
@@ -223,10 +224,12 @@ namespace DineBook.Domain.Entities
             _heldTables.Clear();
             foreach (var table in tables)
             {
-                _heldTables.Add(new ReservationTable(table));
+                var reservationTable = new ReservationTable(table);
+                _heldTables.Add(reservationTable);
+                table.AddReservationTable(reservationTable);
             }
 
-            TableId = tables[0].Id;
+            tables[0].AddReservation(this);
         }
 
         public void ChangeSpecialRequests(string specialRequests, DateTime nowLocal)
@@ -240,13 +243,18 @@ namespace DineBook.Domain.Entities
         public bool AcceptsFoodOrders(DateTime nowLocal) =>
             (Status == ReservationStatus.Confirmed || Status == ReservationStatus.Seated) && nowLocal < EndsAt;
 
+        public void AddPayment(Payment payment)
+        {
+            DomainValidation<Payment>.Ensure(payment).IsNotNull();
+
+            _payments.Add(payment);
+        }
+
         public void AddFoodOrder(Orders order, DateTime nowLocal)
         {
             DomainValidation<Orders>.Ensure(order, "Order").IsNotNull();
             DomainValidation<bool>.Ensure(AcceptsFoodOrders(nowLocal)).IsTrue("You can order food while your booking is active.");
 
-            order.RestaurantId = RestaurantId;
-            order.ReservationId = Id;
             _foodOrders.Add(order);
         }
 

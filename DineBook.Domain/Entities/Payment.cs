@@ -7,7 +7,7 @@ using System;
 
 namespace DineBook.Domain.Entities
 {
-    public class Payment : Entity, IAuditableEntity
+    public class Payment : AggregateRoot, IAuditableEntity
     {
         private Payment()
         {
@@ -33,8 +33,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(idempotencyKey).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(customerEmail).IsNotNullOrWhiteSpace();
 
-            OrderId = order.Id;
-            ReservationId = order.ReservationId;
             PublicId = Guid.NewGuid();
             Amount = amount;
             AdvanceApplied = advanceApplied;
@@ -46,20 +44,19 @@ namespace DineBook.Domain.Entities
         }
 
         public Payment(
-            long reservationId,
+            Reservation reservation,
             Money amount,
             string gatewayOrderId,
             string paymentSessionId,
             string idempotencyKey,
             string customerEmail)
         {
-            DomainValidation<long>.Ensure(reservationId).IsGreaterThan(0);
+            DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
             DomainValidation<decimal>.Ensure(amount.Amount).IsGreaterThan(0);
             DomainValidation<string>.Ensure(gatewayOrderId).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(idempotencyKey).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(customerEmail).IsNotNullOrWhiteSpace();
 
-            ReservationId = reservationId;
             PublicId = Guid.NewGuid();
             Amount = amount;
             GatewayOrderId = gatewayOrderId.Trim();
@@ -69,9 +66,9 @@ namespace DineBook.Domain.Entities
             Status = PaymentStatus.Pending;
         }
 
-        public long? OrderId { get; internal set; }
+        public long? OrderId { get; private set; }
 
-        public long? ReservationId { get; internal set; }
+        public long? ReservationId { get; private set; }
 
         public Guid PublicId { get; private set; }
 

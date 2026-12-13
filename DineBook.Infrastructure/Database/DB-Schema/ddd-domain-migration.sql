@@ -61,6 +61,7 @@ BEGIN TRY
     /* Restaurant (Organization). Slug is the unique web address, for example spice-garden. */
     CREATE TABLE dbo.Restaurant
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Restaurant PRIMARY KEY,
         Name            NVARCHAR(100)  NOT NULL,
         Slug            NVARCHAR(60)   NOT NULL,
@@ -76,7 +77,6 @@ BEGIN TRY
         TaxType         NVARCHAR(20)   NOT NULL,
         Cuisines        NVARCHAR(300)  NOT NULL,
         Amenities       NVARCHAR(500)  NOT NULL,
-        PaymentMethods  NVARCHAR(200)  NOT NULL,
         CashfreeEnvironment                  NVARCHAR(20)   NOT NULL,
         CashfreeSandboxAppId                 NVARCHAR(100)  NOT NULL,
         CashfreeSandboxSecretKeyEncrypted    NVARCHAR(500)  NOT NULL,
@@ -100,6 +100,7 @@ BEGIN TRY
     /* ApplicationUser (Identity). Customers and staff belong to a restaurant; admins do not. */
     CREATE TABLE dbo.ApplicationUser
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ApplicationUser PRIMARY KEY,
         Email           NVARCHAR(254) NOT NULL,
         PasswordHash    NVARCHAR(500) NOT NULL,
@@ -130,6 +131,7 @@ BEGIN TRY
     /* Location (branch of a restaurant). Address is owned: columns Street, City, State, Country, ZipCode. */
     CREATE TABLE dbo.Location
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Location PRIMARY KEY,
         RestaurantId    BIGINT         NOT NULL,
         Name            NVARCHAR(100)  NOT NULL,
@@ -155,6 +157,11 @@ BEGIN TRY
        The Domain checks that the limits fit together. The deposit rules are in LocationDepositRule. */
     CREATE TABLE dbo.LocationSetting
     (
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
         Id                    BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationSetting PRIMARY KEY,
         LocationId            BIGINT        NOT NULL,
         MaxGuestsPerBooking   INT           NOT NULL,
@@ -182,6 +189,11 @@ BEGIN TRY
        The Domain checks that bands of one kind do not overlap and lie inside that kind's party range. */
     CREATE TABLE dbo.LocationDepositRule
     (
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
         Id                    BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationDepositRule PRIMARY KEY,
         LocationSettingId     BIGINT        NOT NULL,
         Kind                  NVARCHAR(20)  NOT NULL,
@@ -201,6 +213,11 @@ BEGIN TRY
     /* LocationTableSize: the standard table sizes of a location's settings, one row per size. */
     CREATE TABLE dbo.LocationTableSize
     (
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
         Id                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationTableSize PRIMARY KEY,
         LocationSettingId BIGINT NOT NULL,
         Seats             INT    NOT NULL,
@@ -214,6 +231,7 @@ BEGIN TRY
     /* Table (seats at one location). Labels are unique per location among active (not removed) tables. The seat range is per location (LocationSetting). */
     CREATE TABLE dbo.[Table]
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Table PRIMARY KEY,
         RestaurantId    BIGINT         NOT NULL,
         LocationId      BIGINT         NOT NULL,
@@ -238,6 +256,7 @@ BEGIN TRY
     /* MenuCategory (section of a menu, for example Starters). */
     CREATE TABLE dbo.MenuCategory
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_MenuCategory PRIMARY KEY,
         RestaurantId    BIGINT         NOT NULL,
         LocationId      BIGINT         NOT NULL,
@@ -254,6 +273,7 @@ BEGIN TRY
     /* MenuItem (dish). Price is Money: Price_Amount and Price_Currency. */
     CREATE TABLE dbo.MenuItem
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_MenuItem PRIMARY KEY,
         RestaurantId    BIGINT         NOT NULL,
         LocationId      BIGINT         NOT NULL,
@@ -280,6 +300,7 @@ BEGIN TRY
     /* Reservation (booking). Guest name, phone and email are read from ApplicationUser. */
     CREATE TABLE dbo.Reservation
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Reservation PRIMARY KEY,
         Code              NVARCHAR(8)    NOT NULL,
         RestaurantId      BIGINT         NOT NULL,
@@ -321,6 +342,11 @@ BEGIN TRY
     /* ReservationTable: the tables a booking holds. A party can hold combined tables. TableId on Reservation is the main table. */
     CREATE TABLE dbo.ReservationTable
     (
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ReservationTable PRIMARY KEY,
         ReservationId   BIGINT NOT NULL,
         TableId         BIGINT NOT NULL,
@@ -333,6 +359,7 @@ BEGIN TRY
     /* Orders (food order for one booking). OrderNo is created by OrderNumberHelper. */
     CREATE TABLE dbo.Orders
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Orders PRIMARY KEY,
         ReservationId   BIGINT         NOT NULL,
         RestaurantId    BIGINT         NOT NULL,
@@ -355,6 +382,7 @@ BEGIN TRY
     /* OrderItem (one dish in an order). Name, price and photo are copied at ordering time. */
     CREATE TABLE dbo.OrderItem
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id                 BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_OrderItem PRIMARY KEY,
         OrderId            BIGINT         NOT NULL,
         MenuItemId         BIGINT         NOT NULL,
@@ -380,6 +408,7 @@ BEGIN TRY
        AdvanceApplied: deposit used on a food payment. RefundedAmount: amount refunded so far. */
     CREATE TABLE dbo.Payment
     (
+        RowVersion      ROWVERSION     NOT NULL,
         Id                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Payment PRIMARY KEY,
         OrderId           BIGINT           NULL,
         ReservationId     BIGINT           NULL,

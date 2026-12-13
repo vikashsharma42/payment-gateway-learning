@@ -122,9 +122,9 @@ namespace DineBook.Infrastructure.Database
                 var spice = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).SingleAsync(r => r.Name == "Spice Route", ct);
                 var chaiCo = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).SingleAsync(r => r.Name == "Chai & Co.", ct);
 
-                var main = spice.Locations.Single(l => l.Name == "Main").Id;
-                var south = spice.Locations.Single(l => l.Name == "South").Id;
-                var chaiMain = chaiCo.Locations.Single(l => l.Name == "Main").Id;
+                var main = spice.Locations.Single(l => l.Name == "Main");
+                var south = spice.Locations.Single(l => l.Name == "South");
+                var chaiMain = chaiCo.Locations.Single(l => l.Name == "Main");
 
                 // Sample booking limits, saved explicitly for each sample location
                 var seedPolicy = LocationBookingPolicy.Create(9, 10, 40, 20, 40, 4, 1500m,
@@ -159,7 +159,8 @@ namespace DineBook.Infrastructure.Database
         // so running again adds nothing and a table the staff removed is not added back.
         private static async Task SeedGroupTablesAsync(ApplicationDbContext db, string restaurantName, CancellationToken ct)
         {
-            var restaurant = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Tables)
+            var restaurant = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.Tables)
                 .SingleAsync(r => r.Name == restaurantName, ct);
 
             foreach (var location in restaurant.Locations)
@@ -172,7 +173,7 @@ namespace DineBook.Infrastructure.Database
                 foreach (var (label, capacity) in GroupTables)
                 {
                     if (!existing.Contains(label, StringComparer.OrdinalIgnoreCase))
-                        restaurant.AddTable(location.Id, new Table(label, capacity));
+                        restaurant.AddTable(location, new Table(label, capacity));
                 }
             }
 
@@ -181,7 +182,9 @@ namespace DineBook.Infrastructure.Database
 
         private static async Task SeedMenuAsync(ApplicationDbContext db, string restaurantName, IEnumerable<SampleDish> dishes, CancellationToken ct)
         {
-            var restaurant = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.MenuCategories)
+            var restaurant = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.MenuCategories).ThenInclude(c => c.Location)
+                .Include(r => r.MenuItems).ThenInclude(i => i.Location)
                 .SingleAsync(r => r.Name == restaurantName, ct);
 
             // Each location has its own menu, so the sample dishes are added to every location
@@ -198,29 +201,29 @@ namespace DineBook.Infrastructure.Database
                     if (existing.Contains(dish.Name))
                         continue;
 
-                    await AddDishAsync(db, restaurant, location.Id, dish, ct);
+                    await AddDishAsync(db, restaurant, location, dish, ct);
                 }
             }
         }
 
-        private static async Task AddDishAsync(ApplicationDbContext db, Restaurant restaurant, long locationId, SampleDish dish, CancellationToken ct)
+        private static async Task AddDishAsync(ApplicationDbContext db, Restaurant restaurant, Location location, SampleDish dish, CancellationToken ct)
         {
             MenuCategory category = null;
 
             if (!string.IsNullOrWhiteSpace(dish.Category))
             {
-                category = restaurant.MenuCategories.FirstOrDefault(c => c.LocationId == locationId && c.Name == dish.Category);
+                category = restaurant.MenuCategories.FirstOrDefault(c => ReferenceEquals(c.Location, location) && c.Name == dish.Category);
                 if (category is null)
                 {
                     // The category must be saved first: a dish is filed under the category's id
                     category = new MenuCategory(dish.Category);
-                    restaurant.AddMenuCategory(locationId, category);
+                    restaurant.AddMenuCategory(location, category);
                     await db.SaveChangesAsync(ct);
                 }
             }
 
             var imageUrl = $"/img/dishes/{dish.PhotoSeed}.webp";
-            restaurant.AddMenuItem(locationId, category?.Id, new MenuItem(dish.Name, dish.Description, dish.Price, imageUrl));
+            restaurant.AddMenuItem(location, category, new MenuItem(dish.Name, dish.Description, dish.Price, imageUrl));
             await db.SaveChangesAsync(ct);
         }
     }

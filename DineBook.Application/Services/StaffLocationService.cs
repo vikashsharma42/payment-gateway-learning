@@ -18,7 +18,7 @@ namespace DineBook.Application.Services
 
         public async Task<StaffWorkspace> GetWorkspaceAsync(long userId, long? locationId, CancellationToken ct = default)
         {
-            var restaurantId = await _db.Users.AsNoTracking()
+            var restaurantId = await _db.ApplicationUsers.AsNoTracking()
                 .Where(u => u.Id == userId)
                 .Select(u => u.RestaurantId)
                 .FirstOrDefaultAsync(ct);

@@ -64,6 +64,12 @@ namespace DineBook.Domain.Entities
         private readonly List<Table> _tables = [];
         public virtual IReadOnlyCollection<Table> Tables => _tables.AsReadOnly();
 
+        private readonly List<MenuCategory> _menuCategories = [];
+        public virtual IReadOnlyCollection<MenuCategory> MenuCategories => _menuCategories.AsReadOnly();
+
+        private readonly List<MenuItem> _menuItems = [];
+        public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
+
         public virtual LocationSetting Setting { get; private set; }
 
         public LocationBookingPolicy GetBookingPolicy() =>
@@ -99,11 +105,26 @@ namespace DineBook.Domain.Entities
 
         internal void Deactivate() => IsActive = false;
 
-        internal void AddTable(Table table)
+        public void AddTable(Table table)
         {
             DomainValidation<Table>.Ensure(table).IsNotNull();
 
+            table.SetLocationName(Name);
             _tables.Add(table);
+        }
+
+        public void AddMenuCategory(MenuCategory menuCategory)
+        {
+            DomainValidation<MenuCategory>.Ensure(menuCategory).IsNotNull();
+
+            _menuCategories.Add(menuCategory);
+        }
+
+        public void AddMenuItem(MenuItem menuItem)
+        {
+            DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
+
+            _menuItems.Add(menuItem);
         }
 
         public void Rename(string name)

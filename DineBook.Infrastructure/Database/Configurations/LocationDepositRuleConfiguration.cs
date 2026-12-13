@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<LocationDepositRule> builder)
         {
             builder.ToTable(nameof(LocationDepositRule));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
 
             builder.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20).IsRequired();
             builder.Property(x => x.MinGuests).IsRequired();

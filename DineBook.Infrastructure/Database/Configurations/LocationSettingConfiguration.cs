@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<LocationSetting> builder)
         {
             builder.ToTable(nameof(LocationSetting));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
 
             builder.Property(x => x.MaxGuestsPerBooking).IsRequired();
             builder.Property(x => x.FamilyPartyMinGuests).IsRequired();

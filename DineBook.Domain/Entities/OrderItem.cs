@@ -27,9 +27,9 @@ namespace DineBook.Domain.Entities
             CategoryName = NormalizeCategory(categoryName);
         }
 
-        public long OrderId { get; internal set; }
+        public long OrderId { get; private set; }
 
-        public long MenuItemId { get; internal set; }
+        public long MenuItemId { get; private set; }
 
         public string ItemName { get; private set; }
 

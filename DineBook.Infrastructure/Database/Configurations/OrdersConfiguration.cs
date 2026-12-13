@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Orders> builder)
         {
             builder.ToTable(nameof(Orders));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.CreatedBy).IsRequired();
             builder.Property(x => x.UpdatedBy).IsRequired();
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
@@ -26,7 +27,7 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // Many orders belong to one restaurant. Restrict: restaurants with orders are never deleted.
             builder.HasOne(x => x.Restaurant)
-                .WithMany()
+                .WithMany(r => r.Orders)
                 .HasForeignKey(x => x.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
 

@@ -34,7 +34,7 @@ namespace DineBook.Application.Services
             var restaurants = await _db.Restaurants.GroupBy(_ => 1)
                 .Select(g => new { Total = g.Count(), Active = g.Sum(r => r.Status == RestaurantStatus.Active ? 1 : 0) })
                 .FirstOrDefaultAsync(ct);
-            var users = await _db.Users.GroupBy(_ => 1)
+            var users = await _db.ApplicationUsers.GroupBy(_ => 1)
                 .Select(g => new { Total = g.Count(), Customers = g.Sum(u => u.Role == UserRole.Customer ? 1 : 0) })
                 .FirstOrDefaultAsync(ct);
             var bookingsToday = await _db.Reservations.CountAsync(r => r.StartsAt >= dayStart && r.StartsAt < nextDay, ct);

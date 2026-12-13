@@ -72,9 +72,6 @@ namespace DineBook.Web.Dtos
         [Display(Name = "Amenities")]
         public Collection<string> Amenities { get; set; } = [];
 
-        [Display(Name = "Payment methods")]
-        public Collection<string> PaymentMethods { get; set; } = [];
-
         // ----- The restaurant's own Cashfree keys. Secrets are encrypted before they are saved. -----
         // Both environments need an app id and secret key when a restaurant is created (checked by the service).
         [Required(ErrorMessage = "Choose sandbox or production.")]

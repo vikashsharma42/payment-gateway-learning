@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<LocationTableSize> builder)
         {
             builder.ToTable(nameof(LocationTableSize));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
 
             builder.Property(x => x.Seats).IsRequired();
             builder.Property(x => x.MinimumFoodOrder).HasPrecision(18, 2).IsRequired();

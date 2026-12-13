@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<OrderItem> builder)
         {
             builder.ToTable(nameof(OrderItem));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.CategoryName).IsRequired();
             builder.Property(x => x.ImageUrl).HasMaxLength(100).IsRequired();
             builder.Property(x => x.CreatedBy).IsRequired();
@@ -31,7 +32,7 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // An item refers to a menu item. Menu items are never deleted while they have orders.
             builder.HasOne(x => x.MenuItem)
-                .WithMany()
+                .WithMany(m => m.OrderItems)
                 .HasForeignKey(x => x.MenuItemId)
                 .OnDelete(DeleteBehavior.Restrict);
 

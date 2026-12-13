@@ -130,7 +130,6 @@ namespace DineBook.Application.Services.Interface
         System.Collections.Generic.IReadOnlyList<NewMenuDishRequest> Menu = null,
         System.Collections.Generic.IReadOnlyList<string> Cuisines = null,
         System.Collections.Generic.IReadOnlyList<string> Amenities = null,
-        System.Collections.Generic.IReadOnlyList<string> PaymentMethods = null,
         PaymentAccountRequest PaymentAccount = null);
 
     // Environment is the one that takes new payments: "sandbox" or "production"

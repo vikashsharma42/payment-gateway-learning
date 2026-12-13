@@ -150,7 +150,7 @@ namespace DineBook.Web
                         var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
 
                         var current = long.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId)
-                            ? await db.Users.AsNoTracking()
+                            ? await db.ApplicationUsers.AsNoTracking()
                                 .Where(u => u.Id == userId)
                                 .Select(u => new { u.IsActive, u.Role, u.RestaurantId })
                                 .FirstOrDefaultAsync(context.HttpContext.RequestAborted)

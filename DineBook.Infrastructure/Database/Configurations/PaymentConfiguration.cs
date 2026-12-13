@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Payment> builder)
         {
             builder.ToTable(nameof(Payment));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.CreatedBy).IsRequired();
             builder.Property(x => x.UpdatedBy).IsRequired();
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
@@ -24,7 +25,7 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // A booking deposit has no food order, so the booking is linked directly
             builder.HasOne<Reservation>()
-                .WithMany()
+                .WithMany(r => r.Payments)
                 .HasForeignKey(x => x.ReservationId)
                 .OnDelete(DeleteBehavior.Restrict);
 

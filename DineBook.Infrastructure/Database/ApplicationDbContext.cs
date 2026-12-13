@@ -1,23 +1,21 @@
-using DineBook.Domain.Abstractions;
 using DineBook.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace DineBook.Infrastructure.Database
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, ICurrentUserProvider currentUser = null) : DbContext(options)
+    public class ApplicationDbContext : DbContext
     {
-        private const string SystemUser = "system";
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+        {
+        }
 
         // Identity and sessions
-        public DbSet<ApplicationUser> Users { get; set; }
+        public DbSet<ApplicationUser> ApplicationUsers { get; set; }
 
         // Restaurants, tables and reservations
         public DbSet<Restaurant> Restaurants { get; set; }
 
-        public DbSet<Location> RestaurantLocations { get; set; }
+        public DbSet<Location> Locations { get; set; }
 
         public DbSet<Table> Tables { get; set; }
 
@@ -52,42 +50,8 @@ namespace DineBook.Infrastructure.Database
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
-        }
-
-        public override int SaveChanges(bool acceptAllChangesOnSuccess)
-        {
-            StampTimestamps();
-            return base.SaveChanges(acceptAllChangesOnSuccess);
-        }
-
-        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
-        {
-            StampTimestamps();
-            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-        }
-
-        // Fills the audit fields of every IAuditableEntity, so the domain code does not need a clock or a user
-        private void StampTimestamps()
-        {
-            var now = DateTimeOffset.UtcNow;
-            var user = currentUser?.UserName ?? SystemUser;
-
-            foreach (var entry in ChangeTracker.Entries<IAuditableEntity>())
-            {
-                if (entry.State == EntityState.Added)
-                {
-                    entry.Entity.CreatedDateTime = now;
-                    entry.Entity.CreatedBy = user;
-                    entry.Entity.UpdatedDateTime = now;
-                    entry.Entity.UpdatedBy = user;
-                }
-                else if (entry.State == EntityState.Modified)
-                {
-                    entry.Entity.UpdatedDateTime = now;
-                    entry.Entity.UpdatedBy = user;
-                }
-            }
+            var assembly = typeof(ApplicationDbContext).Assembly;
+            modelBuilder.ApplyConfigurationsFromAssembly(assembly);
         }
     }
 }

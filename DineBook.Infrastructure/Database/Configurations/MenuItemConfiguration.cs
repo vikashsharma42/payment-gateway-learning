@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<MenuItem> builder)
         {
             builder.ToTable(nameof(MenuItem));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.Description).HasMaxLength(300).IsRequired();
             builder.Property(x => x.Category).HasMaxLength(50).IsRequired();
             builder.Property(x => x.ImageUrl).HasMaxLength(100).IsRequired();
@@ -32,7 +33,7 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // A dish is on one location's menu. Deleting a location is blocked while it has dishes.
             builder.HasOne(x => x.Location)
-                .WithMany()
+                .WithMany(l => l.MenuItems)
                 .HasForeignKey(x => x.LocationId)
                 .OnDelete(DeleteBehavior.Restrict);
 

@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<Location> builder)
         {
             builder.ToTable(nameof(Location));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.Property(x => x.Phone).HasMaxLength(15).IsRequired();
             builder.Property(x => x.CreatedBy).IsRequired();
             builder.Property(x => x.UpdatedBy).IsRequired();

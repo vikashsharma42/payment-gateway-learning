@@ -2,6 +2,7 @@ using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
+using System.Collections.Generic;
 
 namespace DineBook.Domain.Entities
 {
@@ -27,11 +28,11 @@ namespace DineBook.Domain.Entities
             IsAvailable = true;
         }
 
-        public long RestaurantId { get; internal set; }
+        public long RestaurantId { get; private set; }
 
-        public long LocationId { get; internal set; }
+        public long LocationId { get; private set; }
 
-        public long? MenuCategoryId { get; internal set; }
+        public long? MenuCategoryId { get; private set; }
 
         public string Name { get; private set; }
 
@@ -65,7 +66,18 @@ namespace DineBook.Domain.Entities
 
         public virtual MenuCategory MenuCategory { get; private set; }
 
+        private readonly List<OrderItem> _orderItems = [];
+        public virtual IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
+
+        public void AddOrderItem(OrderItem orderItem)
+        {
+            DomainValidation<OrderItem>.Ensure(orderItem).IsNotNull();
+
+            _orderItems.Add(orderItem);
+        }
+
         internal void SetCategoryName(string categoryName) => Category = categoryName;
+
 
         public void UpdateDetails(string name, string description)
         {

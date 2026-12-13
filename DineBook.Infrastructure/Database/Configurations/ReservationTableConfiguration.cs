@@ -9,6 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         public void Configure(EntityTypeBuilder<ReservationTable> builder)
         {
             builder.ToTable(nameof(ReservationTable));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
 
             // A booking's tables are removed with the booking
             builder.HasOne(x => x.Reservation)
@@ -17,7 +18,7 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(x => x.Table)
-                .WithMany()
+                .WithMany(t => t.ReservationTables)
                 .HasForeignKey(x => x.TableId)
                 .OnDelete(DeleteBehavior.Restrict);
 

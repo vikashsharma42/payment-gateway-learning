@@ -1,9 +1,10 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
+using System;
 
 namespace DineBook.Domain.Entities
 {
-    public class ReservationTable : Entity
+    public class ReservationTable : Entity, IAuditableEntity
     {
         private ReservationTable()
         {
@@ -12,11 +13,17 @@ namespace DineBook.Domain.Entities
         internal ReservationTable(Table table)
         {
             DomainValidation<Table>.Ensure(table, nameof(table)).IsNotNull();
-
-            TableId = table.Id;
         }
 
-        public long ReservationId { get; internal set; }
+        public long ReservationId { get; private set; }
+
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
 
         public long TableId { get; private set; }
 

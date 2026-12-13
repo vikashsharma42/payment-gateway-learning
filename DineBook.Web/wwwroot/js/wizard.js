@@ -127,7 +127,6 @@
     addRow("System access fee", "₹" + field("Input.SystemAccessFee"), RESTAURANT);
     addRow("Cuisines", checkedValues("Input.Cuisines"), RESTAURANT);
     addRow("Amenities", checkedValues("Input.Amenities"), RESTAURANT);
-    addRow("Payment methods", checkedValues("Input.PaymentMethods"), RESTAURANT);
     addRow("Take payments with", field("Input.CashfreeEnvironment"), RESTAURANT);
     addRow("Sandbox app ID", field("Input.CashfreeSandboxAppId"), RESTAURANT);
     addRow("Production app ID", field("Input.CashfreeProductionAppId"), RESTAURANT);

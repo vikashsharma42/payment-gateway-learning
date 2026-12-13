@@ -79,7 +79,18 @@ namespace DineBook.Application.Services
         // Never cached: booking and change checks must read the current rows
         public Task<Restaurant> GetRestaurantAsync(long restaurantId, CancellationToken ct = default) =>
             _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Locations).ThenInclude(l => l.Tables)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(r => r.Id == restaurantId, ct);
+
+        // Write path: tracked, with each location's tables, so the domain can attach the booking to the same table objects
+        private Task<Restaurant> GetRestaurantForUpdateAsync(long restaurantId, CancellationToken ct) =>
+            _db.Restaurants
+                .Include(r => r.Locations).ThenInclude(l => l.Tables)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct);
 
@@ -124,8 +135,8 @@ namespace DineBook.Application.Services
         // Tables of the chosen location, or every table of the restaurant when no location is chosen
         private static IEnumerable<Table> TablesFor(Restaurant restaurant, long? locationId) =>
             locationId is null
-                ? restaurant.Tables
-                : restaurant.Tables.Where(t => t.LocationId == locationId.Value);
+                ? restaurant.Locations.SelectMany(l => l.Tables)
+                : restaurant.Locations.Where(l => l.Id == locationId.Value).SelectMany(l => l.Tables);
 
         public async Task<IReadOnlyList<DateTime>> GetAvailableSlotsAsync(Restaurant restaurant, DateOnly date, int guests, long? locationId = null, CancellationToken ct = default)
         {
@@ -170,10 +181,10 @@ namespace DineBook.Application.Services
         public async Task<Reservation> BookAsync(BookingRequest request, CancellationToken ct = default)
         {
             var policy = _options.ToPolicy();
-            var restaurant = await GetRestaurantAsync(request.RestaurantId, ct)
+            var restaurant = await GetRestaurantForUpdateAsync(request.RestaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            var customer = await _db.Users.FirstOrDefaultAsync(u => u.Id == request.CustomerId, ct)
+            var customer = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == request.CustomerId, ct)
                 ?? throw new DomainException("Account not found. Please sign in again.");
 
             // An account books only at the restaurant it was registered with
@@ -293,7 +304,8 @@ namespace DineBook.Application.Services
                     newReservation.AwaitDeposit();
 
                 // The restaurant checks the tables and that the customer is registered with it
-                restaurant.AddReservation(pickedTables.Select(t => t.Id), newReservation);
+                customer.AddReservation(newReservation);
+                restaurant.AddReservation(pickedTables, newReservation, customer);
 
                 _db.Reservations.Add(newReservation);
 
@@ -438,11 +450,11 @@ namespace DineBook.Application.Services
             if (partyChanged && reservation.Kind != ReservationKind.Standard)
                 throw new DomainException("To change a party of 11 or more, please call the restaurant.");
 
-            var restaurant = await GetRestaurantAsync(reservation.RestaurantId, ct)
+            var restaurant = await GetRestaurantForUpdateAsync(reservation.RestaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
             // The booking stays in the location of its current table, and its limits are that location's
-            var currentTable = restaurant.Tables.FirstOrDefault(t => t.Id == reservation.TableId)
+            var currentTable = TablesFor(restaurant, null).FirstOrDefault(t => t.Id == reservation.TableId)
                 ?? throw new DomainException("This booking has no table.");
             var location = restaurant.Locations.FirstOrDefault(l => l.Id == currentTable.LocationId)
                 ?? throw new DomainException("Location not found.");

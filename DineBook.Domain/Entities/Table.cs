@@ -1,6 +1,7 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
+using System.Collections.Generic;
 using System;
 
 namespace DineBook.Domain.Entities
@@ -19,9 +20,9 @@ namespace DineBook.Domain.Entities
             Status = TableStatus.Available;
         }
 
-        public long RestaurantId { get; internal set; }
+        public long RestaurantId { get; private set; }
 
-        public long LocationId { get; internal set; }
+        public long LocationId { get; private set; }
 
         public string Label { get; private set; }
 
@@ -37,6 +38,26 @@ namespace DineBook.Domain.Entities
 
         public DateTimeOffset? DeletedAt { get; private set; }
 
+        private readonly List<Reservation> _reservations = [];
+        public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
+
+        private readonly List<ReservationTable> _reservationTables = [];
+        public virtual IReadOnlyCollection<ReservationTable> ReservationTables => _reservationTables.AsReadOnly();
+
+        public void AddReservation(Reservation reservation)
+        {
+            DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
+
+            _reservations.Add(reservation);
+        }
+
+        public void AddReservationTable(ReservationTable reservationTable)
+        {
+            DomainValidation<ReservationTable>.Ensure(reservationTable).IsNotNull();
+
+            _reservationTables.Add(reservationTable);
+        }
+
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -48,12 +69,6 @@ namespace DineBook.Domain.Entities
         public bool IsActive => Status != TableStatus.OutOfService;
 
         public virtual Restaurant Restaurant { get; private set; }
-
-        internal void AssignLocation(Location location)
-        {
-            LocationId = location.Id;
-            Location = location.Name;
-        }
 
         internal void SetLocationName(string name) => Location = name;
 

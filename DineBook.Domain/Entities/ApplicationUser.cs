@@ -3,6 +3,7 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace DineBook.Domain.Entities
@@ -85,6 +86,16 @@ namespace DineBook.Domain.Entities
         public string UpdatedBy { get; set; }
 
         public string FullName => $"{FirstName} {LastName}".Trim();
+
+        private readonly List<Reservation> _reservations = [];
+        public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
+
+        public void AddReservation(Reservation reservation)
+        {
+            DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
+
+            _reservations.Add(reservation);
+        }
 
         public bool BelongsTo(long restaurantId) => RestaurantId == restaurantId;
 
