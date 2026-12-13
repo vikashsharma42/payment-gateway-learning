@@ -89,7 +89,7 @@ namespace DineBook.Application.Services
                 throw new DomainException("This booking has no table yet, so food cannot be ordered for it. Please ask the restaurant.");
 
             // Anything else (another restaurant's or another location's dish) is treated as not found.
-            var menu = await _db.MenuItems.AsNoTracking()
+            var menu = await _db.MenuItems
                 .Where(m => ids.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId
                     && m.LocationId == locationId && m.IsAvailable && m.DeletedAt == null)
                 .ToDictionaryAsync(m => m.Id, ct);
@@ -123,6 +123,10 @@ namespace DineBook.Application.Services
                 // This must run before the items are added, because Orders.AddOrderItem checks each item
                 // against the order's restaurant.
                 reservation.AddFoodOrder(order, now);
+
+                var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == reservation.RestaurantId, ct)
+                    ?? throw new DomainException("Restaurant not found.");
+                restaurant.AddOrder(order);
             }
             else if (!reservation.AcceptsFoodOrders(now))
             {
@@ -217,7 +221,7 @@ namespace DineBook.Application.Services
 
             var reservation = string.IsNullOrEmpty(normalizedCode) || customerId <= 0
                 ? null
-                : await _db.Reservations.AsNoTracking()
+                : await _db.Reservations
                     .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct);
 
             return reservation ?? throw new DomainException("We couldn't find that booking on your account.");
