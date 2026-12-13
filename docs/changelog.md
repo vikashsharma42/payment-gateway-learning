@@ -2,6 +2,32 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Build timing rule and .NET SDK (2026-12-13)
+
+- **Built:** No. **Tested:** No. Docs only.
+- **Changed:** `docs/agents.md` adds "Build timing": builds use IST; an agent builds when the time is before 19:00 IST and not at or after it. The build bullet now points to that section.
+- **Note:** the .NET 11 SDK (conda-forge `dotnet-sdk` 11.0.100) is installed in the agent sandbox. Restore failed because `api.nuget.org` and `globalcdn.nuget.org` are blocked, so no build has run.
+
+## Super Admin visual theme (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Changed:** the Super Admin area (`/Admin/*`) follows the Super Admin Panel showcase: terracotta sidebar with white icons and a white pill for the active item, peach page background, white top bar with a search field, rounded cards, white KPI cards with tinted icon chips, light table headers with pill status badges, and underline tabs.
+- **Added:** `wwwroot/css/admin-theme.css`, loaded only when `body.admin-shell` is set (from `_Layout.cshtml`, after `chrome.css`).
+- **Added:** a search field in the admin top bar (`_Layout.cshtml`). It is visual only and does not search yet.
+- **Not changed:** markup, class names, handlers, routes and the sidebar's menu items. Manager, Staff and customer pages are not affected.
+- **Schema:** none.
+
+## New restaurant wizard layout (2026-12-13)
+
+- **Built:** No. **Tested:** No. The markup was previewed in a browser with the real CSS and JavaScript, not through Razor.
+- **Changed:** `/Admin/Restaurants/New` has a line stepper, section headers with icons, a three-column step 1, an open switch, a description counter, and a photo with a Restaurant Features panel that lists what is ticked. Tax type is a list (GST, VAT).
+- **Fixed:** selectors in `chrome.css` applied sidebar colours and padding to the whole Admin page body (white default text). The Admin sidebar looks as before.
+- **Added:** `wwwroot/img/restaurant/wizard-dining.webp`, a `star` icon.
+- **Changed:** both phone fields use the country code picker from Registration. Numbers are saved with the code (`+919876543210`), and a wrong digit count is shown under its field.
+- **Changed:** `phone-field.js` also sets up pickers after in-app navigation.
+- **Removed:** the restaurant and location web address (slug) fields from the wizard. The backend makes both from the names and adds `-2`, `-3` when taken. An admin can no longer choose one here.
+- **Schema:** none.
+
 ## Payments, infrastructure and email review fixes (2026-12-13)
 
 - **Built:** No. **Tested:** No. Verified by reading the code only.

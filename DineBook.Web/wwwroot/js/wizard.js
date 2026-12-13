@@ -42,6 +42,31 @@
     }).join(", ");
   }
 
+  // The phone number with the dial code of its chosen country
+  function phone(name, countryName) {
+    var select = form.querySelector('[name="' + countryName + '"]');
+    var number = field(name);
+    if (!select || !number || number.charAt(0) === "+") return number;
+    return select.options[select.selectedIndex].getAttribute("data-dial") + " " + number;
+  }
+
+  // A number with too few or too many digits is stopped on its own step, before the form is posted
+  function checkPhones() {
+    Array.prototype.forEach.call(form.querySelectorAll(".phone-field"), function (box) {
+      var select = box.querySelector(".phone-country");
+      var input = box.querySelector(".phone-national");
+      var option = select.options[select.selectedIndex];
+      var min = Number(option.getAttribute("data-min"));
+      var max = Number(option.getAttribute("data-max"));
+      var value = input.value.trim();
+      var count = value.replace(/\D/g, "").length;
+      var wrong = value && value.charAt(0) !== "+" && (count < min || count > max);
+      input.setCustomValidity(wrong
+        ? "Enter a valid " + option.getAttribute("data-name") + " phone number (" + (min === max ? min : min + " to " + max) + " digits)."
+        : "");
+    });
+  }
+
   function lines(name) {
     return field(name).split("\n").filter(function (l) { return l.trim().length > 0; }).length;
   }
@@ -91,10 +116,9 @@
 
     addHeading("Restaurant");
     addRow("Restaurant", field("Input.Name"), RESTAURANT);
-    addRow("Web address", "/" + (field("Input.Slug") || "(from name)"), RESTAURANT);
     addRow("Status", openBox && openBox.checked ? "Open for bookings" : "Closed", RESTAURANT);
     addRow("Owner", field("Input.OwnerName"), RESTAURANT);
-    addRow("Phone", field("Input.Phone"), RESTAURANT);
+    addRow("Phone", phone("Input.Phone", "Input.PhoneCountry"), RESTAURANT);
     addRow("Email", field("Input.Email"), RESTAURANT);
     addRow("About", field("Input.Description"), RESTAURANT);
     addRow("Opens", field("Input.OpensAt") + " to " + field("Input.ClosesAt"), RESTAURANT);
@@ -112,8 +136,7 @@
 
     addHeading("First location");
     addRow("Location", field("Input.LocationName"), LOCATION);
-    addRow("Location web address", field("Input.LocationSlug") || "(from name)", LOCATION);
-    addRow("Location phone", field("Input.LocationPhone"), LOCATION);
+    addRow("Location phone", phone("Input.LocationPhone", "Input.LocationPhoneCountry"), LOCATION);
     addRow("Location email", field("Input.LocationEmail"), LOCATION);
     addRow("Address", street, LOCATION);
 
@@ -129,7 +152,20 @@
     addRow("Menu dishes", plural(lines("Input.MenuText"), "dish", "dishes"), TABLES_MENU);
   }
 
-  function show(index) {
+  // The description counter and the Restaurant Features panel follow what is typed and ticked
+  function refreshSummaries() {
+    checkPhones();
+    Array.prototype.forEach.call(form.querySelectorAll("[data-count-for]"), function (el) {
+      var input = form.querySelector('[name="' + el.getAttribute("data-count-for") + '"]');
+      el.textContent = input ? input.value.length : 0;
+    });
+    Array.prototype.forEach.call(form.querySelectorAll("[data-summary]"), function (el) {
+      if (!el.hasAttribute("data-hint")) el.setAttribute("data-hint", el.textContent);
+      el.textContent = checkedValues(el.getAttribute("data-summary")) || el.getAttribute("data-hint");
+    });
+  }
+
+  function show(index, moveFocus) {
     current = index;
     steps.forEach(function (step, i) { step.hidden = i !== index; });
     indicators.forEach(function (item, i) {
@@ -144,7 +180,8 @@
     if (index === steps.length - 1) fillReview();
 
     var heading = steps[index].querySelector("h2");
-    if (heading) {
+    // Not on the first load, so the page opens without a focus outline on the heading
+    if (heading && moveFocus !== false) {
       heading.setAttribute("tabindex", "-1");
       heading.focus();
     }
@@ -178,7 +215,8 @@
 
   // Enter moves to the next step instead of submitting the form early
   form.addEventListener("keydown", function (event) {
-    if (event.key !== "Enter" || event.target.tagName === "TEXTAREA") return;
+    // The country picker handles its own Enter key
+    if (event.key !== "Enter" || event.target.tagName === "TEXTAREA" || event.target.closest(".phone-picker")) return;
     event.preventDefault();
     if (current < steps.length - 1) next.click();
   });
@@ -189,5 +227,9 @@
     if (hasServerError(step)) { firstError = i; return true; }
     return false;
   });
-  show(firstError >= 0 ? firstError : 0);
+  form.addEventListener("input", refreshSummaries);
+  form.addEventListener("change", refreshSummaries);
+  refreshSummaries();
+
+  show(firstError >= 0 ? firstError : 0, false);
 })();

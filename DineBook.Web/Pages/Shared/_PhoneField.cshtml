@@ -12,7 +12,7 @@
     {
         var rule = country.Rules();
         <option value="@country" selected="@(country == Model.Country)"
-                data-dial="@rule.DisplayDial" data-max="@rule.MaxDigits"
+                data-dial="@rule.DisplayDial" data-min="@rule.MinDigits" data-max="@rule.MaxDigits"
                 data-groups="@string.Join(",", rule.Groups)" data-example="@rule.Example"
                 data-name="@rule.CountryName" data-flag="@country.ToString().ToLowerInvariant()">
             @rule.CountryName (@rule.DisplayDial)

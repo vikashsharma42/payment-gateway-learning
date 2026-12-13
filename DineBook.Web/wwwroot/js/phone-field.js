@@ -268,5 +268,19 @@
         reformat();
     }
 
-    document.querySelectorAll('.phone-field').forEach(setup);
+    function init() {
+        document.querySelectorAll('.phone-field:not(.is-enhanced)').forEach(setup);
+    }
+
+    init();
+    // Admin pages open without a full load, so set up the fields of the new page too
+    document.addEventListener('htmx:afterSettle', init);
+    // Back and Forward restore the markup without its listeners: build the pickers again
+    document.addEventListener('htmx:historyRestore', function () {
+        document.querySelectorAll('.phone-picker').forEach(function (picker) {
+            picker.parentElement.classList.remove('is-enhanced');
+            picker.remove();
+        });
+        init();
+    });
 })();

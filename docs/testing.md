@@ -150,6 +150,16 @@ Not run: the agent that wrote this change had no .NET SDK. Run after your build.
 5. On Edit, save production keys and switch to Production: the saved sandbox keys remain. Switch back without retyping secrets.
 6. Pay in sandbox, switch the restaurant to Production, then open My dining: the sandbox payment is still confirmed (`Payment.GatewayEnvironment` is `sandbox`).
 
+## New restaurant wizard layout (manual, not run)
+
+1. Open `/Admin/Restaurants/New` on a wide window: step 1 shows three fields in a row, with the photo and Restaurant Features on the right.
+2. Tick cuisines, amenities and payment methods: the panel lists them. Click a panel item: the page scrolls to its choices.
+3. Type a description: the counter follows. Save a restaurant through all five steps.
+4. Narrow the window to phone width: fields stack and nothing scrolls sideways.
+   Phone fields: pick a country, type a short number (the step does not advance), then a full one; the saved number starts with the code. Also reach this page from Restaurants > Add restaurant, not only by address, and check the flag picker shows. Registration and Profile pickers still work.
+   There are no slug fields. After saving, the restaurant opens at an address made from its name.
+5. Open other Admin pages: text is dark and the sidebar looks as before.
+
 ## Errors and validation (manual)
 
 There is no test project (see Automated tests). After your build, check these by hand:

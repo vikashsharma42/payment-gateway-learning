@@ -217,29 +217,29 @@ body.admin-shell .sidebar-open {
 
 
 /* ---------- Admin sidebar, terracotta style (matches the admin reference design) ---------- */
-body.admin-shell, body.ops-shell .app-sidebar {
+body.ops-shell .app-sidebar {
   background: linear-gradient(180deg, #b5452c 0%, #92341f 100%);
   color: #fdf1ec;
 }
-body.admin-shell, body.ops-shell .sidebar-brand .brand { color: #ffffff; }
-body.admin-shell, body.ops-shell .sidebar-scroll .side-link {
+body.ops-shell .sidebar-brand .brand { color: #ffffff; }
+body.ops-shell .sidebar-scroll .side-link {
   color: #fdf1ec;
   border-radius: 12px;
   padding: 10px 12px;
 }
-body.admin-shell, body.ops-shell .sidebar-scroll .side-link:hover {
+body.ops-shell .sidebar-scroll .side-link:hover {
   background: rgba(255, 255, 255, 0.10);
   color: #ffffff;
 }
-body.admin-shell, body.ops-shell .sidebar-scroll .side-link.is-active {
+body.ops-shell .sidebar-scroll .side-link.is-active {
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
   font-weight: 600;
 }
-body.admin-shell, body.ops-shell .nav-group-label { color: rgba(253, 241, 236, 0.7); }
-body.admin-shell, body.ops-shell .sidebar-user { border-top: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; }
-body.admin-shell, body.ops-shell .sidebar-user-role { color: rgba(253, 241, 236, 0.75); }
-body.admin-shell, body.ops-shell .sidebar-signout { color: #ffffff; }
+body.ops-shell .nav-group-label { color: rgba(253, 241, 236, 0.7); }
+body.ops-shell .sidebar-user { border-top: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; }
+body.ops-shell .sidebar-user-role { color: rgba(253, 241, 236, 0.75); }
+body.ops-shell .sidebar-signout { color: #ffffff; }
 
 
 /* ---------- Admin top bar: signed-in user on the right (matches the admin reference design) ---------- */

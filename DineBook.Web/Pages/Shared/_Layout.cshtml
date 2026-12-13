@@ -44,6 +44,10 @@
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/chrome.css" asp-append-version="true" />
+    @if (isAdminShell)
+    {
+        <link rel="stylesheet" href="~/css/admin-theme.css" asp-append-version="true" />
+    }
     <meta name="theme-color" content="#9a3412" />
 </head>
 <body class="@(isCustomerShell ? "customer-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null)))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
@@ -91,6 +95,13 @@
                             <span aria-hidden="true">&rsaquo;</span>
                             <span>Menu</span>
                         </button>
+                    }
+                    @if (isAdminShell)
+                    {
+                        <div class="admin-topbar-search" role="search">
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input type="search" aria-label="Search restaurants, orders and customers" placeholder="Search restaurants, orders, customers..." autocomplete="off" />
+                        </div>
                     }
                     @if (isAdminShell || isOpsShell)
                     {

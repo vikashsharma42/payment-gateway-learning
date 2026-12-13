@@ -333,3 +333,7 @@ Task 34: sandbox and production Cashfree keys per restaurant; Payment.GatewayEnv
         Built: No. Verified by code reading only.
 Task 48: bug fixes (2026-12-13): large parties, lookback, idempotency, webhook body, slugs, table edits vs bookings, no-show time, seating, change-form limit, account on/off and session check, result page owner, refund guard, email-check limit, per-address lockout, PBKDF2 600,000. Built: No.
 Task 49: payments, infrastructure and email review fixes (2026-12-13). Built: No.
+Task 50: Super Admin visual theme (admin-theme.css, admin top bar search field). Changed: _Layout.cshtml, admin-theme.css (new).
+        Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 51: build timing rule in agents.md (docs only).
+        Built: No. Docs only.

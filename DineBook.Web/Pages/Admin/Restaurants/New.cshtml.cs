@@ -1,5 +1,7 @@
 using DineBook.Application.Services.Interface;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.ValueObjects;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -25,13 +27,19 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             if (!ModelState.IsValid)
                 return Page();
 
+            // Stored with the dial code, for example +919876543210
+            var phone = ResolvePhone(Input.PhoneCountry, Input.Phone, "Input.Phone");
+            var locationPhone = ResolvePhone(Input.LocationPhoneCountry, Input.LocationPhone, "Input.LocationPhone");
+            if (!ModelState.IsValid)
+                return Page();
+
             try
             {
                 var restaurant = await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
                     Input.Name, Input.OpensAt, Input.ClosesAt, Input.LocationName, Input.Street, Input.City,
-                    Input.State, Input.Country, Input.ZipCode, Input.Phone, Input.Email, Input.LocationEmail,
+                    Input.State, Input.Country, Input.ZipCode, phone, Input.Email, Input.LocationEmail,
                     Input.Settings.ToPolicy(), Input.OwnerName, Input.Description, Input.TaxPercent,
-                    Input.SystemAccessFee, Input.LocationPhone, Input.Slug, Input.LocationSlug,
+                    Input.SystemAccessFee, locationPhone, Slug: null, LocationSlug: null,
                     Input.TaxType, IsOpen: Input.IsOpen, Helpers.BookingPolicyText.ParseTables(Input.TablesText),
                     Helpers.BookingPolicyText.ParseMenu(Input.MenuText), Input.Cuisines,
                     Input.Amenities, Input.PaymentMethods,
@@ -46,6 +54,20 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             {
                 ToastError(ex.Message);
                 return Page();
+            }
+        }
+
+        // A wrong number is shown under its own field, so the wizard opens that step
+        private string ResolvePhone(Country country, string typed, string field)
+        {
+            try
+            {
+                return "+" + PhoneNumbers.Resolve(country, typed);
+            }
+            catch (DomainException ex)
+            {
+                ModelState.AddModelError(field, ex.Message);
+                return null;
             }
         }
     }

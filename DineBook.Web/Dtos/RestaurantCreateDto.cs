@@ -1,3 +1,4 @@
+using DineBook.Domain.Enums;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
@@ -5,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 namespace DineBook.Web.Dtos
 {
     // Form fields for a new restaurant and its first location (Admin/Restaurants/New). Every field of Restaurant,
-    // of the first Location and of its LocationSetting is here, except the ones the platform sets (tax type, status, slug).
+    // of the first Location and of its LocationSetting is here, except the web addresses, which the backend makes from the names.
     public class RestaurantCreateDto
     {
         // ----- Restaurant -----
@@ -13,11 +14,6 @@ namespace DineBook.Web.Dtos
         [StringLength(100)]
         [Display(Name = "Restaurant name")]
         public string Name { get; set; }
-
-        [StringLength(60, ErrorMessage = "The web address can be up to 60 characters.")]
-        [RegularExpression("^[a-z0-9]+(-[a-z0-9]+)*$", ErrorMessage = "Use lower-case letters, numbers and single hyphens, for example spice-route.")]
-        [Display(Name = "Restaurant web address (optional)")]
-        public string Slug { get; set; }
 
         [Required(ErrorMessage = "Tax type is required.")]
         [StringLength(20)]
@@ -34,9 +30,12 @@ namespace DineBook.Web.Dtos
 
         // NOT NULL in ddd-domain-migration.sql, so required here
         [Required(ErrorMessage = "Restaurant phone is required.")]
-        [StringLength(15)]
+        [StringLength(20)]
         [Display(Name = "Phone")]
         public string Phone { get; set; }
+
+        [Display(Name = "Phone country")]
+        public Country PhoneCountry { get; set; } = CountryRules.Default;
 
         [Required(ErrorMessage = "Restaurant email is required.")]
         [EmailAddress(ErrorMessage = "Enter a valid email.")]
@@ -107,14 +106,12 @@ namespace DineBook.Web.Dtos
 
         // NOT NULL in ddd-domain-migration.sql, so required here
         [Required(ErrorMessage = "Location phone is required.")]
-        [StringLength(15)]
+        [StringLength(20)]
         [Display(Name = "Location phone")]
         public string LocationPhone { get; set; }
 
-        [StringLength(60, ErrorMessage = "The web address can be up to 60 characters.")]
-        [RegularExpression("^[a-z0-9]+(-[a-z0-9]+)*$", ErrorMessage = "Use lower-case letters, numbers and single hyphens, for example main.")]
-        [Display(Name = "Location web address (optional)")]
-        public string LocationSlug { get; set; }
+        [Display(Name = "Location phone country")]
+        public Country LocationPhoneCountry { get; set; } = CountryRules.Default;
 
         [Required(ErrorMessage = "Location email is required.")]
         [EmailAddress(ErrorMessage = "Enter a valid location email.")]

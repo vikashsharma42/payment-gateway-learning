@@ -15,90 +15,97 @@
         DineBook.Domain.ValueObjects.RestaurantFeatures.PaymentMethods, Model.Input.PaymentMethods);
 }
 
-<nav aria-label="breadcrumb" class="mb-3">
+<div class="wz-page">
+<nav aria-label="breadcrumb" class="wz-crumbs">
     <ol class="breadcrumb mb-0">
         <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
         <li class="breadcrumb-item active" aria-current="page">New</li>
     </ol>
 </nav>
 
-<h1 class="h2 mb-1">New restaurant</h1>
-<p class="text-muted mb-4">Create the restaurant and its first location together. Nothing is saved until the last step.</p>
+<h1 class="h2 wz-heading">New Restaurant</h1>
+<p class="wz-lead">Create the restaurant and its first location together. Nothing is saved until the last step.</p>
 
 <ol class="wz-steps" aria-label="Steps">
-    <li class="wz-step is-current" data-step-indicator="1" aria-current="step"><span class="wz-step-num">1</span><span>Restaurant</span></li>
-    <li class="wz-step" data-step-indicator="2"><span class="wz-step-num">2</span><span>First location</span></li>
-    <li class="wz-step" data-step-indicator="3"><span class="wz-step-num">3</span><span>Booking settings</span></li>
-    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span>Tables and menu</span></li>
-    <li class="wz-step" data-step-indicator="5"><span class="wz-step-num">5</span><span>Review and save</span></li>
+    <li class="wz-step is-current" data-step-indicator="1" aria-current="step"><span class="wz-step-num">1</span><span class="wz-step-label">Restaurant</span></li>
+    <li class="wz-step" data-step-indicator="2"><span class="wz-step-num">2</span><span class="wz-step-label">First location</span></li>
+    <li class="wz-step" data-step-indicator="3"><span class="wz-step-num">3</span><span class="wz-step-label">Booking settings</span></li>
+    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span class="wz-step-label">Tables and menu</span></li>
+    <li class="wz-step" data-step-indicator="5"><span class="wz-step-num">5</span><span class="wz-step-label">Review and save</span></li>
 </ol>
 
-<div class="card shadow-sm wz-card">
-    <div class="card-body p-4">
+<div class="card wz-card">
+    <div class="card-body">
         <form method="post" class="wz" data-wizard data-submit-once>
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
             <section class="wz-panel" data-wizard-step="1" aria-labelledby="wz-h1">
-                <h2 id="wz-h1" class="wz-title">Restaurant</h2>
-                <p class="wz-help">The name guests see, and the hours the restaurant is open.</p>
-
-                <div class="mb-3">
-                    <label asp-for="Input.Name" class="form-label"></label>
-                    <input asp-for="Input.Name" class="form-control" required />
-                    <span asp-validation-for="Input.Name" class="text-danger small"></span>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-sm-8">
-                        <label asp-for="Input.Slug" class="form-label"></label>
-                        <div class="input-group">
-                            <span class="input-group-text small">/</span>
-                            <input asp-for="Input.Slug" class="form-control" maxlength="60" placeholder="from the name" />
-                        </div>
-                        <div class="form-text">Leave blank to make it from the name.</div>
-                        <span asp-validation-for="Input.Slug" class="text-danger small"></span>
+              <div class="wz-split">
+                <div class="wz-main">
+                <header class="wz-head">
+                    <span class="wz-head-icon">@Icons.Svg("store", 30)</span>
+                    <div>
+                        <h2 id="wz-h1" class="wz-title">Restaurant</h2>
+                        <p class="wz-help">The name guests see, and the hours the restaurant is open.</p>
                     </div>
-                    <div class="col-sm-4">
-                        <label asp-for="Input.TaxType" class="form-label"></label>
-                        <input asp-for="Input.TaxType" class="form-control" maxlength="20" required />
+                </header>
+
+                <div class="wz-grid">
+                    <div class="wz-span-2">
+                        <label asp-for="Input.Name" class="form-label">Restaurant Name</label>
+                        <input asp-for="Input.Name" class="form-control" placeholder="e.g. The Garden Bistro" required />
+                        <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Input.TaxType" class="form-label">Tax Type</label>
+                        <select asp-for="Input.TaxType" class="form-select" required>
+                            <option value="">Select tax type</option>
+                            <option value="GST">GST</option>
+                            <option value="VAT">VAT</option>
+                        </select>
                         <span asp-validation-for="Input.TaxType" class="text-danger small"></span>
                     </div>
                 </div>
 
-                <div class="form-check mb-3">
-                    <input asp-for="Input.IsOpen" class="form-check-input" />
-                    <label asp-for="Input.IsOpen" class="form-check-label"></label>
-                    <div class="form-text">Closed restaurants do not accept bookings or sign-ups. You can reopen them later.</div>
+                <div class="form-check form-switch wz-switch">
+                    <input asp-for="Input.IsOpen" class="form-check-input" role="switch" />
+                    <label asp-for="Input.IsOpen" class="form-check-label">Is Open</label>
+                    <div class="form-text">Closed restaurants do not accept bookings or sign-ups.<br />You can reopen them later.</div>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="Input.OwnerName" class="form-label"></label>
-                    <input asp-for="Input.OwnerName" class="form-control" maxlength="150" required />
-                    <span asp-validation-for="Input.OwnerName" class="text-danger small"></span>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-sm-6">
-                        <label asp-for="Input.Phone" class="form-label"></label>
-                        <input asp-for="Input.Phone" type="tel" class="form-control" maxlength="15" required />
-                        <span asp-validation-for="Input.Phone" class="text-danger small"></span>
+                <div class="wz-grid">
+                    <div>
+                        <label asp-for="Input.OwnerName" class="form-label">Owner Name</label>
+                        <input asp-for="Input.OwnerName" class="form-control" maxlength="150" placeholder="e.g. Priya Sharma" required />
+                        <span asp-validation-for="Input.OwnerName" class="text-danger small"></span>
                     </div>
-                    <div class="col-sm-6">
-                        <label asp-for="Input.Email" class="form-label"></label>
-                        <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" required />
+                    <div>
+                        <label asp-for="Input.Phone" class="form-label">Phone</label>
+                        <div class="input-group phone-field">
+                            @{ var ownerPhone = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.PhoneCountry", Model.Input.PhoneCountry, "Input.Phone", Model.Input.Phone, true); }
+                            <partial name="_PhoneField" model="ownerPhone" />
+                        </div>
+                    </div>
+                    <div>
+                        <label asp-for="Input.Email" class="form-label">Email</label>
+                        <div class="wz-icon-field">
+                            @Icons.Svg("mail", 16)
+                            <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" placeholder="owner@restaurant.com" required />
+                        </div>
                         <span asp-validation-for="Input.Email" class="text-danger small"></span>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Input.Description" class="form-label"></label>
-                    <textarea asp-for="Input.Description" class="form-control" rows="2" maxlength="500" required></textarea>
+                    <label asp-for="Input.Description" class="form-label">Description</label>
+                    <textarea asp-for="Input.Description" class="form-control" rows="2" maxlength="500" placeholder="Tell guests about your restaurant..." required></textarea>
+                    <div class="form-text"><span data-count-for="Input.Description">0</span> / 500 characters</div>
                     <span asp-validation-for="Input.Description" class="text-danger small"></span>
                 </div>
 
-                <partial name="_CheckGroup" model="cuisineGroup" />
-                <partial name="_CheckGroup" model="amenityGroup" />
-                <partial name="_CheckGroup" model="paymentGroup" />
+                <div id="wz-cuisines" class="wz-anchor"><partial name="_CheckGroup" model="cuisineGroup" /></div>
+                <div id="wz-amenities" class="wz-anchor"><partial name="_CheckGroup" model="amenityGroup" /></div>
+                <div id="wz-payments" class="wz-anchor"><partial name="_CheckGroup" model="paymentGroup" /></div>
 
                 <fieldset class="mb-3">
                     <legend class="form-label fs-6 mb-1">Cashfree payment account</legend>
@@ -166,11 +173,37 @@
                         <span asp-validation-for="Input.SystemAccessFee" class="text-danger small"></span>
                     </div>
                 </div>
+                </div>
+
+                <aside class="wz-aside" aria-label="Restaurant features">
+                    <img class="wz-photo" src="~/img/restaurant/wizard-dining.webp" alt="" width="648" height="471" />
+                    <div class="wz-features">
+                        <h3>Restaurant Features</h3>
+                        <a class="wz-feature" href="#wz-cuisines">
+                            <span class="wz-feature-icon">@Icons.Svg("utensils", 20)</span>
+                            <span><strong>Cuisines</strong><small data-summary="Input.Cuisines">Select all that apply</small></span>
+                        </a>
+                        <a class="wz-feature" href="#wz-amenities">
+                            <span class="wz-feature-icon">@Icons.Svg("star", 20)</span>
+                            <span><strong>Amenities</strong><small data-summary="Input.Amenities">What's available at your place?</small></span>
+                        </a>
+                        <a class="wz-feature" href="#wz-payments">
+                            <span class="wz-feature-icon">@Icons.Svg("card", 20)</span>
+                            <span><strong>Payment Methods</strong><small data-summary="Input.PaymentMethods">How guests can pay</small></span>
+                        </a>
+                    </div>
+                </aside>
+              </div>
             </section>
 
             <section class="wz-panel" data-wizard-step="2" aria-labelledby="wz-h2" hidden>
-                <h2 id="wz-h2" class="wz-title">First location</h2>
-                <p class="wz-help">Where the restaurant is, and how guests and the bill reach it.</p>
+                <header class="wz-head">
+                    <span class="wz-head-icon">@Icons.Svg("pin", 30)</span>
+                    <div>
+                        <h2 id="wz-h2" class="wz-title">First location</h2>
+                        <p class="wz-help">Where the restaurant is, and how guests and the bill reach it.</p>
+                    </div>
+                </header>
 
                 <div class="mb-3">
                     <label asp-for="Input.LocationName" class="form-label">Location name</label>
@@ -179,19 +212,11 @@
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Input.LocationSlug" class="form-label"></label>
-                    <div class="input-group">
-                        <span class="input-group-text small">/…/</span>
-                        <input asp-for="Input.LocationSlug" class="form-control" maxlength="60" placeholder="from the location name" />
-                    </div>
-                    <div class="form-text">Leave blank to make it from the location name.</div>
-                    <span asp-validation-for="Input.LocationSlug" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
                     <label asp-for="Input.LocationPhone" class="form-label"></label>
-                    <input asp-for="Input.LocationPhone" type="tel" class="form-control" maxlength="15" required />
-                    <span asp-validation-for="Input.LocationPhone" class="text-danger small"></span>
+                    <div class="input-group phone-field">
+                        @{ var locationPhone = new DineBook.Web.Models.PhoneFieldModel("Input_LocationPhone", "Input.LocationPhoneCountry", Model.Input.LocationPhoneCountry, "Input.LocationPhone", Model.Input.LocationPhone, true); }
+                        <partial name="_PhoneField" model="locationPhone" />
+                    </div>
                 </div>
 
                 <div class="mb-3">
@@ -247,14 +272,24 @@
             </section>
 
             <section class="wz-panel" data-wizard-step="3" aria-labelledby="wz-h3" hidden>
-                <h2 id="wz-h3" class="wz-title">Booking settings</h2>
-                <p class="wz-help">Every location needs these before it takes bookings. The manager can change them later on the Tables page.</p>
+                <header class="wz-head">
+                    <span class="wz-head-icon">@Icons.Svg("calendar", 30)</span>
+                    <div>
+                        <h2 id="wz-h3" class="wz-title">Booking settings</h2>
+                        <p class="wz-help">Every location needs these before it takes bookings. The manager can change them later on the Tables page.</p>
+                    </div>
+                </header>
                 <partial name="_LocationSettingsFields" model="settingsFields" />
             </section>
 
             <section class="wz-panel" data-wizard-step="4" aria-labelledby="wz-h4" hidden>
-                <h2 id="wz-h4" class="wz-title">Tables and menu</h2>
-                <p class="wz-help">The tables guests book, and the dishes they can order at this location. Tables are checked against the booking settings.</p>
+                <header class="wz-head">
+                    <span class="wz-head-icon">@Icons.Svg("tables", 30)</span>
+                    <div>
+                        <h2 id="wz-h4" class="wz-title">Tables and menu</h2>
+                        <p class="wz-help">The tables guests book, and the dishes they can order at this location. Tables are checked against the booking settings.</p>
+                    </div>
+                </header>
 
                 <div class="mb-3">
                     <label asp-for="Input.TablesText" class="form-label"></label>
@@ -272,8 +307,13 @@
             </section>
 
             <section class="wz-panel" data-wizard-step="5" aria-labelledby="wz-h5" hidden>
-                <h2 id="wz-h5" class="wz-title">Review and save</h2>
-                <p class="wz-help">Review the details. Saving creates the restaurant and its first location together.</p>
+                <header class="wz-head">
+                    <span class="wz-head-icon">@Icons.Svg("check", 30)</span>
+                    <div>
+                        <h2 id="wz-h5" class="wz-title">Review and save</h2>
+                        <p class="wz-help">Review the details. Saving creates the restaurant and its first location together.</p>
+                    </div>
+                </header>
                 <dl class="wz-review" data-review></dl>
             </section>
 
@@ -285,6 +325,7 @@
             </div>
         </form>
     </div>
+</div>
 </div>
 
 @section Scripts {

@@ -82,10 +82,17 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 
 ## Build rule
 
-- Agents do not run `dotnet build`, npm builds, or any other compile step, in any task.
-- Only the developer builds, on their own machine.
+- Agents run `dotnet build` only as set out in "Build timing" below. Other compile steps (npm builds) are not run by agents.
+- The developer builds on their own machine as well.
 - Check JavaScript with `node --check`, and check backend code by reading it.
 - Put "Built: No" in every changelog entry and list the manual tests in `testing.md`.
+
+## Build timing
+
+- Build timing uses Indian Standard Time (Asia/Kolkata, IST).
+- If the current IST time is before 19:00 (7 PM), a build must be made. At or after 19:00 IST, no build is made.
+- An agent build uses the .NET 11 SDK (`dotnet build` on the solution). Record the result as "Built: Yes" or "Built: No", with the reason.
+- Package restore needs `api.nuget.org` and `globalcdn.nuget.org`. If they are unreachable, report the build as not run. Never claim it passed.
 
 ## Docs to update after a change
 
