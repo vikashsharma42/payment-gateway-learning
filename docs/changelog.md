@@ -2,6 +2,33 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## All Super Admin pages matched to the showcase (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code and `node --check` only.
+- **Changed:** Restaurants (cards with status tags, KPI strip, search form kept), Reservations, Orders, Customers, Payments (trend chart, recent transactions, refund modal kept), Reports (revenue trend, bookings by status), Settings (side menu, read-only monitoring values), Security (KPIs, risky addresses with Unblock kept, recent events table). Every page uses the shared classes in `admin-theme.css`.
+- **Fixed:** `Admin/Monitoring/Index.cshtml` printed a stray `}` after its pager.
+- **Not shown (data not in the models):** Orders totals (the query does not load order items), Customers' total orders, Restaurants' per-restaurant photos (a shared placeholder image is used), Reports' top-restaurants list, and Settings fields for application name, time zone and currency (not in configuration).
+- **Schema:** none.
+
+## Dashboard matched to the Super Admin showcase (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code and `node --check`.
+- **Changed:** `Admin/Dashboard`: welcome banner, four KPI cards, a Revenue overview line chart (last 7 days, paid money per day) beside a Recent activity feed (bookings, orders and payments merged, newest first). The quick-link tiles and the status donut and order bars were removed; the three latest lists stay below.
+- **Added:** `IPlatformMonitorService.GetDailyRevenueAsync(days)` and the `DailyRevenue` record. The Dashboard model reads them; the page does not query the database.
+- **Changed:** `admin-charts.js` draws `line` charts with a filled area and a short draw animation.
+- **Schema:** none.
+
+## Admin charts with Chart.js (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code and `node --check` only.
+- **Added:** `wwwroot/lib/chartjs/chart.umd.min.js` (Chart.js 4.4.7, MIT, served locally because the CSP allows scripts from 'self' only) and its `LICENSE.md`.
+- **Added:** `wwwroot/js/admin-charts.js`, which draws every `canvas[data-chart]` from a JSON config on the canvas. No inline script.
+- **Changed:** `Admin/Dashboard`: the payment donut and the order states bars are Chart.js charts. Legends and counts are unchanged.
+- **Changed:** `Admin/Reports`: the last 7 days of money received is a Chart.js bar chart.
+- **Changed:** `admin-theme.css` sizes the chart canvases.
+- **Added:** chart animation in `admin-charts.js`: the donut sweeps in, bars grow one after another (90 ms apart), with a short hover transition.
+- **Schema:** none.
+
 ## Build timing rule and .NET SDK (2026-12-13)
 
 - **Built:** No. **Tested:** No. Docs only.
@@ -12,6 +39,7 @@
 
 - **Built:** No. **Tested:** No. Verified by reading the code only.
 - **Changed:** the Super Admin area (`/Admin/*`) follows the Super Admin Panel showcase: terracotta sidebar with white icons and a white pill for the active item, peach page background, white top bar with a search field, rounded cards, white KPI cards with tinted icon chips, light table headers with pill status badges, and underline tabs.
+- **Fixed:** the sidebar stayed dark because `site.css` paints `.sidebar-panel` #292521. `admin-theme.css` makes that panel transparent so the terracotta gradient shows.
 - **Added:** `wwwroot/css/admin-theme.css`, loaded only when `body.admin-shell` is set (from `_Layout.cshtml`, after `chrome.css`).
 - **Added:** a search field in the admin top bar (`_Layout.cshtml`). It is visual only and does not search yet.
 - **Not changed:** markup, class names, handlers, routes and the sidebar's menu items. Manager, Staff and customer pages are not affected.

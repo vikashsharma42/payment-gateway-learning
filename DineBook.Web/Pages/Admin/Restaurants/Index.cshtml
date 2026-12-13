@@ -3,19 +3,29 @@
 @{
     ViewData["Title"] = "Admin · Restaurants";
     ViewData["PageCss"] = "~/css/admin-forms.css";
-
-    // A column header link sorts by that column; choosing the same column again reverses the order
-    var columns = new (string Key, string Label)[] { ("name", "Name"), ("owner", "Owner"), ("status", "Status"), ("environment", "Payments") };
+    var items = Model.Restaurants.Items;
 }
 
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-    <h1 class="h2 mb-0">Restaurants</h1>
-    <a asp-page="/Admin/Restaurants/New" class="btn btn-brand">Add restaurant</a>
+<div class="ad-page-top">
+    <div>
+        <h1 class="ad-title">Restaurants</h1>
+        <p class="ad-muted">Manage restaurant locations and their payment setup.</p>
+    </div>
+    <a asp-page="/Admin/Restaurants/New" class="btn btn-brand">Add Restaurant</a>
 </div>
 
-<form method="get" class="d-flex gap-2 mb-3" role="search">
-    <input name="Search" value="@Model.Query.Search" class="form-control" maxlength="100"
-           placeholder="Search by name, owner, email or phone" aria-label="Search restaurants" />
+<section class="ad-kpis" aria-label="Restaurant figures">
+    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="ad-kpi-value">@items.Count</p><p class="ad-kpi-label">Restaurants on this page</p></div></article>
+    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@items.Count(r => r.IsActive)</p><p class="ad-kpi-label">Open</p></div></article>
+    <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@items.Count(r => !r.IsActive)</p><p class="ad-kpi-label">Closed</p></div></article>
+    <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="ad-kpi-value">@items.Count(r => !r.HasPaymentAccount)</p><p class="ad-kpi-label">Payments not set</p></div></article>
+</section>
+
+<form method="get" class="ad-toolbar" role="search">
+    <label class="ad-search">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input name="Search" value="@Model.Query.Search" maxlength="100" placeholder="Search by name, owner, email or phone" aria-label="Search restaurants" />
+    </label>
     <input type="hidden" name="Sort" value="@Model.Query.Sort" />
     <input type="hidden" name="Desc" value="@(Model.Query.Desc ? "true" : "false")" />
     <button class="btn btn-outline-primary" type="submit">Search</button>
@@ -25,7 +35,7 @@
     }
 </form>
 
-@if (Model.Restaurants.Items.Count == 0)
+@if (items.Count == 0)
 {
     <div class="card p-4 text-center text-muted">
         @(string.IsNullOrWhiteSpace(Model.Query.Search) ? "No restaurants yet. Add the first restaurant to get started." : "No restaurants match this search.")
@@ -33,46 +43,40 @@
 }
 else
 {
-    <section class="rs-kpis" aria-label="Restaurant figures">
-        <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count</p><p class="ad-kpi-label">On this page</p></div></article>
-        <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => r.IsActive)</p><p class="ad-kpi-label">Open</p></div></article>
-        <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => !r.IsActive)</p><p class="ad-kpi-label">Closed</p></div></article>
-        <article class="ad-kpi ad-kpi--rose"><div><p class="ad-kpi-value">@Model.Restaurants.Items.Count(r => !r.HasPaymentAccount)</p><p class="ad-kpi-label">Payments not set</p></div></article>
-    </section>
-
-    <div class="rs-grid">
-        @foreach (var restaurant in Model.Restaurants.Items)
+    <div class="rst-grid">
+        @foreach (var restaurant in items)
         {
-            <article class="rs-card">
-                <div class="rs-card-head">
-                    <span class="rs-initial" aria-hidden="true">@(restaurant.Name.Length > 0 ? char.ToUpperInvariant(restaurant.Name[0]).ToString() : "?")</span>
-                    <div class="min-w-0">
-                        <h2 class="rs-name">@restaurant.Name</h2>
-                        <p class="rs-sub">/@restaurant.Slug · @restaurant.OwnerName</p>
+            var locationCount = restaurant.ActiveLocations.Count();
+            <article class="rst-card">
+                <div class="rst-photo">
+                    <img src="~/img/restaurant/wizard-dining.webp" alt="" loading="lazy" />
+                    <span class="rst-tag @(restaurant.IsActive ? "rst-tag--open" : "rst-tag--closed")">@(restaurant.IsActive ? "Active" : "Closed")</span>
+                </div>
+                <div class="rst-body">
+                    <h2 class="rst-name">@restaurant.Name</h2>
+                    <p class="rst-sub">/@restaurant.Slug · @restaurant.OwnerName</p>
+                    <div class="rst-facts">
+                        <span>@Icons.Svg("pin", 14) @locationCount @(locationCount == 1 ? "Location" : "Locations")</span>
+                        <span>@Icons.Svg("clock", 14) @restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</span>
                     </div>
-                </div>
-                <div class="rs-badges">
-                    <span class="badge @(restaurant.IsActive ? "text-bg-success" : "text-bg-light")">@(restaurant.IsActive ? "Open" : "Closed")</span>
-                    @if (!restaurant.HasPaymentAccount)
-                    {
-                        <span class="badge text-bg-danger">Payments not set</span>
-                    }
-                    else if (restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment)
-                    {
-                        <span class="badge text-bg-success">Production</span>
-                    }
-                    else
-                    {
-                        <span class="badge text-bg-warning">Sandbox</span>
-                    }
-                </div>
-                <dl class="rs-facts">
-                    <div><dt>Locations</dt><dd>@string.Join(", ", restaurant.ActiveLocations.Select(l => l.Name))</dd></div>
-                    <div><dt>Hours</dt><dd>@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</dd></div>
-                </dl>
-                <div class="rs-actions">
-                    <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-secondary" aria-label="Details of @restaurant.Name">Details</a>
-                    <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name">Edit</a>
+                    <div class="rst-badges">
+                        @if (!restaurant.HasPaymentAccount)
+                        {
+                            <span class="ad-pill ad-pill--danger">Payments not set</span>
+                        }
+                        else if (restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment)
+                        {
+                            <span class="ad-pill ad-pill--success">Production</span>
+                        }
+                        else
+                        {
+                            <span class="ad-pill ad-pill--warning">Sandbox</span>
+                        }
+                    </div>
+                    <div class="rst-actions">
+                        <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="rst-link" aria-label="Details of @restaurant.Name">View Details →</a>
+                        <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name">Edit</a>
+                    </div>
                 </div>
             </article>
         }

@@ -4,14 +4,10 @@ using System;
 
 namespace DineBook.Domain.Entities
 {
-    // An email waiting to be sent. Written in the same save as the change it belongs to, so a crash after the save
-    // never loses the email. A background job sends it and records the result.
     public class OutboxMessage : Entity
     {
-        // Sending is retried this many times, then the message is kept for a person to look at
         public const int MaxAttempts = 10;
 
-        // Required by EF Core
         private OutboxMessage()
         {
         }
@@ -51,11 +47,11 @@ namespace DineBook.Domain.Entities
             LastError = null;
         }
 
-        // Waits longer after each failure: 2, 4, 8 ... up to an hour
         public void MarkFailed(string error, DateTimeOffset nowUtc)
         {
             Attempts++;
             LastError = (error ?? string.Empty).Length > 1000 ? error.Substring(0, 1000) : error;
+
             var waitMinutes = Math.Min(60, Math.Pow(2, Attempts));
             NextAttemptDateTime = nowUtc.AddMinutes(waitMinutes);
         }

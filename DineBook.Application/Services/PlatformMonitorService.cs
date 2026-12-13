@@ -90,5 +90,30 @@ namespace DineBook.Application.Services
                 .Take(ClampRows(take))
                 .ToListAsync(ct);
         }
+
+        public async Task<IReadOnlyList<DailyRevenue>> GetDailyRevenueAsync(int days, CancellationToken ct = default)
+        {
+            var count = Math.Clamp(days, 1, 31);
+            var today = DateTime.UtcNow.Date;
+            var firstDay = today.AddDays(-(count - 1));
+            var since = new DateTimeOffset(firstDay, TimeSpan.Zero);
+
+            var paid = await _db.Payments.AsNoTracking()
+                .Where(p => p.Status == PaymentStatus.Paid && p.PaidDateTime != null && p.PaidDateTime >= since)
+                .Select(p => new { p.PaidDateTime, Amount = p.Amount.Amount })
+                .ToListAsync(ct);
+
+            var byDay = paid
+                .GroupBy(x => x.PaidDateTime!.Value.UtcDateTime.Date)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.Amount));
+
+            return Enumerable.Range(0, count)
+                .Select(i =>
+                {
+                    var day = firstDay.AddDays(i);
+                    return new DailyRevenue(day, byDay.TryGetValue(day, out var amount) ? amount : 0m);
+                })
+                .ToList();
+        }
     }
 }

@@ -1,6 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Web.Infrastructure;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -27,6 +28,9 @@ namespace DineBook.Web.Pages.Admin
 
         public IReadOnlyList<Payment> RecentPayments { get; private set; }
 
+        // Paid money per day, last 7 days, oldest first (Revenue overview chart)
+        public IReadOnlyList<DailyRevenue> Revenue { get; private set; } = Array.Empty<DailyRevenue>();
+
         // Rows shown in each recent list. The query takes only these rows (it used to load 50 and keep 10).
         private const int RecentRows = 10;
 
@@ -36,6 +40,7 @@ namespace DineBook.Web.Pages.Admin
             RecentBookings = await _monitor.GetRecentReservationsAsync(RecentRows, ct);
             RecentOrders = await _monitor.GetRecentOrdersAsync(RecentRows, ct);
             RecentPayments = await _monitor.GetRecentPaymentsAsync(RecentRows, ct);
+            Revenue = await _monitor.GetDailyRevenueAsync(7, ct);
         }
     }
 }

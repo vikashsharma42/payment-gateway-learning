@@ -5,14 +5,10 @@ using System;
 
 namespace DineBook.Domain.Entities
 {
-    // One dish in an order, with the name and price copied at the time of ordering.
-    // Added through Orders.AddOrderItem.
     public class OrderItem : Entity, IAuditableEntity
     {
-        // The most units of one dish an order can hold. Orders.AddOrderItem enforces it.
         public const int MaxQuantityPerItem = 20;
 
-        // Required by EF Core
         private OrderItem()
         {
         }
@@ -43,10 +39,8 @@ namespace DineBook.Domain.Entities
 
         public string ImageUrl { get; private set; }
 
-        // The category the dish was ordered under. Copied like the name and price, so later menu edits do not change it.
         public string CategoryName { get; private set; }
 
-        // "Other" when the dish had no category
         public string DisplayCategory => string.IsNullOrWhiteSpace(CategoryName) ? "Other" : CategoryName;
 
         public DateTimeOffset CreatedDateTime { get; set; }
@@ -63,13 +57,14 @@ namespace DineBook.Domain.Entities
 
         public Money LineTotal() => UnitPrice.Multiply(Quantity);
 
-        // Adds units to this dish (see Orders.IncreaseOrderItem). The 1 to MaxQuantityPerItem limit still applies.
         internal void IncreaseQuantity(int units)
         {
             DomainValidation<int>.Ensure(units).IsGreaterThanOrEqualTo(1);
+
             var next = Quantity + units;
             DomainValidation<int>.Ensure(next).IsBetween(1, MaxQuantityPerItem,
                 $"{ItemName} can have at most {MaxQuantityPerItem} units in one order.");
+
             Quantity = next;
         }
 

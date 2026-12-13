@@ -24,7 +24,12 @@ namespace DineBook.Application.Services.Interface
 
         /// <summary>One page of every payment and refund, newest first.</summary>
         Task<PagedResult<Payment>> GetPaymentsPageAsync(int page, int pageSize, CancellationToken ct = default);
+
+        /// <summary>Paid money per UTC day for the last `days` days (1 to 31), oldest first. Days with no payments show 0.</summary>
+        Task<IReadOnlyList<DailyRevenue>> GetDailyRevenueAsync(int days, CancellationToken ct = default);
     }
+
+    public sealed record DailyRevenue(DateTime Day, decimal Amount);
 
     public sealed record PlatformStats(
         int Restaurants,

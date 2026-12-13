@@ -18,6 +18,11 @@ body.admin-shell .app-sidebar {
   box-shadow: 4px 0 18px rgba(124, 45, 18, 0.12);
 }
 
+/* site.css paints .sidebar-panel #292521, which hides the gradient above */
+body.admin-shell .app-sidebar .sidebar-panel {
+  background: transparent;
+}
+
 body.admin-shell .app-sidebar .sidebar-brand {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -319,5 +324,487 @@ body.admin-shell .workspace-main .nav-tabs .nav-link.active {
 @media (prefers-reduced-motion: reduce) {
   body.admin-shell .app-sidebar .side-link {
     transition: none;
+  }
+}
+
+/* ---------- Charts (Chart.js, wwwroot/lib/chartjs; drawn by js/admin-charts.js) ---------- */
+body.admin-shell .workspace-main .ad-chart-canvas {
+  position: relative;
+  width: 100%;
+  height: 240px;
+}
+
+body.admin-shell .workspace-main .ad-chart-canvas--donut {
+  width: 200px;
+  height: 200px;
+  flex: 0 0 200px;
+}
+
+/* ---------- Dashboard: revenue overview, recent activity, latest lists ---------- */
+body.admin-shell .workspace-main .ad-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+body.admin-shell .workspace-main .ad-revenue .ad-panel-head {
+  align-items: flex-start;
+}
+
+body.admin-shell .workspace-main .ad-range {
+  border: 1px solid #f0e2d9;
+  border-radius: 10px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: #fdf8f5;
+  white-space: nowrap;
+}
+
+body.admin-shell .workspace-main .ad-activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+body.admin-shell .workspace-main .ad-activity-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #f7eee9;
+}
+
+body.admin-shell .workspace-main .ad-activity-item:last-child {
+  border-bottom: 0;
+}
+
+body.admin-shell .workspace-main .ad-activity-dot {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+body.admin-shell .workspace-main .ad-activity-dot--paid { background: #dcfce7; color: #15803d; }
+body.admin-shell .workspace-main .ad-activity-dot--payment { background: #fef3c7; color: #b45309; }
+body.admin-shell .workspace-main .ad-activity-dot--order { background: #fde8e8; color: #b91c1c; }
+
+body.admin-shell .workspace-main .ad-activity-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body.admin-shell .workspace-main .ad-activity-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+body.admin-shell .workspace-main .ad-activity-text .ad-muted {
+  margin: 0;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.admin-shell .workspace-main .ad-activity-time {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+body.admin-shell .workspace-main .ad-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0.5rem 0 0.75rem;
+}
+
+body.admin-shell .workspace-main .ad-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 1199.98px) {
+  body.admin-shell .workspace-main .ad-panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 991.98px) {
+  body.admin-shell .workspace-main .ad-overview {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Shared admin page parts (all admin pages, as in the Super Admin showcase)
+   ========================================================================== */
+body.admin-shell .workspace-main .ad-page-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+body.admin-shell .workspace-main .ad-page-top .ad-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+body.admin-shell .workspace-main .ad-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+body.admin-shell .workspace-main .ad-toolbar--end {
+  justify-content: flex-end;
+}
+
+body.admin-shell .workspace-main .ad-search {
+  flex: 1 1 280px;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 0.85rem;
+  margin: 0;
+  border: 1px solid #f0e2d9;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+}
+
+body.admin-shell .workspace-main .ad-search:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+body.admin-shell .workspace-main .ad-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+
+body.admin-shell .workspace-main .ad-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 1px solid #f1e5dd;
+  margin-bottom: 1rem;
+}
+
+body.admin-shell .workspace-main .ad-tab {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+
+body.admin-shell .workspace-main .ad-tab:hover {
+  color: var(--ink);
+}
+
+body.admin-shell .workspace-main .ad-tab.is-active {
+  color: var(--brand-hover);
+  border-bottom-color: var(--brand);
+  font-weight: 600;
+}
+
+body.admin-shell .workspace-main .ad-table-card {
+  background: #fff;
+  border: 1px solid #f1e5dd;
+  border-radius: 16px;
+  padding: 0.25rem 0.25rem 0.5rem;
+  box-shadow: 0 1px 2px rgba(120, 53, 15, 0.04), 0 6px 18px rgba(120, 53, 15, 0.05);
+  overflow: hidden;
+}
+
+body.admin-shell .workspace-main .ad-table-card .ad-panel-head {
+  padding: 0.85rem 1rem 0;
+}
+
+body.admin-shell .workspace-main .ad-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+body.admin-shell .workspace-main .ad-table th {
+  background: #fcf7f4;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid #f1e5dd;
+  text-align: left;
+}
+
+body.admin-shell .workspace-main .ad-table td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid #f7eee9;
+  vertical-align: middle;
+}
+
+body.admin-shell .workspace-main .ad-table tbody tr:hover td {
+  background: #fdf4ef;
+}
+
+body.admin-shell .workspace-main .ad-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+body.admin-shell .workspace-main .ad-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #f5f5f4;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+body.admin-shell .workspace-main .ad-pill--success { background: #dcfce7; color: #166534; }
+body.admin-shell .workspace-main .ad-pill--warning { background: #fef3c7; color: #92400e; }
+body.admin-shell .workspace-main .ad-pill--danger { background: #fee2e2; color: #991b1b; }
+body.admin-shell .workspace-main .ad-pill--neutral { background: #f5f5f4; color: var(--ink-2); }
+
+body.admin-shell .workspace-main .ad-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+
+body.admin-shell .workspace-main .ad-person-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+body.admin-shell .workspace-main .ad-share {
+  height: 6px;
+  border-radius: 999px;
+  background: #f3ece7;
+  margin-top: 0.4rem;
+  overflow: hidden;
+}
+
+body.admin-shell .workspace-main .ad-share span {
+  display: block;
+  height: 100%;
+  width: var(--w, 0%);
+  border-radius: 999px;
+  background: var(--brand);
+}
+
+body.admin-shell .workspace-main .ad-settings {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+body.admin-shell .workspace-main .ad-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: #fff;
+  border: 1px solid #f1e5dd;
+  border-radius: 16px;
+  padding: 0.5rem;
+}
+
+body.admin-shell .workspace-main .ad-settings-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+body.admin-shell .workspace-main .ad-settings-link.is-active {
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-weight: 600;
+}
+
+body.admin-shell .workspace-main .ad-settings-card {
+  padding: 0.5rem 1rem 1rem;
+}
+
+body.admin-shell .workspace-main .ad-settings-list {
+  margin: 0;
+}
+
+body.admin-shell .workspace-main .ad-settings-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #f7eee9;
+}
+
+body.admin-shell .workspace-main .ad-settings-list > div:last-child {
+  border-bottom: 0;
+}
+
+body.admin-shell .workspace-main .ad-settings-list dt {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+body.admin-shell .workspace-main .ad-settings-list dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Restaurant cards (Restaurants page) */
+body.admin-shell .workspace-main .rst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+body.admin-shell .workspace-main .rst-card {
+  background: #fff;
+  border: 1px solid #f1e5dd;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(120, 53, 15, 0.04), 0 6px 18px rgba(120, 53, 15, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+body.admin-shell .workspace-main .rst-photo {
+  position: relative;
+  height: 150px;
+  background: #f5ebe0;
+}
+
+body.admin-shell .workspace-main .rst-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body.admin-shell .workspace-main .rst-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+body.admin-shell .workspace-main .rst-tag--open { background: #15803d; }
+body.admin-shell .workspace-main .rst-tag--closed { background: #78716c; }
+
+body.admin-shell .workspace-main .rst-body {
+  padding: 0.9rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+}
+
+body.admin-shell .workspace-main .rst-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+body.admin-shell .workspace-main .rst-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+body.admin-shell .workspace-main .rst-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+body.admin-shell .workspace-main .rst-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+body.admin-shell .workspace-main .rst-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+body.admin-shell .workspace-main .rst-actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #f7eee9;
+}
+
+body.admin-shell .workspace-main .rst-link {
+  color: var(--brand-hover);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+@media (max-width: 991.98px) {
+  body.admin-shell .workspace-main .ad-settings {
+    grid-template-columns: 1fr;
   }
 }

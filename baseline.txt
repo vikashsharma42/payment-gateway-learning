@@ -337,3 +337,11 @@ Task 50: Super Admin visual theme (admin-theme.css, admin top bar search field).
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
 Task 51: build timing rule in agents.md (docs only).
         Built: No. Docs only.
+Task 52: admin charts with Chart.js (vendored, admin-charts.js); Dashboard and Reports charts.
+        Built: No. Verified by code reading and node --check only.
+Task 53: chart animation in admin-charts.js.
+        Built: No. Verified by node --check only.
+Task 54: Dashboard matched to showcase; GetDailyRevenueAsync added to IPlatformMonitorService.
+        Built: No. Verified by code reading and node --check only.
+Task 55: all Super Admin pages matched to showcase (Restaurants, Reservations, Orders, Customers, Payments, Reports, Settings, Security); stray brace fixed in Monitoring.
+        Built: No. Verified by code reading and node --check only.

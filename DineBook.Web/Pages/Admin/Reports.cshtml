@@ -3,58 +3,68 @@
 @{
     ViewData["Title"] = "Admin · Reports";
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
+
+    var dailyChart = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        type = "line",
+        money = true,
+        labels = Model.Daily.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
+        values = Model.Daily.Select(d => d.Amount).ToArray(),
+        colors = new[] { "#b85b3f" }
+    });
+    var totalBookings = Model.Bookings.Sum(b => b.Count);
 }
 
-<header class="ad-page-head">
+<div class="ad-page-top">
     <div>
-        <p class="ad-kicker">Platform administration</p>
         <h1 class="ad-title">Reports</h1>
-        <p class="ad-muted">Last 30 days</p>
+        <p class="ad-muted">Analyze your business performance.</p>
     </div>
-</header>
+    <span class="ad-range" aria-label="Date range">Last 30 days</span>
+</div>
 
 <section class="ad-kpis" aria-label="Report figures">
-    <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@DineBook.Web.Helpers.Money.Inr(Model.Revenue)</p><p class="ad-kpi-label">Money received</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.PaidPayments</p><p class="ad-kpi-label">Paid payments</p></div></article>
-    @foreach (var b in Model.Bookings.Take(2))
-    {
-        <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@b.Count</p><p class="ad-kpi-label">@b.Status bookings</p></div></article>
-    }
+    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="ad-kpi-value">@DineBook.Web.Helpers.Money.Inr(Model.Revenue)</p><p class="ad-kpi-label">Total revenue</p></div></article>
+    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@Model.PaidPayments</p><p class="ad-kpi-label">Paid payments</p></div></article>
+    <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="ad-kpi-value">@totalBookings</p><p class="ad-kpi-label">Bookings</p></div></article>
 </section>
 
-<section class="ad-chart">
-    <h2>Money received, last 7 days</h2>
-    <p class="ad-chart-note">Paid payments per UTC day.</p>
-    <div class="ad-bars">
-        @foreach (var d in Model.Daily)
-        {
-            <div class="ad-bar-row">
-                <span>@d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)</span>
-                <div class="ad-bar-track" aria-hidden="true">
-                    <div class="ad-bar-fill" style="--w:@((d.Amount * 100m / Model.MaxDay).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%; --fill:var(--brand)"></div>
-                </div>
-                <span class="ad-bar-count">@DineBook.Web.Helpers.Money.Inr(d.Amount)</span>
+<div class="ad-overview">
+    <section class="ad-panel" aria-labelledby="trend-heading">
+        <header class="ad-panel-head">
+            <div>
+                <h2 id="trend-heading" class="ad-panel-title">Revenue trend</h2>
+                <p class="ad-chart-note">Money received per day, last 7 days</p>
             </div>
-        }
-    </div>
-</section>
+        </header>
+        <div class="ad-chart-canvas">
+            <canvas data-chart="@dailyChart" role="img" aria-label="Money received per day for the last 7 days"></canvas>
+        </div>
+    </section>
 
-<section class="ad-panel">
-    <header class="ad-panel-head"><h2 class="ad-panel-title">Bookings by status, last 30 days</h2></header>
-    @if (Model.Bookings.Count == 0)
-    {
-        <p class="ad-empty">No bookings in the last 30 days.</p>
-    }
-    else
-    {
-        <ul class="ad-list">
-            @foreach (var b in Model.Bookings)
-            {
-                <li class="ad-list-item">
-                    <div class="ad-list-main"><span>@b.Status</span></div>
-                    <div class="ad-list-meta"><span class="ad-amount">@b.Count</span></div>
-                </li>
-            }
-        </ul>
-    }
-</section>
+    <section class="ad-panel" aria-labelledby="status-heading">
+        <header class="ad-panel-head">
+            <h2 id="status-heading" class="ad-panel-title">Bookings by status</h2>
+        </header>
+        @if (Model.Bookings.Count == 0)
+        {
+            <p class="ad-empty">No bookings in the last 30 days.</p>
+        }
+        else
+        {
+            <ul class="ad-activity">
+                @foreach (var b in Model.Bookings)
+                {
+                    var share = totalBookings == 0 ? 0 : b.Count * 100.0 / totalBookings;
+                    <li class="ad-activity-item">
+                        <div class="ad-activity-text">
+                            <p class="ad-activity-title">@b.Status</p>
+                            <div class="ad-share" aria-hidden="true"><span style="--w:@(share.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+                        </div>
+                        <span class="ad-amount">@b.Count</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

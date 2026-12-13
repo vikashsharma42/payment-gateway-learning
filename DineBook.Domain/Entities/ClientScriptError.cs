@@ -3,11 +3,8 @@ using System;
 
 namespace DineBook.Domain.Entities
 {
-    // An uncaught JavaScript error or unhandled promise rejection in the visitor's browser.
-    // The message is cleaned (no addresses, no e-mail addresses, no stack trace) before it is stored.
     public class ClientScriptError : Entity
     {
-        // Required by EF Core
         private ClientScriptError()
         {
         }
@@ -24,7 +21,6 @@ namespace DineBook.Domain.Entities
 
         public string Message { get; private set; }
 
-        // File name of the script only (no folder, no query string), when the browser reports one
         public string Source { get; private set; }
 
         public DateTime OccurredAt { get; private set; }

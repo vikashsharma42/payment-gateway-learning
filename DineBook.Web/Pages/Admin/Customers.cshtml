@@ -3,41 +3,56 @@
 @{
     ViewData["Title"] = "Admin · Customers";
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
+    var items = Model.Items;
 }
 
-<header class="ad-page-head">
+<div class="ad-page-top">
     <div>
-        <p class="ad-kicker">Platform administration</p>
         <h1 class="ad-title">Customers</h1>
+        <p class="ad-muted">Manage your customers and their account status.</p>
     </div>
-</header>
+</div>
 
 <section class="ad-kpis" aria-label="Customer figures">
-    <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.Total</p><p class="ad-kpi-label">Total customers</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Active</p><p class="ad-kpi-label">Active</p></div></article>
-    <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Inactive</p><p class="ad-kpi-label">Inactive</p></div></article>
+    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span><div><p class="ad-kpi-value">@Model.Total</p><p class="ad-kpi-label">Total customers</p></div></article>
+    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@Model.Active</p><p class="ad-kpi-label">Active</p></div></article>
+    <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@Model.Inactive</p><p class="ad-kpi-label">Inactive</p></div></article>
 </section>
 
-<section class="ad-panel">
-    @if (Model.Items.Count == 0)
+<section class="ad-table-card">
+    @if (items.Count == 0)
     {
         <p class="ad-empty">No customers have registered yet.</p>
     }
     else
     {
-        <ul class="ad-list">
-            @foreach (var c in Model.Items)
-            {
-                <li class="ad-list-item">
-                    <div class="ad-list-main">
-                        <span>@((c.FirstName + " " + c.LastName).Trim())</span>
-                        <span class="ad-muted">@c.Email @(string.IsNullOrWhiteSpace(c.Phone) ? "" : "· " + c.Phone)</span>
-                    </div>
-                    <div class="ad-list-meta">
-                        <span class="ad-badge @(c.IsActive ? "ad-badge--success" : "ad-badge--danger")">@(c.IsActive ? "Active" : "Inactive")</span>
-                    </div>
-                </li>
-            }
-        </ul>
+        <div class="table-responsive">
+            <table class="ad-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in items)
+                    {
+                        <tr>
+                            <td>
+                                <span class="ad-person">
+                                    <span class="ad-person-avatar" aria-hidden="true">@(string.IsNullOrEmpty(c.FirstName) ? "?" : c.FirstName.Substring(0, 1).ToUpperInvariant())</span>
+                                    @((c.FirstName + " " + c.LastName).Trim())
+                                </span>
+                            </td>
+                            <td>@c.Email</td>
+                            <td>@(string.IsNullOrWhiteSpace(c.Phone) ? "—" : c.Phone)</td>
+                            <td><span class="ad-pill @(c.IsActive ? "ad-pill--success" : "ad-pill--danger")">@(c.IsActive ? "Active" : "Inactive")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     }
 </section>

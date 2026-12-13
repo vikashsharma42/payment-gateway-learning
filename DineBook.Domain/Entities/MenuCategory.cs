@@ -5,8 +5,6 @@ using System.Collections.Generic;
 
 namespace DineBook.Domain.Entities
 {
-    // A section of one location's menu, such as "Starters". Each location has its own menu.
-    // Added through Restaurant.AddMenuCategory.
     public class MenuCategory : Entity, IAuditableEntity
     {
         public MenuCategory(string name)
@@ -18,7 +16,6 @@ namespace DineBook.Domain.Entities
 
         public long RestaurantId { get; internal set; }
 
-        // The location whose menu this category belongs to
         public long LocationId { get; internal set; }
 
         public string Name { get; private set; }
@@ -38,27 +35,31 @@ namespace DineBook.Domain.Entities
         private readonly List<MenuItem> _menuItems = [];
         public IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
 
-        public void Rename(string name)
+        internal void AddMenuItem(MenuItem menuItem)
         {
-            DomainValidation<string>.Ensure(name, "Category").IsNotNullOrWhiteSpace().HasMaxLength(50);
-            Name = name.Trim();
+            DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
 
-            // Dishes copy the category name for display, so keep their copy in step
-            foreach (var item in _menuItems)
-                item.SetCategoryName(Name);
+            menuItem.SetCategoryName(Name);
+            _menuItems.Add(menuItem);
         }
 
         internal void RemoveMenuItem(MenuItem menuItem)
         {
             DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
+
             _menuItems.Remove(menuItem);
         }
 
-        internal void AddMenuItem(MenuItem menuItem)
+        public void Rename(string name)
         {
-            DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
-            menuItem.SetCategoryName(Name);
-            _menuItems.Add(menuItem);
+            DomainValidation<string>.Ensure(name, "Category").IsNotNullOrWhiteSpace().HasMaxLength(50);
+
+            Name = name.Trim();
+
+            foreach (var item in _menuItems)
+            {
+                item.SetCategoryName(Name);
+            }
         }
     }
 }
