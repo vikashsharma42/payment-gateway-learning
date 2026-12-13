@@ -22,23 +22,58 @@ namespace DineBook.Domain.Entities
         {
         }
 
-        public Restaurant(string name, TimeOnly opensAt, TimeOnly closesAt)
+        public Restaurant(
+            string name,
+            TimeOnly opensAt,
+            TimeOnly closesAt,
+            string slug,
+            string ownerName,
+            string phone,
+            string description,
+            string email,
+            string taxType,
+            decimal taxPercent,
+            decimal systemAccessFee,
+            IEnumerable<string> cuisines,
+            IEnumerable<string> amenities,
+            bool isOpen,
+            string cashfreeEnvironment,
+            string sandboxAppId,
+            string sandboxEncryptedSecretKey,
+            string productionAppId,
+            string productionEncryptedSecretKey)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<bool>.Ensure(closesAt != opensAt).IsTrue("Opening and closing times cannot be the same.");
 
             Name = name.Trim();
-            Slug = RestaurantSlug.FromName(Name);
             OpensAt = opensAt;
             ClosesAt = closesAt;
             Status = RestaurantStatus.Active;
             TaxPercent = DefaultTaxPercent;
             SystemAccessFee = DefaultSystemAccessFee;
-            TaxType = "GST";
-            Phone = string.Empty;
-            Description = string.Empty;
-            Email = string.Empty;
-            OwnerName = string.Empty;
+            TaxType = taxType.Trim();
+            Phone = phone.Trim();
+            Description = description.Trim();
+            Email = email.Trim();
+            OwnerName = ownerName.Trim();
+
+            UseSlug(string.IsNullOrWhiteSpace(slug) ? RestaurantSlug.FromName(Name) : slug.Trim().ToLowerInvariant());
+
+            if (!string.IsNullOrWhiteSpace(taxType))
+                SetTaxType(taxType);
+
+            SetOwnerName(ownerName);
+            UpdateDetails(phone, description, email);
+            UpdateCharges(taxPercent, systemAccessFee);
+            SetFeatures(cuisines, amenities);
+
+            SetCashfreeKeys(SandboxEnvironment, sandboxAppId, sandboxEncryptedSecretKey);
+            SetCashfreeKeys(ProductionEnvironment, productionAppId, productionEncryptedSecretKey);
+            UseCashfreeEnvironment(cashfreeEnvironment);
+
+            if (!isOpen)
+                Deactivate();
         }
 
         public string Name { get; private set; }
@@ -184,7 +219,7 @@ namespace DineBook.Domain.Entities
             Email = trimmedEmail;
         }
 
-        public void UseSlug(string slug)
+        private void UseSlug(string slug)
         {
             DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The restaurant URL is not valid.");
 
@@ -277,14 +312,6 @@ namespace DineBook.Domain.Entities
             {
                 location.SetDefault(true);
             }
-        }
-
-        public void AddLocation(Location location, LocationBookingPolicy policy)
-        {
-            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
-
-            AddLocation(location);
-            location.ApplyBookingPolicy(policy);
         }
 
         public void ChangeLocationSlug(Location location, string slug)

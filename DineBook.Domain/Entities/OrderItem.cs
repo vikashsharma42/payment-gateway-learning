@@ -18,7 +18,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(itemName, "Item name").IsNotNullOrWhiteSpace();
             DomainValidation<Money>.Ensure(unitPrice, "Unit price").IsNotNull();
             DomainValidation<decimal>.Ensure(unitPrice.Amount, "Unit price").IsGreaterThan(0);
-            DomainValidation<int>.Ensure(quantity).IsGreaterThanOrEqualTo(1);
+            DomainValidation<int>.Ensure(quantity).IsBetween(1, MaxQuantityPerItem, $"Quantity for {itemName} must be between 1 and {MaxQuantityPerItem}.");
 
             ItemName = itemName.Trim();
             UnitPrice = unitPrice;
@@ -57,7 +57,7 @@ namespace DineBook.Domain.Entities
 
         public Money LineTotal() => UnitPrice.Multiply(Quantity);
 
-        internal void IncreaseQuantity(int units)
+        public void IncreaseQuantity(int units)
         {
             DomainValidation<int>.Ensure(units).IsGreaterThanOrEqualTo(1);
 

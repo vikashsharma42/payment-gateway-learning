@@ -54,7 +54,7 @@ else
         <section class="st-card" aria-labelledby="tables-heading">
             <h2 id="tables-heading" class="st-card-title">Tables at this location</h2>
             @{
-                var tables = ws.Restaurant.TablesAt(ws.Current.Id).OrderBy(t => t.Label).ToList();
+                var tables = ws.Restaurant.TablesAt(ws.Current).OrderBy(t => t.Label).ToList();
             }
             @if (tables.Count == 0)
             {

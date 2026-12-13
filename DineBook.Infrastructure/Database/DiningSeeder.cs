@@ -89,31 +89,40 @@ namespace DineBook.Infrastructure.Database
         {
             if (!await db.Restaurants.AnyAsync(ct))
             {
-                var spiceRoute = new Restaurant("Spice Route", new TimeOnly(12, 0), new TimeOnly(23, 30));
-                spiceRoute.SetOwnerName("Asha Rao");
-                spiceRoute.UpdateDetails(string.Empty, string.Empty, "spiceroute@example.com");
-                spiceRoute.AddLocation(new Location("Main",
-                    Address.Create("12 Sample Street", "Sample City", "Sample State", "India", "110001"), "+911100000001", "main.spiceroute@example.com"));
-                spiceRoute.AddLocation(new Location("South",
-                    Address.Create("8 Sample Road", "Sample City", "Sample State", "India", "110049"), "+911100000002", "south.spiceroute@example.com"));
-
-                var chai = new Restaurant("Chai & Co.", new TimeOnly(8, 0), new TimeOnly(22, 0));
-                chai.SetOwnerName("Vikram Mehta");
-                chai.UpdateDetails(string.Empty, string.Empty, "chaiandco@example.com");
-                chai.AddLocation(new Location("Main",
-                    Address.Create("45 Sample Lane", "Sample City", "Sample State", "India", "110016"), "+911100000003", "main.chaiandco@example.com"));
-
                 // Features and both Cashfree key pairs are NOT NULL columns. The keys come from the developer's own configuration
                 // (or a placeholder), and the samples always start in sandbox.
                 ArgumentNullException.ThrowIfNull(sandbox);
                 ArgumentNullException.ThrowIfNull(production);
-                foreach (var sample in new[] { spiceRoute, chai })
-                {
-                    sample.SetFeatures(["North Indian"], [], ["Cash", "UPI"]);
-                    sample.SetCashfreeKeys(Restaurant.SandboxEnvironment, sandbox.AppId, sandbox.ProtectedSecretKey);
-                    sample.SetCashfreeKeys(Restaurant.ProductionEnvironment, production.AppId, production.ProtectedSecretKey);
-                    sample.UseCashfreeEnvironment(Restaurant.SandboxEnvironment);
-                }
+
+                // Sample booking limits, saved with each sample location
+                var seedPolicy = LocationBookingPolicy.Create(9, 10, 40, 20, 40, 4, 1500m,
+                    [new TableSizeOption(2, 400m), new TableSizeOption(3, 500m), new TableSizeOption(4, 600m), new TableSizeOption(6, 800m), new TableSizeOption(8, 1000m), new TableSizeOption(10, 1200m)],
+                    [
+                        new DepositRuleOption(ReservationKind.Standard, 1, 9, 1500m, 40m, 20m),
+                        new DepositRuleOption(ReservationKind.FamilyParty, 10, 40, 8000m, 20m, 25m)
+                    ]);
+
+                var spiceRoute = new Restaurant("Spice Route", new TimeOnly(12, 0), new TimeOnly(23, 30), null,
+                    "Asha Rao", "1234567809", "Spice Route is a popular restaurant known for its delicious North Indian cuisine.", "spiceroute@example.com", "GST",
+                    Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
+                    ["North Indian"], [], true,
+                    Restaurant.SandboxEnvironment,
+                    sandbox.AppId, sandbox.ProtectedSecretKey,
+                    production.AppId, production.ProtectedSecretKey);
+                spiceRoute.AddLocation(new Location("Main",
+                    Address.Create("12 Sample Street", "Sample City", "Sample State", "India", "110001"), "+911100000001", "main.spiceroute@example.com", null, seedPolicy));
+                spiceRoute.AddLocation(new Location("South",
+                    Address.Create("8 Sample Road", "Sample City", "Sample State", "India", "110049"), "+911100000002", "south.spiceroute@example.com", null, seedPolicy));
+
+                var chai = new Restaurant("Chai & Co.", new TimeOnly(8, 0), new TimeOnly(22, 0), null,
+                    "Vikram Mehta", "1234567890", "Chai & Co. is a cozy tea house serving the best chai in town.", "chaiandco@example.com", "GST",
+                    Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
+                    ["North Indian"], [], true,
+                    Restaurant.SandboxEnvironment,
+                    sandbox.AppId, sandbox.ProtectedSecretKey,
+                    production.AppId, production.ProtectedSecretKey);
+                chai.AddLocation(new Location("Main",
+                    Address.Create("45 Sample Lane", "Sample City", "Sample State", "India", "110016"), "+911100000003", "main.chaiandco@example.com", null, seedPolicy));
 
                 db.Restaurants.AddRange(spiceRoute, chai);
                 await db.SaveChangesAsync(ct);
@@ -125,17 +134,6 @@ namespace DineBook.Infrastructure.Database
                 var main = spice.Locations.Single(l => l.Name == "Main");
                 var south = spice.Locations.Single(l => l.Name == "South");
                 var chaiMain = chaiCo.Locations.Single(l => l.Name == "Main");
-
-                // Sample booking limits, saved explicitly for each sample location
-                var seedPolicy = LocationBookingPolicy.Create(9, 10, 40, 20, 40, 4, 1500m,
-                    [new TableSizeOption(2, 400m), new TableSizeOption(3, 500m), new TableSizeOption(4, 600m), new TableSizeOption(6, 800m), new TableSizeOption(8, 1000m), new TableSizeOption(10, 1200m)],
-                    [
-                        new DepositRuleOption(ReservationKind.Standard, 1, 9, 1500m, 40m, 20m),
-                        new DepositRuleOption(ReservationKind.FamilyParty, 10, 40, 8000m, 20m, 25m)
-                    ]);
-                spice.SetLocationBookingPolicy(main, seedPolicy);
-                spice.SetLocationBookingPolicy(south, seedPolicy);
-                chaiCo.SetLocationBookingPolicy(chaiMain, seedPolicy);
 
                 spice.AddTable(main, new Table("T1", 2));
                 spice.AddTable(main, new Table("T2", 2));

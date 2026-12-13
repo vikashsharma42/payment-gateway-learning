@@ -69,7 +69,7 @@
                     <td>@location.Address.Street, @location.Address.City, @location.Address.State @location.Address.ZipCode</td>
                     <td>@Text(location.Phone)<br />@Text(location.Email)</td>
                     <td>@(location.IsActive ? "Open" : "Closed")</td>
-                    <td class="text-center">@restaurant.TablesAt(location.Id).Count</td>
+                    <td class="text-center">@restaurant.TablesAt(location).Count</td>
                 </tr>
             }
         </tbody>

@@ -18,7 +18,7 @@
 <section class="ad-kpis" aria-label="Reservation figures">
     <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="ad-kpi-value">@items.Count</p><p class="ad-kpi-label">Bookings on this page</p></div></article>
     <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.Confirmed)</p><p class="ad-kpi-label">Confirmed</p></div></article>
-    <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.Pending)</p><p class="ad-kpi-label">Pending</p></div></article>
+    <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.PendingPayment)</p><p class="ad-kpi-label">Pending Payment</p></div></article>
     <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="ad-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.Cancelled)</p><p class="ad-kpi-label">Cancelled</p></div></article>
 </section>
 
@@ -54,7 +54,7 @@
                     {
                         var pill = r.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed ? "ad-pill--success"
                             : r.Status == DineBook.Domain.Enums.ReservationStatus.Cancelled ? "ad-pill--danger"
-                            : r.Status == DineBook.Domain.Enums.ReservationStatus.Pending ? "ad-pill--warning"
+                            : r.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "ad-pill--warning"
                             : "ad-pill--neutral";
                         <tr>
                             <td><code class="ad-code">@r.Code</code></td>

@@ -331,7 +331,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             SelectedTables = SelectedLocation is null
                 ? Array.Empty<Table>()
-                : Restaurant.TablesAt(SelectedLocation.Id).OrderBy(t => t.Label).ToList();
+                : Restaurant.TablesAt(SelectedLocation).OrderBy(t => t.Label).ToList();
 
             Menu = SelectedLocation is null
                 ? Array.Empty<MenuItem>()

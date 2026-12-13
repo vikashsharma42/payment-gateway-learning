@@ -71,32 +71,11 @@ namespace DineBook.Domain.Entities
             return restaurant.CalculateBill(Total());
         }
 
-        public void AddOrderItem(MenuItem menuItem, int quantity)
+        public void AddOrderItem(OrderItem orderItem)
         {
-            DomainValidation<MenuItem>.Ensure(menuItem, "Item").IsNotNull();
-            DomainValidation<bool>.Ensure(menuItem.IsAvailable).IsTrue($"{menuItem.Name} is not available right now.");
-            DomainValidation<bool>.Ensure(menuItem.IsDeleted).IsFalse($"{menuItem.Name} is no longer on the menu.");
-            DomainValidation<bool>.Ensure(_items.Any(i => i.MenuItemId == menuItem.Id)).IsFalse("Each item can appear only once in an order.");
-            DomainValidation<int>.Ensure(quantity).IsBetween(1, OrderItem.MaxQuantityPerItem, $"Quantity for {menuItem.Name} must be between 1 and {OrderItem.MaxQuantityPerItem}.");
-            DomainValidation<int>.Ensure(_items.Count).IsLessThanOrEqualTo(29, "An order can have at most 30 different items.");
+            DomainValidation<OrderItem>.Ensure(orderItem).IsNotNull();
 
-            var item = new OrderItem(menuItem.Name, menuItem.Price, quantity, menuItem.ImageUrl, menuItem.Category);
-            menuItem.AddOrderItem(item);
-            _items.Add(item);
-        }
-
-        public void IncreaseOrderItem(MenuItem menuItem, int quantity)
-        {
-            DomainValidation<MenuItem>.Ensure(menuItem, "Item").IsNotNull();
-
-            var existing = _items.FirstOrDefault(i => i.MenuItemId == menuItem.Id);
-            if (existing is null)
-            {
-                AddOrderItem(menuItem, quantity);
-                return;
-            }
-
-            existing.IncreaseQuantity(quantity);
+            _items.Add(orderItem);
         }
 
         public void MarkServed() => MoveFrom(OrderStatus.Placed, OrderStatus.Served, "Only placed orders can be served.");

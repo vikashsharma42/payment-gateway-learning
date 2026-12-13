@@ -13,7 +13,7 @@ namespace DineBook.Domain.Entities
         {
         }
 
-        public Location(string name, Address address, string phone, string email, string webAddress = null)
+        public Location(string name, Address address, string phone, string email, string webAddress = null, LocationBookingPolicy bookingPolicy = null)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace("Location name is required.").HasMaxLength(100);
             DomainValidation<Address>.Ensure(address).IsNotNull();
@@ -33,6 +33,9 @@ namespace DineBook.Domain.Entities
                 DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(chosen)).IsTrue("The location web address is not valid.");
                 Slug = chosen;
             }
+
+            if (bookingPolicy is not null)
+                ApplyBookingPolicy(bookingPolicy);
         }
 
         public long RestaurantId { get; internal set; }

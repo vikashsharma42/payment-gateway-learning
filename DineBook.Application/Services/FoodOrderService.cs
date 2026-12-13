@@ -138,10 +138,22 @@ namespace DineBook.Application.Services
                 if (!menu.TryGetValue(request.MenuItemId, out var item))
                     throw new DomainException("One or more selected menu items are unavailable.");
 
-                if (isNew)
-                    order.AddOrderItem(item, request.Quantity);
-                else
-                    order.IncreaseOrderItem(item, request.Quantity);
+                if (!item.IsAvailable || item.IsDeleted)
+                    throw new DomainException($"{item.Name} is not available right now.");
+
+                var existing = order.Items.FirstOrDefault(i => i.MenuItemId == item.Id);
+                if (existing is not null)
+                {
+                    existing.IncreaseQuantity(request.Quantity);
+                    continue;
+                }
+
+                if (order.Items.Count >= 30)
+                    throw new DomainException("An order can have at most 30 different items.");
+
+                var orderItem = new OrderItem(item.Name, item.Price, request.Quantity, item.ImageUrl, item.Category);
+                item.AddOrderItem(orderItem);
+                order.AddOrderItem(orderItem);
             }
 
             // The whole order must reach the minimum set for this booking's tables (a snapshot taken when the tables were held)

@@ -81,41 +81,51 @@ namespace DineBook.Application.Services
             if (await _db.Restaurants.AnyAsync(r => r.Name == name, ct))
                 throw new DomainException("A restaurant with this name already exists.");
 
-            // Name, address and time rules are checked by the domain objects
-            var restaurant = new Restaurant(name, request.OpensAt, request.ClosesAt);
-
-            // A web address the admin chose must be free. Otherwise the URL slug is made from the name, and a taken one gets the next free number ("spice-garden-2").
+            // Name, address and time rules are checked by the domain objects.
+            // The web address is free or made unique here, because that needs the database.
+            var baseSlug = RestaurantSlug.FromName(name);
             var chosenSlug = (request.Slug ?? string.Empty).Trim().ToLowerInvariant();
+            string slug;
             if (chosenSlug.Length > 0)
             {
                 if (await _db.Restaurants.AnyAsync(r => r.Slug == chosenSlug, ct))
                     throw new DomainException("Another restaurant already uses this web address.");
-                restaurant.UseSlug(chosenSlug);
+                slug = chosenSlug;
             }
             else
             {
-                var baseSlug = restaurant.Slug;
-                var slug = baseSlug;
+                slug = baseSlug;
                 for (var number = 2; await _db.Restaurants.AnyAsync(r => r.Slug == slug, ct); number++)
                 {
                     slug = RestaurantSlug.WithSuffix(baseSlug, number);
                 }
-                restaurant.UseSlug(slug);
             }
 
-            if (!string.IsNullOrWhiteSpace(request.TaxType))
-                restaurant.SetTaxType(request.TaxType);
-            if (!request.IsOpen)
-                restaurant.Deactivate();
+            var account = request.PaymentAccount ?? throw new DomainException("A Cashfree payment account is required.");
 
-            restaurant.SetOwnerName(request.OwnerName);
-            restaurant.UpdateDetails(request.Phone, request.Description, request.Email);
-            restaurant.UpdateCharges(request.TaxPercent ?? Restaurant.DefaultTaxPercent, request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee);
-            restaurant.SetFeatures(request.Cuisines, request.Amenities);
-            ApplyPaymentAccount(restaurant, request.PaymentAccount);
+            var restaurant = new Restaurant(
+                name,
+                request.OpensAt,
+                request.ClosesAt,
+                slug,
+                request.OwnerName,
+                request.Phone,
+                request.Description,
+                request.Email,
+                request.TaxType,
+                request.TaxPercent ?? Restaurant.DefaultTaxPercent,
+                request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee,
+                request.Cuisines,
+                request.Amenities,
+                request.IsOpen,
+                account.Environment,
+                account.SandboxAppId?.Trim(),
+                EncryptNewKey(Restaurant.SandboxEnvironment, account.SandboxSecretKey),
+                account.ProductionAppId?.Trim(),
+                EncryptNewKey(Restaurant.ProductionEnvironment, account.ProductionSecretKey));
 
             var address = CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode);
-            restaurant.AddLocation(new Location(request.LocationName, address, request.LocationPhone, request.LocationEmail, request.LocationSlug), request.LocationPolicy);
+            restaurant.AddLocation(new Location(request.LocationName, address, request.LocationPhone, request.LocationEmail, request.LocationSlug, request.LocationPolicy));
 
             if (request.Tables is null || request.Tables.Count == 0)
                 throw new DomainException("Add at least one table to the first location.");
@@ -172,6 +182,16 @@ namespace DineBook.Application.Services
             restaurant.UseCashfreeEnvironment(account.Environment);
         }
 
+        // A new restaurant needs a secret key for each environment. It is encrypted here, so only the encrypted text is stored.
+        private string EncryptNewKey(string environment, string secretKey)
+        {
+            var secret = (secretKey ?? string.Empty).Trim();
+            if (secret.Length == 0)
+                throw new DomainException($"Enter the {environment} app id and secret key.");
+
+            return _secrets.Protect(secret);
+        }
+
         // The secret is encrypted here, so only the encrypted text is stored. A blank secret keeps the saved keys.
         private void ApplyKeys(Restaurant restaurant, string environment, string appId, string secretKey)
         {
@@ -210,8 +230,8 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            var location = new Location(request.Name, CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode), request.Phone, request.Email);
-            restaurant.AddLocation(location, request.Policy);
+            var location = new Location(request.Name, CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode), request.Phone, request.Email, null, request.Policy);
+            restaurant.AddLocation(location);
             await _db.SaveChangesAsync(ct);
 
             return location;
