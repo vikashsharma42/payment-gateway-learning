@@ -17,6 +17,8 @@ namespace DineBook.Application.Services
 {
     public sealed class WebAuthenticationService : IWebAuthenticationService
     {
+        private static readonly Lazy<string> UnknownAccountHash = new(() => new PasswordHasher().Hash(Guid.NewGuid().ToString("N")));
+
         private readonly ApplicationDbContext _db;
         private readonly IPasswordHasher _hasher;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -39,7 +41,11 @@ namespace DineBook.Application.Services
                 : await _db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == restaurantId.Value, ct);
 
             if (user is null)
+            {
+                // Same hashing work as a real account, so the response time does not show which emails have an account
+                _hasher.Verify(password, UnknownAccountHash.Value);
                 return null;
+            }
 
             var passwordValid = _hasher.Verify(password, user.PasswordHash);
 

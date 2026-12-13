@@ -87,6 +87,11 @@ namespace DineBook.Web.Pages.Customer
         // Cashfree order and frees an unpaid deposit's booking, and the customer goes back to the booking page.
         private async Task<IActionResult> HandlePaymentReturnAsync(CancellationToken ct)
         {
+            // Only the account that made the payment may look at it or end it
+            var owner = await _payments.GetPaymentLinksAsync(OrderId, ct);
+            if (owner?.CustomerId != CurrentUserId)
+                return NotFound();
+
             var payment = await _payments.GetOrderStatusAsync(OrderId, ct);
             if (payment is null)
                 return NotFound();

@@ -43,9 +43,11 @@ namespace DineBook.Web.Pages.Payments
                 return NotFound();
 
             var links = await _payments.GetPaymentLinksAsync(CurrentOrder.GatewayOrderId, ct);
-            ReservationCode = links?.ReservationCode ?? string.Empty;
-            RestaurantSlug = links?.RestaurantSlug ?? string.Empty;
-            LocationSlug = links?.LocationSlug ?? string.Empty;
+            // The booking code opens the booking, so it is shown only to the signed-in account that made the booking
+            var isOwner = links?.CustomerId is { } owner && IsAuthenticated && owner == CurrentUserId;
+            ReservationCode = isOwner ? links!.ReservationCode : string.Empty;
+            RestaurantSlug = isOwner ? links!.RestaurantSlug : string.Empty;
+            LocationSlug = isOwner ? links!.LocationSlug : string.Empty;
 
             switch (CurrentOrder.Status)
             {

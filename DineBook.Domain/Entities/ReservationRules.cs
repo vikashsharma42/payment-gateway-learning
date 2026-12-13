@@ -11,6 +11,9 @@ namespace DineBook.Domain.Entities
     // location's LocationBookingPolicy, passed in by the caller. A booking keeps the timing limits it was made with.
     public static class ReservationRules
     {
+        // The longest booking the Dining settings allow (DiningOptionsRegistration keeps the duration at 30 to 300 minutes).
+        public const int MaxBookingDurationMinutes = 300;
+
         // Confirmed, seated and awaiting-confirmation bookings hold their tables. Cancelled and no-show bookings do not.
         public static bool IsBlocking(ReservationStatus status) =>
             status == ReservationStatus.Confirmed
@@ -40,11 +43,16 @@ namespace DineBook.Domain.Entities
         // Staff can seat a party this long before its booking time, until the booking ends
         public static readonly TimeSpan SeatEarlyLimit = TimeSpan.FromMinutes(30);
 
+        // A seated party keeps its table this long after its booking ends, unless it has been completed.
+        // After that the table is freed, so a party that was never completed cannot block it all day.
+        public static readonly TimeSpan StaleSeatingGrace = TimeSpan.FromHours(3);
+
         public static bool IsSeatingTime(DateTime startsAt, DateTime endsAt, DateTime nowLocal) =>
             nowLocal >= startsAt - SeatEarlyLimit && nowLocal < endsAt;
 
-        // How far back a booking can start and still overlap a slot: the length of one booking
-        public static TimeSpan LookBackFor(int durationMinutes) => TimeSpan.FromMinutes(durationMinutes);
+        // How far back a booking can start and still overlap a slot. Uses the maximum, not the current setting:
+        // each booking keeps the duration it was made with, so a later change must not hide an earlier long booking.
+        public static TimeSpan LookBackFor() => TimeSpan.FromMinutes(MaxBookingDurationMinutes);
 
         public static bool Overlaps(DateTime startA, int durationA, DateTime startB, int durationB) =>
             startA < startB.AddMinutes(durationB) && startB < startA.AddMinutes(durationA);
@@ -57,11 +65,11 @@ namespace DineBook.Domain.Entities
             DateTime startsAt,
             DateTime nowLocal)
         {
-            DomainValidation<bool>.Ensure(restaurant.IsActive).IsTrue("This restaurant is not taking bookings right now.");
+            DomainValidation<bool>.Ensure(restaurant.IsActive).IsTrue("Sorry, this restaurant isn't taking bookings right now.");
             bookingPolicy.EnsureGuests(guests);
             DomainValidation<DateTime>.Ensure(startsAt).IsGreaterThanOrEqualTo(nowLocal.AddMinutes(policy.MinNoticeMinutes), $"Please book at least {policy.MinNoticeMinutes} minutes ahead so we can get your table ready.");
             DomainValidation<DateTime>.Ensure(startsAt.Date, nameof(startsAt)).IsLessThanOrEqualTo(nowLocal.Date.AddDays(policy.MaxAdvanceDays), $"You can book up to {policy.MaxAdvanceDays} days ahead.");
-            DomainValidation<bool>.Ensure(restaurant.IsOpenFor(startsAt, policy.DurationMinutes)).IsTrue("The restaurant is closed at that time. Please choose another time.");
+            DomainValidation<bool>.Ensure(restaurant.IsOpenFor(startsAt, policy.DurationMinutes)).IsTrue("Sorry, the restaurant is closed at that time. Please choose another time.");
         }
 
         // The table a party gets for the slot, or none when it does not fit. Only free, in-service tables are used.

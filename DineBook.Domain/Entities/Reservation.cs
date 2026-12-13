@@ -166,7 +166,12 @@ namespace DineBook.Domain.Entities
 
         public void Complete() => MoveFrom(ReservationStatus.Seated, ReservationStatus.Completed, "Only seated reservations can be completed.");
 
-        public void MarkNoShow() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.NoShow, "Only confirmed reservations can be marked as no-show.");
+        // A party is a no-show only once its booking time has passed. nowLocal is the restaurant's local time.
+        public void MarkNoShow(DateTime nowLocal)
+        {
+            DomainValidation<bool>.Ensure(nowLocal >= StartsAt).IsTrue("A booking can be marked as no-show only after its start time.");
+            MoveFrom(ReservationStatus.Confirmed, ReservationStatus.NoShow, "Only confirmed reservations can be marked as no-show.");
+        }
 
         public void Cancel() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.Cancelled, "Only confirmed reservations can be cancelled.");
 

@@ -31,8 +31,7 @@ namespace DineBook.Application.Services
         public async Task<ApplicationUser> RegisterCustomerAsync(CustomerRegistrationRequest request, CancellationToken ct = default)
         {
             // A customer registers with one active restaurant and can then book at any of its locations
-            var restaurantOpen = await _db.Restaurants.AnyAsync(
-                r => r.Id == request.RestaurantId && r.Status == RestaurantStatus.Active, ct);
+            var restaurantOpen = await _db.Restaurants.AnyAsync(r => r.Id == request.RestaurantId && r.Status == RestaurantStatus.Active, ct);
             if (!restaurantOpen)
                 throw new DomainException("Choose a restaurant to register with.");
 
@@ -125,6 +124,19 @@ namespace DineBook.Application.Services
                 return true; // nothing to check yet; the form's required rule handles empty input
 
             return !await EmailTakenAsync(normalized, restaurantId, ct);
+        }
+
+        public async Task SetUserActiveAsync(long userId, bool isActive, CancellationToken ct = default)
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct)
+                ?? throw new DomainException("User not found.");
+
+            if (isActive)
+                user.Activate();
+            else
+                user.Deactivate();
+
+            await _db.SaveChangesAsync(ct);
         }
 
         private async Task EnsureEmailFreeAsync(string email, long? restaurantId, CancellationToken ct)

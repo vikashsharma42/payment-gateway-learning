@@ -372,9 +372,7 @@ namespace DineBook.Application.Services
             if (deposit is null)
                 return null;
 
-            // Once food has been paid (or is being paid) from the deposit, it is not refunded
-            if (await UsedAdvanceAsync(reservationId, ct) > 0m)
-                return null;
+            // The deposit comes back minus the cancellation charge, even when food was paid from it: that food is cancelled too.
 
             var cancellationCharge = await _db.Reservations.AsNoTracking()
                 .Where(r => r.Id == reservationId)
@@ -734,7 +732,7 @@ namespace DineBook.Application.Services
             return reservation is null
                 ? null
                 : new PaymentBookingLinks(reservation.Code, reservation.Restaurant?.Slug ?? string.Empty,
-                    reservation.Restaurant?.LocationSlugFor(reservation) ?? string.Empty);
+                    reservation.Restaurant?.LocationSlugFor(reservation) ?? string.Empty, reservation.ApplicationUserId);
         }
 
         public async Task<Orders> GetOrderForCustomerAsync(Guid orderPublicId, string restaurantSlug, long customerId, CancellationToken ct = default)
@@ -1011,7 +1009,14 @@ namespace DineBook.Application.Services
             // the payment may still succeed, so it stays pending: the webhook or the status check decides its outcome.
             try
             {
-                await _gateway.TerminateOrderAsync(await CredentialsForGatewayOrderAsync(gatewayOrderId, ct), gatewayOrderId, ct);
+                var terminated = await _gateway.TerminateOrderAsync(await CredentialsForGatewayOrderAsync(gatewayOrderId, ct), gatewayOrderId, ct);
+
+                // TERMINATION_REQUESTED: Cashfree may still take a payment, so the row stays pending
+                if (terminated.Status != CashfreeOrderStatus.Terminated)
+                {
+                    _logger.LogInformation("Order {GatewayOrderId} is {Status} at the gateway; not released", gatewayOrderId, terminated.Status);
+                    return;
+                }
             }
             catch (InvalidOperationException ex)
             {
@@ -1171,8 +1176,11 @@ namespace DineBook.Application.Services
                 if (payment is null)
                     return true;
 
-                // The signature proves Cashfree sent it, not that the customer paid the right amount
-                if (!IsExpectedAmount(payment, paidAmount, currency: null, "webhook"))
+                // The signature proves Cashfree sent it, not that the customer paid the right amount and currency
+                var orderCurrency = root.GetProperty("data").GetProperty("order").TryGetProperty("order_currency", out var currencyEl)
+                    ? currencyEl.GetString()
+                    : null;
+                if (!IsExpectedAmount(payment, paidAmount, orderCurrency, "webhook"))
                     return true; // signed, but never mark paid
 
                 try
@@ -1181,7 +1189,9 @@ namespace DineBook.Application.Services
                 }
                 catch (DomainException ex)
                 {
-                    _logger.LogWarning(ex, "Webhook could not change payment {GatewayOrderId}", webhookOrderId);
+                    // Not recorded: the error makes Cashfree send the webhook again
+                    _logger.LogError(ex, "Webhook could not change payment {GatewayOrderId}; Cashfree will retry", webhookOrderId);
+                    throw;
                 }
 
                 return true;
@@ -1376,7 +1386,14 @@ namespace DineBook.Application.Services
                 ?? throw new DomainException("Booking not found.");
 
             if (booking.Status == ReservationStatus.Confirmed || booking.Status == ReservationStatus.Seated)
+            {
+                // A deposit paid on top of the one that holds the booking goes back in full. Decisions run under the
+                // restaurant lock, so two deposits paid together are decided one after the other.
+                if (justPaid && await HeldDepositCountAsync(reservationId, ct) > 1)
+                    return new DepositDecision(DepositOutcome.RefundDue, booking);
+
                 return new DepositDecision(DepositOutcome.None, booking);
+            }
 
             if (booking.Status == ReservationStatus.PendingPayment)
             {
@@ -1405,6 +1422,10 @@ namespace DineBook.Application.Services
 
             return new DepositDecision(refundDue ? DepositOutcome.RefundDue : DepositOutcome.None, booking);
         }
+
+        private async Task<int> HeldDepositCountAsync(long reservationId, CancellationToken ct) =>
+            await _db.Payments.AsNoTracking()
+                .CountAsync(p => p.ReservationId == reservationId && p.OrderId == null && p.Status == PaymentStatus.Paid, ct);
 
         // The deposit is owed back: its status shows that, so a failed gateway refund stays visible and is retried
         private async Task MarkDepositRefundPendingAsync(long reservationId, CancellationToken ct)
@@ -1490,12 +1511,24 @@ namespace DineBook.Application.Services
             if (payment.Status == PaymentStatus.Refunded)
                 return payment;
 
+            // Money already sent back in part is not refunded again in full: that would pay out the same money twice
+            if (payment.RefundedAmount > 0m)
+                throw new DomainException("This payment was already partly refunded. Refund the rest from the booking, not in full.");
+
             // The refund id is stored before calling Cashfree, so a retry reuses the same id.
             // Cashfree rejects a duplicate id, which means a refund can never be issued twice.
+            // Two requests can reach this point together: only the first to store an id keeps it, and the other reloads it.
             if (payment.RefundId is null)
             {
                 payment.RecordRefundRequest($"rfnd_{Guid.NewGuid():N}"); // throws unless the payment is paid
-                await _db.SaveChangesAsync(ct);
+                var claimed = await _db.Payments
+                    .Where(p => p.Id == payment.Id && p.RefundId == null)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.RefundId, payment.RefundId), ct);
+
+                if (claimed == 0)
+                    await _db.Entry(payment).ReloadAsync(ct); // another request stored its id first: use that one
+                else
+                    await _db.SaveChangesAsync(ct);
             }
 
             var refundId = payment.RefundId;
@@ -1594,6 +1627,29 @@ namespace DineBook.Application.Services
                 {
                     // Still pending: the next run tries again
                     _logger.LogError(ex, "Refund retry failed for {GatewayOrderId}", gatewayOrderId);
+                }
+            }
+
+            // Cancelled bookings whose deposit refund was sent but is still pending at Cashfree: ask again through the booking path
+            var depositCodes = await _db.Reservations.AsNoTracking()
+                .Where(r => r.Status == ReservationStatus.Cancelled
+                    && _db.Payments.Any(p => p.ReservationId == r.Id && p.OrderId == null && p.Status == PaymentStatus.Paid
+                        && p.RefundId != null && p.RefundedAmount < p.Amount.Amount))
+                .OrderBy(r => r.Id)
+                .Select(r => r.Code)
+                .Take(RefundRetryBatchSize)
+                .ToListAsync(ct);
+
+            foreach (var code in depositCodes)
+            {
+                try
+                {
+                    if (await RefundCancelledBookingAsync(code, ct) > 0m)
+                        refunded++;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+                {
+                    _logger.LogError(ex, "Deposit refund retry failed for booking {Code}", code);
                 }
             }
 

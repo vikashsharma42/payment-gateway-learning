@@ -148,7 +148,7 @@ namespace DineBook.Application.Services
 
             var dayStart = date.ToDateTime(TimeOnly.MinValue);
             var dayEnd = dayStart.AddDays(1);
-            var existing = await LoadBlockingAsync(restaurant.Id, dayStart - ReservationRules.LookBackFor(policy.DurationMinutes), dayEnd, ct);
+            var existing = await LoadBlockingAsync(restaurant.Id, dayStart - ReservationRules.LookBackFor(), dayEnd, ct);
 
             var duration = TimeSpan.FromMinutes(policy.DurationMinutes);
             var step = TimeSpan.FromMinutes(policy.SlotMinutes);
@@ -213,6 +213,10 @@ namespace DineBook.Application.Services
 
                     if (earlier is not null)
                     {
+                        // The unique index allows one booking per attempt id, so a cancelled attempt cannot be booked again
+                        if (earlier.Status == ReservationStatus.Cancelled)
+                            throw new DomainException("This booking was already cancelled. Please start a new booking.");
+
                         if (transaction is not null)
                             await transaction.CommitAsync(ct);
 
@@ -223,7 +227,7 @@ namespace DineBook.Application.Services
 
                 var existing = await LoadBlockingAsync(
                     restaurant.Id,
-                    request.StartsAt - ReservationRules.LookBackFor(policy.DurationMinutes),
+                    request.StartsAt - ReservationRules.LookBackFor(),
                     request.StartsAt.AddMinutes(policy.DurationMinutes),
                     ct);
 
@@ -237,7 +241,7 @@ namespace DineBook.Application.Services
                                 && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.Seated
                                     || r.Status == ReservationStatus.AwaitingManagerConfirmation
                                     || r.Status == ReservationStatus.PendingPayment)
-                                && r.StartsAt >= request.StartsAt - ReservationRules.LookBackFor(policy.DurationMinutes)
+                                && r.StartsAt >= request.StartsAt - ReservationRules.LookBackFor()
                                 && r.StartsAt < request.StartsAt.AddMinutes(policy.DurationMinutes))
                     .ToListAsync(ct))
                     .Where(r => ReservationRules.HoldsTable(r, nowUtc))
@@ -257,8 +261,8 @@ namespace DineBook.Application.Services
 
                 if (pickedTables.Count == 0)
                     throw new DomainException(kind == ReservationKind.FamilyParty
-                        ? $"No private dining room is available for a party of {request.Guests} at that time. Please try another time or call the restaurant."
-                        : "No table is available at that time for your party size. Please try another time.");
+                        ? $"Sorry, no private dining room is free for a party of {request.Guests} at that time. Please try another time or call the restaurant."
+                        : "Sorry, no table is free at that time for your party size. Please try another time.");
 
                 // The deposit is calculated now from the location's rule for this kind and party size, and saved on the booking.
                 // Later changes to the rules do not change this booking.
@@ -282,7 +286,10 @@ namespace DineBook.Application.Services
 
                 // A new booking is confirmed at once when its table is free. With a deposit, it waits for payment:
                 // it is confirmed, and the table is kept, only when the deposit is paid.
-                if (quote.RequiresAdvance)
+                // A party above the online limit waits for the restaurant to confirm it (ReservationKind.LargeParty)
+                if (kind == ReservationKind.LargeParty)
+                    newReservation.AwaitManagerConfirmation();
+                else if (quote.RequiresAdvance)
                     newReservation.AwaitDeposit();
 
                 // The restaurant checks the tables and that the customer is registered with it
@@ -462,7 +469,7 @@ namespace DineBook.Application.Services
                 {
                     var existing = await LoadBlockingAsync(
                         restaurant.Id,
-                        reservation.StartsAt - ReservationRules.LookBackFor(_options.ToPolicy().DurationMinutes),
+                        reservation.StartsAt - ReservationRules.LookBackFor(),
                         reservation.EndsAt,
                         ct);
 
@@ -472,7 +479,7 @@ namespace DineBook.Application.Services
                     var selectedTables = ReservationRules.PickTables(tables, others, guests, reservation.StartsAt, reservation.DurationMinutes, ReservationKind.Standard, DateTimeOffset.UtcNow);
                     if (selectedTables.Count == 0)
                     {
-                        throw new DomainException("No table is available at this time for that party size. Please try another time or call the restaurant.");
+                        throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");
                     }
 
                     reservation.ChangeParty(
@@ -507,7 +514,7 @@ namespace DineBook.Application.Services
             // Another party seated at an overlapping time holds the same table: refuse rather than seat two parties on one table
             foreach (var held in reservation.HeldTables)
             {
-                if (await SeatedOverlapAsync(reservation, held.TableId, ct))
+                if (await SeatedOnTableAsync(reservation, held.TableId, ct))
                     throw new DomainException($"Table {held.Table?.Label} is still held by another seated party. Seat this party at another table.");
             }
 
@@ -547,21 +554,25 @@ namespace DineBook.Application.Services
                 ?? throw new DomainException("Booking not found.");
         }
 
-        // True when a seated booking that overlaps this one in time holds the table
-        private async Task<bool> SeatedOverlapAsync(Reservation booking, long tableId, CancellationToken ct)
+        // True when a party is still seated at this table. A seated party holds the table whatever the booking times,
+        // until it is completed or the stale-seating grace after its booking end has passed.
+        private async Task<bool> SeatedOnTableAsync(Reservation booking, long tableId, CancellationToken ct)
         {
             var seated = await _db.Reservations.AsNoTracking()
                 .Where(o => o.Id != booking.Id && o.RestaurantId == booking.RestaurantId && o.Status == ReservationStatus.Seated
-                            && o.StartsAt < booking.EndsAt && o.StartsAt >= booking.StartsAt.AddDays(-1)
                             && o.HeldTables.Any(h => h.TableId == tableId))
                 .Select(o => new { o.StartsAt, o.DurationMinutes })
                 .ToListAsync(ct);
 
-            return seated.Any(o => ReservationRules.Overlaps(o.StartsAt, o.DurationMinutes, booking.StartsAt, booking.DurationMinutes));
+            var staleBefore = LocalNow() - ReservationRules.StaleSeatingGrace;
+            return seated.Any(o => o.StartsAt.AddMinutes(o.DurationMinutes) > staleBefore);
         }
 
-        public Task MarkNoShowAsync(long restaurantId, long reservationId, CancellationToken ct = default) =>
-            ChangeStatusAsync(restaurantId, reservationId, r => r.MarkNoShow(), ct);
+        public Task MarkNoShowAsync(long restaurantId, long reservationId, CancellationToken ct = default)
+        {
+            var now = LocalNow();
+            return ChangeStatusAsync(restaurantId, reservationId, r => r.MarkNoShow(now), ct);
+        }
 
         // Manager confirms a party of 11 or more. Its tables were held when it was asked for, so only the status changes.
         public async Task ConfirmPartyRequestAsync(long restaurantId, long reservationId, CancellationToken ct = default)

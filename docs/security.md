@@ -6,7 +6,9 @@
 - Cookie authentication (`DineBook.Auth`), 7-day expiry with sliding renewal. Sign-in addresses: `/{restaurantSlug}/{locationSlug}/login` for customers, staff and managers, and `/admin/login` for administrators. There is no shared `/login`. A visitor without a session is sent by `SignInRedirect`: `/Admin/...` goes to `/admin/login`; any other page goes to `/{slug}/login` for the signed-in account's restaurant, otherwise the restaurant last opened (`DineBook.Restaurant` cookie), otherwise `/` (the platform entry point, which redirects a visitor without a session to `/admin/login`). **Known defect:** no page serves `/{slug}/login` (the forwarder `Restaurants/Login` was deleted), so this redirect, and the "Sign in" links that use `asp-page="/Restaurants/Login"`, do not reach a sign-in page. Customers, staff and managers can still sign in at `/{slug}/{locationSlug}/login`. Not verified at runtime (no .NET SDK in the audit). Accounts belong to a restaurant, not a location, so the location in the address only decides where the customer lands afterwards.
 - `DineBook.Auth` is SameSite=Lax, because Cashfree returns the customer with a cross-site navigation and browsers drop Strict cookies on it. The production cookie policy (`UseCookiePolicy`) has a **Lax** minimum so it does not raise this cookie to Strict. The antiforgery, staff and restaurant cookies set Strict themselves and stay Strict.
 - Passwords are stored as hashes. Failed sign-ins give the same message for an unknown email and a wrong password.
-- Brute-force protection (`SignInPolicy`): 5 failed sign-ins for one account in 15 minutes pauses that account; 20 failures from one address in 15 minutes pauses sign-in from that address. Each pause is logged.
+- Brute-force protection (`SignInPolicy`): 5 failed sign-ins for one account in 15 minutes pauses that account (from any address); 20 failures from one address in 15 minutes pauses sign-in from that address. Each pause is logged.
+- Every signed-in request re-reads the account (`OnValidatePrincipal`). A turned-off account, or one whose role or restaurant changed, is signed out at that request. Admins turn accounts on and off on Admin > Users.
+- The live email check (`handler=IsEmailAvailable`) is limited to 60 requests a minute per address (`emailcheck` policy).
 - Each login POST is also rate limited per address (`auth` policy: 20 per minute).
 - An admin can unblock an address. Its risk and sign-in counting then starts again from that moment.
 
@@ -80,7 +82,7 @@ Pages under `/{slug}/...` have no folder rule. A new page there must check the u
 
 ## Passwords
 
-PBKDF2 (HMAC-SHA256), 100,000 iterations, 16 byte salt, 32 byte hash, fixed-time comparison (`PasswordHasher`). New passwords need at least 12 characters in the registration and staff forms.
+PBKDF2 (HMAC-SHA256), 600,000 iterations for new passwords, 16 byte salt, 32 byte hash, fixed-time comparison (`PasswordHasher`). Each hash stores its own iteration count, so existing hashes (100,000) still verify and keep that count until the password changes. An unknown email does the same hashing work as a real one. New passwords need at least 12 characters in the registration and staff forms.
 
 ## Secrets
 

@@ -56,6 +56,10 @@ namespace DineBook.Web.Infrastructure
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var sender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
 
+            // Email is off: leave queued mail queued, so it is sent once email is on again
+            if (sender is DisabledEmailSender)
+                return;
+
             var now = DateTimeOffset.UtcNow;
             var dueIds = await db.OutboxMessages
                 .Where(m => m.SentDateTime == null && m.Attempts < OutboxMessage.MaxAttempts && m.NextAttemptDateTime <= now)
@@ -83,6 +87,8 @@ namespace DineBook.Web.Infrastructure
                 {
                     message.MarkFailed(ex.Message, DateTimeOffset.UtcNow);
                     _logger.LogWarning(ex, "Email {MessageId} could not be sent (attempt {Attempts})", message.Id, message.Attempts);
+                    if (message.Attempts >= OutboxMessage.MaxAttempts)
+                        _logger.LogError("Email {MessageId} was not sent after {Attempts} attempts and will not be retried", message.Id, message.Attempts);
                 }
 
                 await db.SaveChangesAsync(ct);

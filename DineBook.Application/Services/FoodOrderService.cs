@@ -166,9 +166,10 @@ namespace DineBook.Application.Services
             if (open is null)
                 return null;
 
-            var now = DateTimeOffset.UtcNow;
-            if (open.Payments.Any(p => p.Status == PaymentStatus.Pending && now - p.CreatedDateTime < _paymentSessionLifetime))
-                throw new DomainException("A payment for your current order is in progress. Finish it or wait for it to close, then add more food.");
+            // Any pending payment blocks changes, however old: its Cashfree session stays payable, and food added now
+            // would no longer match the amount being paid. Paying the order again ends the old session.
+            if (open.Payments.Any(p => p.Status == PaymentStatus.Pending))
+                throw new DomainException("A payment for your current order was started and has not finished. Pay the order again to close it, then add more food.");
 
             return open;
         }

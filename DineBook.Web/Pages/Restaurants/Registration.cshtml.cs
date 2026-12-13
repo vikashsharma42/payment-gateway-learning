@@ -1,11 +1,11 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.ValueObjects;
 using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -72,7 +72,7 @@ namespace DineBook.Web.Pages.Restaurants
             try
             {
                 // What was typed becomes the stored form (dial code + number) for the chosen country
-                var phone = DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone);
+                var phone = PhoneNumbers.Resolve(Input.CountryCode, Input.Phone);
                 await _registration.RegisterCustomerAsync(new CustomerRegistrationRequest(
                     Input.FirstName, Input.LastName, Input.Email, Input.CountryCode, phone, Input.Password, Restaurant.Id), ct);
 

@@ -7,6 +7,7 @@ using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.RateLimiting;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -17,6 +18,7 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin.Users
 {
+    [EnableRateLimiting("emailcheck")]
     public class IndexModel : AppPageModel
     {
         private readonly IRegistrationService _registration;
@@ -89,6 +91,20 @@ namespace DineBook.Web.Pages.Admin.Users
             });
 
             return new JsonResult(new { items, page = result.Page, totalPages = result.TotalPages, hasNext = result.HasNext });
+        }
+
+        // Turns an account on or off. An admin cannot switch off the account they are signed in with.
+        public async Task<IActionResult> OnPostSetActiveAsync([FromQuery] UserSearchQuery query, long userId, bool active, CancellationToken ct)
+        {
+            Query = query;
+
+            if (!active && userId == CurrentUserId)
+                throw new DomainException("You cannot turn off the account you are signed in with.");
+
+            await _registration.SetUserActiveAsync(userId, active, ct);
+
+            ToastSuccess(active ? "The account is on again." : "The account is off. Its open sessions end at their next request.");
+            return RedirectToPage(new { Search = Query.Search, Page = Query.Page, PageSize = Query.PageSize });
         }
 
         public async Task<IActionResult> OnPostCreateAsync([FromQuery] UserSearchQuery query, CancellationToken ct)

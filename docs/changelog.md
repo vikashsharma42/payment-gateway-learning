@@ -2,6 +2,59 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Payments, infrastructure and email review fixes (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Fixed:** the webhook checks the order currency as well as the amount.
+- **Fixed:** a webhook payment that cannot be recorded returns an error, so Cashfree sends it again. It returned success before, so the payment was lost until a status check.
+- **Fixed:** deposit refunds that Cashfree leaves pending are asked again by the retry job, through the booking path.
+- **Fixed:** a second deposit paid on a booking that already holds one is refunded in full. Before, its money was kept and only one deposit was refunded on cancellation.
+- **Changed (policy):** a deposit is refunded minus the cancellation charge even when food was paid from it, since that food is cancelled with the booking. The code comment already said this; the code blocked it.
+- **Fixed:** an expired payment attempt for a food order still blocks adding food, because its Cashfree session stays payable. Paying the order again ends the old session.
+- **Fixed:** an order whose Cashfree session is only TERMINATION_REQUESTED is not marked failed.
+- **Fixed:** menu prices must have at most 2 decimal places, so order totals never need rounding the bill does not show.
+- **Fixed:** the payment return page checks the payment belongs to the signed-in account before it reads or ends the payment.
+- **Fixed:** the bill shows a deposit net of its refund, and no longer fails when a restaurant has no location.
+- **Fixed:** the cart computes tax and total in whole paise, rounded half up, so the total shown matches the charge.
+- **Fixed:** staff bookings and orders are no longer dropped for removed tables (soft-delete filter on the Table join).
+- **Fixed:** a fresh database starts without production Cashfree keys, using the placeholder as sandbox does.
+- **Fixed:** email is off: queued mail stays queued, not marked sent.
+- **Fixed:** an email that runs out of attempts is logged as an error.
+- **Fixed:** the email length limit is 254 characters, as the database column.
+- **Fixed:** `drop-schema.sql` refuses to run outside the DineBook database. It is still destructive and is not run.
+- **Not changed (decide or confirm):**
+  - Refund webhooks are still ignored. The retry job covers pending refunds.
+  - `Orders.IsPaid` still means "any payment paid". Blocking food changes removes the case that needed it.
+  - `PaymentPaidEmailHandler` is unregistered dead code. Not deleted, because deletion needs your confirmation.
+  - Booking confirmation renders its email when it is queued, so a view error rolls back the booking. Moving the render into the sender needs a design decision.
+  - `booking-summary.js` hard-codes the party-size labels (5 and 10).
+  - EF delete behaviour (Cascade) differs from SQL (NO ACTION) on five tables. No code deletes those rows.
+  - Deposit as a percentage per person by party size: not changed (see the earlier entry).
+- **Schema:** none.
+
+## Bug fixes: bookings, accounts, payments, sign-in (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code only.
+- **Fixed:** a party above the online limit (`LargeParty`) waits for the restaurant to confirm it. It was confirmed at once before, so the manager's Confirm and Decline never ran.
+- **Fixed:** the overlap look-back uses the maximum booking length (300 minutes), not the current default duration.
+- **Fixed:** a repeated booking attempt that matches a cancelled booking is refused with a clear message, not reported as booked.
+- **Fixed:** the webhook reads its body in chunks and stops at 64 KB.
+- **Fixed:** `manager`, `monitoring`, `payments`, `performance` and `telemetry` are reserved restaurant slugs.
+- **Fixed:** editing a table's seats or private-room flag checks the bookings still to come on that table (and the last two days). A change that would strand a party is refused, and the message names the booking.
+- **Fixed:** a no-show can be recorded only after the booking's start time.
+- **Changed:** seating refuses a table while another party is seated at it, whatever the booking times. The table is freed when that party is completed, or 3 hours after that party's booking ends (`ReservationRules.StaleSeatingGrace`), so a party never completed cannot block its table all day.
+- **Fixed:** the change-booking form no longer hard-codes 1 to 10 guests. The location's online limit decides.
+- **Fixed:** Admin > Users has Turn on / Turn off. An admin cannot turn off their own account. Each signed-in request re-reads the account, so a turned-off account, or one whose role or restaurant changed, is signed out at once. This adds one query per signed-in request.
+- **Fixed:** the payment result page shows the booking code only to the signed-in account that made the booking.
+- **Fixed:** an admin refund of a payment already partly refunded is refused. Concurrent refund requests store one refund id.
+- **Fixed:** the live email check is limited to 60 requests a minute per address (`emailcheck`).
+- **Unchanged:** sign-in lockout stays as it was: 5 failed sign-ins lock an account for 15 minutes from any address. This means one person can lock out another account. Chosen by the developer.
+- **Fixed:** signing in to an unknown email does the same hashing work as a real account.
+- **Changed:** new password hashes use 600,000 PBKDF2 iterations. The count is stored in each hash, so existing hashes still verify and need no schema change.
+- **Open:** deposit as a percentage per person by party size. The current model has a flat amount per guest band, so a per-person percentage needs a new per-person field and a conversion of existing rules. Not changed. Large parties still take no deposit.
+- **Not checked by rendering:** the Admin > Users turn on / off button was checked by reading the markup only. The project was not built.
+- **Schema:** none.
+
 ## My dining: shorter booking cards (2026-12-12)
 - The bill summary on each booking is collapsed by default. Its total shows in the header row, and Show/Hide expands the rows.
 - Built: No. Tested: No.

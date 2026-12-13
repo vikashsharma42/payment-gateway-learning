@@ -192,10 +192,13 @@
 
     // Recalculates the count, subtotal, tax, fee and total. Each text target is written once.
     function updateTotals() {
+        // Whole paise, rounded half up as the server does, so the total shown is the total charged
+        var taxPaise = Math.round(subtotalPaise * taxPercent / 100);
+        var feePaise = count > 0 ? Math.round(accessFee * 100) : 0;
         var subtotal = subtotalPaise / 100;
-        var tax = round2(subtotal * taxPercent / 100);
-        var fee = count > 0 ? accessFee : 0;
-        var total = round2(subtotal + tax + fee);
+        var tax = taxPaise / 100;
+        var fee = feePaise / 100;
+        var total = (subtotalPaise + taxPaise + feePaise) / 100;
 
         // The minimum applies to the food subtotal (before tax and fee), as on the server
         var shortfallPaise = Math.max(0, minimumPaise - subtotalPaise);

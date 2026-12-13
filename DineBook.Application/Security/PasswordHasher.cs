@@ -13,7 +13,8 @@ namespace DineBook.Application.Security
     {
         private const int SaltSizeBytes = 16;
         private const int HashSizeBytes = 32;
-        private const int Iterations = 100_000;
+        // OWASP guidance for PBKDF2-HMAC-SHA256. Existing hashes keep their stored count and still verify.
+        private const int Iterations = 600_000;
 
         public string Hash(string plaintextPassword)
         {

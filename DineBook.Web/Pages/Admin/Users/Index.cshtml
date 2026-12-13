@@ -51,6 +51,11 @@ else
                 <div class="ad-list-meta">
                     <span class="af-role" data-role="@user.Role">@user.Role</span>
                     <span class="ad-badge @(user.IsActive ? "ad-badge--success" : "")">@(user.IsActive ? "Active" : "Inactive")</span>
+                    <form method="post" asp-page-handler="SetActive" asp-route-search="@Model.Query.Search" asp-route-page="@Model.Query.Page" asp-route-pageSize="@Model.Query.PageSize" class="d-inline">
+                        <input type="hidden" name="userId" value="@user.Id" />
+                        <input type="hidden" name="active" value="@(!user.IsActive)" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(user.IsActive ? "Turn off" : "Turn on")</button>
+                    </form>
                 </div>
             </li>
         }

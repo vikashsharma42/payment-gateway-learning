@@ -9,6 +9,7 @@ using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -294,6 +295,7 @@ namespace DineBook.Application.Services
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
             restaurant.SetTablePrivateDining(tableId, isPrivateDining);
+            await EnsureBookingsFitTableAsync(restaurantId, tableId, restaurant.Tables.First(t => t.Id == tableId).Capacity, isPrivateDining, ct);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -337,6 +339,7 @@ namespace DineBook.Application.Services
 
             // The restaurant checks the size against the table's location
             restaurant.ChangeTableCapacity(tableId, capacity);
+            await EnsureBookingsFitTableAsync(restaurantId, tableId, capacity, restaurant.Tables.First(t => t.Id == tableId).IsPrivateDining, ct);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -507,6 +510,30 @@ namespace DineBook.Application.Services
             await _db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules).Include(r => r.Tables)
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
             ?? throw new DomainException("Restaurant not found.");
+
+        // Bookings still to come on this table must fit it after the change: their party size, and the kind of room they need.
+        // Bookings from the last two days are checked too, because a seated or unfinished party may still be there.
+        private async Task EnsureBookingsFitTableAsync(long restaurantId, long tableId, int capacity, bool isPrivateDining, CancellationToken ct)
+        {
+            var since = DateTime.UtcNow.AddDays(-2);
+            var bookings = await _db.Reservations.AsNoTracking()
+                .Where(r => r.RestaurantId == restaurantId && r.StartsAt >= since
+                            && (r.Status == ReservationStatus.Confirmed || r.Status == ReservationStatus.PendingPayment
+                                || r.Status == ReservationStatus.AwaitingManagerConfirmation || r.Status == ReservationStatus.Seated)
+                            && r.HeldTables.Any(h => h.TableId == tableId))
+                .Select(r => new { r.Code, r.Guests, r.Kind, r.StartsAt })
+                .ToListAsync(ct);
+
+            foreach (var booking in bookings)
+            {
+                var when = booking.StartsAt.ToString("d MMM HH:mm", CultureInfo.InvariantCulture);
+                if (booking.Guests > capacity)
+                    throw new DomainException($"Booking {booking.Code} on {when} has {booking.Guests} guests, more than this table would seat. Move that booking first.");
+
+                if ((booking.Kind == ReservationKind.FamilyParty) != isPrivateDining)
+                    throw new DomainException($"Booking {booking.Code} on {when} needs {(booking.Kind == ReservationKind.FamilyParty ? "a private dining room" : "a standard table")}. Move that booking first.");
+            }
+        }
 
         private async Task<MenuItem> FindMenuItemAsync(long menuItemId, CancellationToken ct) =>
             await _db.MenuItems.FirstOrDefaultAsync(m => m.Id == menuItemId, ct)

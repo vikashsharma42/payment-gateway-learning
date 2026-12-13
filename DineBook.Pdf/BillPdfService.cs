@@ -105,7 +105,7 @@ namespace DineBook.Pdf
                 PaymentMethodText(p.PaymentMethod, p.Amount.Amount),
                 p.TransactionId ?? "Not yet received from the payment gateway",
                 0m,
-                p.Amount.Amount));
+                p.Amount.Amount - p.RefundedAmount));
 
             // Food payments: the deposit used for an order is shown once, on the deposit row above
             var orderRows = orders.SelectMany(o => o.Payments
@@ -129,7 +129,7 @@ namespace DineBook.Pdf
                 RestaurantName: restaurant.Name,
                 RestaurantPhone: !string.IsNullOrWhiteSpace(location?.Phone) ? location.Phone : restaurant.Phone,
                 RestaurantEmail: restaurant.Email ?? string.Empty,
-                LocationName: location.Name,
+                LocationName: location?.Name ?? restaurant.Name,
                 LocationAddress: AddressText(location?.Address),
                 LocationEmail: location?.Email ?? string.Empty,
                 LocationPhone: location?.Phone ?? string.Empty,

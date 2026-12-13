@@ -31,7 +31,7 @@ namespace DineBook.Application.Services
 
         public async Task<IReadOnlyList<Reservation>> GetReservationsAsync(long restaurantId, long locationId, DateTime from, CancellationToken ct = default)
         {
-            return await _db.Reservations.AsNoTracking()
+            return await _db.Reservations.AsNoTracking().IgnoreQueryFilters()
                 .Include(r => r.Customer)
                 .Include(r => r.Table)
                 .Where(r => r.RestaurantId == restaurantId && LocationTableIds(locationId).Contains(r.TableId) && r.StartsAt >= from)
@@ -42,7 +42,7 @@ namespace DineBook.Application.Services
 
         public async Task<IReadOnlyList<Orders>> GetOrdersAsync(long restaurantId, long locationId, CancellationToken ct = default)
         {
-            return await _db.Orders.AsNoTracking()
+            return await _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Reservation)
                 .ThenInclude(r => r.Table)
                 .Include(o => o.Items)
@@ -55,7 +55,7 @@ namespace DineBook.Application.Services
 
         public async Task<IReadOnlyList<Reservation>> GetRestaurantReservationsAsync(long restaurantId, DateTime from, CancellationToken ct = default)
         {
-            return await _db.Reservations.AsNoTracking()
+            return await _db.Reservations.AsNoTracking().IgnoreQueryFilters()
                 .Include(r => r.Customer)
                 .Include(r => r.Table)
                 .Where(r => r.RestaurantId == restaurantId && r.StartsAt >= from)
@@ -66,7 +66,7 @@ namespace DineBook.Application.Services
 
         public async Task<IReadOnlyList<Orders>> GetRestaurantOrdersAsync(long restaurantId, CancellationToken ct = default)
         {
-            return await _db.Orders.AsNoTracking()
+            return await _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Reservation)
                 .ThenInclude(r => r.Table)
                 .Include(o => o.Items)
@@ -78,7 +78,7 @@ namespace DineBook.Application.Services
         }
 
         public Task<PagedResult<Reservation>> GetReservationsPageAsync(long restaurantId, long locationId, DateTime from, int page, int pageSize, CancellationToken ct = default) =>
-            _db.Reservations.AsNoTracking()
+            _db.Reservations.AsNoTracking().IgnoreQueryFilters()
                 .Include(r => r.Customer)
                 .Include(r => r.Table)
                 .Where(r => r.RestaurantId == restaurantId && LocationTableIds(locationId).Contains(r.TableId) && r.StartsAt >= from)
@@ -86,7 +86,7 @@ namespace DineBook.Application.Services
                 .ToPagedAsync(page, pageSize, ct);
 
         public Task<PagedResult<Orders>> GetOrdersPageAsync(long restaurantId, long locationId, int page, int pageSize, CancellationToken ct = default) =>
-            _db.Orders.AsNoTracking()
+            _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Reservation)
                 .ThenInclude(r => r.Table)
                 .Include(o => o.Items)
@@ -96,7 +96,7 @@ namespace DineBook.Application.Services
                 .ToPagedAsync(page, pageSize, ct);
 
         public Task<PagedResult<Reservation>> GetRestaurantReservationsPageAsync(long restaurantId, DateTime from, int page, int pageSize, CancellationToken ct = default) =>
-            _db.Reservations.AsNoTracking()
+            _db.Reservations.AsNoTracking().IgnoreQueryFilters()
                 .Include(r => r.Customer)
                 .Include(r => r.Table)
                 .Where(r => r.RestaurantId == restaurantId && r.StartsAt >= from)
@@ -104,7 +104,7 @@ namespace DineBook.Application.Services
                 .ToPagedAsync(page, pageSize, ct);
 
         public Task<PagedResult<Orders>> GetRestaurantOrdersPageAsync(long restaurantId, int page, int pageSize, CancellationToken ct = default) =>
-            _db.Orders.AsNoTracking()
+            _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Reservation)
                 .ThenInclude(r => r.Table)
                 .Include(o => o.Items)

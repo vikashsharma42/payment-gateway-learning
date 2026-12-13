@@ -331,3 +331,5 @@ Task 33: admin restaurant table with Details page; New restaurant null crash fix
         Built: No. Verified by code reading only.
 Task 34: sandbox and production Cashfree keys per restaurant; Payment.GatewayEnvironment; seeder reads keys from user-secrets (schema change, recreate the database).
         Built: No. Verified by code reading only.
+Task 48: bug fixes (2026-12-13): large parties, lookback, idempotency, webhook body, slugs, table edits vs bookings, no-show time, seating, change-form limit, account on/off and session check, result page owner, refund guard, email-check limit, per-address lockout, PBKDF2 600,000. Built: No.
+Task 49: payments, infrastructure and email review fixes (2026-12-13). Built: No.

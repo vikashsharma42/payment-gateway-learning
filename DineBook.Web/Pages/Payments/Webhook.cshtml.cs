@@ -35,14 +35,19 @@ namespace DineBook.Web.Pages.Payments
             if (Request.ContentLength is > MaxBodyBytes)
                 return StatusCode(StatusCodes.Status413PayloadTooLarge);
 
-            string body;
-            using (var reader = new StreamReader(Request.Body, Encoding.UTF8))
+            // Read in chunks and stop at the cap, so a request without Content-Length cannot fill memory first
+            using var buffer = new MemoryStream();
+            var chunk = new byte[8192];
+            int read;
+            while ((read = await Request.Body.ReadAsync(chunk.AsMemory(0, chunk.Length), ct)) > 0)
             {
-                body = await reader.ReadToEndAsync(ct);
+                if (buffer.Length + read > MaxBodyBytes)
+                    return StatusCode(StatusCodes.Status413PayloadTooLarge);
+
+                await buffer.WriteAsync(chunk.AsMemory(0, read), ct);
             }
 
-            if (Encoding.UTF8.GetByteCount(body) > MaxBodyBytes)
-                return StatusCode(StatusCodes.Status413PayloadTooLarge);
+            var body = Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
 
             var timestamp = Request.Headers["x-webhook-timestamp"].ToString();
             var signature = Request.Headers["x-webhook-signature"].ToString();

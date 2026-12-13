@@ -11,6 +11,7 @@ using DineBook.Payments.DependencyInjection;
 using DineBook.Pdf;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.CookiePolicy;
@@ -20,10 +21,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -139,6 +142,31 @@ namespace DineBook.Web
 
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);
                     options.SlidingExpiration = true;
+
+                    // Checked on every request: a session ends when its account is off, or its role or restaurant has changed
+                    options.Events.OnValidatePrincipal = async context =>
+                    {
+                        var principal = context.Principal!;
+                        var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+
+                        var current = long.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId)
+                            ? await db.Users.AsNoTracking()
+                                .Where(u => u.Id == userId)
+                                .Select(u => new { u.IsActive, u.Role, u.RestaurantId })
+                                .FirstOrDefaultAsync(context.HttpContext.RequestAborted)
+                            : null;
+
+                        var stillValid = current is not null
+                            && current.IsActive
+                            && principal.FindFirstValue(ClaimTypes.Role) == current.Role.ToString()
+                            && principal.FindFirstValue(UserClaimsFactory.RestaurantIdClaim) == current.RestaurantId?.ToString(CultureInfo.InvariantCulture);
+
+                        if (!stillValid)
+                        {
+                            context.RejectPrincipal();
+                            await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        }
+                    };
                 });
 
             // Authorization
@@ -166,6 +194,19 @@ namespace DineBook.Web
                             _ => new FixedWindowRateLimiterOptions
                             {
                                 PermitLimit = 20,
+                                Window = TimeSpan.FromMinutes(1),
+                                QueueLimit = 0
+                            })
+                        : RateLimitPartition.GetNoLimiter("read"));
+
+                // Live "is this email free" check while typing. It answers for any address, so it gets its own budget per client.
+                options.AddPolicy("emailcheck", context =>
+                    context.Request.Method == HttpMethods.Get && IsEmailCheck(context)
+                        ? RateLimitPartition.GetFixedWindowLimiter(
+                            "email:" + ClientKey(context),
+                            _ => new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit = 60,
                                 Window = TimeSpan.FromMinutes(1),
                                 QueueLimit = 0
                             })
@@ -372,6 +413,10 @@ namespace DineBook.Web
         }
 
         // Client IP address
+        private static bool IsEmailCheck(HttpContext context) =>
+            string.Equals(context.Request.Query["handler"], "IsEmailAvailable", StringComparison.OrdinalIgnoreCase)
+            || (context.Request.Path.Value?.EndsWith("/IsEmailAvailable", StringComparison.OrdinalIgnoreCase) ?? false);
+
         private static string ClientKey(HttpContext context) =>
             context.Connection.RemoteIpAddress?.ToString()
             ?? "unknown";
@@ -395,7 +440,8 @@ namespace DineBook.Web
                 // The developer's own keys, from user-secrets. Without sandbox keys a placeholder is saved, which cannot take payments.
                 var sandbox = ReadSeedKeys(configuration, "Cashfree:Sandbox", protector)
                     ?? new SeedCashfreeKeys("SAMPLE-APP-ID", protector.Protect("sample-secret-replace-me"));
-                var production = ReadSeedKeys(configuration, "Cashfree:Production", protector);
+                var production = ReadSeedKeys(configuration, "Cashfree:Production", protector)
+                    ?? new SeedCashfreeKeys("SAMPLE-APP-ID", protector.Protect("sample-secret-replace-me"));
 
                 await DiningSeeder.SeedAsync(db, sandbox, production);
             }

@@ -154,7 +154,7 @@ namespace DineBook.Application.Services.Interface
         Task<int> ReconcileStalePendingAsync(CancellationToken ct = default);
     }
 
-    public sealed record PaymentBookingLinks(string ReservationCode, string RestaurantSlug, string LocationSlug);
+    public sealed record PaymentBookingLinks(string ReservationCode, string RestaurantSlug, string LocationSlug, long? CustomerId = null);
 
     /// <summary>
     /// Totals across the reservation's active food orders.
