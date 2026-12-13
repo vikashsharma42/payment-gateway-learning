@@ -2,6 +2,18 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Payment concurrency error fixed (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Fixed:** `PaymentService.TryClaimPaidAsync` marks a payment Paid with a bulk update, which left the tracked entity with the old status and row version. `MarkAsPaid()` then saved the entity, matched no row and threw `DbUpdateConcurrencyException`. The success path now reloads the payment and raises the event with the new `Payment.RaisePaidEvent()`.
+- **Schema:** none.
+
+## Booking slots shown again (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Fixed:** `ReservationService.GetRestaurantBySlugAsync` did not load each location's tables, so `GetAvailableSlotsAsync` found no table for any time and the booking page showed "No tables free". Added `.Include(r => r.Locations).ThenInclude(l => l.Tables)`.
+- **Schema:** none.
+
 ## All Super Admin pages matched to the showcase (2026-12-13)
 
 - **Built:** No. **Tested:** No. Verified by reading the code and `node --check` only.

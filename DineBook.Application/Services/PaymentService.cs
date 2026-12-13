@@ -1,5 +1,6 @@
 using DineBook.Application.Configuration;
 using DineBook.Application.Events;
+using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -9,7 +10,6 @@ using DineBook.Domain.ValueObjects;
 using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
-using DineBook.Application.Security;
 using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;
@@ -1258,7 +1258,11 @@ namespace DineBook.Application.Services
                 return false;
             }
 
-            payment.MarkAsPaid(); // the database already says Paid; this updates the entity and raises the event
+            // The claim changed the row with a bulk update, so the tracked entity still has the old status and row version.
+            // Reload it (now Paid, with the new row version), then raise the event. Saving the old entity would match no row
+            // and throw DbUpdateConcurrencyException.
+            await _db.Entry(payment).ReloadAsync(ct);
+            payment.RecordPaidEvent();
             await ApplyGatewayDetailsAsync(payment, paid, ct);
 
             // The receipt is written to the outbox in the same save as the Paid change, so it is never lost

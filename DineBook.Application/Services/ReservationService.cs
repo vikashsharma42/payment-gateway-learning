@@ -105,6 +105,7 @@ namespace DineBook.Application.Services
             var restaurant = await _db.Restaurants
                 .AsNoTracking()
                 .Include(r => r.Tables)
+                .Include(r => r.Locations).ThenInclude(l => l.Tables)
                 .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Slug == slug, ct);

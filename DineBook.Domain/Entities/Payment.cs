@@ -137,6 +137,11 @@ namespace DineBook.Domain.Entities
             return true;
         }
 
+        // For a payment that is already Paid in the database (set by a conditional update, see PaymentService.TryClaimPaidAsync).
+        // Raises the same event as MarkAsPaid without changing the status again, so the entity is not saved against a stale row version.
+        public void RecordPaidEvent() =>
+            AddDomainEvent(new PaymentPaidEvent(Id, GatewayOrderId, CustomerEmail, Amount.Amount, DateTimeOffset.UtcNow));
+
         public void RecordGatewayOrder(string orderJson)
         {
             if (string.IsNullOrWhiteSpace(orderJson))

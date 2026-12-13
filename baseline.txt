@@ -345,3 +345,7 @@ Task 54: Dashboard matched to showcase; GetDailyRevenueAsync added to IPlatformM
         Built: No. Verified by code reading and node --check only.
 Task 55: all Super Admin pages matched to showcase (Restaurants, Reservations, Orders, Customers, Payments, Reports, Settings, Security); stray brace fixed in Monitoring.
         Built: No. Verified by code reading and node --check only.
+Task 56: booking slots fix: load location tables in GetRestaurantBySlugAsync.
+        Built: No. Verified by code reading.
+Task 57: payment concurrency fix after claim (reload + RaisePaidEvent).
+        Built: No. Verified by code reading.
