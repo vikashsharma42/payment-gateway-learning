@@ -2,6 +2,42 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant pages renamed Add and Edit (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Renamed files:** `Admin/Restaurants/New.cshtml(.cs)` is now `Add.cshtml(.cs)` (class `AddModel`), and `Manage.cshtml(.cs)` is now `Edit.cshtml(.cs)` (class `EditModel`).
+- **Routes:** `/Admin/Restaurants/Add` and `/Admin/Restaurants/Edit/{id}` (were `/New` and `/Manage/{id}`).
+- **Links updated:** Admin dashboard, Restaurants list, Details, the Add redirect to Edit, and the Edit page's own location tabs. Buttons read "Add restaurant" and "Edit".
+- **Docs updated:** `docs/api.md` and `docs/testing.md` route lists. Older changelog entries keep the old names.
+- **Schema:** none.
+
+## Restaurant Add and Edit pages (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Changed:** `Admin/Restaurants/New`: "New" is now "Add" (title, breadcrumb and heading).
+- **Changed:** `Admin/Restaurants/Manage`: now "Edit" (title, breadcrumb and heading). It uses the wizard stylesheet and wrapper, the wizard's card style, and a section bar that jumps to Restaurant, Bill charges, Locations, Tables and Menu. Forms and handlers are unchanged.
+- **Improved:** Tables are a table with seat-count pills. Menu uses the admin table style with Available and Hidden pills.
+- **Schema:** none.
+
+## Charts and dashboard image restored (2026-12-13)
+
+- **Built:** No. **Tested:** No.
+- **Fixed:** `wwwroot/lib/chartjs/` was empty in the uploaded project, so every Chart.js graph failed. Restored `chart.umd.min.js` (Chart.js 4.4.7, MIT) and its licence.
+- **Fixed:** the dashboard banner used `/img/restaurant/hero.webp`, which does not exist (404). It now uses `wizard-dining.webp`.
+- **Schema:** none.
+
+## Order payment concurrency error fixed (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Fixed:** `PaymentService.MarkOrderPaymentPaidAsync` had the same stale-entity problem as the booking deposit path: the claim updated the row in bulk, then `MarkAsPaid()` saved the old entity and threw `DbUpdateConcurrencyException`. It now reloads the payment after the claim and raises the event with `RaisePaidEvent()`. The refund branch (`MarkRefundPending`) runs on the reloaded Paid payment.
+- **Schema:** none.
+
+## Reservation detail link fixed (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Fixed:** `Restaurant.LocationSlugFor` matched the reservation's table by object reference, which failed when the table and the locations came from separate queries. The slug came back empty, so `/Reservations/Details` links on `/Customer/Reservations` threw "No page named '/Reservations/Details' matches the supplied values". It now matches `Table.LocationId` to the location's Id.
+- **Schema:** none.
+
 ## Payment concurrency error fixed (2026-12-13)
 
 - **Built:** No. **Tested:** No. Verified by reading the code.

@@ -10,11 +10,11 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
-    public class NewModel : AppPageModel
+    public class AddModel : AppPageModel
     {
         private readonly IRestaurantAdminService _admin;
 
-        public NewModel(IRestaurantAdminService admin)
+        public AddModel(IRestaurantAdminService admin)
         {
             _admin = admin;
         }
@@ -48,7 +48,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                         Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
 
                 ToastSuccess("Restaurant created. Next, add its tables and menu.");
-                return RedirectToPage("/Admin/Restaurants/Manage", new { id = restaurant.Id });
+                return RedirectToPage("/Admin/Restaurants/Edit", new { id = restaurant.Id });
             }
             catch (DomainException ex)
             {

@@ -143,7 +143,7 @@ Not run: the agent that wrote this change had no .NET SDK. Run after your build.
 
 ## Admin restaurants and payment environment (manual, not run)
 
-1. Open `/Admin/Restaurants/New`: the page loads with Sandbox chosen for payments.
+1. Open `/Admin/Restaurants/Add`: the page loads with Sandbox chosen for payments.
 2. Leave the keys of the chosen environment empty: the wizard stays on step 1. The other pair may be empty.
 3. Save a restaurant with no amenity ticked: it saves. With no cuisine ticked: a toast asks for one.
 4. Open `/Admin/Restaurants`: open and closed restaurants are listed. Search, each sortable header, the pager, Add restaurant, Details and Edit work.
@@ -152,7 +152,7 @@ Not run: the agent that wrote this change had no .NET SDK. Run after your build.
 
 ## New restaurant wizard layout (manual, not run)
 
-1. Open `/Admin/Restaurants/New` on a wide window: step 1 shows three fields in a row, with the photo and Restaurant Features on the right.
+1. Open `/Admin/Restaurants/Add` on a wide window: step 1 shows three fields in a row, with the photo and Restaurant Features on the right.
 2. Tick cuisines, amenities and payment methods: the panel lists them. Click a panel item: the page scrolls to its choices.
 3. Type a description: the counter follows. Save a restaurant through all five steps.
 4. Narrow the window to phone width: fields stack and nothing scrolls sideways.

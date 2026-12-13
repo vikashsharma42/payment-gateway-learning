@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Dtos
 {
-    // Form fields for a new restaurant and its first location (Admin/Restaurants/New). Every field of Restaurant,
+    // Form fields for a new restaurant and its first location (Admin/Restaurants/Add). Every field of Restaurant,
     // of the first Location and of its LocationSetting is here, except the web addresses, which the backend makes from the names.
     public class RestaurantCreateDto
     {

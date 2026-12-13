@@ -1293,7 +1293,10 @@ namespace DineBook.Application.Services
                     return false; // another request already decided this payment
 
                 var takesNoMore = await OrderTakesNoMorePaymentAsync(orderId, payment.Id, ct);
-                payment.MarkAsPaid();
+                // The claim changed the row with a bulk update, so reload the entity (now Paid, with the new row version)
+                // before changing it again. Saving the stale entity matches no row and throws DbUpdateConcurrencyException.
+                await _db.Entry(payment).ReloadAsync(ct);
+                payment.RecordPaidEvent();
                 if (takesNoMore)
                 {
                     payment.MarkRefundPending(); // the money goes back, see below

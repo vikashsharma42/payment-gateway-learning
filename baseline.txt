@@ -349,3 +349,13 @@ Task 56: booking slots fix: load location tables in GetRestaurantBySlugAsync.
         Built: No. Verified by code reading.
 Task 57: payment concurrency fix after claim (reload + RaisePaidEvent).
         Built: No. Verified by code reading.
+Task 58: LocationSlugFor matches by Table.LocationId (fixes Reservations/Details route error).
+        Built: No. Verified by code reading.
+Task 59: MarkOrderPaymentPaidAsync stale-entity fix (reload + RaisePaidEvent).
+        Built: No. Verified by code reading.
+Task 59: MarkOrderPaymentPaidAsync stale-entity fix (reload + RaisePaidEvent).
+        Built: No. Verified by code reading.
+Task 61: restaurant Add/Edit labels; Edit uses wizard look; tables and menu tables improved.
+        Built: No. Verified by code reading.
+Task 62: rename Admin/Restaurants pages New->Add and Manage->Edit (files, classes, routes, links).
+        Built: No. Verified by code reading.

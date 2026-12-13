@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
-    public class ManageModel : AppPageModel
+    public class EditModel : AppPageModel
     {
         private readonly IReservationService _reservations;
         private readonly IRestaurantAdminService _admin;
 
-        public ManageModel(IReservationService reservations, IRestaurantAdminService admin)
+        public EditModel(IReservationService reservations, IRestaurantAdminService admin)
         {
             _reservations = reservations;
             _admin = admin;

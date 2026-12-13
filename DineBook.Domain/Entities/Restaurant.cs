@@ -355,8 +355,12 @@ namespace DineBook.Domain.Entities
             location.Deactivate();
         }
 
+        // Matches by the table's LocationId. Comparing table objects failed when the reservation and the locations were loaded
+        // by separate queries, which left the slug empty and broke links such as /Reservations/Details.
         public string LocationSlugFor(Reservation reservation) =>
-            Locations.FirstOrDefault(l => l.Tables.Any(t => ReferenceEquals(t, reservation?.Table)))?.Slug;
+            reservation?.Table is null
+                ? null
+                : Locations.FirstOrDefault(l => l.Id == reservation.Table.LocationId)?.Slug;
 
         public IReadOnlyList<Table> TablesAt(Location location)
         {

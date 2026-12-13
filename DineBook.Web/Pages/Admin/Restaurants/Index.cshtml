@@ -11,7 +11,7 @@
         <h1 class="ad-title">Restaurants</h1>
         <p class="ad-muted">Manage restaurant locations and their payment setup.</p>
     </div>
-    <a asp-page="/Admin/Restaurants/New" class="btn btn-brand">Add Restaurant</a>
+    <a asp-page="/Admin/Restaurants/Add" class="btn btn-brand">Add Restaurant</a>
 </div>
 
 <section class="ad-kpis" aria-label="Restaurant figures">
@@ -75,7 +75,7 @@ else
                     </div>
                     <div class="rst-actions">
                         <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="rst-link" aria-label="Details of @restaurant.Name">View Details →</a>
-                        <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name">Edit</a>
+                        <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name">Edit</a>
                     </div>
                 </div>
             </article>

@@ -1,7 +1,7 @@
 @page
-@model NewModel
+@model AddModel
 @{
-    ViewData["Title"] = "Admin · New restaurant";
+    ViewData["Title"] = "Admin · Add restaurant";
     ViewData["PageCss"] = "~/css/admin-wizard.css";
     var settingsFields = new DineBook.Web.Models.LocationSettingsFields("Input.Settings", Model.Input.Settings);
     var cuisineGroup = new DineBook.Web.Models.CheckGroup("Cuisines", "Input.Cuisines",
@@ -16,11 +16,11 @@
 <nav aria-label="breadcrumb" class="wz-crumbs">
     <ol class="breadcrumb mb-0">
         <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
-        <li class="breadcrumb-item active" aria-current="page">New</li>
+        <li class="breadcrumb-item active" aria-current="page">Add</li>
     </ol>
 </nav>
 
-<h1 class="h2 wz-heading">New Restaurant</h1>
+<h1 class="h2 wz-heading">Add Restaurant</h1>
 <p class="wz-lead">Create the restaurant and its first location together. Nothing is saved until the last step.</p>
 
 <ol class="wz-steps" aria-label="Steps">
