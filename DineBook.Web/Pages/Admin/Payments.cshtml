@@ -16,7 +16,7 @@
         money = true,
         labels = revenue.Select(r => r.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
         values = revenue.Select(r => r.Amount).ToArray(),
-        colors = revenue.Select(_ => "#b85b3f").ToArray()
+        colors = revenue.Select(_ => "#cf3f1d").ToArray()
     });
     var recent = all.Take(5).ToList();
 }

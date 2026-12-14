@@ -22,7 +22,7 @@
     <div class="sidebar-panel">
         <div class="sidebar-brand d-flex align-items-center justify-content-between">
             <a class="brand" asp-page="@(role == DineBook.Domain.Enums.UserRole.Admin ? "/Admin/Dashboard" : "/Staff/Dashboard")">
-                <span class="brand-mark">@Icons.Svg("utensils", 16)</span><span class="side-label">DineBook</span>
+                <span class="brand-mark">@Icons.Svg(role == UserRole.Admin ? "cloche" : "utensils", role == UserRole.Admin ? 24 : 16)</span><span class="side-label">DineBook</span>
             </a>
             @if (role == UserRole.Admin)
             {
@@ -64,30 +64,34 @@
 
                 case UserRole.Admin:
                     <div class="nav-group">
-                        <div class="nav-group-label">Platform</div>
-                        <a class="@Cls(IsActive("/Admin/Dashboard"))" aria-current="@Current(IsActive("/Admin/Dashboard"))" asp-page="/Admin/Dashboard">@Icons.Svg("dashboard")<span class="side-label">Dashboard</span></a>
+                        <a class="@Cls(IsActive("/Admin/Dashboard"))" aria-current="@Current(IsActive("/Admin/Dashboard"))" asp-page="/Admin/Dashboard">@Icons.Svg("home")<span class="side-label">Dashboard</span></a>
+                        <a class="@Cls(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" aria-current="@Current(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" asp-page="/Admin/Restaurants/Index">@Icons.Svg("store")<span class="side-label">Restaurants</span></a>
                         <a class="@Cls(IsActive("/Admin/Reservations"))" aria-current="@Current(IsActive("/Admin/Reservations"))" asp-page="/Admin/Reservations">@Icons.Svg("calendar")<span class="side-label">Reservations</span></a>
                         <a class="@Cls(IsActive("/Admin/Orders"))" aria-current="@Current(IsActive("/Admin/Orders"))" asp-page="/Admin/Orders">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
-                        <a class="@Cls(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" aria-current="@Current(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" asp-page="/Admin/Restaurants/Index">@Icons.Svg("store")<span class="side-label">Restaurants</span></a>
-                        <a class="@Cls(IsActive("/Admin/Customers"))" aria-current="@Current(IsActive("/Admin/Customers"))" asp-page="/Admin/Customers">@Icons.Svg("users")<span class="side-label">Customers</span></a>
-                        <a class="@Cls(IsActive("/Admin/Users/Index", "/Admin/Users"))" aria-current="@Current(IsActive("/Admin/Users/Index", "/Admin/Users"))" asp-page="/Admin/Users/Index">@Icons.Svg("users")<span class="side-label">Users</span></a>
                         <a class="@Cls(IsActive("/Admin/Payments"))" aria-current="@Current(IsActive("/Admin/Payments"))" asp-page="/Admin/Payments">@Icons.Svg("card")<span class="side-label">Payments</span></a>
-                        <a class="@Cls(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" aria-current="@Current(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" asp-page="/Admin/Monitoring/Index">@Icons.Svg("shield")<span class="side-label">Security</span></a>
-                        <a class="@Cls(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" aria-current="@Current(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" asp-page="/Admin/Performance/Index">@Icons.Svg("clock")<span class="side-label">Performance</span></a>
+                        <a class="@Cls(IsActive("/Admin/Customers"))" aria-current="@Current(IsActive("/Admin/Customers"))" asp-page="/Admin/Customers">@Icons.Svg("users")<span class="side-label">Customers</span></a>
+                        <a class="@Cls(IsActive("/Admin/Users/Index", "/Admin/Users"))" aria-current="@Current(IsActive("/Admin/Users/Index", "/Admin/Users"))" asp-page="/Admin/Users/Index">@Icons.Svg("user")<span class="side-label">Users</span></a>
                         <a class="@Cls(IsActive("/Admin/Reports"))" aria-current="@Current(IsActive("/Admin/Reports"))" asp-page="/Admin/Reports">@Icons.Svg("bars")<span class="side-label">Reports</span></a>
+                        <a class="@Cls(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" aria-current="@Current(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" asp-page="/Admin/Performance/Index">@Icons.Svg("clock")<span class="side-label">Performance</span></a>
                         <a class="@Cls(IsActive("/Admin/Settings"))" aria-current="@Current(IsActive("/Admin/Settings"))" asp-page="/Admin/Settings">@Icons.Svg("menu")<span class="side-label">Settings</span></a>
+                        <a class="@Cls(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" aria-current="@Current(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" asp-page="/Admin/Monitoring/Index">@Icons.Svg("shield")<span class="side-label">Security</span></a>
+                        <button type="button" class="side-link side-logout" data-bs-toggle="modal" data-bs-target="#logout-modal" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button>
                     </div>
                     break;
             }
         </nav>
 
-        <div class="sidebar-user">
-            <span class="avatar" aria-hidden="true">@initials</span>
-            <div class="min-w-0">
-                <div class="sidebar-user-name">@name</div>
-                <div class="sidebar-user-role">@role</div>
+        @* Admin signs out from the Logout link; the name is already in the top bar *@
+        @if (role != UserRole.Admin)
+        {
+            <div class="sidebar-user">
+                <span class="avatar" aria-hidden="true">@initials</span>
+                <div class="min-w-0">
+                    <div class="sidebar-user-name">@name</div>
+                    <div class="sidebar-user-role">@role</div>
+                </div>
+                <button type="button" class="sidebar-signout" data-bs-toggle="modal" data-bs-target="#logout-modal" aria-label="Sign out" title="Sign out">@Icons.Svg("logout")</button>
             </div>
-            <button type="button" class="sidebar-signout" data-bs-toggle="modal" data-bs-target="#logout-modal" aria-label="Sign out" title="Sign out">@Icons.Svg("logout")</button>
-        </div>
+        }
     </div>
 </aside>

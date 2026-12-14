@@ -13,7 +13,7 @@
     }
     window.__dineAdminChartsBound = true;
 
-    var DEFAULT_ACCENT = "#b85b3f";
+    var DEFAULT_ACCENT = "#cf3f1d";
     var MAX_LIBRARY_WAITS = 50; // 50 x 100 ms = 5 s
 
     function readConfig(el) {
@@ -78,6 +78,8 @@
         }
 
         var root = am5.Root.new(el);
+        // Remove AMCharts branding/logo if present
+        root._logo?.dispose();
         root.setThemes([am5themes_Animated.new(root)]);
         root.numberFormatter.set("numberFormat", cfg.money ? "'₹'#,##0" : "#,##0");
 

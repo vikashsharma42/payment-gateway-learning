@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin theme matched to the Super Admin showcase (2026-12-14)
+
+- **Built:** No. **Tested:** No. Dashboard layout previewed with a static page and sample data.
+- **Changed:** admin colours, sidebar (stacked brand, new order, Logout link), KPI tiles (Reservations, Orders, Revenue, Customers) and dashboard cards. New hero image `img/restaurant/admin-hero.svg`.
+- **Removed:** the three "Latest activity" lists at the bottom of the Admin dashboard.
+- **Changed:** `admin-charts.js` disposes the amCharts logo (Admin, Manager and Staff charts). amCharts requires a paid licence for this.
+- **Schema:** none.
+
 ## Admin and operations classes renamed from `ad-` to `dbk-` (2026-12-14)
 
 - **Built:** No. **Tested:** No. Checked against EasyList: `.ad-panel`, `.ad-list-item`, `.ad-hero`, `.ad-code`, `.ad-table`, `.ad-tabs` and `.ad-title` are hidden by common ad blockers.

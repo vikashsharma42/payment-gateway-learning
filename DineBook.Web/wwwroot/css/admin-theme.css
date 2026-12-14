@@ -888,3 +888,99 @@ body.admin-shell .workspace-main .dbk-period-btn:focus-visible {
     outline: 2px solid #b85b3f;
     outline-offset: 2px;
 }
+
+/* ==========================================================================
+   Showcase match: red-terracotta brand, stacked sidebar brand, tinted KPI tiles
+   ========================================================================== */
+body.admin-shell {
+    --brand: #cf3f1d;
+    --brand-hover: #a83014;
+    --brand-soft: #fde8e1;
+    --brand-ring: rgba(207, 63, 29, 0.2);
+    --bs-primary: #cf3f1d;
+}
+
+body.admin-shell .app-sidebar {
+    background: linear-gradient(180deg, #bf3d1f 0%, #a93218 55%, #8f2812 100%);
+}
+
+body.admin-shell .app-sidebar .sidebar-brand {
+    position: relative;
+    justify-content: center !important;
+}
+
+body.admin-shell .app-sidebar .sidebar-brand .brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    margin: 0;
+}
+
+body.admin-shell .app-sidebar .sidebar-brand .brand-mark {
+    background: transparent;
+    width: auto;
+    height: auto;
+}
+
+body.admin-shell .app-sidebar .sidebar-collapse {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+}
+
+body.admin-shell .app-sidebar .side-link.is-active {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    box-shadow: none;
+}
+
+body.admin-shell .app-sidebar .side-logout {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: calc(100% - 16px);
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+body.admin-shell .workspace-main .dbk-kpi {
+    background: linear-gradient(135deg, #fff6f2, #fdeee8);
+}
+
+body.admin-shell .workspace-main .dbk-kpi-icon {
+    border-radius: 50%;
+}
+
+body.admin-shell .workspace-main .dbk-hero {
+    border: 0;
+    border-radius: 16px;
+}
+
+body.admin-shell .workspace-main .dbk-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Dashboard cards: no divider under the heading, padded body */
+body.admin-shell .workspace-main .dbk-overview .dbk-panel-head {
+    border-bottom: 0;
+    padding-bottom: 0.5rem;
+}
+
+body.admin-shell .workspace-main .dbk-overview .dbk-chart-canvas {
+    padding: 0 1rem 0.75rem;
+}
+
+body.admin-shell .workspace-main .dbk-overview .dbk-activity {
+    padding: 0 1.25rem 0.5rem;
+}
+
+@media (min-width: 992px) {
+    body.admin-shell .workspace-main .dbk-hero-text { max-width: 58%; }
+    body.admin-shell .workspace-main .dbk-hero-img { width: 48%; }
+}

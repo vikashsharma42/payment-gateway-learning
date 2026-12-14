@@ -2,7 +2,7 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Admin · Dashboard";
-    var greetName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin").Split(' ', System.StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Admin";
+    var greetName = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin";
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
 
     // Line chart config for js/admin-charts.js: paid money per day, last 7 days
@@ -12,7 +12,7 @@
         money = true,
         labels = Model.Revenue.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
         values = Model.Revenue.Select(d => d.Amount).ToArray(),
-        colors = new[] { "#b85b3f" }
+        colors = new[] { "#cf3f1d" }
     });
     var revenueTotal = Model.Revenue.Sum(d => d.Amount);
 
@@ -40,30 +40,32 @@
         <h1 id="welcome-heading" class="dbk-hero-title">Welcome back, @greetName!</h1>
         <p class="dbk-hero-sub">Here is what is happening with your restaurants today.</p>
     </div>
-    <img class="dbk-hero-img" src="~/img/restaurant/wizard-dining.webp" alt="" aria-hidden="true" />
+    <img class="dbk-hero-img" src="~/img/restaurant/admin-hero.svg" alt="" aria-hidden="true" />
 </section>
 
 <section class="dbk-kpis" aria-label="Key figures">
     <article class="dbk-kpi dbk-kpi--terracotta">
-        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span>
-        <div>
-            <p class="dbk-kpi-value">@Model.Stats.Restaurants</p>
-            <p class="dbk-kpi-label">Restaurants</p>
-            <p class="dbk-kpi-foot dbk-kpi-foot--good">@Model.Stats.ActiveRestaurants active</p>
-        </div>
-    </article>
-    <article class="dbk-kpi dbk-kpi--amber">
         <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
         <div>
             <p class="dbk-kpi-value">@Model.Stats.BookingsToday</p>
-            <p class="dbk-kpi-label">Today's bookings</p>
+            <p class="dbk-kpi-label">Reservations</p>
+            <p class="dbk-kpi-foot">Today</p>
         </div>
     </article>
     <article class="dbk-kpi dbk-kpi--rose">
         <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
         <div>
             <p class="dbk-kpi-value">@Model.Stats.PlacedOrders</p>
-            <p class="dbk-kpi-label">Orders to serve</p>
+            <p class="dbk-kpi-label">Orders</p>
+            <p class="dbk-kpi-foot">Waiting to be served</p>
+        </div>
+    </article>
+    <article class="dbk-kpi dbk-kpi--amber">
+        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("rupee", 22)</span>
+        <div>
+            <p class="dbk-kpi-value">@DineBook.Web.Helpers.Money.Inr(revenueTotal)</p>
+            <p class="dbk-kpi-label">Revenue</p>
+            <p class="dbk-kpi-foot">Last 7 days</p>
         </div>
     </article>
     <article class="dbk-kpi dbk-kpi--sand">
@@ -121,91 +123,3 @@
         }
     </section>
 </div>
-
-<h2 class="dbk-section-title">Latest activity</h2>
-<div class="dbk-panels">
-    <section class="dbk-panel" aria-labelledby="bookings-heading">
-        <header class="dbk-panel-head">
-            <h2 id="bookings-heading" class="dbk-panel-title">Recent bookings</h2>
-        </header>
-        @if (Model.RecentBookings.Count == 0)
-        {
-            <p class="dbk-empty">No bookings have been made yet.</p>
-        }
-        else
-        {
-            <ul class="dbk-list">
-                @foreach (var booking in Model.RecentBookings)
-                {
-                    <li class="dbk-list-item">
-                        <div class="dbk-list-main">
-                            <code class="dbk-code">@booking.Code</code>
-                            <span class="dbk-muted">@booking.Restaurant?.Name · @booking.Guests @(booking.Guests == 1 ? "guest" : "guests")</span>
-                        </div>
-                        <div class="dbk-list-meta">
-                            <span class="dbk-muted">@booking.StartsAt.ToString("dd MMM, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)</span>
-                            <span class="dbk-badge">@booking.Status</span>
-                        </div>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-
-    <section class="dbk-panel" aria-labelledby="orders-heading">
-        <header class="dbk-panel-head">
-            <h2 id="orders-heading" class="dbk-panel-title">Latest orders</h2>
-        </header>
-        @if (Model.RecentOrders.Count == 0)
-        {
-            <p class="dbk-empty">No food orders yet. They will appear here when guests place an order.</p>
-        }
-        else
-        {
-            <ul class="dbk-list">
-                @foreach (var order in Model.RecentOrders)
-                {
-                    <li class="dbk-list-item">
-                        <div class="dbk-list-main">
-                            <code class="dbk-code">@order.OrderNo</code>
-                            <span class="dbk-muted">@order.Restaurant.Name</span>
-                        </div>
-                        <div class="dbk-list-meta">
-                            <span class="dbk-badge @(order.Status == DineBook.Domain.Enums.OrderStatus.Served ? "dbk-badge--success" : order.Status == DineBook.Domain.Enums.OrderStatus.Cancelled ? "dbk-badge--danger" : "dbk-badge--warning")">@order.Status</span>
-                            <span class="dbk-badge @(order.IsPaid ? "dbk-badge--success" : "dbk-badge--warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
-                        </div>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-
-    <section class="dbk-panel" aria-labelledby="payments-heading">
-        <header class="dbk-panel-head">
-            <h2 id="payments-heading" class="dbk-panel-title">Latest payments</h2>
-        </header>
-        @if (Model.RecentPayments.Count == 0)
-        {
-            <p class="dbk-empty">No payments have been received yet.</p>
-        }
-        else
-        {
-            <ul class="dbk-list">
-                @foreach (var payment in Model.RecentPayments)
-                {
-                    <li class="dbk-list-item">
-                        <div class="dbk-list-main">
-                            <code class="dbk-code">@(payment.Order?.OrderNo ?? "Deposit")</code>
-                            <span class="dbk-muted">@(payment.Order?.Restaurant.Name ?? "Booking deposit")</span>
-                        </div>
-                        <div class="dbk-list-meta">
-                            <span class="dbk-amount">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</span>
-                            <span class="dbk-badge @(payment.Status == DineBook.Domain.Enums.PaymentStatus.Paid ? "dbk-badge--success" : payment.Status == DineBook.Domain.Enums.PaymentStatus.Failed ? "dbk-badge--danger" : payment.Status == DineBook.Domain.Enums.PaymentStatus.Pending ? "dbk-badge--warning" : "")">@payment.Status</span>
-                        </div>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-</div>
-
