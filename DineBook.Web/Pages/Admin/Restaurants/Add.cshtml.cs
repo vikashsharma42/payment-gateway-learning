@@ -48,7 +48,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                         Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
 
                 ToastSuccess("Restaurant created. Next, add its tables and menu.");
-                return RedirectToPage("/Admin/Restaurants/Index");
+                return RedirectToPage("/Admin/Restaurants/Edit", new { id = restaurant.Id });
             }
             catch (DomainException ex)
             {

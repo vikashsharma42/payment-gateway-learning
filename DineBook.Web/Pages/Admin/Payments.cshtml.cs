@@ -8,6 +8,7 @@ using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,9 +39,13 @@ namespace DineBook.Web.Pages.Admin
 
         public PagedResult<Payment> Payments { get; private set; }
 
+        // Paid money per day for the last 7 days across ALL payments (not just the current page)
+        public IReadOnlyList<DailyRevenue> Revenue { get; private set; } = Array.Empty<DailyRevenue>();
+
         public async Task<IActionResult> OnGetAsync([FromQuery] PageQuery query, CancellationToken ct)
         {
             Payments = await _monitor.GetPaymentsPageAsync(query.Page, query.PageSize, ct);
+            Revenue = await _monitor.GetDailyRevenueAsync(7, ct);
             return Page();
         }
 

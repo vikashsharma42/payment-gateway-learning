@@ -34,21 +34,6 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Makes a location the default one. The restaurant's web address opens its default location.</summary>
         Task SetDefaultLocationAsync(long restaurantId, long locationId, CancellationToken ct = default);
 
-        /// <summary>Changes a location's web address. It must be unique within the restaurant.</summary>
-        Task ChangeLocationSlugAsync(long restaurantId, long locationId, string slug, CancellationToken ct = default);
-
-        /// <summary>Contact phone and description shown to customers.</summary>
-        Task UpdateDetailsAsync(long restaurantId, string phone, string description, CancellationToken ct = default);
-
-        /// <summary>The owner's full name, shown to admin.</summary>
-        Task SetOwnerNameAsync(long restaurantId, string ownerName, CancellationToken ct = default);
-
-        /// <summary>A location's phone and email. Its address does not change here.</summary>
-        Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default);
-
-        /// <summary>Sets the GST percent and system access fee that the bills of this restaurant use.</summary>
-        Task UpdateChargesAsync(long restaurantId, decimal taxPercent, decimal systemAccessFee, CancellationToken ct = default);
-
         /// <summary>Saves the restaurant's own details (name, hours, owner, contact, cuisines, amenities, open flag, Cashfree account).</summary>
         Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default);
 

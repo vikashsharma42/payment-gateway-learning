@@ -4,7 +4,7 @@
     ViewData["Title"] = "Admin · Orders";
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
     var statuses = System.Enum.GetValues<DineBook.Domain.Enums.OrderStatus>();
-    var items = Model.Items;
+    var items = Model.Items.Items;
     // Orders chart data: the browser switches between the four periods without reloading
     var orderChart = System.Text.Json.JsonSerializer.Serialize(new
     {
@@ -102,9 +102,5 @@
     }
 </section>
 
-@section Scripts {
-    <script src="~/lib/amcharts/index.js" asp-append-version="true" defer></script>
-    <script src="~/lib/amcharts/xy.js" asp-append-version="true" defer></script>
-    <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
-    <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
-}
+<partial name="_Pager" model="Model.Items" />
+

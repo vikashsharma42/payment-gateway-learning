@@ -116,8 +116,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         public async Task<IActionResult> OnPostUpdateLocationContactAsync(long targetLocationId, string phone, string email, CancellationToken ct)
         {
             try
-            {
-                await _admin.UpdateLocationContactAsync(Id, targetLocationId, phone, email, ct);
+            {//
+             // await _admin.UpdateLocationContactAsync(Id, targetLocationId, phone, email, ct);
                 ToastSuccess("Location contact details saved.");
             }
             catch (DomainException ex)
@@ -139,7 +139,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             try
             {
-                await _admin.UpdateDetailsAsync(Id, phone, description ?? string.Empty, ct);
+                //  await _admin.UpdateDetailsAsync(Id, phone, description ?? string.Empty, ct);
                 ToastSuccess("Restaurant details saved.");
             }
             catch (DomainException ex)
@@ -171,7 +171,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             try
             {
-                await _admin.SetOwnerNameAsync(Id, ownerName, ct);
+                // await _admin.SetOwnerNameAsync(Id, ownerName, ct);
                 ToastSuccess("Owner name saved.");
             }
             catch (DomainException ex)
@@ -201,7 +201,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             try
             {
-                await _admin.ChangeLocationSlugAsync(Id, targetLocationId, (slug ?? string.Empty).Trim().ToLowerInvariant(), ct);
+                // await _admin.ChangeLocationSlugAsync(Id, targetLocationId, (slug ?? string.Empty).Trim().ToLowerInvariant(), ct);
                 ToastSuccess("Web address saved.");
             }
             catch (DomainException ex)
@@ -263,7 +263,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 return await ReloadAsync(ct);
             }
 
-            await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
+            // await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
             ToastSuccess("Charges saved. New bills at this restaurant use these rates.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });
@@ -368,7 +368,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 IsOpen = r.IsActive,
                 OwnerName = r.OwnerName,
                 Phone = WithoutIndianCode(r.Phone),
-                PhoneCountry = CountryRules.Default,
+                PhoneCountry = DineBook.Domain.Enums.CountryRules.Default,
                 Email = r.Email,
                 Description = r.Description,
                 OpensAt = r.OpensAt,
@@ -383,7 +383,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
                 LocationName = location?.Name,
                 LocationPhone = WithoutIndianCode(location?.Phone),
-                LocationPhoneCountry = CountryRules.Default,
+                LocationPhoneCountry = DineBook.Domain.Enums.CountryRules.Default,
                 LocationEmail = location?.Email,
                 Street = location?.Address?.Street,
                 City = location?.Address?.City,

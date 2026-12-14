@@ -5,7 +5,16 @@
 (function () {
     "use strict";
 
+    // Boosted navigation re-runs this script on every page. Page-wide listeners are bound only once;
+    // a re-run just draws the charts on the new page.
+    if (window.__dineAdminChartsBound) {
+        drawAll(document);
+        return;
+    }
+    window.__dineAdminChartsBound = true;
+
     var DEFAULT_ACCENT = "#b85b3f";
+    var MAX_LIBRARY_WAITS = 50; // 50 x 100 ms = 5 s
 
     function readConfig(el) {
         try {
@@ -37,8 +46,14 @@
         return am5.registry.rootElements.find(function (root) { return root.dom === el; });
     }
 
-    function draw(el) {
+    function draw(el, waited) {
+        waited = waited || 0;
         if (typeof am5 === "undefined" || typeof am5xy === "undefined" || typeof am5themes_Animated === "undefined") {
+            // The library script can still be loading after a boosted navigation; wait for it briefly
+            if (waited < MAX_LIBRARY_WAITS) {
+                setTimeout(function () { draw(el, waited + 1); }, 100);
+                return;
+            }
             console.warn("[admin-charts] amCharts did not load; chart not drawn.", el);
             return;
         }
@@ -152,7 +167,7 @@
     }
 
     function drawAll(root) {
-        (root || document).querySelectorAll("[data-chart]").forEach(draw);
+        (root || document).querySelectorAll("[data-chart]").forEach(function (el) { draw(el); });
     }
 
     // Period buttons: [data-chart-period] switches the chart named by [data-chart-target]

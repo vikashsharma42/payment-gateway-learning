@@ -78,6 +78,7 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 5. Check `git status` and `git diff --stat` first. Existing uncommitted changes belong to the user.
 6. Name the files you will change before changing them.
 7. Make the smallest change. No unrelated renames, reformatting, or line-ending changes.
+8. After each change, add an entry at the top of `docs/changelog.md` (newest first): date, what changed, what was verified and how, what is still open, and schema impact. Say plainly when something is not built or tested.
 8. Verify (see below), then update the docs the change affects.
 
 ## Build rule

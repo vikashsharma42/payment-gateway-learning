@@ -37,6 +37,7 @@
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
             <section class="wz-panel" data-wizard-step="1" aria-labelledby="wz-h1">
+                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("store", 40)</span><strong>Bring Your Restaurant Online</strong><span>Let guests discover, book and enjoy your restaurant.</span></aside>
               <div class="wz-split">
                 <div class="wz-main">
                 <header class="wz-head">
@@ -189,6 +190,7 @@
             </section>
 
             <section class="wz-panel" data-wizard-step="2" aria-labelledby="wz-h2" hidden>
+                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("pin", 40)</span><strong>Tell us where you are</strong><span>Add the restaurant's first location details.</span></aside>
                 <header class="wz-head">
                     <span class="wz-head-icon">@Icons.Svg("pin", 30)</span>
                     <div>
@@ -264,6 +266,7 @@
             </section>
 
             <section class="wz-panel" data-wizard-step="3" aria-labelledby="wz-h3" hidden>
+                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("calendar", 40)</span><strong>Set booking rules</strong><span>Configure advance amount, cancellation policy and more.</span></aside>
                 <header class="wz-head">
                     <span class="wz-head-icon">@Icons.Svg("calendar", 30)</span>
                     <div>
@@ -275,6 +278,7 @@
             </section>
 
             <section class="wz-panel" data-wizard-step="4" aria-labelledby="wz-h4" hidden>
+                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("menu", 40)</span><strong>Set tables and menu</strong><span>Add table types and menu categories.</span></aside>
                 <header class="wz-head">
                     <span class="wz-head-icon">@Icons.Svg("tables", 30)</span>
                     <div>
@@ -299,6 +303,7 @@
             </section>
 
             <section class="wz-panel" data-wizard-step="5" aria-labelledby="wz-h5" hidden>
+                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("check", 40)</span><strong>Review details</strong><span>Check everything before saving the restaurant.</span></aside>
                 <header class="wz-head">
                     <span class="wz-head-icon">@Icons.Svg("check", 30)</span>
                     <div>
@@ -310,10 +315,11 @@
             </section>
 
             <div class="wz-nav">
-                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden>Back</button>
+                <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-secondary">Cancel</a>
                 <span class="wz-spacer"></span>
+                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden>Back</button>
                 <button type="button" class="btn btn-brand" data-wizard-next>Next</button>
-                <button type="submit" class="btn btn-brand" data-wizard-save hidden>Save restaurant and location</button>
+                <button type="submit" class="btn btn-brand" data-wizard-save hidden>Save Restaurant and Location</button>
             </div>
         </form>
     </div>

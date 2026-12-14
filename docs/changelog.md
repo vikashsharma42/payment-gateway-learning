@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin charts and paging across pages (2026-12-14)
+
+- **Built:** No. **Tested:** No. Verified by reading the code. Not yet confirmed in a browser: the chart still did not show in the developer's run after these changes.
+- **Fixed:** Admin Payments trend chart summed only the rows on the current page, so later pages showed no graph. It now uses `IPlatformMonitorService.GetDailyRevenueAsync(7)` (all payments, last 7 days). The KPI tiles still count the current page and say so.
+- **Fixed:** Admin Orders showed only the first 100 orders with no pager. It now uses `ToPagedAsync` and `_Pager`, filtered by status. The status tiles use database counts for the whole platform.
+- **Changed:** `wwwroot/js/admin-charts.js` binds page-wide listeners once (guard flag) and waits up to 5 seconds for amCharts before giving up.
+- **Changed:** `_Layout.cshtml` loads amCharts and `admin-charts.js` once for the Admin and operations shells, outside `<main>`. The per-page copies were removed from Admin Dashboard, Reports, Payments and Orders, and from the Manager and Staff dashboards. Admin Payments keeps `admin-refund.js`.
+- **Open:** The chart still did not render in the developer's run. Next step: browser console output (`[admin-charts]` messages) and whether the Payments page has paid payments in the last 7 days.
+- **Schema:** none.
+
 ## Restaurant entity cleanup (2026-12-13)
 
 - **Built:** No. **Tested:** No. Verified by reading the code.
