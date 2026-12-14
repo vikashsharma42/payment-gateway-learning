@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Dashboard revenue chart collapsed to zero width (2026-12-14)
+
+- **Built:** No. **Tested:** No. Confirmed in the browser: `section.ad-revenue` had `position: absolute`, width 1.6px, inside a 746px grid column, so the chart drew into a 0px box.
+- **Changed:** `admin-dashboard.css` sets `position: static` and `width: auto` on `.ad-overview > .ad-panel`. This is a workaround. The rule that sets `position: absolute` on these panels has not been found yet.
+- **Open:** find and remove the rule that sets `position: absolute`, then delete the override.
+- **Schema:** none.
+
 ## Admin charts and paging across pages (2026-12-14)
 
 - **Built:** No. **Tested:** No. Verified by reading the code. Not yet confirmed in a browser: the chart still did not show in the developer's run after these changes.

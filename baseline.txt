@@ -366,3 +366,4 @@ Task 63: Restaurant entity: SetOwnerName, UpdateDetails, UpdateCharges removed; 
 Task 64: restore Scripts section on Admin/Reports (chart was blank).
         Built: No.
 Task 23: admin charts and paging across pages. Payments trend uses whole-platform daily revenue; Orders paged with _Pager and database status counts; admin-charts.js binds once and waits for amCharts; chart libraries loaded once in _Layout for Admin and ops shells (per-page copies removed from six pages). Built: No. Tested: No. Verified by reading code only.
+Task 24: dashboard revenue panel forced to position static (workaround; root rule not found). Built: No. Tested: No.

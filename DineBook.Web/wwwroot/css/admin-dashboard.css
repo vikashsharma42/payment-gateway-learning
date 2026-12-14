@@ -94,3 +94,11 @@ body.admin-shell .workspace-main .ad-chart-canvas {
   .ad-bar-fill { width: var(--w); }
 }
 
+
+/* Overview panels must stay in the grid. Their computed position was absolute, which took them out of
+   the 2fr/1fr columns and shrank the revenue panel to about 2px, so the chart drew into a zero-width box.
+   Root cause rule not yet identified. */
+body.admin-shell .workspace-main .ad-overview > .ad-panel {
+  position: static !important;
+  width: auto !important;
+}
