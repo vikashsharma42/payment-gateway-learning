@@ -39,21 +39,21 @@ else
 
     @await Html.PartialAsync("_OrderChartPanel", new DineBook.Web.Infrastructure.OrderChartPanel(Model.Chart, "staff-orders-chart", "Orders placed at " + Model.Workspace.Current.Name))
 
-    <section class="ad-kpis" aria-label="Today's work">
-        <a class="ad-kpi ad-kpi--amber" asp-page="/Staff/Reservations" style="text-decoration:none;color:inherit">
-            <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
-            <div><p class="ad-kpi-value">@Model.TodayBookingCount</p><p class="ad-kpi-label">Bookings today</p></div>
+    <section class="dbk-kpis" aria-label="Today's work">
+        <a class="dbk-kpi dbk-kpi--amber" asp-page="/Staff/Reservations" style="text-decoration:none;color:inherit">
+            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+            <div><p class="dbk-kpi-value">@Model.TodayBookingCount</p><p class="dbk-kpi-label">Bookings today</p></div>
         </a>
-        <a class="ad-kpi ad-kpi--rose" asp-page="/Staff/Orders" style="text-decoration:none;color:inherit">
-            <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
-            <div><p class="ad-kpi-value">@Model.PlacedOrderCount</p><p class="ad-kpi-label">Orders to serve</p></div>
+        <a class="dbk-kpi dbk-kpi--rose" asp-page="/Staff/Orders" style="text-decoration:none;color:inherit">
+            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+            <div><p class="dbk-kpi-value">@Model.PlacedOrderCount</p><p class="dbk-kpi-label">Orders to serve</p></div>
         </a>
     </section>
 
-    <nav class="ad-quick" aria-label="Quick actions">
-        <a class="ad-quick-tile" asp-page="/Staff/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
-        <a class="ad-quick-tile" asp-page="/Staff/Orders">@Icons.Svg("orders", 20)<span>Orders</span></a>
-        <a class="ad-quick-tile" asp-page="/Staff/Details">@Icons.Svg("store", 20)<span>Details</span></a>
+    <nav class="dbk-quick" aria-label="Quick actions">
+        <a class="dbk-quick-tile" asp-page="/Staff/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
+        <a class="dbk-quick-tile" asp-page="/Staff/Orders">@Icons.Svg("orders", 20)<span>Orders</span></a>
+        <a class="dbk-quick-tile" asp-page="/Staff/Details">@Icons.Svg("store", 20)<span>Details</span></a>
     </nav>
 
     <div class="st-grid">

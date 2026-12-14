@@ -15,53 +15,53 @@
     var totalBookings = Model.Bookings.Sum(b => b.Count);
 }
 
-<div class="ad-page-top">
+<div class="dbk-page-top">
     <div>
-        <h1 class="ad-title">Reports</h1>
-        <p class="ad-muted">Analyze your business performance.</p>
+        <h1 class="dbk-title">Reports</h1>
+        <p class="dbk-muted">Analyze your business performance.</p>
     </div>
-    <span class="ad-range" aria-label="Date range">Last 30 days</span>
+    <span class="dbk-range" aria-label="Date range">Last 30 days</span>
 </div>
 
-<section class="ad-kpis" aria-label="Report figures">
-    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="ad-kpi-value">@DineBook.Web.Helpers.Money.Inr(Model.Revenue)</p><p class="ad-kpi-label">Total revenue</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@Model.PaidPayments</p><p class="ad-kpi-label">Paid payments</p></div></article>
-    <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="ad-kpi-value">@totalBookings</p><p class="ad-kpi-label">Bookings</p></div></article>
+<section class="dbk-kpis" aria-label="Report figures">
+    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="dbk-kpi-value">@DineBook.Web.Helpers.Money.Inr(Model.Revenue)</p><p class="dbk-kpi-label">Total revenue</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@Model.PaidPayments</p><p class="dbk-kpi-label">Paid payments</p></div></article>
+    <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="dbk-kpi-value">@totalBookings</p><p class="dbk-kpi-label">Bookings</p></div></article>
 </section>
 
-<div class="ad-overview">
-    <section class="ad-panel" aria-labelledby="trend-heading">
-        <header class="ad-panel-head">
+<div class="dbk-overview">
+    <section class="dbk-panel" aria-labelledby="trend-heading">
+        <header class="dbk-panel-head">
             <div>
-                <h2 id="trend-heading" class="ad-panel-title">Revenue trend</h2>
-                <p class="ad-chart-note">Money received per day, last 7 days</p>
+                <h2 id="trend-heading" class="dbk-panel-title">Revenue trend</h2>
+                <p class="dbk-chart-note">Money received per day, last 7 days</p>
             </div>
         </header>
-        <div class="ad-chart-canvas">
-            <div class="ad-amchart" data-chart="@dailyChart" role="img" aria-label="Money received per day for the last 7 days"></div>
+        <div class="dbk-chart-canvas">
+            <div class="dbk-amchart" data-chart="@dailyChart" role="img" aria-label="Money received per day for the last 7 days"></div>
         </div>
     </section>
 
-    <section class="ad-panel" aria-labelledby="status-heading">
-        <header class="ad-panel-head">
-            <h2 id="status-heading" class="ad-panel-title">Bookings by status</h2>
+    <section class="dbk-panel" aria-labelledby="status-heading">
+        <header class="dbk-panel-head">
+            <h2 id="status-heading" class="dbk-panel-title">Bookings by status</h2>
         </header>
         @if (Model.Bookings.Count == 0)
         {
-            <p class="ad-empty">No bookings in the last 30 days.</p>
+            <p class="dbk-empty">No bookings in the last 30 days.</p>
         }
         else
         {
-            <ul class="ad-activity">
+            <ul class="dbk-activity">
                 @foreach (var b in Model.Bookings)
                 {
                     var share = totalBookings == 0 ? 0 : b.Count * 100.0 / totalBookings;
-                    <li class="ad-activity-item">
-                        <div class="ad-activity-text">
-                            <p class="ad-activity-title">@b.Status</p>
-                            <div class="ad-share" aria-hidden="true"><span style="--w:@(share.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+                    <li class="dbk-activity-item">
+                        <div class="dbk-activity-text">
+                            <p class="dbk-activity-title">@b.Status</p>
+                            <div class="dbk-share" aria-hidden="true"><span style="--w:@(share.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
                         </div>
-                        <span class="ad-amount">@b.Count</span>
+                        <span class="dbk-amount">@b.Count</span>
                     </li>
                 }
             </ul>

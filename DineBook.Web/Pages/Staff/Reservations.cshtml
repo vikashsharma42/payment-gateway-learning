@@ -32,13 +32,13 @@ else if (Model.Bookings.TotalCount == 0)
 }
 else
 {
-    <section class="ad-kpis" aria-label="Status summary">
+    <section class="dbk-kpis" aria-label="Status summary">
         @foreach (var group in Model.Bookings.Items.GroupBy(i => i.Status).OrderBy(g => g.Key.ToString()))
         {
-            <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@group.Count()</p><p class="ad-kpi-label">@group.Key</p></div></article>
+            <article class="dbk-kpi dbk-kpi--terracotta"><div><p class="dbk-kpi-value">@group.Count()</p><p class="dbk-kpi-label">@group.Key</p></div></article>
         }
     </section>
-    <p class="ad-muted small">Counts for this page only.</p>
+    <p class="dbk-muted small">Counts for this page only.</p>
 
     <div class="ops-card table-responsive">
         <table class="table align-middle mb-0 ops-table">

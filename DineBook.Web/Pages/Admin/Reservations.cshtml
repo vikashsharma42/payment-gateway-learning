@@ -8,37 +8,37 @@
     int CountOf(DineBook.Domain.Enums.ReservationStatus s) => items.Count(r => r.Status == s);
 }
 
-<div class="ad-page-top">
+<div class="dbk-page-top">
     <div>
-        <h1 class="ad-title">Reservations</h1>
-        <p class="ad-muted">View and track bookings across all restaurants.</p>
+        <h1 class="dbk-title">Reservations</h1>
+        <p class="dbk-muted">View and track bookings across all restaurants.</p>
     </div>
 </div>
 
-<section class="ad-kpis" aria-label="Reservation figures">
-    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="ad-kpi-value">@items.Count</p><p class="ad-kpi-label">Bookings on this page</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.Confirmed)</p><p class="ad-kpi-label">Confirmed</p></div></article>
-    <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.PendingPayment)</p><p class="ad-kpi-label">Pending Payment</p></div></article>
-    <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="ad-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.Cancelled)</p><p class="ad-kpi-label">Cancelled</p></div></article>
+<section class="dbk-kpis" aria-label="Reservation figures">
+    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="dbk-kpi-value">@items.Count</p><p class="dbk-kpi-label">Bookings on this page</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.Confirmed)</p><p class="dbk-kpi-label">Confirmed</p></div></article>
+    <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.PendingPayment)</p><p class="dbk-kpi-label">Pending Payment</p></div></article>
+    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="dbk-kpi-value">@CountOf(DineBook.Domain.Enums.ReservationStatus.Cancelled)</p><p class="dbk-kpi-label">Cancelled</p></div></article>
 </section>
 
-<nav class="ad-tabs" aria-label="Filter by status">
-    <a asp-page="/Admin/Reservations" class="ad-tab @(Model.Filter is null ? "is-active" : "")">All</a>
+<nav class="dbk-tabs" aria-label="Filter by status">
+    <a asp-page="/Admin/Reservations" class="dbk-tab @(Model.Filter is null ? "is-active" : "")">All</a>
     @foreach (var s in statuses)
     {
-        <a asp-page="/Admin/Reservations" asp-route-status="@s" class="ad-tab @(Model.Filter == s ? "is-active" : "")">@s</a>
+        <a asp-page="/Admin/Reservations" asp-route-status="@s" class="dbk-tab @(Model.Filter == s ? "is-active" : "")">@s</a>
     }
 </nav>
 
-<section class="ad-table-card">
+<section class="dbk-table-card">
     @if (items.Count == 0)
     {
-        <p class="ad-empty">No reservations match this filter.</p>
+        <p class="dbk-empty">No reservations match this filter.</p>
     }
     else
     {
         <div class="table-responsive">
-            <table class="ad-table">
+            <table class="dbk-table">
                 <thead>
                     <tr>
                         <th scope="col">Booking</th>
@@ -52,17 +52,17 @@
                 <tbody>
                     @foreach (var r in items)
                     {
-                        var pill = r.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed ? "ad-pill--success"
-                            : r.Status == DineBook.Domain.Enums.ReservationStatus.Cancelled ? "ad-pill--danger"
-                            : r.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "ad-pill--warning"
-                            : "ad-pill--neutral";
+                        var pill = r.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed ? "dbk-pill--success"
+                            : r.Status == DineBook.Domain.Enums.ReservationStatus.Cancelled ? "dbk-pill--danger"
+                            : r.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "dbk-pill--warning"
+                            : "dbk-pill--neutral";
                         <tr>
-                            <td><code class="ad-code">@r.Code</code></td>
+                            <td><code class="dbk-code">@r.Code</code></td>
                             <td class="text-nowrap">@r.StartsAt.ToString("dd MMM yyyy · h:mm tt", System.Globalization.CultureInfo.InvariantCulture)</td>
                             <td>@r.Restaurant?.Name</td>
                             <td>@(r.Customer is null ? "" : (r.Customer.FirstName + " " + r.Customer.LastName).Trim())</td>
                             <td>@r.Guests</td>
-                            <td><span class="ad-pill @pill">@r.Status</span></td>
+                            <td><span class="dbk-pill @pill">@r.Status</span></td>
                         </tr>
                     }
                 </tbody>

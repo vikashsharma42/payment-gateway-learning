@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin and operations classes renamed from `ad-` to `dbk-` (2026-12-14)
+
+- **Built:** No. **Tested:** No. Checked against EasyList: `.ad-panel`, `.ad-list-item`, `.ad-hero`, `.ad-code`, `.ad-table`, `.ad-tabs` and `.ad-title` are hidden by common ad blockers.
+- **Changed:** every `ad-` class, keyframe and CSS variable in pages, CSS and scripts is now `dbk-`.
+- **Removed:** the `display`, `position` and `width` overrides in `admin-dashboard.css`. This replaces the open item in the chart entry below.
+- **Schema:** none.
+
 ## Dashboard revenue chart collapsed to zero width (2026-12-14)
 
 - **Built:** No. **Tested:** No. Confirmed in the browser: `section.ad-revenue` had `position: absolute`, width 1.6px, inside a 746px grid column, so the chart drew into a 0px box.

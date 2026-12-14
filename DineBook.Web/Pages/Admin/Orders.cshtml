@@ -22,57 +22,57 @@
     });
 }
 
-<div class="ad-page-top">
+<div class="dbk-page-top">
     <div>
-        <h1 class="ad-title">Orders</h1>
-        <p class="ad-muted">Track and manage food orders across all restaurants.</p>
+        <h1 class="dbk-title">Orders</h1>
+        <p class="dbk-muted">Track and manage food orders across all restaurants.</p>
     </div>
 </div>
 
-<section class="ad-kpis" aria-label="Order figures">
-    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span><div><p class="ad-kpi-value">@items.Count</p><p class="ad-kpi-label">Orders on this page</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@Model.PlacedCount</p><p class="ad-kpi-label">To serve</p></div></article>
-    <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@Model.ServedCount</p><p class="ad-kpi-label">Served</p></div></article>
-    <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="ad-kpi-value">@Model.CancelledCount</p><p class="ad-kpi-label">Cancelled</p></div></article>
+<section class="dbk-kpis" aria-label="Order figures">
+    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span><div><p class="dbk-kpi-value">@items.Count</p><p class="dbk-kpi-label">Orders on this page</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@Model.PlacedCount</p><p class="dbk-kpi-label">To serve</p></div></article>
+    <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@Model.ServedCount</p><p class="dbk-kpi-label">Served</p></div></article>
+    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="dbk-kpi-value">@Model.CancelledCount</p><p class="dbk-kpi-label">Cancelled</p></div></article>
 </section>
 
-<section class="ad-panel ad-chart-panel" aria-labelledby="orders-chart-heading">
-    <header class="ad-panel-head ad-chart-head">
+<section class="dbk-panel dbk-chart-panel" aria-labelledby="orders-chart-heading">
+    <header class="dbk-panel-head dbk-chart-head">
         <div>
-            <h2 id="orders-chart-heading" class="ad-panel-title">Orders trend</h2>
-            <p class="ad-chart-note">Orders placed, all restaurants · @(Model.Filter?.ToString() ?? "All statuses")</p>
+            <h2 id="orders-chart-heading" class="dbk-panel-title">Orders trend</h2>
+            <p class="dbk-chart-note">Orders placed, all restaurants · @(Model.Filter?.ToString() ?? "All statuses")</p>
         </div>
-        <div class="ad-period" role="group" aria-label="Chart period">
-            <button type="button" class="ad-period-btn is-active" data-chart-target="orders-chart" data-chart-period="day" aria-pressed="true">Day</button>
-            <button type="button" class="ad-period-btn" data-chart-target="orders-chart" data-chart-period="week" aria-pressed="false">Week</button>
-            <button type="button" class="ad-period-btn" data-chart-target="orders-chart" data-chart-period="month" aria-pressed="false">Month</button>
-            <button type="button" class="ad-period-btn" data-chart-target="orders-chart" data-chart-period="year" aria-pressed="false">Year</button>
+        <div class="dbk-period" role="group" aria-label="Chart period">
+            <button type="button" class="dbk-period-btn is-active" data-chart-target="orders-chart" data-chart-period="day" aria-pressed="true">Day</button>
+            <button type="button" class="dbk-period-btn" data-chart-target="orders-chart" data-chart-period="week" aria-pressed="false">Week</button>
+            <button type="button" class="dbk-period-btn" data-chart-target="orders-chart" data-chart-period="month" aria-pressed="false">Month</button>
+            <button type="button" class="dbk-period-btn" data-chart-target="orders-chart" data-chart-period="year" aria-pressed="false">Year</button>
         </div>
     </header>
-    <div class="ad-chart-body">
-        <div class="ad-chart-canvas">
-            <div id="orders-chart" class="ad-amchart" data-chart="@orderChart" data-period="day" role="img" aria-label="Number of orders placed per period"></div>
+    <div class="dbk-chart-body">
+        <div class="dbk-chart-canvas">
+            <div id="orders-chart" class="dbk-amchart" data-chart="@orderChart" data-period="day" role="img" aria-label="Number of orders placed per period"></div>
         </div>
     </div>
 </section>
 
-<nav class="ad-tabs" aria-label="Filter by status">
-    <a asp-page="/Admin/Orders" class="ad-tab @(Model.Filter is null ? "is-active" : "")">All</a>
+<nav class="dbk-tabs" aria-label="Filter by status">
+    <a asp-page="/Admin/Orders" class="dbk-tab @(Model.Filter is null ? "is-active" : "")">All</a>
     @foreach (var s in statuses)
     {
-        <a asp-page="/Admin/Orders" asp-route-status="@s" class="ad-tab @(Model.Filter == s ? "is-active" : "")">@s</a>
+        <a asp-page="/Admin/Orders" asp-route-status="@s" class="dbk-tab @(Model.Filter == s ? "is-active" : "")">@s</a>
     }
 </nav>
 
-<section class="ad-table-card">
+<section class="dbk-table-card">
     @if (items.Count == 0)
     {
-        <p class="ad-empty">No orders match this filter.</p>
+        <p class="dbk-empty">No orders match this filter.</p>
     }
     else
     {
         <div class="table-responsive">
-            <table class="ad-table">
+            <table class="dbk-table">
                 <thead>
                     <tr>
                         <th scope="col">Order no.</th>
@@ -85,15 +85,15 @@
                 <tbody>
                     @foreach (var o in items)
                     {
-                        var pill = o.Status == DineBook.Domain.Enums.OrderStatus.Served ? "ad-pill--success"
-                            : o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled ? "ad-pill--danger"
-                            : "ad-pill--warning";
+                        var pill = o.Status == DineBook.Domain.Enums.OrderStatus.Served ? "dbk-pill--success"
+                            : o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled ? "dbk-pill--danger"
+                            : "dbk-pill--warning";
                         <tr>
-                            <td><code class="ad-code">@o.OrderNo</code></td>
+                            <td><code class="dbk-code">@o.OrderNo</code></td>
                             <td>@o.Restaurant?.Name</td>
                             <td class="text-nowrap">@o.CreatedDateTime.ToString("dd MMM yyyy · HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
-                            <td><span class="ad-pill @pill">@o.Status</span></td>
-                            <td><span class="ad-pill @(o.IsPaid ? "ad-pill--success" : "ad-pill--warning")">@(o.IsPaid ? "Paid" : "Unpaid")</span></td>
+                            <td><span class="dbk-pill @pill">@o.Status</span></td>
+                            <td><span class="dbk-pill @(o.IsPaid ? "dbk-pill--success" : "dbk-pill--warning")">@(o.IsPaid ? "Paid" : "Unpaid")</span></td>
                         </tr>
                     }
                 </tbody>

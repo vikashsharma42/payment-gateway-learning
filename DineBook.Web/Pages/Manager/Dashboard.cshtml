@@ -27,21 +27,21 @@ else
         </div>
     </header>
 
-    <section class="ad-kpis" aria-label="Key figures">
-        <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="ad-kpi-value">@Model.OpenLocationCount</p><p class="ad-kpi-label">Open locations</p></div></article>
-        <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="ad-kpi-value">@Model.TodayBookingCount</p><p class="ad-kpi-label">Bookings today</p></div></article>
-        <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span><div><p class="ad-kpi-value">@Model.PlacedOrderCount</p><p class="ad-kpi-label">Orders to serve</p></div></article>
-        <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("tables", 22)</span><div><p class="ad-kpi-value">@Model.TableCount</p><p class="ad-kpi-label">Tables</p></div></article>
-        <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("menu", 22)</span><div><p class="ad-kpi-value">@Model.DishCount</p><p class="ad-kpi-label">Dishes at @Model.Workspace.Current.Name</p></div></article>
+    <section class="dbk-kpis" aria-label="Key figures">
+        <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="dbk-kpi-value">@Model.OpenLocationCount</p><p class="dbk-kpi-label">Open locations</p></div></article>
+        <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span><div><p class="dbk-kpi-value">@Model.TodayBookingCount</p><p class="dbk-kpi-label">Bookings today</p></div></article>
+        <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span><div><p class="dbk-kpi-value">@Model.PlacedOrderCount</p><p class="dbk-kpi-label">Orders to serve</p></div></article>
+        <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("tables", 22)</span><div><p class="dbk-kpi-value">@Model.TableCount</p><p class="dbk-kpi-label">Tables</p></div></article>
+        <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("menu", 22)</span><div><p class="dbk-kpi-value">@Model.DishCount</p><p class="dbk-kpi-label">Dishes at @Model.Workspace.Current.Name</p></div></article>
     </section>
 
     @await Html.PartialAsync("_OrderChartPanel", new DineBook.Web.Infrastructure.OrderChartPanel(Model.Chart, "manager-orders-chart", "Orders placed across all locations"))
 
-    <nav class="ad-quick" aria-label="Quick actions">
-        <a class="ad-quick-tile" asp-page="/Manager/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
-        <a class="ad-quick-tile" asp-page="/Manager/Orders">@Icons.Svg("orders", 20)<span>Orders and payments</span></a>
-        <a class="ad-quick-tile" asp-page="/Manager/Tables">@Icons.Svg("tables", 20)<span>Tables</span></a>
-        <a class="ad-quick-tile" asp-page="/Manager/Menu">@Icons.Svg("menu", 20)<span>Menu</span></a>
+    <nav class="dbk-quick" aria-label="Quick actions">
+        <a class="dbk-quick-tile" asp-page="/Manager/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
+        <a class="dbk-quick-tile" asp-page="/Manager/Orders">@Icons.Svg("orders", 20)<span>Orders and payments</span></a>
+        <a class="dbk-quick-tile" asp-page="/Manager/Tables">@Icons.Svg("tables", 20)<span>Tables</span></a>
+        <a class="dbk-quick-tile" asp-page="/Manager/Menu">@Icons.Svg("menu", 20)<span>Menu</span></a>
     </nav>
 
     <section class="mg-panel mg-hours" aria-labelledby="hours-heading">

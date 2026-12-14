@@ -6,23 +6,23 @@
     var items = Model.Restaurants.Items;
 }
 
-<div class="ad-page-top">
+<div class="dbk-page-top">
     <div>
-        <h1 class="ad-title">Restaurants</h1>
-        <p class="ad-muted">Manage restaurant locations and their payment setup.</p>
+        <h1 class="dbk-title">Restaurants</h1>
+        <p class="dbk-muted">Manage restaurant locations and their payment setup.</p>
     </div>
     <a asp-page="/Admin/Restaurants/Add" class="btn btn-brand">Add Restaurant</a>
 </div>
 
-<section class="ad-kpis" aria-label="Restaurant figures">
-    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="ad-kpi-value">@items.Count</p><p class="ad-kpi-label">Restaurants on this page</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@items.Count(r => r.IsActive)</p><p class="ad-kpi-label">Open</p></div></article>
-    <article class="ad-kpi ad-kpi--sand"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@items.Count(r => !r.IsActive)</p><p class="ad-kpi-label">Closed</p></div></article>
-    <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="ad-kpi-value">@items.Count(r => !r.HasPaymentAccount)</p><p class="ad-kpi-label">Payments not set</p></div></article>
+<section class="dbk-kpis" aria-label="Restaurant figures">
+    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="dbk-kpi-value">@items.Count</p><p class="dbk-kpi-label">Restaurants on this page</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => r.IsActive)</p><p class="dbk-kpi-label">Open</p></div></article>
+    <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => !r.IsActive)</p><p class="dbk-kpi-label">Closed</p></div></article>
+    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => !r.HasPaymentAccount)</p><p class="dbk-kpi-label">Payments not set</p></div></article>
 </section>
 
-<form method="get" class="ad-toolbar" role="search">
-    <label class="ad-search">
+<form method="get" class="dbk-toolbar" role="search">
+    <label class="dbk-search">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input name="Search" value="@Model.Query.Search" maxlength="100" placeholder="Search by name, owner, email or phone" aria-label="Search restaurants" />
     </label>
@@ -62,15 +62,15 @@ else
                     <div class="rst-badges">
                         @if (!restaurant.HasPaymentAccount)
                         {
-                            <span class="ad-pill ad-pill--danger">Payments not set</span>
+                            <span class="dbk-pill dbk-pill--danger">Payments not set</span>
                         }
                         else if (restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment)
                         {
-                            <span class="ad-pill ad-pill--success">Production</span>
+                            <span class="dbk-pill dbk-pill--success">Production</span>
                         }
                         else
                         {
-                            <span class="ad-pill ad-pill--warning">Sandbox</span>
+                            <span class="dbk-pill dbk-pill--warning">Sandbox</span>
                         }
                     </div>
                     <div class="rst-actions">

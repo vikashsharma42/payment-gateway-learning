@@ -338,7 +338,7 @@ body.ops-shell .workspace-main .badge {
 
 
 /* ---------- Redesign: hero, KPI cards, quick actions (matches the admin reference design) ---------- */
-.ad-hero {
+.dbk-hero {
   position: relative;
   overflow: hidden;
   display: flex;
@@ -351,10 +351,10 @@ body.ops-shell .workspace-main .badge {
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
 }
-.ad-hero-text { position: relative; z-index: 1; max-width: 55%; }
-.ad-hero-title { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; color: #3b1d14; margin: 0 0 6px; }
-.ad-hero-sub { color: #7a4a3a; margin: 0; }
-.ad-hero-img {
+.dbk-hero-text { position: relative; z-index: 1; max-width: 55%; }
+.dbk-hero-title { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; color: #3b1d14; margin: 0 0 6px; }
+.dbk-hero-sub { color: #7a4a3a; margin: 0; }
+.dbk-hero-img {
   position: absolute;
   right: 0;
   top: 0;
@@ -365,13 +365,13 @@ body.ops-shell .workspace-main .badge {
           mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
 }
 
-.ad-kpis {
+.dbk-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 18px;
 }
-.ad-kpi {
+.dbk-kpi {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -380,9 +380,9 @@ body.ops-shell .workspace-main .badge {
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
-  animation: ad-rise 0.45s ease both;
+  animation: dbk-rise 0.45s ease both;
 }
-.ad-kpi-icon {
+.dbk-kpi-icon {
   flex: 0 0 52px;
   width: 52px;
   height: 52px;
@@ -393,21 +393,21 @@ body.ops-shell .workspace-main .badge {
   color: #b5452c;
   background: #fbe0d6;
 }
-.ad-kpi--amber .ad-kpi-icon { color: #b7791f; background: #fdf1d6; }
-.ad-kpi--rose .ad-kpi-icon { color: #b5452c; background: #fbe0d6; }
-.ad-kpi--sand .ad-kpi-icon { color: #8a5a2b; background: #f5ead9; }
-.ad-kpi-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; margin: 0; color: #2a1510; }
-.ad-kpi-label { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
-.ad-kpi-foot { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted); }
-.ad-kpi-foot--good { color: #15803d; font-weight: 600; }
+.dbk-kpi--amber .dbk-kpi-icon { color: #b7791f; background: #fdf1d6; }
+.dbk-kpi--rose .dbk-kpi-icon { color: #b5452c; background: #fbe0d6; }
+.dbk-kpi--sand .dbk-kpi-icon { color: #8a5a2b; background: #f5ead9; }
+.dbk-kpi-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; margin: 0; color: #2a1510; }
+.dbk-kpi-label { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+.dbk-kpi-foot { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted); }
+.dbk-kpi-foot--good { color: #15803d; font-weight: 600; }
 
-.ad-quick {
+.dbk-quick {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
-.ad-quick-tile {
+.dbk-quick-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -424,24 +424,24 @@ body.ops-shell .workspace-main .badge {
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.ad-quick-tile svg { color: #b5452c; }
-.ad-quick-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); color: #5a2a1b; }
+.dbk-quick-tile svg { color: #b5452c; }
+.dbk-quick-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); color: #5a2a1b; }
 
 @media (max-width: 991.98px) {
-  .ad-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ad-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ad-hero-text { max-width: 100%; }
-  .ad-hero-img { width: 100%; opacity: 0.35; }
+  .dbk-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dbk-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dbk-hero-text { max-width: 100%; }
+  .dbk-hero-img { width: 100%; opacity: 0.35; }
 }
 @media (max-width: 575.98px) {
-  .ad-kpis, .ad-quick { grid-template-columns: 1fr; }
-  .ad-hero { padding: 20px; }
+  .dbk-kpis, .dbk-quick { grid-template-columns: 1fr; }
+  .dbk-hero { padding: 20px; }
 }
 
 
 /* ---------- Restaurants card grid (admin) ---------- */
 .rs-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.rs-kpis .ad-kpi { padding: 14px; }
+.rs-kpis .dbk-kpi { padding: 14px; }
 .rs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
 .rs-card {
   display: flex; flex-direction: column; gap: 12px; padding: 16px;
@@ -466,4 +466,4 @@ body.ops-shell .workspace-main .badge {
 
 
 /* ---------- Data tables: rows-per-page picker (admin) ---------- */
-.ad-size-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.dbk-size-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }

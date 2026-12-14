@@ -140,20 +140,20 @@
 }
 else
 {
-    <section class="ad-panel">
-<ul class="ad-list">
+    <section class="dbk-panel">
+<ul class="dbk-list">
         @foreach (var day in Model.Trend)
         {
-            <li class="ad-list-item">
-                <div class="ad-list-main">
+            <li class="dbk-list-item">
+                <div class="dbk-list-main">
                     <span>@day.Day.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</span>
-                    <span class="ad-muted">@day.Views views · @day.ApiCalls API calls</span>
+                    <span class="dbk-muted">@day.Views views · @day.ApiCalls API calls</span>
                 </div>
-                <div class="ad-list-meta">
-                    <span class="ad-muted">LCP @Ms(day.Lcp)</span>
-                    <span class="ad-muted">INP @Ms(day.Inp)</span>
-                    <span class="ad-muted">TTFB @Ms(day.Ttfb)</span>
-                    <span class="ad-muted">API @Ms(day.ApiAverageMs)</span>
+                <div class="dbk-list-meta">
+                    <span class="dbk-muted">LCP @Ms(day.Lcp)</span>
+                    <span class="dbk-muted">INP @Ms(day.Inp)</span>
+                    <span class="dbk-muted">TTFB @Ms(day.Ttfb)</span>
+                    <span class="dbk-muted">API @Ms(day.ApiAverageMs)</span>
                 </div>
             </li>
         }
@@ -170,13 +170,13 @@ else
         }
         else
         {
-            <section class="ad-panel">
-<ul class="ad-list">
+            <section class="dbk-panel">
+<ul class="dbk-list">
             @foreach (var page in Model.SlowestPages)
             {
-                <li class="ad-list-item">
-                    <div class="ad-list-main"><code class="ad-code">@(page.Route)</code><span class="ad-muted">@(page.Views) views</span></div>
-                    <div class="ad-list-meta"><span class="ad-amount">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</span></div>
+                <li class="dbk-list-item">
+                    <div class="dbk-list-main"><code class="dbk-code">@(page.Route)</code><span class="dbk-muted">@(page.Views) views</span></div>
+                    <div class="dbk-list-meta"><span class="dbk-amount">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</span></div>
                 </li>
             }
 </ul>
@@ -191,13 +191,13 @@ else
         }
         else
         {
-            <section class="ad-panel">
-<ul class="ad-list">
+            <section class="dbk-panel">
+<ul class="dbk-list">
             @foreach (var page in Model.FastestPages)
             {
-                <li class="ad-list-item">
-                    <div class="ad-list-main"><code class="ad-code">@(page.Route)</code><span class="ad-muted">@(page.Views) views</span></div>
-                    <div class="ad-list-meta"><span class="ad-amount">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</span></div>
+                <li class="dbk-list-item">
+                    <div class="dbk-list-main"><code class="dbk-code">@(page.Route)</code><span class="dbk-muted">@(page.Views) views</span></div>
+                    <div class="dbk-list-meta"><span class="dbk-amount">@(Model.Metric == "CLS" ? Score(Pick(page)) : Ms(Pick(page)))</span></div>
                 </li>
             }
 </ul>
@@ -214,19 +214,19 @@ else
 else
 {
     <p class="small text-muted">Up to 200 pages with the most views, with the average of each measure.</p>
-    <section class="ad-panel">
-<ul class="ad-list">
+    <section class="dbk-panel">
+<ul class="dbk-list">
                 @foreach (var page in Model.PageRows)
                 {
-                    <li class="ad-list-item">
-                        <div class="ad-list-main"><code class="ad-code">@(page.Route)</code><span class="ad-muted">@(page.Views) views</span></div>
-                        <div class="ad-list-meta">
-                            <span class="ad-muted">LCP @(Ms(page.Lcp))</span>
-                            <span class="ad-muted">INP @(Ms(page.Inp))</span>
-                            <span class="ad-muted">CLS @(Score(page.Cls))</span>
-                            <span class="ad-muted">FCP @(Ms(page.Fcp))</span>
-                            <span class="ad-muted">TTFB @(Ms(page.Ttfb))</span>
-                            <span class="ad-muted">Load @(Ms(page.NavigationMs))</span>
+                    <li class="dbk-list-item">
+                        <div class="dbk-list-main"><code class="dbk-code">@(page.Route)</code><span class="dbk-muted">@(page.Views) views</span></div>
+                        <div class="dbk-list-meta">
+                            <span class="dbk-muted">LCP @(Ms(page.Lcp))</span>
+                            <span class="dbk-muted">INP @(Ms(page.Inp))</span>
+                            <span class="dbk-muted">CLS @(Score(page.Cls))</span>
+                            <span class="dbk-muted">FCP @(Ms(page.Fcp))</span>
+                            <span class="dbk-muted">TTFB @(Ms(page.Ttfb))</span>
+                            <span class="dbk-muted">Load @(Ms(page.NavigationMs))</span>
                         </div>
                     </li>
                 }
@@ -242,16 +242,16 @@ else
 }
 else
 {
-    <section class="ad-panel">
-<ul class="ad-list">
+    <section class="dbk-panel">
+<ul class="dbk-list">
                 @foreach (var api in Model.SlowestApis)
                 {
-                    <li class="ad-list-item">
-                        <div class="ad-list-main"><code class="ad-code">@api.Endpoint</code><span class="ad-muted">@(api.Handler ?? "—")</span></div>
-                        <div class="ad-list-meta">
-                            <span class="ad-muted">@api.Calls calls</span>
-                            <span class="ad-amount">@Ms(api.AverageMs)</span>
-                            <span class="ad-muted">@api.Failures failed · @Rate(api.Calls, api.Failures)</span>
+                    <li class="dbk-list-item">
+                        <div class="dbk-list-main"><code class="dbk-code">@api.Endpoint</code><span class="dbk-muted">@(api.Handler ?? "—")</span></div>
+                        <div class="dbk-list-meta">
+                            <span class="dbk-muted">@api.Calls calls</span>
+                            <span class="dbk-amount">@Ms(api.AverageMs)</span>
+                            <span class="dbk-muted">@api.Failures failed · @Rate(api.Calls, api.Failures)</span>
                         </div>
                     </li>
                 }
@@ -266,21 +266,21 @@ else
 }
 else
 {
-    <section class="ad-panel">
-<ul class="ad-list">
+    <section class="dbk-panel">
+<ul class="dbk-list">
                 @foreach (var view in Model.RecentViews.Items)
                 {
-                    <li class="ad-list-item">
-                        <div class="ad-list-main">
-                            <code class="ad-code">@view.Route</code>
-                            <span class="ad-muted">@view.DeviceClass · @view.NavigationType</span>
+                    <li class="dbk-list-item">
+                        <div class="dbk-list-main">
+                            <code class="dbk-code">@view.Route</code>
+                            <span class="dbk-muted">@view.DeviceClass · @view.NavigationType</span>
                         </div>
-                        <div class="ad-list-meta">
-                            <span class="ad-muted text-nowrap">@Stamp(view.OccurredAt)</span>
-                            <span class="ad-muted">LCP @Ms(view.Lcp)</span>
-                            <span class="ad-muted">INP @Ms(view.Inp)</span>
-                            <span class="ad-muted">CLS @Score(view.Cls)</span>
-                            <span class="ad-muted">TTFB @Ms(view.Ttfb)</span>
+                        <div class="dbk-list-meta">
+                            <span class="dbk-muted text-nowrap">@Stamp(view.OccurredAt)</span>
+                            <span class="dbk-muted">LCP @Ms(view.Lcp)</span>
+                            <span class="dbk-muted">INP @Ms(view.Inp)</span>
+                            <span class="dbk-muted">CLS @Score(view.Cls)</span>
+                            <span class="dbk-muted">TTFB @Ms(view.Ttfb)</span>
                         </div>
                     </li>
                 }
@@ -297,18 +297,18 @@ else
 }
 else
 {
-    <section class="ad-panel">
-<ul class="ad-list">
+    <section class="dbk-panel">
+<ul class="dbk-list">
                 @foreach (var error in Model.RecentErrors)
                 {
-                    <li class="ad-list-item">
-                        <div class="ad-list-main">
-                            <code class="ad-code">@error.Route</code>
+                    <li class="dbk-list-item">
+                        <div class="dbk-list-main">
+                            <code class="dbk-code">@error.Route</code>
                             <span>@error.Message</span>
                         </div>
-                        <div class="ad-list-meta">
-                            <span class="ad-muted text-nowrap">@Stamp(error.OccurredAt)</span>
-                            <span class="ad-muted">@(error.Source ?? "—")</span>
+                        <div class="dbk-list-meta">
+                            <span class="dbk-muted text-nowrap">@Stamp(error.OccurredAt)</span>
+                            <span class="dbk-muted">@(error.Source ?? "—")</span>
                         </div>
                     </li>
                 }

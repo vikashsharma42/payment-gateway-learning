@@ -6,28 +6,28 @@
     var items = Model.Items;
 }
 
-<div class="ad-page-top">
+<div class="dbk-page-top">
     <div>
-        <h1 class="ad-title">Customers</h1>
-        <p class="ad-muted">Manage your customers and their account status.</p>
+        <h1 class="dbk-title">Customers</h1>
+        <p class="dbk-muted">Manage your customers and their account status.</p>
     </div>
 </div>
 
-<section class="ad-kpis" aria-label="Customer figures">
-    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span><div><p class="ad-kpi-value">@Model.Total</p><p class="ad-kpi-label">Total customers</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="ad-kpi-value">@Model.Active</p><p class="ad-kpi-label">Active</p></div></article>
-    <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="ad-kpi-value">@Model.Inactive</p><p class="ad-kpi-label">Inactive</p></div></article>
+<section class="dbk-kpis" aria-label="Customer figures">
+    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span><div><p class="dbk-kpi-value">@Model.Total</p><p class="dbk-kpi-label">Total customers</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@Model.Active</p><p class="dbk-kpi-label">Active</p></div></article>
+    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@Model.Inactive</p><p class="dbk-kpi-label">Inactive</p></div></article>
 </section>
 
-<section class="ad-table-card">
+<section class="dbk-table-card">
     @if (items.Count == 0)
     {
-        <p class="ad-empty">No customers have registered yet.</p>
+        <p class="dbk-empty">No customers have registered yet.</p>
     }
     else
     {
         <div class="table-responsive">
-            <table class="ad-table">
+            <table class="dbk-table">
                 <thead>
                     <tr>
                         <th scope="col">Name</th>
@@ -41,14 +41,14 @@
                     {
                         <tr>
                             <td>
-                                <span class="ad-person">
-                                    <span class="ad-person-avatar" aria-hidden="true">@(string.IsNullOrEmpty(c.FirstName) ? "?" : c.FirstName.Substring(0, 1).ToUpperInvariant())</span>
+                                <span class="dbk-person">
+                                    <span class="dbk-person-avatar" aria-hidden="true">@(string.IsNullOrEmpty(c.FirstName) ? "?" : c.FirstName.Substring(0, 1).ToUpperInvariant())</span>
                                     @((c.FirstName + " " + c.LastName).Trim())
                                 </span>
                             </td>
                             <td>@c.Email</td>
                             <td>@(string.IsNullOrWhiteSpace(c.Phone) ? "—" : c.Phone)</td>
-                            <td><span class="ad-pill @(c.IsActive ? "ad-pill--success" : "ad-pill--danger")">@(c.IsActive ? "Active" : "Inactive")</span></td>
+                            <td><span class="dbk-pill @(c.IsActive ? "dbk-pill--success" : "dbk-pill--danger")">@(c.IsActive ? "Active" : "Inactive")</span></td>
                         </tr>
                     }
                 </tbody>

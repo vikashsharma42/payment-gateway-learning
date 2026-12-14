@@ -8,34 +8,34 @@
     var riskPeak = Math.Max(1d, Model.TopRisk.Count == 0 ? 1d : Model.TopRisk.Max(r => (double)r.Score));
 }
 
-<div class="ad-page-top">
+<div class="dbk-page-top">
     <div>
-        <h1 class="ad-title">Security</h1>
-        <p class="ad-muted">Manage security and access. An address at Critical risk is refused for up to an hour.</p>
+        <h1 class="dbk-title">Security</h1>
+        <p class="dbk-muted">Manage security and access. An address at Critical risk is refused for up to an hour.</p>
     </div>
 </div>
 
-<section class="ad-kpis" aria-label="Security figures">
-    <article class="ad-kpi ad-kpi--terracotta"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="ad-kpi-value">@Model.Summary.EventsLast24Hours</p><p class="ad-kpi-label">Events, last 24 hours</p></div></article>
-    <article class="ad-kpi ad-kpi--rose"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("lock", 22)</span><div><p class="ad-kpi-value">@Model.Summary.BlockedLast24Hours</p><p class="ad-kpi-label">Blocked, last 24 hours</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span><div><p class="ad-kpi-value">@Model.TopRisk.Count</p><p class="ad-kpi-label">Risky addresses, last hour</p></div></article>
+<section class="dbk-kpis" aria-label="Security figures">
+    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="dbk-kpi-value">@Model.Summary.EventsLast24Hours</p><p class="dbk-kpi-label">Events, last 24 hours</p></div></article>
+    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("lock", 22)</span><div><p class="dbk-kpi-value">@Model.Summary.BlockedLast24Hours</p><p class="dbk-kpi-label">Blocked, last 24 hours</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span><div><p class="dbk-kpi-value">@Model.TopRisk.Count</p><p class="dbk-kpi-label">Risky addresses, last hour</p></div></article>
 </section>
 
-<nav class="ad-tabs" aria-label="Security sections">
-    <a href="#risky" class="ad-tab is-active">Risky addresses</a>
-    <a href="#events" class="ad-tab">Recent events</a>
+<nav class="dbk-tabs" aria-label="Security sections">
+    <a href="#risky" class="dbk-tab is-active">Risky addresses</a>
+    <a href="#events" class="dbk-tab">Recent events</a>
 </nav>
 
-<section class="ad-table-card" id="risky" aria-labelledby="risky-heading">
-    <header class="ad-panel-head"><h2 id="risky-heading" class="ad-panel-title">Risky addresses (last hour)</h2></header>
+<section class="dbk-table-card" id="risky" aria-labelledby="risky-heading">
+    <header class="dbk-panel-head"><h2 id="risky-heading" class="dbk-panel-title">Risky addresses (last hour)</h2></header>
     @if (Model.TopRisk.Count == 0)
     {
-        <p class="ad-empty">No risky addresses in the last hour.</p>
+        <p class="dbk-empty">No risky addresses in the last hour.</p>
     }
     else
     {
         <div class="table-responsive">
-            <table class="ad-table">
+            <table class="dbk-table">
                 <thead>
                     <tr>
                         <th scope="col">Address</th>
@@ -52,18 +52,18 @@
                         var riskWidth = Math.Round((double)row.Score / riskPeak * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
                         var pill = level switch
                         {
-                            RiskLevel.Critical => "ad-pill--danger",
-                            RiskLevel.High => "ad-pill--warning",
-                            _ => "ad-pill--success"
+                            RiskLevel.Critical => "dbk-pill--danger",
+                            RiskLevel.High => "dbk-pill--warning",
+                            _ => "dbk-pill--success"
                         };
                         <tr>
-                            <td><code class="ad-code">@row.IpAddress</code></td>
+                            <td><code class="dbk-code">@row.IpAddress</code></td>
                             <td>
                                 @row.Score
                                 <div class="risk-meter" aria-hidden="true"><span style="--w:@(riskWidth)%"></span></div>
                             </td>
                             <td class="text-nowrap">@row.LastSeen.ToLocalTime().ToString("dd MMM HH:mm")</td>
-                            <td><span class="ad-pill @pill">@level</span></td>
+                            <td><span class="dbk-pill @pill">@level</span></td>
                             <td class="text-end">
                                 <form method="post" asp-page-handler="Unblock" data-submit-once data-confirm-message="Unblock @row.IpAddress?">
                                     <input type="hidden" name="ipAddress" value="@row.IpAddress" />
@@ -78,16 +78,16 @@
     }
 </section>
 
-<section class="ad-table-card mt-4" id="events" aria-labelledby="events-heading">
-    <header class="ad-panel-head"><h2 id="events-heading" class="ad-panel-title">Recent events</h2></header>
+<section class="dbk-table-card mt-4" id="events" aria-labelledby="events-heading">
+    <header class="dbk-panel-head"><h2 id="events-heading" class="dbk-panel-title">Recent events</h2></header>
     @if (Model.Events.TotalCount == 0)
     {
-        <p class="ad-empty">No security events have been detected yet.</p>
+        <p class="dbk-empty">No security events have been detected yet.</p>
     }
     else
     {
         <div class="table-responsive">
-            <table class="ad-table">
+            <table class="dbk-table">
                 <thead>
                     <tr>
                         <th scope="col">When</th>
@@ -117,10 +117,10 @@
                                 DineBook.Domain.Enums.SecurityEventKind.AddressUnblocked => "Address unblocked",
                                 _ => e.Kind.ToString()
                             })</td>
-                            <td><code class="ad-code">@e.IpAddress</code></td>
-                            <td><code class="ad-code">@e.Method @e.Path</code></td>
+                            <td><code class="dbk-code">@e.IpAddress</code></td>
+                            <td><code class="dbk-code">@e.Method @e.Path</code></td>
                             <td class="small">@e.Subject @(string.IsNullOrWhiteSpace(e.Detail) ? "" : "· " + e.Detail)</td>
-                            <td><span class="ad-pill @(e.Blocked ? "ad-pill--danger" : "ad-pill--neutral")">@(e.Blocked ? "Blocked" : "Logged")</span> <span class="ad-muted small">@e.Points pts</span></td>
+                            <td><span class="dbk-pill @(e.Blocked ? "dbk-pill--danger" : "dbk-pill--neutral")">@(e.Blocked ? "Blocked" : "Logged")</span> <span class="dbk-muted small">@e.Points pts</span></td>
                         </tr>
                     }
                 </tbody>

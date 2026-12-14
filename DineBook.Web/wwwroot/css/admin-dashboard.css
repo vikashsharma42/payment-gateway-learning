@@ -1,34 +1,34 @@
-/* Admin dashboard charts. Loaded through ViewData["PageCss"]. Uses the ad-* classes from site.css and the site tokens. */
+/* Admin dashboard charts. Loaded through ViewData["PageCss"]. Uses the dbk-* classes from site.css and the site tokens. Ad blockers hide "ad-*" classes, so do not use that prefix. */
 
-.ad-charts {
+.dbk-charts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
-.ad-chart {
+.dbk-chart {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   padding: 18px 20px;
-  animation: ad-rise 0.45s ease both;
+  animation: dbk-rise 0.45s ease both;
 }
-.ad-chart:nth-child(2) { animation-delay: 0.1s; }
-.ad-chart h2 { font-size: 0.95rem; font-weight: 600; color: var(--muted-strong); margin: 0 0 4px; }
-.ad-chart-note { font-size: 0.8rem; color: var(--muted); margin: 0 0 14px; }
+.dbk-chart:nth-child(2) { animation-delay: 0.1s; }
+.dbk-chart h2 { font-size: 0.95rem; font-weight: 600; color: var(--muted-strong); margin: 0 0 4px; }
+.dbk-chart-note { font-size: 0.8rem; color: var(--muted); margin: 0 0 14px; }
 
 /* Donut: conic-gradient fills in with a sweep */
-.ad-donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-.ad-donut {
+.dbk-donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.dbk-donut {
   position: relative;
   width: 150px; height: 150px;
   border-radius: 50%;
   flex: 0 0 150px;
   background: var(--chart-bg, var(--subtle));
-  animation: ad-sweep 1s cubic-bezier(.2,.7,.2,1) both;
+  animation: dbk-sweep 1s cubic-bezier(.2,.7,.2,1) both;
 }
-.ad-donut::after {
+.dbk-donut::after {
   content: attr(data-total);
   position: absolute;
   inset: 26px;
@@ -40,65 +40,40 @@
   font-size: 1.25rem;
   color: var(--ink);
 }
-.ad-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.88rem; }
-.ad-legend li { display: flex; align-items: center; gap: 8px; }
-.ad-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: var(--muted); }
-.ad-legend .ad-count { margin-left: auto; color: var(--muted-strong); font-variant-numeric: tabular-nums; }
+.dbk-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.88rem; }
+.dbk-legend li { display: flex; align-items: center; gap: 8px; }
+.dbk-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: var(--muted); }
+.dbk-legend .dbk-count { margin-left: auto; color: var(--muted-strong); font-variant-numeric: tabular-nums; }
 
 /* Horizontal bars */
-.ad-bars { display: grid; gap: 12px; }
-.ad-bar-row { display: grid; grid-template-columns: 96px 1fr 40px; gap: 10px; align-items: center; font-size: 0.88rem; }
-.ad-bar-track { height: 12px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
-.ad-bar-fill {
+.dbk-bars { display: grid; gap: 12px; }
+.dbk-bar-row { display: grid; grid-template-columns: 96px 1fr 40px; gap: 10px; align-items: center; font-size: 0.88rem; }
+.dbk-bar-track { height: 12px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+.dbk-bar-fill {
   height: 100%;
   width: 0;
   border-radius: 999px;
   background: var(--fill, var(--brand));
-  animation: ad-grow 0.9s cubic-bezier(.2,.7,.2,1) forwards;
+  animation: dbk-grow 0.9s cubic-bezier(.2,.7,.2,1) forwards;
   animation-delay: var(--delay, 0ms);
 }
-.ad-bar-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted-strong); }
+.dbk-bar-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted-strong); }
 
-@keyframes ad-sweep {
+@keyframes dbk-sweep {
   from { transform: rotate(-90deg) scale(0.9); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
-@keyframes ad-grow { to { width: var(--w); } }
-@keyframes ad-rise {
+@keyframes dbk-grow { to { width: var(--w); } }
+@keyframes dbk-rise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 
-/* Keep the overview and its panels visible (the revenue chart was collapsing to display: none) */
-body.admin-shell .workspace-main .ad-overview,
-body.admin-shell .workspace-main .ad-overview > .ad-panel,
-body.admin-shell .workspace-main .ad-revenue {
-  display: block !important;
-  min-height: 0;
-}
-body.admin-shell .workspace-main .ad-overview {
-  display: grid !important;
-}
-body.admin-shell .workspace-main .ad-chart-canvas {
-  display: block !important;
-  height: 240px !important;
-  min-height: 240px;
-}
-
 @media (max-width: 767.98px) {
-  .ad-charts { grid-template-columns: 1fr; }
+  .dbk-charts { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ad-chart, .ad-donut, .ad-bar-fill { animation: none; }
-  .ad-bar-fill { width: var(--w); }
-}
-
-
-/* Overview panels must stay in the grid. Their computed position was absolute, which took them out of
-   the 2fr/1fr columns and shrank the revenue panel to about 2px, so the chart drew into a zero-width box.
-   Root cause rule not yet identified. */
-body.admin-shell .workspace-main .ad-overview > .ad-panel {
-  position: static !important;
-  width: auto !important;
+  .dbk-chart, .dbk-donut, .dbk-bar-fill { animation: none; }
+  .dbk-bar-fill { width: var(--w); }
 }

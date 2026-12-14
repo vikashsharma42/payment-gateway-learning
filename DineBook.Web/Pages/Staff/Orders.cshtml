@@ -31,12 +31,12 @@ else if (Model.IncomingOrders.TotalCount == 0)
 }
 else
 {
-    <section class="ad-kpis" aria-label="Status summary">
-        <article class="ad-kpi ad-kpi--rose"><div><p class="ad-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed)</p><p class="ad-kpi-label">To serve</p></div></article>
-        <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served)</p><p class="ad-kpi-label">Served</p></div></article>
-        <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled)</p><p class="ad-kpi-label">Cancelled</p></div></article>
+    <section class="dbk-kpis" aria-label="Status summary">
+        <article class="dbk-kpi dbk-kpi--rose"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed)</p><p class="dbk-kpi-label">To serve</p></div></article>
+        <article class="dbk-kpi dbk-kpi--terracotta"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served)</p><p class="dbk-kpi-label">Served</p></div></article>
+        <article class="dbk-kpi dbk-kpi--sand"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled)</p><p class="dbk-kpi-label">Cancelled</p></div></article>
     </section>
-    <p class="ad-muted small">Counts for this page only.</p>
+    <p class="dbk-muted small">Counts for this page only.</p>
     <div class="st-orders">
         @{ var orderRow = 0; }
         @foreach (var order in Model.IncomingOrders.Items)
