@@ -32,7 +32,7 @@ namespace DineBook.Domain.Entities
         public virtual Location Location { get; private set; }
 
         private readonly List<MenuItem> _menuItems = [];
-        public IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
+        public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
 
         public void Rename(string name)
         {

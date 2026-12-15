@@ -125,13 +125,13 @@ namespace DineBook.Domain.Entities
         public virtual Table Table { get; private set; }
 
         private readonly List<ReservationTable> _heldTables = [];
-        public IReadOnlyCollection<ReservationTable> HeldTables => _heldTables.AsReadOnly();
+        public virtual IReadOnlyCollection<ReservationTable> HeldTables => _heldTables.AsReadOnly();
 
         private readonly List<Payment> _payments = [];
-        public IReadOnlyCollection<Payment> Payments => _payments.AsReadOnly();
+        public virtual IReadOnlyCollection<Payment> Payments => _payments.AsReadOnly();
 
         private readonly List<Orders> _foodOrders = [];
-        public IReadOnlyCollection<Orders> FoodOrders => _foodOrders.AsReadOnly();
+        public virtual IReadOnlyCollection<Orders> FoodOrders => _foodOrders.AsReadOnly();
 
         public void AssignClientRequestId(string clientRequestId) =>
             ClientRequestId = string.IsNullOrWhiteSpace(clientRequestId) ? null : clientRequestId.Trim();
