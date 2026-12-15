@@ -10,7 +10,6 @@ namespace DineBook.Domain.Entities
         public MenuCategory(string name)
         {
             DomainValidation<string>.Ensure(name, "Category").IsNotNullOrWhiteSpace().HasMaxLength(50);
-
             Name = name.Trim();
         }
 
@@ -35,31 +34,18 @@ namespace DineBook.Domain.Entities
         private readonly List<MenuItem> _menuItems = [];
         public IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
 
+        public void Rename(string name)
+        {
+            DomainValidation<string>.Ensure(name, "Category").IsNotNullOrWhiteSpace().HasMaxLength(50);
+            Name = name.Trim();
+        }
+
         internal void AddMenuItem(MenuItem menuItem)
         {
             DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
 
             menuItem.SetCategoryName(Name);
             _menuItems.Add(menuItem);
-        }
-
-        internal void RemoveMenuItem(MenuItem menuItem)
-        {
-            DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
-
-            _menuItems.Remove(menuItem);
-        }
-
-        public void Rename(string name)
-        {
-            DomainValidation<string>.Ensure(name, "Category").IsNotNullOrWhiteSpace().HasMaxLength(50);
-
-            Name = name.Trim();
-
-            foreach (var item in _menuItems)
-            {
-                item.SetCategoryName(Name);
-            }
         }
     }
 }

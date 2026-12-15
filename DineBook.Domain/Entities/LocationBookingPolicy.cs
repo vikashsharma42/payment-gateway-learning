@@ -26,9 +26,6 @@ namespace DineBook.Domain.Entities
 
     public sealed class LocationBookingPolicy
     {
-        private readonly List<TableSizeOption> _tableSizes;
-        private readonly List<DepositRuleOption> _depositRules;
-
         private LocationBookingPolicy(
             int maxGuestsPerBooking,
             int familyPartyMinGuests,
@@ -56,30 +53,6 @@ namespace DineBook.Domain.Entities
             _tableSizes = tableSizes;
             _depositRules = depositRules;
         }
-
-        public int MaxGuestsPerBooking { get; }
-
-        public int FamilyPartyMinGuests { get; }
-
-        public int MaxPartyGuests { get; }
-
-        public int PrivateDiningMinSeats { get; }
-
-        public int PrivateDiningMaxSeats { get; }
-
-        public int MaxCombinedTables { get; }
-
-        public decimal PrivateDiningMinimumFoodOrder { get; }
-
-        public int ChangeCutoffHours { get; }
-
-        public int DepositWindowMinutes { get; }
-
-        public int MaxDepositRetries { get; }
-
-        public IReadOnlyList<TableSizeOption> TableSizes => _tableSizes.AsReadOnly();
-
-        public IReadOnlyList<DepositRuleOption> DepositRules => _depositRules.AsReadOnly();
 
         public static LocationBookingPolicy Create(
             int maxGuestsPerBooking,
@@ -156,6 +129,37 @@ namespace DineBook.Domain.Entities
                 maxDepositRetries);
         }
 
+        public int MaxGuestsPerBooking { get; }
+
+        public int FamilyPartyMinGuests { get; }
+
+        public int MaxPartyGuests { get; }
+
+        public int PrivateDiningMinSeats { get; }
+
+        public int PrivateDiningMaxSeats { get; }
+
+        public int MaxCombinedTables { get; }
+
+        public decimal PrivateDiningMinimumFoodOrder { get; }
+
+        public int ChangeCutoffHours { get; }
+
+        public int DepositWindowMinutes { get; }
+
+        public int MaxDepositRetries { get; }
+
+        public IReadOnlyList<TableSizeOption> TableSizes => _tableSizes.AsReadOnly();
+
+        public IReadOnlyList<DepositRuleOption> DepositRules => _depositRules.AsReadOnly();
+
+        public string TableRule =>
+            $"Tables at this location seat {string.Join(", ", _tableSizes.Select(s => s.Seats))}. A private dining room seats {PrivateDiningMinSeats} to {PrivateDiningMaxSeats}.";
+
+        private readonly List<TableSizeOption> _tableSizes;
+
+        private readonly List<DepositRuleOption> _depositRules;
+
         public ReservationKind KindFor(int guests) => KindFor(guests, MaxGuestsPerBooking, FamilyPartyMinGuests);
 
         public DepositQuote DepositFor(int guests)
@@ -174,9 +178,6 @@ namespace DineBook.Domain.Entities
 
         public void EnsureGuests(int guests) =>
             DomainValidation<int>.Ensure(guests).IsBetween(1, MaxPartyGuests, $"Please choose between 1 and {MaxPartyGuests} guests for your party.");
-
-        public void EnsureOnlineGuests(int guests) =>
-            DomainValidation<int>.Ensure(guests).IsBetween(1, MaxGuestsPerBooking, $"Please choose between 1 and {MaxGuestsPerBooking} guests for your party.");
 
         public decimal MinimumFoodOrderFor(IEnumerable<Table> tables, int guests)
         {
@@ -205,8 +206,8 @@ namespace DineBook.Domain.Entities
                 ? seats >= PrivateDiningMinSeats && seats <= PrivateDiningMaxSeats
                 : _tableSizes.Any(s => s.Seats == seats);
 
-        public string TableRule =>
-            $"Tables at this location seat {string.Join(", ", _tableSizes.Select(s => s.Seats))}. A private dining room seats {PrivateDiningMinSeats} to {PrivateDiningMaxSeats}.";
+        public void EnsureOnlineGuests(int guests) =>
+            DomainValidation<int>.Ensure(guests).IsBetween(1, MaxGuestsPerBooking, $"Please choose between 1 and {MaxGuestsPerBooking} guests for your party.");
 
         private static ReservationKind KindFor(int guests, int maxGuestsPerBooking, int familyPartyMinGuests) =>
             guests <= maxGuestsPerBooking ? ReservationKind.Standard

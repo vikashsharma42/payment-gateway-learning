@@ -32,7 +32,7 @@ namespace DineBook.Domain.Entities
 
         public long LocationId { get; private set; }
 
-        public long? MenuCategoryId { get; private set; }
+        public long MenuCategoryId { get; private set; }
 
         public string Name { get; private set; }
 
@@ -47,10 +47,6 @@ namespace DineBook.Domain.Entities
         public string ImageUrl { get; private set; }
 
         public bool IsAvailable { get; private set; }
-
-        public DateTimeOffset? DeletedAt { get; private set; }
-
-        public bool IsDeleted => DeletedAt is not null;
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -69,19 +65,10 @@ namespace DineBook.Domain.Entities
         private readonly List<OrderItem> _orderItems = [];
         public virtual IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
 
-        public void AddOrderItem(OrderItem orderItem)
-        {
-            DomainValidation<OrderItem>.Ensure(orderItem).IsNotNull();
-
-            _orderItems.Add(orderItem);
-        }
-
         internal void SetCategoryName(string categoryName) => Category = categoryName;
-
 
         public void UpdateDetails(string name, string description)
         {
-            DomainValidation<bool>.Ensure(IsDeleted).IsFalse("A removed menu item cannot be changed.");
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
 
@@ -100,20 +87,14 @@ namespace DineBook.Domain.Entities
 
         public void SetAvailability(bool available)
         {
-            DomainValidation<bool>.Ensure(IsDeleted).IsFalse("A removed menu item cannot be changed.");
-
             IsAvailable = available;
         }
 
-        public void Remove()
+        public void AddOrderItem(OrderItem orderItem)
         {
-            if (IsDeleted)
-            {
-                return;
-            }
+            DomainValidation<OrderItem>.Ensure(orderItem).IsNotNull();
 
-            DeletedAt = DateTimeOffset.UtcNow;
-            IsAvailable = false;
+            _orderItems.Add(orderItem);
         }
 
         private static string NormalizeImage(string imageUrl)

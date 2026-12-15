@@ -68,7 +68,9 @@ namespace DineBook.Domain.Entities
 
         public long? OrderId { get; private set; }
 
-        public long? ReservationId { get; private set; }
+        public long ReservationId { get; private set; }
+
+        public long CustomerId { get; private set; }
 
         public Guid PublicId { get; private set; }
 
@@ -81,8 +83,6 @@ namespace DineBook.Domain.Entities
         public string PaymentSessionId { get; private set; }
 
         public string IdempotencyKey { get; private set; }
-
-        public string CustomerEmail { get; private set; }
 
         public string RefundId { get; private set; }
 
@@ -102,14 +102,6 @@ namespace DineBook.Domain.Entities
 
         public decimal RefundedAmount { get; private set; }
 
-        public DateTimeOffset CreatedDateTime { get; set; }
-
-        public string CreatedBy { get; set; }
-
-        public DateTimeOffset UpdatedDateTime { get; set; }
-
-        public string UpdatedBy { get; set; }
-
         public string GatewayOrderJson { get; private set; }
 
         public string GatewayPaymentJson { get; private set; }
@@ -120,27 +112,15 @@ namespace DineBook.Domain.Entities
 
         public DateTimeOffset? GatewayUpdatedDateTime { get; private set; }
 
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
+
         public virtual Orders Order { get; private set; }
-
-        public bool MarkAsPaid()
-        {
-            if (Status == PaymentStatus.Paid)
-            {
-                return false;
-            }
-
-            DomainValidation<PaymentStatus>.Ensure(Status).IsNotEqualTo(PaymentStatus.Refunded);
-
-            Status = PaymentStatus.Paid;
-            PaidDateTime = DateTimeOffset.UtcNow;
-            AddDomainEvent(new PaymentPaidEvent(Id, GatewayOrderId, CustomerEmail, Amount.Amount, DateTimeOffset.UtcNow));
-            return true;
-        }
-
-        // For a payment that is already Paid in the database (set by a conditional update, see PaymentService.TryClaimPaidAsync).
-        // Raises the same event as MarkAsPaid without changing the status again, so the entity is not saved against a stale row version.
-        public void RecordPaidEvent() =>
-            AddDomainEvent(new PaymentPaidEvent(Id, GatewayOrderId, CustomerEmail, Amount.Amount, DateTimeOffset.UtcNow));
 
         public void RecordGatewayOrder(string orderJson)
         {
@@ -232,6 +212,39 @@ namespace DineBook.Domain.Entities
             GatewayEnvironment = environment;
         }
 
+        public void RecordRefundRequest(string refundId)
+        {
+            DomainValidation<string>.Ensure(refundId).IsNotNullOrWhiteSpace();
+            DomainValidation<bool>.Ensure(Status == PaymentStatus.Paid || Status == PaymentStatus.RefundPending).IsTrue("Only paid payments can be refunded.");
+            DomainValidation<bool>.Ensure(RefundId is null || RefundId == refundId).IsTrue("This payment already has a different refund in progress.");
+
+            RefundId = refundId;
+        }
+
+        public void RecordPartialRefund(decimal amount)
+        {
+            DomainValidation<PaymentStatus>.Ensure(Status).IsEqualTo(PaymentStatus.Paid, "Only paid payments can be refunded.");
+            DomainValidation<bool>.Ensure(amount > 0m).IsTrue("The refund must be more than zero.");
+            DomainValidation<bool>.Ensure(RefundedAmount + amount <= Amount.Amount).IsTrue("The refund is more than the amount paid.");
+
+            RefundedAmount += amount;
+        }
+
+        public bool MarkAsPaid()
+        {
+            if (Status == PaymentStatus.Paid)
+            {
+                return false;
+            }
+
+            DomainValidation<PaymentStatus>.Ensure(Status).IsNotEqualTo(PaymentStatus.Refunded);
+
+            Status = PaymentStatus.Paid;
+            PaidDateTime = DateTimeOffset.UtcNow;
+            AddDomainEvent(new PaymentPaidEvent(Id, GatewayOrderId, CustomerEmail, Amount.Amount, DateTimeOffset.UtcNow));
+            return true;
+        }
+
         public void MarkAsFailed(PaymentFailureReason reason)
         {
             DomainValidation<PaymentStatus>.Ensure(Status).IsNotEqualTo(PaymentStatus.Paid);
@@ -248,15 +261,6 @@ namespace DineBook.Domain.Entities
             Status = PaymentStatus.RefundPending;
         }
 
-        public void RecordRefundRequest(string refundId)
-        {
-            DomainValidation<string>.Ensure(refundId).IsNotNullOrWhiteSpace();
-            DomainValidation<bool>.Ensure(Status == PaymentStatus.Paid || Status == PaymentStatus.RefundPending).IsTrue("Only paid payments can be refunded.");
-            DomainValidation<bool>.Ensure(RefundId is null || RefundId == refundId).IsTrue("This payment already has a different refund in progress.");
-
-            RefundId = refundId;
-        }
-
         public bool MarkAsRefunded()
         {
             if (Status == PaymentStatus.Refunded)
@@ -269,15 +273,6 @@ namespace DineBook.Domain.Entities
             Status = PaymentStatus.Refunded;
             RefundedAmount = Amount.Amount;
             return true;
-        }
-
-        public void RecordPartialRefund(decimal amount)
-        {
-            DomainValidation<PaymentStatus>.Ensure(Status).IsEqualTo(PaymentStatus.Paid, "Only paid payments can be refunded.");
-            DomainValidation<bool>.Ensure(amount > 0m).IsTrue("The refund must be more than zero.");
-            DomainValidation<bool>.Ensure(RefundedAmount + amount <= Amount.Amount).IsTrue("The refund is more than the amount paid.");
-
-            RefundedAmount += amount;
         }
 
         public void ClearRefundRequest()

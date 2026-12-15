@@ -77,6 +77,8 @@ namespace DineBook.Domain.Entities
 
         public bool IsActive { get; private set; }
 
+        public string FullName => $"{FirstName} {LastName}".Trim();
+
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -85,30 +87,8 @@ namespace DineBook.Domain.Entities
 
         public string UpdatedBy { get; set; }
 
-        public string FullName => $"{FirstName} {LastName}".Trim();
-
         private readonly List<Reservation> _reservations = [];
         public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
-
-        public void AddReservation(Reservation reservation)
-        {
-            DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
-
-            _reservations.Add(reservation);
-        }
-
-        public bool BelongsTo(long restaurantId) => RestaurantId == restaurantId;
-
-        public void Activate() => IsActive = true;
-
-        public void Deactivate() => IsActive = false;
-
-        public void ChangePasswordHash(string passwordHash)
-        {
-            DomainValidation<string>.Ensure(passwordHash).IsNotNullOrWhiteSpace();
-
-            PasswordHash = passwordHash.Trim();
-        }
 
         public void UpdateProfile(string firstName, string lastName, Country countryCode, string phone)
         {
@@ -134,11 +114,15 @@ namespace DineBook.Domain.Entities
             Phone = normalizedPhone.Length == 0 ? null : normalizedPhone;
         }
 
-        public void ChangeEmail(string email)
-        {
-            DomainValidation<string>.Ensure(email).IsNotNullOrWhiteSpace().HasMaxLength(254).IsEmail("A valid email is required.");
+        public void Activate() => IsActive = true;
 
-            Email = NormalizeEmail(email);
+        public void Deactivate() => IsActive = false;
+
+        public void AddReservation(Reservation reservation)
+        {
+            DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
+
+            _reservations.Add(reservation);
         }
 
         public static string NormalizeEmail(string email) =>

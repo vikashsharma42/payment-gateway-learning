@@ -13,16 +13,14 @@ namespace DineBook.Domain.Entities
         {
         }
 
-        public Location(string name, Address address, string phone, string email, string webAddress = null, LocationBookingPolicy bookingPolicy = null)
+        public Location(string name, string phone, string email, string webAddress = null, LocationBookingPolicy bookingPolicy = null)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace("Location name is required.").HasMaxLength(100);
-            DomainValidation<Address>.Ensure(address).IsNotNull();
             DomainValidation<string>.Ensure(phone ?? string.Empty, nameof(phone)).HasMaxLength(15);
             DomainValidation<string>.Ensure(email ?? string.Empty, nameof(email)).IsNotNullOrWhiteSpace("Location email is required.").HasMaxLength(254);
 
             Name = name.Trim();
             Slug = RestaurantSlug.FromName(Name);
-            Address = address;
             Phone = (phone ?? string.Empty).Trim();
             Email = email.Trim();
             IsActive = true;
@@ -38,7 +36,7 @@ namespace DineBook.Domain.Entities
                 ApplyBookingPolicy(bookingPolicy);
         }
 
-        public long RestaurantId { get; internal set; }
+        public long RestaurantId { get; private set; }
 
         public string Name { get; private set; }
 
@@ -62,7 +60,9 @@ namespace DineBook.Domain.Entities
 
         public string UpdatedBy { get; set; }
 
-        public virtual Restaurant Restaurant { get; set; }
+        public virtual Restaurant Restaurant { get; private set; }
+
+        public virtual LocationSetting Setting { get; private set; }
 
         private readonly List<Table> _tables = [];
         public virtual IReadOnlyCollection<Table> Tables => _tables.AsReadOnly();
@@ -72,14 +72,6 @@ namespace DineBook.Domain.Entities
 
         private readonly List<MenuItem> _menuItems = [];
         public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
-
-        public virtual LocationSetting Setting { get; private set; }
-
-        public LocationBookingPolicy GetBookingPolicy() =>
-            TryGetBookingPolicy()
-            ?? throw new DomainException($"{Name} has no booking limits yet. Save its booking settings first.");
-
-        public LocationBookingPolicy TryGetBookingPolicy() => Setting?.ToPolicy();
 
         internal void ApplyBookingPolicy(LocationBookingPolicy policy)
         {
@@ -104,6 +96,25 @@ namespace DineBook.Domain.Entities
 
         internal void SetDefault(bool value) => IsDefault = value;
 
+        public void Rename(string name)
+        {
+            DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace("Location name is required.").HasMaxLength(100);
+
+            Name = name.Trim();
+        }
+
+        public void UpdateContact(string phone, string email)
+        {
+            var trimmedPhone = (phone ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(trimmedPhone, nameof(phone)).HasMaxLength(15);
+
+            var trimmedEmail = (email ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(trimmedEmail, nameof(email)).IsNotNullOrWhiteSpace("Location email is required.").HasMaxLength(254);
+
+            Phone = trimmedPhone;
+            Email = trimmedEmail;
+        }
+
         internal void Activate() => IsActive = true;
 
         internal void Deactivate() => IsActive = false;
@@ -112,7 +123,6 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<Table>.Ensure(table).IsNotNull();
 
-            table.SetLocationName(Name);
             _tables.Add(table);
         }
 
@@ -130,31 +140,10 @@ namespace DineBook.Domain.Entities
             _menuItems.Add(menuItem);
         }
 
-        public void Rename(string name)
-        {
-            DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace("Location name is required.").HasMaxLength(100);
+        public LocationBookingPolicy GetBookingPolicy() =>
+            TryGetBookingPolicy()
+            ?? throw new DomainException($"{Name} has no booking limits yet. Save its booking settings first.");
 
-            Name = name.Trim();
-
-            foreach (var table in _tables)
-            {
-                table.SetLocationName(Name);
-            }
-        }
-
-        public void UpdateContact(Address address, string phone, string email)
-        {
-            DomainValidation<Address>.Ensure(address, nameof(address)).IsNotNull();
-
-            var trimmedPhone = (phone ?? string.Empty).Trim();
-            DomainValidation<string>.Ensure(trimmedPhone, nameof(phone)).HasMaxLength(15);
-
-            var trimmedEmail = (email ?? string.Empty).Trim();
-            DomainValidation<string>.Ensure(trimmedEmail, nameof(email)).IsNotNullOrWhiteSpace("Location email is required.").HasMaxLength(254);
-
-            Address = address;
-            Phone = trimmedPhone;
-            Email = trimmedEmail;
-        }
+        public LocationBookingPolicy TryGetBookingPolicy() => Setting?.ToPolicy();
     }
 }

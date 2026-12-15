@@ -15,26 +15,7 @@ namespace DineBook.Domain.ValueObjects
 
         private const string RequiredMessage = "Street, city, state, country and zip code are required.";
 
-        private Address(string street, string city, string state, string country, string zipCode)
-        {
-            Street = street;
-            City = city;
-            State = state;
-            Country = country;
-            ZipCode = zipCode;
-        }
-
-        public string Street { get; }
-
-        public string City { get; }
-
-        public string State { get; }
-
-        public string Country { get; }
-
-        public string ZipCode { get; }
-
-        public static Address Create(string street, string city, string state, string country, string zipCode)
+        public Address(string street, string city, string state, string country, string zipCode)
         {
             DomainValidation<string>.Ensure(street).IsNotNullOrWhiteSpace(RequiredMessage).HasMaxLength(MaxStreetLength);
             DomainValidation<string>.Ensure(city).IsNotNullOrWhiteSpace(RequiredMessage).HasMaxLength(MaxCityLength);
@@ -43,8 +24,22 @@ namespace DineBook.Domain.ValueObjects
             DomainValidation<string>.Ensure(zipCode).IsNotNullOrWhiteSpace(RequiredMessage).HasMaxLength(MaxZipCodeLength)
                 .Matches(@"^[A-Za-z0-9][A-Za-z0-9 \-]{1,18}[A-Za-z0-9]$", "Enter a valid zip or postal code.");
 
-            return new Address(street.Trim(), city.Trim(), state.Trim(), country.Trim(), zipCode.Trim());
+            Street = street.Trim();
+            City = city.Trim();
+            State = state.Trim();
+            Country = country.Trim();
+            ZipCode = zipCode.Trim();
         }
+
+        public string Street { get; private set; }
+
+        public string City { get; private set; }
+
+        public string State { get; private set; }
+
+        public string Country { get; private set; }
+
+        public string ZipCode { get; private set; }
 
         protected override IEnumerable<object> GetEqualityComponents()
         {

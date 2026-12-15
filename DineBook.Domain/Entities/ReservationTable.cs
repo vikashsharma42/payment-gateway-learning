@@ -17,6 +17,8 @@ namespace DineBook.Domain.Entities
 
         public long ReservationId { get; private set; }
 
+        public long TableId { get; private set; }
+
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -24,8 +26,6 @@ namespace DineBook.Domain.Entities
         public DateTimeOffset UpdatedDateTime { get; set; }
 
         public string UpdatedBy { get; set; }
-
-        public long TableId { get; private set; }
 
         public virtual Reservation Reservation { get; private set; }
 

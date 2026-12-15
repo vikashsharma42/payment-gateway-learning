@@ -28,6 +28,8 @@ namespace DineBook.Domain.Entities
 
         public string OrderNo { get; private set; }
 
+        public bool IsPaid => _payments.Any(p => p.Status == PaymentStatus.Paid);
+
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -46,29 +48,20 @@ namespace DineBook.Domain.Entities
         private readonly List<Payment> _payments = [];
         public IReadOnlyCollection<Payment> Payments => _payments.AsReadOnly();
 
-        public bool IsPaid => _payments.Any(p => p.Status == PaymentStatus.Paid);
+        public void MarkServed() => MoveFrom(OrderStatus.Placed, OrderStatus.Served, "Only placed orders can be served.");
 
-        public decimal AmountSettled => _payments
-            .Where(p => p.Status == PaymentStatus.Paid)
-            .Sum(p => p.Amount.Amount + p.AdvanceApplied);
+        public void Cancel()
+        {
+            DomainValidation<bool>.Ensure(IsPaid).IsFalse("A paid order cannot be cancelled.");
+
+            MoveFrom(OrderStatus.Placed, OrderStatus.Cancelled, "Only placed orders can be cancelled.");
+        }
 
         public void AddPayment(Payment payment)
         {
             DomainValidation<Payment>.Ensure(payment).IsNotNull();
 
             _payments.Add(payment);
-        }
-
-        public Money Total() => _items.Aggregate(Money.Zero(), (sum, item) => sum.Add(item.LineTotal()));
-
-        public decimal BalanceDueFor(Restaurant restaurant) =>
-            Math.Max(0m, BillFor(restaurant).Total.Amount - AmountSettled);
-
-        public Bill BillFor(Restaurant restaurant)
-        {
-            DomainValidation<Restaurant>.Ensure(restaurant, "Restaurant").IsNotNull();
-
-            return restaurant.CalculateBill(Total());
         }
 
         public void AddOrderItem(OrderItem orderItem)
@@ -78,13 +71,13 @@ namespace DineBook.Domain.Entities
             _items.Add(orderItem);
         }
 
-        public void MarkServed() => MoveFrom(OrderStatus.Placed, OrderStatus.Served, "Only placed orders can be served.");
+        public Money Total() => _items.Aggregate(Money.Zero(), (sum, item) => sum.Add(item.LineTotal()));
 
-        public void Cancel()
+        public Bill BillFor(Restaurant restaurant)
         {
-            DomainValidation<bool>.Ensure(IsPaid).IsFalse("A paid order cannot be cancelled.");
+            DomainValidation<Restaurant>.Ensure(restaurant, "Restaurant").IsNotNull();
 
-            MoveFrom(OrderStatus.Placed, OrderStatus.Cancelled, "Only placed orders can be cancelled.");
+            return restaurant.CalculateBill(Total());
         }
 
         private void MoveFrom(OrderStatus expected, OrderStatus next, string message)

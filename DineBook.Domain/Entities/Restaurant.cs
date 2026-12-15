@@ -12,10 +12,15 @@ namespace DineBook.Domain.Entities
     public class Restaurant : Entity, IAuditableEntity
     {
         public const decimal DefaultTaxPercent = 18.00m;
+
         public const decimal DefaultSystemAccessFee = 10.00m;
+
         public const decimal MaxTaxPercent = 28.00m;
+
         public const decimal MaxSystemAccessFee = 500.00m;
+
         public const string SandboxEnvironment = "sandbox";
+
         public const string ProductionEnvironment = "production";
 
         private Restaurant()
@@ -34,8 +39,8 @@ namespace DineBook.Domain.Entities
             string taxType,
             decimal taxPercent,
             decimal systemAccessFee,
-            IEnumerable<string> cuisines,
-            IEnumerable<string> amenities,
+            IList<Cuisine> cuisines,
+            IList<Amenity> amenities,
             bool isOpen,
             string cashfreeEnvironment,
             string sandboxAppId,
@@ -45,11 +50,87 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
 
-            UseSlug(string.IsNullOrWhiteSpace(slug) ? RestaurantSlug.FromName(name.Trim()) : slug.Trim().ToLowerInvariant());
+            UseSlug(RestaurantSlug.FromName(name.Trim()));
             Update(name, opensAt, closesAt, ownerName, phone, description, email, taxType, taxPercent, systemAccessFee,
                 cuisines, amenities, isOpen, cashfreeEnvironment, sandboxAppId, sandboxEncryptedSecretKey,
                 productionAppId, productionEncryptedSecretKey);
         }
+
+        public string Name { get; private set; }
+
+        public string Slug { get; private set; }
+
+        public TimeOnly OpensAt { get; private set; }
+
+        public TimeOnly ClosesAt { get; private set; }
+
+        public RestaurantStatus Status { get; private set; }
+
+        public string Phone { get; private set; }
+
+        public string Email { get; private set; }
+
+        public string Description { get; private set; }
+
+        public string OwnerName { get; private set; }
+
+        public decimal TaxPercent { get; private set; }
+
+        public decimal SystemAccessFee { get; private set; }
+
+        public string TaxType { get; private set; }
+
+        public IList<Cuisine> Cuisines { get; private set; }
+
+        public IList<Amenity> Amenities { get; private set; }
+
+        public string CashfreeEnvironment { get; private set; }
+
+        public string CashfreeSandboxAppId { get; private set; }
+
+        public string CashfreeSandboxSecretKeyEncrypted { get; private set; }
+
+        public string CashfreeProductionAppId { get; private set; }
+
+        public string CashfreeProductionSecretKeyEncrypted { get; private set; }
+
+        public bool IsActive => Status == RestaurantStatus.Active;
+
+        public bool HasPaymentAccount => HasCashfreeKeys(CashfreeEnvironment);
+
+        public bool IsOvernight => ClosesAt < OpensAt;
+
+        public TimeSpan ServiceEnd => IsOvernight ? ClosesAt.ToTimeSpan() + TimeSpan.FromDays(1) : ClosesAt.ToTimeSpan();
+
+        public Location DefaultLocation => _locations.FirstOrDefault(l => l.IsDefault);
+
+        public IEnumerable<Location> ActiveLocations => _locations.Where(l => l.IsActive);
+
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
+
+        private readonly List<Location> _locations = [];
+        public virtual IReadOnlyCollection<Location> Locations => _locations.AsReadOnly();
+
+        private readonly List<Table> _tables = [];
+        public virtual IReadOnlyCollection<Table> Tables => _tables.AsReadOnly();
+
+        private readonly List<MenuCategory> _menuCategories = [];
+        public virtual IReadOnlyCollection<MenuCategory> MenuCategories => _menuCategories.AsReadOnly();
+
+        private readonly List<MenuItem> _menuItems = [];
+        public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
+
+        private readonly List<Orders> _orders = [];
+        public virtual IReadOnlyCollection<Orders> Orders => _orders.AsReadOnly();
+
+        private readonly List<Reservation> _reservations = [];
+        public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
 
         /// <summary>
         /// Sets every editable detail of the restaurant. The constructor and the edit page both use this, with the same
@@ -66,8 +147,8 @@ namespace DineBook.Domain.Entities
             string taxType,
             decimal taxPercent,
             decimal systemAccessFee,
-            IEnumerable<string> cuisines,
-            IEnumerable<string> amenities,
+            IList<Cuisine> cuisines,
+            IList<Amenity> amenities,
             bool isOpen,
             string cashfreeEnvironment,
             string sandboxAppId,
@@ -95,104 +176,17 @@ namespace DineBook.Domain.Entities
             Email = email.Trim();
             TaxPercent = decimal.Round(taxPercent, 2, MidpointRounding.AwayFromZero);
             SystemAccessFee = decimal.Round(systemAccessFee, 2, MidpointRounding.AwayFromZero);
-            Cuisines = RestaurantFeatures.Join(cuisines, RestaurantFeatures.Cuisines, "cuisines", RestaurantFeatures.CuisinesMaxLength); ;
-            Amenities = RestaurantFeatures.Join(amenities, RestaurantFeatures.Amenities, "amenities", RestaurantFeatures.AmenitiesMaxLength);
+            DomainValidation<IList<Cuisine>>.Ensure(cuisines, nameof(cuisines)).IsNotNull();
+            DomainValidation<IList<Amenity>>.Ensure(amenities, nameof(amenities)).IsNotNull();
+            DomainValidation<bool>.Ensure(cuisines.Count > 0).IsTrue("Choose at least one cuisine.");
+            DomainValidation<bool>.Ensure(cuisines.Distinct().Count() == cuisines.Count).IsTrue("Each cuisine can be chosen only once.");
+            DomainValidation<bool>.Ensure(amenities.Distinct().Count() == amenities.Count).IsTrue("Each amenity can be chosen only once.");
 
-            // A blank secret keeps the stored one (on edit); on create there is none, so the validation below asks for it
+            Cuisines = cuisines.ToList();
+            Amenities = amenities.ToList();
             SetCashfreeKeys(SandboxEnvironment, sandboxAppId, string.IsNullOrWhiteSpace(sandboxEncryptedSecretKey) ? CashfreeSandboxSecretKeyEncrypted : sandboxEncryptedSecretKey);
             SetCashfreeKeys(ProductionEnvironment, productionAppId, string.IsNullOrWhiteSpace(productionEncryptedSecretKey) ? CashfreeProductionSecretKeyEncrypted : productionEncryptedSecretKey);
             UseCashfreeEnvironment(cashfreeEnvironment);
-        }
-
-        public string Name { get; private set; }
-
-        public string Slug { get; private set; }
-
-        public TimeOnly OpensAt { get; private set; }
-
-        public TimeOnly ClosesAt { get; private set; }
-
-        public RestaurantStatus Status { get; private set; }
-
-        public string Phone { get; private set; }
-
-        public string Email { get; private set; }
-
-        public string Description { get; private set; }
-
-        public string OwnerName { get; private set; }
-
-        public decimal TaxPercent { get; private set; }
-
-        public decimal SystemAccessFee { get; private set; }
-
-        public string TaxType { get; private set; }
-
-        public string Cuisines { get; private set; }
-
-        public string Amenities { get; private set; }
-
-
-        public string CashfreeEnvironment { get; private set; }
-
-        public string CashfreeSandboxAppId { get; private set; }
-
-        public string CashfreeSandboxSecretKeyEncrypted { get; private set; }
-
-        public string CashfreeProductionAppId { get; private set; }
-
-        public string CashfreeProductionSecretKeyEncrypted { get; private set; }
-
-        public DateTimeOffset CreatedDateTime { get; set; }
-
-        public string CreatedBy { get; set; }
-
-        public DateTimeOffset UpdatedDateTime { get; set; }
-
-        public string UpdatedBy { get; set; }
-
-        public bool IsActive => Status == RestaurantStatus.Active;
-
-        public bool HasPaymentAccount => HasCashfreeKeys(CashfreeEnvironment);
-
-        public bool IsOvernight => ClosesAt < OpensAt;
-
-        public TimeSpan ServiceEnd => IsOvernight ? ClosesAt.ToTimeSpan() + TimeSpan.FromDays(1) : ClosesAt.ToTimeSpan();
-
-        public Location DefaultLocation => _locations.FirstOrDefault(l => l.IsDefault);
-
-        public IEnumerable<Location> ActiveLocations => _locations.Where(l => l.IsActive);
-
-        private readonly List<Location> _locations = [];
-        public virtual IReadOnlyCollection<Location> Locations => _locations.AsReadOnly();
-
-        private readonly List<Table> _tables = [];
-        public virtual IReadOnlyCollection<Table> Tables => _tables.AsReadOnly();
-
-        private readonly List<MenuCategory> _menuCategories = [];
-        public virtual IReadOnlyCollection<MenuCategory> MenuCategories => _menuCategories.AsReadOnly();
-
-        private readonly List<MenuItem> _menuItems = [];
-        public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
-
-        private readonly List<Orders> _orders = [];
-        public virtual IReadOnlyCollection<Orders> Orders => _orders.AsReadOnly();
-
-        private readonly List<Reservation> _reservations = [];
-        public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
-
-        public string CashfreeAppIdFor(string environment) => environment switch
-        {
-            SandboxEnvironment => CashfreeSandboxAppId,
-            ProductionEnvironment => CashfreeProductionAppId,
-            _ => null
-        };
-
-        public bool HasCashfreeKeys(string environment)
-        {
-            var secret = environment == ProductionEnvironment ? CashfreeProductionSecretKeyEncrypted : CashfreeSandboxSecretKeyEncrypted;
-
-            return !string.IsNullOrWhiteSpace(CashfreeAppIdFor(environment)) && !string.IsNullOrWhiteSpace(secret);
         }
 
         public void SetCashfreeKeys(string environment, string appId, string encryptedSecretKey)
@@ -221,46 +215,10 @@ namespace DineBook.Domain.Entities
             CashfreeEnvironment = environment;
         }
 
-        private void UseSlug(string slug)
-        {
-            DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The restaurant URL is not valid.");
-
-            Slug = slug;
-        }
-
-        public Bill CalculateBill(Money subtotal)
-        {
-            DomainValidation<Money>.Ensure(subtotal, "Subtotal").IsNotNull();
-
-            var tax = Money.Create(
-                decimal.Round(subtotal.Amount * TaxPercent / 100m, 2, MidpointRounding.AwayFromZero),
-                subtotal.Currency);
-            var accessFee = Money.Create(SystemAccessFee, subtotal.Currency);
-            return new Bill(subtotal, tax, accessFee);
-        }
-
-        public void Activate() => Status = RestaurantStatus.Active;
-
-        public void Deactivate() => Status = RestaurantStatus.Inactive;
-
         public void UpdateLocationContact(Location location, string phone, string email)
         {
             EnsureLocation(location);
-            location.UpdateContact(location.Address, phone, email);
-        }
-
-        public bool IsOpenFor(DateTime startsAt, int durationMinutes)
-        {
-            var start = startsAt.TimeOfDay;
-
-            if (IsOvernight && start < OpensAt.ToTimeSpan())
-            {
-                start += TimeSpan.FromDays(1);
-            }
-
-            var end = start + TimeSpan.FromMinutes(durationMinutes);
-
-            return start >= OpensAt.ToTimeSpan() && end <= ServiceEnd;
+            location.UpdateContact(phone, email);
         }
 
         public void ChangeHours(TimeOnly opensAt, TimeOnly closesAt)
@@ -269,19 +227,6 @@ namespace DineBook.Domain.Entities
 
             OpensAt = opensAt;
             ClosesAt = closesAt;
-        }
-
-        public void AddLocation(Location location)
-        {
-            DomainValidation<Location>.Ensure(location).IsNotNull();
-
-            location.SetSlug(UniqueLocationSlug(location.Slug, excludeLocationId: null));
-            _locations.Add(location);
-
-            if (DefaultLocation is null)
-            {
-                location.SetDefault(true);
-            }
         }
 
         public void ChangeLocationSlug(Location location, string slug)
@@ -295,16 +240,46 @@ namespace DineBook.Domain.Entities
             location.SetSlug(slug);
         }
 
-        public void SetDefaultLocation(Location location)
+        public void ChangeTableCapacity(Table table, int capacity)
+        {
+            EnsureTable(table);
+
+            var policy = LocationOf(table).GetBookingPolicy();
+            DomainValidation<bool>.Ensure(policy.AllowsTable(table.IsPrivateDining, capacity)).IsTrue(policy.TableRule);
+
+            table.ChangeCapacity(capacity);
+        }
+
+        public void SetTablePrivateDining(Table table, bool isPrivateDining)
+        {
+            EnsureTable(table);
+
+            var policy = LocationOf(table).GetBookingPolicy();
+            DomainValidation<bool>.Ensure(policy.AllowsTable(isPrivateDining, table.Capacity))
+                .IsTrue($"A table seating {table.Capacity} does not fit that kind of table here. {policy.TableRule}");
+
+            table.SetPrivateDining(isPrivateDining);
+        }
+
+        public void SetLocationBookingPolicy(Location location, LocationBookingPolicy policy)
         {
             EnsureLocation(location);
-            DomainValidation<bool>.Ensure(location.IsActive).IsTrue("Open the location before making it the default.");
+            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
 
-            foreach (var other in _locations)
-            {
-                other.SetDefault(ReferenceEquals(other, location));
-            }
+            var stranded = location.Tables.FirstOrDefault(t => !policy.AllowsTable(t.IsPrivateDining, t.Capacity));
+            DomainValidation<bool>.Ensure(stranded is null)
+                .IsTrue(stranded is null ? string.Empty : $"Table {stranded.Label} seats {stranded.Capacity}, which these settings do not allow. Change its seats first.");
+
+            location.ApplyBookingPolicy(policy);
         }
+
+        public void Activate() => Status = RestaurantStatus.Active;
+
+        public void Deactivate() => Status = RestaurantStatus.Inactive;
+
+        public void MakeActive() => Activate();
+
+        public void MakeInactive() => Deactivate();
 
         public void SetLocationActive(Location location, bool active)
         {
@@ -325,18 +300,27 @@ namespace DineBook.Domain.Entities
             location.Deactivate();
         }
 
-        // Matches by the table's LocationId. Comparing table objects failed when the reservation and the locations were loaded
-        // by separate queries, which left the slug empty and broke links such as /Reservations/Details.
-        public string LocationSlugFor(Reservation reservation) =>
-            reservation?.Table is null
-                ? null
-                : Locations.FirstOrDefault(l => l.Id == reservation.Table.LocationId)?.Slug;
+        public void AddLocation(Location location)
+        {
+            DomainValidation<Location>.Ensure(location).IsNotNull();
+            location.SetSlug(UniqueLocationSlug(location.Slug, excludeLocationId: null));
+            _locations.Add(location);
 
-        public IReadOnlyList<Table> TablesAt(Location location)
+            if (DefaultLocation is null)
+            {
+                location.SetDefault(true);
+            }
+        }
+
+        public void SetDefaultLocation(Location location)
         {
             EnsureLocation(location);
+            DomainValidation<bool>.Ensure(location.IsActive).IsTrue("Open the location before making it the default.");
 
-            return location.Tables.ToList();
+            foreach (var other in _locations)
+            {
+                other.SetDefault(ReferenceEquals(other, location));
+            }
         }
 
         public void AddMenuCategory(Location location, MenuCategory menuCategory)
@@ -430,37 +414,64 @@ namespace DineBook.Domain.Entities
             _reservations.Add(reservation);
         }
 
-        public void ChangeTableCapacity(Table table, int capacity)
+        public string CashfreeAppIdFor(string environment) => environment switch
         {
-            EnsureTable(table);
+            SandboxEnvironment => CashfreeSandboxAppId,
+            ProductionEnvironment => CashfreeProductionAppId,
+            _ => null
+        };
 
-            var policy = LocationOf(table).GetBookingPolicy();
-            DomainValidation<bool>.Ensure(policy.AllowsTable(table.IsPrivateDining, capacity)).IsTrue(policy.TableRule);
+        public bool HasCashfreeKeys(string environment)
+        {
+            var secret = environment == ProductionEnvironment ? CashfreeProductionSecretKeyEncrypted : CashfreeSandboxSecretKeyEncrypted;
 
-            table.ChangeCapacity(capacity);
+            return !string.IsNullOrWhiteSpace(CashfreeAppIdFor(environment)) && !string.IsNullOrWhiteSpace(secret);
         }
 
-        public void SetTablePrivateDining(Table table, bool isPrivateDining)
+        public Bill CalculateBill(Money subtotal)
         {
-            EnsureTable(table);
+            DomainValidation<Money>.Ensure(subtotal, "Subtotal").IsNotNull();
 
-            var policy = LocationOf(table).GetBookingPolicy();
-            DomainValidation<bool>.Ensure(policy.AllowsTable(isPrivateDining, table.Capacity))
-                .IsTrue($"A table seating {table.Capacity} does not fit that kind of table here. {policy.TableRule}");
-
-            table.SetPrivateDining(isPrivateDining);
+            var tax = Money.Create(
+                decimal.Round(subtotal.Amount * TaxPercent / 100m, 2, MidpointRounding.AwayFromZero),
+                subtotal.Currency);
+            var accessFee = Money.Create(SystemAccessFee, subtotal.Currency);
+            return new Bill(subtotal, tax, accessFee);
         }
 
-        public void SetLocationBookingPolicy(Location location, LocationBookingPolicy policy)
+        public bool IsOpenFor(DateTime startsAt, int durationMinutes)
+        {
+            var start = startsAt.TimeOfDay;
+
+            if (IsOvernight && start < OpensAt.ToTimeSpan())
+            {
+                start += TimeSpan.FromDays(1);
+            }
+
+            var end = start + TimeSpan.FromMinutes(durationMinutes);
+
+            return start >= OpensAt.ToTimeSpan() && end <= ServiceEnd;
+        }
+
+        // Matches by the table's LocationId. Comparing table objects failed when the reservation and the locations were loaded
+        // by separate queries, which left the slug empty and broke links such as /Reservations/Details.
+        public string LocationSlugFor(Reservation reservation) =>
+            reservation?.Table is null
+                ? null
+                : Locations.FirstOrDefault(l => l.Id == reservation.Table.LocationId)?.Slug;
+
+        public IReadOnlyList<Table> TablesAt(Location location)
         {
             EnsureLocation(location);
-            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
 
-            var stranded = location.Tables.FirstOrDefault(t => !policy.AllowsTable(t.IsPrivateDining, t.Capacity));
-            DomainValidation<bool>.Ensure(stranded is null)
-                .IsTrue(stranded is null ? string.Empty : $"Table {stranded.Label} seats {stranded.Capacity}, which these settings do not allow. Change its seats first.");
+            return location.Tables.ToList();
+        }
 
-            location.ApplyBookingPolicy(policy);
+        private void UseSlug(string slug)
+        {
+            DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The restaurant URL is not valid.");
+
+            Slug = slug;
         }
 
         private void EnsureLocation(Location location)

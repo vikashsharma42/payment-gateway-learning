@@ -1,8 +1,8 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 
 namespace DineBook.Domain.Entities
 {
@@ -16,7 +16,6 @@ namespace DineBook.Domain.Entities
             Label = label.Trim();
             Capacity = capacity;
             IsPrivateDining = isPrivateDining;
-            Location = string.Empty;
             Status = TableStatus.Available;
         }
 
@@ -30,19 +29,60 @@ namespace DineBook.Domain.Entities
 
         public bool IsPrivateDining { get; private set; }
 
-        public string Location { get; private set; }
-
         public TableStatus Status { get; private set; }
 
-        public bool IsDeleted { get; private set; }
+        public bool IsActive => Status != TableStatus.OutOfService;
 
-        public DateTimeOffset? DeletedAt { get; private set; }
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
+
+        public virtual Restaurant Restaurant { get; private set; }
+
+        public virtual Location Location { get; private set; }
 
         private readonly List<Reservation> _reservations = [];
         public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
 
         private readonly List<ReservationTable> _reservationTables = [];
         public virtual IReadOnlyCollection<ReservationTable> ReservationTables => _reservationTables.AsReadOnly();
+
+        internal void SetPrivateDining(bool value) => IsPrivateDining = value;
+
+        public void ChangeCapacity(int capacity)
+        {
+            EnsureCapacity(capacity);
+            Capacity = capacity;
+        }
+
+        public void Rename(string label)
+        {
+            DomainValidation<string>.Ensure(label).IsNotNullOrWhiteSpace().HasMaxLength(20);
+            Label = label.Trim();
+        }
+
+        public void Activate()
+        {
+            Status = TableStatus.Available;
+        }
+
+        public void Deactivate() => Status = TableStatus.OutOfService;
+
+        public void Occupy()
+        {
+            DomainValidation<bool>.Ensure(IsActive).IsTrue("A table that is out of service cannot be occupied.");
+            Status = TableStatus.Occupied;
+        }
+
+        public void Release()
+        {
+            if (Status == TableStatus.Occupied)
+                Status = TableStatus.Available;
+        }
 
         public void AddReservation(Reservation reservation)
         {
@@ -56,72 +96,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<ReservationTable>.Ensure(reservationTable).IsNotNull();
 
             _reservationTables.Add(reservationTable);
-        }
-
-        public DateTimeOffset CreatedDateTime { get; set; }
-
-        public string CreatedBy { get; set; }
-
-        public DateTimeOffset UpdatedDateTime { get; set; }
-
-        public string UpdatedBy { get; set; }
-
-        public bool IsActive => Status != TableStatus.OutOfService;
-
-        public virtual Restaurant Restaurant { get; private set; }
-
-        internal void SetLocationName(string name) => Location = name;
-
-        internal void SetPrivateDining(bool value) => IsPrivateDining = value;
-
-        public void Activate()
-        {
-            DomainValidation<bool>.Ensure(IsDeleted).IsFalse("A removed table cannot be activated.");
-
-            Status = TableStatus.Available;
-        }
-
-        public void Deactivate() => Status = TableStatus.OutOfService;
-
-        public void Occupy()
-        {
-            DomainValidation<bool>.Ensure(IsActive).IsTrue("A table that is out of service cannot be occupied.");
-
-            Status = TableStatus.Occupied;
-        }
-
-        public void Release()
-        {
-            if (Status == TableStatus.Occupied)
-            {
-                Status = TableStatus.Available;
-            }
-        }
-
-        public void ChangeCapacity(int capacity)
-        {
-            EnsureCapacity(capacity);
-
-            Capacity = capacity;
-        }
-
-        public void Rename(string label)
-        {
-            DomainValidation<string>.Ensure(label).IsNotNullOrWhiteSpace().HasMaxLength(20);
-
-            Label = label.Trim();
-        }
-
-        public void Delete()
-        {
-            if (IsDeleted)
-            {
-                return;
-            }
-
-            IsDeleted = true;
-            Status = TableStatus.OutOfService;
-            DeletedAt = DateTimeOffset.UtcNow;
         }
 
         private static void EnsureCapacity(int capacity) =>

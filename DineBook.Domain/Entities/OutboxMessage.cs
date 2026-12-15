@@ -31,8 +31,6 @@ namespace DineBook.Domain.Entities
 
         public string HtmlBody { get; private set; }
 
-        public DateTimeOffset CreatedDateTime { get; private set; }
-
         public DateTimeOffset NextAttemptDateTime { get; private set; }
 
         public DateTimeOffset? SentDateTime { get; private set; }
@@ -40,6 +38,8 @@ namespace DineBook.Domain.Entities
         public int Attempts { get; private set; }
 
         public string LastError { get; private set; }
+
+        public DateTimeOffset CreatedDateTime { get; private set; }
 
         public void MarkSent(DateTimeOffset nowUtc)
         {

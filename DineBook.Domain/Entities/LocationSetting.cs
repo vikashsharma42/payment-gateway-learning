@@ -1,7 +1,7 @@
 using DineBook.Domain.Abstractions;
-using System;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -9,9 +9,6 @@ namespace DineBook.Domain.Entities
 {
     public class LocationSetting : Entity, IAuditableEntity
     {
-        private readonly List<LocationTableSize> _tableSizes = [];
-        private readonly List<LocationDepositRule> _depositRules = [];
-
         private LocationSetting()
         {
         }
@@ -23,15 +20,7 @@ namespace DineBook.Domain.Entities
             Apply(policy);
         }
 
-        public long LocationId { get; internal set; }
-
-        public DateTimeOffset CreatedDateTime { get; set; }
-
-        public string CreatedBy { get; set; }
-
-        public DateTimeOffset UpdatedDateTime { get; set; }
-
-        public string UpdatedBy { get; set; }
+        public long LocationId { get; private set; }
 
         public int MaxGuestsPerBooking { get; private set; }
 
@@ -53,26 +42,21 @@ namespace DineBook.Domain.Entities
 
         public int MaxDepositRetries { get; private set; }
 
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
+
         public virtual Location Location { get; private set; }
 
+        private readonly List<LocationTableSize> _tableSizes = [];
         public virtual IReadOnlyCollection<LocationTableSize> TableSizes => _tableSizes.AsReadOnly();
 
+        private readonly List<LocationDepositRule> _depositRules = [];
         public virtual IReadOnlyCollection<LocationDepositRule> DepositRules => _depositRules.AsReadOnly();
-
-        public LocationBookingPolicy ToPolicy() =>
-            LocationBookingPolicy.Create(
-                MaxGuestsPerBooking,
-                FamilyPartyMinGuests,
-                MaxPartyGuests,
-                PrivateDiningMinSeats,
-                PrivateDiningMaxSeats,
-                MaxCombinedTables,
-                PrivateDiningMinimumFoodOrder,
-                _tableSizes.Select(t => new TableSizeOption(t.Seats, t.MinimumFoodOrder)),
-                _depositRules.Select(r => new DepositRuleOption(r.Kind, r.MinGuests, r.MaxGuests, r.BaseAmount, r.AdvancePercent, r.CancellationPercent)),
-                ChangeCutoffHours,
-                DepositWindowMinutes,
-                MaxDepositRetries);
 
         internal void Apply(LocationBookingPolicy policy)
         {
@@ -99,6 +83,21 @@ namespace DineBook.Domain.Entities
                 _depositRules.Add(new LocationDepositRule(rule));
             }
         }
+
+        public LocationBookingPolicy ToPolicy() =>
+            LocationBookingPolicy.Create(
+                MaxGuestsPerBooking,
+                FamilyPartyMinGuests,
+                MaxPartyGuests,
+                PrivateDiningMinSeats,
+                PrivateDiningMaxSeats,
+                MaxCombinedTables,
+                PrivateDiningMinimumFoodOrder,
+                _tableSizes.Select(t => new TableSizeOption(t.Seats, t.MinimumFoodOrder)),
+                _depositRules.Select(r => new DepositRuleOption(r.Kind, r.MinGuests, r.MaxGuests, r.BaseAmount, r.AdvancePercent, r.CancellationPercent)),
+                ChangeCutoffHours,
+                DepositWindowMinutes,
+                MaxDepositRetries);
     }
 
     public class LocationTableSize : Entity, IAuditableEntity
@@ -116,9 +115,11 @@ namespace DineBook.Domain.Entities
             MinimumFoodOrder = minimumFoodOrder;
         }
 
-        public long LocationSettingId { get; internal set; }
+        public long LocationSettingId { get; private set; }
 
         public int Seats { get; private set; }
+
+        public decimal MinimumFoodOrder { get; private set; }
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -127,8 +128,6 @@ namespace DineBook.Domain.Entities
         public DateTimeOffset UpdatedDateTime { get; set; }
 
         public string UpdatedBy { get; set; }
-
-        public decimal MinimumFoodOrder { get; private set; }
 
         public virtual LocationSetting LocationSetting { get; private set; }
     }
@@ -151,17 +150,9 @@ namespace DineBook.Domain.Entities
             CancellationPercent = rule.CancellationPercent;
         }
 
-        public long LocationSettingId { get; internal set; }
+        public long LocationSettingId { get; private set; }
 
         public ReservationKind Kind { get; private set; }
-
-        public DateTimeOffset CreatedDateTime { get; set; }
-
-        public string CreatedBy { get; set; }
-
-        public DateTimeOffset UpdatedDateTime { get; set; }
-
-        public string UpdatedBy { get; set; }
 
         public int MinGuests { get; private set; }
 
@@ -172,6 +163,16 @@ namespace DineBook.Domain.Entities
         public decimal AdvancePercent { get; private set; }
 
         public decimal CancellationPercent { get; private set; }
+
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
+
+        public virtual Location Location { get; private set; }
 
         public virtual LocationSetting LocationSetting { get; private set; }
     }
