@@ -34,7 +34,7 @@ namespace DineBook.Domain.Entities
         private readonly List<MenuItem> _menuItems = [];
         public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
 
-        public void Rename(string name)
+        public void Update(string name)
         {
             DomainValidation<string>.Ensure(name, "Category").IsNotNullOrWhiteSpace().HasMaxLength(50);
             Name = name.Trim();
@@ -43,8 +43,6 @@ namespace DineBook.Domain.Entities
         internal void AddMenuItem(MenuItem menuItem)
         {
             DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
-
-            menuItem.SetCategoryName(Name);
             _menuItems.Add(menuItem);
         }
     }

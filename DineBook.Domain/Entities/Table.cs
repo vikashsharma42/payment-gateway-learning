@@ -11,7 +11,7 @@ namespace DineBook.Domain.Entities
         public Table(string label, int capacity, bool isPrivateDining = false)
         {
             DomainValidation<string>.Ensure(label).IsNotNullOrWhiteSpace().HasMaxLength(20);
-            EnsureCapacity(capacity);
+            DomainValidation<int>.Ensure(capacity).IsGreaterThan(0);
 
             Label = label.Trim();
             Capacity = capacity;
@@ -55,7 +55,7 @@ namespace DineBook.Domain.Entities
 
         public void ChangeCapacity(int capacity)
         {
-            EnsureCapacity(capacity);
+            DomainValidation<int>.Ensure(capacity).IsGreaterThan(0);
             Capacity = capacity;
         }
 
@@ -67,38 +67,41 @@ namespace DineBook.Domain.Entities
 
         public void Activate()
         {
+            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.OutOfService);
             Status = TableStatus.Available;
         }
 
-        public void Deactivate() => Status = TableStatus.OutOfService;
+        public void Deactivate()
+        {
+            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.Available);
+            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.Occupied);
+            Status = TableStatus.OutOfService;
+        }
 
         public void Occupy()
         {
-            DomainValidation<bool>.Ensure(IsActive).IsTrue("A table that is out of service cannot be occupied.");
+            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.Available);
+            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.OutOfService);
             Status = TableStatus.Occupied;
         }
 
         public void Release()
         {
-            if (Status == TableStatus.Occupied)
-                Status = TableStatus.Available;
+            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.Available);
+            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.OutOfService);
+            Status = TableStatus.Available;
         }
 
         public void AddReservation(Reservation reservation)
         {
             DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
-
             _reservations.Add(reservation);
         }
 
         public void AddReservationTable(ReservationTable reservationTable)
         {
             DomainValidation<ReservationTable>.Ensure(reservationTable).IsNotNull();
-
             _reservationTables.Add(reservationTable);
         }
-
-        private static void EnsureCapacity(int capacity) =>
-            DomainValidation<int>.Ensure(capacity).IsGreaterThan(0, "A table seats at least 1 guest.");
     }
 }

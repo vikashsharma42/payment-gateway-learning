@@ -1,18 +1,14 @@
 using DineBook.Domain.Abstractions;
-using DineBook.Domain.Validation;
 using System;
 
 namespace DineBook.Domain.Entities
 {
     public class ReservationTable : Entity, IAuditableEntity
     {
-        private ReservationTable()
+        public ReservationTable(long reservationId, long tableId)
         {
-        }
-
-        internal ReservationTable(Table table)
-        {
-            DomainValidation<Table>.Ensure(table, nameof(table)).IsNotNull();
+            ReservationId = reservationId;
+            TableId = tableId;
         }
 
         public long ReservationId { get; private set; }

@@ -1,4 +1,5 @@
 using DineBook.Domain.Entities;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Configuration
 {

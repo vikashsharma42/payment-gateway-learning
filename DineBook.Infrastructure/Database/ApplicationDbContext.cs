@@ -46,8 +46,6 @@ namespace DineBook.Infrastructure.Database
 
         public DbSet<ClientScriptError> ClientScriptErrors { get; set; }
 
-        public DbSet<OutboxMessage> OutboxMessages { get; set; }
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             var assembly = typeof(ApplicationDbContext).Assembly;

@@ -1,4 +1,4 @@
-namespace DineBook.Domain.Entities
+﻿namespace DineBook.Domain.Helpers
 {
     public sealed record ReservationPolicy(
         int MinNoticeMinutes,

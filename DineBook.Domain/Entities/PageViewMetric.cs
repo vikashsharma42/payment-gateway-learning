@@ -18,8 +18,7 @@ namespace DineBook.Domain.Entities
             double? cls,
             double? fcp,
             double? ttfb,
-            double? navigationMs,
-            DateTime occurredAt)
+            double? navigationMs)
         {
             Route = Clip(route, 200, "unknown");
             DeviceClass = Clip(deviceClass, 10, "other");
@@ -30,7 +29,7 @@ namespace DineBook.Domain.Entities
             Fcp = fcp;
             Ttfb = ttfb;
             NavigationMs = navigationMs;
-            OccurredAt = occurredAt;
+            OccurredAt = DateTime.UtcNow;
         }
 
         public string Route { get; private set; }

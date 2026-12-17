@@ -1,3 +1,4 @@
+﻿using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.Validation;
@@ -5,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DineBook.Domain.Entities
+namespace DineBook.Domain.Helpers
 {
     public sealed record TableSizeOption(int Seats, decimal MinimumFoodOrder);
 

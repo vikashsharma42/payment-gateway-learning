@@ -48,7 +48,7 @@ namespace DineBook.Domain.Entities
                 DomainValidation<bool>.Ensure(restaurantId is not null && restaurantId > 0).IsTrue("Choose the restaurant for this user.");
             }
 
-            Email = NormalizeEmail(email);
+            Email = email.Trim().ToLowerInvariant();
             PasswordHash = passwordHash.Trim();
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
@@ -94,7 +94,6 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<string>.Ensure(firstName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(lastName).IsNotNullOrWhiteSpace().HasMaxLength(100);
-
             DomainValidation<bool>.Ensure(Enum.IsDefined(countryCode)).IsTrue("Choose your country.");
 
             var normalizedPhone = NormalizePhone(phone);
@@ -121,12 +120,8 @@ namespace DineBook.Domain.Entities
         public void AddReservation(Reservation reservation)
         {
             DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
-
             _reservations.Add(reservation);
         }
-
-        public static string NormalizeEmail(string email) =>
-            (email ?? string.Empty).Trim().ToLowerInvariant();
 
         public static string NormalizePhone(string phone) =>
             new string((phone ?? string.Empty).Where(char.IsDigit).ToArray());

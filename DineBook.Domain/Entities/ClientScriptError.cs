@@ -9,12 +9,12 @@ namespace DineBook.Domain.Entities
         {
         }
 
-        public ClientScriptError(string route, string message, string source, DateTime occurredAt)
+        public ClientScriptError(string route, string message, string source)
         {
             Route = string.IsNullOrEmpty(route) ? "unknown" : route.Length <= 200 ? route : route[..200];
             Message = string.IsNullOrEmpty(message) ? "(no message)" : message.Length <= 300 ? message : message[..300];
             Source = string.IsNullOrEmpty(source) ? null : source.Length <= 200 ? source : source[..200];
-            OccurredAt = occurredAt;
+            OccurredAt = DateTime.UtcNow;
         }
 
         public string Route { get; private set; }

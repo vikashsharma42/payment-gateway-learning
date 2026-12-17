@@ -40,8 +40,7 @@ namespace DineBook.Application.Services
                 path,
                 (subject ?? string.Empty).Trim().ToLowerInvariant(),
                 detail,
-                blocked,
-                DateTimeOffset.UtcNow));
+                blocked));
 
             await _db.SaveChangesAsync(ct);
         }

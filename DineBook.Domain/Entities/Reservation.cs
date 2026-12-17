@@ -9,10 +9,6 @@ namespace DineBook.Domain.Entities
 {
     public class Reservation : Entity, IAuditableEntity
     {
-        private Reservation()
-        {
-        }
-
         public Reservation(
             string code,
             ApplicationUser customer,
@@ -30,26 +26,24 @@ namespace DineBook.Domain.Entities
             DomainValidation<ApplicationUser>.Ensure(customer, nameof(customer)).IsNotNull();
             DomainValidation<bool>.Ensure(customer.Role == UserRole.Customer).IsTrue("Only customers can book a table.");
             DomainValidation<bool>.Ensure(customer.IsActive).IsTrue("This account is inactive.");
-            DomainValidation<long>.Ensure(customer.Id, nameof(customer)).IsGreaterThan(0, "Save the customer details before booking.");
-
-            DomainValidation<string>.Ensure(code).HasLength(8, "Booking code must be 8 characters.");
-            DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
-            DomainValidation<int>.Ensure(durationMinutes).IsGreaterThanOrEqualTo(30, "A booking must last at least 30 minutes.");
-            DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests)).HasMaxLength(200, "Special requests can be at most 200 characters.");
+            DomainValidation<long>.Ensure(customer.Id, nameof(customer)).IsGreaterThan(0);
+            DomainValidation<string>.Ensure(code).HasLength(8);
+            DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1);
+            DomainValidation<int>.Ensure(durationMinutes).IsGreaterThanOrEqualTo(30);
+            DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests)).HasMaxLength(200);
             DomainValidation<bool>.Ensure(Enum.IsDefined(kind)).IsTrue("Unrecognised booking type.");
-
-            DomainValidation<decimal>.Ensure(depositAmount).IsGreaterThanOrEqualTo(0m, "The booking deposit cannot be negative.");
-            DomainValidation<decimal>.Ensure(cancellationCharge).IsGreaterThanOrEqualTo(0m, "The cancellation charge cannot be negative.");
-            DomainValidation<decimal>.Ensure(cancellationCharge).IsLessThanOrEqualTo(depositAmount, "The cancellation charge cannot be more than the booking deposit.");
-            DomainValidation<int>.Ensure(changeCutoffHours).IsGreaterThan(0, "The change cutoff must be at least 1 hour.");
-            DomainValidation<int>.Ensure(depositWindowMinutes).IsGreaterThan(0, "The deposit window must be at least 1 minute.");
-            DomainValidation<int>.Ensure(maxDepositRetries).IsGreaterThanOrEqualTo(0, "Deposit retries cannot be negative.");
+            DomainValidation<decimal>.Ensure(depositAmount).IsGreaterThanOrEqualTo(0m);
+            DomainValidation<decimal>.Ensure(cancellationCharge).IsGreaterThanOrEqualTo(0m);
+            DomainValidation<decimal>.Ensure(cancellationCharge).IsLessThanOrEqualTo(depositAmount);
+            DomainValidation<int>.Ensure(changeCutoffHours).IsGreaterThan(0);
+            DomainValidation<int>.Ensure(depositWindowMinutes).IsGreaterThan(0);
+            DomainValidation<int>.Ensure(maxDepositRetries).IsGreaterThanOrEqualTo(0);
 
             Code = code;
             Guests = guests;
             StartsAt = startsAt;
             DurationMinutes = durationMinutes;
-            SpecialRequests = (specialRequests ?? string.Empty).Trim();
+            SpecialRequests = specialRequests?.Trim();
             Kind = kind;
             DepositAmount = depositAmount;
             CancellationCharge = cancellationCharge;
@@ -79,7 +73,7 @@ namespace DineBook.Domain.Entities
 
         public decimal MinimumFoodOrder { get; private set; }
 
-        public decimal FoodOrderMinimum => System.Math.Max(MinimumFoodOrder, DepositAmount);
+        public decimal FoodOrderMinimum => Math.Max(MinimumFoodOrder, DepositAmount);
 
         public string Code { get; private set; }
 
@@ -99,16 +93,9 @@ namespace DineBook.Domain.Entities
 
         public DateTime EndsAt => StartsAt.AddMinutes(DurationMinutes);
 
-        public string CustomerEmail => Customer?.Email;
-
         public bool IsAwaitingDeposit => Status == ReservationStatus.PendingPayment;
 
         public DateTime ChangeDeadline => StartsAt - TimeSpan.FromHours(ChangeCutoffHours);
-
-        public IEnumerable<long> HeldTableIds => _heldTables.Select(h => h.TableId);
-
-        private string CutoffMessage =>
-            $"Changes and cancellations close {ChangeCutoffHours} hours before your booking starts. Please call the restaurant for help.";
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -124,8 +111,9 @@ namespace DineBook.Domain.Entities
 
         public virtual Table Table { get; private set; }
 
-        private readonly List<ReservationTable> _heldTables = [];
-        public virtual IReadOnlyCollection<ReservationTable> HeldTables => _heldTables.AsReadOnly();
+        private readonly List<ReservationTable> _reservationTables = [];
+        public virtual IReadOnlyCollection<ReservationTable> HeldTables => _reservationTables.AsReadOnly();
+        public IEnumerable<long> HeldTableIds => _reservationTables.Select(h => h.TableId);
 
         private readonly List<Payment> _payments = [];
         public virtual IReadOnlyCollection<Payment> Payments => _payments.AsReadOnly();
@@ -138,15 +126,21 @@ namespace DineBook.Domain.Entities
 
         public void ChangeSpecialRequests(string specialRequests, DateTime nowLocal)
         {
-            EnsureCustomerCanChange(nowLocal);
-            DomainValidation<string>.Ensure(specialRequests ?? string.Empty, nameof(specialRequests)).HasMaxLength(200, "Special requests can be at most 200 characters.");
-
-            SpecialRequests = (specialRequests ?? string.Empty).Trim();
+            DomainValidation<string>.Ensure(specialRequests).HasMaxLength(200);
+            SpecialRequests = specialRequests.Trim();
         }
 
-        public void Seat() => MoveFrom(ReservationStatus.Confirmed, ReservationStatus.Seated, "Only confirmed reservations can be seated.");
+        public void Seat()
+        {
+            DomainValidation<ReservationStatus>.Ensure(Status).IsNotEqualTo(ReservationStatus.Seated);
+            Status = ReservationStatus.Seated;
+        }
 
-        public void Complete() => MoveFrom(ReservationStatus.Seated, ReservationStatus.Completed, "Only seated reservations can be completed.");
+        public void Complete()
+        {
+            DomainValidation<ReservationStatus>.Ensure(Status).IsNotEqualTo(ReservationStatus.Completed);
+            Status = ReservationStatus.Completed;
+        }
 
         public void MarkNoShow(DateTime nowLocal)
         {
@@ -184,34 +178,13 @@ namespace DineBook.Domain.Entities
         public void AddPayment(Payment payment)
         {
             DomainValidation<Payment>.Ensure(payment).IsNotNull();
-
             _payments.Add(payment);
         }
 
-        public void AddFoodOrder(Orders order, DateTime nowLocal)
+        public void AddFoodOrder(Orders order)
         {
             DomainValidation<Orders>.Ensure(order, "Order").IsNotNull();
-            DomainValidation<bool>.Ensure(AcceptsFoodOrders(nowLocal)).IsTrue("You can order food while your booking is active.");
-
             _foodOrders.Add(order);
-        }
-
-        internal void HoldTables(IReadOnlyList<Table> tables, decimal minimumFoodOrder)
-        {
-            DomainValidation<bool>.Ensure(tables.Count > 0).IsTrue("A booking needs at least one table.");
-            DomainValidation<decimal>.Ensure(minimumFoodOrder).IsGreaterThanOrEqualTo(0m, "A minimum food order cannot be negative.");
-
-            MinimumFoodOrder = minimumFoodOrder;
-
-            _heldTables.Clear();
-            foreach (var table in tables)
-            {
-                var reservationTable = new ReservationTable(table);
-                _heldTables.Add(reservationTable);
-                table.AddReservationTable(reservationTable);
-            }
-
-            tables[0].AddReservation(this);
         }
 
         public decimal RemainingFoodAmount(decimal foodAmount) => Math.Max(0m, FoodOrderMinimum - foodAmount);
@@ -219,23 +192,20 @@ namespace DineBook.Domain.Entities
         public bool CanCustomerChange(DateTime nowLocal) =>
             Status == ReservationStatus.Confirmed && nowLocal < ChangeDeadline;
 
-        public bool CanCustomerCancel(DateTime nowLocal) => IsAwaitingDeposit || IsAwaitingManagerConfirmation || CanCustomerChange(nowLocal);
+        public void EnsureCustomerCanChange(DateTime nowLocal) =>
+            DomainValidation<bool>.Ensure(CanCustomerChange(nowLocal)).IsTrue(CutoffMessage);
+
+        public bool CanCustomerCancel(DateTime nowLocal) => IsAwaitingDeposit || CanCustomerChange(nowLocal);
 
         public bool AcceptsFoodOrders(DateTime nowLocal) =>
             (Status == ReservationStatus.Confirmed || Status == ReservationStatus.Seated) && nowLocal < EndsAt;
 
-        public void EnsureFoodOrderMeetsMinimum(decimal foodAmount) =>
-            DomainValidation<decimal>.Ensure(foodAmount, nameof(foodAmount)).IsGreaterThanOrEqualTo(
-                FoodOrderMinimum,
-                $"Food orders at this table must total at least ₹{FoodOrderMinimum:0.##}. This order is ₹{foodAmount:0.##}, so add ₹{RemainingFoodAmount(foodAmount):0.##} more.");
-
-        public void EnsureCustomerCanChange(DateTime nowLocal) =>
-            DomainValidation<bool>.Ensure(CanCustomerChange(nowLocal)).IsTrue(CutoffMessage);
+        private string CutoffMessage =>
+            $"Changes and cancellations close {ChangeCutoffHours} hours before your booking starts. Please call the restaurant for help.";
 
         private void MoveFrom(ReservationStatus expected, ReservationStatus next, string message)
         {
             DomainValidation<ReservationStatus>.Ensure(Status).IsEqualTo(expected, message);
-
             Status = next;
         }
     }

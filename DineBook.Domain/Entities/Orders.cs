@@ -2,7 +2,6 @@ using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
-using DineBook.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +12,7 @@ namespace DineBook.Domain.Entities
     {
         public Orders()
         {
-            Status = OrderStatus.Placed;
+            Status = OrderStatus.Pending;
             OrderNo = OrderNumberHelper.Generate(DateTime.UtcNow);
             PublicId = Guid.NewGuid();
         }
@@ -28,8 +27,6 @@ namespace DineBook.Domain.Entities
 
         public string OrderNo { get; private set; }
 
-        public bool IsPaid => _payments.Any(p => p.Status == PaymentStatus.Paid);
-
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -37,6 +34,8 @@ namespace DineBook.Domain.Entities
         public DateTimeOffset UpdatedDateTime { get; set; }
 
         public string UpdatedBy { get; set; }
+
+        public bool IsPaid => _payments.Any(p => p.Status == PaymentStatus.Paid);
 
         public virtual Reservation Reservation { get; private set; }
 
@@ -48,43 +47,34 @@ namespace DineBook.Domain.Entities
         private readonly List<Payment> _payments = [];
         public IReadOnlyCollection<Payment> Payments => _payments.AsReadOnly();
 
-        public void MarkServed() => MoveFrom(OrderStatus.Placed, OrderStatus.Served, "Only placed orders can be served.");
+        public void MarkServed()
+        {
+            DomainValidation<OrderStatus>.Ensure(Status).IsEqualTo(OrderStatus.Placed);
+            Status = OrderStatus.Served;
+        }
 
+        public void MarkPlaced()
+        {
+            DomainValidation<OrderStatus>.Ensure(Status).IsEqualTo(OrderStatus.Pending);
+            Status = OrderStatus.Placed;
+        }
         public void Cancel()
         {
             DomainValidation<bool>.Ensure(IsPaid).IsFalse("A paid order cannot be cancelled.");
-
-            MoveFrom(OrderStatus.Placed, OrderStatus.Cancelled, "Only placed orders can be cancelled.");
+            DomainValidation<OrderStatus>.Ensure(Status).IsNotEqualTo(OrderStatus.Served);
+            Status = OrderStatus.Cancelled;
         }
 
         public void AddPayment(Payment payment)
         {
             DomainValidation<Payment>.Ensure(payment).IsNotNull();
-
             _payments.Add(payment);
         }
 
         public void AddOrderItem(OrderItem orderItem)
         {
             DomainValidation<OrderItem>.Ensure(orderItem).IsNotNull();
-
             _items.Add(orderItem);
-        }
-
-        public Money Total() => _items.Aggregate(Money.Zero(), (sum, item) => sum.Add(item.LineTotal()));
-
-        public Bill BillFor(Restaurant restaurant)
-        {
-            DomainValidation<Restaurant>.Ensure(restaurant, "Restaurant").IsNotNull();
-
-            return restaurant.CalculateBill(Total());
-        }
-
-        private void MoveFrom(OrderStatus expected, OrderStatus next, string message)
-        {
-            DomainValidation<OrderStatus>.Ensure(Status).IsEqualTo(expected, message);
-
-            Status = next;
         }
     }
 }

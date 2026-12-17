@@ -10,21 +10,13 @@ namespace DineBook.Domain.Entities
     {
         public const string PlaceholderImageUrl = "/img/dishes/default.webp";
 
-        private MenuItem()
-        {
-        }
-
-        public MenuItem(string name, string description, decimal price, string imageUrl = null)
+        public MenuItem(string name, string description, decimal price)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
-            EnsurePrice(price);
 
             Name = name.Trim();
             Description = (description ?? string.Empty).Trim();
-            Price = Money.Create(price);
-            Category = string.Empty;
-            ImageUrl = NormalizeImage(imageUrl);
             IsAvailable = true;
         }
 
@@ -37,10 +29,6 @@ namespace DineBook.Domain.Entities
         public string Name { get; private set; }
 
         public string Description { get; private set; }
-
-        public string Category { get; private set; }
-
-        public string DisplayCategory => string.IsNullOrWhiteSpace(Category) ? "Other" : Category;
 
         public Money Price { get; private set; }
 
@@ -65,9 +53,7 @@ namespace DineBook.Domain.Entities
         private readonly List<OrderItem> _orderItems = [];
         public virtual IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
 
-        internal void SetCategoryName(string categoryName) => Category = categoryName;
-
-        public void UpdateDetails(string name, string description)
+        public void Update(string name, string description)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
@@ -76,14 +62,17 @@ namespace DineBook.Domain.Entities
             Description = (description ?? string.Empty).Trim();
         }
 
-        public void ChangePrice(decimal price)
+        public void UpdatePrice(Money money)
         {
-            EnsurePrice(price);
-
-            Price = Money.Create(price);
+            DomainValidation<Money>.Ensure(money).IsNotNull();
+            Price = money;
         }
 
-        public void ChangeImage(string imageUrl) => ImageUrl = NormalizeImage(imageUrl);
+        public void UpdateLogoStoragePath(string imageStoragePath)
+        {
+            DomainValidation<string>.Ensure(imageStoragePath).IsNotNullOrEmpty().HasMaxLength(100);
+            ImageUrl = imageStoragePath;
+        }
 
         public void SetAvailability(bool available)
         {
@@ -93,26 +82,7 @@ namespace DineBook.Domain.Entities
         public void AddOrderItem(OrderItem orderItem)
         {
             DomainValidation<OrderItem>.Ensure(orderItem).IsNotNull();
-
             _orderItems.Add(orderItem);
-        }
-
-        private static string NormalizeImage(string imageUrl)
-        {
-            var value = (imageUrl ?? string.Empty).Trim();
-            DomainValidation<string>.Ensure(value, nameof(imageUrl)).HasMaxLength(100);
-
-            return value.Length == 0 ? PlaceholderImageUrl : value;
-        }
-
-        private static void EnsurePrice(decimal price)
-        {
-            DomainValidation<decimal>.Ensure(price)
-                .IsGreaterThan(0m, "Price must be greater than zero and at most 100000.")
-                .IsLessThanOrEqualTo(100000m, "Price must be greater than zero and at most 100000.");
-
-            DomainValidation<bool>.Ensure(price == decimal.Round(price, 2, MidpointRounding.AwayFromZero))
-                .IsTrue("Price can have at most 2 decimal places.");
         }
     }
 }

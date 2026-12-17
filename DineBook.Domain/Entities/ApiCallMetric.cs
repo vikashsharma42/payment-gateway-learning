@@ -5,11 +5,7 @@ namespace DineBook.Domain.Entities
 {
     public class ApiCallMetric : Entity
     {
-        private ApiCallMetric()
-        {
-        }
-
-        public ApiCallMetric(string endpoint, string handler, string method, int statusCode, double durationMs, DateTime occurredAt)
+        public ApiCallMetric(string endpoint, string handler, string method, int statusCode, double durationMs)
         {
             Endpoint = Clip(endpoint, 200, "unknown");
             Handler = string.IsNullOrEmpty(handler) ? null : Clip(handler, 60, string.Empty);
@@ -17,7 +13,7 @@ namespace DineBook.Domain.Entities
             StatusCode = statusCode;
             DurationMs = durationMs;
             Failed = statusCode == 0 || statusCode >= 400;
-            OccurredAt = occurredAt;
+            OccurredAt = DateTime.UtcNow;
         }
 
         public string Endpoint { get; private set; }

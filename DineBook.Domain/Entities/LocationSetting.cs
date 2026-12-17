@@ -1,25 +1,14 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
     public class LocationSetting : Entity, IAuditableEntity
     {
-        private LocationSetting()
-        {
-        }
-
-        internal LocationSetting(LocationBookingPolicy policy)
-        {
-            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
-
-            Apply(policy);
-        }
-
         public long LocationId { get; private set; }
 
         public int MaxGuestsPerBooking { get; private set; }
@@ -58,46 +47,15 @@ namespace DineBook.Domain.Entities
         private readonly List<LocationDepositRule> _depositRules = [];
         public virtual IReadOnlyCollection<LocationDepositRule> DepositRules => _depositRules.AsReadOnly();
 
-        internal void Apply(LocationBookingPolicy policy)
+        public void AddLocationTableSize(LocationTableSize locationTableSize)
         {
-            MaxGuestsPerBooking = policy.MaxGuestsPerBooking;
-            FamilyPartyMinGuests = policy.FamilyPartyMinGuests;
-            MaxPartyGuests = policy.MaxPartyGuests;
-            PrivateDiningMinSeats = policy.PrivateDiningMinSeats;
-            PrivateDiningMaxSeats = policy.PrivateDiningMaxSeats;
-            MaxCombinedTables = policy.MaxCombinedTables;
-            PrivateDiningMinimumFoodOrder = policy.PrivateDiningMinimumFoodOrder;
-            ChangeCutoffHours = policy.ChangeCutoffHours;
-            DepositWindowMinutes = policy.DepositWindowMinutes;
-            MaxDepositRetries = policy.MaxDepositRetries;
-
-            _tableSizes.Clear();
-            foreach (var size in policy.TableSizes)
-            {
-                _tableSizes.Add(new LocationTableSize(size.Seats, size.MinimumFoodOrder));
-            }
-
-            _depositRules.Clear();
-            foreach (var rule in policy.DepositRules)
-            {
-                _depositRules.Add(new LocationDepositRule(rule));
-            }
+            _tableSizes.Add(locationTableSize);
         }
 
-        public LocationBookingPolicy ToPolicy() =>
-            LocationBookingPolicy.Create(
-                MaxGuestsPerBooking,
-                FamilyPartyMinGuests,
-                MaxPartyGuests,
-                PrivateDiningMinSeats,
-                PrivateDiningMaxSeats,
-                MaxCombinedTables,
-                PrivateDiningMinimumFoodOrder,
-                _tableSizes.Select(t => new TableSizeOption(t.Seats, t.MinimumFoodOrder)),
-                _depositRules.Select(r => new DepositRuleOption(r.Kind, r.MinGuests, r.MaxGuests, r.BaseAmount, r.AdvancePercent, r.CancellationPercent)),
-                ChangeCutoffHours,
-                DepositWindowMinutes,
-                MaxDepositRetries);
+        public void AddLocationDepositRule(LocationDepositRule locationDepositRule)
+        {
+            _depositRules.Add(locationDepositRule);
+        }
     }
 
     public class LocationTableSize : Entity, IAuditableEntity
@@ -109,8 +67,7 @@ namespace DineBook.Domain.Entities
         internal LocationTableSize(int seats, decimal minimumFoodOrder)
         {
             DomainValidation<int>.Ensure(seats).IsGreaterThan(0, "Table sizes must be at least 1 guest.");
-            DomainValidation<decimal>.Ensure(minimumFoodOrder).IsGreaterThanOrEqualTo(0m, "A minimum food order cannot be negative.");
-
+            DomainValidation<decimal>.Ensure(minimumFoodOrder).IsGreaterThanOrEqualTo(0m);
             Seats = seats;
             MinimumFoodOrder = minimumFoodOrder;
         }
@@ -171,8 +128,6 @@ namespace DineBook.Domain.Entities
         public DateTimeOffset UpdatedDateTime { get; set; }
 
         public string UpdatedBy { get; set; }
-
-        public virtual Location Location { get; private set; }
 
         public virtual LocationSetting LocationSetting { get; private set; }
     }

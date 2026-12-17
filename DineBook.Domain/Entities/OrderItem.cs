@@ -7,20 +7,15 @@ namespace DineBook.Domain.Entities
 {
     public class OrderItem : Entity, IAuditableEntity
     {
-        public const int MaxQuantityPerItem = 20;
+        public const int MaxQuantityPerItem = 30;
 
         private OrderItem()
         {
         }
 
-        public OrderItem(string itemName, Money unitPrice, int quantity, string imageUrl = null, string categoryName = null)
+        public OrderItem(int quantity)
         {
-            DomainValidation<string>.Ensure(itemName, "Item name").IsNotNullOrWhiteSpace();
-            DomainValidation<Money>.Ensure(unitPrice, "Unit price").IsNotNull();
-            DomainValidation<decimal>.Ensure(unitPrice.Amount, "Unit price").IsGreaterThan(0);
-            DomainValidation<int>.Ensure(quantity).IsBetween(1, MaxQuantityPerItem, $"Quantity for {itemName} must be between 1 and {MaxQuantityPerItem}.");
-
-            UnitPrice = unitPrice;
+            DomainValidation<int>.Ensure(quantity).IsBetween(1, MaxQuantityPerItem);
             Quantity = quantity;
         }
 
@@ -44,12 +39,16 @@ namespace DineBook.Domain.Entities
 
         public virtual MenuItem MenuItem { get; private set; }
 
+        public void UpdatePrice(Money money)
+        {
+            DomainValidation<Money>.Ensure(money).IsNotNull();
+            UnitPrice = money;
+        }
+
         public void IncreaseQuantity(int units)
         {
             DomainValidation<int>.Ensure(units).IsGreaterThanOrEqualTo(1);
             Quantity = Quantity + units;
         }
-
-        public Money LineTotal() => UnitPrice.Multiply(Quantity);
     }
 }

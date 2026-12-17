@@ -19,8 +19,7 @@ namespace DineBook.Domain.Entities
             string path,
             string subject,
             string detail,
-            bool blocked,
-            DateTimeOffset occurredAt)
+            bool blocked)
         {
             Kind = kind;
             Points = RiskScoring.PointsFor(kind);
@@ -31,7 +30,7 @@ namespace DineBook.Domain.Entities
             Subject = Clip(subject, 254, string.Empty);
             Detail = Clip(detail, 500, string.Empty);
             Blocked = blocked;
-            OccurredAt = occurredAt;
+            OccurredAt = DateTimeOffset.UtcNow;
         }
 
         public SecurityEventKind Kind { get; private set; }

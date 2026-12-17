@@ -51,7 +51,6 @@ namespace DineBook.Web
         {
             // Razor Pages. Everything under /Admin needs the admin role, except sign-in and sign-out.
             services.AddHostedService<SecurityLogCleanupService>();
-            services.AddHostedService<EmailOutboxSenderService>();
             services.AddHostedService<RefundRetryService>();
             services.AddHostedService<PaymentReconcileService>();
             services.AddRazorPages(options =>

@@ -1,5 +1,6 @@
 using DineBook.Domain.Entities;
 using System.ComponentModel.DataAnnotations;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Web.Dtos
 {

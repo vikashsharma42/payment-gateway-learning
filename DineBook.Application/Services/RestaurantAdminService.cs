@@ -13,6 +13,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services
 {
@@ -469,7 +470,7 @@ namespace DineBook.Application.Services
                     && string.Equals(c.Name, newName, System.StringComparison.OrdinalIgnoreCase)))
                 throw new DomainException("This location already has a category with this name.");
 
-            category.Rename(newName);
+            category.Update(newName);
             await _db.SaveChangesAsync(ct);
         }
 

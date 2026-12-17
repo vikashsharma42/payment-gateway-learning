@@ -1,13 +1,12 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
-using DineBook.Domain.Events;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
 
 namespace DineBook.Domain.Entities
 {
-    public class Payment : AggregateRoot, IAuditableEntity
+    public class Payment : Entity, IAuditableEntity
     {
         private Payment()
         {
@@ -34,12 +33,10 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(customerEmail).IsNotNullOrWhiteSpace();
 
             PublicId = Guid.NewGuid();
-            Amount = amount;
             AdvanceApplied = advanceApplied;
             GatewayOrderId = gatewayOrderId.Trim();
             PaymentSessionId = (paymentSessionId ?? string.Empty).Trim();
             IdempotencyKey = idempotencyKey.Trim();
-            CustomerEmail = customerEmail.Trim();
             Status = PaymentStatus.Pending;
         }
 
@@ -58,11 +55,9 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(customerEmail).IsNotNullOrWhiteSpace();
 
             PublicId = Guid.NewGuid();
-            Amount = amount;
             GatewayOrderId = gatewayOrderId.Trim();
             PaymentSessionId = (paymentSessionId ?? string.Empty).Trim();
             IdempotencyKey = idempotencyKey.Trim();
-            CustomerEmail = customerEmail.Trim();
             Status = PaymentStatus.Pending;
         }
 
@@ -203,15 +198,6 @@ namespace DineBook.Domain.Entities
             PaymentSessionId = paymentSessionId.Trim();
         }
 
-        public void UseGatewayEnvironment(string environment)
-        {
-            DomainValidation<bool>.Ensure(environment is Restaurant.SandboxEnvironment or Restaurant.ProductionEnvironment)
-                .IsTrue("Cashfree environment must be sandbox or production.");
-            DomainValidation<bool>.Ensure(GatewayEnvironment is null).IsTrue("This payment already has an environment.");
-
-            GatewayEnvironment = environment;
-        }
-
         public void RecordRefundRequest(string refundId)
         {
             DomainValidation<string>.Ensure(refundId).IsNotNullOrWhiteSpace();
@@ -241,7 +227,6 @@ namespace DineBook.Domain.Entities
 
             Status = PaymentStatus.Paid;
             PaidDateTime = DateTimeOffset.UtcNow;
-            AddDomainEvent(new PaymentPaidEvent(Id, GatewayOrderId, CustomerEmail, Amount.Amount, DateTimeOffset.UtcNow));
             return true;
         }
 

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services
 {
@@ -30,7 +31,6 @@ namespace DineBook.Application.Services
         private readonly DiningOptions _options;
         private readonly TimeZoneInfo _zone;
         private readonly IEmailService _email;
-        private readonly IEmailOutbox _outbox;
         private readonly ILogger<ReservationService> _logger;
         private readonly Dictionary<string, Restaurant> _restaurantsBySlug = new(StringComparer.OrdinalIgnoreCase);
 
@@ -38,15 +38,26 @@ namespace DineBook.Application.Services
             ApplicationDbContext db,
             IOptions<DiningOptions> options,
             IEmailService email,
-            IEmailOutbox outbox,
-            ILogger<ReservationService> logger)
+                        ILogger<ReservationService> logger)
         {
             _db = db;
-            _outbox = outbox;
             _options = options.Value;
             _zone = TimeZoneInfo.FindSystemTimeZoneById(_options.TimeZoneId);
             _email = email;
             _logger = logger;
+        }
+
+        // Sends an email right after the change is saved. A failed email is logged and never undoes the change.
+        private async Task SendEmailAsync(BaseEmailModel model, CancellationToken ct)
+        {
+            try
+            {
+                await _email.SendAsync(model, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Email {EmailType} could not be sent", model.GetType().Name);
+            }
         }
 
         public DateTime LocalNow() => TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _zone).DateTime;
@@ -313,7 +324,7 @@ namespace DineBook.Application.Services
                 // The confirmation is written in the same save as the booking; the outbox job sends it
                 if (newReservation.Status == ReservationStatus.Confirmed)
                 {
-                    await _outbox.EnqueueAsync(
+                    await SendEmailAsync(
                         new ReservationConfirmedEmailModel(
                             newReservation.CustomerEmail,
                             newReservation.CustomerName,
@@ -412,7 +423,7 @@ namespace DineBook.Application.Services
             if (wasConfirmed)
             {
                 // The restaurant is loaded with the booking (see CancelOwnBookingAsync), so no extra query
-                await _outbox.EnqueueAsync(
+                await SendEmailAsync(
                     new ReservationCancelledEmailModel(
                         reservation.CustomerEmail,
                         reservation.CustomerName,
@@ -593,7 +604,7 @@ namespace DineBook.Application.Services
             var reservation = await LoadPartyRequestAsync(restaurantId, reservationId, ct);
             reservation.ConfirmRequest();
 
-            await _outbox.EnqueueAsync(
+            await SendEmailAsync(
                 new ReservationConfirmedEmailModel(
                     reservation.CustomerEmail,
                     reservation.CustomerName,
@@ -611,7 +622,7 @@ namespace DineBook.Application.Services
             var reservation = await LoadPartyRequestAsync(restaurantId, reservationId, ct);
             reservation.CancelRequest();
 
-            await _outbox.EnqueueAsync(
+            await SendEmailAsync(
                 new ReservationCancelledEmailModel(
                     reservation.CustomerEmail,
                     reservation.CustomerName,

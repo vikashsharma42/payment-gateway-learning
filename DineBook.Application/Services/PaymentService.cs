@@ -23,6 +23,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services
 {
@@ -36,9 +37,7 @@ namespace DineBook.Application.Services
         private readonly ApplicationDbContext _db;
         private readonly IPaymentGateway _gateway;
         private readonly IPaymentSecretProtector _secrets;
-        private readonly IEmailOutbox _outbox;
         private readonly IEmailService _email;
-        private readonly IDomainEventDispatcher _events;
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
@@ -46,19 +45,28 @@ namespace DineBook.Application.Services
             IPaymentGateway gateway,
             IPaymentSecretProtector secrets,
             IEmailService email,
-            IEmailOutbox outbox,
-            IDomainEventDispatcher events,
-            IOptions<DiningOptions> options,
+                                    IOptions<DiningOptions> options,
             ILogger<PaymentService> logger)
         {
             _db = db;
-            _outbox = outbox;
             _orderSessionLifetime = TimeSpan.FromMinutes(options.Value.PaymentSessionMinutes);
             _gateway = gateway;
             _secrets = secrets;
             _email = email;
-            _events = events;
             _logger = logger;
+        }
+
+        // Sends an email right after the change is saved. A failed email is logged and never undoes the change.
+        private async Task SendEmailAsync(BaseEmailModel model, CancellationToken ct)
+        {
+            try
+            {
+                await _email.SendAsync(model, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Email {EmailType} could not be sent", model.GetType().Name);
+            }
         }
 
         // Deposit attempts that failed only because the payment provider did not answer are not counted against the
@@ -348,7 +356,7 @@ namespace DineBook.Application.Services
                     return false; // already recorded by another request
 
                 deposit.RecordPartialRefund(refundable);
-                await _outbox.EnqueueAsync(new RefundIssuedEmailModel(deposit.CustomerEmail, deposit.GatewayOrderId, refundable), ct);
+                await SendEmailAsync(new RefundIssuedEmailModel(deposit.CustomerEmail, deposit.GatewayOrderId, refundable), ct);
                 await _db.SaveChangesAsync(ct);
                 return true;
             }, ct);
@@ -564,7 +572,6 @@ namespace DineBook.Application.Services
             _db.Payments.Add(payment);
             payment.MarkAsPaid();
             payment.RecordGatewayDetails(null, "Booking advance");
-            payment.ClearDomainEvents(); // no receipt for a settlement that needed no payment, as in CreateOrderAsync
             await _db.SaveChangesAsync(ct);
 
             _logger.LogInformation("Order {OrderId} settled from the booking advance ({Amount})", order.Id, credit);
@@ -922,7 +929,6 @@ namespace DineBook.Application.Services
 
             advancePayment.MarkAsPaid();
             advancePayment.RecordGatewayDetails(null, "Booking advance");
-            advancePayment.ClearDomainEvents();
             await _db.SaveChangesAsync(ct);
 
             _logger.LogInformation(
@@ -1264,15 +1270,9 @@ namespace DineBook.Application.Services
             await _db.Entry(payment).ReloadAsync(ct);
             payment.RecordPaidEvent();
             await ApplyGatewayDetailsAsync(payment, paid, ct);
-
-            // The receipt is written to the outbox in the same save as the Paid change, so it is never lost
-            // and is sent by the outbox job (with retries), not from here.
-            await _outbox.EnqueueAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
             await _db.SaveChangesAsync(ct);
+            await SendEmailAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", gatewayOrderId);
-
-            await _events.DispatchAsync(payment.DomainEvents, ct);
-            payment.ClearDomainEvents();
 
             await ConfirmPaidDepositAsync(payment, justPaid: true, ct);
             return true;
@@ -1300,7 +1300,6 @@ namespace DineBook.Application.Services
                 if (takesNoMore)
                 {
                     payment.MarkRefundPending(); // the money goes back, see below
-                    payment.ClearDomainEvents();
                 }
 
                 await _db.SaveChangesAsync(ct);
@@ -1328,12 +1327,9 @@ namespace DineBook.Application.Services
             }
 
             await ApplyGatewayDetailsAsync(payment, paid, ct);
-            await _outbox.EnqueueAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
             await _db.SaveChangesAsync(ct);
+            await SendEmailAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", payment.GatewayOrderId);
-
-            await _events.DispatchAsync(payment.DomainEvents, ct);
-            payment.ClearDomainEvents();
             return true;
         }
 
@@ -1458,7 +1454,7 @@ namespace DineBook.Application.Services
                 .Select(r => r.Name)
                 .FirstOrDefaultAsync(ct) ?? "your restaurant";
 
-            await _outbox.EnqueueAsync(
+            await SendEmailAsync(
                 new ReservationConfirmedEmailModel(booking.CustomerEmail, booking.CustomerName, restaurantName,
                     booking.Code, booking.StartsAt, booking.Guests),
                 ct);
@@ -1567,7 +1563,7 @@ namespace DineBook.Application.Services
             {
                 if (payment.MarkAsRefunded())
                 {
-                    await _outbox.EnqueueAsync(
+                    await SendEmailAsync(
                         new RefundIssuedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
                     await _db.SaveChangesAsync(ct);
                     _logger.LogInformation("Payment {GatewayOrderId} refunded (refund {RefundId})", gatewayOrderId, refundId);
