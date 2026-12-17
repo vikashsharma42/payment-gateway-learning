@@ -3,7 +3,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -141,6 +141,46 @@ namespace DineBook.Web.Pages.Admin.Users
         {
             Users = await _registration.GetUsersAsync(Query.Search, Query.Page, Query.PageSize, ct);
             Restaurants = await _reservations.GetRestaurantsAsync(ct);
+        }
+
+        public class StaffUserCreateDto
+        {
+            [Required(ErrorMessage = "First name is required.")]
+            [StringLength(100)]
+            [Display(Name = "First name")]
+            public string FirstName { get; set; }
+
+            [Required(ErrorMessage = "Last name is required.")]
+            [StringLength(100)]
+            [Display(Name = "Last name")]
+            public string LastName { get; set; }
+
+            [Required(ErrorMessage = "Email is required.")]
+            [EmailAddress(ErrorMessage = "Enter a valid email.")]
+            [StringLength(254)]
+            [Display(Name = "Email")]
+            public string Email { get; set; }
+
+            [Required(ErrorMessage = "Password is required.")]
+            [StringLength(128, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters.")]
+            [DataType(DataType.Password)]
+            [Display(Name = "Temporary password")]
+            public string Password { get; set; }
+
+            [Required(ErrorMessage = "Choose a role.")]
+            [Display(Name = "Role")]
+            public UserRole Role { get; set; } = UserRole.Staff;
+
+            // Required for Staff and Manager. Admins are not tied to a restaurant.
+            [Display(Name = "Restaurant")]
+            public long? RestaurantId { get; set; }
+        }
+
+        // Search box on the users list (?Search=...)
+        public class UserSearchQuery : PageQuery
+        {
+            [Display(Name = "Search")]
+            public string Search { get; set; }
         }
     }
 }

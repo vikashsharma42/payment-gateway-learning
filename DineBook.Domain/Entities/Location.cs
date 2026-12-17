@@ -80,6 +80,12 @@ namespace DineBook.Domain.Entities
 
         internal void Deactivate() => IsActive = false;
 
+        public void UpdateAddress(Address address)
+        {
+            DomainValidation<Address>.Ensure(address).IsNotNull();
+            Address = address;
+        }
+
         public void AddTable(Table table)
         {
             DomainValidation<Table>.Ensure(table).IsNotNull();

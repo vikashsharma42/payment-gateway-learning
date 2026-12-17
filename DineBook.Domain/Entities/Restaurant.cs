@@ -17,10 +17,6 @@ namespace DineBook.Domain.Entities
 
         public const decimal MaxSystemAccessFee = 500.00m;
 
-        private Restaurant()
-        {
-        }
-
         public Restaurant(
             string name,
             TimeOnly opensAt,
@@ -108,12 +104,6 @@ namespace DineBook.Domain.Entities
 
         private readonly List<Table> _tables = [];
         public virtual IReadOnlyCollection<Table> Tables => _tables.AsReadOnly();
-
-        private readonly List<MenuCategory> _menuCategories = [];
-        public virtual IReadOnlyCollection<MenuCategory> MenuCategories => _menuCategories.AsReadOnly();
-
-        private readonly List<MenuItem> _menuItems = [];
-        public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
 
         private readonly List<Orders> _orders = [];
         public virtual IReadOnlyCollection<Orders> Orders => _orders.AsReadOnly();
@@ -220,6 +210,21 @@ namespace DineBook.Domain.Entities
         public void MakeActive() => Activate();
 
         public void MakeInactive() => Deactivate();
+
+        public void AddLocation(Location location)
+        {
+            DomainValidation<Location>.Ensure(location).IsNotNull();
+            _locations.Add(location);
+        }
+
+        public void AddTable(Location location, Table table)
+        {
+            DomainValidation<Location>.Ensure(location).IsNotNull();
+            DomainValidation<Table>.Ensure(table).IsNotNull();
+
+            location.AddTable(table);
+            _tables.Add(table);
+        }
 
         public void AddOrder(Orders order)
         {

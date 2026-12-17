@@ -109,9 +109,9 @@
             <dl class="bd-facts">
                 <div><dt>Guests</dt><dd>@Model.Reservation.Guests</dd></div>
                 <div><dt>Table</dt><dd>@(Model.Reservation.Table?.Label ?? "To be assigned")</dd></div>
-                @if (!string.IsNullOrWhiteSpace(Model.Reservation.CustomerName))
+                @if (!string.IsNullOrWhiteSpace(Model.Reservation.Customer?.FullName))
                 {
-                    <div><dt>Name</dt><dd>@Model.Reservation.CustomerName</dd></div>
+                    <div><dt>Name</dt><dd>@Model.Reservation.Customer?.FullName</dd></div>
                 }
                 <div><dt>Booking code</dt><dd class="bd-code">@Model.Reservation.Code</dd></div>
             </dl>
@@ -239,7 +239,7 @@
     @* 4. Pre-order: menu on the left, a cart that stays in view on the right *@
     @if (Model.CanOrderFood && Model.Menu.Count > 0)
     {
-        var categories = Model.Menu.GroupBy(i => i.DisplayCategory).ToList();
+        var categories = Model.Menu.GroupBy(i => (i.MenuCategory?.Name ?? "Other")).ToList();
         var taxText = Model.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         var taxAttr = Model.Restaurant.TaxPercent.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var feeAttr = Model.Restaurant.SystemAccessFee.ToString(System.Globalization.CultureInfo.InvariantCulture);

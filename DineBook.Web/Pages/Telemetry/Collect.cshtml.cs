@@ -1,7 +1,6 @@
 using DineBook.Application.Configuration;
 using DineBook.Application.Services;
 using DineBook.Application.Services.Interface;
-using DineBook.Web.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -9,6 +8,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -82,7 +82,7 @@ namespace DineBook.Web.Pages.Telemetry
 
             try
             {
-                await _performance.RecordAsync(ToBatch(dto), DateTime.UtcNow, ct);
+                await _performance.RecordAsync(ToBatch(dto), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -169,5 +169,57 @@ namespace DineBook.Web.Pages.Telemetry
 
         private static string Cut(string value, int max) =>
             value is null ? null : value.Length > max ? value[..max] : value;
+
+        public class TelemetryBatchDto
+        {
+            public TelemetryPageDto Page { get; set; }
+
+            public IReadOnlyList<TelemetryApiDto> Api { get; set; }
+
+            public IReadOnlyList<TelemetryErrorDto> Errors { get; set; }
+        }
+
+        public class TelemetryPageDto
+        {
+            public string Route { get; set; }
+
+            public string Device { get; set; }
+
+            public string Navigation { get; set; }
+
+            public double? Lcp { get; set; }
+
+            public double? Inp { get; set; }
+
+            public double? Cls { get; set; }
+
+            public double? Fcp { get; set; }
+
+            public double? Ttfb { get; set; }
+
+            public double? NavigationMs { get; set; }
+        }
+
+        public class TelemetryApiDto
+        {
+            public string Endpoint { get; set; }
+
+            public string Handler { get; set; }
+
+            public string Method { get; set; }
+
+            public int? Status { get; set; }
+
+            public double? DurationMs { get; set; }
+        }
+
+        public class TelemetryErrorDto
+        {
+            public string Route { get; set; }
+
+            public string Message { get; set; }
+
+            public string Source { get; set; }
+        }
     }
 }

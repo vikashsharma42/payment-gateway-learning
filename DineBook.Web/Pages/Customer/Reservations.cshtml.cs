@@ -146,9 +146,6 @@ namespace DineBook.Web.Pages.Customer
                 || booking.Status == ReservationStatus.PendingPayment || booking.Status == ReservationStatus.AwaitingManagerConfirmation)
             && booking.EndsAt > _reservations.LocalNow();
 
-        // The restaurant location slug for the links of this booking
-        public string LocationSlugFor(Reservation booking) => booking.Restaurant?.LocationSlugFor(booking) ?? string.Empty;
-
         // The bill line of one order (same totals the checkout charges)
         public ReservationOrderBill LineFor(ReservationBill bill, Orders order) =>
             bill.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId);

@@ -3,7 +3,7 @@ using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -12,6 +12,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using DineBook.Domain.Helpers;
+using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
@@ -379,8 +380,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 Cuisines = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Cuisines)),
                 Amenities = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Amenities)),
                 CashfreeEnvironment = r.CashfreeEnvironment ?? "sandbox",
-                CashfreeSandboxAppId = r.CashfreeSandboxAppId,
-                CashfreeProductionAppId = r.CashfreeProductionAppId,
+                CashfreeSandboxAppId = r.SandboxAppId,
+                CashfreeProductionAppId = r.ProductionAppId,
 
                 LocationName = location?.Name,
                 LocationPhone = WithoutIndianCode(location?.Phone),
@@ -474,6 +475,97 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 ? Array.Empty<MenuCategory>()
                 : await _admin.GetMenuCategoriesAsync(Id, SelectedLocation.Id, ct);
             return true;
+        }
+
+        public class NewLocationDto
+        {
+            [Required(ErrorMessage = "Location name is required.")]
+            [StringLength(100)]
+            [Display(Name = "Name")]
+            public string Name { get; set; }
+
+            [Required(ErrorMessage = "Street is required.")]
+            [StringLength(200)]
+            [Display(Name = "Street")]
+            public string Street { get; set; }
+
+            [Required(ErrorMessage = "City is required.")]
+            [StringLength(100)]
+            [Display(Name = "City")]
+            public string City { get; set; }
+
+            [Required(ErrorMessage = "State is required.")]
+            [StringLength(100)]
+            [Display(Name = "State")]
+            public string State { get; set; }
+
+            [Required(ErrorMessage = "Country is required.")]
+            [StringLength(100)]
+            [Display(Name = "Country")]
+            public string Country { get; set; } = "India";
+
+            [Required(ErrorMessage = "Zip code is required.")]
+            [StringLength(20)]
+            [Display(Name = "Zip code")]
+            public string ZipCode { get; set; }
+
+            [StringLength(15)]
+            [Display(Name = "Phone (optional)")]
+            public string Phone { get; set; }
+
+            [Required(ErrorMessage = "Location email is required.")]
+            [EmailAddress(ErrorMessage = "Enter a valid location email.")]
+            [StringLength(254)]
+            [Display(Name = "Email")]
+            public string Email { get; set; }
+
+            public LocationSettingsDto Settings { get; set; } = new();
+        }
+
+        // Add-menu-item form on the restaurant admin page
+        public class NewMenuItemDto
+        {
+            [Required(ErrorMessage = "Item name is required.")]
+            [StringLength(100)]
+            [Display(Name = "Name")]
+            public string ItemName { get; set; }
+
+            [StringLength(300)]
+            [Display(Name = "Description")]
+            public string ItemDescription { get; set; }
+
+            // Optional: a dish without a category is listed under "Other"
+            [StringLength(50)]
+            [Display(Name = "Category (optional)")]
+            public string ItemCategory { get; set; }
+
+            [Range(0.01, 100000, ErrorMessage = "Price must be between 0.01 and 100000.")]
+            [Display(Name = "Price")]
+            public decimal ItemPrice { get; set; }
+        }
+
+        // Add-table form on the restaurant admin page
+        public class NewTableDto
+        {
+            [Required(ErrorMessage = "Table label is required.")]
+            [StringLength(20)]
+            [Display(Name = "Table label")]
+            public string TableLabel { get; set; }
+
+            [Range(1, int.MaxValue, ErrorMessage = "Seats must be at least 1.")]
+            [Display(Name = "Seats")]
+            public int TableCapacity { get; set; } = 2;
+        }
+
+    public class RestaurantChargesDto
+        {
+            [Range(0, 100, ErrorMessage = "GST must be between 0 and 100 percent.")]
+            [Display(Name = "GST (percent)")]
+            public decimal TaxPercent { get; set; }
+
+            [Range(0, 10000, ErrorMessage = "The access fee must be between 0 and 10,000.")]
+            [Display(Name = "System access fee per order")]
+            public decimal SystemAccessFee { get; set; }
         }
     }
 }

@@ -13,24 +13,14 @@ namespace DineBook.Domain.Entities
         }
 
         public Payment(
-            Orders order,
-            Money amount,
             string gatewayOrderId,
             string paymentSessionId,
             string idempotencyKey,
-            string customerEmail,
             decimal advanceApplied = 0m)
         {
-            DomainValidation<Orders>.Ensure(order).IsNotNull();
-            DomainValidation<long>.Ensure(order.Id).IsGreaterThan(0);
-            DomainValidation<bool>.Ensure(order.Status != OrderStatus.Cancelled).IsTrue("A cancelled order cannot be paid.");
-            DomainValidation<bool>.Ensure(order.IsPaid).IsFalse("This order has already been paid.");
-
-            DomainValidation<decimal>.Ensure(amount.Amount).IsGreaterThanOrEqualTo(0m, "Amount cannot be negative.");
             DomainValidation<decimal>.Ensure(advanceApplied).IsGreaterThanOrEqualTo(0m, "Advance cannot be negative.");
             DomainValidation<string>.Ensure(gatewayOrderId).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(idempotencyKey).IsNotNullOrWhiteSpace();
-            DomainValidation<string>.Ensure(customerEmail).IsNotNullOrWhiteSpace();
 
             PublicId = Guid.NewGuid();
             AdvanceApplied = advanceApplied;
@@ -41,18 +31,12 @@ namespace DineBook.Domain.Entities
         }
 
         public Payment(
-            Reservation reservation,
-            Money amount,
             string gatewayOrderId,
             string paymentSessionId,
-            string idempotencyKey,
-            string customerEmail)
+            string idempotencyKey)
         {
-            DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
-            DomainValidation<decimal>.Ensure(amount.Amount).IsGreaterThan(0);
             DomainValidation<string>.Ensure(gatewayOrderId).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(idempotencyKey).IsNotNullOrWhiteSpace();
-            DomainValidation<string>.Ensure(customerEmail).IsNotNullOrWhiteSpace();
 
             PublicId = Guid.NewGuid();
             GatewayOrderId = gatewayOrderId.Trim();

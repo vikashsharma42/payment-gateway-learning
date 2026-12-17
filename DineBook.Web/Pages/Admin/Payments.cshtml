@@ -125,7 +125,7 @@ else
                             <td class="text-nowrap">@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
                             <td>@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
                             <td><code class="dbk-code">@(payment.Order?.OrderNo ?? "Deposit")</code></td>
-                            <td class="small">@payment.CustomerEmail</td>
+                            <td class="small">@payment.Order?.Reservation?.Customer?.Email ?? "—"</td>
                             <td class="text-end text-nowrap">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
                             <td>
                                 <span class="dbk-pill @pill">@payment.Status</span>

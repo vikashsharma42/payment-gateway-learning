@@ -90,8 +90,7 @@ namespace DineBook.Application.Services
 
             // Anything else (another restaurant's or another location's dish) is treated as not found.
             var menu = await _db.MenuItems
-                .Where(m => ids.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId
-                    && m.LocationId == locationId && m.IsAvailable && m.DeletedAt == null)
+                .Where(m => ids.Contains(m.Id) && m.LocationId == locationId && m.IsAvailable)
                 .ToDictionaryAsync(m => m.Id, ct);
 
             // Items that are no longer on this location's menu are named, so the guest knows what to remove.
@@ -122,7 +121,7 @@ namespace DineBook.Application.Services
                 // The booking checks that it still accepts food and sets the order's restaurant and reservation.
                 // This must run before the items are added, because Orders.AddOrderItem checks each item
                 // against the order's restaurant.
-                reservation.AddFoodOrder(order, now);
+                reservation.AddFoodOrder(order);
 
                 var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == reservation.RestaurantId, ct)
                     ?? throw new DomainException("Restaurant not found.");
@@ -138,7 +137,7 @@ namespace DineBook.Application.Services
                 if (!menu.TryGetValue(request.MenuItemId, out var item))
                     throw new DomainException("One or more selected menu items are unavailable.");
 
-                if (!item.IsAvailable || item.IsDeleted)
+                if (!item.IsAvailable)
                     throw new DomainException($"{item.Name} is not available right now.");
 
                 var existing = order.Items.FirstOrDefault(i => i.MenuItemId == item.Id);
@@ -151,13 +150,11 @@ namespace DineBook.Application.Services
                 if (order.Items.Count >= 30)
                     throw new DomainException("An order can have at most 30 different items.");
 
-                var orderItem = new OrderItem(item.Name, item.Price, request.Quantity, item.ImageUrl, item.Category);
+                var orderItem = new OrderItem(request.Quantity);
+                orderItem.UpdatePrice(item.Price);
                 item.AddOrderItem(orderItem);
                 order.AddOrderItem(orderItem);
             }
-
-            // The whole order must reach the minimum set for this booking's tables (a snapshot taken when the tables were held)
-            reservation.EnsureFoodOrderMeetsMinimum(order.Total().Amount);
 
             if (isNew)
                 _db.Orders.Add(order);

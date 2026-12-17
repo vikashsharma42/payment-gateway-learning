@@ -18,7 +18,7 @@ namespace DineBook.Infrastructure.Database
 
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
-            var username = _currentUserProvider?.UserName ?? "Anonymous";
+            var username = _currentUserProvider?.UserName ?? "SYSTEM";
 
             foreach (var entry in eventData.Context.ChangeTracker.Entries())
             {
@@ -55,7 +55,7 @@ namespace DineBook.Infrastructure.Database
 
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
-            var username = _currentUserProvider?.UserName ?? "Anonymous";
+            var username = _currentUserProvider?.UserName ?? "SYSTEM";
 
             foreach (var entry in eventData.Context.ChangeTracker.Entries())
             {

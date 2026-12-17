@@ -13,8 +13,6 @@ namespace DineBook.Domain.Entities
             Name = name.Trim();
         }
 
-        public long RestaurantId { get; private set; }
-
         public long LocationId { get; private set; }
 
         public string Name { get; private set; }

@@ -42,10 +42,8 @@
     <div class="card-body">
         <h2 class="h5">Cashfree payment account</h2>
         <dl class="row mb-0">
-            <dt class="col-sm-4">Takes payments with</dt>
-            <dd class="col-sm-8">@(restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment ? "Production (real money)" : "Sandbox (testing)")</dd>
-            <dt class="col-sm-4">Sandbox app ID</dt><dd class="col-sm-8">@Text(restaurant.CashfreeSandboxAppId)</dd>
-            <dt class="col-sm-4">Production app ID</dt><dd class="col-sm-8">@Text(restaurant.CashfreeProductionAppId)</dd>
+            <dt class="col-sm-4">Sandbox (testing)</dt><dd class="col-sm-8">@Text(restaurant.SandboxEnvironment) · app ID @Text(restaurant.SandboxAppId)</dd>
+            <dt class="col-sm-4">Production (real money)</dt><dd class="col-sm-8">@Text(restaurant.ProductionEnvironment) · app ID @Text(restaurant.ProductionAppId)</dd>
         </dl>
     </div>
 </div>

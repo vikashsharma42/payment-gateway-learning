@@ -1,6 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;

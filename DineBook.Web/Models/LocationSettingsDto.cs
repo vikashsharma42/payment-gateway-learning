@@ -2,7 +2,7 @@ using DineBook.Domain.Entities;
 using System.ComponentModel.DataAnnotations;
 using DineBook.Domain.Helpers;
 
-namespace DineBook.Web.Dtos
+namespace DineBook.Web.Models
 {
     // The booking settings of one location. Admin sets them when the location is created; the amounts are checked by the domain.
     public class LocationSettingsDto

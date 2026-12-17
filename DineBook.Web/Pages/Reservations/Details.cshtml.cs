@@ -2,7 +2,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Http;
@@ -14,6 +14,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Reservations
 {
@@ -321,6 +322,17 @@ namespace DineBook.Web.Pages.Reservations
             {
                 return Array.Empty<Orders>();
             }
+        }
+
+        // The edit form on the booking page: party size and special requests. The signed-in account owns the booking.
+        public class BookingChangeDto
+        {
+            // The upper limit is the location's online party size, checked by the booking service
+            [Range(1, int.MaxValue, ErrorMessage = "Please choose at least 1 guest.")]
+            public int Guests { get; set; } = 2;
+
+            [StringLength(200, ErrorMessage = "Special requests can be at most 200 characters.")]
+            public string SpecialRequests { get; set; }
         }
     }
 }

@@ -1,8 +1,8 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Dtos;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -41,7 +41,7 @@ namespace DineBook.Web.Pages.Staff
 
         public int PlacedOrderCount { get; private set; }
 
-        
+
 
         // Orders placed per day, week, month and year, for this view
 
@@ -62,7 +62,7 @@ namespace DineBook.Web.Pages.Staff
 
                 var orders = await _work.GetOrdersAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
                 PlacedOrderCount = orders.Count(o => o.Status == OrderStatus.Placed);
-                
+
                 var now = _reservations.LocalNow();
                 var times = await _work.GetOrderTimesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, OrderChartBuilder.Since(now), ct);
                 Chart = OrderChartBuilder.Build(times, now);

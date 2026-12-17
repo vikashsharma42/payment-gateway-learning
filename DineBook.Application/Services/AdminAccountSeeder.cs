@@ -26,7 +26,7 @@ namespace DineBook.Application.Services
             if (await db.ApplicationUsers.AnyAsync(u => u.Role == UserRole.Admin, ct))
                 return;
 
-            var email = ApplicationUser.NormalizeEmail(configuration["Admin:Email"]);
+            var email = (configuration["Admin:Email"]).ToLowerInvariant();
             var password = configuration["Admin:Password"];
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))

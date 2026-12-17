@@ -12,8 +12,6 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property<byte[]>("RowVersion").IsRowVersion();
 
             builder.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20).IsRequired();
-            builder.Property(x => x.MinGuests).IsRequired();
-            builder.Property(x => x.MaxGuests).IsRequired();
             builder.Property(x => x.BaseAmount).HasPrecision(18, 2).IsRequired();
             builder.Property(x => x.AdvancePercent).HasPrecision(5, 2).IsRequired();
             builder.Property(x => x.CancellationPercent).HasPrecision(5, 2).IsRequired();

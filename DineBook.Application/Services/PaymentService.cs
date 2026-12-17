@@ -1,15 +1,15 @@
 using DineBook.Application.Configuration;
-using DineBook.Application.Events;
+using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.Specifications;
 using DineBook.Domain.ValueObjects;
 using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
-using DineBook.Application.Security;
 using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +23,6 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services
 {
@@ -54,6 +53,24 @@ namespace DineBook.Application.Services
             _secrets = secrets;
             _email = email;
             _logger = logger;
+        }
+
+        // The customer's email, read through the relationship: payment -> order -> reservation -> customer
+        // (a booking-advance payment has no order, so it goes payment -> reservation -> customer)
+        private async Task<string> CustomerEmailAsync(Payment payment, CancellationToken ct)
+        {
+            if (payment.OrderId is long orderId)
+            {
+                return await _db.Orders.AsNoTracking()
+                    .Where(o => o.Id == orderId)
+                    .Select(o => o.Reservation.Customer.Email)
+                    .FirstOrDefaultAsync(ct);
+            }
+
+            return await _db.Reservations.AsNoTracking()
+                .Where(r => r.Id == payment.ReservationId)
+                .Select(r => r.Customer.Email)
+                .FirstOrDefaultAsync(ct);
         }
 
         // Sends an email right after the change is saved. A failed email is logged and never undoes the change.
@@ -356,7 +373,7 @@ namespace DineBook.Application.Services
                     return false; // already recorded by another request
 
                 deposit.RecordPartialRefund(refundable);
-                await SendEmailAsync(new RefundIssuedEmailModel(deposit.CustomerEmail, deposit.GatewayOrderId, refundable), ct);
+                await SendEmailAsync(new RefundIssuedEmailModel((await CustomerEmailAsync(deposit, ct)), deposit.GatewayOrderId, refundable), ct);
                 await _db.SaveChangesAsync(ct);
                 return true;
             }, ct);
@@ -1271,7 +1288,7 @@ namespace DineBook.Application.Services
             payment.RecordPaidEvent();
             await ApplyGatewayDetailsAsync(payment, paid, ct);
             await _db.SaveChangesAsync(ct);
-            await SendEmailAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
+            await SendEmailAsync(new PaymentReceivedEmailModel((await CustomerEmailAsync(payment, ct)), payment.GatewayOrderId, payment.Amount.Amount), ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", gatewayOrderId);
 
             await ConfirmPaidDepositAsync(payment, justPaid: true, ct);
@@ -1328,7 +1345,7 @@ namespace DineBook.Application.Services
 
             await ApplyGatewayDetailsAsync(payment, paid, ct);
             await _db.SaveChangesAsync(ct);
-            await SendEmailAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
+            await SendEmailAsync(new PaymentReceivedEmailModel((await CustomerEmailAsync(payment, ct)), payment.GatewayOrderId, payment.Amount.Amount), ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", payment.GatewayOrderId);
             return true;
         }
@@ -1455,7 +1472,7 @@ namespace DineBook.Application.Services
                 .FirstOrDefaultAsync(ct) ?? "your restaurant";
 
             await SendEmailAsync(
-                new ReservationConfirmedEmailModel(booking.CustomerEmail, booking.CustomerName, restaurantName,
+                new ReservationConfirmedEmailModel(booking.Customer.Email, booking.Customer.FullName, restaurantName,
                     booking.Code, booking.StartsAt, booking.Guests),
                 ct);
         }
@@ -1564,7 +1581,7 @@ namespace DineBook.Application.Services
                 if (payment.MarkAsRefunded())
                 {
                     await SendEmailAsync(
-                        new RefundIssuedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
+                        new RefundIssuedEmailModel((await CustomerEmailAsync(payment, ct)), payment.GatewayOrderId, payment.Amount.Amount), ct);
                     await _db.SaveChangesAsync(ct);
                     _logger.LogInformation("Payment {GatewayOrderId} refunded (refund {RefundId})", gatewayOrderId, refundId);
                 }
@@ -1739,7 +1756,7 @@ namespace DineBook.Application.Services
             var environment = paymentEnvironment ?? account.CashfreeEnvironment;
             var production = environment == Restaurant.ProductionEnvironment;
             var appId = account.CashfreeAppIdFor(environment);
-            var protectedSecret = production ? account.CashfreeProductionSecretKeyEncrypted : account.CashfreeSandboxSecretKeyEncrypted;
+            var protectedSecret = production ? account.ProductionSecretKeyEncrypted : account.SandboxSecretKeyEncrypted;
 
             if (appId is null || protectedSecret is null)
                 throw new DomainException($"This restaurant has no {environment} Cashfree keys.");

@@ -116,8 +116,8 @@ namespace DineBook.Web.Pages.Restaurants
 
             // The location in the address, or the restaurant's default location when there is none
             Location = string.IsNullOrWhiteSpace(LocationSlug)
-                ? (Restaurant.DefaultLocation is { IsActive: true } d ? d : Restaurant.ActiveLocations.FirstOrDefault())
-                : Restaurant.ActiveLocations.FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
+                ? (Restaurant.DefaultLocation is { IsActive: true } d ? d : Restaurant.Locations.Where(l => l.IsActive).FirstOrDefault())
+                : Restaurant.Locations.Where(l => l.IsActive).FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
 
             return Location is not null;
         }

@@ -29,8 +29,8 @@ namespace DineBook.Web.Pages.Restaurants
             if (Restaurant is null || !Restaurant.IsActive)
                 return NotFoundWithToast(RestaurantNotFoundMessage);
 
-            var location = Restaurant.ActiveLocations.FirstOrDefault(l => l.IsDefault)
-                ?? Restaurant.ActiveLocations.FirstOrDefault();
+            var location = Restaurant.Locations.Where(l => l.IsActive).FirstOrDefault(l => l.IsDefault)
+                ?? Restaurant.Locations.Where(l => l.IsActive).FirstOrDefault();
 
             // No open location: show the restaurant with a notice
             if (location is null)

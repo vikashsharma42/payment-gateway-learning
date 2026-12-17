@@ -45,7 +45,7 @@ else
                 <header class="st-order-head">
                     <div class="st-order-id">
                         <code class="st-order-no">@order.OrderNo</code>
-                        <span class="st-order-meta">Table @order.Reservation?.Table?.Label · @order.Reservation?.CustomerName</span>
+                        <span class="st-order-meta">Table @order.Reservation?.Table?.Label · @order.Reservation?.Customer?.FullName</span>
                     </div>
                     <div class="st-order-badges">
                         <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>

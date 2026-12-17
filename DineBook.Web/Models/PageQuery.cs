@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Dtos
+namespace DineBook.Web.Models
 {
     // Paging values from the query string. Every list page that pages its rows uses this.
     public class PageQuery

@@ -32,7 +32,7 @@ namespace DineBook.Application.Services
 
         public async Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default)
         {
-            var normalizedEmail = ApplicationUser.NormalizeEmail(email);
+            var normalizedEmail = email.ToLowerInvariant();
 
             // The same email can belong to different restaurants, so a restaurant must be named.
             // Admins have no restaurant and are looked up platform-wide.
@@ -53,15 +53,18 @@ namespace DineBook.Application.Services
                 return null;
 
             // The address of the account's own restaurant, so the header can tell where this account belongs
-            var restaurantSlug = user.RestaurantId is { } ownRestaurantId
-                ? await _db.Restaurants.AsNoTracking()
-                    .Where(r => r.Id == ownRestaurantId)
-                    .Select(r => r.Slug)
-                    .FirstOrDefaultAsync(ct)
-                : null;
+            var data = _db.Locations.AsNoTracking()
+                .Where(r => r.Id == user.RestaurantId)
+                .Include(x => x.Restaurant)
+                .Select(x => new
+                {
+                    RestaurantSlug = x.Restaurant.Slug,
+                    LocationSlug = x.Slug
+                })
+                .FirstOrDefaultAsync(ct);
 
             // Generate user claims.
-            var claims = UserClaimsFactory.Create(user, restaurantSlug);
+            var claims = UserClaimsFactory.Create(user, data?.RestaurantSlug, data?.LocationSlug);
 
             // Create identity.
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

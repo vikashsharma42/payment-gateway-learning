@@ -10,18 +10,6 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(ReservationTable));
             builder.Property<byte[]>("RowVersion").IsRowVersion();
-
-            // A booking's tables are removed with the booking
-            builder.HasOne(x => x.Reservation)
-                .WithMany(r => r.HeldTables)
-                .HasForeignKey(x => x.ReservationId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            builder.HasOne(x => x.Table)
-                .WithMany(t => t.ReservationTables)
-                .HasForeignKey(x => x.TableId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             // A table is held once by a booking
             builder.HasIndex(x => new { x.ReservationId, x.TableId }).IsUnique();
 

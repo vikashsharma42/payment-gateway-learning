@@ -86,7 +86,7 @@ namespace DineBook.Web.Pages
             {
                 var location = restaurant.DefaultLocation is { IsActive: true } d
                     ? d
-                    : restaurant.ActiveLocations.FirstOrDefault();
+                    : restaurant.Locations.Where(l => l.IsActive).FirstOrDefault();
 
                 if (location is not null)
                     return RedirectToPage("/Restaurants/LocationLogin", new { slug = restaurant.Slug, locationSlug = location.Slug });

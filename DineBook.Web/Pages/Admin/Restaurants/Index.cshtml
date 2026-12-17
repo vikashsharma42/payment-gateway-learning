@@ -46,7 +46,7 @@ else
     <div class="rst-grid">
         @foreach (var restaurant in items)
         {
-            var locationCount = restaurant.ActiveLocations.Count();
+            var locationCount = restaurant.Locations.Where(l => l.IsActive).Count();
             <article class="rst-card">
                 <div class="rst-photo">
                     <img src="~/img/restaurant/wizard-dining.webp" alt="" loading="lazy" />
@@ -60,17 +60,13 @@ else
                         <span>@Icons.Svg("clock", 14) @restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</span>
                     </div>
                     <div class="rst-badges">
-                        @if (!restaurant.HasPaymentAccount)
+                        @if (string.IsNullOrWhiteSpace(restaurant.SandboxAppId) && string.IsNullOrWhiteSpace(restaurant.ProductionAppId))
                         {
                             <span class="dbk-pill dbk-pill--danger">Payments not set</span>
                         }
-                        else if (restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment)
-                        {
-                            <span class="dbk-pill dbk-pill--success">Production</span>
-                        }
                         else
                         {
-                            <span class="dbk-pill dbk-pill--warning">Sandbox</span>
+                            <span class="dbk-pill dbk-pill--success">Sandbox and production</span>
                         }
                     </div>
                     <div class="rst-actions">

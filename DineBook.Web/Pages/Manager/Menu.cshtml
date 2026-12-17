@@ -72,7 +72,7 @@ else
                     <summary class="mgr-dish-head">
                         <span class="mgr-dish-main">
                             <span class="mgr-dish-name">@item.Name</span>
-                            <span class="mgr-muted">@item.DisplayCategory</span>
+                            <span class="mgr-muted">@(item.MenuCategory?.Name ?? "Other")</span>
                         </span>
                         <span class="mgr-dish-side">
                             <span class="mgr-dish-price">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</span>

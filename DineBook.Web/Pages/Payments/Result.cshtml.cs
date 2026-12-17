@@ -1,7 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
@@ -73,6 +73,13 @@ namespace DineBook.Web.Pages.Payments
             }
 
             return Page();
+        }
+
+        // Query string sent back by Cashfree after a payment. The gateway names the field order_id.
+        public class PaymentResultQuery
+        {
+            [FromQuery(Name = "order_id")]
+            public string OrderId { get; set; }
         }
     }
 }

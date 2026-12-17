@@ -2,7 +2,7 @@
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
     // One section per category, in menu order. Dishes without a category come last, under "Other".
-    var sections = Model.GroupBy(m => m.DisplayCategory)
+    var sections = Model.GroupBy(m => (m.MenuCategory?.Name ?? "Other"))
         .OrderBy(g => g.Key == "Other" ? 1 : 0)
         .ToList();
     // Shown when a dish or category has no photo, or its photo fails to load

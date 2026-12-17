@@ -126,7 +126,9 @@ namespace DineBook.Application.Services
                 EncryptNewKey(Restaurant.ProductionEnvironment, account.ProductionSecretKey));
 
             var address = CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode);
-            restaurant.AddLocation(new Location(request.LocationName, address, request.LocationPhone, request.LocationEmail, request.LocationSlug, request.LocationPolicy));
+            var location = new Location(request.LocationName, request.LocationPhone, request.LocationEmail);
+            location.UpdateAddress(address);
+            restaurant.AddLocation(location);
 
             if (request.Tables is null || request.Tables.Count == 0)
                 throw new DomainException("Add at least one table to the first location.");
@@ -231,7 +233,8 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            var location = new Location(request.Name, CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode), request.Phone, request.Email, null, request.Policy);
+            var location = new Location(request.Name, request.Phone, request.Email);
+            location.UpdateAddress(CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode));
             restaurant.AddLocation(location);
             await _db.SaveChangesAsync(ct);
 
@@ -292,8 +295,8 @@ namespace DineBook.Application.Services
                 taxPercent ?? restaurant.TaxPercent, systemAccessFee ?? restaurant.SystemAccessFee,
                 SplitStored(restaurant.Cuisines), SplitStored(restaurant.Amenities), restaurant.IsActive,
                 restaurant.CashfreeEnvironment ?? Restaurant.SandboxEnvironment,
-                restaurant.CashfreeSandboxAppId, null,
-                restaurant.CashfreeProductionAppId, null);
+                restaurant.SandboxAppId, null,
+                restaurant.ProductionAppId, null);
         }
 
         private static string[] SplitStored(string text) =>
@@ -554,8 +557,8 @@ namespace DineBook.Application.Services
                 request.TaxPercent, request.SystemAccessFee,
                 request.Cuisines, request.Amenities, request.IsOpen,
                 restaurant.CashfreeEnvironment ?? Restaurant.SandboxEnvironment,
-                restaurant.CashfreeSandboxAppId, null,
-                restaurant.CashfreeProductionAppId, null);
+                restaurant.SandboxAppId, null,
+                restaurant.ProductionAppId, null);
 
             ApplyPaymentAccount(restaurant, request.PaymentAccount);
             await _db.SaveChangesAsync(ct);
@@ -568,12 +571,13 @@ namespace DineBook.Application.Services
                 ?? throw new DomainException("Location not found.");
 
             location.Rename(name);
-            location.UpdateContact(CreateAddress(street, city, state, country, zipCode), phone, email);
+            location.UpdateAddress(CreateAddress(street, city, state, country, zipCode));
+            location.Update(location.Name, phone, email);
             await _db.SaveChangesAsync(ct);
         }
 
         private static Address CreateAddress(string street, string city, string state, string country, string zipCode) =>
-            Address.Create(street, city, state, country, zipCode);
+            new Address(street, city, state, country, zipCode);
 
         private async Task<Restaurant> LoadRestaurantAsync(long restaurantId, CancellationToken ct) =>
             await LoadGraphAsync(restaurantId, ct);

@@ -10,8 +10,6 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(ApplicationUser));
             builder.Property<byte[]>("RowVersion").IsRowVersion();
-            builder.Property(x => x.CreatedBy).IsRequired();
-            builder.Property(x => x.UpdatedBy).IsRequired();
             builder.Property(x => x.Role).HasConversion<string>().HasMaxLength(20).IsRequired();
 
             // ISO 3166-1 alpha-2 country code, for example IN
@@ -32,9 +30,6 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.HasIndex(x => new { x.RestaurantId, x.Phone })
                 .IsUnique()
                 .HasFilter("[Phone] IS NOT NULL");
-
-            // FullName is computed from the two name columns
-            builder.Ignore(x => x.FullName);
         }
     }
 }

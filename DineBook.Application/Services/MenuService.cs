@@ -21,8 +21,8 @@ namespace DineBook.Application.Services
         public async Task<IReadOnlyList<MenuItem>> GetAvailableItemsAsync(long restaurantId, long locationId, CancellationToken ct = default)
         {
             return await _db.MenuItems.AsNoTracking()
-                .Where(m => m.RestaurantId == restaurantId && m.LocationId == locationId && m.IsAvailable && m.DeletedAt == null)
-                .OrderBy(m => m.MenuCategoryId == null)
+                .Where(m => m.LocationId == locationId && m.IsAvailable)
+                .OrderBy(m => m.MenuCategoryId)
                 .ThenBy(m => m.MenuCategory.Name)
                 .ThenBy(m => m.Name)
                 .ToListAsync(ct);

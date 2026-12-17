@@ -77,8 +77,6 @@ namespace DineBook.Domain.Entities
 
         public bool IsActive { get; private set; }
 
-        public string FullName => $"{FirstName} {LastName}".Trim();
-
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }

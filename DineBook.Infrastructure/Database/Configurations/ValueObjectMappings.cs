@@ -9,8 +9,7 @@ namespace DineBook.Infrastructure.Database.Configurations
     /// </summary>
     public static class ValueObjectMappings
     {
-        public static void MapAddress<TOwner>(OwnedNavigationBuilder<TOwner, Address> builder)
-            where TOwner : class
+        public static void MapAddress<TOwner>(OwnedNavigationBuilder<TOwner, Address> builder) where TOwner : class
         {
             builder.Property(a => a.Street).HasColumnName("Street").HasMaxLength(Address.MaxStreetLength).IsRequired();
             builder.Property(a => a.City).HasColumnName("City").HasMaxLength(Address.MaxCityLength).IsRequired();
@@ -19,8 +18,7 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(a => a.ZipCode).HasColumnName("ZipCode").HasMaxLength(Address.MaxZipCodeLength).IsRequired();
         }
 
-        public static void MapMoney<TOwner>(OwnedNavigationBuilder<TOwner, Money> builder)
-            where TOwner : class
+        public static void MapMoney<TOwner>(OwnedNavigationBuilder<TOwner, Money> builder) where TOwner : class
         {
             builder.Property(m => m.Amount).HasPrecision(18, 2);
             builder.Property(m => m.Currency).HasMaxLength(3).IsRequired();

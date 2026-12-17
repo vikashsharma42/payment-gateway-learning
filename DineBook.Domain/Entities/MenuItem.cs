@@ -20,8 +20,6 @@ namespace DineBook.Domain.Entities
             IsAvailable = true;
         }
 
-        public long RestaurantId { get; private set; }
-
         public long LocationId { get; private set; }
 
         public long MenuCategoryId { get; private set; }
@@ -43,8 +41,6 @@ namespace DineBook.Domain.Entities
         public DateTimeOffset UpdatedDateTime { get; set; }
 
         public string UpdatedBy { get; set; }
-
-        public virtual Restaurant Restaurant { get; private set; }
 
         public virtual Location Location { get; private set; }
 

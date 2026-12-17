@@ -59,8 +59,8 @@ else
                             <span class="ops-when-time">@booking.StartsAt.ToString("HH:mm")</span>
                         </td>
                         <td data-label="Guest">
-                            <span class="ops-guest">@booking.CustomerName</span>
-                            <span class="ops-muted">@PhoneDisplay.Show(booking.CustomerCountryCode, booking.CustomerPhone)</span>
+                            <span class="ops-guest">@booking.Customer?.FullName</span>
+                            <span class="ops-muted">@PhoneDisplay.Show(booking.Customer?.CountryCode, booking.Customer?.Phone)</span>
                         </td>
                         <td data-label="Location · table">@booking.Table?.Location · @booking.Table?.Label</td>
                         <td data-label="Party">

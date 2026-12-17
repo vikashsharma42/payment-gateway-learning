@@ -24,7 +24,7 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // One settings row per location
             builder.HasOne(x => x.Location)
-                .WithOne(l => l.Setting)
+                .WithOne()
                 .HasForeignKey<LocationSetting>(x => x.LocationId)
                 .OnDelete(DeleteBehavior.Cascade);
 

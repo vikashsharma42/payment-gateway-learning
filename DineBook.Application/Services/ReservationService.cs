@@ -131,7 +131,7 @@ namespace DineBook.Application.Services
             var id = locationId ?? restaurant.DefaultLocation?.Id
                 ?? throw new DomainException("Choose a location for your booking.");
 
-            return restaurant.ActiveLocations.FirstOrDefault(l => l.Id == id)
+            return restaurant.Locations.Where(l => l.IsActive).FirstOrDefault(l => l.Id == id)
                 ?? throw new DomainException("This location is not open for bookings.");
         }
 
@@ -326,8 +326,8 @@ namespace DineBook.Application.Services
                 {
                     await SendEmailAsync(
                         new ReservationConfirmedEmailModel(
-                            newReservation.CustomerEmail,
-                            newReservation.CustomerName,
+                            newReservation.Customer.Email,
+                            newReservation.Customer.FullName,
                             restaurant.Name,
                             newReservation.Code,
                             newReservation.StartsAt,
@@ -425,8 +425,8 @@ namespace DineBook.Application.Services
                 // The restaurant is loaded with the booking (see CancelOwnBookingAsync), so no extra query
                 await SendEmailAsync(
                     new ReservationCancelledEmailModel(
-                        reservation.CustomerEmail,
-                        reservation.CustomerName,
+                        reservation.Customer.Email,
+                        reservation.Customer.FullName,
                         reservation.Restaurant?.Name ?? "your restaurant",
                         reservation.Code,
                         reservation.StartsAt),
@@ -606,8 +606,8 @@ namespace DineBook.Application.Services
 
             await SendEmailAsync(
                 new ReservationConfirmedEmailModel(
-                    reservation.CustomerEmail,
-                    reservation.CustomerName,
+                    reservation.Customer.Email,
+                    reservation.Customer.FullName,
                     reservation.Restaurant.Name,
                     reservation.Code,
                     reservation.StartsAt,
@@ -624,8 +624,8 @@ namespace DineBook.Application.Services
 
             await SendEmailAsync(
                 new ReservationCancelledEmailModel(
-                    reservation.CustomerEmail,
-                    reservation.CustomerName,
+                    reservation.Customer.Email,
+                    reservation.Customer.FullName,
                     reservation.Restaurant.Name,
                     reservation.Code,
                     reservation.StartsAt),

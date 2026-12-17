@@ -77,6 +77,9 @@ namespace DineBook.Application.Services
             _db.Payments.AsNoTracking()
                 .Include(p => p.Order)
                 .ThenInclude(o => o.Restaurant)
+                .Include(p => p.Order)
+                .ThenInclude(o => o.Reservation)
+                .ThenInclude(r => r.Customer)
                 .OrderByDescending(p => p.CreatedDateTime)
                 .ThenByDescending(p => p.Id)
                 .ToPagedAsync(page, pageSize, ct);
