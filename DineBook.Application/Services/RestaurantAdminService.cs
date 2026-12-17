@@ -293,7 +293,7 @@ namespace DineBook.Application.Services
                 ownerName ?? restaurant.OwnerName, phone ?? restaurant.Phone, description ?? restaurant.Description,
                 restaurant.Email, restaurant.TaxType,
                 taxPercent ?? restaurant.TaxPercent, systemAccessFee ?? restaurant.SystemAccessFee,
-                SplitStored(restaurant.Cuisines), SplitStored(restaurant.Amenities), restaurant.IsActive,
+                SplitStored(restaurant.Cuisine), SplitStored(restaurant.Amenity), restaurant.IsActive,
                 restaurant.CashfreeEnvironment ?? Restaurant.SandboxEnvironment,
                 restaurant.SandboxAppId, null,
                 restaurant.ProductionAppId, null);

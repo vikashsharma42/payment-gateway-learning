@@ -69,9 +69,9 @@ namespace DineBook.Domain.Entities
 
         public string TaxType { get; private set; }
 
-        public IList<Cuisine> Cuisines { get; private set; }
+        public IList<Cuisine> Cuisine { get; private set; }
 
-        public IList<Amenity> Amenities { get; private set; }
+        public IList<Amenity> Amenity { get; private set; }
 
         public string SandboxEnvironment { get; private set; }
 
@@ -164,8 +164,8 @@ namespace DineBook.Domain.Entities
             Email = email.Trim();
             TaxPercent = decimal.Round(taxPercent, 2, MidpointRounding.AwayFromZero);
             SystemAccessFee = decimal.Round(systemAccessFee, 2, MidpointRounding.AwayFromZero);
-            Cuisines = cuisines;
-            Amenities = amenities;
+            Cuisine = cuisines;
+            Amenity = amenities;
             SandboxEnvironment = sandboxEnvironment.Trim();
             SandboxAppId = sandboxAppId.Trim();
             SandboxSecretKeyEncrypted = pandboxSecretKeyEncrypted.Trim();
