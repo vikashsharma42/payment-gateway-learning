@@ -257,7 +257,7 @@ namespace DineBook.Application.Services
             var customer = reservation.Customer
                 ?? throw new DomainException("Customer information is not available for this booking.");
 
-            if (ApplicationUser.NormalizeEmail(customerEmail) != customer.Email
+            if (customerEmail != customer.Email
                 || ApplicationUser.NormalizePhone(customerPhone) != customer.Phone)
                 throw new DomainException("Customer details do not match this booking.");
 
@@ -284,8 +284,6 @@ namespace DineBook.Application.Services
             // The row is saved BEFORE Cashfree hears about the order, so no order can exist without a row
             var gatewayOrderId = $"dep_{Guid.NewGuid():N}";
             var payment = new Payment(
-                reservation,
-                Money.Create(reservation.DepositAmount, Money.DefaultCurrency),
                 gatewayOrderId,
                 string.Empty,
                 key,
