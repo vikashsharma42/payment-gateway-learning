@@ -33,7 +33,7 @@ namespace DineBook.Domain.Entities
             bool isOpen,
             string sandboxEnvironment,
             string sandboxAppId,
-            string pandboxSecretKeyEncrypted,
+            string sandboxSecretKeyEncrypted,
             string productionEnvironment,
             string productionAppId,
             string productionSecretKeyEncrypted)
@@ -41,7 +41,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             UseSlug(RestaurantSlug.FromName(name.Trim()));
             Update(name, opensAt, closesAt, ownerName, phone, description, email, taxType, taxPercent, systemAccessFee,
-                cuisines, amenities, isOpen, sandboxEnvironment, sandboxAppId, pandboxSecretKeyEncrypted,
+                cuisines, amenities, isOpen, sandboxEnvironment, sandboxAppId, sandboxSecretKeyEncrypted,
                 productionEnvironment, productionAppId, productionSecretKeyEncrypted);
         }
 
@@ -131,7 +131,7 @@ namespace DineBook.Domain.Entities
             bool isOpen,
             string sandboxEnvironment,
             string sandboxAppId,
-            string pandboxSecretKeyEncrypted,
+            string sandboxSecretKeyEncrypted,
             string productionEnvironment,
             string productionAppId,
             string productionSecretKeyEncrypted)
@@ -148,7 +148,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<IList<Amenity>>.Ensure(amenities, nameof(amenities)).IsNotNull();
             DomainValidation<string>.Ensure(sandboxEnvironment).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(sandboxAppId).IsNotNullOrWhiteSpace().HasMaxLength(100);
-            DomainValidation<string>.Ensure(pandboxSecretKeyEncrypted).IsNotNullOrWhiteSpace().HasMaxLength(500);
+            DomainValidation<string>.Ensure(sandboxSecretKeyEncrypted).IsNotNullOrWhiteSpace().HasMaxLength(500);
             DomainValidation<string>.Ensure(productionEnvironment).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(productionAppId).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(productionSecretKeyEncrypted).IsNotNullOrWhiteSpace().HasMaxLength(500);
@@ -168,7 +168,7 @@ namespace DineBook.Domain.Entities
             Amenity = amenities;
             SandboxEnvironment = sandboxEnvironment.Trim();
             SandboxAppId = sandboxAppId.Trim();
-            SandboxSecretKeyEncrypted = pandboxSecretKeyEncrypted.Trim();
+            SandboxSecretKeyEncrypted = sandboxSecretKeyEncrypted.Trim();
             ProductionEnvironment = productionEnvironment.Trim();
             ProductionAppId = productionAppId.Trim();
             ProductionSecretKeyEncrypted = productionSecretKeyEncrypted.Trim();

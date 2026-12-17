@@ -49,8 +49,6 @@ namespace DineBook.Domain.Entities
 
         public long ReservationId { get; private set; }
 
-        public long CustomerId { get; private set; }
-
         public Guid PublicId { get; private set; }
 
         public Money Amount { get; private set; }
@@ -101,46 +99,28 @@ namespace DineBook.Domain.Entities
 
         public virtual Orders Order { get; private set; }
 
+        public virtual Reservation Reservation { get; private set; }
+
         public void RecordGatewayOrder(string orderJson)
         {
-            if (string.IsNullOrWhiteSpace(orderJson))
-            {
-                return;
-            }
-
             GatewayOrderJson = orderJson;
             GatewayUpdatedDateTime = DateTimeOffset.UtcNow;
         }
 
         public void RecordGatewayPayment(string paymentJson)
         {
-            if (string.IsNullOrWhiteSpace(paymentJson))
-            {
-                return;
-            }
-
             GatewayPaymentJson = paymentJson;
             GatewayUpdatedDateTime = DateTimeOffset.UtcNow;
         }
 
         public void RecordGatewayRefund(string refundJson)
         {
-            if (string.IsNullOrWhiteSpace(refundJson))
-            {
-                return;
-            }
-
             GatewayRefundJson = refundJson;
             GatewayUpdatedDateTime = DateTimeOffset.UtcNow;
         }
 
         public void RecordGatewayWebhook(string webhookJson, string orderJson, string paymentJson)
         {
-            if (string.IsNullOrWhiteSpace(webhookJson))
-            {
-                return;
-            }
-
             GatewayWebhookJson = webhookJson;
 
             if (!string.IsNullOrWhiteSpace(orderJson))
@@ -180,6 +160,12 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(paymentSessionId).IsNotNullOrWhiteSpace();
 
             PaymentSessionId = paymentSessionId.Trim();
+        }
+
+        public void UpdaateAmount(Money amount)
+        {
+            DomainValidation<Money>.Ensure(amount);
+            Amount = amount;
         }
 
         public void RecordRefundRequest(string refundId)
