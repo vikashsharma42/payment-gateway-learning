@@ -49,13 +49,13 @@ else
 
                         <dt class="col-sm-4">About</dt>
                         <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(restaurant.Description) ? "—" : restaurant.Description)</dd>
-@* 
+
                         <dt class="col-sm-4">Cuisines</dt>
-                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(restaurant.Cuisine) ? "—" : restaurant.Cuisine)</dd>
+                        <dd class="col-sm-8">@(restaurant.Cuisine.Count == 0 ? "—" : string.Join(", ", restaurant.Cuisine))</dd>
 
                         <dt class="col-sm-4">Amenities</dt>
-                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(restaurant.Amenity) ? "—" : restaurant.Amenity)</dd>
- *@
+                        <dd class="col-sm-8">@(restaurant.Amenity.Count == 0 ? "—" : string.Join(", ", restaurant.Amenity))</dd>
+
                     </dl>
                 </div>
             </section>

@@ -55,7 +55,7 @@ else
         var canRetryDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft > 0;
         var retriesExhausted = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft == 0;
         var bill = stay.Bill;
-        var locationSlug = Model.LocationSlugFor(booking);
+        var locationSlug = booking.Table?.Location?.Slug ?? string.Empty;
         var cancellable = Model.CanCancel(booking);
         var canAddFood = isUpcoming && (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed || booking.Status == DineBook.Domain.Enums.ReservationStatus.Seated);
         var statusText = booking.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "Awaiting deposit"

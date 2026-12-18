@@ -57,13 +57,12 @@ namespace DineBook.Web.Pages.Restaurants
             if (Order is null || !IsCustomerOf(Order.RestaurantId))
                 return NotFound();
 
-            var restaurant = Order.Restaurant;
             Bill = Order.CalculateBill();
 
             var reservationBill = await _payments.GetReservationBillAsync(Order.ReservationId, ct);
             Line = reservationBill.Orders.FirstOrDefault(l => l.OrderPublicId == Id);
             PaymentLabel = OrderPaymentStatus.Label(Order);
-            LocationSlug = restaurant.LocationSlugFor(Order.Reservation) ?? string.Empty;
+            LocationSlug = Order.Reservation.Table?.Location?.Slug ?? string.Empty;
 
             LatestPaid = Order.Payments
                 .Where(p => p.Status == PaymentStatus.Paid)

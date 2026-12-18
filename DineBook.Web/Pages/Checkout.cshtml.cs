@@ -1,4 +1,3 @@
-using DineBook.Web.Helpers;
 using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -259,7 +258,7 @@ namespace DineBook.Web.Pages
                 return false;
 
             ReservationCode = Order.Reservation?.Code ?? string.Empty;
-            BookingLocationSlug = Order.Restaurant?.LocationSlugFor(Order.Reservation) ?? string.Empty;
+            BookingLocationSlug = Order.Reservation.Table?.Location?.Slug ?? string.Empty;
             RestaurantName = Order.Restaurant?.Name ?? string.Empty;
 
             Bill = Order.CalculateBill();

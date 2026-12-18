@@ -1,3 +1,4 @@
+using DineBook.Web.Helpers;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -28,7 +29,7 @@ namespace DineBook.Web.Pages.Manager
             await LoadWorkspaceAsync(locationId, ct);
             if (Workspace is not null)
             {
-                Tables = Workspace.Restaurant.TablesAt(Workspace.Current).OrderBy(t => t.Label).ToList();
+                Tables = Workspace.Restaurant.Tables.Where(t => t.LocationId == Workspace.Current.Id).OrderBy(t => t.Label).ToList();
                 CurrentPolicy = Workspace.Current.TryGetBookingPolicy();
             }
 

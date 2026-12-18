@@ -2,18 +2,17 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Domain.Helpers;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Helpers;
-using DineBook.Web.Infrastructure;
 using DineBook.Web.Models;
+using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
+using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
@@ -378,8 +377,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 ClosesAt = r.ClosesAt,
                 TaxPercent = r.TaxPercent,
                 SystemAccessFee = r.SystemAccessFee,
-                //  Cuisines = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Cuisine)),
-                //  Amenities = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Amenity)),
+                Cuisines = new System.Collections.ObjectModel.Collection<string>(r.Cuisine.Select(c => c.ToString()).ToList()),
+                Amenities = new System.Collections.ObjectModel.Collection<string>(r.Amenity.Select(a => a.ToString()).ToList()),
                 // Open item: the Restaurant does not store which environment is active, so the form starts on sandbox
                 CashfreeEnvironment = "sandbox",
                 CashfreeSandboxAppId = r.SandboxAppId,
@@ -422,10 +421,6 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             : phone.StartsWith("+91", StringComparison.Ordinal) ? phone.Substring(3)
             : phone;
 
-        private static List<string> SplitStored(string text) =>
-            string.IsNullOrWhiteSpace(text)
-                ? new List<string>()
-                : text.Split(RestaurantFeatures.Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
         // A wrong number is shown under its own field, so the wizard opens that step
         private string ResolvePhone(Country country, string typed, string field)
@@ -467,7 +462,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             SelectedTables = SelectedLocation is null
                 ? Array.Empty<Table>()
-                : Restaurant.TablesAt(SelectedLocation).OrderBy(t => t.Label).ToList();
+                : Restaurant.Tables.Where(t => t.LocationId == SelectedLocation.Id).OrderBy(t => t.Label).ToList();
 
             Menu = SelectedLocation is null
                 ? Array.Empty<MenuItem>()
@@ -559,7 +554,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             public int TableCapacity { get; set; } = 2;
         }
 
-        public class RestaurantChargesDto
+    public class RestaurantChargesDto
         {
             [Range(0, 100, ErrorMessage = "GST must be between 0 and 100 percent.")]
             [Display(Name = "GST (percent)")]

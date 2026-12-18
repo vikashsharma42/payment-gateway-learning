@@ -54,9 +54,7 @@ namespace DineBook.Web.Pages.Customer
         public IReadOnlyList<DiningReservation> Stays { get; private set; } = Array.Empty<DiningReservation>();
 
         // Cashfree returns the customer here with ?order_id=... (see Deposit and Checkout). Only then is this a payment return.
-        //  [BindProperty(SupportsGet = true, Name = "order_id")]
-        public string LocationSlugFor(Reservation booking) => booking.Table?.Location?.Slug ?? string.Empty;
-
+        [BindProperty(SupportsGet = true, Name = "order_id")]
         public string OrderId { get; set; }
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)

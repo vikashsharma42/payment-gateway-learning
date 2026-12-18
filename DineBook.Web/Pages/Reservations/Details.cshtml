@@ -227,7 +227,7 @@
                                 <div class="bd-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking deposit</div>
                             }
                         </div>
-                        <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
+                        <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@(Model.Reservation.Table?.Location?.Slug ?? string.Empty)" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
                             <button type="submit" class="btn btn-brand">Pay this order</button>
                         </form>
                     </div>

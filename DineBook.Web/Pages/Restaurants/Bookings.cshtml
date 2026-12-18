@@ -51,7 +51,7 @@ else
                             <a class="btn btn-sm btn-outline-primary"
                                asp-page="/Reservations/Details"
                                asp-route-slug="@Model.Restaurant.Slug"
-                               asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(booking)"
+                               asp-route-locationSlug="@(booking.Table?.Location?.Slug ?? string.Empty)"
                                asp-route-code="@booking.Code">Open</a>
 
                             @if (Model.CanCancel(booking))

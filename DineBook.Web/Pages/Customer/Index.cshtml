@@ -29,7 +29,7 @@
             <a class="home-next-link"
                asp-page="/Reservations/Details"
                asp-route-slug="@next.Restaurant?.Slug"
-               asp-route-locationSlug="@next.Restaurant?.LocationSlugFor(next)"
+               asp-route-locationSlug="@(next.Table?.Location?.Slug ?? string.Empty)"
                asp-route-code="@next.Code">See booking details</a>
         </div>
     }
