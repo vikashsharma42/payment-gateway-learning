@@ -1,19 +1,19 @@
-using DineBook.Web.Helpers;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Models;
+using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
-using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
@@ -378,8 +378,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 ClosesAt = r.ClosesAt,
                 TaxPercent = r.TaxPercent,
                 SystemAccessFee = r.SystemAccessFee,
-                Cuisines = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Cuisine)),
-                Amenities = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Amenity)),
+                //  Cuisines = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Cuisine)),
+                //  Amenities = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Amenity)),
                 // Open item: the Restaurant does not store which environment is active, so the form starts on sandbox
                 CashfreeEnvironment = "sandbox",
                 CashfreeSandboxAppId = r.SandboxAppId,
@@ -559,7 +559,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             public int TableCapacity { get; set; } = 2;
         }
 
-    public class RestaurantChargesDto
+        public class RestaurantChargesDto
         {
             [Range(0, 100, ErrorMessage = "GST must be between 0 and 100 percent.")]
             [Display(Name = "GST (percent)")]
