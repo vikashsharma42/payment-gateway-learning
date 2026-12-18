@@ -213,8 +213,6 @@ namespace DineBook.Domain.Entities
 
         public void Deactivate() => Status = RestaurantStatus.Inactive;
 
-
-
         // The location customers see by default: the one marked as default, if any
         public Location DefaultLocation => _locations.FirstOrDefault(l => l.IsDefault);
 
