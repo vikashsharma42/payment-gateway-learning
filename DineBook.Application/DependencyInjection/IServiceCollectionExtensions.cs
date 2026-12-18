@@ -1,8 +1,6 @@
-using DineBook.Application.Events;
 using DineBook.Application.Security;
 using DineBook.Application.Services;
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Events;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DineBook.Application.DependencyInjection

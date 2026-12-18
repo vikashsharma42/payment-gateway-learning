@@ -9,6 +9,45 @@ namespace DineBook.Domain.Entities
 {
     public class LocationSetting : Entity, IAuditableEntity
     {
+        private LocationSetting()
+        {
+        }
+
+        public LocationSetting(
+            int maxGuestsPerBooking,
+            int familyPartyMinGuests,
+            int maxPartyGuests,
+            int privateDiningMinSeats,
+            int privateDiningMaxSeats,
+            int maxCombinedTables,
+            decimal privateDiningMinimumFoodOrder,
+            int changeCutoffHours,
+            int depositWindowMinutes,
+            int maxDepositRetries)
+        {
+            DomainValidation<int>.Ensure(maxGuestsPerBooking).IsGreaterThan(0, "The online party limit must be at least 1 guest.");
+            DomainValidation<int>.Ensure(familyPartyMinGuests).IsGreaterThan(maxGuestsPerBooking, "The family party minimum must be above the online party limit.");
+            DomainValidation<int>.Ensure(maxPartyGuests).IsGreaterThanOrEqualTo(familyPartyMinGuests, "The largest party must be at least the family party minimum.");
+            DomainValidation<int>.Ensure(privateDiningMinSeats).IsGreaterThan(0, "A private dining room must seat at least 1 guest.");
+            DomainValidation<int>.Ensure(privateDiningMaxSeats).IsGreaterThanOrEqualTo(privateDiningMinSeats, "The private dining maximum must be at least its minimum.");
+            DomainValidation<int>.Ensure(maxCombinedTables).IsGreaterThan(0, "A party may combine at least 1 table.");
+            DomainValidation<decimal>.Ensure(privateDiningMinimumFoodOrder).IsGreaterThanOrEqualTo(0m, "The private dining minimum food order cannot be negative.");
+            DomainValidation<int>.Ensure(changeCutoffHours).IsGreaterThan(0, "The change cutoff must be at least 1 hour.");
+            DomainValidation<int>.Ensure(depositWindowMinutes).IsGreaterThan(0, "The deposit window must be at least 1 minute.");
+            DomainValidation<int>.Ensure(maxDepositRetries).IsGreaterThanOrEqualTo(0, "Deposit retries cannot be negative.");
+
+            MaxGuestsPerBooking = maxGuestsPerBooking;
+            FamilyPartyMinGuests = familyPartyMinGuests;
+            MaxPartyGuests = maxPartyGuests;
+            PrivateDiningMinSeats = privateDiningMinSeats;
+            PrivateDiningMaxSeats = privateDiningMaxSeats;
+            MaxCombinedTables = maxCombinedTables;
+            PrivateDiningMinimumFoodOrder = privateDiningMinimumFoodOrder;
+            ChangeCutoffHours = changeCutoffHours;
+            DepositWindowMinutes = depositWindowMinutes;
+            MaxDepositRetries = maxDepositRetries;
+        }
+
         public long LocationId { get; private set; }
 
         public int MaxGuestsPerBooking { get; private set; }

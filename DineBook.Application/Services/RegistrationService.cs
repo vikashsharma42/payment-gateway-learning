@@ -35,7 +35,7 @@ namespace DineBook.Application.Services
             if (!restaurantOpen)
                 throw new DomainException("Choose a restaurant to register with.");
 
-            var email = ApplicationUser.NormalizeEmail(request.Email);
+            var email = EmailText.Normalize(request.Email);
             await EnsureEmailFreeAsync(email, request.RestaurantId, ct);
 
             // Stored form: dial code + national number, digits only. The web layer resolves what the guest typed.
@@ -66,7 +66,7 @@ namespace DineBook.Application.Services
             if (!StaffRoles.Contains(request.Role))
                 throw new DomainException("Choose Staff, Manager or Admin.");
 
-            var email = ApplicationUser.NormalizeEmail(request.Email);
+            var email = EmailText.Normalize(request.Email);
 
             // Staff and managers must work at a restaurant. Admins are not tied to one.
             var restaurantId = request.Role == UserRole.Admin ? (long?)null : request.RestaurantId;
@@ -119,7 +119,7 @@ namespace DineBook.Application.Services
 
         public async Task<bool> IsEmailAvailableAsync(string email, long? restaurantId, CancellationToken ct = default)
         {
-            var normalized = ApplicationUser.NormalizeEmail(email);
+            var normalized = EmailText.Normalize(email);
             if (normalized.Length == 0)
                 return true; // nothing to check yet; the form's required rule handles empty input
 

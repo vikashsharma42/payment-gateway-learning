@@ -2,6 +2,7 @@ using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
+using DineBook.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,6 +44,20 @@ namespace DineBook.Domain.Entities
 
         private readonly List<OrderItem> _items = [];
         public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
+
+        public Money Total() =>
+            _items.Aggregate(new Money(0m, Money.DefaultCurrency), (sum, item) => sum.Add(item.UnitPrice.Multiply(item.Quantity)));
+
+        public Bill CalculateBill()
+        {
+            DomainValidation<Restaurant>.Ensure(Restaurant, nameof(Restaurant)).IsNotNull();
+
+            var subtotal = Total();
+            var tax = new Money(decimal.Round(subtotal.Amount * Restaurant.TaxPercent / 100m, 2, MidpointRounding.AwayFromZero), subtotal.Currency);
+            var accessFee = new Money(Restaurant.SystemAccessFee, subtotal.Currency);
+
+            return new Bill(subtotal, tax, accessFee);
+        }
 
         private readonly List<Payment> _payments = [];
         public IReadOnlyCollection<Payment> Payments => _payments.AsReadOnly();

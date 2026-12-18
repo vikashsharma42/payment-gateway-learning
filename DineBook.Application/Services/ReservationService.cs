@@ -128,7 +128,7 @@ namespace DineBook.Application.Services
         // The location a booking is for: the one chosen, or the restaurant's default. It must be open for bookings.
         private static Location LocationFor(Restaurant restaurant, long? locationId)
         {
-            var id = locationId ?? restaurant.DefaultLocation?.Id
+            var id = locationId ?? restaurant.Locations.FirstOrDefault(l => l.IsDefault)?.Id
                 ?? throw new DomainException("Choose a location for your booking.");
 
             return restaurant.Locations.Where(l => l.IsActive).FirstOrDefault(l => l.Id == id)
@@ -315,9 +315,9 @@ namespace DineBook.Application.Services
                 else if (quote.RequiresAdvance)
                     newReservation.AwaitDeposit();
 
-                // The restaurant checks the tables and that the customer is registered with it
                 customer.AddReservation(newReservation);
-                restaurant.AddReservation(pickedTables, newReservation, customer);
+                restaurant.AddReservation(newReservation);
+                pickedTables[0].AddReservation(newReservation);
 
                 _db.Reservations.Add(newReservation);
 
@@ -327,7 +327,7 @@ namespace DineBook.Application.Services
                     await SendEmailAsync(
                         new ReservationConfirmedEmailModel(
                             newReservation.Customer.Email,
-                            newReservation.Customer.FullName,
+                            $"{newReservation.Customer.FirstName} {newReservation.Customer.LastName}".Trim(),
                             restaurant.Name,
                             newReservation.Code,
                             newReservation.StartsAt,
@@ -426,7 +426,7 @@ namespace DineBook.Application.Services
                 await SendEmailAsync(
                     new ReservationCancelledEmailModel(
                         reservation.Customer.Email,
-                        reservation.Customer.FullName,
+                        $"{reservation.Customer.FirstName} {reservation.Customer.LastName}".Trim(),
                         reservation.Restaurant?.Name ?? "your restaurant",
                         reservation.Code,
                         reservation.StartsAt),
@@ -506,12 +506,7 @@ namespace DineBook.Application.Services
                         throw new DomainException("Sorry, no table is free at this time for that party size. Please try another time or call the restaurant.");
                     }
 
-                    reservation.ChangeParty(
-                        guests,
-                        selectedTables[0],
-                        bookingPolicy.MinimumFoodOrderFor(new[] { selectedTables[0] }, guests),
-                        bookingPolicy.DepositFor(guests),
-                        now);
+                    reservation.ChangeParty(guests);
                 }
 
                 if (requestsChanged)
@@ -607,7 +602,7 @@ namespace DineBook.Application.Services
             await SendEmailAsync(
                 new ReservationConfirmedEmailModel(
                     reservation.Customer.Email,
-                    reservation.Customer.FullName,
+                    $"{reservation.Customer.FirstName} {reservation.Customer.LastName}".Trim(),
                     reservation.Restaurant.Name,
                     reservation.Code,
                     reservation.StartsAt,
@@ -625,7 +620,7 @@ namespace DineBook.Application.Services
             await SendEmailAsync(
                 new ReservationCancelledEmailModel(
                     reservation.Customer.Email,
-                    reservation.Customer.FullName,
+                    $"{reservation.Customer.FirstName} {reservation.Customer.LastName}".Trim(),
                     reservation.Restaurant.Name,
                     reservation.Code,
                     reservation.StartsAt),

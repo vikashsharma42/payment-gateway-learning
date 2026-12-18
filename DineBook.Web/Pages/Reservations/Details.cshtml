@@ -221,7 +221,7 @@
                         @{ var dueLine = Model.OrderBill?.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId); }
                         <div>
                             <span class="bd-label d-block">To pay</span>
-                            <strong class="bd-due-amount">@Money.Inr(dueLine?.Due ?? order.BillFor(Model.Restaurant).Total.Amount)</strong>
+                            <strong class="bd-due-amount">@Money.Inr(dueLine?.Due ?? order.CalculateBill().Total.Amount)</strong>
                             @if (dueLine is not null && dueLine.AdvanceApplied > 0m)
                             {
                                 <div class="bd-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking deposit</div>

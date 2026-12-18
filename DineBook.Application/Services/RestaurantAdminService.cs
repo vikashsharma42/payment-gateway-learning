@@ -49,7 +49,7 @@ namespace DineBook.Application.Services
             {
                 "owner" => descending ? query.OrderByDescending(r => r.OwnerName) : query.OrderBy(r => r.OwnerName),
                 "status" => descending ? query.OrderByDescending(r => r.Status) : query.OrderBy(r => r.Status),
-                "environment" => descending ? query.OrderByDescending(r => r.CashfreeEnvironment) : query.OrderBy(r => r.CashfreeEnvironment),
+                "environment" => descending ? query.OrderByDescending(r => r.ProductionSecretKeyEncrypted != null) : query.OrderBy(r => r.ProductionSecretKeyEncrypted != null),
                 _ => descending ? query.OrderByDescending(r => r.Name) : query.OrderBy(r => r.Name),
             };
 
@@ -108,7 +108,6 @@ namespace DineBook.Application.Services
                 name,
                 request.OpensAt,
                 request.ClosesAt,
-                slug,
                 request.OwnerName,
                 request.Phone,
                 request.Description,
@@ -116,14 +115,15 @@ namespace DineBook.Application.Services
                 request.TaxType,
                 request.TaxPercent ?? Restaurant.DefaultTaxPercent,
                 request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee,
-                request.Cuisines,
-                request.Amenities,
+                ParseCuisines(request.Cuisines),
+                ParseAmenities(request.Amenities),
                 request.IsOpen,
-                account.Environment,
+                SandboxEnvironment,
                 account.SandboxAppId?.Trim(),
-                EncryptNewKey(Restaurant.SandboxEnvironment, account.SandboxSecretKey),
+                EncryptNewKey(SandboxEnvironment, account.SandboxSecretKey),
+                ProductionEnvironment,
                 account.ProductionAppId?.Trim(),
-                EncryptNewKey(Restaurant.ProductionEnvironment, account.ProductionSecretKey));
+                EncryptNewKey(ProductionEnvironment, account.ProductionSecretKey));
 
             var address = CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode);
             var location = new Location(request.LocationName, request.LocationPhone, request.LocationEmail);
@@ -159,7 +159,9 @@ namespace DineBook.Application.Services
                     ? null
                     : restaurant.MenuCategories.First(c => ReferenceEquals(c.Location, location)
                         && string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase));
-                restaurant.AddMenuItem(location, category, new MenuItem(dish.Name, dish.Description, dish.Price));
+                var dishItem = new MenuItem(dish.Name, dish.Description, dish.Price);
+                location.AddMenuItem(dishItem);
+                category?.AddMenuItem(dishItem);
             }
             await _db.SaveChangesAsync(ct);
 
@@ -175,14 +177,47 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        // The restaurant keeps a sandbox key pair and a production key pair, so both are sent on every save.
         private void ApplyPaymentAccount(Restaurant restaurant, PaymentAccountRequest account)
         {
             if (account is null)
                 throw new DomainException("A Cashfree payment account is required.");
 
-            ApplyKeys(restaurant, Restaurant.SandboxEnvironment, account.SandboxAppId, account.SandboxSecretKey);
-            ApplyKeys(restaurant, Restaurant.ProductionEnvironment, account.ProductionAppId, account.ProductionSecretKey);
-            restaurant.UseCashfreeEnvironment(account.Environment);
+            var sandbox = ResolveKeys(SandboxEnvironment, account.SandboxAppId, account.SandboxSecretKey,
+                restaurant.SandboxAppId, restaurant.SandboxSecretKeyEncrypted);
+            var production = ResolveKeys(ProductionEnvironment, account.ProductionAppId, account.ProductionSecretKey,
+                restaurant.ProductionAppId, restaurant.ProductionSecretKeyEncrypted);
+
+            restaurant.Update(
+                restaurant.Name, restaurant.OpensAt, restaurant.ClosesAt,
+                restaurant.OwnerName, restaurant.Phone, restaurant.Description,
+                restaurant.Email, restaurant.TaxType,
+                restaurant.TaxPercent, restaurant.SystemAccessFee,
+                restaurant.Cuisines.ToList(), restaurant.Amenities.ToList(), restaurant.IsActive,
+                SandboxEnvironment, sandbox.AppId, sandbox.SecretKeyEncrypted,
+                ProductionEnvironment, production.AppId, production.SecretKeyEncrypted);
+        }
+
+        // An environment needs an app id. A new secret is encrypted here. A blank secret keeps the stored one,
+        // and only while the app id is the stored one.
+        private (string AppId, string SecretKeyEncrypted) ResolveKeys(string environment, string appId, string secretKey,
+            string storedAppId, string storedSecretKeyEncrypted)
+        {
+            var id = (appId ?? string.Empty).Trim();
+            var secret = (secretKey ?? string.Empty).Trim();
+
+            if (id.Length == 0)
+                throw new DomainException($"Enter the {environment} app id and secret key.");
+
+            if (secret.Length == 0)
+            {
+                if (!string.Equals(id, storedAppId, StringComparison.Ordinal))
+                    throw new DomainException($"Enter the {environment} secret key for this app id.");
+
+                return (id, storedSecretKeyEncrypted);
+            }
+
+            return (id, _secrets.Protect(secret));
         }
 
         // A new restaurant needs a secret key for each environment. It is encrypted here, so only the encrypted text is stored.
@@ -193,27 +228,6 @@ namespace DineBook.Application.Services
                 throw new DomainException($"Enter the {environment} app id and secret key.");
 
             return _secrets.Protect(secret);
-        }
-
-        // The secret is encrypted here, so only the encrypted text is stored. A blank secret keeps the saved keys.
-        private void ApplyKeys(Restaurant restaurant, string environment, string appId, string secretKey)
-        {
-            var id = (appId ?? string.Empty).Trim();
-            var secret = (secretKey ?? string.Empty).Trim();
-
-            if (secret.Length == 0)
-            {
-                // A new restaurant must have both app id and secret key for each environment.
-                if (id.Length == 0 && !restaurant.HasCashfreeKeys(environment))
-                    throw new DomainException($"Enter the {environment} app id and secret key.");
-
-                if (id.Length == 0 || string.Equals(id, restaurant.CashfreeAppIdFor(environment), StringComparison.Ordinal))
-                    return;
-
-                throw new DomainException($"Enter the {environment} secret key for this app id.");
-            }
-
-            restaurant.SetCashfreeKeys(environment, id, _secrets.Protect(secret));
         }
 
         public async Task SetRestaurantActiveAsync(long restaurantId, bool active, CancellationToken ct = default)
@@ -293,16 +307,19 @@ namespace DineBook.Application.Services
                 ownerName ?? restaurant.OwnerName, phone ?? restaurant.Phone, description ?? restaurant.Description,
                 restaurant.Email, restaurant.TaxType,
                 taxPercent ?? restaurant.TaxPercent, systemAccessFee ?? restaurant.SystemAccessFee,
-                SplitStored(restaurant.Cuisine), SplitStored(restaurant.Amenity), restaurant.IsActive,
-                restaurant.CashfreeEnvironment ?? Restaurant.SandboxEnvironment,
-                restaurant.SandboxAppId, null,
-                restaurant.ProductionAppId, null);
+                restaurant.Cuisines.ToList(), restaurant.Amenities.ToList(), restaurant.IsActive,
+                restaurant.SandboxEnvironment, restaurant.SandboxAppId, restaurant.SandboxSecretKeyEncrypted,
+                restaurant.ProductionEnvironment, restaurant.ProductionAppId, restaurant.ProductionSecretKeyEncrypted);
         }
 
-        private static string[] SplitStored(string text) =>
-            string.IsNullOrWhiteSpace(text)
-                ? Array.Empty<string>()
-                : text.Split(RestaurantFeatures.Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        private const string SandboxEnvironment = "sandbox";
+        private const string ProductionEnvironment = "production";
+
+        private static IList<Cuisine> ParseCuisines(IEnumerable<string> values) =>
+            (values ?? Array.Empty<string>()).Select(v => Enum.Parse<Cuisine>(v.Trim(), ignoreCase: true)).ToList();
+
+        private static IList<Amenity> ParseAmenities(IEnumerable<string> values) =>
+            (values ?? Array.Empty<string>()).Select(v => Enum.Parse<Amenity>(v.Trim(), ignoreCase: true)).ToList();
 
         public async Task<Table> AddTableAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default)
         {
@@ -360,8 +377,18 @@ namespace DineBook.Application.Services
         public async Task SetDefaultLocationAsync(long restaurantId, long locationId, CancellationToken ct = default)
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+            var target = RequireLocation(restaurant, locationId);
+            if (!target.IsActive)
+                throw new DomainException("Open the location before making it the default.");
 
-            restaurant.SetDefaultLocation(RequireLocation(restaurant, locationId));
+            foreach (var location in restaurant.Locations)
+            {
+                if (location.Id == target.Id)
+                    location.MakeDefault();
+                else
+                    location.ClearDefault();
+            }
+
             await _db.SaveChangesAsync(ct);
         }
 
@@ -394,7 +421,7 @@ namespace DineBook.Application.Services
         public async Task UpdateMenuItemAsync(long restaurantId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct = default)
         {
             var item = await _db.MenuItems
-                .FirstOrDefaultAsync(m => m.Id == menuItemId && m.RestaurantId == restaurantId && m.DeletedAt == null, ct)
+                .FirstOrDefaultAsync(m => m.Id == menuItemId && m.Location.RestaurantId == restaurantId, ct)
                 ?? throw new DomainException("Menu item not found.");
 
             item.UpdateDetails(name, description);
@@ -431,14 +458,14 @@ namespace DineBook.Application.Services
             if (hasOpenBookings)
                 throw new DomainException($"Table {table.Label} has bookings that are not finished. Move them to another table before removing it.");
 
-            table.Delete();
+            table.Deactivate();
             await _db.SaveChangesAsync(ct);
         }
 
         public async Task<IReadOnlyList<MenuItem>> GetMenuAsync(long restaurantId, long locationId, CancellationToken ct = default)
         {
             return await _db.MenuItems.AsNoTracking()
-                .Where(m => m.RestaurantId == restaurantId && m.LocationId == locationId && m.DeletedAt == null)
+                .Where(m => m.Location.RestaurantId == restaurantId && m.LocationId == locationId)
                 .OrderBy(m => m.MenuCategoryId == null)
                 .ThenBy(m => m.MenuCategory.Name)
                 .ThenBy(m => m.Name)
@@ -518,7 +545,8 @@ namespace DineBook.Application.Services
             }
 
             var item = new MenuItem(name, description, price);
-            restaurant.AddMenuItem(location, menuCategory, item);
+            location.AddMenuItem(item);
+            menuCategory?.AddMenuItem(item);
             await _db.SaveChangesAsync(ct);
 
             return item;
@@ -555,10 +583,9 @@ namespace DineBook.Application.Services
                 request.OwnerName, request.Phone, request.Description,
                 request.Email, request.TaxType,
                 request.TaxPercent, request.SystemAccessFee,
-                request.Cuisines, request.Amenities, request.IsOpen,
-                restaurant.CashfreeEnvironment ?? Restaurant.SandboxEnvironment,
-                restaurant.SandboxAppId, null,
-                restaurant.ProductionAppId, null);
+                ParseCuisines(request.Cuisines), ParseAmenities(request.Amenities), request.IsOpen,
+                restaurant.SandboxEnvironment, restaurant.SandboxAppId, restaurant.SandboxSecretKeyEncrypted,
+                restaurant.ProductionEnvironment, restaurant.ProductionAppId, restaurant.ProductionSecretKeyEncrypted);
 
             ApplyPaymentAccount(restaurant, request.PaymentAccount);
             await _db.SaveChangesAsync(ct);
@@ -570,9 +597,8 @@ namespace DineBook.Application.Services
             var location = restaurant.Locations.FirstOrDefault(l => l.Id == locationId)
                 ?? throw new DomainException("Location not found.");
 
-            location.Rename(name);
             location.UpdateAddress(CreateAddress(street, city, state, country, zipCode));
-            location.Update(location.Name, phone, email);
+            location.Update(name, phone, email);
             await _db.SaveChangesAsync(ct);
         }
 

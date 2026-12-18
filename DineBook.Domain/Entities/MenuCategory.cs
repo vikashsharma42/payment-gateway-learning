@@ -38,7 +38,7 @@ namespace DineBook.Domain.Entities
             Name = name.Trim();
         }
 
-        internal void AddMenuItem(MenuItem menuItem)
+        public void AddMenuItem(MenuItem menuItem)
         {
             DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
             _menuItems.Add(menuItem);

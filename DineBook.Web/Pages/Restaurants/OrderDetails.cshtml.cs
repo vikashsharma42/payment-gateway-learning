@@ -58,7 +58,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return NotFound();
 
             var restaurant = Order.Restaurant;
-            Bill = Order.BillFor(restaurant);
+            Bill = Order.CalculateBill();
 
             var reservationBill = await _payments.GetReservationBillAsync(Order.ReservationId, ct);
             Line = reservationBill.Orders.FirstOrDefault(l => l.OrderPublicId == Id);

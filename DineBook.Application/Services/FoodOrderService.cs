@@ -99,7 +99,7 @@ namespace DineBook.Application.Services
             if (unavailableIds.Count > 0)
             {
                 var names = await _db.MenuItems.AsNoTracking()
-                    .Where(m => unavailableIds.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId)
+                    .Where(m => unavailableIds.Contains(m.Id) && m.Location.RestaurantId == reservation.RestaurantId)
                     .OrderBy(m => m.Name)
                     .Select(m => m.Name)
                     .ToListAsync(ct);

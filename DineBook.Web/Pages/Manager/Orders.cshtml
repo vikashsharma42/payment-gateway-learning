@@ -58,7 +58,7 @@ else
                         <td data-label="Order"><code>@order.OrderNo</code></td>
                         <td data-label="Location · table">@order.Reservation?.Table?.Location · @order.Reservation?.Table?.Label</td>
                         <td data-label="Guest">@order.Reservation?.Customer?.FullName</td>
-                        <td data-label="Total" class="text-end ops-money">@DineBook.Web.Helpers.Money.Inr(order.BillFor(Model.Workspace.Restaurant).Total.Amount)</td>
+                        <td data-label="Total" class="text-end ops-money">@DineBook.Web.Helpers.Money.Inr(order.CalculateBill().Total.Amount)</td>
                         <td data-label="Status">
                             <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>
                             <span class="badge @(order.IsPaid ? "text-bg-success" : "text-bg-warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>

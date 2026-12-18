@@ -136,6 +136,13 @@ namespace DineBook.Domain.Entities
             Status = ReservationStatus.Seated;
         }
 
+        public void ChangeParty(int guests)
+        {
+            DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1, "At least one guest is required.");
+            DomainValidation<ReservationStatus>.Ensure(Status).IsEqualTo(ReservationStatus.Confirmed, "Only confirmed bookings can change party size.");
+            Guests = guests;
+        }
+
         public void Complete()
         {
             DomainValidation<ReservationStatus>.Ensure(Status).IsNotEqualTo(ReservationStatus.Completed);

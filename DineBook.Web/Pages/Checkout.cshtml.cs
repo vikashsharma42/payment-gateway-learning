@@ -261,7 +261,7 @@ namespace DineBook.Web.Pages
             BookingLocationSlug = Order.Restaurant?.LocationSlugFor(Order.Reservation) ?? string.Empty;
             RestaurantName = Order.Restaurant?.Name ?? string.Empty;
 
-            Bill = Order.BillFor(Order.Restaurant);
+            Bill = Order.CalculateBill();
             FoodMinimum = Order.Reservation.MinimumFoodOrder;
 
             Credit = await _payments.AdvanceCreditAsync(Order, ct);

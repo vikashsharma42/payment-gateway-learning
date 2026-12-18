@@ -231,5 +231,11 @@ namespace DineBook.Domain.Entities
             DomainValidation<Orders>.Ensure(order).IsNotNull();
             _orders.Add(order);
         }
+
+        public void AddReservation(Reservation reservation)
+        {
+            DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
+            _reservations.Add(reservation);
+        }
     }
 }

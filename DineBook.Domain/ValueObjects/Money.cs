@@ -8,7 +8,7 @@ namespace DineBook.Domain.ValueObjects
     {
         public const string DefaultCurrency = "INR";
 
-        private Money(decimal amount, string currency)
+        public Money(decimal amount, string currency)
         {
             DomainValidation<decimal>.Ensure(amount).IsGreaterThanOrEqualTo(0m, "Amount cannot be negative.");
             DomainValidation<string>.Ensure(currency).IsNotNullOrWhiteSpace();
@@ -25,6 +25,13 @@ namespace DineBook.Domain.ValueObjects
             DomainValidation<Money>.Ensure(other).IsNotNull();
 
             return new Money(Amount + other.Amount, Currency);
+        }
+
+        public Money Multiply(int quantity)
+        {
+            DomainValidation<int>.Ensure(quantity).IsGreaterThanOrEqualTo(0, "Quantity cannot be negative.");
+
+            return new Money(Amount * quantity, Currency);
         }
 
         protected override IEnumerable<object> GetEqualityComponents()
