@@ -1,11 +1,10 @@
-﻿using DineBook.Domain.Abstractions;
+using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
 using System;
 using System.Collections.Generic;
 
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Domain.Entities
 {
