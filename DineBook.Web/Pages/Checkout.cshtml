@@ -1,4 +1,4 @@
-@page "/{slug}/{locationSlug}/Checkout/{id:guid}"
+﻿@page "/{slug}/{locationSlug}/Checkout/{id:guid}"
 @model CheckoutModel
 @{
     ViewData["Title"] = "Checkout";
@@ -100,8 +100,8 @@
                         {
                             <tr>
                                 <td>
-                                    <span class="ck-item-name">@line.ItemName</span>
-                                    <span class="ck-item-cat">@line.DisplayCategory · @Money.Inr(line.UnitPrice.Amount) each</span>
+                                    <span class="ck-item-name">@line.MenuItem.Name</span>
+                                    <span class="ck-item-cat">@(line.MenuItem.MenuCategory?.Name ?? "Other") · @Money.Inr(line.UnitPrice.Amount) each</span>
                                 </td>
                                 <td class="text-end">@line.Quantity</td>
                                 <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>

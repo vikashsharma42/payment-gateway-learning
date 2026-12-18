@@ -1,4 +1,4 @@
-using DineBook.Application.Configuration;
+﻿using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -169,7 +169,7 @@ namespace DineBook.Application.Services
         private async Task<Orders> FindOpenOrderAsync(long reservationId, CancellationToken ct)
         {
             var open = await _db.Orders
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Where(o => o.ReservationId == reservationId && o.Status == OrderStatus.Placed
                     && !o.Payments.Any(p => p.Status == PaymentStatus.Paid))
@@ -193,7 +193,7 @@ namespace DineBook.Application.Services
 
             return await _db.Orders.AsNoTracking()
                 .Where(o => o.ReservationId == reservation.Id)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .OrderBy(o => o.CreatedDateTime)
                 .ToListAsync(ct);
         }

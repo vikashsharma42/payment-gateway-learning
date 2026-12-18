@@ -11,7 +11,7 @@ This file describes what the app does today, checked against the code (audit of 
 |------|-------|
 | Visitor | Open a restaurant by its address, see locations and each location's menu |
 | Customer | Register at a restaurant, book a table, pay the deposit, change or cancel, pre-order food, pay, see history |
-| Staff | Choose a location; seat, complete or mark no-show; serve or cancel food orders |
+| Staff | Work at their assigned location; seat, complete or mark no-show; serve or cancel food orders |
 | Manager | Everything staff do, plus menu, tables, locations, restaurant details, tax and access fee |
 | Administrator | Restaurants, locations, users, payments and refunds, security monitoring |
 
@@ -21,6 +21,8 @@ This file describes what the app does today, checked against the code (audit of 
 - A restaurant is reached by its slug; it has one or more locations. Each location has its own menu and tables.
 - Tax, access fee and opening hours are per restaurant.
 - There is no restaurant list. `/` is the platform entry point, not a restaurant: it sends a signed-in administrator to the admin dashboard and everyone else without a session to `/Admin/Login` (a signed-in customer is sent to their own restaurant). `/{slug}` redirects to the restaurant's default location. An unknown restaurant and an unknown location of a known restaurant each get their own 404 page.
+
+- A staff member or manager works at exactly one location. An admin sets it when the account is created (`/Admin/Users`). The location must belong to the chosen restaurant. Customers and admins have no location.
 
 ### Table booking
 - The customer picks a day, a reservation type (Standard or Family party), the number of guests within that type's range, and a time. The party label (Solo, Duo, Trio, Quad, Group, Family) is shown next to the guest count; it is display only.
@@ -58,7 +60,7 @@ This file describes what the app does today, checked against the code (audit of 
 ## User journeys
 
 - **Customer:** open `/{slug}`, choose a location, register or sign in, book, pay the deposit, pre-order food, pay the bill. Cashfree confirms through the result page and the webhook.
-- **Staff:** sign in, choose a location, seat guests, serve or cancel orders, mark completed or no-show.
+- **Staff:** sign in (their assigned location opens), seat guests, serve or cancel orders, mark completed or no-show.
 - **Manager:** staff work, plus maintain menu, tables, locations, restaurant details and charges.
 - **Administrator:** sign in at `/admin/login`, create restaurants and users, refund payments, watch the security log and unblock addresses.
 

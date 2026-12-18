@@ -1,9 +1,10 @@
-using DineBook.Domain.Abstractions;
+﻿using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
@@ -210,6 +211,9 @@ namespace DineBook.Domain.Entities
         public void MakeActive() => Activate();
 
         public void MakeInactive() => Deactivate();
+
+        // The location customers see by default: the one marked as default, if any
+        public Location DefaultLocation => _locations.FirstOrDefault(l => l.IsDefault);
 
         public void AddLocation(Location location)
         {

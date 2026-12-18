@@ -2,6 +2,30 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Agent rules, data-access rules and docs brought up to date (2026-12-18)
+
+- **Built:** No. **Tested:** No. The agent environment has no .NET SDK, so `dotnet build` could not run. The IST time was 08:57, so a build was required. Not run for this reason.
+- **Changed (docs):** `database.md` rewritten from the current entities, EF mappings and `ddd-domain-migration.sql`. Removed the columns and features that no longer exist (Cashfree columns on Restaurant, `Table.IsDeleted`, `MenuItem.DeletedAt`, `Payment.CustomerId`, `Payment.CustomerEmail`, `OrderItem.ItemName`, `OrderItem.CategoryName`). Added `ApplicationUser.LocationId`, `LocationTableSize`, `LocationDepositRule` and the current deposit fields.
+- **Changed (docs):** `architecture.md` (staff location, menu ownership, booking policy methods, domain events, deposit and cutoff rules), `api.md` (staff form, menu handlers, bookings handlers), `security.md` (location cookie, secret key columns), `codingrules.md` (example handler), `prd.md` (one location per staff member or manager), `testing.md` (manual checks for this change, and an open item on booking policy checks).
+- **Added:** `agents.md`: "Data access rules" (load with `Include`/`ThenInclude`, `AsSplitQuery()` for two or more collections, `Select` only the members used, filter and page in the database). Domain rules: no computed property or fallback value to hide a missing load, and no entity method added only to read a relation. `codingrules.md` points to these rules.
+- **Code changes from earlier in this session (not logged at the time):**
+  - Staff and managers have one location: `ApplicationUser.LocationId`, `AssignLocation`, a foreign key, and a workspace limited to that location.
+  - `Location.TryGetBookingPolicy()`, `Location.ApplyBookingPolicy`, `LocationSetting.ApplyBookingPolicy`, `Location.SetDefault`, and `Location.SetActive`/`ChangeSlug`/`UpdateContact`.
+  - `Table.SetPrivateDining` (one public method), `MenuItem.MoveTo`, `OrderItem.LineTotal()`.
+  - `Restaurant.DefaultLocation` (kept as a computed read of `IsDefault`; see open items).
+  - `RestaurantFeatures` in `ValueObjects`.
+  - Dish name, category and customer details are read from loaded relations, with the queries including `MenuItem`, `MenuCategory` and `Customer`. `OrderItem.ItemName`, `OrderItem.DisplayCategory`, and the `Reservation` customer properties were removed.
+  - Menu items are not deleted. `RemoveMenuItemAsync` and its page handler were removed.
+  - Admin Edit page: the five admin calls that were commented out (location contact, details, owner name, charges, web address) are live again.
+- **Schema:** `ddd-domain-migration.sql` (create-only): `ApplicationUser.LocationId` with a foreign key to Location and a check (staff and managers need one; customers and admins must not); `MenuCategory.RestaurantId` removed (not mapped); `MenuItem.MenuCategoryId` nullable; `Payment.CustomerId` removed. **Existing databases need an ALTER script, not yet written.** Fresh databases: run the create script.
+- **Code and documentation discrepancies (open):**
+  1. The Staff page still has a location picker that writes `DineBook.Location`. Access no longer uses it (`StaffLocationService` ignores it). Remove the picker or say why it stays.
+  2. Saving a location's booking policy does not check existing tables. The docs previously said it did. Not implemented.
+  3. `Restaurant.DefaultLocation` is a computed property. The data-access rule says not to use these to hide missing loads. Decide: keep it (it reads `IsDefault`, which is a stored flag) or replace it with a query.
+  4. About 50 `IDE0058` warnings ("Expression value is never used") have no file or line in the build output, so they are not yet located. Send the full build output to fix them.
+  5. Existing staff have no `LocationId` and there is no screen to assign one. They see no workspace until an admin sets it in the database.
+- **Verified by:** reading the code and checking each identifier in the docs against the source. Not built, not run.
+
 ## Admin theme matched to the Super Admin showcase (2026-12-14)
 
 - **Built:** No. **Tested:** No. Dashboard layout previewed with a static page and sample data.

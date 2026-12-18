@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model OrdersModel
 @{
     ViewData["Title"] = "Staff · Food orders";
@@ -56,7 +56,7 @@ else
                 <ul class="st-lines">
                     @foreach (var line in order.Items)
                     {
-                        <li><span class="st-line-qty">@line.Quantity×</span> @line.ItemName</li>
+                        <li><span class="st-line-qty">@line.Quantity×</span> @line.MenuItem.Name</li>
                     }
                 </ul>
 

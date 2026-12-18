@@ -1,4 +1,4 @@
-/*
+﻿/*
     DineBook CREATE-ONLY schema script, matching the current Domain (DineBook.Domain)
     and the EF Core mapping (DineBook.Infrastructure/Database/Configurations).
 
@@ -17,7 +17,9 @@
     - Each location has its own menu: MenuCategory and MenuItem carry LocationId (a dish at two locations is two rows).
     - Table labels are unique per location (no soft delete in the Domain).
     - Customer details for a booking come from ApplicationUser (Reservation.ApplicationUserId).
-    - A Payment belongs to a booking (ReservationId, required) and to the customer who paid (CustomerId, required).
+    - Each staff member and manager works at exactly one location (ApplicationUser.LocationId, required for those roles).
+      Customers and admins have no location.
+    - A Payment belongs to a booking (ReservationId, required). Its customer is the booking's customer.
       A food payment also has an order (OrderId, optional).
       AdvanceApplied is the deposit used on a food payment; RefundedAmount is the amount refunded so far.
     - Restaurant payment settings are per environment: SandboxAppId, SandboxSecretKeyEncrypted, ProductionAppId and
@@ -111,6 +113,7 @@ BEGIN TRY
         CountryCode     NVARCHAR(2)   NOT NULL,
         Phone           NVARCHAR(15)  NULL,
         RestaurantId    BIGINT        NULL,
+        LocationId      BIGINT        NULL,
         IsActive        BIT           NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256) NOT NULL,
@@ -124,6 +127,11 @@ BEGIN TRY
         (
             (Role = N'Admin' AND RestaurantId IS NULL)
             OR (Role <> N'Admin' AND RestaurantId IS NOT NULL)
+        ),
+        CONSTRAINT CK_ApplicationUser_Location CHECK
+        (
+            (Role IN (N'Staff', N'Manager') AND LocationId IS NOT NULL)
+            OR (Role IN (N'Customer', N'Admin') AND LocationId IS NULL)
         )
     );
     /* One account per email and per phone within a restaurant, so one address can book at two restaurants.
@@ -156,6 +164,10 @@ BEGIN TRY
         CONSTRAINT FK_Location_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
         CONSTRAINT UQ_Location_Restaurant_Slug UNIQUE (RestaurantId, Slug)
     );
+
+    /* The one location of a staff member or manager (added here because Location is created after ApplicationUser). */
+    ALTER TABLE dbo.ApplicationUser ADD CONSTRAINT FK_ApplicationUser_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id);
+    CREATE INDEX IX_ApplicationUser_LocationId ON dbo.ApplicationUser (LocationId);
 
     /* LocationSetting: booking settings of one location (one row per location, one-to-one with Location).
        The Domain checks that the limits fit together. The deposit rules are in LocationDepositRule. */
@@ -262,7 +274,6 @@ BEGIN TRY
     CREATE TABLE dbo.MenuCategory
     (
         Id              BIGINT IDENTITY(1,1) NOT NULL,
-        RestaurantId    BIGINT         NOT NULL,
         LocationId      BIGINT         NOT NULL,
         Name            NVARCHAR(50)   NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
@@ -271,17 +282,17 @@ BEGIN TRY
         UpdatedBy       NVARCHAR(256)  NOT NULL,
         RowVersion      ROWVERSION     NOT NULL,
         CONSTRAINT PK_MenuCategory PRIMARY KEY (Id),
-        CONSTRAINT FK_MenuCategory_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
         CONSTRAINT FK_MenuCategory_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id)
     );
     CREATE UNIQUE INDEX IX_MenuCategory_Location_Name ON dbo.MenuCategory (LocationId, Name);
 
-    /* MenuItem (dish, one row per location). Price is Money: Price_Amount and Price_Currency. Every dish has a category. */
+    /* MenuItem (dish, one row per location). Price is Money: Price_Amount and Price_Currency.
+       MenuCategoryId is optional: a dish without a category is listed under Other. */
     CREATE TABLE dbo.MenuItem
     (
         Id              BIGINT IDENTITY(1,1) NOT NULL,
         LocationId      BIGINT         NOT NULL,
-        MenuCategoryId  BIGINT         NOT NULL,
+        MenuCategoryId  BIGINT         NULL,
         Name            NVARCHAR(100)  NOT NULL,
         Description     NVARCHAR(300)  NOT NULL,
         Price_Amount    DECIMAL(18,2)  NOT NULL,
@@ -407,7 +418,7 @@ BEGIN TRY
     );
     CREATE INDEX IX_OrderItem_OrderId ON dbo.OrderItem (OrderId);
 
-    /* Payment (one Cashfree attempt). Every payment belongs to a booking (ReservationId) and to the customer who paid (CustomerId).
+    /* Payment (one Cashfree attempt). Every payment belongs to a booking (ReservationId).
        A food payment also has OrderId. Amount is Money: Amount_Amount and Amount_Currency.
        AdvanceApplied: deposit used on a food payment. RefundedAmount: amount refunded so far. */
     CREATE TABLE dbo.Payment
@@ -415,7 +426,6 @@ BEGIN TRY
         Id                BIGINT IDENTITY(1,1) NOT NULL,
         OrderId           BIGINT           NULL,
         ReservationId     BIGINT           NOT NULL,
-        CustomerId        BIGINT           NOT NULL,
         PublicId          UNIQUEIDENTIFIER NOT NULL,
         Amount_Amount     DECIMAL(18,2)    NOT NULL,
         Amount_Currency   NVARCHAR(3)      NOT NULL,
@@ -445,7 +455,6 @@ BEGIN TRY
         CONSTRAINT PK_Payment PRIMARY KEY (Id),
         CONSTRAINT FK_Payment_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id),
         CONSTRAINT FK_Payment_Reservation FOREIGN KEY (ReservationId) REFERENCES dbo.Reservation (Id),
-        CONSTRAINT FK_Payment_ApplicationUser FOREIGN KEY (CustomerId) REFERENCES dbo.ApplicationUser (Id),
         CONSTRAINT CK_Payment_GatewayEnvironment CHECK ((GatewayEnvironment IS NOT NULL AND GatewayEnvironment IN (N'sandbox', N'production'))
             OR (GatewayEnvironment IS NULL AND PaymentSessionId = N'booking-advance')),
         CONSTRAINT CK_Payment_Amount CHECK (Amount_Amount >= 0 AND (Amount_Amount > 0 OR AdvanceApplied > 0)),

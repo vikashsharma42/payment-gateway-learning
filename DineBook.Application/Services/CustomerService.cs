@@ -1,4 +1,4 @@
-using DineBook.Application.Services.Interface;
+﻿using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
@@ -65,7 +65,7 @@ namespace DineBook.Application.Services
                 .Include(r => r.Table)
                 .Include(r => r.Restaurant)
                 .ThenInclude(x => x.Locations)
-                .Include(r => r.FoodOrders).ThenInclude(o => o.Items).ThenInclude(i => i.MenuItem)
+                .Include(r => r.FoodOrders).ThenInclude(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(r => r.FoodOrders).ThenInclude(o => o.Payments)
                 .Where(r => r.ApplicationUserId == customerId)
                 .OrderByDescending(r => r.StartsAt)
@@ -79,7 +79,7 @@ namespace DineBook.Application.Services
             return await _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Restaurant).ThenInclude(x => x.Locations)
                 .Include(o => o.Reservation).ThenInclude(x => x.Table)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Where(o => o.Reservation.ApplicationUserId == customerId)
                 .OrderByDescending(o => o.CreatedDateTime)
                 .Take(MaxRows)
@@ -92,7 +92,7 @@ namespace DineBook.Application.Services
             return await _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Restaurant).ThenInclude(x => x.Locations)
                 .Include(o => o.Reservation).ThenInclude(x => x.Table)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Where(o => o.Reservation.ApplicationUserId == customerId && o.RestaurantId == restaurantId)
                 .Include(o => o.Payments)
                 .OrderByDescending(o => o.CreatedDateTime)

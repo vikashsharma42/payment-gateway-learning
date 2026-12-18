@@ -1,4 +1,4 @@
-@page "/{slug}/{locationSlug}/Reservations/{code}"
+﻿@page "/{slug}/{locationSlug}/Reservations/{code}"
 @model DetailsModel
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
@@ -209,7 +209,7 @@
                                 @foreach (var line in order.Items)
                                 {
                                     <tr>
-                                        <td>@line.ItemName <span class="bd-muted">@line.DisplayCategory</span></td>
+                                        <td>@line.MenuItem.Name <span class="bd-muted">@(line.MenuItem.MenuCategory?.Name ?? "Other")</span></td>
                                         <td class="text-end">@line.Quantity</td>
                                         <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
                                     </tr>

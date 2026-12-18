@@ -1,4 +1,4 @@
-using DineBook.Application.Paging;
+﻿using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -62,7 +62,7 @@ namespace DineBook.Application.Services
         {
             return await _db.Orders.AsNoTracking()
                 .Include(o => o.Restaurant)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .OrderByDescending(o => o.CreatedDateTime)
                 .Take(ClampRows(take))

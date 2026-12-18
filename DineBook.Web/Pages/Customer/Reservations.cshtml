@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model ReservationsModel
 @{
     ViewData["FullTitle"] = "My Dining | DineBook";
@@ -215,14 +215,14 @@ else
                                                                         <div class="d-flex align-items-center gap-3">
                                                                             @if (!string.IsNullOrWhiteSpace(imageUrl))
                                                                             {
-                                                                                <img class="dish-img" src="@DineBook.Web.Helpers.RealPhotos.Dish(imageUrl)" alt="@item.ItemName" loading="lazy" width="56" height="56" data-fallback />
+                                                                                <img class="dish-img" src="@DineBook.Web.Helpers.RealPhotos.Dish(imageUrl)" alt="@item.MenuItem.Name" loading="lazy" width="56" height="56" data-fallback />
                                                                             }
                                                                             else
                                                                             {
-                                                                                <div class="dish-img dish-fallback" aria-hidden="true" style="width:56px;height:56px;flex-basis:56px;">@item.ItemName.Substring(0, 1).ToUpperInvariant()</div>
+                                                                                <div class="dish-img dish-fallback" aria-hidden="true" style="width:56px;height:56px;flex-basis:56px;">@item.MenuItem.Name.Substring(0, 1).ToUpperInvariant()</div>
                                                                             }
                                                                             <div>
-                                                                                <div class="fw-semibold">@item.ItemName</div>
+                                                                                <div class="fw-semibold">@item.MenuItem.Name</div>
                                                                                 @if (!string.IsNullOrWhiteSpace(item.MenuItem?.Description))
                                                                                 {
                                                                                     <div class="small text-muted">@item.MenuItem.Description</div>

@@ -1,4 +1,4 @@
-using DineBook.Domain.Abstractions;
+﻿using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
@@ -38,6 +38,9 @@ namespace DineBook.Domain.Entities
         public virtual Orders Order { get; private set; }
 
         public virtual MenuItem MenuItem { get; private set; }
+
+        // The price of this line: unit price times quantity
+        public Money LineTotal() => UnitPrice.Multiply(Quantity);
 
         public void UpdatePrice(Money money)
         {

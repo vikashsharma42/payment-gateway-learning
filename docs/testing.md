@@ -277,6 +277,18 @@ Sign in as Manager, then as Staff. Each step should pass; note any failure.
 5. Sign in as a different customer and open `?handler=Bill&code=<other code>`. Expect 404.
 6. A booking with no food orders shows no button.
 
+## Staff location, menu and bill checks (manual, not run)
+
+1. Admin Users: create a Staff user with a restaurant and a location of that restaurant. Check the list shows "Restaurant · Location" and the new user signs in to that location only.
+2. Admin Users: create a Staff user with no location. Check the message "Choose the location for this staff member." appears and nothing is saved.
+3. Staff sign-in: the workspace shows only the assigned location. Note: the Staff page still offers a location picker, which has no effect on access (open item).
+4. Admin, Restaurants Edit: change location contact, restaurant details, owner name, charges and the location web address. Each one saves and shows its message; an invalid web address shows a message and changes nothing.
+5. Manager, Menu: mark a dish unavailable, then available. Check there is no "Remove dish" button.
+6. Customer, booking with food: the dish names and categories show. A dish with no category shows under "Other".
+7. Bill PDF for a booking with food: dish names, categories and the customer's name and email appear.
+8. Location pill: the default location is shown when the restaurant has one.
+9. Open item: saving a booking policy does not yet check existing tables. Check a policy that would strand a table, and record the result.
+
 ## Automated tests required (not added yet)
 
 This tree has no test project, so these are not written or run. Add them with the test project when it exists. Each case uses two locations with different limits and table sizes, for example A (online 10, family from 20, largest 40, private 20-40, sizes 1, 2, 4, 6, 8, 10) and B (online 12, family from 22, largest 30, private 20-30, sizes 2, 3, 5, 8).
@@ -287,7 +299,7 @@ This tree has no test project, so these are not written or run. Add them with th
 - `AllowsTable` at B: 3 seats is accepted for a standard table and refused for a private room. At A, 3 seats is refused for a standard table.
 - `Location.GetBookingPolicy` throws a clear message for a location with no settings, and for one missing a single limit or all table sizes.
 - `Restaurant.AddTable` at B accepts a 3-seat table and refuses it at A. Changing A's settings does not change B's bookings or tables.
-- `Restaurant.SetLocationBookingPolicy` refuses a new policy that strands an existing table at that location only.
+- Open item: saving a location's booking policy does not yet check existing tables at that location (`Location.ApplyBookingPolicy` does not check them). Check that a new policy does not strand a table before it is saved.
 - `ReservationRules.PickTables` for a family party never returns a shared table, never combines rooms, and returns nothing when no private room seats the party.
 - `Location.GetBookingPolicy` throws when `MaxCombinedTables` is missing or below 1, and `LocationBookingPolicy.Create` refuses 0.
 - `ReservationService.BookAsync` for a location with no settings is refused and creates no reservation.

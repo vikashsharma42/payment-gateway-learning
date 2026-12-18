@@ -138,7 +138,7 @@ namespace DineBook.Application.Services
         // Orders of the given reservations that are billed (cancelled orders are not), oldest first, with what the bill needs
         private async Task<List<Orders>> LoadBillableOrdersAsync(List<long> reservationIds, CancellationToken ct) =>
             await _db.Orders.AsNoTracking().IgnoreQueryFilters()
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant)
                 .Where(o => reservationIds.Contains(o.ReservationId) && o.Status != OrderStatus.Cancelled)
@@ -539,7 +539,7 @@ namespace DineBook.Application.Services
         private async Task SettleUnderLockAsync(Guid orderPublicId, long customerId, CancellationToken ct)
         {
             var order = await _db.Orders.IgnoreQueryFilters()
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant)
                 .Include(o => o.Reservation).ThenInclude(r => r.Customer)
@@ -757,7 +757,7 @@ namespace DineBook.Application.Services
                 .AsNoTracking()
                 .IgnoreQueryFilters()
                 .Include(o => o.Items)
-                .ThenInclude(i => i.MenuItem)
+                .ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant).ThenInclude(x => x.Locations)
                 .Include(o => o.Reservation).ThenInclude(x => x.Table)
@@ -807,7 +807,7 @@ namespace DineBook.Application.Services
             var orders = await _db.Orders.AsNoTracking()
                 .Where(o => o.ReservationId == reservation.Id && o.Status != OrderStatus.Cancelled)
                 .Include(o => o.Items)
-                .ThenInclude(i => i.MenuItem)
+                .ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .AsSplitQuery()
                 .OrderBy(o => o.Id)
@@ -855,7 +855,7 @@ namespace DineBook.Application.Services
             }
 
             var order = await _db.Orders
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant)
                 .Include(o => o.Reservation).ThenInclude(r => r.Customer)
@@ -1065,10 +1065,10 @@ namespace DineBook.Application.Services
                     .SetProperty(p => p.FailedDateTime, failedAt), ct);
             await _db.Entry(payment).ReloadAsync(ct); // show the stored status, not the stale Pending one
 
-            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null)
+            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null || payment.ReservationId is not long reservationId)
                 return;
 
-            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == payment.ReservationId, ct);
+            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == reservationId, ct);
             if (booking?.Status == ReservationStatus.PendingPayment)
             {
                 booking.ReleaseUnpaid();
@@ -1367,16 +1367,16 @@ namespace DineBook.Application.Services
         // the same full refund, but only once, on the request that marked the payment paid, so a cancellation fee is never refunded here.
         private async Task ConfirmPaidDepositAsync(Payment payment, bool justPaid, CancellationToken ct)
         {
-            if (payment.OrderId is not null)
+            if (payment.OrderId is not null || payment.ReservationId is not long reservationId)
                 return;
 
             var restaurantId = await _db.Reservations.AsNoTracking()
-                .Where(r => r.Id == payment.ReservationId)
+                .Where(r => r.Id == reservationId)
                 .Select(r => r.RestaurantId)
                 .FirstOrDefaultAsync(ct);
 
-            var decision = await RunUnderRestaurantLockAsync(restaurantId, payment.ReservationId,
-                () => DecideDepositAsync(payment.ReservationId, justPaid, ct), ct);
+            var decision = await RunUnderRestaurantLockAsync(restaurantId, reservationId,
+                () => DecideDepositAsync(reservationId, justPaid, ct), ct);
 
             switch (decision.Outcome)
             {
