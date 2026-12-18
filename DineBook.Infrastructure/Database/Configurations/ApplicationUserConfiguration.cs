@@ -1,5 +1,6 @@
-﻿using DineBook.Domain.Entities;
+using DineBook.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace DineBook.Infrastructure.Database.Configurations
@@ -26,6 +27,15 @@ namespace DineBook.Infrastructure.Database.Configurations
                 .WithMany()
                 .HasForeignKey(x => x.LocationId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // A customer's bookings. The booking's ApplicationUserId is the customer (defined once, here)
+            builder.HasMany(x => x.Reservations)
+                .WithOne(r => r.Customer)
+                .HasForeignKey(r => r.ApplicationUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Navigation(nameof(ApplicationUser.Reservations))
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
 
             // Emails are stored lower-case. One account per email within a restaurant, so the same
             // address can be used at two restaurants. Admins have no restaurant (NULL). SQL Server

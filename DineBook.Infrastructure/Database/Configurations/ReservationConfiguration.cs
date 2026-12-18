@@ -11,12 +11,6 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.ToTable(nameof(Reservation));
             builder.Property<byte[]>("RowVersion").IsRowVersion();
 
-            // The customer's column is ApplicationUserId (the navigation is named Customer)
-            builder.HasOne(x => x.Customer)
-                .WithMany()
-                .HasForeignKey(x => x.ApplicationUserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             // One account cannot save two bookings for the same attempt (see ReservationService.BookAsync)
             builder.HasIndex(x => new { x.ApplicationUserId, x.ClientRequestId })
                 .IsUnique()
