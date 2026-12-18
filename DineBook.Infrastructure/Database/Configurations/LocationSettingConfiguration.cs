@@ -1,7 +1,7 @@
-﻿using DineBook.Domain.Entities;
+﻿using System;
+using DineBook.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
 
 namespace DineBook.Infrastructure.Database.Configurations
 {
@@ -24,6 +24,12 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.ChangeCutoffHours).IsRequired().HasDefaultValue(2);
             builder.Property(x => x.DepositWindowMinutes).IsRequired().HasDefaultValue(30);
             builder.Property(x => x.MaxDepositRetries).IsRequired().HasDefaultValue(2);
+
+            // One settings row per location
+            builder.HasOne(x => x.Location)
+                .WithMany(l => l.LocationSettings)
+                .HasForeignKey<LocationSetting>(x => x.LocationId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(x => x.LocationId).IsUnique();
 

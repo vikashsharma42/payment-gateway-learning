@@ -173,15 +173,17 @@ namespace DineBook.Infrastructure.Database
 
         private static async Task SeedMenuAsync(ApplicationDbContext db, string restaurantName, IEnumerable<SampleDish> dishes, CancellationToken ct)
         {
-            var restaurant = await db.Locations.Include(l => l.MenuItems).ThenInclude(i => i.Location)
-                .Include(l => l.MenuCategories).ThenInclude(c => c.Location)
+            // The back-references to Location are filled in automatically, so they are not included
+            var restaurant = await db.Locations.Include(l => l.MenuItems)
+                .Include(l => l.MenuCategories)
                 .Where(l => l.Restaurant.Name == restaurantName)
+                .AsSplitQuery()
                 .ToListAsync(ct);
 
             // Each location has its own menu, so the sample dishes are added to every location
             foreach (var location in restaurant)
             {
-                // Every name already on this location's menu, removed dishes included, so a dish the staff removed is not added back
+                // Every name already on this location's menu, so a dish is not added twice
                 var existing = await db.MenuItems.AsNoTracking()
                     .Where(m => m.LocationId == location.Id)
                     .Select(m => m.Name)

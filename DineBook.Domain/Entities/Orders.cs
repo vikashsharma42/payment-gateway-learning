@@ -11,6 +11,11 @@ namespace DineBook.Domain.Entities
 {
     public class Orders : Entity, IAuditableEntity
     {
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private Orders()
+        {
+        }
+
         public Orders()
         {
             Status = OrderStatus.Pending;

@@ -30,8 +30,6 @@ namespace DineBook.Domain.Entities
 
         public string UpdatedBy { get; set; }
 
-        public virtual Restaurant Restaurant { get; private set; }
-
         public virtual Location Location { get; private set; }
 
         private readonly List<MenuItem> _menuItems = [];
