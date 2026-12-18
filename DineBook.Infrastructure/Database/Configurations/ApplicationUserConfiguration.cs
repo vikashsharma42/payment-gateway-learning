@@ -1,4 +1,4 @@
-using DineBook.Domain.Entities;
+﻿using DineBook.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -19,6 +19,12 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.HasOne<Restaurant>()
                 .WithMany()
                 .HasForeignKey(x => x.RestaurantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // The one location of a staff member or manager. Null for admins and customers.
+            builder.HasOne<Location>()
+                .WithMany()
+                .HasForeignKey(x => x.LocationId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Emails are stored lower-case. One account per email within a restaurant, so the same

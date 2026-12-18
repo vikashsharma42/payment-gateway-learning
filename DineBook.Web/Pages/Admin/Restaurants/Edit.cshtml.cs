@@ -1,4 +1,4 @@
-using DineBook.Application.Services.Interface;
+﻿using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
@@ -119,7 +119,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             try
             {
-                // await _admin.UpdateLocationContactAsync(Id, targetLocationId, phone, email, ct);
+                await _admin.UpdateLocationContactAsync(Id, targetLocationId, phone, email, ct);
                 ToastSuccess("Location contact details saved.");
             }
             catch (DomainException ex)
@@ -141,7 +141,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             try
             {
-                //  await _admin.UpdateDetailsAsync(Id, phone, description ?? string.Empty, ct);
+                await _admin.UpdateDetailsAsync(Id, phone, description ?? string.Empty, ct);
                 ToastSuccess("Restaurant details saved.");
             }
             catch (DomainException ex)
@@ -173,7 +173,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             try
             {
-                // await _admin.SetOwnerNameAsync(Id, ownerName, ct);
+                await _admin.SetOwnerNameAsync(Id, ownerName, ct);
                 ToastSuccess("Owner name saved.");
             }
             catch (DomainException ex)
@@ -203,7 +203,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         {
             try
             {
-                // await _admin.ChangeLocationSlugAsync(Id, targetLocationId, (slug ?? string.Empty).Trim().ToLowerInvariant(), ct);
+                await _admin.ChangeLocationSlugAsync(Id, targetLocationId, (slug ?? string.Empty).Trim().ToLowerInvariant(), ct);
                 ToastSuccess("Web address saved.");
             }
             catch (DomainException ex)
@@ -265,7 +265,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 return await ReloadAsync(ct);
             }
 
-            //  await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
+            await _admin.UpdateChargesAsync(Id, Rates.TaxPercent, Rates.SystemAccessFee, ct);
             ToastSuccess("Charges saved. New bills at this restaurant use these rates.");
 
             return RedirectToPage(new { id = Id, locationId = LocationId });

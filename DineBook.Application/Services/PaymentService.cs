@@ -1,4 +1,4 @@
-using DineBook.Application.Configuration;
+﻿using DineBook.Application.Configuration;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -283,11 +283,8 @@ namespace DineBook.Application.Services
 
             // The row is saved BEFORE Cashfree hears about the order, so no order can exist without a row
             var gatewayOrderId = $"dep_{Guid.NewGuid():N}";
-            var payment = new Payment(
-                gatewayOrderId,
-                string.Empty,
-                key,
-                customerEmail);
+            var payment = new Payment(gatewayOrderId, string.Empty, key);
+            payment.UpdateAmount(new Money(reservation.DepositAmount, Money.DefaultCurrency));
             reservation.AddPayment(payment);
             _db.Payments.Add(payment);
             await _db.SaveChangesAsync(ct);
@@ -577,9 +574,8 @@ namespace DineBook.Application.Services
                 throw new DomainException("The booking advance doesn't cover this whole order. Please pay the remaining amount.");
 
             var key = Guid.NewGuid().ToString("N");
-            var payment = new Payment(
-                order, new Money(0m, Money.DefaultCurrency), $"adv_{key}", "booking-advance",
-                $"idem_{key}", order.Reservation.Customer.Email, credit);
+            var payment = new Payment($"adv_{key}", "booking-advance", $"idem_{key}", credit);
+            payment.UpdateAmount(new Money(0m, Money.DefaultCurrency));
 
             order.AddPayment(payment);
             order.Reservation.AddPayment(payment);
@@ -920,7 +916,8 @@ namespace DineBook.Application.Services
             {
                 // The row is saved BEFORE Cashfree hears about the order (see AttachGatewaySessionAsync)
                 var cashfreeOrderId = $"cust_{Guid.NewGuid():N}";
-                var duePayment = new Payment(order, due, cashfreeOrderId, string.Empty, key, customerEmail, credit);
+                var duePayment = new Payment(cashfreeOrderId, string.Empty, key, credit);
+                duePayment.UpdateAmount(due);
                 order.AddPayment(duePayment);
                 order.Reservation.AddPayment(duePayment);
                 _db.Payments.Add(duePayment);
@@ -936,7 +933,8 @@ namespace DineBook.Application.Services
             }
 
             // The booking advance covers the whole order: nothing is sent to the gateway
-            var advancePayment = new Payment(order, due, $"adv_{Guid.NewGuid():N}", "booking-advance", key, customerEmail, credit);
+            var advancePayment = new Payment($"adv_{Guid.NewGuid():N}", "booking-advance", key, credit);
+            advancePayment.UpdateAmount(due);
             order.AddPayment(advancePayment);
             order.Reservation.AddPayment(advancePayment);
             _db.Payments.Add(advancePayment);

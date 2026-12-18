@@ -1,4 +1,4 @@
-using DineBook.Domain.Abstractions;
+﻿using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
@@ -94,6 +94,31 @@ namespace DineBook.Domain.Entities
         public void AddLocationDepositRule(LocationDepositRule locationDepositRule)
         {
             _depositRules.Add(locationDepositRule);
+        }
+
+        // Replaces the limits, table sizes and deposit rules with the given policy's values
+        public void ApplyBookingPolicy(LocationBookingPolicy policy)
+        {
+            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
+
+            MaxGuestsPerBooking = policy.MaxGuestsPerBooking;
+            FamilyPartyMinGuests = policy.FamilyPartyMinGuests;
+            MaxPartyGuests = policy.MaxPartyGuests;
+            PrivateDiningMinSeats = policy.PrivateDiningMinSeats;
+            PrivateDiningMaxSeats = policy.PrivateDiningMaxSeats;
+            MaxCombinedTables = policy.MaxCombinedTables;
+            PrivateDiningMinimumFoodOrder = policy.PrivateDiningMinimumFoodOrder;
+            ChangeCutoffHours = policy.ChangeCutoffHours;
+            DepositWindowMinutes = policy.DepositWindowMinutes;
+            MaxDepositRetries = policy.MaxDepositRetries;
+
+            _tableSizes.Clear();
+            foreach (var size in policy.TableSizes)
+                _tableSizes.Add(new LocationTableSize(size.Seats, size.MinimumFoodOrder));
+
+            _depositRules.Clear();
+            foreach (var rule in policy.DepositRules)
+                _depositRules.Add(new LocationDepositRule(rule));
         }
     }
 

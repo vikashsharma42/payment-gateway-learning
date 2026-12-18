@@ -1,4 +1,4 @@
-using DineBook.Domain.Abstractions;
+﻿using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
@@ -162,9 +162,9 @@ namespace DineBook.Domain.Entities
             PaymentSessionId = paymentSessionId.Trim();
         }
 
-        public void UpdaateAmount(Money amount)
+        public void UpdateAmount(Money amount)
         {
-            DomainValidation<Money>.Ensure(amount);
+            DomainValidation<Money>.Ensure(amount).IsNotNull();
             Amount = amount;
         }
 

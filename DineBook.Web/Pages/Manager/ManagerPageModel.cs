@@ -1,4 +1,4 @@
-using DineBook.Application.Services.Interface;
+﻿using DineBook.Application.Services.Interface;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
@@ -42,7 +42,7 @@ namespace DineBook.Web.Pages.Manager
             try
             {
                 var workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, CookieLocationId(), ct)
-                    ?? throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
+                    ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
 
                 await action(workspace);
                 ToastSuccess(success);

@@ -1,4 +1,4 @@
-using DineBook.Domain.Abstractions;
+﻿using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
@@ -68,6 +68,16 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<string>.Ensure(imageStoragePath).IsNotNullOrEmpty().HasMaxLength(100);
             ImageUrl = imageStoragePath;
+        }
+
+        // Moves the dish to another category of the same location
+        public void MoveTo(MenuCategory category)
+        {
+            DomainValidation<MenuCategory>.Ensure(category).IsNotNull();
+            DomainValidation<bool>.Ensure(category.LocationId == LocationId).IsTrue("A dish can only move to a category at its own location.");
+
+            MenuCategory = category;
+            MenuCategoryId = category.Id;
         }
 
         public void SetAvailability(bool available)

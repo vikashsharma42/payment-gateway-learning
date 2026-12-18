@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model IndexModel
 @{
     ViewData["Title"] = "Admin · Users";
@@ -107,8 +107,16 @@ else
                         <select asp-for="Input.RestaurantId" asp-items="Model.RestaurantOptions" class="form-select">
                             <option value="">Select a restaurant (not required for Admin)</option>
                         </select>
-                        <div class="form-text">Staff and managers switch between this restaurant's locations after sign-in.</div>
                         <span asp-validation-for="Input.RestaurantId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.LocationId" class="form-label"></label>
+                        <select asp-for="Input.LocationId" asp-items="Model.LocationOptions" class="form-select">
+                            <option value="">Select a location (not required for Admin)</option>
+                        </select>
+                        <div class="form-text">Staff and managers work at this one location only.</div>
+                        <span asp-validation-for="Input.LocationId" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-1">

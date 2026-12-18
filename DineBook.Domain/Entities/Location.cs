@@ -1,8 +1,10 @@
-using DineBook.Domain.Abstractions;
+﻿using DineBook.Domain.Abstractions;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
@@ -47,6 +49,9 @@ namespace DineBook.Domain.Entities
 
         public virtual Restaurant Restaurant { get; private set; }
 
+        private readonly List<LocationSetting> _locationSettings = [];
+        public virtual IReadOnlyCollection<LocationSetting> LocationSettings => _locationSettings.AsReadOnly();
+
         private readonly List<Table> _tables = [];
         public virtual IReadOnlyCollection<Table> Tables => _tables.AsReadOnly();
 
@@ -74,7 +79,69 @@ namespace DineBook.Domain.Entities
             Email = email.Trim();
         }
 
-        internal void SetDefault(bool value) => IsDefault = value;
+        public void SetDefault(bool isDefault)
+        {
+            if (isDefault)
+                DomainValidation<bool>.Ensure(IsActive).IsTrue("Open the location before making it the default.");
+
+            IsDefault = isDefault;
+        }
+
+        public void MakeDefault() => SetDefault(true);
+
+        public void ClearDefault() => SetDefault(false);
+
+        public void SetActive(bool active) => IsActive = active;
+
+        public void ChangeSlug(string slug)
+        {
+            DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The location URL is not valid.");
+            Slug = slug;
+        }
+
+        public void UpdateContact(string phone, string email)
+        {
+            DomainValidation<string>.Ensure(phone ?? string.Empty, nameof(phone)).HasMaxLength(15);
+            DomainValidation<string>.Ensure(email ?? string.Empty, nameof(email)).IsNotNullOrWhiteSpace("Location email is required.").HasMaxLength(254);
+
+            Phone = (phone ?? string.Empty).Trim();
+            Email = email.Trim();
+        }
+
+        // Saves the booking limits, table sizes and deposit rules. The first settings row is updated; a location without one gets one.
+        public void ApplyBookingPolicy(LocationBookingPolicy policy)
+        {
+            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
+
+            var setting = _locationSettings.FirstOrDefault();
+            if (setting is null)
+            {
+                setting = new LocationSetting(
+                    policy.MaxGuestsPerBooking, policy.FamilyPartyMinGuests, policy.MaxPartyGuests,
+                    policy.PrivateDiningMinSeats, policy.PrivateDiningMaxSeats, policy.MaxCombinedTables,
+                    policy.PrivateDiningMinimumFoodOrder, policy.ChangeCutoffHours,
+                    policy.DepositWindowMinutes, policy.MaxDepositRetries);
+                _locationSettings.Add(setting);
+            }
+
+            setting.ApplyBookingPolicy(policy);
+        }
+
+        // The booking limits of this location, or null when it has no settings yet
+        public LocationBookingPolicy TryGetBookingPolicy()
+        {
+            var setting = _locationSettings.FirstOrDefault();
+            if (setting is null)
+                return null;
+
+            return LocationBookingPolicy.Create(
+                setting.MaxGuestsPerBooking, setting.FamilyPartyMinGuests, setting.MaxPartyGuests,
+                setting.PrivateDiningMinSeats, setting.PrivateDiningMaxSeats, setting.MaxCombinedTables,
+                setting.PrivateDiningMinimumFoodOrder,
+                setting.TableSizes.Select(t => new TableSizeOption(t.Seats, t.MinimumFoodOrder)),
+                setting.DepositRules.Select(r => new DepositRuleOption(r.Kind, r.MinGuests, r.MaxGuests, r.BaseAmount, r.AdvancePercent, r.CancellationPercent)),
+                setting.ChangeCutoffHours, setting.DepositWindowMinutes, setting.MaxDepositRetries);
+        }
 
         internal void Activate() => IsActive = true;
 
@@ -84,6 +151,12 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<Address>.Ensure(address).IsNotNull();
             Address = address;
+        }
+
+        public void AddLocationSetting(LocationSetting locationSetting)
+        {
+            DomainValidation<LocationSetting>.Ensure(locationSetting).IsNotNull();
+            _locationSettings.Add(locationSetting);
         }
 
         public void AddTable(Table table)

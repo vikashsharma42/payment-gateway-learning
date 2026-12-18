@@ -1,4 +1,4 @@
-using DineBook.Application.Services.Interface;
+﻿using DineBook.Application.Services.Interface;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
@@ -18,25 +18,27 @@ namespace DineBook.Application.Services
 
         public async Task<StaffWorkspace> GetWorkspaceAsync(long userId, long? locationId, CancellationToken ct = default)
         {
-            var restaurantId = await _db.ApplicationUsers.AsNoTracking()
+            var assignment = await _db.ApplicationUsers.AsNoTracking()
                 .Where(u => u.Id == userId)
-                .Select(u => u.RestaurantId)
+                .Select(u => new { u.RestaurantId, u.LocationId })
                 .FirstOrDefaultAsync(ct);
 
-            if (restaurantId is null)
+            if (assignment?.RestaurantId is null)
                 return null;
 
             var restaurant = await _db.Restaurants.AsNoTracking()
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.DepositRules)
                 .Include(r => r.Tables)
                 .AsSplitQuery()
-                .FirstOrDefaultAsync(r => r.Id == restaurantId.Value, ct);
+                .FirstOrDefaultAsync(r => r.Id == assignment.RestaurantId.Value, ct);
 
             if (restaurant is null)
                 return null;
 
+            // A staff member or manager works at one location only. The location chosen on the page is not used.
+            // Without an assigned location (LocationId null) nothing matches and the workspace is empty.
             var activeLocations = restaurant.Locations
-                .Where(location => location.IsActive)
+                .Where(location => location.IsActive && location.Id == assignment.LocationId)
                 .ToList();
 
             if (activeLocations.Count == 0)

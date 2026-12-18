@@ -1,4 +1,4 @@
-using DineBook.Domain.Abstractions;
+﻿using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
@@ -61,6 +61,9 @@ namespace DineBook.Domain.Entities
 
         public long? RestaurantId { get; private set; }
 
+        // The one location a staff member or manager works at. Null for admins and customers.
+        public long? LocationId { get; private set; }
+
         public string Email { get; private set; }
 
         public string FirstName { get; private set; }
@@ -112,6 +115,17 @@ namespace DineBook.Domain.Entities
         }
 
         public void Activate() => IsActive = true;
+
+        public void AssignLocation(Location location)
+        {
+            DomainValidation<Location>.Ensure(location).IsNotNull();
+            DomainValidation<bool>.Ensure(Role == UserRole.Staff || Role == UserRole.Manager)
+                .IsTrue("Only staff and managers work at a location.");
+            DomainValidation<bool>.Ensure(location.RestaurantId == RestaurantId)
+                .IsTrue("That location belongs to another restaurant.");
+
+            LocationId = location.Id;
+        }
 
         public void Deactivate() => IsActive = false;
 

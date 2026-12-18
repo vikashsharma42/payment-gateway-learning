@@ -1,4 +1,4 @@
-using DineBook.Application.Paging;
+﻿using DineBook.Application.Paging;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -68,13 +68,24 @@ namespace DineBook.Application.Services
 
             var email = EmailText.Normalize(request.Email);
 
-            // Staff and managers must work at a restaurant. Admins are not tied to one.
+            // Staff and managers work at one location of a restaurant. Admins are not tied to one.
             var restaurantId = request.Role == UserRole.Admin ? (long?)null : request.RestaurantId;
             if (restaurantId is null && request.Role != UserRole.Admin)
                 throw new DomainException("Choose the restaurant for this staff member.");
 
             if (restaurantId is not null && !await _db.Restaurants.AnyAsync(r => r.Id == restaurantId.Value, ct))
                 throw new DomainException("Restaurant not found.");
+
+            var locationId = request.Role == UserRole.Admin ? (long?)null : request.LocationId;
+            if (locationId is null && request.Role != UserRole.Admin)
+                throw new DomainException("Choose the location for this staff member.");
+
+            var location = locationId is null ? null
+                : await _db.Locations.FirstOrDefaultAsync(l => l.Id == locationId.Value, ct)
+                    ?? throw new DomainException("Location not found.");
+
+            if (location is not null && location.RestaurantId != restaurantId)
+                throw new DomainException("That location is not at the chosen restaurant.");
 
             await EnsureEmailFreeAsync(email, restaurantId, ct);
 
@@ -88,6 +99,9 @@ namespace DineBook.Application.Services
                 countryCode: DineBook.Domain.Enums.CountryRules.Default,
                 phone: null,
                 restaurantId);
+
+            if (location is not null)
+                user.AssignLocation(location);
 
             _db.ApplicationUsers.Add(user);
             await SaveAsync(ct);

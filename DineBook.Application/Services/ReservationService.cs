@@ -1,4 +1,4 @@
-using DineBook.Application.Configuration;
+﻿using DineBook.Application.Configuration;
 using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -65,7 +65,7 @@ namespace DineBook.Application.Services
         public async Task<IReadOnlyList<Restaurant>> GetRestaurantsAsync(CancellationToken ct = default)
         {
             return await _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.DepositRules)
                 .OrderBy(r => r.Name)
                 .ToListAsync(ct);
         }
@@ -73,7 +73,7 @@ namespace DineBook.Application.Services
         public Task<PagedResult<Restaurant>> GetRestaurantsPageAsync(int page, int pageSize, bool openOnly, CancellationToken ct = default)
         {
             var query = _db.Restaurants.AsNoTracking()
-                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Tables).Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.DepositRules)
                 .AsSplitQuery()
                 .AsQueryable();
 
@@ -91,8 +91,8 @@ namespace DineBook.Application.Services
         public Task<Restaurant> GetRestaurantAsync(long restaurantId, CancellationToken ct = default) =>
             _db.Restaurants.AsNoTracking()
                 .Include(r => r.Locations).ThenInclude(l => l.Tables)
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.DepositRules)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct);
 
@@ -100,8 +100,8 @@ namespace DineBook.Application.Services
         private Task<Restaurant> GetRestaurantForUpdateAsync(long restaurantId, CancellationToken ct) =>
             _db.Restaurants
                 .Include(r => r.Locations).ThenInclude(l => l.Tables)
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes)
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.DepositRules)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == restaurantId, ct);
 
@@ -117,7 +117,7 @@ namespace DineBook.Application.Services
                 .AsNoTracking()
                 .Include(r => r.Tables)
                 .Include(r => r.Locations).ThenInclude(l => l.Tables)
-                .Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.TableSizes).Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.DepositRules)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Slug == slug, ct);
 
@@ -135,13 +135,18 @@ namespace DineBook.Application.Services
                 ?? throw new DomainException("This location is not open for bookings.");
         }
 
+        // The booking limits of a location. A location without settings cannot take bookings yet.
+        private static LocationBookingPolicy BookingPolicyOf(Location location) =>
+            location.TryGetBookingPolicy()
+            ?? throw new DomainException("This location has no booking settings yet. The restaurant must set them.");
+
         // The booking limits of the chosen location (or the default one). Throws when that location has no settings yet.
         public async Task<LocationBookingPolicy> GetBookingPolicyAsync(long restaurantId, long? locationId, CancellationToken ct = default)
         {
             var restaurant = await GetRestaurantAsync(restaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            return LocationFor(restaurant, locationId).GetBookingPolicy();
+            return BookingPolicyOf(LocationFor(restaurant, locationId));
         }
 
         // Tables of the chosen location, or every table of the restaurant when no location is chosen
@@ -157,7 +162,7 @@ namespace DineBook.Application.Services
             ArgumentNullException.ThrowIfNull(restaurant);
 
             var location = LocationFor(restaurant, locationId);
-            var bookingPolicy = location.GetBookingPolicy();
+            var bookingPolicy = BookingPolicyOf(location);
             bookingPolicy.EnsureGuests(guests);
             var kind = bookingPolicy.KindFor(guests);
             var tables = TablesFor(restaurant, location.Id);
@@ -204,7 +209,7 @@ namespace DineBook.Application.Services
                 throw new DomainException("Sign in at this restaurant to book a table.");
 
             var location = LocationFor(restaurant, request.LocationId);
-            var bookingPolicy = location.GetBookingPolicy();
+            var bookingPolicy = BookingPolicyOf(location);
             ReservationRules.EnsureBookable(restaurant, policy, bookingPolicy, request.Guests, request.StartsAt, LocalNow());
             var tables = TablesFor(restaurant, location.Id);
             var kind = bookingPolicy.KindFor(request.Guests);
@@ -470,7 +475,7 @@ namespace DineBook.Application.Services
                 ?? throw new DomainException("This booking has no table.");
             var location = restaurant.Locations.FirstOrDefault(l => l.Id == currentTable.LocationId)
                 ?? throw new DomainException("Location not found.");
-            var bookingPolicy = location.GetBookingPolicy();
+            var bookingPolicy = BookingPolicyOf(location);
 
             // Online changes are limited to the location's online party size
             if (partyChanged)

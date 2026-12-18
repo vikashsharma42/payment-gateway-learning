@@ -1,4 +1,4 @@
-using DineBook.Application.Services.Interface;
+﻿using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
@@ -63,16 +63,6 @@ namespace DineBook.Web.Pages.Manager
                 await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
                 await Admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
             }, available ? "Dish is available." : "Dish marked unavailable.", ct);
-        }
-
-        public Task<IActionResult> OnPostRemoveAsync(long locationId, long menuItemId, CancellationToken ct)
-        {
-            _returnLocationId = locationId;
-            return RunAsync(async ws =>
-            {
-                await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
-                await Admin.RemoveMenuItemAsync(menuItemId, ct);
-            }, "Dish removed. Past orders keep it.", ct);
         }
 
         // The service looks items up by id, so the page confirms the dish is on this location's menu of the manager's restaurant first

@@ -22,6 +22,8 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.DepositWindowMinutes).IsRequired().HasDefaultValue(30);
             builder.Property(x => x.MaxDepositRetries).IsRequired().HasDefaultValue(2);
 
+
+
             builder.HasIndex(x => x.LocationId).IsUnique();
 
             builder.HasMany(x => x.TableSizes)

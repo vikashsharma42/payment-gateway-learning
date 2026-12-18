@@ -1,4 +1,4 @@
-using DineBook.Application.Paging;
+﻿using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -88,11 +88,18 @@ namespace DineBook.Application.Services.Interface
 
         Task SetMenuItemAvailabilityAsync(long menuItemId, bool available, CancellationToken ct = default);
 
+        Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default);
+
+        Task ChangeLocationSlugAsync(long restaurantId, long locationId, string slug, CancellationToken ct = default);
+
+        Task SetOwnerNameAsync(long restaurantId, string ownerName, CancellationToken ct = default);
+
+        Task UpdateDetailsAsync(long restaurantId, string phone, string description, CancellationToken ct = default);
+
+        Task UpdateChargesAsync(long restaurantId, decimal taxPercent, decimal systemAccessFee, CancellationToken ct = default);
+
         /// <summary>Changes a dish's name, description, price and photo. The dish must belong to the restaurant.</summary>
         Task UpdateMenuItemAsync(long restaurantId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct = default);
-
-        /// <summary>Soft-deletes a menu item. Past orders keep it.</summary>
-        Task RemoveMenuItemAsync(long menuItemId, CancellationToken ct = default);
     }
 
     public sealed record CreateRestaurantRequest(
