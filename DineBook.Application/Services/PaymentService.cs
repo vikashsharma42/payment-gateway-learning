@@ -1065,10 +1065,10 @@ namespace DineBook.Application.Services
                     .SetProperty(p => p.FailedDateTime, failedAt), ct);
             await _db.Entry(payment).ReloadAsync(ct); // show the stored status, not the stale Pending one
 
-            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null || payment.ReservationId is not long reservationId)
+            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null)
                 return;
 
-            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == reservationId, ct);
+            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == payment.ReservationId, ct);
             if (booking?.Status == ReservationStatus.PendingPayment)
             {
                 booking.ReleaseUnpaid();
@@ -1367,16 +1367,16 @@ namespace DineBook.Application.Services
         // the same full refund, but only once, on the request that marked the payment paid, so a cancellation fee is never refunded here.
         private async Task ConfirmPaidDepositAsync(Payment payment, bool justPaid, CancellationToken ct)
         {
-            if (payment.OrderId is not null || payment.ReservationId is not long reservationId)
+            if (payment.OrderId is not null)
                 return;
 
             var restaurantId = await _db.Reservations.AsNoTracking()
-                .Where(r => r.Id == reservationId)
+                .Where(r => r.Id == payment.ReservationId)
                 .Select(r => r.RestaurantId)
                 .FirstOrDefaultAsync(ct);
 
-            var decision = await RunUnderRestaurantLockAsync(restaurantId, reservationId,
-                () => DecideDepositAsync(reservationId, justPaid, ct), ct);
+            var decision = await RunUnderRestaurantLockAsync(restaurantId, payment.ReservationId,
+                () => DecideDepositAsync(payment.ReservationId, justPaid, ct), ct);
 
             switch (decision.Outcome)
             {
