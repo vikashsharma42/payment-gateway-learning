@@ -22,6 +22,8 @@ namespace DineBook.Domain.Entities
 
             Name = name.Trim();
             Description = (description ?? string.Empty).Trim();
+            Price = new Money(price, Money.DefaultCurrency);
+            ImageUrl = PlaceholderImageUrl;
             IsAvailable = true;
         }
 
