@@ -289,6 +289,7 @@ namespace DineBook.Application.Services
             var payment = new Payment(gatewayOrderId, string.Empty, key);
             payment.UpdateAmount(new Money(reservation.DepositAmount, Money.DefaultCurrency));
             reservation.AddPayment(payment);
+            payment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(reservation.RestaurantId, ct));
             _db.Payments.Add(payment);
             await _db.SaveChangesAsync(ct);
 
@@ -578,6 +579,7 @@ namespace DineBook.Application.Services
 
             order.AddPayment(payment);
             order.Reservation.AddPayment(payment);
+            payment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
             _db.Payments.Add(payment);
             payment.MarkAsPaid();
             payment.RecordGatewayDetails(null, "Booking advance");
@@ -921,6 +923,7 @@ namespace DineBook.Application.Services
                 duePayment.UpdateAmount(due);
                 order.AddPayment(duePayment);
                 order.Reservation.AddPayment(duePayment);
+                duePayment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
                 _db.Payments.Add(duePayment);
                 await _db.SaveChangesAsync(ct);
 
@@ -938,6 +941,7 @@ namespace DineBook.Application.Services
             advancePayment.UpdateAmount(due);
             order.AddPayment(advancePayment);
             order.Reservation.AddPayment(advancePayment);
+            advancePayment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
             _db.Payments.Add(advancePayment);
             await _db.SaveChangesAsync(ct);
 

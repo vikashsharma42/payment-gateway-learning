@@ -278,6 +278,8 @@ namespace DineBook.Application.Services
                 if (guestBookings.Any(r => ReservationRules.Overlaps(r.StartsAt, r.DurationMinutes, request.StartsAt, policy.DurationMinutes)))
                     throw new DomainException("You already have a booking at this time. Check your bookings before booking again.");
 
+                bookingPolicy.EnsureGuests(request.Guests);
+
                 var pickedTables = ReservationRules.PickTables(
                     tables,
                     existing,
@@ -291,6 +293,10 @@ namespace DineBook.Application.Services
                     throw new DomainException(kind == ReservationKind.FamilyParty
                         ? $"Sorry, no private dining room is free for a party of {request.Guests} at that time. Please try another time or call the restaurant."
                         : "Sorry, no table is free at that time for your party size. Please try another time.");
+
+                // The table must seat the whole party, and it must belong to the location the guest chose
+                if (pickedTables[0].Capacity < request.Guests || !pickedTables[0].IsActive)
+                    throw new DomainException("That table cannot seat your party. Please try another time or call the restaurant.");
 
                 // The deposit is calculated now from the location's rule for this kind and party size, and saved on the booking.
                 // Later changes to the rules do not change this booking.
@@ -311,6 +317,7 @@ namespace DineBook.Application.Services
                     bookingPolicy.MaxDepositRetries);
 
                 newReservation.AssignClientRequestId(request.ClientRequestId);
+                newReservation.HoldTables(pickedTables);
 
                 // A new booking is confirmed at once when its table is free. With a deposit, it waits for payment:
                 // it is confirmed, and the table is kept, only when the deposit is paid.

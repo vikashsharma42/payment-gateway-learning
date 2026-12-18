@@ -1,0 +1,8 @@
+@model AdminAlertEmailModel
+@{
+    Layout = "/Views/Shared/_EmailLayout.cshtml";
+    ViewData["Title"] = "DineBook alert";
+}
+<h1 style="margin:0 0 12px 0;font-size:22px;">@Model.Title</h1>
+<p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#334155;">@Model.Details</p>
+<p style="margin:20px 0 0 0;font-size:14px;line-height:1.6;color:#64748b;">Open the payments page in the admin area to see the affected payments.</p>

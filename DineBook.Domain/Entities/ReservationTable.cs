@@ -1,4 +1,5 @@
 using DineBook.Domain.Abstractions;
+using DineBook.Domain.Validation;
 using System;
 
 namespace DineBook.Domain.Entities
@@ -10,10 +11,10 @@ namespace DineBook.Domain.Entities
         {
         }
 
-        public ReservationTable(long reservationId, long tableId)
+        public ReservationTable(Table table)
         {
-            ReservationId = reservationId;
-            TableId = tableId;
+            DomainValidation<Table>.Ensure(table, nameof(table)).IsNotNull();
+            Table = table;
         }
 
         public long ReservationId { get; private set; }

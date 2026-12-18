@@ -14,7 +14,7 @@
     <div class="d-flex gap-2">
         <a asp-page="/Admin/Users/Index" class="btn btn-outline-secondary">Users</a>
         <a asp-page="/Admin/Restaurants/Add" class="btn btn-brand">Add restaurant</a>
-        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#logout-modal">Sign out</button>
+        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="btn btn-outline-secondary">Sign out</button></form>
     </div>
 </div>
 

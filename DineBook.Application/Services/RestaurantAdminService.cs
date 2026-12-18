@@ -128,6 +128,8 @@ namespace DineBook.Application.Services
             var address = CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode);
             var location = new Location(request.LocationName, request.LocationPhone, request.LocationEmail);
             location.UpdateAddress(address);
+            if (request.LocationPolicy is not null)
+                location.ApplyBookingPolicy(request.LocationPolicy);
             restaurant.AddLocation(location);
 
             if (request.Tables is null || request.Tables.Count == 0)
@@ -247,6 +249,8 @@ namespace DineBook.Application.Services
 
             var location = new Location(request.Name, request.Phone, request.Email);
             location.UpdateAddress(CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode));
+            if (request.Policy is not null)
+                location.ApplyBookingPolicy(request.Policy);
             restaurant.AddLocation(location);
             await _db.SaveChangesAsync(ct);
 
@@ -280,10 +284,24 @@ namespace DineBook.Application.Services
         private const string ProductionEnvironment = "production";
 
         private static List<Cuisine> ParseCuisines(IEnumerable<string> values) =>
-            (values ?? Array.Empty<string>()).Select(v => Enum.Parse<Cuisine>(v.Trim(), ignoreCase: true)).ToList();
+            ParseEnumList<Cuisine>(values, "cuisine");
 
         private static List<Amenity> ParseAmenities(IEnumerable<string> values) =>
-            (values ?? Array.Empty<string>()).Select(v => Enum.Parse<Amenity>(v.Trim(), ignoreCase: true)).ToList();
+            ParseEnumList<Amenity>(values, "amenity");
+
+        // Unknown values are reported as a normal validation message, not as a server error
+        private static List<T> ParseEnumList<T>(IEnumerable<string> values, string label) where T : struct, Enum
+        {
+            var result = new List<T>();
+            foreach (var value in values ?? Array.Empty<string>())
+            {
+                if (!Enum.TryParse<T>((value ?? string.Empty).Trim(), ignoreCase: true, out var parsed) || !Enum.IsDefined(parsed))
+                    throw new DomainException($"\"{value}\" is not a valid {label}.");
+
+                result.Add(parsed);
+            }
+            return result;
+        }
 
         public async Task<Table> AddTableAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default)
         {
@@ -416,7 +434,7 @@ namespace DineBook.Application.Services
 
             item.Update(name, description);
             item.UpdatePrice(new Money(price, Money.DefaultCurrency));
-            item.UpdateLogoStoragePath(imageUrl);
+            item.UpdateImage(imageUrl);
             await _db.SaveChangesAsync(ct);
         }
 

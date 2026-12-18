@@ -73,6 +73,11 @@ namespace DineBook.Web.Pages.Admin
                 _logger.LogWarning(ex, "Admin refund for payment {GatewayOrderId} failed", gatewayOrderId);
                 ToastError("Cashfree could not process the refund. Try again shortly.");
             }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Admin refund for payment {GatewayOrderId} failed", gatewayOrderId);
+                ToastError("The refund could not be processed. Check the payment and try again.");
+            }
 
             // Built by hand: "Page" is also the route value that names a Razor Page, so RedirectToPage would misread it
             var page = Math.Max(1, pageNumber);

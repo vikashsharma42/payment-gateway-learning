@@ -153,6 +153,10 @@ namespace DineBook.Web.Pages.Reservations
             {
                 ToastError("We could not send your refund. Try again shortly.");
             }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                ToastError("We could not send your refund. Try again shortly.");
+            }
 
             return RedirectToPage(new { slug = Slug, locationSlug = LocationSlug, code = Code });
         }

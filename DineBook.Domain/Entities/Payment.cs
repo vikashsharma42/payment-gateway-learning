@@ -186,6 +186,15 @@ namespace DineBook.Domain.Entities
             RefundedAmount += amount;
         }
 
+        // The Cashfree environment this payment was made in. It is set once, so refunds and webhooks keep using it.
+        public void RecordGatewayEnvironment(string environment)
+        {
+            DomainValidation<string>.Ensure(environment).IsNotNullOrWhiteSpace().HasMaxLength(20);
+            DomainValidation<bool>.Ensure(GatewayEnvironment is null).IsTrue("This payment already has its gateway environment.");
+
+            GatewayEnvironment = environment;
+        }
+
         public bool MarkAsPaid()
         {
             if (Status == PaymentStatus.Paid)

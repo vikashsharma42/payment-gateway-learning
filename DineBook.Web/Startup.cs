@@ -428,6 +428,9 @@ namespace DineBook.Web
             // Seed first admin (from user-secrets) when no admin exists yet
             await scope.ServiceProvider.GetRequiredService<AdminAccountSeeder>().SeedAsync();
 
+            // Locations saved before booking settings existed get the standard limits, so they can take bookings
+            await DiningSeeder.AddMissingBookingSettingsAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+
             // Seed sample restaurants in development
             if (environment.IsDevelopment())
             {

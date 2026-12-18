@@ -75,7 +75,7 @@
                         <a class="@Cls(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" aria-current="@Current(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" asp-page="/Admin/Performance/Index">@Icons.Svg("clock")<span class="side-label">Performance</span></a>
                         <a class="@Cls(IsActive("/Admin/Settings"))" aria-current="@Current(IsActive("/Admin/Settings"))" asp-page="/Admin/Settings">@Icons.Svg("menu")<span class="side-label">Settings</span></a>
                         <a class="@Cls(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" aria-current="@Current(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" asp-page="/Admin/Monitoring/Index">@Icons.Svg("shield")<span class="side-label">Security</span></a>
-                        <button type="button" class="side-link side-logout" data-bs-toggle="modal" data-bs-target="#logout-modal" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button>
+                        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="side-link side-logout" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button></form>
                     </div>
                     break;
             }
@@ -90,7 +90,7 @@
                     <div class="sidebar-user-name">@name</div>
                     <div class="sidebar-user-role">@role</div>
                 </div>
-                <button type="button" class="sidebar-signout" data-bs-toggle="modal" data-bs-target="#logout-modal" aria-label="Sign out" title="Sign out">@Icons.Svg("logout")</button>
+                <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="sidebar-signout" aria-label="Sign out" title="Sign out">@Icons.Svg("logout")</button></form>
             </div>
         }
     </div>

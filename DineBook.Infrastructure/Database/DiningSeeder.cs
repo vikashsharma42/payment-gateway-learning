@@ -1,5 +1,6 @@
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -85,6 +86,31 @@ namespace DineBook.Infrastructure.Database
             ("G5", 10),
         ];
 
+        // The standard booking limits. New sample locations use them, and so do locations that have no settings yet.
+        public static LocationBookingPolicy StandardBookingPolicy() => LocationBookingPolicy.Create(9, 10, 40, 20, 40, 4, 1500m,
+            [new TableSizeOption(2, 400m), new TableSizeOption(3, 500m), new TableSizeOption(4, 600m), new TableSizeOption(6, 800m), new TableSizeOption(8, 1000m), new TableSizeOption(10, 1200m)],
+            [
+                new DepositRuleOption(ReservationKind.Standard, 1, 9, 1500m, 40m, 20m),
+                new DepositRuleOption(ReservationKind.FamilyParty, 10, 40, 8000m, 20m, 25m)
+            ]);
+
+        // Gives each location that has no booking settings the standard limits. Returns how many were given them.
+        public static async Task<int> AddMissingBookingSettingsAsync(ApplicationDbContext db, CancellationToken ct = default)
+        {
+            var locations = await db.Locations.Include(l => l.LocationSettings)
+                .Where(l => !l.LocationSettings.Any())
+                .ToListAsync(ct);
+
+            var policy = StandardBookingPolicy();
+            foreach (var location in locations)
+                location.ApplyBookingPolicy(policy);
+
+            if (locations.Count > 0)
+                await db.SaveChangesAsync(ct);
+
+            return locations.Count;
+        }
+
         public static async Task SeedAsync(ApplicationDbContext db, SeedCashfreeKeys sandbox, SeedCashfreeKeys production, CancellationToken ct = default)
         {
             if (!await db.Restaurants.AnyAsync(ct))
@@ -100,11 +126,15 @@ namespace DineBook.Infrastructure.Database
                     [Cuisine.NorthIndian], [], true,
                     "sandbox", sandbox.AppId, sandbox.ProtectedSecretKey,
                     "production", production.AppId, production.ProtectedSecretKey);
+                var seedPolicy = StandardBookingPolicy();
+
                 var spiceMain = new Location("Main", "+911100000001", "main.spiceroute@example.com");
                 spiceMain.UpdateAddress(new Address("12 Sample Street", "Sample City", "Sample State", "India", "110001"));
+                spiceMain.ApplyBookingPolicy(seedPolicy);
                 spiceRoute.AddLocation(spiceMain);
                 var spiceSouth = new Location("South", "+911100000002", "south.spiceroute@example.com");
                 spiceSouth.UpdateAddress(new Address("8 Sample Road", "Sample City", "Sample State", "India", "110049"));
+                spiceSouth.ApplyBookingPolicy(seedPolicy);
                 spiceRoute.AddLocation(spiceSouth);
 
                 var chai = new Restaurant("Chai & Co.", new TimeOnly(8, 0), new TimeOnly(22, 0),
@@ -115,6 +145,7 @@ namespace DineBook.Infrastructure.Database
                     "production", production.AppId, production.ProtectedSecretKey);
                 var chaiMainLocation = new Location("Main", "+911100000003", "main.chaiandco@example.com");
                 chaiMainLocation.UpdateAddress(new Address("45 Sample Lane", "Sample City", "Sample State", "India", "110016"));
+                chaiMainLocation.ApplyBookingPolicy(seedPolicy);
                 chai.AddLocation(chaiMainLocation);
 
                 db.Restaurants.AddRange(spiceRoute, chai);
@@ -218,7 +249,7 @@ namespace DineBook.Infrastructure.Database
             var imageUrl = $"/img/dishes/{dish.PhotoSeed}.webp";
             var menuItem = new MenuItem(dish.Name, dish.Description, dish.Price);
             location.AddMenuItem(menuItem);
-            menuItem.UpdateLogoStoragePath(imageUrl);
+            menuItem.UpdateImage(imageUrl);
             await db.SaveChangesAsync(ct);
         }
     }

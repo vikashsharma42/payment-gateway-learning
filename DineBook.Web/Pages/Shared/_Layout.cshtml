@@ -184,7 +184,7 @@
                     }
                     @if (CurrentUser.IsSignedIn(User))
                     {
-                        <button type="button" class="btn btn-link customer-signout" data-bs-toggle="modal" data-bs-target="#logout-modal">Sign out</button>
+                        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="btn btn-link customer-signout">Sign out</button></form>
                     }
                 </nav>
                 }
@@ -260,10 +260,6 @@
     else
     {
         @await RenderSectionAsync("Scripts", required: false)
-    }
-    @if (CurrentUser.IsSignedIn(User))
-    {
-        <partial name="_LogoutModal" />
     }
 </body>
 </html>

@@ -71,7 +71,7 @@ namespace DineBook.Domain.Entities
             Price = money;
         }
 
-        public void UpdateLogoStoragePath(string imageStoragePath)
+        public void UpdateImage(string imageStoragePath)
         {
             DomainValidation<string>.Ensure(imageStoragePath).IsNotNullOrEmpty().HasMaxLength(100);
             ImageUrl = imageStoragePath;

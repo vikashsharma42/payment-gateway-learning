@@ -195,6 +195,21 @@ namespace DineBook.Domain.Entities
             Cancel();
         }
 
+        // Holds the tables for this booking. Each table gets its own held row, and the table records it too.
+        public void HoldTables(IReadOnlyList<Table> tables)
+        {
+            DomainValidation<bool>.Ensure(tables is not null).IsTrue("A booking needs at least one table.");
+            DomainValidation<bool>.Ensure(tables.Count > 0).IsTrue("A booking needs at least one table.");
+
+            _reservationTables.Clear();
+            foreach (var table in tables)
+            {
+                var held = new ReservationTable(table);
+                _reservationTables.Add(held);
+                table.AddReservationTable(held);
+            }
+        }
+
         public void AddPayment(Payment payment)
         {
             DomainValidation<Payment>.Ensure(payment).IsNotNull();
