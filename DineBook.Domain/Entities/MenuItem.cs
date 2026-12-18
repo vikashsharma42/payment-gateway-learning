@@ -1,4 +1,4 @@
-﻿using DineBook.Domain.Abstractions;
+using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
@@ -9,6 +9,11 @@ namespace DineBook.Domain.Entities
     public class MenuItem : Entity, IAuditableEntity
     {
         public const string PlaceholderImageUrl = "/img/dishes/default.webp";
+
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private MenuItem()
+        {
+        }
 
         public MenuItem(string name, string description, decimal price)
         {

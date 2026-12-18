@@ -1,4 +1,4 @@
-﻿using DineBook.Domain.Abstractions;
+using DineBook.Domain.Abstractions;
 using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
@@ -10,6 +10,11 @@ namespace DineBook.Domain.Entities
 {
     public class Location : Entity, IAuditableEntity
     {
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private Location()
+        {
+        }
+
         public Location(string name, string phone, string email)
         {
             ArgumentNullException.ThrowIfNull(name);

@@ -9,6 +9,11 @@ namespace DineBook.Domain.Entities
 {
     public class Reservation : Entity, IAuditableEntity
     {
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private Reservation()
+        {
+        }
+
         public Reservation(
             string code,
             ApplicationUser customer,

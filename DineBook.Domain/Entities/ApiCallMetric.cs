@@ -5,6 +5,11 @@ namespace DineBook.Domain.Entities
 {
     public class ApiCallMetric : Entity
     {
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private ApiCallMetric()
+        {
+        }
+
         public ApiCallMetric(string endpoint, string handler, string method, int statusCode, double durationMs)
         {
             Endpoint = Clip(endpoint, 200, "unknown");

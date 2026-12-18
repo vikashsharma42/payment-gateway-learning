@@ -18,6 +18,11 @@ namespace DineBook.Domain.Entities
 
         public const decimal MaxSystemAccessFee = 500.00m;
 
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private Restaurant()
+        {
+        }
+
         public Restaurant(
             string name,
             TimeOnly opensAt,

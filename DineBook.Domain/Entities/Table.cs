@@ -1,4 +1,4 @@
-﻿using DineBook.Domain.Abstractions;
+using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using System;
@@ -8,6 +8,11 @@ namespace DineBook.Domain.Entities
 {
     public class Table : Entity, IAuditableEntity
     {
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private Table()
+        {
+        }
+
         public Table(string label, int capacity, bool isPrivateDining = false)
         {
             ArgumentNullException.ThrowIfNull(label);

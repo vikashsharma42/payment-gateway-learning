@@ -10,6 +10,11 @@ namespace DineBook.Domain.Entities
 {
     public class ApplicationUser : Entity, IAuditableEntity
     {
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private ApplicationUser()
+        {
+        }
+
         public ApplicationUser(
             string email,
             string passwordHash,

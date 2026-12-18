@@ -15,6 +15,11 @@ namespace DineBook.Domain.ValueObjects
 
         private const string RequiredMessage = "Street, city, state, country and zip code are required.";
 
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private Address()
+        {
+        }
+
         public Address(string street, string city, string state, string country, string zipCode)
         {
             DomainValidation<string>.Ensure(street).IsNotNullOrWhiteSpace(RequiredMessage).HasMaxLength(MaxStreetLength);
