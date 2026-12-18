@@ -1,4 +1,4 @@
-
+﻿
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -52,14 +52,13 @@ namespace DineBook.Application.Services
             if (!passwordValid || !user.IsActive)
                 return null;
 
-            // The address of the account's own restaurant, so the header can tell where this account belongs
-            var data = _db.Locations.AsNoTracking()
+            // The address of the account's own restaurant and, for staff, their one location, so the header can tell where this account belongs
+            var data = await _db.Restaurants.AsNoTracking()
                 .Where(r => r.Id == user.RestaurantId)
-                .Include(x => x.Restaurant)
-                .Select(x => new
+                .Select(r => new
                 {
-                    RestaurantSlug = x.Restaurant.Slug,
-                    LocationSlug = x.Slug
+                    RestaurantSlug = r.Slug,
+                    LocationSlug = r.Locations.Where(l => l.Id == user.LocationId).Select(l => l.Slug).FirstOrDefault()
                 })
                 .FirstOrDefaultAsync(ct);
 

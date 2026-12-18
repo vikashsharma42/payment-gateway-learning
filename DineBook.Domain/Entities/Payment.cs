@@ -164,7 +164,7 @@ namespace DineBook.Domain.Entities
 
         public void UpdateAmount(Money amount)
         {
-            DomainValidation<Money>.Ensure(amount).IsNotNull();
+            DomainValidation<Money>.Ensure(amount);
             Amount = amount;
         }
 

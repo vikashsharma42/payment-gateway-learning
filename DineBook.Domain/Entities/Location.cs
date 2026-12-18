@@ -12,6 +12,7 @@ namespace DineBook.Domain.Entities
     {
         public Location(string name, string phone, string email)
         {
+            ArgumentNullException.ThrowIfNull(name);
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace("Location name is required.").HasMaxLength(100);
             DomainValidation<string>.Ensure(phone ?? string.Empty, nameof(phone)).HasMaxLength(15);
             DomainValidation<string>.Ensure(email ?? string.Empty, nameof(email)).IsNotNullOrWhiteSpace("Location email is required.").HasMaxLength(254);
@@ -69,6 +70,7 @@ namespace DineBook.Domain.Entities
 
         public void Update(string name, string phone, string email)
         {
+            ArgumentNullException.ThrowIfNull(name);
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace("Location name is required.").HasMaxLength(100);
             DomainValidation<string>.Ensure(phone ?? string.Empty, nameof(phone)).HasMaxLength(15);
             DomainValidation<string>.Ensure(email ?? string.Empty, nameof(email)).IsNotNullOrWhiteSpace("Location email is required.").HasMaxLength(254);
@@ -111,7 +113,7 @@ namespace DineBook.Domain.Entities
         // Saves the booking limits, table sizes and deposit rules. The first settings row is updated; a location without one gets one.
         public void ApplyBookingPolicy(LocationBookingPolicy policy)
         {
-            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
+            ArgumentNullException.ThrowIfNull(policy);
 
             var setting = _locationSettings.FirstOrDefault();
             if (setting is null)
@@ -131,10 +133,7 @@ namespace DineBook.Domain.Entities
         public LocationBookingPolicy TryGetBookingPolicy()
         {
             var setting = _locationSettings.FirstOrDefault();
-            if (setting is null)
-                return null;
-
-            return LocationBookingPolicy.Create(
+            return setting is null ? null : LocationBookingPolicy.Create(
                 setting.MaxGuestsPerBooking, setting.FamilyPartyMinGuests, setting.MaxPartyGuests,
                 setting.PrivateDiningMinSeats, setting.PrivateDiningMaxSeats, setting.MaxCombinedTables,
                 setting.PrivateDiningMinimumFoodOrder,

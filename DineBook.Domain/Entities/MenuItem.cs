@@ -22,7 +22,7 @@ namespace DineBook.Domain.Entities
 
         public long LocationId { get; private set; }
 
-        public long MenuCategoryId { get; private set; }
+        public long? MenuCategoryId { get; private set; }
 
         public string Name { get; private set; }
 

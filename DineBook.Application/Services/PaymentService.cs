@@ -432,8 +432,7 @@ namespace DineBook.Application.Services
             // One query for all reservations: the deposit held (paid, not refunded), and the part food may still use
             // (no refund requested). Same filters as DepositHeldAsync and AdvanceAvailableAsync.
             var deposits = await _db.Payments.AsNoTracking()
-                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Paid && p.ReservationId != null
-                    && ids.Contains(p.ReservationId.Value))
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Paid && ids.Contains(p.ReservationId))
                 .GroupBy(p => p.ReservationId)
                 .Select(g => new
                 {
@@ -443,20 +442,17 @@ namespace DineBook.Application.Services
                 })
                 .ToListAsync(ct);
             var depositByReservation = deposits
-                .Where(d => d.ReservationId.HasValue)
-                .ToDictionary(d => d.ReservationId!.Value);
+                .ToDictionary(d => d.ReservationId);
 
             // Deposits that were refunded, and the latest failed deposit attempt and its reason (for the customer label)
             var refundedIds = (await _db.Payments.AsNoTracking()
-                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Refunded && p.ReservationId != null
-                    && ids.Contains(p.ReservationId.Value))
-                .Select(p => p.ReservationId!.Value)
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Refunded && ids.Contains(p.ReservationId))
+                .Select(p => p.ReservationId)
                 .ToListAsync(ct)).ToHashSet();
             var failedDeposits = await _db.Payments.AsNoTracking()
-                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Failed && p.ReservationId != null
-                    && ids.Contains(p.ReservationId.Value))
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Failed && ids.Contains(p.ReservationId))
                 .OrderBy(p => p.FailedDateTime)
-                .Select(p => new { ReservationId = p.ReservationId!.Value, p.FailureReason })
+                .Select(p => new { p.ReservationId, p.FailureReason })
                 .ToListAsync(ct);
             var failureByReservation = failedDeposits
                 .GroupBy(f => f.ReservationId)
@@ -1069,10 +1065,10 @@ namespace DineBook.Application.Services
                     .SetProperty(p => p.FailedDateTime, failedAt), ct);
             await _db.Entry(payment).ReloadAsync(ct); // show the stored status, not the stale Pending one
 
-            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null || payment.ReservationId is not long reservationId)
+            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null)
                 return;
 
-            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == reservationId, ct);
+            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == payment.ReservationId, ct);
             if (booking?.Status == ReservationStatus.PendingPayment)
             {
                 booking.ReleaseUnpaid();
@@ -1090,7 +1086,7 @@ namespace DineBook.Application.Services
 
             var gatewayOrderIds = await _db.Payments.AsNoTracking()
                 .Where(p => p.OrderId == null && p.Status == PaymentStatus.Pending
-                    && p.ReservationId != null && ownReservationIds.Contains(p.ReservationId.Value))
+                    && ownReservationIds.Contains(p.ReservationId))
                 .OrderBy(p => p.Id)
                 .Select(p => p.GatewayOrderId)
                 .Take(10)
@@ -1371,16 +1367,16 @@ namespace DineBook.Application.Services
         // the same full refund, but only once, on the request that marked the payment paid, so a cancellation fee is never refunded here.
         private async Task ConfirmPaidDepositAsync(Payment payment, bool justPaid, CancellationToken ct)
         {
-            if (payment.OrderId is not null || payment.ReservationId is not long reservationId)
+            if (payment.OrderId is not null)
                 return;
 
             var restaurantId = await _db.Reservations.AsNoTracking()
-                .Where(r => r.Id == reservationId)
+                .Where(r => r.Id == payment.ReservationId)
                 .Select(r => r.RestaurantId)
                 .FirstOrDefaultAsync(ct);
 
-            var decision = await RunUnderRestaurantLockAsync(restaurantId, reservationId,
-                () => DecideDepositAsync(reservationId, justPaid, ct), ct);
+            var decision = await RunUnderRestaurantLockAsync(restaurantId, payment.ReservationId,
+                () => DecideDepositAsync(payment.ReservationId, justPaid, ct), ct);
 
             switch (decision.Outcome)
             {

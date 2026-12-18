@@ -99,7 +99,7 @@ namespace DineBook.Domain.Entities
         // Replaces the limits, table sizes and deposit rules with the given policy's values
         public void ApplyBookingPolicy(LocationBookingPolicy policy)
         {
-            DomainValidation<LocationBookingPolicy>.Ensure(policy).IsNotNull();
+            ArgumentNullException.ThrowIfNull(policy);
 
             MaxGuestsPerBooking = policy.MaxGuestsPerBooking;
             FamilyPartyMinGuests = policy.FamilyPartyMinGuests;

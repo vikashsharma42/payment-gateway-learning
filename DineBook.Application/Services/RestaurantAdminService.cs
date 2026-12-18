@@ -279,10 +279,10 @@ namespace DineBook.Application.Services
         private const string SandboxEnvironment = "sandbox";
         private const string ProductionEnvironment = "production";
 
-        private static IList<Cuisine> ParseCuisines(IEnumerable<string> values) =>
+        private static List<Cuisine> ParseCuisines(IEnumerable<string> values) =>
             (values ?? Array.Empty<string>()).Select(v => Enum.Parse<Cuisine>(v.Trim(), ignoreCase: true)).ToList();
 
-        private static IList<Amenity> ParseAmenities(IEnumerable<string> values) =>
+        private static List<Amenity> ParseAmenities(IEnumerable<string> values) =>
             (values ?? Array.Empty<string>()).Select(v => Enum.Parse<Amenity>(v.Trim(), ignoreCase: true)).ToList();
 
         public async Task<Table> AddTableAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default)

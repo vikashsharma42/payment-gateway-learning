@@ -10,6 +10,7 @@ namespace DineBook.Domain.Entities
     {
         public Table(string label, int capacity, bool isPrivateDining = false)
         {
+            ArgumentNullException.ThrowIfNull(label);
             DomainValidation<string>.Ensure(label).IsNotNullOrWhiteSpace().HasMaxLength(20);
             DomainValidation<int>.Ensure(capacity).IsGreaterThan(0);
 
@@ -51,16 +52,17 @@ namespace DineBook.Domain.Entities
         private readonly List<ReservationTable> _reservationTables = [];
         public virtual IReadOnlyCollection<ReservationTable> ReservationTables => _reservationTables.AsReadOnly();
 
-        internal void SetPrivateDining(bool value) => IsPrivateDining = value;
-
         public void ChangeCapacity(int capacity)
         {
             DomainValidation<int>.Ensure(capacity).IsGreaterThan(0);
             Capacity = capacity;
         }
 
+        public void SetPrivateDining(bool isPrivateDining) => IsPrivateDining = isPrivateDining;
+
         public void Rename(string label)
         {
+            ArgumentNullException.ThrowIfNull(label);
             DomainValidation<string>.Ensure(label).IsNotNullOrWhiteSpace().HasMaxLength(20);
             Label = label.Trim();
         }
