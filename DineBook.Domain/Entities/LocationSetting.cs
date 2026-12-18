@@ -5,8 +5,6 @@ using DineBook.Domain.Validation;
 using System;
 using System.Collections.Generic;
 
-using DineBook.Domain.Helpers;
-
 namespace DineBook.Domain.Entities
 {
     public class LocationSetting : Entity, IAuditableEntity
