@@ -18,7 +18,7 @@
     <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="dbk-kpi-value">@items.Count</p><p class="dbk-kpi-label">Restaurants on this page</p></div></article>
     <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => r.IsActive)</p><p class="dbk-kpi-label">Open</p></div></article>
     <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => !r.IsActive)</p><p class="dbk-kpi-label">Closed</p></div></article>
-    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => !r.HasPaymentAccount)</p><p class="dbk-kpi-label">Payments not set</p></div></article>
+    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => string.IsNullOrWhiteSpace(r.SandboxAppId) && string.IsNullOrWhiteSpace(r.ProductionAppId))</p><p class="dbk-kpi-label">Payments not set</p></div></article>
 </section>
 
 <form method="get" class="dbk-toolbar" role="search">
@@ -60,13 +60,21 @@ else
                         <span>@Icons.Svg("clock", 14) @restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</span>
                     </div>
                     <div class="rst-badges">
-                        @if (string.IsNullOrWhiteSpace(restaurant.SandboxAppId) && string.IsNullOrWhiteSpace(restaurant.ProductionAppId))
+                        @if (string.IsNullOrWhiteSpace(restaurant.SandboxAppId))
                         {
-                            <span class="dbk-pill dbk-pill--danger">Payments not set</span>
+                            <span class="dbk-pill dbk-pill--danger">Sandbox not set</span>
                         }
                         else
                         {
-                            <span class="dbk-pill dbk-pill--success">Sandbox and production</span>
+                            <span class="dbk-pill dbk-pill--success">Sandbox saved</span>
+                        }
+                        @if (string.IsNullOrWhiteSpace(restaurant.ProductionAppId))
+                        {
+                            <span class="dbk-pill dbk-pill--danger">Production not set</span>
+                        }
+                        else
+                        {
+                            <span class="dbk-pill dbk-pill--success">Production saved</span>
                         }
                     </div>
                     <div class="rst-actions">

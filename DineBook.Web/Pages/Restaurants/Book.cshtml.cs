@@ -287,7 +287,7 @@ namespace DineBook.Web.Pages.Restaurants
                 return false;
 
             // The location and its settings came with the restaurant, so nothing is read again
-            Policy = SelectedLocation.GetBookingPolicy();
+            Policy = SelectedLocation.TryGetBookingPolicy();
             BookingAttemptId ??= Guid.NewGuid().ToString("N");
             return true;
         }

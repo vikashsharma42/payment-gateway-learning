@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Paging;
+using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -90,7 +90,7 @@ namespace DineBook.Web.Pages.Admin.Users
             var items = result.Items.Select(u => new
             {
                 id = u.Id,
-                name = u.FullName,
+                name = $"{u.FirstName} {u.LastName}".Trim(),
                 email = u.Email,
                 role = u.Role.ToString()
             });

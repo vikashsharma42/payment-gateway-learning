@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model ReservationsModel
 @{
     ViewData["FullTitle"] = "My Dining | DineBook";
@@ -51,7 +51,7 @@ else
         var isUpcoming = Model.IsUpcoming(booking);
         var needsDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Not paid";
         // A failed deposit can be tried again while retries are left (the server enforces the same limit)
-        var retriesLeft = DineBook.Domain.Entities.ReservationRules.DepositRetriesLeft(stay.Bill.FailedDepositAttempts, booking.MaxDepositRetries);
+        var retriesLeft = DineBook.Domain.Helpers.ReservationRules.DepositRetriesLeft(stay.Bill.FailedDepositAttempts, booking.MaxDepositRetries);
         var canRetryDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft > 0;
         var retriesExhausted = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft == 0;
         var bill = stay.Bill;
@@ -209,7 +209,7 @@ else
                                                         <tbody>
                                                             @foreach (var item in order.Items)
                                                             {
-                                                                var imageUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? item.MenuItem?.ImageUrl : item.ImageUrl;
+                                                                var imageUrl = item.MenuItem?.ImageUrl;
                                                                 <tr>
                                                                     <td>
                                                                         <div class="d-flex align-items-center gap-3">

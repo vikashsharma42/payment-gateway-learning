@@ -78,7 +78,7 @@ namespace DineBook.Web.Pages.Restaurants
             if (SelectedLocation is null)
                 return NotFoundWithToast(LocationNotFoundMessage);
 
-            Policy = SelectedLocation.GetBookingPolicy();
+            Policy = SelectedLocation.TryGetBookingPolicy();
 
             var now = _reservations.LocalNow();
             Today = DateOnly.FromDateTime(now);

@@ -1,4 +1,4 @@
-﻿using DineBook.Domain.Abstractions;
+using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using System;
@@ -23,6 +23,8 @@ namespace DineBook.Domain.Entities
             int depositWindowMinutes = 30,
             int maxDepositRetries = 2)
         {
+            ArgumentNullException.ThrowIfNull(customer);
+
             DomainValidation<ApplicationUser>.Ensure(customer, nameof(customer)).IsNotNull();
             DomainValidation<bool>.Ensure(customer.Role == UserRole.Customer).IsTrue("Only customers can book a table.");
             DomainValidation<bool>.Ensure(customer.IsActive).IsTrue("This account is inactive.");
@@ -124,8 +126,9 @@ namespace DineBook.Domain.Entities
         public void AssignClientRequestId(string clientRequestId) =>
             ClientRequestId = string.IsNullOrWhiteSpace(clientRequestId) ? null : clientRequestId.Trim();
 
-        public void ChangeSpecialRequests(string specialRequests, DateTime nowLocal)
+        public void ChangeSpecialRequests(string specialRequests)
         {
+            ArgumentNullException.ThrowIfNull(specialRequests);
             DomainValidation<string>.Ensure(specialRequests).HasMaxLength(200);
             SpecialRequests = specialRequests.Trim();
         }
@@ -169,6 +172,11 @@ namespace DineBook.Domain.Entities
         public void ConfirmDeposit() => MoveFrom(ReservationStatus.PendingPayment, ReservationStatus.Confirmed, "Only a booking waiting for its deposit can be confirmed.");
 
         public void ReleaseUnpaid() => MoveFrom(ReservationStatus.PendingPayment, ReservationStatus.Cancelled, "Only a booking waiting for its deposit can be released.");
+
+        // The food order must reach the minimum for this booking (see FoodOrderMinimum)
+        public void EnsureFoodOrderMeetsMinimum(decimal foodTotal) =>
+            DomainValidation<bool>.Ensure(foodTotal >= FoodOrderMinimum)
+                .IsTrue($"The food order must be at least {FoodOrderMinimum:0.00}.");
 
         public void CancelByCustomer(DateTime nowLocal)
         {

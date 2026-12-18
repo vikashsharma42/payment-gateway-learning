@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Configuration;
+using DineBook.Application.Configuration;
 using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -515,7 +515,7 @@ namespace DineBook.Application.Services
                 }
 
                 if (requestsChanged)
-                    reservation.ChangeSpecialRequests(requests, now);
+                    reservation.ChangeSpecialRequests(requests);
 
                 await _db.SaveChangesAsync(ct);
 

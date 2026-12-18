@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model IndexModel
 @{
     ViewData["Title"] = "Admin · Users";
@@ -45,7 +45,7 @@ else
         {
             <li class="dbk-list-item">
                 <div class="dbk-list-main">
-                    <span>@user.FullName</span>
+                    <span>@($"{user.FirstName} {user.LastName}".Trim())</span>
                     <span class="dbk-muted">@user.Email · @Model.RestaurantNameFor(user)</span>
                 </div>
                 <div class="dbk-list-meta">

@@ -57,7 +57,7 @@ else
                     <tr data-status="@order.Status" style="--delay:@(Math.Min(orderRow, 15) * 40)ms">
                         <td data-label="Order"><code>@order.OrderNo</code></td>
                         <td data-label="Location · table">@order.Reservation?.Table?.Location · @order.Reservation?.Table?.Label</td>
-                        <td data-label="Guest">@order.Reservation?.Customer?.FullName</td>
+                        <td data-label="Guest">@($"{order.Reservation?.Customer.FirstName} {order.Reservation?.Customer.LastName}".Trim())</td>
                         <td data-label="Total" class="text-end ops-money">@DineBook.Web.Helpers.Money.Inr(order.CalculateBill().Total.Amount)</td>
                         <td data-label="Status">
                             <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>

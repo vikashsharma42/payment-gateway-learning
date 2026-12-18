@@ -1,4 +1,4 @@
-﻿@page "/{slug}/Orders/{id:guid}"
+@page "/{slug}/Orders/{id:guid}"
 @model OrderDetailsModel
 @using DineBook.Domain.Enums
 @{
@@ -62,7 +62,7 @@
                         @foreach (var line in order.Items)
                         {
                             // The image copied onto the order line; if that is empty, the current menu photo
-                            var imageUrl = string.IsNullOrWhiteSpace(line.ImageUrl) ? line.MenuItem?.ImageUrl : line.ImageUrl;
+                            var imageUrl = line.MenuItem?.ImageUrl;
                             <tr>
                                 <td>
                                     <div class="gp-dish">

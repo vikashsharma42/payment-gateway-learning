@@ -1,4 +1,4 @@
-﻿@page "/{slug}/{locationSlug}/Reservations/{code}"
+@page "/{slug}/{locationSlug}/Reservations/{code}"
 @model DetailsModel
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
@@ -109,9 +109,9 @@
             <dl class="bd-facts">
                 <div><dt>Guests</dt><dd>@Model.Reservation.Guests</dd></div>
                 <div><dt>Table</dt><dd>@(Model.Reservation.Table?.Label ?? "To be assigned")</dd></div>
-                @if (!string.IsNullOrWhiteSpace(Model.Reservation.Customer?.FullName))
+                @if (!string.IsNullOrWhiteSpace(Model.Reservation.Customer?.FirstName))
                 {
-                    <div><dt>Name</dt><dd>@Model.Reservation.Customer?.FullName</dd></div>
+                    <div><dt>Name</dt><dd>@($"{Model.Reservation.Customer.FirstName} {Model.Reservation.Customer.LastName}".Trim())</dd></div>
                 }
                 <div><dt>Booking code</dt><dd class="bd-code">@Model.Reservation.Code</dd></div>
             </dl>

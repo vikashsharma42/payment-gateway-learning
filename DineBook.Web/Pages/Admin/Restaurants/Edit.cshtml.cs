@@ -1,4 +1,5 @@
-﻿using DineBook.Application.Services.Interface;
+using DineBook.Web.Helpers;
+using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
@@ -379,7 +380,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 SystemAccessFee = r.SystemAccessFee,
                 Cuisines = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Cuisine)),
                 Amenities = new System.Collections.ObjectModel.Collection<string>(SplitStored(r.Amenity)),
-                CashfreeEnvironment = r.CashfreeEnvironment ?? "sandbox",
+                // Open item: the Restaurant does not store which environment is active, so the form starts on sandbox
+                CashfreeEnvironment = "sandbox",
                 CashfreeSandboxAppId = r.SandboxAppId,
                 CashfreeProductionAppId = r.ProductionAppId,
 

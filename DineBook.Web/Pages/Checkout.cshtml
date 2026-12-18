@@ -1,4 +1,4 @@
-﻿@page "/{slug}/{locationSlug}/Checkout/{id:guid}"
+@page "/{slug}/{locationSlug}/Checkout/{id:guid}"
 @model CheckoutModel
 @{
     ViewData["Title"] = "Checkout";
@@ -56,7 +56,7 @@
                 {
                     <dl class="ck-details">
                         <dt>Name</dt>
-                        <dd>@Model.Account.FullName</dd>
+                        <dd>@($"{Model.Account.FirstName} {Model.Account.LastName}".Trim())</dd>
                         <dt>Email</dt>
                         <dd>@Model.Account.Email</dd>
                         <dt>Phone</dt>

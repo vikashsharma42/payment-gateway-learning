@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Configuration;
+using DineBook.Application.Configuration;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -47,6 +47,8 @@ namespace DineBook.Application.Services
                                     IOptions<DiningOptions> options,
             ILogger<PaymentService> logger)
         {
+            ArgumentNullException.ThrowIfNull(options);
+
             _db = db;
             _orderSessionLifetime = TimeSpan.FromMinutes(options.Value.PaymentSessionMinutes);
             _gateway = gateway;
@@ -193,6 +195,7 @@ namespace DineBook.Application.Services
         // The advance this order uses now (see AllocateAdvance). Used by checkout, so the amount charged matches the bill.
         public async Task<decimal> AdvanceCreditAsync(Orders order, CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(order);
             var orders = await LoadBillableOrdersAsync(new List<long> { order.ReservationId }, ct);
             var held = await AdvanceAvailableAsync(order.ReservationId, ct);
             var allocation = AllocateAdvance(orders, held, DateTimeOffset.UtcNow);
@@ -1065,10 +1068,10 @@ namespace DineBook.Application.Services
                     .SetProperty(p => p.FailedDateTime, failedAt), ct);
             await _db.Entry(payment).ReloadAsync(ct); // show the stored status, not the stale Pending one
 
-            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null)
+            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null || payment.ReservationId is not long reservationId)
                 return;
 
-            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == payment.ReservationId, ct);
+            var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == reservationId, ct);
             if (booking?.Status == ReservationStatus.PendingPayment)
             {
                 booking.ReleaseUnpaid();
@@ -1367,16 +1370,16 @@ namespace DineBook.Application.Services
         // the same full refund, but only once, on the request that marked the payment paid, so a cancellation fee is never refunded here.
         private async Task ConfirmPaidDepositAsync(Payment payment, bool justPaid, CancellationToken ct)
         {
-            if (payment.OrderId is not null)
+            if (payment.OrderId is not null || payment.ReservationId is not long reservationId)
                 return;
 
             var restaurantId = await _db.Reservations.AsNoTracking()
-                .Where(r => r.Id == payment.ReservationId)
+                .Where(r => r.Id == reservationId)
                 .Select(r => r.RestaurantId)
                 .FirstOrDefaultAsync(ct);
 
-            var decision = await RunUnderRestaurantLockAsync(restaurantId, payment.ReservationId,
-                () => DecideDepositAsync(payment.ReservationId, justPaid, ct), ct);
+            var decision = await RunUnderRestaurantLockAsync(restaurantId, reservationId,
+                () => DecideDepositAsync(reservationId, justPaid, ct), ct);
 
             switch (decision.Outcome)
             {
