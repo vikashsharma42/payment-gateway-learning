@@ -54,7 +54,8 @@
     </div>
 </section>
 
-@if (canBook)
+@* A location with no saved booking settings cannot take bookings yet *@
+@if (canBook && Model.Policy is not null)
 {
 <!-- Quick booking: pick a day and party size, then see the free times -->
 <form method="get" class="quick-book mb-5" aria-labelledby="quick-book-title"

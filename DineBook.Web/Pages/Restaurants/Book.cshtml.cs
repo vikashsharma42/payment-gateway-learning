@@ -118,6 +118,13 @@ namespace DineBook.Web.Pages.Restaurants
             if (IsTeamAccount)
                 return RedirectTeamAccount();
 
+            // A location with no saved booking settings cannot take bookings yet, so the form is not shown
+            if (Policy is null)
+            {
+                ToastWarning("This location is not taking bookings yet.");
+                return RedirectToPage("/Restaurants/Location", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug });
+            }
+
             IsSignedIn = IsCustomerOf(Restaurant.Id);
             if (IsSignedIn)
             {
