@@ -2,7 +2,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Http;
@@ -14,6 +14,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Reservations
 {
@@ -101,7 +102,7 @@ namespace DineBook.Web.Pages.Reservations
                 return denied;
 
             // The booking's own location decides its address: a wrong location in the URL is corrected
-            var bookingLocation = Restaurant.LocationSlugFor(Reservation);
+            var bookingLocation = Reservation.Table?.Location?.Slug ?? string.Empty;
             if (!string.IsNullOrEmpty(bookingLocation)
                 && !string.Equals(bookingLocation, LocationSlug, StringComparison.OrdinalIgnoreCase))
                 return RedirectToPage(new { slug = Slug, locationSlug = bookingLocation, code = Code });
@@ -149,6 +150,10 @@ namespace DineBook.Web.Pages.Reservations
                     ToastWarning("The refund is still being processed. Check again later.");
             }
             catch (Exception ex) when (ex is DomainException or System.Net.Http.HttpRequestException or InvalidOperationException)
+            {
+                ToastError("We could not send your refund. Try again shortly.");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 ToastError("We could not send your refund. Try again shortly.");
             }
@@ -236,7 +241,7 @@ namespace DineBook.Web.Pages.Reservations
                 // only the fallback when the payment cannot start.
                 if (WantsJson)
                 {
-                    var route = new { slug = Slug, locationSlug = Restaurant.LocationSlugFor(Reservation), id = order.PublicId };
+                    var route = new { slug = Slug, locationSlug = Reservation.Table?.Location?.Slug ?? string.Empty, id = order.PublicId };
                     return new JsonResult(new { next = Url.Page("/Checkout", "Start", route), fallback = Url.Page("/Checkout", route) });
                 }
 
@@ -244,7 +249,7 @@ namespace DineBook.Web.Pages.Reservations
                 return RedirectToPage("/Checkout", new
                 {
                     slug = Slug,
-                    locationSlug = Restaurant.LocationSlugFor(Reservation),
+                    locationSlug = Reservation.Table?.Location?.Slug ?? string.Empty,
                     id = order.PublicId,
                     autopay = 1
                 });
@@ -321,6 +326,17 @@ namespace DineBook.Web.Pages.Reservations
             {
                 return Array.Empty<Orders>();
             }
+        }
+
+        // The edit form on the booking page: party size and special requests. The signed-in account owns the booking.
+        public class BookingChangeDto
+        {
+            // The upper limit is the location's online party size, checked by the booking service
+            [Range(1, int.MaxValue, ErrorMessage = "Please choose at least 1 guest.")]
+            public int Guests { get; set; } = 2;
+
+            [StringLength(200, ErrorMessage = "Special requests can be at most 200 characters.")]
+            public string SpecialRequests { get; set; }
         }
     }
 }

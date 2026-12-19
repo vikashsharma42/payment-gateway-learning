@@ -167,3 +167,29 @@
 
 /* The error span after the number stops Bootstrap rounding its right corners */
 .wz .phone-field > .phone-national { border-top-right-radius: var(--radius); border-bottom-right-radius: var(--radius); }
+
+/* Theme: left side panel per step, Cancel on the left of the footer */
+.wz-panel { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.wz-panel > :not(.wz-side) { grid-column: 2; min-width: 0; }
+.wz-side {
+    grid-column: 1;
+    grid-row: 1 / span 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 22rem;
+    padding: 1.5rem 1rem;
+    border-radius: var(--radius-md, 12px);
+    background: var(--brand-soft);
+    text-align: center;
+}
+.wz-side-icon { display: inline-flex; color: var(--brand); margin-bottom: 0.5rem; }
+.wz-side strong { font-size: 1.05rem; color: var(--ink); }
+.wz-side span:last-child { font-size: 0.85rem; color: var(--muted-strong); }
+.wz-side::after { content: ""; width: 2.5rem; height: 3px; margin-top: 0.75rem; border-radius: 3px; background: var(--brand); }
+@media (max-width: 768px) {
+    .wz-panel { display: block; }
+    .wz-side { display: none; }
+}

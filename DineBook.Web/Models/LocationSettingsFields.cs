@@ -1,4 +1,4 @@
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 
 namespace DineBook.Web.Models
 {

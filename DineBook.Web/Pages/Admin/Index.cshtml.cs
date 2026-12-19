@@ -1,7 +1,7 @@
 using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;

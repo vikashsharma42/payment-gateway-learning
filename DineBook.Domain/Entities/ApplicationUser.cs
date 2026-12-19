@@ -3,11 +3,11 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
-    // A person who can sign in. The password is never stored: only the hash produced by the application layer.
     public class ApplicationUser : Entity, IAuditableEntity
     {
         public ApplicationUser(
@@ -25,7 +25,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(firstName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(lastName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<UserRole>.Ensure(role).IsDefinedEnum();
-
             DomainValidation<bool>.Ensure(Enum.IsDefined(countryCode)).IsTrue("Choose your country.");
 
             var normalizedPhone = NormalizePhone(phone);
@@ -40,24 +39,29 @@ namespace DineBook.Domain.Entities
             }
 
             if (role == UserRole.Admin)
+            {
                 DomainValidation<bool>.Ensure(restaurantId is null).IsTrue("Admins are not tied to a restaurant.");
+            }
             else
+            {
                 DomainValidation<bool>.Ensure(restaurantId is not null && restaurantId > 0).IsTrue("Choose the restaurant for this user.");
+            }
 
-            Email = NormalizeEmail(email);
+            Email = email.Trim().ToLowerInvariant();
             PasswordHash = passwordHash.Trim();
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
             Role = role;
             CountryCode = countryCode;
-            // Null for staff without a phone, so several accounts can leave it empty without clashing on a unique index
             Phone = normalizedPhone.Length == 0 ? null : normalizedPhone;
             RestaurantId = role == UserRole.Admin ? null : restaurantId;
             IsActive = true;
         }
 
-        // Required for Customer, Staff and Manager. Null only for Admin.
         public long? RestaurantId { get; private set; }
+
+        // The one location a staff member or manager works at. Null for admins and customers.
+        public long? LocationId { get; private set; }
 
         public string Email { get; private set; }
 
@@ -69,10 +73,8 @@ namespace DineBook.Domain.Entities
 
         public string PasswordHash { get; private set; }
 
-        // ISO 3166-1 alpha-2 code of the country the phone number belongs to, for example IN. Drives the flag and the phone format.
         public Country CountryCode { get; private set; }
 
-        // Stored as the country's dial code plus the national number, digits only (919876543210). Required for customers.
         public string Phone { get; private set; }
 
         public bool IsActive { get; private set; }
@@ -85,27 +87,13 @@ namespace DineBook.Domain.Entities
 
         public string UpdatedBy { get; set; }
 
-        public string FullName => $"{FirstName} {LastName}".Trim();
+        private readonly List<Reservation> _reservations = [];
+        public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
 
-        public void ChangePasswordHash(string passwordHash)
-        {
-            DomainValidation<string>.Ensure(passwordHash).IsNotNullOrWhiteSpace();
-            PasswordHash = passwordHash.Trim();
-        }
-
-        // Customers, staff and managers belong to one restaurant. SuperAdmins belong to none.
-        public bool BelongsTo(long restaurantId) => RestaurantId == restaurantId;
-
-        public void Activate() => IsActive = true;
-
-        public void Deactivate() => IsActive = false;
-
-        // Same rules as the constructor: customers must keep a phone number. The phone is in stored form (see PhoneNumbers.Resolve).
-        public void UpdateProfile(string firstName, string lastName, Country countryCode, string phone)
+        public void Update(string firstName, string lastName, Country countryCode, string phone)
         {
             DomainValidation<string>.Ensure(firstName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(lastName).IsNotNullOrWhiteSpace().HasMaxLength(100);
-
             DomainValidation<bool>.Ensure(Enum.IsDefined(countryCode)).IsTrue("Choose your country.");
 
             var normalizedPhone = NormalizePhone(phone);
@@ -125,17 +113,25 @@ namespace DineBook.Domain.Entities
             Phone = normalizedPhone.Length == 0 ? null : normalizedPhone;
         }
 
-        public void ChangeEmail(string email)
+        public void Activate() => IsActive = true;
+
+        public void Deactivate() => IsActive = false;
+
+        public void AssignLocation(Location location)
         {
-            DomainValidation<string>.Ensure(email).IsNotNullOrWhiteSpace().HasMaxLength(254).IsEmail("A valid email is required.");
-            Email = NormalizeEmail(email);
+            DomainValidation<Location>.Ensure(location).IsNotNull();
+            DomainValidation<bool>.Ensure(Role == UserRole.Staff || Role == UserRole.Manager).IsTrue("Only staff and managers work at a location.");
+            DomainValidation<bool>.Ensure(location.RestaurantId == RestaurantId).IsTrue("That location belongs to another restaurant.");
+
+            LocationId = location.Id;
         }
 
-        // Stored trimmed and lower-case, so one account per address
-        public static string NormalizeEmail(string email) =>
-            (email ?? string.Empty).Trim().ToLowerInvariant();
+        public void AddReservation(Reservation reservation)
+        {
+            DomainValidation<Reservation>.Ensure(reservation).IsNotNull();
+            _reservations.Add(reservation);
+        }
 
-        // Digits only, so the same phone is always stored and compared the same way
         public static string NormalizePhone(string phone) =>
             new string((phone ?? string.Empty).Where(char.IsDigit).ToArray());
     }

@@ -1,15 +1,15 @@
 using DineBook.Application.Configuration;
-using DineBook.Application.Events;
+using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.Specifications;
 using DineBook.Domain.ValueObjects;
 using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
-using DineBook.Application.Security;
 using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;
@@ -36,9 +36,7 @@ namespace DineBook.Application.Services
         private readonly ApplicationDbContext _db;
         private readonly IPaymentGateway _gateway;
         private readonly IPaymentSecretProtector _secrets;
-        private readonly IEmailOutbox _outbox;
         private readonly IEmailService _email;
-        private readonly IDomainEventDispatcher _events;
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
@@ -46,19 +44,48 @@ namespace DineBook.Application.Services
             IPaymentGateway gateway,
             IPaymentSecretProtector secrets,
             IEmailService email,
-            IEmailOutbox outbox,
-            IDomainEventDispatcher events,
-            IOptions<DiningOptions> options,
+                                    IOptions<DiningOptions> options,
             ILogger<PaymentService> logger)
         {
+            ArgumentNullException.ThrowIfNull(options);
+
             _db = db;
-            _outbox = outbox;
             _orderSessionLifetime = TimeSpan.FromMinutes(options.Value.PaymentSessionMinutes);
             _gateway = gateway;
             _secrets = secrets;
             _email = email;
-            _events = events;
             _logger = logger;
+        }
+
+        // The customer's email, read through the relationship: payment -> order -> reservation -> customer
+        // (a booking-advance payment has no order, so it goes payment -> reservation -> customer)
+        private async Task<string> CustomerEmailAsync(Payment payment, CancellationToken ct)
+        {
+            if (payment.OrderId is long orderId)
+            {
+                return await _db.Orders.AsNoTracking()
+                    .Where(o => o.Id == orderId)
+                    .Select(o => o.Reservation.Customer.Email)
+                    .FirstOrDefaultAsync(ct);
+            }
+
+            return await _db.Reservations.AsNoTracking()
+                .Where(r => r.Id == payment.ReservationId)
+                .Select(r => r.Customer.Email)
+                .FirstOrDefaultAsync(ct);
+        }
+
+        // Sends an email right after the change is saved. A failed email is logged and never undoes the change.
+        private async Task SendEmailAsync(BaseEmailModel model, CancellationToken ct)
+        {
+            try
+            {
+                await _email.SendAsync(model, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Email {EmailType} could not be sent", model.GetType().Name);
+            }
         }
 
         // Deposit attempts that failed only because the payment provider did not answer are not counted against the
@@ -113,7 +140,7 @@ namespace DineBook.Application.Services
         // Orders of the given reservations that are billed (cancelled orders are not), oldest first, with what the bill needs
         private async Task<List<Orders>> LoadBillableOrdersAsync(List<long> reservationIds, CancellationToken ct) =>
             await _db.Orders.AsNoTracking().IgnoreQueryFilters()
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant)
                 .Where(o => reservationIds.Contains(o.ReservationId) && o.Status != OrderStatus.Cancelled)
@@ -157,7 +184,7 @@ namespace DineBook.Application.Services
             var available = Math.Max(0m, held - committed);
             foreach (var order in unpaidOpen)
             {
-                var credit = Math.Min(available, order.BillFor(order.Restaurant).Total.Amount);
+                var credit = Math.Min(available, order.CalculateBill().Total.Amount);
                 allocation[order.Id] = credit;
                 available -= credit;
             }
@@ -168,6 +195,7 @@ namespace DineBook.Application.Services
         // The advance this order uses now (see AllocateAdvance). Used by checkout, so the amount charged matches the bill.
         public async Task<decimal> AdvanceCreditAsync(Orders order, CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(order);
             var orders = await LoadBillableOrdersAsync(new List<long> { order.ReservationId }, ct);
             var held = await AdvanceAvailableAsync(order.ReservationId, ct);
             var allocation = AllocateAdvance(orders, held, DateTimeOffset.UtcNow);
@@ -210,7 +238,7 @@ namespace DineBook.Application.Services
                 return ToResult(existing);
             }
 
-            var reservation = await _db.Reservations.AsNoTracking()
+            var reservation = await _db.Reservations
                 .Include(r => r.Customer)
                 .FirstOrDefaultAsync(r => r.Id == reservationId, ct)
                 ?? throw new DomainException("Booking not found.");
@@ -232,7 +260,7 @@ namespace DineBook.Application.Services
             var customer = reservation.Customer
                 ?? throw new DomainException("Customer information is not available for this booking.");
 
-            if (ApplicationUser.NormalizeEmail(customerEmail) != customer.Email
+            if (customerEmail != customer.Email
                 || ApplicationUser.NormalizePhone(customerPhone) != customer.Phone)
                 throw new DomainException("Customer details do not match this booking.");
 
@@ -258,14 +286,10 @@ namespace DineBook.Application.Services
 
             // The row is saved BEFORE Cashfree hears about the order, so no order can exist without a row
             var gatewayOrderId = $"dep_{Guid.NewGuid():N}";
-            var payment = new Payment(
-                reservation.Id,
-                Money.Create(reservation.DepositAmount, Money.DefaultCurrency),
-                gatewayOrderId,
-                string.Empty,
-                key,
-                customerEmail);
-            payment.UseGatewayEnvironment(await ActiveEnvironmentAsync(reservation.RestaurantId, ct));
+            var payment = new Payment(gatewayOrderId, string.Empty, key);
+            payment.UpdateAmount(new Money(reservation.DepositAmount, Money.DefaultCurrency));
+            reservation.AddPayment(payment);
+            payment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(reservation.RestaurantId, ct));
             _db.Payments.Add(payment);
             await _db.SaveChangesAsync(ct);
 
@@ -347,7 +371,7 @@ namespace DineBook.Application.Services
                     return false; // already recorded by another request
 
                 deposit.RecordPartialRefund(refundable);
-                await _outbox.EnqueueAsync(new RefundIssuedEmailModel(deposit.CustomerEmail, deposit.GatewayOrderId, refundable), ct);
+                await SendEmailAsync(new RefundIssuedEmailModel((await CustomerEmailAsync(deposit, ct)), deposit.GatewayOrderId, refundable), ct);
                 await _db.SaveChangesAsync(ct);
                 return true;
             }, ct);
@@ -412,8 +436,7 @@ namespace DineBook.Application.Services
             // One query for all reservations: the deposit held (paid, not refunded), and the part food may still use
             // (no refund requested). Same filters as DepositHeldAsync and AdvanceAvailableAsync.
             var deposits = await _db.Payments.AsNoTracking()
-                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Paid && p.ReservationId != null
-                    && ids.Contains(p.ReservationId.Value))
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Paid && ids.Contains(p.ReservationId))
                 .GroupBy(p => p.ReservationId)
                 .Select(g => new
                 {
@@ -423,20 +446,17 @@ namespace DineBook.Application.Services
                 })
                 .ToListAsync(ct);
             var depositByReservation = deposits
-                .Where(d => d.ReservationId.HasValue)
-                .ToDictionary(d => d.ReservationId!.Value);
+                .ToDictionary(d => d.ReservationId);
 
             // Deposits that were refunded, and the latest failed deposit attempt and its reason (for the customer label)
             var refundedIds = (await _db.Payments.AsNoTracking()
-                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Refunded && p.ReservationId != null
-                    && ids.Contains(p.ReservationId.Value))
-                .Select(p => p.ReservationId!.Value)
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Refunded && ids.Contains(p.ReservationId))
+                .Select(p => p.ReservationId)
                 .ToListAsync(ct)).ToHashSet();
             var failedDeposits = await _db.Payments.AsNoTracking()
-                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Failed && p.ReservationId != null
-                    && ids.Contains(p.ReservationId.Value))
+                .Where(p => p.OrderId == null && p.Status == PaymentStatus.Failed && ids.Contains(p.ReservationId))
                 .OrderBy(p => p.FailedDateTime)
-                .Select(p => new { ReservationId = p.ReservationId!.Value, p.FailureReason })
+                .Select(p => new { p.ReservationId, p.FailureReason })
                 .ToListAsync(ct);
             var failureByReservation = failedDeposits
                 .GroupBy(f => f.ReservationId)
@@ -473,7 +493,7 @@ namespace DineBook.Application.Services
             var lines = new List<ReservationOrderBill>();
             foreach (var order in orders)
             {
-                var bill = order.BillFor(order.Restaurant);
+                var bill = order.CalculateBill();
                 var total = bill.Total.Amount;
                 var credit = allocation.TryGetValue(order.Id, out var c) ? c : 0m;
                 var paidOnline = order.Payments.Where(p => p.Status == PaymentStatus.Paid).Sum(p => p.Amount.Amount);
@@ -522,8 +542,8 @@ namespace DineBook.Application.Services
 
         private async Task SettleUnderLockAsync(Guid orderPublicId, long customerId, CancellationToken ct)
         {
-            var order = await _db.Orders.AsNoTracking().IgnoreQueryFilters()
-                .Include(o => o.Items)
+            var order = await _db.Orders.IgnoreQueryFilters()
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant)
                 .Include(o => o.Reservation).ThenInclude(r => r.Customer)
@@ -548,20 +568,21 @@ namespace DineBook.Application.Services
             var deposit = await AdvanceAvailableAsync(order.ReservationId, ct);
             var allocation = AllocateAdvance(orders, deposit, now);
 
-            var total = order.BillFor(order.Restaurant).Total.Amount;
+            var total = order.CalculateBill().Total.Amount;
             var credit = allocation.TryGetValue(order.Id, out var c) ? c : 0m;
             if (credit <= 0m || credit < total)
                 throw new DomainException("The booking advance doesn't cover this whole order. Please pay the remaining amount.");
 
             var key = Guid.NewGuid().ToString("N");
-            var payment = new Payment(
-                order, Money.Create(0m, Money.DefaultCurrency), $"adv_{key}", "booking-advance",
-                $"idem_{key}", order.Reservation.Customer.Email, credit);
+            var payment = new Payment($"adv_{key}", "booking-advance", $"idem_{key}", credit);
+            payment.UpdateAmount(new Money(0m, Money.DefaultCurrency));
 
+            order.AddPayment(payment);
+            order.Reservation.AddPayment(payment);
+            payment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
             _db.Payments.Add(payment);
             payment.MarkAsPaid();
             payment.RecordGatewayDetails(null, "Booking advance");
-            payment.ClearDomainEvents(); // no receipt for a settlement that needed no payment, as in CreateOrderAsync
             await _db.SaveChangesAsync(ct);
 
             _logger.LogInformation("Order {OrderId} settled from the booking advance ({Amount})", order.Id, credit);
@@ -721,8 +742,10 @@ namespace DineBook.Application.Services
                 .Matching(new PaymentByGatewayOrderIdSpecification(gatewayOrderId))
                 .FirstOrDefaultAsync(ct);
 
-            if (payment?.ReservationId is not long reservationId)
+            if (payment is null)
                 return null;
+
+            var reservationId = payment.ReservationId;
 
             var reservation = await _db.Reservations.AsNoTracking().IgnoreQueryFilters()
                 .Include(r => r.Table)
@@ -732,7 +755,7 @@ namespace DineBook.Application.Services
             return reservation is null
                 ? null
                 : new PaymentBookingLinks(reservation.Code, reservation.Restaurant?.Slug ?? string.Empty,
-                    reservation.Restaurant?.LocationSlugFor(reservation) ?? string.Empty, reservation.ApplicationUserId);
+                    reservation.Table?.Location?.Slug ?? string.Empty, reservation.ApplicationUserId);
         }
 
         public async Task<Orders> GetOrderForCustomerAsync(Guid orderPublicId, string restaurantSlug, long customerId, CancellationToken ct = default)
@@ -741,7 +764,7 @@ namespace DineBook.Application.Services
                 .AsNoTracking()
                 .IgnoreQueryFilters()
                 .Include(o => o.Items)
-                .ThenInclude(i => i.MenuItem)
+                .ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant).ThenInclude(x => x.Locations)
                 .Include(o => o.Reservation).ThenInclude(x => x.Table)
@@ -771,7 +794,7 @@ namespace DineBook.Application.Services
                 return null;
 
             return new PaymentBookingLinks(order.Reservation?.Code ?? string.Empty, order.Restaurant?.Slug ?? string.Empty,
-                order.Restaurant?.LocationSlugFor(order.Reservation) ?? string.Empty);
+                order.Reservation?.Table?.Location?.Slug ?? string.Empty);
         }
 
         public async Task<IReadOnlyList<Orders>> GetPayableOrdersAsync(long customerId, string reservationCode, CancellationToken ct = default)
@@ -791,7 +814,7 @@ namespace DineBook.Application.Services
             var orders = await _db.Orders.AsNoTracking()
                 .Where(o => o.ReservationId == reservation.Id && o.Status != OrderStatus.Cancelled)
                 .Include(o => o.Items)
-                .ThenInclude(i => i.MenuItem)
+                .ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .AsSplitQuery()
                 .OrderBy(o => o.Id)
@@ -838,8 +861,8 @@ namespace DineBook.Application.Services
                 return ToResult(existing);
             }
 
-            var order = await _db.Orders.AsNoTracking()
-                .Include(o => o.Items)
+            var order = await _db.Orders
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Include(o => o.Restaurant)
                 .Include(o => o.Reservation).ThenInclude(r => r.Customer)
@@ -853,7 +876,7 @@ namespace DineBook.Application.Services
             if (customer is null)
                 throw new DomainException("Customer information is not available for this booking.");
 
-            var normalizedEmail = ApplicationUser.NormalizeEmail(customerEmail);
+            var normalizedEmail = EmailText.Normalize(customerEmail);
             var normalizedPhone = ApplicationUser.NormalizePhone(customerPhone);
             if (normalizedEmail != customer.Email || normalizedPhone != customer.Phone)
                 throw new DomainException("Customer details do not match this booking.");
@@ -884,18 +907,23 @@ namespace DineBook.Application.Services
 
             // The amount is the bill less the advance this order uses (the same allocation the bill shows).
             // The food must reach the booking's minimum, checked here before any gateway call.
-            var bill = order.BillFor(order.Restaurant).Total;
-            order.Reservation.EnsureFoodOrderMeetsMinimum(order.Total().Amount);
+            var bill = order.CalculateBill().Total;
+            var remaining = order.Reservation.RemainingFoodAmount(order.Total().Amount);
+            if (remaining > 0m)
+                throw new DomainException($"Food orders at this table must total at least ₹{order.Reservation.FoodOrderMinimum:0.##}. Add ₹{remaining:0.##} more.");
 
             var credit = await AdvanceCreditAsync(order, ct);
-            var due = Money.Create(bill.Amount - credit, bill.Currency);
+            var due = new Money(bill.Amount - credit, bill.Currency);
 
             if (due.Amount > 0m)
             {
                 // The row is saved BEFORE Cashfree hears about the order (see AttachGatewaySessionAsync)
                 var cashfreeOrderId = $"cust_{Guid.NewGuid():N}";
-                var duePayment = new Payment(order, due, cashfreeOrderId, string.Empty, key, customerEmail, credit);
-                duePayment.UseGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
+                var duePayment = new Payment(cashfreeOrderId, string.Empty, key, credit);
+                duePayment.UpdateAmount(due);
+                order.AddPayment(duePayment);
+                order.Reservation.AddPayment(duePayment);
+                duePayment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
                 _db.Payments.Add(duePayment);
                 await _db.SaveChangesAsync(ct);
 
@@ -909,13 +937,16 @@ namespace DineBook.Application.Services
             }
 
             // The booking advance covers the whole order: nothing is sent to the gateway
-            var advancePayment = new Payment(order, due, $"adv_{Guid.NewGuid():N}", "booking-advance", key, customerEmail, credit);
+            var advancePayment = new Payment($"adv_{Guid.NewGuid():N}", "booking-advance", key, credit);
+            advancePayment.UpdateAmount(due);
+            order.AddPayment(advancePayment);
+            order.Reservation.AddPayment(advancePayment);
+            advancePayment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
             _db.Payments.Add(advancePayment);
             await _db.SaveChangesAsync(ct);
 
             advancePayment.MarkAsPaid();
             advancePayment.RecordGatewayDetails(null, "Booking advance");
-            advancePayment.ClearDomainEvents();
             await _db.SaveChangesAsync(ct);
 
             _logger.LogInformation(
@@ -1043,8 +1074,10 @@ namespace DineBook.Application.Services
                     .SetProperty(p => p.FailedDateTime, failedAt), ct);
             await _db.Entry(payment).ReloadAsync(ct); // show the stored status, not the stale Pending one
 
-            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null || payment.ReservationId is not long reservationId)
+            if (payment.Status != PaymentStatus.Failed || payment.OrderId is not null)
                 return;
+
+            var reservationId = payment.ReservationId;
 
             var booking = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == reservationId, ct);
             if (booking?.Status == ReservationStatus.PendingPayment)
@@ -1064,7 +1097,7 @@ namespace DineBook.Application.Services
 
             var gatewayOrderIds = await _db.Payments.AsNoTracking()
                 .Where(p => p.OrderId == null && p.Status == PaymentStatus.Pending
-                    && p.ReservationId != null && ownReservationIds.Contains(p.ReservationId.Value))
+                    && ownReservationIds.Contains(p.ReservationId))
                 .OrderBy(p => p.Id)
                 .Select(p => p.GatewayOrderId)
                 .Take(10)
@@ -1215,12 +1248,15 @@ namespace DineBook.Application.Services
         public async Task<string> EnvironmentForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct = default) =>
             (await CredentialsForGatewayOrderAsync(gatewayOrderId, ct)).Environment;
 
-        private async Task<string> ActiveEnvironmentAsync(long restaurantId, CancellationToken ct) =>
-            await _db.Restaurants.AsNoTracking()
+        // Production when the restaurant holds a production key, otherwise sandbox
+        private async Task<string> ActiveEnvironmentAsync(long restaurantId, CancellationToken ct)
+        {
+            var hasProduction = await _db.Restaurants.AsNoTracking()
                 .Where(r => r.Id == restaurantId)
-                .Select(r => r.CashfreeEnvironment)
-                .FirstOrDefaultAsync(ct)
-            ?? throw new DomainException("Restaurant not found.");
+                .Select(r => r.ProductionSecretKeyEncrypted != null)
+                .FirstOrDefaultAsync(ct);
+            return hasProduction ? "production" : "sandbox";
+        }
 
         public Task<bool> MarkPaidAsync(string gatewayOrderId, CancellationToken ct = default) =>
             MarkPaidAsync(gatewayOrderId, null, ct);
@@ -1251,17 +1287,15 @@ namespace DineBook.Application.Services
                 return false;
             }
 
-            payment.MarkAsPaid(); // the database already says Paid; this updates the entity and raises the event
+            // The claim changed the row with a bulk update, so the tracked entity still has the old status and row version.
+            // Reload it (now Paid, with the new row version), then raise the event. Saving the old entity would match no row
+            // and throw DbUpdateConcurrencyException.
+            await _db.Entry(payment).ReloadAsync(ct);
+            payment.MarkAsPaid();
             await ApplyGatewayDetailsAsync(payment, paid, ct);
-
-            // The receipt is written to the outbox in the same save as the Paid change, so it is never lost
-            // and is sent by the outbox job (with retries), not from here.
-            await _outbox.EnqueueAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
             await _db.SaveChangesAsync(ct);
+            await SendEmailAsync(new PaymentReceivedEmailModel((await CustomerEmailAsync(payment, ct)), payment.GatewayOrderId, payment.Amount.Amount), ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", gatewayOrderId);
-
-            await _events.DispatchAsync(payment.DomainEvents, ct);
-            payment.ClearDomainEvents();
 
             await ConfirmPaidDepositAsync(payment, justPaid: true, ct);
             return true;
@@ -1282,11 +1316,13 @@ namespace DineBook.Application.Services
                     return false; // another request already decided this payment
 
                 var takesNoMore = await OrderTakesNoMorePaymentAsync(orderId, payment.Id, ct);
+                // The claim changed the row with a bulk update, so reload the entity (now Paid, with the new row version)
+                // before changing it again. Saving the stale entity matches no row and throws DbUpdateConcurrencyException.
+                await _db.Entry(payment).ReloadAsync(ct);
                 payment.MarkAsPaid();
                 if (takesNoMore)
                 {
                     payment.MarkRefundPending(); // the money goes back, see below
-                    payment.ClearDomainEvents();
                 }
 
                 await _db.SaveChangesAsync(ct);
@@ -1314,12 +1350,9 @@ namespace DineBook.Application.Services
             }
 
             await ApplyGatewayDetailsAsync(payment, paid, ct);
-            await _outbox.EnqueueAsync(new PaymentReceivedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
             await _db.SaveChangesAsync(ct);
+            await SendEmailAsync(new PaymentReceivedEmailModel((await CustomerEmailAsync(payment, ct)), payment.GatewayOrderId, payment.Amount.Amount), ct);
             _logger.LogInformation("Payment {GatewayOrderId} marked paid", payment.GatewayOrderId);
-
-            await _events.DispatchAsync(payment.DomainEvents, ct);
-            payment.ClearDomainEvents();
             return true;
         }
 
@@ -1345,8 +1378,10 @@ namespace DineBook.Application.Services
         // the same full refund, but only once, on the request that marked the payment paid, so a cancellation fee is never refunded here.
         private async Task ConfirmPaidDepositAsync(Payment payment, bool justPaid, CancellationToken ct)
         {
-            if (payment.OrderId is not null || payment.ReservationId is not long reservationId)
+            if (payment.OrderId is not null)
                 return;
+
+            var reservationId = payment.ReservationId;
 
             var restaurantId = await _db.Reservations.AsNoTracking()
                 .Where(r => r.Id == reservationId)
@@ -1444,8 +1479,8 @@ namespace DineBook.Application.Services
                 .Select(r => r.Name)
                 .FirstOrDefaultAsync(ct) ?? "your restaurant";
 
-            await _outbox.EnqueueAsync(
-                new ReservationConfirmedEmailModel(booking.CustomerEmail, booking.CustomerName, restaurantName,
+            await SendEmailAsync(
+                new ReservationConfirmedEmailModel(booking.Customer.Email, $"{booking.Customer.FirstName} {booking.Customer.LastName}".Trim(), restaurantName,
                     booking.Code, booking.StartsAt, booking.Guests),
                 ct);
         }
@@ -1553,8 +1588,8 @@ namespace DineBook.Application.Services
             {
                 if (payment.MarkAsRefunded())
                 {
-                    await _outbox.EnqueueAsync(
-                        new RefundIssuedEmailModel(payment.CustomerEmail, payment.GatewayOrderId, payment.Amount.Amount), ct);
+                    await SendEmailAsync(
+                        new RefundIssuedEmailModel((await CustomerEmailAsync(payment, ct)), payment.GatewayOrderId, payment.Amount.Amount), ct);
                     await _db.SaveChangesAsync(ct);
                     _logger.LogInformation("Payment {GatewayOrderId} refunded (refund {RefundId})", gatewayOrderId, refundId);
                 }
@@ -1726,10 +1761,10 @@ namespace DineBook.Application.Services
                 ?? throw new DomainException("Restaurant not found.");
 
             // The environment the payment was made in. A booking-advance row has none and takes the active one.
-            var environment = paymentEnvironment ?? account.CashfreeEnvironment;
-            var production = environment == Restaurant.ProductionEnvironment;
-            var appId = account.CashfreeAppIdFor(environment);
-            var protectedSecret = production ? account.CashfreeProductionSecretKeyEncrypted : account.CashfreeSandboxSecretKeyEncrypted;
+            var environment = paymentEnvironment ?? (account.ProductionSecretKeyEncrypted != null ? "production" : "sandbox");
+            var production = environment == "production";
+            var appId = production ? account.ProductionAppId : account.SandboxAppId;
+            var protectedSecret = production ? account.ProductionSecretKeyEncrypted : account.SandboxSecretKeyEncrypted;
 
             if (appId is null || protectedSecret is null)
                 throw new DomainException($"This restaurant has no {environment} Cashfree keys.");

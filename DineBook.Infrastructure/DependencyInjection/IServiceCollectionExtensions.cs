@@ -16,8 +16,11 @@ namespace DineBook.Infrastructure.DependencyInjection
         {
             var connectionString = configuration.GetConnectionString("DbConnection");
 
+            services.AddScoped<AuditInterceptor>();
+
             services.AddDbContext<ApplicationDbContext>((sp, options) =>
-                options.UseSqlServer(
+                options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>())
+                .UseSqlServer(
                     connectionString,
                     sqlServer =>
                     {

@@ -1,3 +1,4 @@
+using System;
 using DineBook.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -8,7 +9,10 @@ namespace DineBook.Infrastructure.Database.Configurations
     {
         public void Configure(EntityTypeBuilder<LocationSetting> builder)
         {
+            ArgumentNullException.ThrowIfNull(builder);
+
             builder.ToTable(nameof(LocationSetting));
+            builder.Property<byte[]>("RowVersion").IsRowVersion();
 
             builder.Property(x => x.MaxGuestsPerBooking).IsRequired();
             builder.Property(x => x.FamilyPartyMinGuests).IsRequired();
@@ -23,8 +27,8 @@ namespace DineBook.Infrastructure.Database.Configurations
 
             // One settings row per location
             builder.HasOne(x => x.Location)
-                .WithOne(l => l.Setting)
-                .HasForeignKey<LocationSetting>(x => x.LocationId)
+                .WithMany(l => l.LocationSettings)
+                .HasForeignKey(x => x.LocationId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(x => x.LocationId).IsUnique();

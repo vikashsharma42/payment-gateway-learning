@@ -12,13 +12,14 @@ namespace DineBook.Application.Security
 
         // Address of that restaurant (its slug). The header uses it to tell whether this account belongs to the restaurant being viewed.
         public const string RestaurantSlugClaim = "restaurant_slug";
+        public const string DefaultLocationSlugClaim = "location_slug";
 
-        public static IReadOnlyList<Claim> Create(ApplicationUser user, string restaurantSlug = null)
+        public static IReadOnlyList<Claim> Create(ApplicationUser user, string restaurantSlug = null, string defaultLocationSlug = null)
         {
             var claims = new List<Claim>
             {
                 new(ClaimTypes.NameIdentifier, user.Id.ToString(CultureInfo.InvariantCulture)),
-                new(ClaimTypes.Name, user.FullName),
+                new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
                 new(ClaimTypes.Email, user.Email),
                 new(ClaimTypes.GivenName, user.FirstName),
                 new(ClaimTypes.Surname, user.LastName),
@@ -28,8 +29,11 @@ namespace DineBook.Application.Security
             if (user.RestaurantId is { } restaurantId)
                 claims.Add(new Claim(RestaurantIdClaim, restaurantId.ToString(CultureInfo.InvariantCulture)));
 
-            if (!string.IsNullOrEmpty(restaurantSlug))
+            if (!string.IsNullOrWhiteSpace(restaurantSlug))
                 claims.Add(new Claim(RestaurantSlugClaim, restaurantSlug));
+
+            if (!string.IsNullOrWhiteSpace(defaultLocationSlug))
+                claims.Add(new Claim(DefaultLocationSlugClaim, defaultLocationSlug));
 
             return claims;
         }

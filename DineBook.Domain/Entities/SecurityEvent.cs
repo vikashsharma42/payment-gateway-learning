@@ -5,11 +5,8 @@ using System;
 
 namespace DineBook.Domain.Entities
 {
-    // One thing the security monitor noticed: a failed sign-in, a blocked attack or a probe.
-    // Used for the admin log and for each address's risk score.
     public class SecurityEvent : Entity
     {
-        // Required by EF Core
         private SecurityEvent()
         {
         }
@@ -22,8 +19,7 @@ namespace DineBook.Domain.Entities
             string path,
             string subject,
             string detail,
-            bool blocked,
-            DateTimeOffset occurredAt)
+            bool blocked)
         {
             Kind = kind;
             Points = RiskScoring.PointsFor(kind);
@@ -34,7 +30,7 @@ namespace DineBook.Domain.Entities
             Subject = Clip(subject, 254, string.Empty);
             Detail = Clip(detail, 500, string.Empty);
             Blocked = blocked;
-            OccurredAt = occurredAt;
+            OccurredAt = DateTimeOffset.UtcNow;
         }
 
         public SecurityEventKind Kind { get; private set; }
@@ -49,7 +45,6 @@ namespace DineBook.Domain.Entities
 
         public string Path { get; private set; }
 
-        // The account the event is about (an email for sign-in events), lower case
         public string Subject { get; private set; }
 
         public string Detail { get; private set; }

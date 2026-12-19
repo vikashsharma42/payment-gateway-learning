@@ -10,6 +10,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Web.Pages.Restaurants
 {
@@ -72,12 +73,12 @@ namespace DineBook.Web.Pages.Restaurants
             if (Restaurant is null || !Restaurant.IsActive)
                 return NotFoundWithToast(RestaurantNotFoundMessage);
 
-            SelectedLocation = Restaurant.ActiveLocations
+            SelectedLocation = Restaurant.Locations.Where(l => l.IsActive)
                 .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
             if (SelectedLocation is null)
                 return NotFoundWithToast(LocationNotFoundMessage);
 
-            Policy = SelectedLocation.GetBookingPolicy();
+            Policy = SelectedLocation.TryGetBookingPolicy();
 
             var now = _reservations.LocalNow();
             Today = DateOnly.FromDateTime(now);

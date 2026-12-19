@@ -51,11 +51,11 @@ else
         var isUpcoming = Model.IsUpcoming(booking);
         var needsDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Not paid";
         // A failed deposit can be tried again while retries are left (the server enforces the same limit)
-        var retriesLeft = DineBook.Domain.Entities.ReservationRules.DepositRetriesLeft(stay.Bill.FailedDepositAttempts, booking.MaxDepositRetries);
+        var retriesLeft = DineBook.Domain.Helpers.ReservationRules.DepositRetriesLeft(stay.Bill.FailedDepositAttempts, booking.MaxDepositRetries);
         var canRetryDeposit = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft > 0;
         var retriesExhausted = isUpcoming && stay.BookingAdvance > 0m && stay.AdvanceStatus == "Failed" && retriesLeft == 0;
         var bill = stay.Bill;
-        var locationSlug = Model.LocationSlugFor(booking);
+        var locationSlug = booking.Table?.Location?.Slug ?? string.Empty;
         var cancellable = Model.CanCancel(booking);
         var canAddFood = isUpcoming && (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed || booking.Status == DineBook.Domain.Enums.ReservationStatus.Seated);
         var statusText = booking.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "Awaiting deposit"
@@ -209,20 +209,20 @@ else
                                                         <tbody>
                                                             @foreach (var item in order.Items)
                                                             {
-                                                                var imageUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? item.MenuItem?.ImageUrl : item.ImageUrl;
+                                                                var imageUrl = item.MenuItem?.ImageUrl;
                                                                 <tr>
                                                                     <td>
                                                                         <div class="d-flex align-items-center gap-3">
                                                                             @if (!string.IsNullOrWhiteSpace(imageUrl))
                                                                             {
-                                                                                <img class="dish-img" src="@DineBook.Web.Helpers.RealPhotos.Dish(imageUrl)" alt="@item.ItemName" loading="lazy" width="56" height="56" data-fallback />
+                                                                                <img class="dish-img" src="@DineBook.Web.Helpers.RealPhotos.Dish(imageUrl)" alt="@item.MenuItem.Name" loading="lazy" width="56" height="56" data-fallback />
                                                                             }
                                                                             else
                                                                             {
-                                                                                <div class="dish-img dish-fallback" aria-hidden="true" style="width:56px;height:56px;flex-basis:56px;">@item.ItemName.Substring(0, 1).ToUpperInvariant()</div>
+                                                                                <div class="dish-img dish-fallback" aria-hidden="true" style="width:56px;height:56px;flex-basis:56px;">@item.MenuItem.Name.Substring(0, 1).ToUpperInvariant()</div>
                                                                             }
                                                                             <div>
-                                                                                <div class="fw-semibold">@item.ItemName</div>
+                                                                                <div class="fw-semibold">@item.MenuItem.Name</div>
                                                                                 @if (!string.IsNullOrWhiteSpace(item.MenuItem?.Description))
                                                                                 {
                                                                                     <div class="small text-muted">@item.MenuItem.Description</div>

@@ -23,10 +23,10 @@ namespace DineBook.Application.Services
     {
         public async Task SeedAsync(CancellationToken ct = default)
         {
-            if (await db.Users.AnyAsync(u => u.Role == UserRole.Admin, ct))
+            if (await db.ApplicationUsers.AnyAsync(u => u.Role == UserRole.Admin, ct))
                 return;
 
-            var email = ApplicationUser.NormalizeEmail(configuration["Admin:Email"]);
+            var email = (configuration["Admin:Email"]).ToLowerInvariant();
             var password = configuration["Admin:Password"];
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -35,7 +35,7 @@ namespace DineBook.Application.Services
                 return;
             }
 
-            if (await db.Users.AnyAsync(u => u.Email == email, ct))
+            if (await db.ApplicationUsers.AnyAsync(u => u.Email == email, ct))
             {
                 // The address already belongs to a non-admin account. Never change it silently.
                 logger.LogWarning("Admin:Email belongs to an existing non-admin account; no admin was created.");
@@ -52,7 +52,7 @@ namespace DineBook.Application.Services
                 phone: null,
                 restaurantId: null);
 
-            db.Users.Add(admin);
+            db.ApplicationUsers.Add(admin);
             await db.SaveChangesAsync(ct);
 
             logger.LogInformation("First admin account created.");

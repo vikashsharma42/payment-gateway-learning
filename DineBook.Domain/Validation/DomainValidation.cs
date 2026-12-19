@@ -1,7 +1,6 @@
 using DineBook.Domain.Exceptions;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -36,11 +35,11 @@ namespace DineBook.Domain.Validation
         public DomainValidation<T> IsNotNull(string message = null) =>
             Check(_value is not null, message ?? $"{_name} is required.");
 
-        public DomainValidation<T> IsNull(string message = null) =>
-            Check(_value is null, message ?? $"{_name} must be empty.");
-
         public DomainValidation<T> IsNotNullOrWhiteSpace(string message = null) =>
             Check(_value is string text && !string.IsNullOrWhiteSpace(text), message ?? $"{_name} is required.");
+
+        public DomainValidation<T> IsNotNullOrEmpty(string message = null) =>
+            Check(_value is not null && (_value is not string text || text.Length > 0), message ?? $"{_name} is required.");
 
         public DomainValidation<T> IsNotDefault(string message = null) =>
             Check(!EqualityComparer<T>.Default.Equals(_value, default), message ?? $"{_name} is required.");
@@ -57,13 +56,7 @@ namespace DineBook.Domain.Validation
         public DomainValidation<T> IsEmail(string message = null) =>
             Check(_value is string text && IsEmailAddress(text), message ?? $"{_name} must be a valid email.");
 
-        // Counts the digits only, so "+91 98765-43210" is fine
-        public DomainValidation<T> IsPhoneNumber(int minDigits, int maxDigits, string message = null)
-        {
-            var digits = _value is string text ? text.Count(char.IsDigit) : 0;
-
-            return Check(digits >= minDigits && digits <= maxDigits, message ?? $"{_name} must be a valid phone number.");
-        }
+        public DomainValidation<T> IsValidEmailAddress(string message = null) => IsEmail(message);
 
         public DomainValidation<T> Matches(string pattern, string message = null) =>
             Check(_value is string text && Regex.IsMatch(text.Trim(), pattern, RegexOptions.None, TimeSpan.FromSeconds(1)),

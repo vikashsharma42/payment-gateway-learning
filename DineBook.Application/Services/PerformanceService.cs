@@ -49,7 +49,7 @@ namespace DineBook.Application.Services
             _db = db;
         }
 
-        public async Task<int> RecordAsync(TelemetryBatch batch, DateTime nowUtc, CancellationToken ct = default)
+        public async Task<int> RecordAsync(TelemetryBatch batch, CancellationToken ct = default)
         {
             var stored = 0;
 
@@ -64,8 +64,7 @@ namespace DineBook.Application.Services
                     Range(page.Cls, MaxCls, 4),
                     Range(page.Fcp, MaxMilliseconds, 2),
                     Range(page.Ttfb, MaxMilliseconds, 2),
-                    Range(page.NavigationMs, MaxMilliseconds, 2),
-                    nowUtc));
+                    Range(page.NavigationMs, MaxMilliseconds, 2)));
                 stored++;
             }
 
@@ -79,7 +78,7 @@ namespace DineBook.Application.Services
                     || call.StatusCode is < 0 or > 599)
                     continue;
 
-                _db.ApiCallMetrics.Add(new ApiCallMetric(endpoint, handler, call.Method, call.StatusCode, duration.Value, nowUtc));
+                _db.ApiCallMetrics.Add(new ApiCallMetric(endpoint, handler, call.Method, call.StatusCode, duration.Value));
                 stored++;
             }
 
@@ -90,7 +89,7 @@ namespace DineBook.Application.Services
                 if (message is null)
                     continue;
 
-                _db.ClientScriptErrors.Add(new ClientScriptError(routes, message, CleanText(error.Source, 200), nowUtc));
+                _db.ClientScriptErrors.Add(new ClientScriptError(routes, message, CleanText(error.Source, 200)));
                 stored++;
             }
 

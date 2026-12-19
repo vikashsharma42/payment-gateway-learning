@@ -1,7 +1,7 @@
 using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -10,6 +10,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Admin.Performance
 {
@@ -163,5 +164,29 @@ namespace DineBook.Web.Pages.Admin.Performance
         private static DateTime? ParseDay(string value) =>
             DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
                     ? day.Date : null;
+
+        // Filters of the performance dashboard, from the query string. Dates are yyyy-MM-dd, in UTC.
+        public class PerformanceQuery
+        {
+            [StringLength(10)]
+            public string From { get; set; }
+
+            [StringLength(10)]
+            public string To { get; set; }
+
+            // Exact page route, for example /Restaurants/Index. Empty means all pages.
+            [StringLength(200)]
+            public string Route { get; set; }
+
+            // LCP, INP, CLS, FCP, TTFB or NAV. Chooses the metric the page lists are ranked by.
+            [StringLength(4)]
+            public string Metric { get; set; } = "LCP";
+
+            [Range(1, int.MaxValue)]
+            public int Page { get; set; } = 1;
+
+            [Range(1, 100)]
+            public int PageSize { get; set; } = 20;
+        }
     }
 }

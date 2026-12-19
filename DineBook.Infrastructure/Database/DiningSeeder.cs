@@ -1,5 +1,6 @@
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -85,57 +86,78 @@ namespace DineBook.Infrastructure.Database
             ("G5", 10),
         ];
 
+        // The standard booking limits. New sample locations use them, and so do locations that have no settings yet.
+        public static LocationBookingPolicy StandardBookingPolicy() => LocationBookingPolicy.Create(9, 10, 40, 20, 40, 4, 1500m,
+            [new TableSizeOption(2, 400m), new TableSizeOption(3, 500m), new TableSizeOption(4, 600m), new TableSizeOption(6, 800m), new TableSizeOption(8, 1000m), new TableSizeOption(10, 1200m)],
+            [
+                new DepositRuleOption(ReservationKind.Standard, 1, 9, 1500m, 40m, 20m),
+                new DepositRuleOption(ReservationKind.FamilyParty, 10, 40, 8000m, 20m, 25m)
+            ]);
+
+        // Gives each location that has no booking settings the standard limits. Returns how many were given them.
+        public static async Task<int> AddMissingBookingSettingsAsync(ApplicationDbContext db, CancellationToken ct = default)
+        {
+            var locations = await db.Locations.Include(l => l.LocationSettings)
+                .Where(l => !l.LocationSettings.Any())
+                .ToListAsync(ct);
+
+            var policy = StandardBookingPolicy();
+            foreach (var location in locations)
+                location.ApplyBookingPolicy(policy);
+
+            if (locations.Count > 0)
+                await db.SaveChangesAsync(ct);
+
+            return locations.Count;
+        }
+
         public static async Task SeedAsync(ApplicationDbContext db, SeedCashfreeKeys sandbox, SeedCashfreeKeys production, CancellationToken ct = default)
         {
             if (!await db.Restaurants.AnyAsync(ct))
             {
-                var spiceRoute = new Restaurant("Spice Route", new TimeOnly(12, 0), new TimeOnly(23, 30));
-                spiceRoute.SetOwnerName("Asha Rao");
-                spiceRoute.UpdateDetails(string.Empty, string.Empty, "spiceroute@example.com");
-                spiceRoute.AddLocation(new Location("Main",
-                    Address.Create("12 Sample Street", "Sample City", "Sample State", "India", "110001"), "+911100000001", "main.spiceroute@example.com"));
-                spiceRoute.AddLocation(new Location("South",
-                    Address.Create("8 Sample Road", "Sample City", "Sample State", "India", "110049"), "+911100000002", "south.spiceroute@example.com"));
-
-                var chai = new Restaurant("Chai & Co.", new TimeOnly(8, 0), new TimeOnly(22, 0));
-                chai.SetOwnerName("Vikram Mehta");
-                chai.UpdateDetails(string.Empty, string.Empty, "chaiandco@example.com");
-                chai.AddLocation(new Location("Main",
-                    Address.Create("45 Sample Lane", "Sample City", "Sample State", "India", "110016"), "+911100000003", "main.chaiandco@example.com"));
-
                 // Features and both Cashfree key pairs are NOT NULL columns. The keys come from the developer's own configuration
                 // (or a placeholder), and the samples always start in sandbox.
                 ArgumentNullException.ThrowIfNull(sandbox);
                 ArgumentNullException.ThrowIfNull(production);
-                foreach (var sample in new[] { spiceRoute, chai })
-                {
-                    sample.SetFeatures(["North Indian"], [], ["Cash", "UPI"]);
-                    sample.SetCashfreeKeys(Restaurant.SandboxEnvironment, sandbox.AppId, sandbox.ProtectedSecretKey);
-                    sample.SetCashfreeKeys(Restaurant.ProductionEnvironment, production.AppId, production.ProtectedSecretKey);
-                    sample.UseCashfreeEnvironment(Restaurant.SandboxEnvironment);
-                }
+
+                var spiceRoute = new Restaurant("Spice Route", new TimeOnly(12, 0), new TimeOnly(23, 30),
+                    "Asha Rao", "1234567809", "Spice Route is a popular restaurant known for its delicious North Indian cuisine.", "spiceroute@example.com", "GST",
+                    Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
+                    [Cuisine.NorthIndian], [], true,
+                    "sandbox", sandbox.AppId, sandbox.ProtectedSecretKey,
+                    "production", production.AppId, production.ProtectedSecretKey);
+                var seedPolicy = StandardBookingPolicy();
+
+                var spiceMain = new Location("Main", "+911100000001", "main.spiceroute@example.com");
+                spiceMain.UpdateAddress(new Address("12 Sample Street", "Sample City", "Sample State", "India", "110001"));
+                spiceMain.ApplyBookingPolicy(seedPolicy);
+                spiceRoute.AddLocation(spiceMain);
+                var spiceSouth = new Location("South", "+911100000002", "south.spiceroute@example.com");
+                spiceSouth.UpdateAddress(new Address("8 Sample Road", "Sample City", "Sample State", "India", "110049"));
+                spiceSouth.ApplyBookingPolicy(seedPolicy);
+                spiceRoute.AddLocation(spiceSouth);
+
+                var chai = new Restaurant("Chai & Co.", new TimeOnly(8, 0), new TimeOnly(22, 0),
+                    "Vikram Mehta", "1234567890", "Chai & Co. is a cozy tea house serving the best chai in town.", "chaiandco@example.com", "GST",
+                    Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
+                    [Cuisine.NorthIndian], [], true,
+                    "sandbox", sandbox.AppId, sandbox.ProtectedSecretKey,
+                    "production", production.AppId, production.ProtectedSecretKey);
+                var chaiMainLocation = new Location("Main", "+911100000003", "main.chaiandco@example.com");
+                chaiMainLocation.UpdateAddress(new Address("45 Sample Lane", "Sample City", "Sample State", "India", "110016"));
+                chaiMainLocation.ApplyBookingPolicy(seedPolicy);
+                chai.AddLocation(chaiMainLocation);
 
                 db.Restaurants.AddRange(spiceRoute, chai);
                 await db.SaveChangesAsync(ct);
 
                 // Locations have ids now, so tables can be placed at them
-                var spice = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).SingleAsync(r => r.Name == "Spice Route", ct);
-                var chaiCo = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).SingleAsync(r => r.Name == "Chai & Co.", ct);
+                var spice = await db.Restaurants.Include(r => r.Locations).SingleAsync(r => r.Name == "Spice Route", ct);
+                var chaiCo = await db.Restaurants.Include(r => r.Locations).SingleAsync(r => r.Name == "Chai & Co.", ct);
 
-                var main = spice.Locations.Single(l => l.Name == "Main").Id;
-                var south = spice.Locations.Single(l => l.Name == "South").Id;
-                var chaiMain = chaiCo.Locations.Single(l => l.Name == "Main").Id;
-
-                // Sample booking limits, saved explicitly for each sample location
-                var seedPolicy = LocationBookingPolicy.Create(9, 10, 40, 20, 40, 4, 1500m,
-                    [new TableSizeOption(2, 400m), new TableSizeOption(3, 500m), new TableSizeOption(4, 600m), new TableSizeOption(6, 800m), new TableSizeOption(8, 1000m), new TableSizeOption(10, 1200m)],
-                    [
-                        new DepositRuleOption(ReservationKind.Standard, 1, 9, 1500m, 40m, 20m),
-                        new DepositRuleOption(ReservationKind.FamilyParty, 10, 40, 8000m, 20m, 25m)
-                    ]);
-                spice.SetLocationBookingPolicy(main, seedPolicy);
-                spice.SetLocationBookingPolicy(south, seedPolicy);
-                chaiCo.SetLocationBookingPolicy(chaiMain, seedPolicy);
+                var main = spice.Locations.Single(l => l.Name == "Main");
+                var south = spice.Locations.Single(l => l.Name == "South");
+                var chaiMain = chaiCo.Locations.Single(l => l.Name == "Main");
 
                 spice.AddTable(main, new Table("T1", 2));
                 spice.AddTable(main, new Table("T2", 2));
@@ -159,7 +181,8 @@ namespace DineBook.Infrastructure.Database
         // so running again adds nothing and a table the staff removed is not added back.
         private static async Task SeedGroupTablesAsync(ApplicationDbContext db, string restaurantName, CancellationToken ct)
         {
-            var restaurant = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.Tables)
+            var restaurant = await db.Restaurants.Include(r => r.Locations)
+                .Include(r => r.Locations).ThenInclude(l => l.Tables)
                 .SingleAsync(r => r.Name == restaurantName, ct);
 
             foreach (var location in restaurant.Locations)
@@ -172,7 +195,7 @@ namespace DineBook.Infrastructure.Database
                 foreach (var (label, capacity) in GroupTables)
                 {
                     if (!existing.Contains(label, StringComparer.OrdinalIgnoreCase))
-                        restaurant.AddTable(location.Id, new Table(label, capacity));
+                        restaurant.AddTable(location, new Table(label, capacity));
                 }
             }
 
@@ -181,13 +204,17 @@ namespace DineBook.Infrastructure.Database
 
         private static async Task SeedMenuAsync(ApplicationDbContext db, string restaurantName, IEnumerable<SampleDish> dishes, CancellationToken ct)
         {
-            var restaurant = await db.Restaurants.Include(r => r.Locations).ThenInclude(l => l.Setting).ThenInclude(s => s.TableSizes).Include(r => r.MenuCategories)
-                .SingleAsync(r => r.Name == restaurantName, ct);
+            // The back-references to Location are filled in automatically, so they are not included
+            var restaurant = await db.Locations.Include(l => l.MenuItems)
+                .Include(l => l.MenuCategories)
+                .Where(l => l.Restaurant.Name == restaurantName)
+                .AsSplitQuery()
+                .ToListAsync(ct);
 
             // Each location has its own menu, so the sample dishes are added to every location
-            foreach (var location in restaurant.Locations)
+            foreach (var location in restaurant)
             {
-                // Every name already on this location's menu, removed dishes included, so a dish the staff removed is not added back
+                // Every name already on this location's menu, so a dish is not added twice
                 var existing = await db.MenuItems.AsNoTracking()
                     .Where(m => m.LocationId == location.Id)
                     .Select(m => m.Name)
@@ -198,29 +225,31 @@ namespace DineBook.Infrastructure.Database
                     if (existing.Contains(dish.Name))
                         continue;
 
-                    await AddDishAsync(db, restaurant, location.Id, dish, ct);
+                    await AddDishAsync(db, location, dish, ct);
                 }
             }
         }
 
-        private static async Task AddDishAsync(ApplicationDbContext db, Restaurant restaurant, long locationId, SampleDish dish, CancellationToken ct)
+        private static async Task AddDishAsync(ApplicationDbContext db, Location location, SampleDish dish, CancellationToken ct)
         {
             MenuCategory category = null;
 
             if (!string.IsNullOrWhiteSpace(dish.Category))
             {
-                category = restaurant.MenuCategories.FirstOrDefault(c => c.LocationId == locationId && c.Name == dish.Category);
+                category = location.MenuCategories.FirstOrDefault(c => ReferenceEquals(c.Location, location) && c.Name == dish.Category);
                 if (category is null)
                 {
                     // The category must be saved first: a dish is filed under the category's id
                     category = new MenuCategory(dish.Category);
-                    restaurant.AddMenuCategory(locationId, category);
+                    location.AddMenuCategory(category);
                     await db.SaveChangesAsync(ct);
                 }
             }
 
             var imageUrl = $"/img/dishes/{dish.PhotoSeed}.webp";
-            restaurant.AddMenuItem(locationId, category?.Id, new MenuItem(dish.Name, dish.Description, dish.Price, imageUrl));
+            var menuItem = new MenuItem(dish.Name, dish.Description, dish.Price);
+            location.AddMenuItem(menuItem);
+            menuItem.UpdateImage(imageUrl);
             await db.SaveChangesAsync(ct);
         }
     }

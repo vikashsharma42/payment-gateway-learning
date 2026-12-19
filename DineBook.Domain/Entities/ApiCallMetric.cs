@@ -3,26 +3,22 @@ using System;
 
 namespace DineBook.Domain.Entities
 {
-    // One request from a page to a DineBook endpoint, timed in the browser until the response headers arrive.
-    // Endpoint is the path with ids masked (for example /Reservations/:id/Deposit). Handler is the Razor Pages ?handler= name.
     public class ApiCallMetric : Entity
     {
-        // Required by EF Core
+        // Used by EF Core when it loads the row; values are set from the mapped columns
         private ApiCallMetric()
         {
         }
 
-        public ApiCallMetric(string endpoint, string handler, string method, int statusCode, double durationMs, DateTime occurredAt)
+        public ApiCallMetric(string endpoint, string handler, string method, int statusCode, double durationMs)
         {
             Endpoint = Clip(endpoint, 200, "unknown");
             Handler = string.IsNullOrEmpty(handler) ? null : Clip(handler, 60, string.Empty);
             Method = Clip(method, 10, "GET");
             StatusCode = statusCode;
             DurationMs = durationMs;
-
-            // 0 means the request never got a response (network error or abort). 4xx and 5xx count as failures.
             Failed = statusCode == 0 || statusCode >= 400;
-            OccurredAt = occurredAt;
+            OccurredAt = DateTime.UtcNow;
         }
 
         public string Endpoint { get; private set; }

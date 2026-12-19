@@ -1,4 +1,8 @@
 using DineBook.Application.Services.Interface;
+using DineBook.Domain.Enums;
+using DineBook.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -15,11 +19,14 @@ namespace DineBook.Web.Infrastructure
 
         private readonly IServiceScopeFactory _scopes;
         private readonly ILogger<RefundRetryService> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly AdminAlerter _alerter = new();
 
-        public RefundRetryService(IServiceScopeFactory scopes, ILogger<RefundRetryService> logger)
+        public RefundRetryService(IServiceScopeFactory scopes, ILogger<RefundRetryService> logger, IConfiguration configuration)
         {
             _scopes = scopes;
             _logger = logger;
+            _configuration = configuration;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -35,10 +42,21 @@ namespace DineBook.Web.Infrastructure
                     var refunded = await payments.RetryPendingRefundsAsync(stoppingToken);
                     if (refunded > 0)
                         _logger.LogInformation("Refund retry sent {Count} refund(s)", refunded);
+
+                    // A refund still pending after an hour has failed more than once
+                    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                    var stuck = await db.Payments.CountAsync(
+                        x => x.Status == PaymentStatus.RefundPending && x.UpdatedDateTime < DateTimeOffset.UtcNow.AddHours(-1),
+                        stoppingToken);
+                    if (stuck > 0)
+                        await _alerter.AlertAsync(scope.ServiceProvider, _configuration, _logger, "Refunds are stuck",
+                            $"{stuck} refund(s) have been pending for over an hour. Check the payments page.", stoppingToken);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    _logger.LogError(ex, "Refund retry run failed");
+                    using var alertScope = _scopes.CreateScope();
+                    await _alerter.AlertAsync(alertScope.ServiceProvider, _configuration, _logger, "Refund retry run failed",
+                        ex.Message, stoppingToken);
                 }
 
                 await Task.Delay(Interval, stoppingToken);

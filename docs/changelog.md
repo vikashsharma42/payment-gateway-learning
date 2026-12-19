@@ -2,6 +2,159 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Agent rules, data-access rules and docs brought up to date (2026-12-18)
+
+- **Built:** No. **Tested:** No. The agent environment has no .NET SDK, so `dotnet build` could not run. The IST time was 08:57, so a build was required. Not run for this reason.
+- **Changed (docs):** `database.md` rewritten from the current entities, EF mappings and `ddd-domain-migration.sql`. Removed the columns and features that no longer exist (Cashfree columns on Restaurant, `Table.IsDeleted`, `MenuItem.DeletedAt`, `Payment.CustomerId`, `Payment.CustomerEmail`, `OrderItem.ItemName`, `OrderItem.CategoryName`). Added `ApplicationUser.LocationId`, `LocationTableSize`, `LocationDepositRule` and the current deposit fields.
+- **Changed (docs):** `architecture.md` (staff location, menu ownership, booking policy methods, domain events, deposit and cutoff rules), `api.md` (staff form, menu handlers, bookings handlers), `security.md` (location cookie, secret key columns), `codingrules.md` (example handler), `prd.md` (one location per staff member or manager), `testing.md` (manual checks for this change, and an open item on booking policy checks).
+- **Added:** `agents.md`: "Data access rules" (load with `Include`/`ThenInclude`, `AsSplitQuery()` for two or more collections, `Select` only the members used, filter and page in the database). Domain rules: no computed property or fallback value to hide a missing load, and no entity method added only to read a relation. `codingrules.md` points to these rules.
+- **Code changes from earlier in this session (not logged at the time):**
+  - Staff and managers have one location: `ApplicationUser.LocationId`, `AssignLocation`, a foreign key, and a workspace limited to that location.
+  - `Location.TryGetBookingPolicy()`, `Location.ApplyBookingPolicy`, `LocationSetting.ApplyBookingPolicy`, `Location.SetDefault`, and `Location.SetActive`/`ChangeSlug`/`UpdateContact`.
+  - `Table.SetPrivateDining` (one public method), `MenuItem.MoveTo`, `OrderItem.LineTotal()`.
+  - `Restaurant.DefaultLocation` (kept as a computed read of `IsDefault`; see open items).
+  - `RestaurantFeatures` in `ValueObjects`.
+  - Dish name, category and customer details are read from loaded relations, with the queries including `MenuItem`, `MenuCategory` and `Customer`. `OrderItem.ItemName`, `OrderItem.DisplayCategory`, and the `Reservation` customer properties were removed.
+  - Menu items are not deleted. `RemoveMenuItemAsync` and its page handler were removed.
+  - Admin Edit page: the five admin calls that were commented out (location contact, details, owner name, charges, web address) are live again.
+- **Schema:** `ddd-domain-migration.sql` (create-only): `ApplicationUser.LocationId` with a foreign key to Location and a check (staff and managers need one; customers and admins must not); `MenuCategory.RestaurantId` removed (not mapped); `MenuItem.MenuCategoryId` nullable; `Payment.CustomerId` removed. **Existing databases need an ALTER script, not yet written.** Fresh databases: run the create script.
+- **Code and documentation discrepancies (open):**
+  1. The Staff page still has a location picker that writes `DineBook.Location`. Access no longer uses it (`StaffLocationService` ignores it). Remove the picker or say why it stays.
+  2. Saving a location's booking policy does not check existing tables. The docs previously said it did. Not implemented.
+  3. `Restaurant.DefaultLocation` is a computed property. The data-access rule says not to use these to hide missing loads. Decide: keep it (it reads `IsDefault`, which is a stored flag) or replace it with a query.
+  4. About 50 `IDE0058` warnings ("Expression value is never used") have no file or line in the build output, so they are not yet located. Send the full build output to fix them.
+  5. Existing staff have no `LocationId` and there is no screen to assign one. They see no workspace until an admin sets it in the database.
+- **Verified by:** reading the code and checking each identifier in the docs against the source. Not built, not run.
+
+## Admin theme matched to the Super Admin showcase (2026-12-14)
+
+- **Built:** No. **Tested:** No. Dashboard layout previewed with a static page and sample data.
+- **Changed:** admin colours, sidebar (stacked brand, new order, Logout link), KPI tiles (Reservations, Orders, Revenue, Customers) and dashboard cards. New hero image `img/restaurant/admin-hero.svg`.
+- **Removed:** the three "Latest activity" lists at the bottom of the Admin dashboard.
+- **Changed:** `admin-charts.js` disposes the amCharts logo (Admin, Manager and Staff charts). amCharts requires a paid licence for this.
+- **Schema:** none.
+
+## Admin and operations classes renamed from `ad-` to `dbk-` (2026-12-14)
+
+- **Built:** No. **Tested:** No. Checked against EasyList: `.ad-panel`, `.ad-list-item`, `.ad-hero`, `.ad-code`, `.ad-table`, `.ad-tabs` and `.ad-title` are hidden by common ad blockers.
+- **Changed:** every `ad-` class, keyframe and CSS variable in pages, CSS and scripts is now `dbk-`.
+- **Removed:** the `display`, `position` and `width` overrides in `admin-dashboard.css`. This replaces the open item in the chart entry below.
+- **Schema:** none.
+
+## Dashboard revenue chart collapsed to zero width (2026-12-14)
+
+- **Built:** No. **Tested:** No. Confirmed in the browser: `section.ad-revenue` had `position: absolute`, width 1.6px, inside a 746px grid column, so the chart drew into a 0px box.
+- **Changed:** `admin-dashboard.css` sets `position: static` and `width: auto` on `.ad-overview > .ad-panel`. This is a workaround. The rule that sets `position: absolute` on these panels has not been found yet.
+- **Open:** find and remove the rule that sets `position: absolute`, then delete the override.
+- **Schema:** none.
+
+## Admin charts and paging across pages (2026-12-14)
+
+- **Built:** No. **Tested:** No. Verified by reading the code. Not yet confirmed in a browser: the chart still did not show in the developer's run after these changes.
+- **Fixed:** Admin Payments trend chart summed only the rows on the current page, so later pages showed no graph. It now uses `IPlatformMonitorService.GetDailyRevenueAsync(7)` (all payments, last 7 days). The KPI tiles still count the current page and say so.
+- **Fixed:** Admin Orders showed only the first 100 orders with no pager. It now uses `ToPagedAsync` and `_Pager`, filtered by status. The status tiles use database counts for the whole platform.
+- **Changed:** `wwwroot/js/admin-charts.js` binds page-wide listeners once (guard flag) and waits up to 5 seconds for amCharts before giving up.
+- **Changed:** `_Layout.cshtml` loads amCharts and `admin-charts.js` once for the Admin and operations shells, outside `<main>`. The per-page copies were removed from Admin Dashboard, Reports, Payments and Orders, and from the Manager and Staff dashboards. Admin Payments keeps `admin-refund.js`.
+- **Open:** The chart still did not render in the developer's run. Next step: browser console output (`[admin-charts]` messages) and whether the Payments page has paid payments in the last 7 days.
+- **Schema:** none.
+
+## Restaurant entity cleanup (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Added:** `Restaurant.Update(...)`, with the same parameters as the constructor. It holds the editable rules: name, hours, owner, contact, tax type, charges, cuisines and amenities, the open flag and the Cashfree keys. A blank secret key keeps the stored one. The URL (Slug) is not changed.
+- **Changed:** the constructor sets the slug and calls `Update`, so creating and updating use the same rules.
+- **Removed:** `SetFeatures` and `SetTaxType`, which had no callers outside the constructor. Their logic is in `Update`.
+- **Not yet:** the Edit page is not a replica of Add, and `UpdateRestaurantAsync` is not added to the service. Other public methods are unchanged, because the admin service still calls them.
+- **Schema:** none.
+
+## Reports graph restored (2026-12-13)
+
+- **Built:** No. **Tested:** No.
+- **Fixed:** `Admin/Reports` lost its `Scripts` section when the page was rewritten, so Chart.js and `admin-charts.js` did not load and the revenue trend graph was blank. The section is restored.
+- **Schema:** none.
+
+## Restaurant entity: one Update method (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Removed from `Restaurant`:** `SetOwnerName`, `UpdateDetails` and `UpdateCharges`. Their checks and assignments are now inside `Restaurant.Update`, which the constructor and the edit page both use.
+- **Changed:** `RestaurantAdminService.SetOwnerNameAsync`, `UpdateDetailsAsync` and `UpdateChargesAsync` keep their signatures. They call a private `Reapply` helper, which calls `Restaurant.Update` with the stored values for every other field. Cashfree secrets are passed as null, so they are kept.
+- **Schema:** none.
+
+## Restaurant pages renamed Add and Edit (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Renamed files:** `Admin/Restaurants/New.cshtml(.cs)` is now `Add.cshtml(.cs)` (class `AddModel`), and `Manage.cshtml(.cs)` is now `Edit.cshtml(.cs)` (class `EditModel`).
+- **Routes:** `/Admin/Restaurants/Add` and `/Admin/Restaurants/Edit/{id}` (were `/New` and `/Manage/{id}`).
+- **Links updated:** Admin dashboard, Restaurants list, Details, the Add redirect to Edit, and the Edit page's own location tabs. Buttons read "Add restaurant" and "Edit".
+- **Docs updated:** `docs/api.md` and `docs/testing.md` route lists. Older changelog entries keep the old names.
+- **Schema:** none.
+
+## Restaurant Add and Edit pages (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Changed:** `Admin/Restaurants/New`: "New" is now "Add" (title, breadcrumb and heading).
+- **Changed:** `Admin/Restaurants/Manage`: now "Edit" (title, breadcrumb and heading). It uses the wizard stylesheet and wrapper, the wizard's card style, and a section bar that jumps to Restaurant, Bill charges, Locations, Tables and Menu. Forms and handlers are unchanged.
+- **Improved:** Tables are a table with seat-count pills. Menu uses the admin table style with Available and Hidden pills.
+- **Schema:** none.
+
+## Charts and dashboard image restored (2026-12-13)
+
+- **Built:** No. **Tested:** No.
+- **Fixed:** `wwwroot/lib/chartjs/` was empty in the uploaded project, so every Chart.js graph failed. Restored `chart.umd.min.js` (Chart.js 4.4.7, MIT) and its licence.
+- **Fixed:** the dashboard banner used `/img/restaurant/hero.webp`, which does not exist (404). It now uses `wizard-dining.webp`.
+- **Schema:** none.
+
+## Order payment concurrency error fixed (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Fixed:** `PaymentService.MarkOrderPaymentPaidAsync` had the same stale-entity problem as the booking deposit path: the claim updated the row in bulk, then `MarkAsPaid()` saved the old entity and threw `DbUpdateConcurrencyException`. It now reloads the payment after the claim and raises the event with `RaisePaidEvent()`. The refund branch (`MarkRefundPending`) runs on the reloaded Paid payment.
+- **Schema:** none.
+
+## Reservation detail link fixed (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Fixed:** `Restaurant.LocationSlugFor` matched the reservation's table by object reference, which failed when the table and the locations came from separate queries. The slug came back empty, so `/Reservations/Details` links on `/Customer/Reservations` threw "No page named '/Reservations/Details' matches the supplied values". It now matches `Table.LocationId` to the location's Id.
+- **Schema:** none.
+
+## Payment concurrency error fixed (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Fixed:** `PaymentService.TryClaimPaidAsync` marks a payment Paid with a bulk update, which left the tracked entity with the old status and row version. `MarkAsPaid()` then saved the entity, matched no row and threw `DbUpdateConcurrencyException`. The success path now reloads the payment and raises the event with the new `Payment.RaisePaidEvent()`.
+- **Schema:** none.
+
+## Booking slots shown again (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code.
+- **Fixed:** `ReservationService.GetRestaurantBySlugAsync` did not load each location's tables, so `GetAvailableSlotsAsync` found no table for any time and the booking page showed "No tables free". Added `.Include(r => r.Locations).ThenInclude(l => l.Tables)`.
+- **Schema:** none.
+
+## All Super Admin pages matched to the showcase (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code and `node --check` only.
+- **Changed:** Restaurants (cards with status tags, KPI strip, search form kept), Reservations, Orders, Customers, Payments (trend chart, recent transactions, refund modal kept), Reports (revenue trend, bookings by status), Settings (side menu, read-only monitoring values), Security (KPIs, risky addresses with Unblock kept, recent events table). Every page uses the shared classes in `admin-theme.css`.
+- **Fixed:** `Admin/Monitoring/Index.cshtml` printed a stray `}` after its pager.
+- **Not shown (data not in the models):** Orders totals (the query does not load order items), Customers' total orders, Restaurants' per-restaurant photos (a shared placeholder image is used), Reports' top-restaurants list, and Settings fields for application name, time zone and currency (not in configuration).
+- **Schema:** none.
+
+## Dashboard matched to the Super Admin showcase (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code and `node --check`.
+- **Changed:** `Admin/Dashboard`: welcome banner, four KPI cards, a Revenue overview line chart (last 7 days, paid money per day) beside a Recent activity feed (bookings, orders and payments merged, newest first). The quick-link tiles and the status donut and order bars were removed; the three latest lists stay below.
+- **Added:** `IPlatformMonitorService.GetDailyRevenueAsync(days)` and the `DailyRevenue` record. The Dashboard model reads them; the page does not query the database.
+- **Changed:** `admin-charts.js` draws `line` charts with a filled area and a short draw animation.
+- **Schema:** none.
+
+## Admin charts with Chart.js (2026-12-13)
+
+- **Built:** No. **Tested:** No. Verified by reading the code and `node --check` only.
+- **Added:** `wwwroot/lib/chartjs/chart.umd.min.js` (Chart.js 4.4.7, MIT, served locally because the CSP allows scripts from 'self' only) and its `LICENSE.md`.
+- **Added:** `wwwroot/js/admin-charts.js`, which draws every `canvas[data-chart]` from a JSON config on the canvas. No inline script.
+- **Changed:** `Admin/Dashboard`: the payment donut and the order states bars are Chart.js charts. Legends and counts are unchanged.
+- **Changed:** `Admin/Reports`: the last 7 days of money received is a Chart.js bar chart.
+- **Changed:** `admin-theme.css` sizes the chart canvases.
+- **Added:** chart animation in `admin-charts.js`: the donut sweeps in, bars grow one after another (90 ms apart), with a short hover transition.
+- **Schema:** none.
+
 ## Build timing rule and .NET SDK (2026-12-13)
 
 - **Built:** No. **Tested:** No. Docs only.
@@ -12,6 +165,7 @@
 
 - **Built:** No. **Tested:** No. Verified by reading the code only.
 - **Changed:** the Super Admin area (`/Admin/*`) follows the Super Admin Panel showcase: terracotta sidebar with white icons and a white pill for the active item, peach page background, white top bar with a search field, rounded cards, white KPI cards with tinted icon chips, light table headers with pill status badges, and underline tabs.
+- **Fixed:** the sidebar stayed dark because `site.css` paints `.sidebar-panel` #292521. `admin-theme.css` makes that panel transparent so the terracotta gradient shows.
 - **Added:** `wwwroot/css/admin-theme.css`, loaded only when `body.admin-shell` is set (from `_Layout.cshtml`, after `chrome.css`).
 - **Added:** a search field in the admin top bar (`_Layout.cshtml`). It is visual only and does not search yet.
 - **Not changed:** markup, class names, handlers, routes and the sidebar's menu items. Manager, Staff and customer pages are not affected.

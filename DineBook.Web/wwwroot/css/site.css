@@ -4269,7 +4269,7 @@ body.admin-shell .workspace-main {
 /* ==========================================================================
    Platform administration (body.admin-shell only): /Admin pages
    ========================================================================== */
-body.admin-shell .ad-page-head {
+body.admin-shell .dbk-page-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -4278,7 +4278,7 @@ body.admin-shell .ad-page-head {
   margin-bottom: var(--space-4);
 }
 
-body.admin-shell .ad-kicker {
+body.admin-shell .dbk-kicker {
   margin: 0 0 var(--space-1);
   color: var(--brand);
   font-size: var(--text-xs);
@@ -4287,25 +4287,25 @@ body.admin-shell .ad-kicker {
   text-transform: uppercase;
 }
 
-body.admin-shell .ad-title {
+body.admin-shell .dbk-title {
   margin: 0;
   font-size: clamp(1.4rem, 3vw, 1.75rem);
 }
 
-body.admin-shell .ad-actions {
+body.admin-shell .dbk-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-body.admin-shell .ad-quicklinks {
+body.admin-shell .dbk-quicklinks {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-5);
 }
 
-body.admin-shell .ad-quicklink {
+body.admin-shell .dbk-quicklink {
   padding: 0.4rem 0.85rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -4319,19 +4319,19 @@ body.admin-shell .ad-quicklink {
     color 0.15s var(--ease);
 }
 
-body.admin-shell .ad-quicklink:hover {
+body.admin-shell .dbk-quicklink:hover {
   border-color: var(--brand);
   color: var(--brand);
 }
 
-body.admin-shell .ad-stats {
+body.admin-shell .dbk-stats {
   display: grid;
   gap: var(--space-3);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-bottom: var(--space-5);
 }
 
-body.admin-shell .ad-stat {
+body.admin-shell .dbk-stat {
   padding: var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -4339,7 +4339,7 @@ body.admin-shell .ad-stat {
   box-shadow: var(--shadow-sm);
 }
 
-body.admin-shell .ad-stat-label {
+body.admin-shell .dbk-stat-label {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -4347,7 +4347,7 @@ body.admin-shell .ad-stat-label {
   letter-spacing: 0.02em;
 }
 
-body.admin-shell .ad-stat-value {
+body.admin-shell .dbk-stat-value {
   margin: var(--space-1) 0 0;
   color: var(--ink);
   font-size: 1.75rem;
@@ -4356,17 +4356,17 @@ body.admin-shell .ad-stat-value {
   line-height: 1.1;
 }
 
-body.admin-shell .ad-stat--attention .ad-stat-value {
+body.admin-shell .dbk-stat--attention .dbk-stat-value {
   color: var(--brand-hover);
 }
 
-body.admin-shell .ad-panels {
+body.admin-shell .dbk-panels {
   display: grid;
   gap: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
 }
 
-body.admin-shell .ad-panel {
+body.admin-shell .dbk-panel {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -4374,30 +4374,30 @@ body.admin-shell .ad-panel {
   overflow: hidden;
 }
 
-body.admin-shell .ad-panel-head {
+body.admin-shell .dbk-panel-head {
   padding: var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--line);
 }
 
-body.admin-shell .ad-panel-title {
+body.admin-shell .dbk-panel-title {
   margin: 0;
   font-size: 1rem;
 }
 
-body.admin-shell .ad-empty {
+body.admin-shell .dbk-empty {
   margin: 0;
   padding: var(--space-5);
   color: var(--muted);
   font-size: var(--text-sm);
 }
 
-body.admin-shell .ad-list {
+body.admin-shell .dbk-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-body.admin-shell .ad-list-item {
+body.admin-shell .dbk-list-item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4407,11 +4407,11 @@ body.admin-shell .ad-list-item {
   border-bottom: 1px solid var(--line);
 }
 
-body.admin-shell .ad-list-item:last-child {
+body.admin-shell .dbk-list-item:last-child {
   border-bottom: 0;
 }
 
-body.admin-shell .ad-list-main {
+body.admin-shell .dbk-list-main {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -4419,13 +4419,13 @@ body.admin-shell .ad-list-main {
   min-width: 0;
 }
 
-body.admin-shell .ad-list-meta {
+body.admin-shell .dbk-list-meta {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-body.admin-shell .ad-code {
+body.admin-shell .dbk-code {
   padding: 0.15rem 0.4rem;
   border-radius: 6px;
   background: var(--subtle);
@@ -4433,18 +4433,18 @@ body.admin-shell .ad-code {
   font-size: 0.85rem;
 }
 
-body.admin-shell .ad-muted {
+body.admin-shell .dbk-muted {
   color: var(--muted);
   font-size: var(--text-sm);
 }
 
-body.admin-shell .ad-amount {
+body.admin-shell .dbk-amount {
   color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 700;
 }
 
-body.admin-shell .ad-badge {
+body.admin-shell .dbk-badge {
   display: inline-block;
   padding: 0.2rem 0.55rem;
   border: 1px solid var(--line-strong);
@@ -4455,36 +4455,36 @@ body.admin-shell .ad-badge {
   font-weight: 600;
 }
 
-body.admin-shell .ad-badge--success {
+body.admin-shell .dbk-badge--success {
   border-color: #bbf7d0;
   background: var(--success-soft);
   color: var(--success);
 }
 
-body.admin-shell .ad-badge--warning {
+body.admin-shell .dbk-badge--warning {
   border-color: #fde68a;
   background: var(--warning-soft);
   color: var(--warning);
 }
 
-body.admin-shell .ad-badge--danger {
+body.admin-shell .dbk-badge--danger {
   border-color: #fecaca;
   background: var(--danger-soft, #fef2f2);
   color: var(--danger);
 }
 
 @media (min-width: 576px) {
-  body.admin-shell .ad-stats {
+  body.admin-shell .dbk-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 992px) {
-  body.admin-shell .ad-stats {
+  body.admin-shell .dbk-stats {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  body.admin-shell .ad-panels {
+  body.admin-shell .dbk-panels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }

@@ -56,7 +56,7 @@
                 {
                     <dl class="ck-details">
                         <dt>Name</dt>
-                        <dd>@Model.Account.FullName</dd>
+                        <dd>@($"{Model.Account.FirstName} {Model.Account.LastName}".Trim())</dd>
                         <dt>Email</dt>
                         <dd>@Model.Account.Email</dd>
                         <dt>Phone</dt>
@@ -100,8 +100,8 @@
                         {
                             <tr>
                                 <td>
-                                    <span class="ck-item-name">@line.ItemName</span>
-                                    <span class="ck-item-cat">@line.DisplayCategory · @Money.Inr(line.UnitPrice.Amount) each</span>
+                                    <span class="ck-item-name">@line.MenuItem.Name</span>
+                                    <span class="ck-item-cat">@(line.MenuItem.MenuCategory?.Name ?? "Other") · @Money.Inr(line.UnitPrice.Amount) each</span>
                                 </td>
                                 <td class="text-end">@line.Quantity</td>
                                 <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>

@@ -2,214 +2,121 @@
 @model DashboardModel
 @{
     ViewData["Title"] = "Admin · Dashboard";
-    var greetName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin").Split(' ', System.StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Admin";
+    var greetName = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin";
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
 
-    // Payment mix of the latest payments on screen (the list is capped at 10 rows)
-    var payTotal = Model.RecentPayments.Count;
-    var payPaid = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Paid);
-    var payPending = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Pending);
-    var payFailed = Model.RecentPayments.Count(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Failed);
-    var payOther = payTotal - payPaid - payPending - payFailed;
-    var paySlices = new (string Label, int Count, string Color)[]
+    // Line chart config for js/admin-charts.js: paid money per day, last 7 days
+    var revenueChart = System.Text.Json.JsonSerializer.Serialize(new
     {
-        ("Paid", payPaid, "var(--success)"),
-        ("Processing", payPending, "var(--warning)"),
-        ("Not paid", payFailed, "var(--danger)"),
-        ("Refunded or other", payOther, "var(--muted)")
-    };
-    // Build the conic-gradient stops from the shares, so each slice starts where the last one ends
-    var stops = new List<string>();
-    double acc = 0;
-    foreach (var slice in paySlices)
-    {
-        if (slice.Count == 0 || payTotal == 0) continue;
-        var start = acc;
-        acc += slice.Count * 100.0 / payTotal;
-        stops.Add(slice.Color + " " + start.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "% " + acc.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%");
-    }
-    var donutBg = stops.Count == 0 ? "var(--subtle)" : "conic-gradient(" + string.Join(", ", stops) + ")";
+        type = "line",
+        money = true,
+        labels = Model.Revenue.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
+        values = Model.Revenue.Select(d => d.Amount).ToArray(),
+        colors = new[] { "#cf3f1d" }
+    });
+    var revenueTotal = Model.Revenue.Sum(d => d.Amount);
 
-    // Order states of the latest orders on screen
-    var ordTotal = Model.RecentOrders.Count;
-    var ordServed = Model.RecentOrders.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served);
-    var ordCancelled = Model.RecentOrders.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled);
-    var ordOpen = ordTotal - ordServed - ordCancelled;
-    var orderBars = new (string Label, int Count, string Fill)[]
+    // Recent activity: bookings, orders and payments merged, newest first
+    var now = DateTimeOffset.UtcNow;
+    var activity = new List<(DateTimeOffset At, string Icon, string Kind, string Title, string Detail)>();
+    foreach (var booking in Model.RecentBookings.Take(5))
     {
-        ("Served", ordServed, "var(--success)"),
-        ("Still open", ordOpen, "var(--warning)"),
-        ("Cancelled", ordCancelled, "var(--danger)")
-    };
-    var largestOrder = Math.Max(1, orderBars.Max(b => b.Count));
+        activity.Add((booking.CreatedDateTime, "calendar", "booking", "New booking at " + (booking.Restaurant?.Name ?? "a restaurant"), booking.Code));
+    }
+    foreach (var order in Model.RecentOrders.Take(5))
+    {
+        activity.Add((order.CreatedDateTime, "orders", "order", "Order " + order.OrderNo + " received", order.Restaurant?.Name ?? ""));
+    }
+    foreach (var payment in Model.RecentPayments.Take(5))
+    {
+        var isPaid = payment.Status == DineBook.Domain.Enums.PaymentStatus.Paid;
+        activity.Add((payment.CreatedDateTime, "card", isPaid ? "paid" : "payment", isPaid ? "Payment successful" : "Payment " + payment.Status.ToString().ToLowerInvariant(), DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)));
+    }
+    var recentActivity = activity.OrderByDescending(a => a.At).Take(5).ToList();
 }
 
-<section class="ad-hero" aria-labelledby="welcome-heading">
-    <div class="ad-hero-text">
-        <h1 id="welcome-heading" class="ad-hero-title">Welcome back, @greetName!</h1>
-        <p class="ad-hero-sub">Here is an overview of your restaurants today.</p>
+<section class="dbk-hero" aria-labelledby="welcome-heading">
+    <div class="dbk-hero-text">
+        <h1 id="welcome-heading" class="dbk-hero-title">Welcome back, @greetName!</h1>
+        <p class="dbk-hero-sub">Here is what is happening with your restaurants today.</p>
     </div>
-    <img class="ad-hero-img" src="~/img/restaurant/hero.webp" alt="" aria-hidden="true" />
+    <img class="dbk-hero-img" src="~/img/restaurant/admin-hero.svg" alt="" aria-hidden="true" />
 </section>
 
-<section class="ad-kpis" aria-label="Key figures">
-    <article class="ad-kpi ad-kpi--terracotta">
-        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span>
+<section class="dbk-kpis" aria-label="Key figures">
+    <article class="dbk-kpi dbk-kpi--terracotta">
+        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
         <div>
-            <p class="ad-kpi-value">@Model.Stats.Restaurants</p>
-            <p class="ad-kpi-label">Restaurants</p>
-            <p class="ad-kpi-foot ad-kpi-foot--good">@Model.Stats.ActiveRestaurants active</p>
+            <p class="dbk-kpi-value">@Model.Stats.BookingsToday</p>
+            <p class="dbk-kpi-label">Reservations</p>
+            <p class="dbk-kpi-foot">Today</p>
         </div>
     </article>
-    <article class="ad-kpi ad-kpi--amber">
-        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+    <article class="dbk-kpi dbk-kpi--rose">
+        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
         <div>
-            <p class="ad-kpi-value">@Model.Stats.BookingsToday</p>
-            <p class="ad-kpi-label">Today's bookings</p>
+            <p class="dbk-kpi-value">@Model.Stats.PlacedOrders</p>
+            <p class="dbk-kpi-label">Orders</p>
+            <p class="dbk-kpi-foot">Waiting to be served</p>
         </div>
     </article>
-    <article class="ad-kpi ad-kpi--rose">
-        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+    <article class="dbk-kpi dbk-kpi--amber">
+        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("rupee", 22)</span>
         <div>
-            <p class="ad-kpi-value">@Model.Stats.PlacedOrders</p>
-            <p class="ad-kpi-label">Orders to serve</p>
+            <p class="dbk-kpi-value">@DineBook.Web.Helpers.Money.Inr(revenueTotal)</p>
+            <p class="dbk-kpi-label">Revenue</p>
+            <p class="dbk-kpi-foot">Last 7 days</p>
         </div>
     </article>
-    <article class="ad-kpi ad-kpi--sand">
-        <span class="ad-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span>
+    <article class="dbk-kpi dbk-kpi--sand">
+        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span>
         <div>
-            <p class="ad-kpi-value">@Model.Stats.Customers</p>
-            <p class="ad-kpi-label">Customers</p>
-            <p class="ad-kpi-foot">@Model.Stats.Users accounts</p>
-        </div>
-    </article>
-</section>
-
-<section class="ad-quick" aria-label="Quick actions">
-    <a asp-page="/Admin/Restaurants/Index" class="ad-quick-tile">@Icons.Svg("store", 20)<span>Manage restaurants</span></a>
-    <a asp-page="/Admin/Users/Index" class="ad-quick-tile">@Icons.Svg("users", 20)<span>Manage users</span></a>
-    <a asp-page="/Admin/Payments" class="ad-quick-tile">@Icons.Svg("card", 20)<span>View payments</span></a>
-    <a asp-page="/Admin/Performance/Index" class="ad-quick-tile">@Icons.Svg("clock", 20)<span>View performance</span></a>
-</section>
-
-<section class="ad-charts" aria-label="Recent activity charts">
-    <article class="ad-chart">
-        <h2>Payment status mix</h2>
-        <p class="ad-chart-note">Latest @payTotal payment@(payTotal == 1 ? "" : "s") on this page.</p>
-        <div class="ad-donut-wrap">
-            <div class="ad-donut" data-total="@payTotal" style="--chart-bg:@donutBg" role="img" aria-label="Payment status mix: @payPaid paid, @payPending processing, @payFailed not paid, @payOther refunded or other"></div>
-            <ul class="ad-legend">
-                @foreach (var slice in paySlices)
-                {
-                    <li>
-                        <span class="ad-swatch" style="background:@slice.Color" aria-hidden="true"></span>
-                        <span>@slice.Label</span>
-                        <span class="ad-count">@slice.Count</span>
-                    </li>
-                }
-            </ul>
-        </div>
-    </article>
-
-    <article class="ad-chart">
-        <h2>Order states</h2>
-        <p class="ad-chart-note">Latest @ordTotal order@(ordTotal == 1 ? "" : "s") on this page.</p>
-        <div class="ad-bars">
-            @{ var n = 0; }
-            @foreach (var bar in orderBars)
-            {
-                <div class="ad-bar-row">
-                    <span>@bar.Label</span>
-                    <div class="ad-bar-track" aria-hidden="true">
-                        <div class="ad-bar-fill" style="--w:@((bar.Count * 100.0 / largestOrder).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%; --fill:@bar.Fill; --delay:@(n * 120)ms"></div>
-                    </div>
-                    <span class="ad-bar-count">@bar.Count</span>
-                </div>
-                n++;
-            }
+            <p class="dbk-kpi-value">@Model.Stats.Customers</p>
+            <p class="dbk-kpi-label">Customers</p>
+            <p class="dbk-kpi-foot">@Model.Stats.Users accounts</p>
         </div>
     </article>
 </section>
 
-<div class="ad-panels">
-    <section class="ad-panel" aria-labelledby="bookings-heading">
-        <header class="ad-panel-head">
-            <h2 id="bookings-heading" class="ad-panel-title">Recent bookings</h2>
+<div class="dbk-overview">
+    <section class="dbk-panel dbk-revenue" aria-labelledby="revenue-heading">
+        <header class="dbk-panel-head">
+            <div>
+                <h2 id="revenue-heading" class="dbk-panel-title">Revenue overview</h2>
+                <p class="dbk-chart-note">Paid money per day, last 7 days: @DineBook.Web.Helpers.Money.Inr(revenueTotal)</p>
+            </div>
+            <span class="dbk-range" aria-label="Date range">Last 7 days</span>
         </header>
-        @if (Model.RecentBookings.Count == 0)
-        {
-            <p class="ad-empty">No bookings have been made yet.</p>
-        }
-        else
-        {
-            <ul class="ad-list">
-                @foreach (var booking in Model.RecentBookings)
-                {
-                    <li class="ad-list-item">
-                        <div class="ad-list-main">
-                            <code class="ad-code">@booking.Code</code>
-                            <span class="ad-muted">@booking.Restaurant?.Name · @booking.Guests @(booking.Guests == 1 ? "guest" : "guests")</span>
-                        </div>
-                        <div class="ad-list-meta">
-                            <span class="ad-muted">@booking.StartsAt.ToString("dd MMM, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)</span>
-                            <span class="ad-badge">@booking.Status</span>
-                        </div>
-                    </li>
-                }
-            </ul>
-        }
+        <div class="dbk-chart-canvas">
+            <div class="dbk-amchart" data-chart="@revenueChart" role="img" aria-label="Paid money per day for the last 7 days, total @DineBook.Web.Helpers.Money.Inr(revenueTotal)"></div>
+        </div>
     </section>
 
-    <section class="ad-panel" aria-labelledby="orders-heading">
-        <header class="ad-panel-head">
-            <h2 id="orders-heading" class="ad-panel-title">Latest orders</h2>
+    <section class="dbk-panel" aria-labelledby="activity-heading">
+        <header class="dbk-panel-head">
+            <h2 id="activity-heading" class="dbk-panel-title">Recent activity</h2>
         </header>
-        @if (Model.RecentOrders.Count == 0)
+        @if (recentActivity.Count == 0)
         {
-            <p class="ad-empty">No food orders yet. They will appear here when guests place an order.</p>
+            <p class="dbk-empty">Nothing has happened yet. Bookings, orders and payments will appear here.</p>
         }
         else
         {
-            <ul class="ad-list">
-                @foreach (var order in Model.RecentOrders)
+            <ul class="dbk-activity">
+                @foreach (var item in recentActivity)
                 {
-                    <li class="ad-list-item">
-                        <div class="ad-list-main">
-                            <code class="ad-code">@order.OrderNo</code>
-                            <span class="ad-muted">@order.Restaurant.Name</span>
+                    var ago = now - item.At;
+                    var agoText = ago.TotalMinutes < 1 ? "just now"
+                        : ago.TotalHours < 1 ? ((int)ago.TotalMinutes) + " min ago"
+                        : ago.TotalDays < 1 ? ((int)ago.TotalHours) + " hr ago"
+                        : ((int)ago.TotalDays) + " d ago";
+                    <li class="dbk-activity-item">
+                        <span class="dbk-activity-dot dbk-activity-dot--@item.Kind" aria-hidden="true">@Icons.Svg(item.Icon, 16)</span>
+                        <div class="dbk-activity-text">
+                            <p class="dbk-activity-title">@item.Title</p>
+                            <p class="dbk-muted">@item.Detail</p>
                         </div>
-                        <div class="ad-list-meta">
-                            <span class="ad-badge @(order.Status == DineBook.Domain.Enums.OrderStatus.Served ? "ad-badge--success" : order.Status == DineBook.Domain.Enums.OrderStatus.Cancelled ? "ad-badge--danger" : "ad-badge--warning")">@order.Status</span>
-                            <span class="ad-badge @(order.IsPaid ? "ad-badge--success" : "ad-badge--warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
-                        </div>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-
-    <section class="ad-panel" aria-labelledby="payments-heading">
-        <header class="ad-panel-head">
-            <h2 id="payments-heading" class="ad-panel-title">Latest payments</h2>
-        </header>
-        @if (Model.RecentPayments.Count == 0)
-        {
-            <p class="ad-empty">No payments have been received yet.</p>
-        }
-        else
-        {
-            <ul class="ad-list">
-                @foreach (var payment in Model.RecentPayments)
-                {
-                    <li class="ad-list-item">
-                        <div class="ad-list-main">
-                            <code class="ad-code">@(payment.Order?.OrderNo ?? "Deposit")</code>
-                            <span class="ad-muted">@(payment.Order?.Restaurant.Name ?? "Booking deposit")</span>
-                        </div>
-                        <div class="ad-list-meta">
-                            <span class="ad-amount">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</span>
-                            <span class="ad-badge @(payment.Status == DineBook.Domain.Enums.PaymentStatus.Paid ? "ad-badge--success" : payment.Status == DineBook.Domain.Enums.PaymentStatus.Failed ? "ad-badge--danger" : payment.Status == DineBook.Domain.Enums.PaymentStatus.Pending ? "ad-badge--warning" : "")">@payment.Status</span>
-                        </div>
+                        <span class="dbk-activity-time">@agoText</span>
                     </li>
                 }
             </ul>

@@ -8,6 +8,8 @@ namespace DineBook.Web.Helpers
     {
         private static readonly Dictionary<string, string> Paths = new()
         {
+            ["cloche"] = "<path d=\"M3 18h18\"/><path d=\"M4.5 15a7.5 7.5 0 0 1 15 0z\"/><path d=\"M12 7.5V5M10 5h4M2 21h20\"/>",
+            ["rupee"] = "<path d=\"M6 3h12M6 8h12M6 13h3a5 5 0 0 0 0-10M6 13l8 8\"/>",
             ["dashboard"] = "<rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/>",
             ["calendar"] = "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>",
             ["orders"] = "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>",

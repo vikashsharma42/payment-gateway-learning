@@ -1,4 +1,4 @@
-using DineBook.Application.Paging;
+﻿using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
@@ -45,7 +45,7 @@ namespace DineBook.Application.Services
             return await _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Reservation)
                 .ThenInclude(r => r.Table)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Where(o => o.RestaurantId == restaurantId && LocationTableIds(locationId).Contains(o.Reservation.TableId))
                 .OrderByDescending(o => o.CreatedDateTime)
                 .Take(MaxRows)
@@ -69,12 +69,23 @@ namespace DineBook.Application.Services
             return await _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Reservation)
                 .ThenInclude(r => r.Table)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Where(o => o.RestaurantId == restaurantId)
                 .OrderByDescending(o => o.CreatedDateTime)
                 .Take(MaxRows)
                 .AsSplitQuery()
                 .ToListAsync(ct);
+        }
+
+        public async Task<IReadOnlyList<DateTimeOffset>> GetOrderTimesAsync(long restaurantId, long? locationId, DateTimeOffset since, CancellationToken ct = default)
+        {
+            var query = _db.Orders.AsNoTracking().IgnoreQueryFilters()
+                .Where(o => o.RestaurantId == restaurantId && o.CreatedDateTime >= since);
+
+            if (locationId is long location)
+                query = query.Where(o => LocationTableIds(location).Contains(o.Reservation.TableId));
+
+            return await query.Select(o => o.CreatedDateTime).ToListAsync(ct);
         }
 
         public Task<PagedResult<Reservation>> GetReservationsPageAsync(long restaurantId, long locationId, DateTime from, int page, int pageSize, CancellationToken ct = default) =>
@@ -89,7 +100,7 @@ namespace DineBook.Application.Services
             _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Reservation)
                 .ThenInclude(r => r.Table)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Where(o => o.RestaurantId == restaurantId && LocationTableIds(locationId).Contains(o.Reservation.TableId))
                 .OrderByDescending(o => o.CreatedDateTime).ThenByDescending(o => o.Id)
                 .AsSplitQuery()
@@ -107,7 +118,7 @@ namespace DineBook.Application.Services
             _db.Orders.AsNoTracking().IgnoreQueryFilters()
                 .Include(o => o.Reservation)
                 .ThenInclude(r => r.Table)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Where(o => o.RestaurantId == restaurantId)
                 .OrderByDescending(o => o.CreatedDateTime).ThenByDescending(o => o.Id)
                 .AsSplitQuery()

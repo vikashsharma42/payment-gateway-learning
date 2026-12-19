@@ -51,7 +51,6 @@ namespace DineBook.Web
         {
             // Razor Pages. Everything under /Admin needs the admin role, except sign-in and sign-out.
             services.AddHostedService<SecurityLogCleanupService>();
-            services.AddHostedService<EmailOutboxSenderService>();
             services.AddHostedService<RefundRetryService>();
             services.AddHostedService<PaymentReconcileService>();
             services.AddRazorPages(options =>
@@ -150,7 +149,7 @@ namespace DineBook.Web
                         var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
 
                         var current = long.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId)
-                            ? await db.Users.AsNoTracking()
+                            ? await db.ApplicationUsers.AsNoTracking()
                                 .Where(u => u.Id == userId)
                                 .Select(u => new { u.IsActive, u.Role, u.RestaurantId })
                                 .FirstOrDefaultAsync(context.HttpContext.RequestAborted)
@@ -428,6 +427,9 @@ namespace DineBook.Web
 
             // Seed first admin (from user-secrets) when no admin exists yet
             await scope.ServiceProvider.GetRequiredService<AdminAccountSeeder>().SeedAsync();
+
+            // Locations saved before booking settings existed get the standard limits, so they can take bookings
+            await DiningSeeder.AddMissingBookingSettingsAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
 
             // Seed sample restaurants in development
             if (environment.IsDevelopment())

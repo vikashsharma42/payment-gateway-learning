@@ -1,4 +1,4 @@
-using DineBook.Application.Services.Interface;
+﻿using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
@@ -50,7 +50,7 @@ namespace DineBook.Pdf
                 .Include(r => r.Restaurant).ThenInclude(x => x.Locations)
                 .Include(r => r.Table)
                 .Include(r => r.Customer)
-                .Include(r => r.FoodOrders).ThenInclude(o => o.Items)
+                .Include(r => r.FoodOrders).ThenInclude(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(r => r.FoodOrders).ThenInclude(o => o.Payments)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Code == code && r.ApplicationUserId == customerId, ct);
@@ -77,9 +77,9 @@ namespace DineBook.Pdf
                     continue;
 
                 var lines = order.Items
-                    .OrderBy(i => i.DisplayCategory)
-                    .ThenBy(i => i.ItemName)
-                    .Select(i => new BillLineModel(i.DisplayCategory, i.ItemName, i.Quantity,
+                    .OrderBy(i => i.MenuItem.MenuCategory?.Name ?? "Other")
+                    .ThenBy(i => i.MenuItem.Name)
+                    .Select(i => new BillLineModel(i.MenuItem.MenuCategory?.Name ?? "Other", i.MenuItem.Name, i.Quantity,
                         i.UnitPrice.Amount, i.LineTotal().Amount))
                     .ToList();
 
@@ -135,9 +135,9 @@ namespace DineBook.Pdf
                 LocationPhone: location?.Phone ?? string.Empty,
                 TaxLabel: string.IsNullOrWhiteSpace(restaurant.TaxType) ? "Tax" : restaurant.TaxType.Trim(),
                 TaxPercent: restaurant.TaxPercent,
-                CustomerName: reservation.CustomerName,
-                CustomerPhone: reservation.CustomerPhone,
-                CustomerEmail: reservation.CustomerEmail,
+                CustomerName: $"{reservation.Customer.FirstName} {reservation.Customer.LastName}".Trim(),
+                CustomerPhone: reservation.Customer.Phone ?? string.Empty,
+                CustomerEmail: reservation.Customer.Email ?? string.Empty,
                 ReservationCode: reservation.Code,
                 ReservationStatus: reservation.Status.ToString(),
                 VisitStart: reservation.StartsAt,

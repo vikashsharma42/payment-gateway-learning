@@ -16,7 +16,7 @@
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <h1 class="h2 mb-0">@restaurant.Name</h1>
-    <a asp-page="/Admin/Restaurants/Manage" asp-route-id="@restaurant.Id" class="btn btn-brand">Edit</a>
+    <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-brand">Edit</a>
 </div>
 
 <div class="card shadow-sm mb-4 af-card">
@@ -30,9 +30,8 @@
             <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@Text(restaurant.Phone)</dd>
             <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Text(restaurant.Email)</dd>
             <dt class="col-sm-4">About</dt><dd class="col-sm-8">@Text(restaurant.Description)</dd>
-            <dt class="col-sm-4">Cuisines</dt><dd class="col-sm-8">@Text(restaurant.Cuisines)</dd>
-            <dt class="col-sm-4">Amenities</dt><dd class="col-sm-8">@Text(restaurant.Amenities)</dd>
-            <dt class="col-sm-4">Payment methods</dt><dd class="col-sm-8">@Text(restaurant.PaymentMethods)</dd>
+            <dt class="col-sm-4">Cuisines</dt><dd class="col-sm-8">@Text(string.Join(", ", restaurant.Cuisine))</dd>
+            <dt class="col-sm-4">Amenities</dt><dd class="col-sm-8">@Text(string.Join(", ", restaurant.Amenity))</dd>
             <dt class="col-sm-4">@restaurant.TaxType</dt><dd class="col-sm-8">@restaurant.TaxPercent%</dd>
             <dt class="col-sm-4">System access fee</dt><dd class="col-sm-8">₹@(restaurant.SystemAccessFee)</dd>
         </dl>
@@ -43,10 +42,8 @@
     <div class="card-body">
         <h2 class="h5">Cashfree payment account</h2>
         <dl class="row mb-0">
-            <dt class="col-sm-4">Takes payments with</dt>
-            <dd class="col-sm-8">@(restaurant.CashfreeEnvironment == DineBook.Domain.Entities.Restaurant.ProductionEnvironment ? "Production (real money)" : "Sandbox (testing)")</dd>
-            <dt class="col-sm-4">Sandbox app ID</dt><dd class="col-sm-8">@Text(restaurant.CashfreeSandboxAppId)</dd>
-            <dt class="col-sm-4">Production app ID</dt><dd class="col-sm-8">@Text(restaurant.CashfreeProductionAppId)</dd>
+            <dt class="col-sm-4">Sandbox (testing)</dt><dd class="col-sm-8">@Text(restaurant.SandboxEnvironment) · app ID @Text(restaurant.SandboxAppId)</dd>
+            <dt class="col-sm-4">Production (real money)</dt><dd class="col-sm-8">@Text(restaurant.ProductionEnvironment) · app ID @Text(restaurant.ProductionAppId)</dd>
         </dl>
     </div>
 </div>
@@ -70,7 +67,7 @@
                     <td>@location.Address.Street, @location.Address.City, @location.Address.State @location.Address.ZipCode</td>
                     <td>@Text(location.Phone)<br />@Text(location.Email)</td>
                     <td>@(location.IsActive ? "Open" : "Closed")</td>
-                    <td class="text-center">@restaurant.TablesAt(location.Id).Count</td>
+                    <td class="text-center">@restaurant.Tables.Count(t => t.LocationId == location.Id)</td>
                 </tr>
             }
         </tbody>

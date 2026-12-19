@@ -1,15 +1,13 @@
+using DineBook.Web.Helpers;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Domain.Enums;
-using DineBook.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Web.Pages.Manager
 {
@@ -31,7 +29,7 @@ namespace DineBook.Web.Pages.Manager
             await LoadWorkspaceAsync(locationId, ct);
             if (Workspace is not null)
             {
-                Tables = Workspace.Restaurant.TablesAt(Workspace.Current.Id).OrderBy(t => t.Label).ToList();
+                Tables = Workspace.Restaurant.Tables.Where(t => t.LocationId == Workspace.Current.Id).OrderBy(t => t.Label).ToList();
                 CurrentPolicy = Workspace.Current.TryGetBookingPolicy();
             }
 

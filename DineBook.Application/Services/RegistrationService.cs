@@ -1,4 +1,4 @@
-using DineBook.Application.Paging;
+﻿using DineBook.Application.Paging;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -35,14 +35,14 @@ namespace DineBook.Application.Services
             if (!restaurantOpen)
                 throw new DomainException("Choose a restaurant to register with.");
 
-            var email = ApplicationUser.NormalizeEmail(request.Email);
+            var email = EmailText.Normalize(request.Email);
             await EnsureEmailFreeAsync(email, request.RestaurantId, ct);
 
             // Stored form: dial code + national number, digits only. The web layer resolves what the guest typed.
             var phone = ApplicationUser.NormalizePhone(request.Phone);
 
             // Phone is unique per restaurant, so the same number can register at another restaurant
-            if (await _db.Users.AnyAsync(u => u.RestaurantId == request.RestaurantId && u.Phone == phone, ct))
+            if (await _db.ApplicationUsers.AnyAsync(u => u.RestaurantId == request.RestaurantId && u.Phone == phone, ct))
                 throw new DomainException("An account already exists for this phone number at this restaurant.");
 
             var user = new ApplicationUser(
@@ -55,7 +55,7 @@ namespace DineBook.Application.Services
                 phone,
                 request.RestaurantId);
 
-            _db.Users.Add(user);
+            _db.ApplicationUsers.Add(user);
             await SaveAsync(ct);
 
             return user;
@@ -66,15 +66,26 @@ namespace DineBook.Application.Services
             if (!StaffRoles.Contains(request.Role))
                 throw new DomainException("Choose Staff, Manager or Admin.");
 
-            var email = ApplicationUser.NormalizeEmail(request.Email);
+            var email = EmailText.Normalize(request.Email);
 
-            // Staff and managers must work at a restaurant. Admins are not tied to one.
+            // Staff and managers work at one location of a restaurant. Admins are not tied to one.
             var restaurantId = request.Role == UserRole.Admin ? (long?)null : request.RestaurantId;
             if (restaurantId is null && request.Role != UserRole.Admin)
                 throw new DomainException("Choose the restaurant for this staff member.");
 
             if (restaurantId is not null && !await _db.Restaurants.AnyAsync(r => r.Id == restaurantId.Value, ct))
                 throw new DomainException("Restaurant not found.");
+
+            var locationId = request.Role == UserRole.Admin ? (long?)null : request.LocationId;
+            if (locationId is null && request.Role != UserRole.Admin)
+                throw new DomainException("Choose the location for this staff member.");
+
+            var location = locationId is null ? null
+                : await _db.Locations.FirstOrDefaultAsync(l => l.Id == locationId.Value, ct)
+                    ?? throw new DomainException("Location not found.");
+
+            if (location is not null && location.RestaurantId != restaurantId)
+                throw new DomainException("That location is not at the chosen restaurant.");
 
             await EnsureEmailFreeAsync(email, restaurantId, ct);
 
@@ -85,11 +96,14 @@ namespace DineBook.Application.Services
                 request.FirstName,
                 request.LastName,
                 request.Role,
-                countryCode: DineBook.Domain.Enums.CountryRules.Default,
+                countryCode: CountryRules.Default,
                 phone: null,
                 restaurantId);
 
-            _db.Users.Add(user);
+            if (location is not null)
+                user.AssignLocation(location);
+
+            _db.ApplicationUsers.Add(user);
             await SaveAsync(ct);
 
             return user;
@@ -99,7 +113,7 @@ namespace DineBook.Application.Services
         {
             var term = (search ?? string.Empty).Trim();
 
-            var query = _db.Users.AsNoTracking().AsQueryable();
+            var query = _db.ApplicationUsers.AsNoTracking().AsQueryable();
             if (term.Length > 0)
             {
                 query = query.Where(u =>
@@ -119,7 +133,7 @@ namespace DineBook.Application.Services
 
         public async Task<bool> IsEmailAvailableAsync(string email, long? restaurantId, CancellationToken ct = default)
         {
-            var normalized = ApplicationUser.NormalizeEmail(email);
+            var normalized = EmailText.Normalize(email);
             if (normalized.Length == 0)
                 return true; // nothing to check yet; the form's required rule handles empty input
 
@@ -128,7 +142,7 @@ namespace DineBook.Application.Services
 
         public async Task SetUserActiveAsync(long userId, bool isActive, CancellationToken ct = default)
         {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct)
+            var user = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == userId, ct)
                 ?? throw new DomainException("User not found.");
 
             if (isActive)
@@ -148,8 +162,8 @@ namespace DineBook.Application.Services
         // Email is unique per restaurant. Admins (no restaurant) are checked against other admins only.
         private Task<bool> EmailTakenAsync(string email, long? restaurantId, CancellationToken ct) =>
             restaurantId is null
-                ? _db.Users.AnyAsync(u => u.Email == email && u.RestaurantId == null, ct)
-                : _db.Users.AnyAsync(u => u.Email == email && u.RestaurantId == restaurantId.Value, ct);
+                ? _db.ApplicationUsers.AnyAsync(u => u.Email == email && u.RestaurantId == null, ct)
+                : _db.ApplicationUsers.AnyAsync(u => u.Email == email && u.RestaurantId == restaurantId.Value, ct);
 
         // A concurrent sign-up can take the same email or phone between the check and the save
         private async Task SaveAsync(CancellationToken ct)

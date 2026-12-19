@@ -2,60 +2,44 @@ using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
+using System.Collections.Generic;
 
 namespace DineBook.Domain.Entities
 {
-    // A dish on one location's menu. Orders copy the name and price, so later edits do not change past orders.
-    // Added through Restaurant.AddMenuItem.
     public class MenuItem : Entity, IAuditableEntity
     {
-        // Required by EF Core
+        public const string PlaceholderImageUrl = "/img/dishes/default.webp";
+
+        // Used by EF Core when it loads the row; values are set from the mapped columns
         private MenuItem()
         {
         }
 
-        public MenuItem(string name, string description, decimal price, string imageUrl = null)
+        public MenuItem(string name, string description, decimal price)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
-            EnsurePrice(price);
 
             Name = name.Trim();
             Description = (description ?? string.Empty).Trim();
-            Price = Money.Create(price);
-            Category = string.Empty;
-            ImageUrl = NormalizeImage(imageUrl);
+            Price = new Money(price, Money.DefaultCurrency);
+            ImageUrl = PlaceholderImageUrl;
             IsAvailable = true;
         }
 
-        public long RestaurantId { get; internal set; }
+        public long LocationId { get; private set; }
 
-        // The location whose menu lists this dish. The same dish at another location is a separate row.
-        public long LocationId { get; internal set; }
-
-        // Null for a dish without a category. Such dishes are listed under "Other".
-        public long? MenuCategoryId { get; internal set; }
+        public long? MenuCategoryId { get; private set; }
 
         public string Name { get; private set; }
 
         public string Description { get; private set; }
-
-        // Filled in from the menu category when the item is added
-        public string Category { get; private set; }
-
-        // The category for display: "Other" when the dish has none
-        public string DisplayCategory => string.IsNullOrWhiteSpace(Category) ? "Other" : Category;
 
         public Money Price { get; private set; }
 
         public string ImageUrl { get; private set; }
 
         public bool IsAvailable { get; private set; }
-
-        // Set by Remove. Removed items stay in past orders, but are not offered on the menu.
-        public DateTimeOffset? DeletedAt { get; private set; }
-
-        public bool IsDeleted => DeletedAt is not null;
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -65,69 +49,53 @@ namespace DineBook.Domain.Entities
 
         public string UpdatedBy { get; set; }
 
-        public virtual Restaurant Restaurant { get; private set; }
-
         public virtual Location Location { get; private set; }
 
         public virtual MenuCategory MenuCategory { get; private set; }
 
-        public void UpdateDetails(string name, string description)
+        private readonly List<OrderItem> _orderItems = [];
+        public virtual IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
+
+        public void Update(string name, string description)
         {
-            DomainValidation<bool>.Ensure(IsDeleted).IsFalse("A removed menu item cannot be changed.");
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
 
             Name = name.Trim();
-            Description = (description ?? string.Empty).Trim();
+            Description = description?.Trim();
         }
 
-        public void ChangePrice(decimal price)
+        public void UpdatePrice(Money money)
         {
-            EnsurePrice(price);
-            Price = Money.Create(price);
+            DomainValidation<Money>.Ensure(money).IsNotNull();
+            Price = money;
         }
 
-        public void ChangeImage(string imageUrl) => ImageUrl = NormalizeImage(imageUrl);
+        public void UpdateImage(string imageStoragePath)
+        {
+            DomainValidation<string>.Ensure(imageStoragePath).IsNotNullOrEmpty().HasMaxLength(100);
+            ImageUrl = imageStoragePath;
+        }
+
+        // Moves the dish to another category of the same location
+        public void MoveTo(MenuCategory category)
+        {
+            DomainValidation<MenuCategory>.Ensure(category).IsNotNull();
+            DomainValidation<bool>.Ensure(category.LocationId == LocationId).IsTrue("A dish can only move to a category at its own location.");
+
+            MenuCategory = category;
+            MenuCategoryId = category.Id;
+        }
 
         public void SetAvailability(bool available)
         {
-            DomainValidation<bool>.Ensure(IsDeleted).IsFalse("A removed menu item cannot be changed.");
-
             IsAvailable = available;
         }
 
-        // Soft delete: the item is hidden from the menu and can no longer be ordered
-        public void Remove()
+        public void AddOrderItem(OrderItem orderItem)
         {
-            if (IsDeleted)
-                return;
-
-            DeletedAt = DateTimeOffset.UtcNow;
-            IsAvailable = false;
-        }
-
-        internal void SetCategoryName(string categoryName) => Category = categoryName;
-
-        // ImageUrl is NOT NULL in the database, so a dish without a photo uses the placeholder image
-        public const string PlaceholderImageUrl = "/img/dishes/default.webp";
-
-        private static string NormalizeImage(string imageUrl)
-        {
-            var value = (imageUrl ?? string.Empty).Trim();
-            DomainValidation<string>.Ensure(value, nameof(imageUrl)).HasMaxLength(100);
-
-            return value.Length == 0 ? PlaceholderImageUrl : value;
-        }
-
-        private static void EnsurePrice(decimal price)
-        {
-            DomainValidation<decimal>.Ensure(price)
-                .IsGreaterThan(0m, "Price must be greater than zero and at most 100000.")
-                .IsLessThanOrEqualTo(100000m, "Price must be greater than zero and at most 100000.");
-
-            // Whole paise: order lines then never need rounding that the bill does not show
-            DomainValidation<bool>.Ensure(price == decimal.Round(price, 2, MidpointRounding.AwayFromZero))
-                .IsTrue("Price can have at most 2 decimal places.");
+            DomainValidation<OrderItem>.Ensure(orderItem).IsNotNull();
+            _orderItems.Add(orderItem);
         }
     }
 }

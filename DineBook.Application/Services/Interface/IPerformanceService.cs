@@ -11,7 +11,7 @@ namespace DineBook.Application.Services.Interface
     public interface IPerformanceService
     {
         // Validates and stores one batch. Invalid values are dropped one by one. Returns the number of rows stored.
-        Task<int> RecordAsync(TelemetryBatch batch, DateTime nowUtc, CancellationToken ct = default);
+        Task<int> RecordAsync(TelemetryBatch batch, CancellationToken ct = default);
 
         Task<PerformanceOverview> GetOverviewAsync(PerformanceFilter filter, CancellationToken ct = default);
 

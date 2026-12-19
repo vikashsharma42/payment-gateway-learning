@@ -1,7 +1,6 @@
+using DineBook.Common.Domain;
 using DineBook.Domain.Validation;
 using System.Collections.Generic;
-using DineBook.Common.Domain;
-using DineBook.Domain.Exceptions;
 
 namespace DineBook.Domain.ValueObjects
 {
@@ -9,8 +8,15 @@ namespace DineBook.Domain.ValueObjects
     {
         public const string DefaultCurrency = "INR";
 
-        private Money(decimal amount, string currency)
+        // Used by EF Core when it loads the row; values are set from the mapped columns
+        private Money()
         {
+        }
+
+        public Money(decimal amount, string currency)
+        {
+            DomainValidation<decimal>.Ensure(amount).IsGreaterThanOrEqualTo(0m, "Amount cannot be negative.");
+            DomainValidation<string>.Ensure(currency).IsNotNullOrWhiteSpace();
             Amount = amount;
             Currency = currency;
         }
@@ -19,21 +25,9 @@ namespace DineBook.Domain.ValueObjects
 
         public string Currency { get; }
 
-        public static Money Create(decimal amount, string currency = DefaultCurrency)
-        {
-            DomainValidation<decimal>.Ensure(amount).IsGreaterThanOrEqualTo(0m, "Amount cannot be negative.");
-            DomainValidation<string>.Ensure(currency).IsNotNullOrWhiteSpace();
-
-            return new Money(amount, currency.Trim().ToUpperInvariant());
-        }
-
-        public static Money Zero() => new Money(0m, DefaultCurrency);
-
         public Money Add(Money other)
         {
-            DomainValidation<Money>.Ensure(other, "Amount").IsNotNull();
-            DomainValidation<string>.Ensure(other.Currency)
-                .IsEqualTo(Currency, "Money in different currencies cannot be added.");
+            DomainValidation<Money>.Ensure(other).IsNotNull();
 
             return new Money(Amount + other.Amount, Currency);
         }

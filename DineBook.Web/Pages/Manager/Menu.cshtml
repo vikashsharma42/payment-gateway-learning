@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model MenuModel
 @{
     ViewData["Title"] = "Manager · Menu";
@@ -72,7 +72,7 @@ else
                     <summary class="mgr-dish-head">
                         <span class="mgr-dish-main">
                             <span class="mgr-dish-name">@item.Name</span>
-                            <span class="mgr-muted">@item.DisplayCategory</span>
+                            <span class="mgr-muted">@(item.MenuCategory?.Name ?? "Other")</span>
                         </span>
                         <span class="mgr-dish-side">
                             <span class="mgr-dish-price">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</span>
@@ -110,11 +110,6 @@ else
                                 <input type="hidden" name="menuItemId" value="@item.Id" />
                                 <input type="hidden" name="available" value="@(!item.IsAvailable ? "true" : "false")" />
                                 <button class="btn btn-sm btn-outline-secondary">@(item.IsAvailable ? "Mark unavailable" : "Mark available")</button>
-                            </form>
-                            <form method="post" asp-page-handler="Remove" data-submit-once data-confirm-message="Remove @item.Name from the menu?">
-                                <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
-                                <input type="hidden" name="menuItemId" value="@item.Id" />
-                                <button class="btn btn-sm btn-outline-danger">Remove dish</button>
                             </form>
                         </div>
                     </div>

@@ -3,11 +3,12 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,9 +39,13 @@ namespace DineBook.Web.Pages.Admin
 
         public PagedResult<Payment> Payments { get; private set; }
 
+        // Paid money per day for the last 7 days across ALL payments (not just the current page)
+        public IReadOnlyList<DailyRevenue> Revenue { get; private set; } = Array.Empty<DailyRevenue>();
+
         public async Task<IActionResult> OnGetAsync([FromQuery] PageQuery query, CancellationToken ct)
         {
             Payments = await _monitor.GetPaymentsPageAsync(query.Page, query.PageSize, ct);
+            Revenue = await _monitor.GetDailyRevenueAsync(7, ct);
             return Page();
         }
 
@@ -67,6 +72,11 @@ namespace DineBook.Web.Pages.Admin
                 // The gateway was unreachable or rejected the request. The refund id is kept, so a retry is safe.
                 _logger.LogWarning(ex, "Admin refund for payment {GatewayOrderId} failed", gatewayOrderId);
                 ToastError("Cashfree could not process the refund. Try again shortly.");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Admin refund for payment {GatewayOrderId} failed", gatewayOrderId);
+                ToastError("The refund could not be processed. Check the payment and try again.");
             }
 
             // Built by hand: "Page" is also the route value that names a Razor Page, so RedirectToPage would misread it

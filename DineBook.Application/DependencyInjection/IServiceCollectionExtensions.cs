@@ -1,8 +1,6 @@
-using DineBook.Application.Events;
 using DineBook.Application.Security;
 using DineBook.Application.Services;
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Events;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DineBook.Application.DependencyInjection
@@ -15,11 +13,7 @@ namespace DineBook.Application.DependencyInjection
         public static IServiceCollection AddDineBookApplication(this IServiceCollection services)
         {
             // Legacy single-product payment flow
-            services.AddScoped<IEmailOutbox, EmailOutbox>();
             services.AddScoped<IPaymentService, PaymentService>();
-
-            // Side effects that run after a change is saved (receipts, notifications)
-            services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 
             // Restaurant table reservations
             services.AddScoped<IReservationService, ReservationService>();

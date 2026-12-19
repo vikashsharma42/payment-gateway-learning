@@ -3,7 +3,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +16,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
+using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Restaurants
 {
@@ -115,6 +117,13 @@ namespace DineBook.Web.Pages.Restaurants
             // Booking is for customers. Admin, manager and staff accounts go to their own dashboard.
             if (IsTeamAccount)
                 return RedirectTeamAccount();
+
+            // A location with no saved booking settings cannot take bookings yet, so the form is not shown
+            if (Policy is null)
+            {
+                ToastWarning("This location is not taking bookings yet.");
+                return RedirectToPage("/Restaurants/Location", new { slug = Restaurant.Slug, locationSlug = SelectedLocation.Slug });
+            }
 
             IsSignedIn = IsCustomerOf(Restaurant.Id);
             if (IsSignedIn)
@@ -279,13 +288,13 @@ namespace DineBook.Web.Pages.Restaurants
             if (Restaurant is null || !Restaurant.IsActive)
                 return false;
 
-            SelectedLocation = Restaurant.ActiveLocations
+            SelectedLocation = Restaurant.Locations.Where(l => l.IsActive)
                 .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
             if (SelectedLocation is null)
                 return false;
 
             // The location and its settings came with the restaurant, so nothing is read again
-            Policy = SelectedLocation.GetBookingPolicy();
+            Policy = SelectedLocation.TryGetBookingPolicy();
             BookingAttemptId ??= Guid.NewGuid().ToString("N");
             return true;
         }
@@ -304,6 +313,25 @@ namespace DineBook.Web.Pages.Restaurants
                 ToastError(ex.Message);
                 Slots = Array.Empty<DateTime>();
             }
+        }
+
+        // The booking form and the date picker: day, party size, chosen time and special requests
+        public class BookingDto
+        {
+            // Day to show slots for. Set by the date picker (query string) and kept by the form (hidden field)
+            public DateOnly? Date { get; set; }
+
+            // Upper limit of the party sizes the restaurant takes. Parties above the online limit need the restaurant's confirmation.
+            [Range(1, int.MaxValue, ErrorMessage = "Please choose at least 1 guest.")]
+            public int Guests { get; set; } = 2;
+
+            // Chosen slot. Posted as "yyyy-MM-ddTHH:mm:ss" from the time buttons.
+            [Required(ErrorMessage = "Please choose a time.")]
+            public DateTime StartsAt { get; set; }
+
+            [StringLength(200)]
+            [Display(Name = "Special requests (optional)")]
+            public string SpecialRequests { get; set; } = string.Empty;
         }
     }
 }

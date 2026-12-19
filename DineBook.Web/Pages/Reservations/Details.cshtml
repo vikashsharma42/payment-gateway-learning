@@ -109,9 +109,9 @@
             <dl class="bd-facts">
                 <div><dt>Guests</dt><dd>@Model.Reservation.Guests</dd></div>
                 <div><dt>Table</dt><dd>@(Model.Reservation.Table?.Label ?? "To be assigned")</dd></div>
-                @if (!string.IsNullOrWhiteSpace(Model.Reservation.CustomerName))
+                @if (!string.IsNullOrWhiteSpace(Model.Reservation.Customer?.FirstName))
                 {
-                    <div><dt>Name</dt><dd>@Model.Reservation.CustomerName</dd></div>
+                    <div><dt>Name</dt><dd>@($"{Model.Reservation.Customer.FirstName} {Model.Reservation.Customer.LastName}".Trim())</dd></div>
                 }
                 <div><dt>Booking code</dt><dd class="bd-code">@Model.Reservation.Code</dd></div>
             </dl>
@@ -209,7 +209,7 @@
                                 @foreach (var line in order.Items)
                                 {
                                     <tr>
-                                        <td>@line.ItemName <span class="bd-muted">@line.DisplayCategory</span></td>
+                                        <td>@line.MenuItem.Name <span class="bd-muted">@(line.MenuItem.MenuCategory?.Name ?? "Other")</span></td>
                                         <td class="text-end">@line.Quantity</td>
                                         <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
                                     </tr>
@@ -221,13 +221,13 @@
                         @{ var dueLine = Model.OrderBill?.Orders.FirstOrDefault(l => l.OrderPublicId == order.PublicId); }
                         <div>
                             <span class="bd-label d-block">To pay</span>
-                            <strong class="bd-due-amount">@Money.Inr(dueLine?.Due ?? order.BillFor(Model.Restaurant).Total.Amount)</strong>
+                            <strong class="bd-due-amount">@Money.Inr(dueLine?.Due ?? order.CalculateBill().Total.Amount)</strong>
                             @if (dueLine is not null && dueLine.AdvanceApplied > 0m)
                             {
                                 <div class="bd-muted">Total @Money.Inr(dueLine.Total), less @Money.Inr(dueLine.AdvanceApplied) booking deposit</div>
                             }
                         </div>
-                        <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.Restaurant.LocationSlugFor(Model.Reservation)" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
+                        <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@(Model.Reservation.Table?.Location?.Slug ?? string.Empty)" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
                             <button type="submit" class="btn btn-brand">Pay this order</button>
                         </form>
                     </div>
@@ -239,7 +239,7 @@
     @* 4. Pre-order: menu on the left, a cart that stays in view on the right *@
     @if (Model.CanOrderFood && Model.Menu.Count > 0)
     {
-        var categories = Model.Menu.GroupBy(i => i.DisplayCategory).ToList();
+        var categories = Model.Menu.GroupBy(i => (i.MenuCategory?.Name ?? "Other")).ToList();
         var taxText = Model.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         var taxAttr = Model.Restaurant.TaxPercent.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var feeAttr = Model.Restaurant.SystemAccessFee.ToString(System.Globalization.CultureInfo.InvariantCulture);

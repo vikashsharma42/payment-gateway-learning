@@ -1,4 +1,4 @@
-using DineBook.Application.Configuration;
+﻿using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -89,9 +89,8 @@ namespace DineBook.Application.Services
                 throw new DomainException("This booking has no table yet, so food cannot be ordered for it. Please ask the restaurant.");
 
             // Anything else (another restaurant's or another location's dish) is treated as not found.
-            var menu = await _db.MenuItems.AsNoTracking()
-                .Where(m => ids.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId
-                    && m.LocationId == locationId && m.IsAvailable && m.DeletedAt == null)
+            var menu = await _db.MenuItems
+                .Where(m => ids.Contains(m.Id) && m.LocationId == locationId && m.IsAvailable)
                 .ToDictionaryAsync(m => m.Id, ct);
 
             // Items that are no longer on this location's menu are named, so the guest knows what to remove.
@@ -100,7 +99,7 @@ namespace DineBook.Application.Services
             if (unavailableIds.Count > 0)
             {
                 var names = await _db.MenuItems.AsNoTracking()
-                    .Where(m => unavailableIds.Contains(m.Id) && m.RestaurantId == reservation.RestaurantId)
+                    .Where(m => unavailableIds.Contains(m.Id) && m.Location.RestaurantId == reservation.RestaurantId)
                     .OrderBy(m => m.Name)
                     .Select(m => m.Name)
                     .ToListAsync(ct);
@@ -122,7 +121,11 @@ namespace DineBook.Application.Services
                 // The booking checks that it still accepts food and sets the order's restaurant and reservation.
                 // This must run before the items are added, because Orders.AddOrderItem checks each item
                 // against the order's restaurant.
-                reservation.AddFoodOrder(order, now);
+                reservation.AddFoodOrder(order);
+
+                var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == reservation.RestaurantId, ct)
+                    ?? throw new DomainException("Restaurant not found.");
+                restaurant.AddOrder(order);
             }
             else if (!reservation.AcceptsFoodOrders(now))
             {
@@ -134,14 +137,24 @@ namespace DineBook.Application.Services
                 if (!menu.TryGetValue(request.MenuItemId, out var item))
                     throw new DomainException("One or more selected menu items are unavailable.");
 
-                if (isNew)
-                    order.AddOrderItem(item, request.Quantity);
-                else
-                    order.IncreaseOrderItem(item, request.Quantity);
-            }
+                if (!item.IsAvailable)
+                    throw new DomainException($"{item.Name} is not available right now.");
 
-            // The whole order must reach the minimum set for this booking's tables (a snapshot taken when the tables were held)
-            reservation.EnsureFoodOrderMeetsMinimum(order.Total().Amount);
+                var existing = order.Items.FirstOrDefault(i => i.MenuItemId == item.Id);
+                if (existing is not null)
+                {
+                    existing.IncreaseQuantity(request.Quantity);
+                    continue;
+                }
+
+                if (order.Items.Count >= 30)
+                    throw new DomainException("An order can have at most 30 different items.");
+
+                var orderItem = new OrderItem(request.Quantity);
+                orderItem.UpdatePrice(item.Price);
+                item.AddOrderItem(orderItem);
+                order.AddOrderItem(orderItem);
+            }
 
             if (isNew)
                 _db.Orders.Add(order);
@@ -156,7 +169,7 @@ namespace DineBook.Application.Services
         private async Task<Orders> FindOpenOrderAsync(long reservationId, CancellationToken ct)
         {
             var open = await _db.Orders
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .Where(o => o.ReservationId == reservationId && o.Status == OrderStatus.Placed
                     && !o.Payments.Any(p => p.Status == PaymentStatus.Paid))
@@ -180,7 +193,7 @@ namespace DineBook.Application.Services
 
             return await _db.Orders.AsNoTracking()
                 .Where(o => o.ReservationId == reservation.Id)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .OrderBy(o => o.CreatedDateTime)
                 .ToListAsync(ct);
         }
@@ -217,7 +230,7 @@ namespace DineBook.Application.Services
 
             var reservation = string.IsNullOrEmpty(normalizedCode) || customerId <= 0
                 ? null
-                : await _db.Reservations.AsNoTracking()
+                : await _db.Reservations
                     .FirstOrDefaultAsync(r => r.Code == normalizedCode && r.ApplicationUserId == customerId, ct);
 
             return reservation ?? throw new DomainException("We couldn't find that booking on your account.");

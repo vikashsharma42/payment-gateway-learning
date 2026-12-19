@@ -127,7 +127,6 @@
     addRow("System access fee", "₹" + field("Input.SystemAccessFee"), RESTAURANT);
     addRow("Cuisines", checkedValues("Input.Cuisines"), RESTAURANT);
     addRow("Amenities", checkedValues("Input.Amenities"), RESTAURANT);
-    addRow("Payment methods", checkedValues("Input.PaymentMethods"), RESTAURANT);
     addRow("Take payments with", field("Input.CashfreeEnvironment"), RESTAURANT);
     addRow("Sandbox app ID", field("Input.CashfreeSandboxAppId"), RESTAURANT);
     addRow("Production app ID", field("Input.CashfreeProductionAppId"), RESTAURANT);
@@ -210,6 +209,8 @@
 
   // Both sandbox and production need an app id and secret key, so both pairs are required
   Array.prototype.forEach.call(form.querySelectorAll("[data-cashfree]"), function (el) {
+    // Edit keeps the stored secret when the box is blank, so a secret marked data-keep-stored is not required
+    if (el.hasAttribute("data-keep-stored")) return;
     el.required = true;
   });
 

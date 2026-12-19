@@ -12,7 +12,7 @@
         ? "Welcome to " + Model.Restaurant.Name + ". Reserve your table online and order ahead from our menu."
         : Model.Restaurant.Description;
     var hours = Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + Model.Restaurant.ClosesAt.ToString("h:mm tt");
-    var otherLocations = Model.Restaurant.ActiveLocations.Where(l => l.Id != Model.SelectedLocation.Id).OrderBy(l => l.Name).ToList();
+    var otherLocations = Model.Restaurant.Locations.Where(l => l.IsActive).Where(l => l.Id != Model.SelectedLocation.Id).OrderBy(l => l.Name).ToList();
     ViewData["PageCss"] = "~/css/location.css";
 }
 
@@ -54,7 +54,8 @@
     </div>
 </section>
 
-@if (canBook)
+@* A location with no saved booking settings cannot take bookings yet *@
+@if (canBook && Model.Policy is not null)
 {
 <!-- Quick booking: pick a day and party size, then see the free times -->
 <form method="get" class="quick-book mb-5" aria-labelledby="quick-book-title"

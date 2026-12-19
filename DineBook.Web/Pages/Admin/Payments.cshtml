@@ -3,79 +3,154 @@
 @{
     ViewData["Title"] = "Admin · Payments";
     ViewData["PageCss"] = "~/css/admin-ops.css";
+
+    var all = Model.Payments.Items;
+    var paidTotal = all.Where(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Paid).Sum(x => x.Amount.Amount);
+
+    // Paid money per day for the last 7 days, across all pages (days with no payments show 0)
+    var revenue = Model.Revenue;
+    var hasRevenue = revenue.Any(r => r.Amount > 0m);
+    var trendChart = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        type = "bar",
+        money = true,
+        labels = revenue.Select(r => r.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
+        values = revenue.Select(r => r.Amount).ToArray(),
+        colors = revenue.Select(_ => "#cf3f1d").ToArray()
+    });
+    var recent = all.Take(5).ToList();
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="h2 mb-0">Payments and refunds</h1>
-    <a asp-page="/Admin/Dashboard" class="btn btn-outline-secondary">Dashboard</a>
+<div class="dbk-page-top">
+    <div>
+        <h1 class="dbk-title">Payments</h1>
+        <p class="dbk-muted">Track and manage payments and refunds.</p>
+    </div>
 </div>
 
-<section class="ad-kpis" aria-label="Payment figures on this page">
-    <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@DineBook.Web.Helpers.Money.Inr(Model.Payments.Items.Where(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Paid).Sum(x => x.Amount.Amount))</p><p class="ad-kpi-label">Received on this page</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Payments.Items.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Pending)</p><p class="ad-kpi-label">Pending</p></div></article>
-    <article class="ad-kpi ad-kpi--rose"><div><p class="ad-kpi-value">@Model.Payments.Items.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Failed)</p><p class="ad-kpi-label">Failed</p></div></article>
-    <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Payments.Items.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Refunded)</p><p class="ad-kpi-label">Refunded</p></div></article>
+<section class="dbk-kpis" aria-label="Payment figures on this page">
+    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="dbk-kpi-value">@DineBook.Web.Helpers.Money.Inr(paidTotal)</p><p class="dbk-kpi-label">Received on this page</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@all.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Pending)</p><p class="dbk-kpi-label">Pending</p></div></article>
+    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="dbk-kpi-value">@all.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Failed)</p><p class="dbk-kpi-label">Failed</p></div></article>
+    <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span><div><p class="dbk-kpi-value">@all.Count(x => x.Status == DineBook.Domain.Enums.PaymentStatus.Refunded)</p><p class="dbk-kpi-label">Refunded</p></div></article>
 </section>
 
-@if (Model.Payments.Items.Count == 0)
+<div class="dbk-overview">
+    <section class="dbk-panel" aria-labelledby="pay-trend-heading">
+        <header class="dbk-panel-head">
+            <div>
+                <h2 id="pay-trend-heading" class="dbk-panel-title">Payment trend</h2>
+                <p class="dbk-chart-note">Paid money per day, last 7 days (all pages)</p>
+            </div>
+        </header>
+        @if (!hasRevenue)
+        {
+            <p class="dbk-empty">No paid payments in the last 7 days.</p>
+        }
+        else
+        {
+            <div class="dbk-chart-canvas">
+                <div class="dbk-amchart" data-chart="@trendChart" role="img" aria-label="Paid money per day, last 7 days"></div>
+            </div>
+        }
+    </section>
+
+    <section class="dbk-panel" aria-labelledby="recent-tx-heading">
+        <header class="dbk-panel-head">
+            <h2 id="recent-tx-heading" class="dbk-panel-title">Recent transactions</h2>
+        </header>
+        @if (recent.Count == 0)
+        {
+            <p class="dbk-empty">No payments have been received yet.</p>
+        }
+        else
+        {
+            <ul class="dbk-activity">
+                @foreach (var p in recent)
+                {
+                    var isPaid = p.Status == DineBook.Domain.Enums.PaymentStatus.Paid;
+                    <li class="dbk-activity-item">
+                        <span class="dbk-activity-dot dbk-activity-dot--@(isPaid ? "paid" : "payment")" aria-hidden="true">@Icons.Svg("card", 16)</span>
+                        <div class="dbk-activity-text">
+                            <p class="dbk-activity-title">@DineBook.Web.Helpers.Money.Inr(p.Amount.Amount)</p>
+                            <p class="dbk-muted">@(p.Order?.Restaurant.Name ?? "Booking deposit") · @(p.Order?.OrderNo ?? "Deposit")</p>
+                        </div>
+                        <span class="dbk-pill @(isPaid ? "dbk-pill--success" : p.Status == DineBook.Domain.Enums.PaymentStatus.Failed ? "dbk-pill--danger" : "dbk-pill--warning")">@p.Status</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+<div class="dbk-toolbar dbk-toolbar--end">
+    <div class="dbk-size-picker" aria-label="Rows per page">
+        <span class="dbk-muted">Rows per page:</span>
+        @foreach (var size in new[] { 20, 50, 100 })
+        {
+            <a asp-page="/Admin/Payments" asp-route-Page="1" asp-route-PageSize="@size"
+               class="dbk-tab @(Model.Payments.PageSize == size ? "is-active" : "")">@size</a>
+        }
+    </div>
+</div>
+
+@if (all.Count == 0)
 {
     <div class="card p-4 text-center text-muted">No payments have been received yet.</div>
 }
 else
 {
-    <div class="ad-size-picker" aria-label="Rows per page">
-        <span class="ad-muted">Rows per page:</span>
-        @foreach (var size in new[] { 20, 50, 100 })
-        {
-            <a asp-page="/Admin/Payments" asp-route-Page="1" asp-route-PageSize="@size"
-               class="ad-quicklink @(Model.Payments.PageSize == size ? "is-active" : "")">@size</a>
-        }
-    </div>
-    <div class="table-responsive card shadow-sm af-card">
-        <table class="table mb-0 align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Restaurant</th>
-                    <th scope="col">Order</th>
-                    <th scope="col">Customer email</th>
-                    <th scope="col" class="text-end">Amount</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" class="text-end">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var payment in Model.Payments.Items)
-                {
+    <section class="dbk-table-card">
+        <div class="table-responsive">
+            <table class="dbk-table">
+                <thead>
                     <tr>
-                        <td class="text-nowrap">@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
-                        <td>@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
-                        <td><code>@(payment.Order?.OrderNo ?? "Deposit")</code></td>
-                        <td class="small">@payment.CustomerEmail</td>
-                        <td class="text-end text-nowrap">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
-                        <td>
-                            <span class="badge @StatusBadge.For(payment.Status)">@payment.Status</span>
-                            @if (!string.IsNullOrEmpty(payment.RefundId))
-                            {
-                                <span class="small text-muted ms-1">Refund @payment.RefundId</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            @if (PaymentsModel.CanRefund(payment))
-                            {
-                                <button type="button" class="btn btn-outline-danger btn-sm"
-                                        data-bs-toggle="modal" data-bs-target="#refund-modal"
-                                        data-order="@payment.GatewayOrderId"
-                                        data-amount="@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)">
-                                    @(string.IsNullOrEmpty(payment.RefundId) ? "Refund" : "Retry refund")
-                                </button>
-                            }
-                        </td>
+                        <th scope="col">Date</th>
+                        <th scope="col">Restaurant</th>
+                        <th scope="col">Order</th>
+                        <th scope="col">Customer email</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Action</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @foreach (var payment in all)
+                    {
+                        var pill = payment.Status == DineBook.Domain.Enums.PaymentStatus.Paid ? "dbk-pill--success"
+                            : payment.Status == DineBook.Domain.Enums.PaymentStatus.Failed ? "dbk-pill--danger"
+                            : payment.Status == DineBook.Domain.Enums.PaymentStatus.Pending ? "dbk-pill--warning"
+                            : "dbk-pill--neutral";
+                        <tr>
+                            <td class="text-nowrap">@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
+                            <td>@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
+                            <td><code class="dbk-code">@(payment.Order?.OrderNo ?? "Deposit")</code></td>
+                            <td class="small">@payment.Order?.Reservation?.Customer?.Email ?? "—"</td>
+                            <td class="text-end text-nowrap">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
+                            <td>
+                                <span class="dbk-pill @pill">@payment.Status</span>
+                                @if (!string.IsNullOrEmpty(payment.RefundId))
+                                {
+                                    <span class="small text-muted ms-1">Refund @payment.RefundId</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (PaymentsModel.CanRefund(payment))
+                                {
+                                    <button type="button" class="btn btn-outline-danger btn-sm"
+                                            data-bs-toggle="modal" data-bs-target="#refund-modal"
+                                            data-order="@payment.GatewayOrderId"
+                                            data-amount="@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)">
+                                        @(string.IsNullOrEmpty(payment.RefundId) ? "Refund" : "Retry refund")
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
     <partial name="_Pager" model="Model.Payments" />
 
     <div class="modal fade" id="refund-modal" tabindex="-1" aria-labelledby="refund-title" aria-hidden="true">

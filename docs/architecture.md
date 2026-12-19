@@ -46,16 +46,16 @@ Service  -->  IEmailService (DineBook.Email)  -->  Brevo
 | Service interface + dependency injection             | `Application/Services` and `Services/Interface`                                                                                                                                                                                                                           |
 | Rich domain entities, aggregate roots, value objects | `Domain/Entities`, `Domain/ValueObjects`                                                                                                                                                                                                                                  |
 | Gateway (adapter) for external systems               | `IPaymentGateway` / `CashfreeGateway`, `IEmailSender`                                                                                                                                                                                                                     |
-| Domain events with dispatcher and subscriber         | `PaymentPaidEvent` is the only event. `PaymentService.MarkPaidAsync` dispatches it after saving; `PaymentPaidEmailHandler` sends the receipt. Interface: `DineBook.Domain/Abstractions/IDomainEvent`. `DineBook.Common/Domain/IDomainEvent` is a second, unused interface |
+| Domain events                                        | None. The Domain raises no events. Services send emails directly through `IEmailService` after they save, best effort: `PaymentService` for payment receipts, `ReservationService` for booking emails. |
 | Specification                                        | `Domain/Specifications`, `SpecificationExtensions`                                                                                                                                                                                                                        |
-| Options                                              | `DiningOptions`, `SiteOptions`, `CashfreeOptions`, `EmailOptions`                                                                                                                                                                                                         |
+| Options                                              | `DiningOptions`, `SiteOptions`, `MonitoringOptions`, `EmailOptions`                                                                                                                                                                                                         |
 | Input DTOs, Post/Redirect/Get                        | `Web/Dtos`, page handlers                                                                                                                                                                                                                                                 |
 
 ## Bounded contexts
 
 | Context      | Entities (DineBook.Domain/Entities)                                       | Owns                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity     | ApplicationUser (`Identity`)                                              | Sign-in account, role (Customer, Staff, Manager, Admin), restaurant link, active flag                                                                                                       |
+| Identity     | ApplicationUser (`Identity`)                                              | Sign-in account, role (Customer, Staff, Manager, Admin), restaurant link, the one location a staff member or manager works at, active flag                                                                                                       |
 | Organization | Restaurant, Location                                                      | Restaurant slug, opening hours, charges (tax, access fee), locations and their open state                                                                                                   |
 | Dining       | Table, Reservation, ReservationRules                                      | Tables per location, bookings and the rules that hold a table                                                                                                                               |
 | Menu         | MenuItem (with MenuCategory)                                              | Dishes per **location**, price and availability                                                                                                                                             |
@@ -80,7 +80,7 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
   - Holds a table for `DurationMinutes`. Only Confirmed and Seated bookings block a table. A PendingPayment booking (a restaurant with a booking deposit, waiting for it) holds no table and is not confirmed. See the table booking and payment flows below.
   - Belongs to one location through its table, so bookings are per location.
   - The customer can change the party size and special requests, and cancel, only while the booking is Confirmed and before
-    `ChangeDeadline` (start time minus 2 hours, `ReservationRules.CustomerChangeCutoff`). Staff actions are not limited by it.
+    `ChangeDeadline` (start time minus 2 hours, `Reservation.CanCustomerChange`). Staff actions are not limited by it.
   - Changing the party size picks a free table in the same location that seats the new party (in a serializable transaction).
 - **Orders** (root): all dishes ordered for one booking at one time.
   - At least one item, at most 30 different items, 1 to 20 units per item, each item at most once (duplicates are merged first),
@@ -90,7 +90,7 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
   - Statuses: Placed, Served, Cancelled. Only a Placed order can be served or cancelled; a paid order cannot be cancelled.
 - **Payment**: one Cashfree attempt to pay one food order (`OrderId` set) or one booking deposit (`OrderId` null, `ReservationId` set). A paid payment marks the order paid. Refunds are recorded on the payment (`RefundId`, `RefundedAmount`).
   - A deposit that is paid and not refunded is the booking's advance. Food orders use it through one rule, `PaymentService.AllocateAdvance`, which checkout, the bill and settlement all call.
-- **MenuItem**: one dish on one location's menu, with availability and price. Each location has its own menu: `MenuCategory` and `MenuItem` carry `RestaurantId` and `LocationId`, and the same dish at two locations is two rows (so price and availability can differ). Category names are unique within a location. `Restaurant.AddMenuCategory(locationId, ...)` and `AddMenuItem(locationId, ...)` check the location belongs to the restaurant and that a dish's category is on the same location. Tax and access fee stay per restaurant.
+- **MenuItem**: one dish on one location's menu, with availability and price. Each location has its own menu: `MenuCategory` and `MenuItem` carry `LocationId`, and the same dish at two locations is two rows (so price and availability can differ). A dish may have no category (`MenuCategoryId` is null) and is listed under Other. Category names are unique within a location. `Location.AddMenuCategory` and `Location.AddMenuItem` add to the location's own menu. `MenuItem.MoveTo` moves a dish only within its location. Tax and access fee stay per restaurant.
 - **SecurityEvent**: one security observation (kind, address, path, account, detail, whether it was blocked). Stored in `SecurityEvents`.
 
 ## Main flows
@@ -101,10 +101,10 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
 2. Inside a serializable transaction (SQL Server), load the overlapping blocking bookings of the restaurant.
 3. Refuse if the guest already has an overlapping Confirmed or Seated booking at this restaurant.
 4. Pick the best-fit table in the chosen location: the smallest active table that seats the party and is free for the whole slot.
-5. With a booking deposit (the location's `AdvanceAmount` above 0), the booking is saved as PendingPayment: no table is held and no confirmation email is sent. Without a deposit it is saved as Confirmed and the confirmation email is sent. A failed email is logged and does not undo the booking.
+5. With a booking deposit (the deposit for the party's size is above 0: `Reservation.DepositAmount`, from `LocationDepositRule`), the booking is saved as PendingPayment: no table is held and no confirmation email is sent. Without a deposit it is saved as Confirmed and the confirmation email is sent. A failed email is logged and does not undo the booking.
 6. A PendingPayment booking is confirmed only when its deposit is paid (payment step 6).
 
-**Change or cancel a booking** (`ReservationService.UpdateBookingAsync`, `CancelAsync`)
+**Change or cancel a booking** (`ReservationService.UpdateOwnBookingAsync`, `CancelOwnBookingAsync`)
 
 1. Check that the signed-in account owns the booking. Another account's booking is reported as not found.
 2. Refuse after the change deadline (2 hours before the start), with a message to call the restaurant.
@@ -126,7 +126,7 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
 4. **Paid once.** `MarkPaidAsync` first claims the row with `UPDATE Payment SET Status = 'Paid' WHERE Id = @id AND Status NOT IN ('Paid','Refunded')`. Only the request that changes the row continues, so when the Result page and the webhook arrive together, one receipt email is sent. `Payment.MarkAsPaid` stays as the in-memory rule.
 5. A paid payment marks the order paid and sends a receipt email. Refunds send a refund email.
 6. **A paid deposit confirms its booking.** After a deposit is marked paid (Result page, webhook or status check), `ConfirmPaidDepositAsync` runs under the booking lock. If the table is still free, the PendingPayment booking becomes Confirmed and the confirmation email is sent. If another booking took the table, or the customer cancelled while paying, the booking is released and the deposit is refunded in full. A booking that is already confirmed is left alone, so repeat calls change nothing. A cancellation fee is never refunded by this step.
-7. **Unpaid bookings.** A PendingPayment booking stays pending when the customer leaves the payment screen or the payment fails. It can be paid again, or cancelled from My dining, for 30 minutes after it was made (`ReservationRules.DepositWindow`). After that the deposit can no longer be taken, and the booking no longer counts as an overlapping booking for that guest.
+7. **Unpaid bookings.** A PendingPayment booking stays pending when the customer leaves the payment screen or the payment fails. It can be paid again, or cancelled from My dining, for 30 minutes after it was made (`ReservationRules.IsDepositWindowOpen`, with `Reservation.DepositWindowMinutes`). After that the deposit can no longer be taken, and the booking no longer counts as an overlapping booking for that guest.
 
 **Booking lock** (`PaymentService.RunUnderReservationLockAsync`)
 
@@ -136,7 +136,7 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
 
 **Staff work** (`StaffWorkService`, `ReservationService`, `FoodOrderService`)
 
-- Staff choose a location (stored in a cookie that is checked against their restaurant on every request).
+- A staff member or manager works at one location, set by an admin (`ApplicationUser.LocationId`). The workspace shows only that location. The location in the `DineBook.Location` cookie is not used for access. See the open item in changelog.md (the Staff page still offers a location picker).
 - Seat, complete and no-show change a booking's status. Serve and cancel change an order.
 - Every action first checks that the booking or order is at that location, so a staff member cannot change another location's records.
 
@@ -144,7 +144,7 @@ Domain references only `DineBook.Common` (no framework or database packages). `R
 
 Errors are handled in four places, from the most specific to the most general:
 
-1. **Services and domain.** Business rules throw `DomainException`. A service catches an exception only where it can recover: a rollback, a retry, a refund that is safe to repeat, a best-effort email, or a translation of a unique-key violation into a domain message. Examples: `PaymentService` (Cashfree retries, refund status reads), `DomainEventDispatcher` (one failing subscriber does not stop the others), `ReservationService` (email after a saved booking).
+1. **Services and domain.** Business rules throw `DomainException`. A service catches an exception only where it can recover: a rollback, a retry, a refund that is safe to repeat, a best-effort email, or a translation of a unique-key violation into a domain message. Examples: `PaymentService` (Cashfree retries, refund status reads), `ReservationService` (email after a saved booking).
 2. **Razor Pages.** `DomainErrorPageFilter` (an `IPageFilter`, registered with `AddMvcOptions` in `Startup.cs`) handles a `DomainException` that escapes a POST handler. It shows the message as a toast and redirects to the same page without the `handler` parameter. A handler still catches `DomainException` itself when it must show the form again (`Page()`) with typed values or field errors.
 3. **Global.** `GlobalExceptionHandler` (an `IExceptionHandler`, registered with `AddExceptionHandler`) logs each unhandled exception once. It answers JSON requests with ProblemDetails (422 for a business rule, 409 for a concurrency conflict, 500 otherwise, always with a `traceId`), and returns false for pages, so `UseExceptionHandler("/Error/500")` shows the error page.
 4. **Validation.** Razor Pages use DataAnnotations on the input DTOs, and `ModelState` carries the messages back to the same page. Business validation stays in the domain and the application services, not in the pages.
@@ -170,10 +170,10 @@ Related: [security.md](security.md) (sign-in, authorization), [database.md](data
 - `Reservation` is the aggregate root: status, duration, party size and kind (`Standard` or `FamilyParty`; `LargeParty` is kept for existing rows only).
 - `ReservationTable` links a reservation to every table it holds. `Reservation.TableId` is the main table.
 - Tables are `Table` rows. A private dining room is a `Table` with `IsPrivateDining`, not a separate entity.
-- Booking limits belong to each location and are stored in `LocationSetting` (one row per location, typed columns; table sizes in `LocationTableSize`). `Location` exposes them as a `LocationBookingPolicy` value object (`Location.GetBookingPolicy`). The Domain has no database access; Application loads the location with its settings and passes the policy in.
+- Booking limits belong to each location and are stored in `LocationSetting` (one row per location, typed columns; table sizes in `LocationTableSize`). `Location.TryGetBookingPolicy()` builds them as a `LocationBookingPolicy` value object (null when the location has no settings yet). The Domain has no database access; Application loads the location with its settings and passes the policy in.
 - `LocationBookingPolicy` decides the kind of a party (`KindFor`), checks the party size (`EnsureGuests`, `EnsureOnlineGuests`) and checks whether a table fits (`AllowsTable`: a private room in its seat range, a standard table in the location's sizes).
 - `MaxCombinedTables` is still a stored location setting, but no booking uses it: tables are never combined. `ReservationRules.PickTables` takes the smallest free shared table that seats a standard party, or the smallest free private room that seats a family party. The look-back for overlapping bookings is one booking duration (`ReservationRules.LookBackFor`).
-- `ReservationRules.EnsureBookable` and `PickTables` take the location's policy; `Restaurant.AddTable`, `ChangeTableCapacity`, `SetTablePrivateDining`, `SetLocationBookingPolicy` and `AddReservation` check it.
-- A location with no saved settings refuses bookings with a clear message (`GetBookingPolicy` throws). Nothing falls back to a value in code or in `Dining`.
+- `ReservationRules.EnsureBookable` and `PickTables` take the location's policy. `Restaurant.AddTable` adds a table to a location, `Table.ChangeCapacity` and `Table.SetPrivateDining` change it, and `Location.ApplyBookingPolicy` saves the policy. `Restaurant.AddReservation` checks the table fits.
+- A location with no saved settings refuses bookings with a clear message (`ReservationService.BookingPolicyOf` throws when `TryGetBookingPolicy` returns null). Nothing falls back to a value in code or in `Dining`.
 - SQL keeps only general checks (seats at least 1, guests at least 1, known kinds). Per-location ranges are not in SQL, because they change per location.
 - New bookings are confirmed on the spot when a table or room is free. `AwaitingManagerConfirmation` is kept so existing rows still load, can be confirmed, and can be cancelled.

@@ -1,8 +1,8 @@
-/*
+﻿/*
     DineBook CREATE-ONLY schema script, matching the current Domain (DineBook.Domain)
     and the EF Core mapping (DineBook.Infrastructure/Database/Configurations).
 
-    Tables (17 with the logs):
+    Tables (19, including the performance and security logs):
       ApplicationUser, Restaurant, Location, LocationSetting, LocationTableSize, LocationDepositRule, Table,
       MenuCategory, MenuItem, Reservation, ReservationTable, Orders, OrderItem, Payment, SecurityEvent,
       PageViewMetric, ApiCallMetric, ClientScriptError, OutboxMessage
@@ -12,13 +12,19 @@
       are owned value objects stored as columns in the owning table.
       Money columns are <Property>_Amount and <Property>_Currency.
     - Enums are stored as text and protected by CHECK constraints.
-    - Table.Location is the location name (free text copied from Location).
+    - Table.Location is not stored: the table reaches its location through LocationId.
     - Orders.OrderNo is unique (for example ORD-20261126-K7Q2MX).
     - Each location has its own menu: MenuCategory and MenuItem carry LocationId (a dish at two locations is two rows).
-    - Tables are soft-deleted with IsDeleted; a removed label can be reused in the same location.
+    - Table labels are unique per location (no soft delete in the Domain).
     - Customer details for a booking come from ApplicationUser (Reservation.ApplicationUserId).
-    - A Payment belongs to a food order (OrderId) or to a booking (ReservationId, the booking deposit).
+    - Each staff member and manager works at exactly one location (ApplicationUser.LocationId, required for those roles).
+      Customers and admins have no location.
+    - A Payment belongs to a booking (ReservationId, required). Its customer is the booking's customer.
+      A food payment also has an order (OrderId, optional).
       AdvanceApplied is the deposit used on a food payment; RefundedAmount is the amount refunded so far.
+    - Restaurant payment settings are per environment: SandboxAppId, SandboxSecretKeyEncrypted, ProductionAppId and
+      ProductionSecretKeyEncrypted, with SandboxEnvironment and ProductionEnvironment naming the environment.
+    - OutboxMessage is not mapped by any Domain entity or EF configuration. It is kept until the email outbox is decided.
     - Party kinds: Standard is 1 to MaxGuestsPerBooking (9 by default), FamilyParty is FamilyPartyMinGuests (10 by default)
       and up. Both limits are per location in LocationSetting. LargeParty is kept only so existing rows stay valid.
     - Deposits: LocationDepositRule holds the percentages per reservation kind and guest band.
@@ -28,8 +34,8 @@
     - NOT NULL rules: a text field the domain always fills is NOT NULL and holds an empty string when there is no value
       (restaurant phone, email, description and owner name; location phone and email; menu and order text; special requests;
       CreatedBy and UpdatedBy, which the context fills with 'system' when there is no user). Columns stay NULL only when
-      the domain can leave them unset: ApplicationUser.Phone (staff and admins), the Cashfree payment fields, the metrics
-      values, MenuCategoryId, and the optional ClientScriptError.Source and ApiCallMetric.Handler.
+      the domain can leave them unset: ApplicationUser.Phone (staff and admins), the Payment gateway fields, the metrics
+      values, and the optional ClientScriptError.Source and ApiCallMetric.Handler.
     - The 2026-12 upgrade scripts were folded into this file and removed. Run this on a new database only.
 
     IMPORTANT:
@@ -58,10 +64,11 @@ IF EXISTS
 BEGIN TRY
     BEGIN TRANSACTION;
 
-    /* Restaurant (Organization). Slug is the unique web address, for example spice-garden. */
+    /* Restaurant (Organization). Slug is the unique web address, for example spice-garden.
+       Cuisine and Amenity are enum lists stored as comma-separated text (EF value conversion). */
     CREATE TABLE dbo.Restaurant
     (
-        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Restaurant PRIMARY KEY,
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
         Name            NVARCHAR(100)  NOT NULL,
         Slug            NVARCHAR(60)   NOT NULL,
         OpensAt         TIME(7)        NOT NULL,
@@ -74,33 +81,30 @@ BEGIN TRY
         TaxPercent      DECIMAL(5,2)   NOT NULL,
         SystemAccessFee DECIMAL(18,2)  NOT NULL,
         TaxType         NVARCHAR(20)   NOT NULL,
-        Cuisines        NVARCHAR(300)  NOT NULL,
-        Amenities       NVARCHAR(500)  NOT NULL,
-        PaymentMethods  NVARCHAR(200)  NOT NULL,
-        CashfreeEnvironment                  NVARCHAR(20)   NOT NULL,
-        CashfreeSandboxAppId                 NVARCHAR(100)  NOT NULL,
-        CashfreeSandboxSecretKeyEncrypted    NVARCHAR(500)  NOT NULL,
-        CashfreeProductionAppId              NVARCHAR(100)  NOT NULL,
-        CashfreeProductionSecretKeyEncrypted NVARCHAR(500)  NOT NULL,
+        Cuisine         NVARCHAR(255)  NOT NULL,
+        Amenity         NVARCHAR(255)  NOT NULL,
+        SandboxEnvironment           NVARCHAR(100)  NOT NULL,
+        SandboxAppId                 NVARCHAR(100)  NOT NULL,
+        SandboxSecretKeyEncrypted    NVARCHAR(500)  NOT NULL,
+        ProductionEnvironment        NVARCHAR(100)  NOT NULL,
+        ProductionAppId              NVARCHAR(100)  NOT NULL,
+        ProductionSecretKeyEncrypted NVARCHAR(500)  NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_Restaurant PRIMARY KEY (Id),
         CONSTRAINT CK_Restaurant_Status CHECK (Status IN (N'Active', N'Inactive')),
         CONSTRAINT CK_Restaurant_TaxPercent CHECK (TaxPercent BETWEEN 0 AND 28),
-        CONSTRAINT CK_Restaurant_SystemAccessFee CHECK (SystemAccessFee BETWEEN 0 AND 500),
-        CONSTRAINT CK_Restaurant_CashfreeEnvironment CHECK (CashfreeEnvironment IN (N'sandbox', N'production')),
-        /* The environment in use must have its app id and secret key */
-        CONSTRAINT CK_Restaurant_CashfreeActiveKeys CHECK (
-            (CashfreeEnvironment = N'sandbox' AND CashfreeSandboxAppId IS NOT NULL AND CashfreeSandboxSecretKeyEncrypted IS NOT NULL)
-            OR (CashfreeEnvironment = N'production' AND CashfreeProductionAppId IS NOT NULL AND CashfreeProductionSecretKeyEncrypted IS NOT NULL))
+        CONSTRAINT CK_Restaurant_SystemAccessFee CHECK (SystemAccessFee BETWEEN 0 AND 500)
     );
     CREATE UNIQUE INDEX IX_Restaurant_Slug ON dbo.Restaurant (Slug);
 
     /* ApplicationUser (Identity). Customers and staff belong to a restaurant; admins do not. */
     CREATE TABLE dbo.ApplicationUser
     (
-        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ApplicationUser PRIMARY KEY,
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
         Email           NVARCHAR(254) NOT NULL,
         PasswordHash    NVARCHAR(500) NOT NULL,
         FirstName       NVARCHAR(100) NOT NULL,
@@ -109,17 +113,25 @@ BEGIN TRY
         CountryCode     NVARCHAR(2)   NOT NULL,
         Phone           NVARCHAR(15)  NULL,
         RestaurantId    BIGINT        NULL,
+        LocationId      BIGINT        NULL,
         IsActive        BIT           NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256) NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256) NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_ApplicationUser PRIMARY KEY (Id),
         CONSTRAINT FK_ApplicationUser_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
         CONSTRAINT CK_ApplicationUser_Role CHECK (Role IN (N'Customer', N'Staff', N'Manager', N'Admin')),
         CONSTRAINT CK_ApplicationUser_Restaurant CHECK
         (
             (Role = N'Admin' AND RestaurantId IS NULL)
             OR (Role <> N'Admin' AND RestaurantId IS NOT NULL)
+        ),
+        CONSTRAINT CK_ApplicationUser_Location CHECK
+        (
+            (Role IN (N'Staff', N'Manager') AND LocationId IS NOT NULL)
+            OR (Role IN (N'Customer', N'Admin') AND LocationId IS NULL)
         )
     );
     /* One account per email and per phone within a restaurant, so one address can book at two restaurants.
@@ -130,7 +142,7 @@ BEGIN TRY
     /* Location (branch of a restaurant). Address is owned: columns Street, City, State, Country, ZipCode. */
     CREATE TABLE dbo.Location
     (
-        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Location PRIMARY KEY,
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
         RestaurantId    BIGINT         NOT NULL,
         Name            NVARCHAR(100)  NOT NULL,
         Slug            NVARCHAR(60)   NOT NULL,
@@ -147,15 +159,21 @@ BEGIN TRY
         CreatedBy       NVARCHAR(256)  NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_Location PRIMARY KEY (Id),
         CONSTRAINT FK_Location_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
         CONSTRAINT UQ_Location_Restaurant_Slug UNIQUE (RestaurantId, Slug)
     );
+
+    /* The one location of a staff member or manager (added here because Location is created after ApplicationUser). */
+    ALTER TABLE dbo.ApplicationUser ADD CONSTRAINT FK_ApplicationUser_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id);
+    CREATE INDEX IX_ApplicationUser_LocationId ON dbo.ApplicationUser (LocationId);
 
     /* LocationSetting: booking settings of one location (one row per location, one-to-one with Location).
        The Domain checks that the limits fit together. The deposit rules are in LocationDepositRule. */
     CREATE TABLE dbo.LocationSetting
     (
-        Id                    BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationSetting PRIMARY KEY,
+        Id                    BIGINT IDENTITY(1,1) NOT NULL,
         LocationId            BIGINT        NOT NULL,
         MaxGuestsPerBooking   INT           NOT NULL,
         FamilyPartyMinGuests  INT           NOT NULL,
@@ -163,10 +181,16 @@ BEGIN TRY
         PrivateDiningMinSeats INT           NOT NULL,
         PrivateDiningMaxSeats INT           NOT NULL,
         MaxCombinedTables     INT           NOT NULL,
-        PrivateDiningMinimumFoodOrder DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationSetting_PrivateDiningMinimumFoodOrder DEFAULT (0),
-        ChangeCutoffHours     INT           NOT NULL CONSTRAINT DF_LocationSetting_ChangeCutoffHours DEFAULT 2,
-        DepositWindowMinutes  INT           NOT NULL CONSTRAINT DF_LocationSetting_DepositWindowMinutes DEFAULT 30,
-        MaxDepositRetries     INT           NOT NULL CONSTRAINT DF_LocationSetting_MaxDepositRetries DEFAULT 2,
+        PrivateDiningMinimumFoodOrder DECIMAL(18,2) NOT NULL DEFAULT (0),
+        ChangeCutoffHours     INT           NOT NULL DEFAULT 2,
+        DepositWindowMinutes  INT           NOT NULL DEFAULT 30,
+        MaxDepositRetries     INT           NOT NULL DEFAULT 2,
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_LocationSetting PRIMARY KEY (Id),
         CONSTRAINT FK_LocationSetting_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id) ON DELETE CASCADE,
         CONSTRAINT CK_LocationSetting_MaxGuests CHECK (MaxGuestsPerBooking >= 1),
         CONSTRAINT CK_LocationSetting_FamilyMin CHECK (FamilyPartyMinGuests >= 1),
@@ -182,7 +206,7 @@ BEGIN TRY
        The Domain checks that bands of one kind do not overlap and lie inside that kind's party range. */
     CREATE TABLE dbo.LocationDepositRule
     (
-        Id                    BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationDepositRule PRIMARY KEY,
+        Id                    BIGINT IDENTITY(1,1) NOT NULL,
         LocationSettingId     BIGINT        NOT NULL,
         Kind                  NVARCHAR(20)  NOT NULL,
         MinGuests             INT           NOT NULL,
@@ -190,6 +214,12 @@ BEGIN TRY
         BaseAmount            DECIMAL(18,2) NOT NULL,
         AdvancePercent        DECIMAL(5,2)  NOT NULL,
         CancellationPercent   DECIMAL(5,2)  NOT NULL,
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_LocationDepositRule PRIMARY KEY (Id),
         CONSTRAINT FK_LocationDepositRule_LocationSetting FOREIGN KEY (LocationSettingId) REFERENCES dbo.LocationSetting (Id) ON DELETE CASCADE,
         CONSTRAINT CK_LocationDepositRule_Kind CHECK (Kind IN (N'Standard', N'LargeParty', N'FamilyParty')),
         CONSTRAINT CK_LocationDepositRule_Guests CHECK (MinGuests >= 1 AND MaxGuests >= MinGuests),
@@ -201,76 +231,80 @@ BEGIN TRY
     /* LocationTableSize: the standard table sizes of a location's settings, one row per size. */
     CREATE TABLE dbo.LocationTableSize
     (
-        Id                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_LocationTableSize PRIMARY KEY,
+        Id                BIGINT IDENTITY(1,1) NOT NULL,
         LocationSettingId BIGINT NOT NULL,
         Seats             INT    NOT NULL,
-        MinimumFoodOrder  DECIMAL(18,2) NOT NULL CONSTRAINT DF_LocationTableSize_MinimumFoodOrder DEFAULT (0),
+        MinimumFoodOrder  DECIMAL(18,2) NOT NULL DEFAULT (0),
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_LocationTableSize PRIMARY KEY (Id),
         CONSTRAINT FK_LocationTableSize_LocationSetting FOREIGN KEY (LocationSettingId) REFERENCES dbo.LocationSetting (Id) ON DELETE CASCADE,
         CONSTRAINT CK_LocationTableSize_Seats CHECK (Seats >= 1),
         CONSTRAINT CK_LocationTableSize_Minimum CHECK (MinimumFoodOrder >= 0)
     );
     CREATE UNIQUE INDEX UX_LocationTableSize_Seats ON dbo.LocationTableSize (LocationSettingId, Seats);
 
-    /* Table (seats at one location). Labels are unique per location among active (not removed) tables. The seat range is per location (LocationSetting). */
+    /* Table (seats at one location). Labels are unique per location. The seat range is per location (LocationSetting). */
     CREATE TABLE dbo.[Table]
     (
-        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Table PRIMARY KEY,
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
         RestaurantId    BIGINT         NOT NULL,
         LocationId      BIGINT         NOT NULL,
         Label           NVARCHAR(20)   NOT NULL,
         Capacity        INT            NOT NULL,
-        IsPrivateDining BIT            NOT NULL CONSTRAINT DF_Table_IsPrivateDining DEFAULT (0),
-        Location        NVARCHAR(100)  NOT NULL,
+        IsPrivateDining BIT            NOT NULL DEFAULT (0),
         Status          NVARCHAR(20)   NOT NULL,
-        IsDeleted       BIT            NOT NULL,
-        DeletedAt       DATETIMEOFFSET NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_Table PRIMARY KEY (Id),
         CONSTRAINT FK_Table_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
         CONSTRAINT FK_Table_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
         CONSTRAINT CK_Table_Capacity CHECK (Capacity >= 1),
         CONSTRAINT CK_Table_Status CHECK (Status IN (N'Available', N'Occupied', N'OutOfService'))
     );
-    CREATE UNIQUE INDEX IX_Table_Location_Label ON dbo.[Table] (LocationId, Label) WHERE IsDeleted = 0;
+    CREATE UNIQUE INDEX IX_Table_Location_Label ON dbo.[Table] (LocationId, Label);
 
     /* MenuCategory (section of a menu, for example Starters). */
     CREATE TABLE dbo.MenuCategory
     (
-        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_MenuCategory PRIMARY KEY,
-        RestaurantId    BIGINT         NOT NULL,
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
         LocationId      BIGINT         NOT NULL,
         Name            NVARCHAR(50)   NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NOT NULL,
-        CONSTRAINT FK_MenuCategory_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_MenuCategory PRIMARY KEY (Id),
         CONSTRAINT FK_MenuCategory_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id)
     );
     CREATE UNIQUE INDEX IX_MenuCategory_Location_Name ON dbo.MenuCategory (LocationId, Name);
 
-    /* MenuItem (dish). Price is Money: Price_Amount and Price_Currency. */
+    /* MenuItem (dish, one row per location). Price is Money: Price_Amount and Price_Currency.
+       MenuCategoryId is optional: a dish without a category is listed under Other. */
     CREATE TABLE dbo.MenuItem
     (
-        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_MenuItem PRIMARY KEY,
-        RestaurantId    BIGINT         NOT NULL,
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
         LocationId      BIGINT         NOT NULL,
         MenuCategoryId  BIGINT         NULL,
         Name            NVARCHAR(100)  NOT NULL,
         Description     NVARCHAR(300)  NOT NULL,
-        Category        NVARCHAR(50)   NOT NULL,
         Price_Amount    DECIMAL(18,2)  NOT NULL,
         Price_Currency  NVARCHAR(3)    NOT NULL,
         ImageUrl        NVARCHAR(100)  NOT NULL,
         IsAvailable     BIT            NOT NULL,
-        DeletedAt       DATETIMEOFFSET NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NOT NULL,
-        CONSTRAINT FK_MenuItem_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_MenuItem PRIMARY KEY (Id),
         CONSTRAINT FK_MenuItem_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
         CONSTRAINT FK_MenuItem_MenuCategory FOREIGN KEY (MenuCategoryId) REFERENCES dbo.MenuCategory (Id),
         CONSTRAINT CK_MenuItem_Price CHECK (Price_Amount > 0 AND Price_Amount <= 100000)
@@ -280,7 +314,7 @@ BEGIN TRY
     /* Reservation (booking). Guest name, phone and email are read from ApplicationUser. */
     CREATE TABLE dbo.Reservation
     (
-        Id                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Reservation PRIMARY KEY,
+        Id                BIGINT IDENTITY(1,1) NOT NULL,
         Code              NVARCHAR(8)    NOT NULL,
         RestaurantId      BIGINT         NOT NULL,
         ApplicationUserId BIGINT         NOT NULL,
@@ -290,18 +324,20 @@ BEGIN TRY
         DurationMinutes   INT            NOT NULL,
         SpecialRequests   NVARCHAR(200)  NOT NULL,
         Status            NVARCHAR(40)   NOT NULL,
-        Kind              NVARCHAR(20)   NOT NULL CONSTRAINT DF_Reservation_Kind DEFAULT (N'Standard'),
-        DepositAmount     DECIMAL(18,2)  NOT NULL CONSTRAINT DF_Reservation_DepositAmount DEFAULT (0),
-        CancellationCharge DECIMAL(18,2) NOT NULL CONSTRAINT DF_Reservation_CancellationCharge DEFAULT (0),
-        MinimumFoodOrder   DECIMAL(18,2) NOT NULL CONSTRAINT DF_Reservation_MinimumFoodOrder DEFAULT (0),
-        ChangeCutoffHours  INT            NOT NULL CONSTRAINT DF_Reservation_ChangeCutoffHours DEFAULT 2,
-        DepositWindowMinutes INT          NOT NULL CONSTRAINT DF_Reservation_DepositWindowMinutes DEFAULT 30,
-        MaxDepositRetries  INT            NOT NULL CONSTRAINT DF_Reservation_MaxDepositRetries DEFAULT 2,
+        Kind              NVARCHAR(20)   NOT NULL DEFAULT (N'Standard'),
+        DepositAmount     DECIMAL(18,2)  NOT NULL DEFAULT (0),
+        CancellationCharge DECIMAL(18,2) NOT NULL DEFAULT (0),
+        MinimumFoodOrder   DECIMAL(18,2) NOT NULL DEFAULT (0),
+        ChangeCutoffHours  INT            NOT NULL DEFAULT 2,
+        DepositWindowMinutes INT          NOT NULL DEFAULT 30,
+        MaxDepositRetries  INT            NOT NULL DEFAULT 2,
         ClientRequestId   NVARCHAR(64)   NULL,
         CreatedDateTime   DATETIMEOFFSET NOT NULL,
         CreatedBy         NVARCHAR(256)  NOT NULL,
         UpdatedDateTime   DATETIMEOFFSET NOT NULL,
         UpdatedBy         NVARCHAR(256)  NOT NULL,
+        RowVersion        ROWVERSION     NOT NULL,
+        CONSTRAINT PK_Reservation PRIMARY KEY (Id),
         CONSTRAINT FK_Reservation_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
         CONSTRAINT FK_Reservation_ApplicationUser FOREIGN KEY (ApplicationUserId) REFERENCES dbo.ApplicationUser (Id),
         CONSTRAINT FK_Reservation_Table FOREIGN KEY (TableId) REFERENCES dbo.[Table] (Id),
@@ -321,9 +357,15 @@ BEGIN TRY
     /* ReservationTable: the tables a booking holds. A party can hold combined tables. TableId on Reservation is the main table. */
     CREATE TABLE dbo.ReservationTable
     (
-        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ReservationTable PRIMARY KEY,
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
         ReservationId   BIGINT NOT NULL,
         TableId         BIGINT NOT NULL,
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_ReservationTable PRIMARY KEY (Id),
         CONSTRAINT FK_ReservationTable_Reservation FOREIGN KEY (ReservationId) REFERENCES dbo.Reservation (Id) ON DELETE CASCADE,
         CONSTRAINT FK_ReservationTable_Table FOREIGN KEY (TableId) REFERENCES dbo.[Table] (Id)
     );
@@ -333,7 +375,7 @@ BEGIN TRY
     /* Orders (food order for one booking). OrderNo is created by OrderNumberHelper. */
     CREATE TABLE dbo.Orders
     (
-        Id              BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Orders PRIMARY KEY,
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
         ReservationId   BIGINT         NOT NULL,
         RestaurantId    BIGINT         NOT NULL,
         OrderNo         NVARCHAR(20)   NOT NULL,
@@ -343,55 +385,55 @@ BEGIN TRY
         CreatedBy       NVARCHAR(256)  NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_Orders PRIMARY KEY (Id),
         CONSTRAINT FK_Orders_Reservation FOREIGN KEY (ReservationId) REFERENCES dbo.Reservation (Id),
         CONSTRAINT FK_Orders_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
-        CONSTRAINT CK_Orders_Status CHECK (Status IN (N'Placed', N'Served', N'Cancelled'))
+        CONSTRAINT CK_Orders_Status CHECK (Status IN (N'Pending', N'Placed', N'Served', N'Cancelled'))
     );
     CREATE UNIQUE INDEX IX_Orders_OrderNo ON dbo.Orders (OrderNo);
     CREATE UNIQUE INDEX IX_Orders_PublicId ON dbo.Orders (PublicId);
     CREATE INDEX IX_Orders_ReservationId ON dbo.Orders (ReservationId);
     CREATE INDEX IX_Orders_Restaurant_CreatedDateTime ON dbo.Orders (RestaurantId, CreatedDateTime);
 
-    /* OrderItem (one dish in an order). Name, price and photo are copied at ordering time. */
+    /* OrderItem (one dish in an order). The price is copied at ordering time. The item limit is MaxQuantityPerItem in the Domain. */
     CREATE TABLE dbo.OrderItem
     (
-        Id                 BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_OrderItem PRIMARY KEY,
+        Id                 BIGINT IDENTITY(1,1) NOT NULL,
         OrderId            BIGINT         NOT NULL,
         MenuItemId         BIGINT         NOT NULL,
-        ItemName           NVARCHAR(100)  NOT NULL,
-        CategoryName       NVARCHAR(50)   NOT NULL,
         UnitPrice_Amount   DECIMAL(18,2)  NOT NULL,
         UnitPrice_Currency NVARCHAR(3)    NOT NULL,
         Quantity           INT            NOT NULL,
-        ImageUrl           NVARCHAR(100)  NOT NULL,
         CreatedDateTime    DATETIMEOFFSET NOT NULL,
         CreatedBy          NVARCHAR(256)  NOT NULL,
         UpdatedDateTime    DATETIMEOFFSET NOT NULL,
         UpdatedBy          NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_OrderItem PRIMARY KEY (Id),
         CONSTRAINT FK_OrderItem_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id),
         CONSTRAINT FK_OrderItem_MenuItem FOREIGN KEY (MenuItemId) REFERENCES dbo.MenuItem (Id),
         CONSTRAINT CK_OrderItem_UnitPrice CHECK (UnitPrice_Amount > 0),
-        CONSTRAINT CK_OrderItem_Quantity CHECK (Quantity BETWEEN 1 AND 20)
+        CONSTRAINT CK_OrderItem_Quantity CHECK (Quantity >= 1)
     );
     CREATE INDEX IX_OrderItem_OrderId ON dbo.OrderItem (OrderId);
 
-    /* Payment (one Cashfree attempt). A food payment has OrderId; a booking deposit has ReservationId and no order.
-       Amount is Money: Amount_Amount and Amount_Currency.
+    /* Payment (one Cashfree attempt). Every payment belongs to a booking (ReservationId).
+       A food payment also has OrderId. Amount is Money: Amount_Amount and Amount_Currency.
        AdvanceApplied: deposit used on a food payment. RefundedAmount: amount refunded so far. */
     CREATE TABLE dbo.Payment
     (
-        Id                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Payment PRIMARY KEY,
+        Id                BIGINT IDENTITY(1,1) NOT NULL,
         OrderId           BIGINT           NULL,
-        ReservationId     BIGINT           NULL,
+        ReservationId     BIGINT           NOT NULL,
         PublicId          UNIQUEIDENTIFIER NOT NULL,
         Amount_Amount     DECIMAL(18,2)    NOT NULL,
         Amount_Currency   NVARCHAR(3)      NOT NULL,
-        AdvanceApplied    DECIMAL(18,2)    NOT NULL CONSTRAINT DF_Payment_AdvanceApplied DEFAULT (0),
-        RefundedAmount    DECIMAL(18,2)    NOT NULL CONSTRAINT DF_Payment_RefundedAmount DEFAULT (0),
+        AdvanceApplied    DECIMAL(18,2)    NOT NULL DEFAULT (0),
+        RefundedAmount    DECIMAL(18,2)    NOT NULL DEFAULT (0),
         GatewayOrderId    NVARCHAR(100)    NOT NULL,
         PaymentSessionId  NVARCHAR(200)    NOT NULL,
         IdempotencyKey    NVARCHAR(64)     NOT NULL,
-        CustomerEmail     NVARCHAR(254)    NOT NULL,
         RefundId          NVARCHAR(100)    NULL,
         TransactionId     NVARCHAR(100)    NULL,
         GatewayEnvironment NVARCHAR(20)    NULL,
@@ -409,9 +451,10 @@ BEGIN TRY
         CreatedBy         NVARCHAR(256)    NOT NULL,
         UpdatedDateTime   DATETIMEOFFSET   NOT NULL,
         UpdatedBy         NVARCHAR(256)    NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_Payment PRIMARY KEY (Id),
         CONSTRAINT FK_Payment_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id),
         CONSTRAINT FK_Payment_Reservation FOREIGN KEY (ReservationId) REFERENCES dbo.Reservation (Id),
-        CONSTRAINT CK_Payment_Target CHECK (OrderId IS NOT NULL OR ReservationId IS NOT NULL),
         CONSTRAINT CK_Payment_GatewayEnvironment CHECK ((GatewayEnvironment IS NOT NULL AND GatewayEnvironment IN (N'sandbox', N'production'))
             OR (GatewayEnvironment IS NULL AND PaymentSessionId = N'booking-advance')),
         CONSTRAINT CK_Payment_Amount CHECK (Amount_Amount >= 0 AND (Amount_Amount > 0 OR AdvanceApplied > 0)),
@@ -429,15 +472,16 @@ BEGIN TRY
     /* OutboxMessage: emails waiting to be sent by the background job (see Email outbox) */
     CREATE TABLE dbo.OutboxMessage
     (
-        Id                  BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_OutboxMessage PRIMARY KEY,
+        Id                  BIGINT IDENTITY(1,1) NOT NULL,
         ToAddress           NVARCHAR(320)  NOT NULL,
         Subject             NVARCHAR(300)  NOT NULL,
         HtmlBody            NVARCHAR(MAX)  NOT NULL,
         CreatedDateTime     DATETIMEOFFSET NOT NULL,
         NextAttemptDateTime DATETIMEOFFSET NOT NULL,
         SentDateTime        DATETIMEOFFSET NULL,
-        Attempts            INT            NOT NULL CONSTRAINT DF_OutboxMessage_Attempts DEFAULT 0,
-        LastError           NVARCHAR(1000) NULL
+        Attempts            INT            NOT NULL DEFAULT 0,
+        LastError           NVARCHAR(1000) NULL,
+        CONSTRAINT PK_OutboxMessage PRIMARY KEY (Id)
     );
     CREATE INDEX IX_OutboxMessage_SentDateTime_NextAttemptDateTime
         ON dbo.OutboxMessage (SentDateTime, NextAttemptDateTime);
@@ -446,7 +490,7 @@ BEGIN TRY
     CREATE TABLE dbo.SecurityEvent
     (
         Id          BIGINT IDENTITY(1, 1) NOT NULL,
-        OccurredAt  DATETIMEOFFSET NOT NULL CONSTRAINT DF_SecurityEvent_OccurredAt DEFAULT SYSUTCDATETIME(),
+        OccurredAt  DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
         Kind        NVARCHAR(40)   NOT NULL,
         Points      INT            NOT NULL,
         IpAddress   NVARCHAR(45)   NOT NULL,

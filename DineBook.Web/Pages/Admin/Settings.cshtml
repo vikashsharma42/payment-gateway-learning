@@ -5,19 +5,26 @@
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
 }
 
-<header class="ad-page-head">
+<div class="dbk-page-top">
     <div>
-        <p class="ad-kicker">Platform administration</p>
-        <h1 class="ad-title">Settings</h1>
-        <p class="ad-muted">Read only. Change these values in configuration and restart the site.</p>
+        <h1 class="dbk-title">Settings</h1>
+        <p class="dbk-muted">Configure application settings. Read only: change values in configuration and restart the site.</p>
     </div>
-</header>
+</div>
 
-<section class="ad-panel">
-    <header class="ad-panel-head"><h2 class="ad-panel-title">Monitoring (real user monitoring)</h2></header>
-    <ul class="ad-list">
-        <li class="ad-list-item"><div class="ad-list-main"><span>Enabled</span></div><div class="ad-list-meta"><span class="ad-badge @(Model.Monitoring.Enabled ? "ad-badge--success" : "ad-badge--danger")">@(Model.Monitoring.Enabled ? "On" : "Off")</span></div></li>
-        <li class="ad-list-item"><div class="ad-list-main"><span>Sample rate</span></div><div class="ad-list-meta"><span class="ad-amount">@(Model.Monitoring.SampleRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))</span></div></li>
-        <li class="ad-list-item"><div class="ad-list-main"><span>Retention</span></div><div class="ad-list-meta"><span class="ad-amount">@Model.Monitoring.RetentionDays days</span></div></li>
-    </ul>
-</section>
+<div class="dbk-settings">
+    <nav class="dbk-settings-nav" aria-label="Settings sections">
+        <a href="#monitoring" class="dbk-settings-link is-active">@Icons.Svg("shield", 16) Monitoring</a>
+    </nav>
+
+    <section class="dbk-table-card dbk-settings-card" id="monitoring" aria-labelledby="monitoring-heading">
+        <header class="dbk-panel-head">
+            <h2 id="monitoring-heading" class="dbk-panel-title">Real user monitoring</h2>
+        </header>
+        <dl class="dbk-settings-list">
+            <div><dt>Enabled</dt><dd><span class="dbk-pill @(Model.Monitoring.Enabled ? "dbk-pill--success" : "dbk-pill--danger")">@(Model.Monitoring.Enabled ? "On" : "Off")</span></dd></div>
+            <div><dt>Sample rate</dt><dd>@(Model.Monitoring.SampleRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))</dd></div>
+            <div><dt>Retention</dt><dd>@Model.Monitoring.RetentionDays days</dd></div>
+        </dl>
+    </section>
+</div>

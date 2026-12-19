@@ -28,6 +28,8 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 ## Domain-driven design rules
 
 - Domain is the single source of truth for business rules.
+- Domain entities hold rules and invariants. Do not add a property or method to an entity only to read a related row or to avoid an `Include`. Load the relation in the query with `Include` / `ThenInclude`.
+- Never add a fallback value to a computed property to hide a relation that was not loaded. A missing load must show up as a missing value, not a plausible default.
 - Never duplicate business rules in Razor Pages, controllers, or infrastructure.
 - Keep Domain independent of EF Core, ASP.NET Core, and external services.
 - Application orchestrates use cases; Infrastructure implements interfaces.
@@ -41,6 +43,16 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 - Delete only after the developer replies with an explicit confirmation such as "ok" or "yes, delete". A question, a general instruction, or silence is not confirmation.
 - Prefer moving files to an archive folder (for example `wwwroot/img-archive/`) when the developer has not asked for permanent removal.
 - Record each confirmed deletion in `changelog.md`.
+
+## Data access rules
+
+- Load the related rows a query needs with `Include` and `ThenInclude`, in the query that uses them. Do not load them in a second query per row.
+- When one query includes two or more collections, add `AsSplitQuery()` to avoid one large join.
+- Load only the members the use case shows. For lists, read-only pages and reports, use `Select` into a DTO or an anonymous type with the members you need. Do not load whole entity graphs to show a few fields.
+- Filter, sort and page in the database (`Where`, `OrderBy`, `Skip`, `Take`), not in memory after loading everything.
+- Read-only queries use `AsNoTracking()`.
+- Do not include data the page does not use. Each `Include` costs a join or a query.
+- When you add or change an `Include` for a page, check the page reads only the members it loads, and that every member it reads is loaded.
 
 ## Database safety
 
@@ -78,6 +90,7 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 5. Check `git status` and `git diff --stat` first. Existing uncommitted changes belong to the user.
 6. Name the files you will change before changing them.
 7. Make the smallest change. No unrelated renames, reformatting, or line-ending changes.
+8. After each change, add an entry at the top of `docs/changelog.md` (newest first): date, what changed, what was verified and how, what is still open, and schema impact. Say plainly when something is not built or tested.
 8. Verify (see below), then update the docs the change affects.
 
 ## Build rule

@@ -33,7 +33,7 @@ namespace DineBook.Web.Pages.Admin
 
         public async Task OnGetAsync(CancellationToken ct)
         {
-            var customers = _db.Users.AsNoTracking().Where(u => u.Role == UserRole.Customer);
+            var customers = _db.ApplicationUsers.AsNoTracking().Where(u => u.Role == UserRole.Customer);
 
             Total = await customers.CountAsync(ct);
             Active = await customers.CountAsync(u => u.IsActive, ct);

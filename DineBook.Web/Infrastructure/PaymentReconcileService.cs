@@ -1,4 +1,5 @@
 using DineBook.Application.Services.Interface;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -15,11 +16,14 @@ namespace DineBook.Web.Infrastructure
 
         private readonly IServiceScopeFactory _scopes;
         private readonly ILogger<PaymentReconcileService> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly AdminAlerter _alerter = new();
 
-        public PaymentReconcileService(IServiceScopeFactory scopes, ILogger<PaymentReconcileService> logger)
+        public PaymentReconcileService(IServiceScopeFactory scopes, ILogger<PaymentReconcileService> logger, IConfiguration configuration)
         {
             _scopes = scopes;
             _logger = logger;
+            _configuration = configuration;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -38,7 +42,9 @@ namespace DineBook.Web.Infrastructure
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    _logger.LogError(ex, "Payment reconciliation run failed");
+                    using var alertScope = _scopes.CreateScope();
+                    await _alerter.AlertAsync(alertScope.ServiceProvider, _configuration, _logger, "Payment reconciliation run failed",
+                        ex.Message, stoppingToken);
                 }
 
                 await Task.Delay(Interval, stoppingToken);

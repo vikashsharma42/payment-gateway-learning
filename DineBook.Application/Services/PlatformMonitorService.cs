@@ -1,4 +1,4 @@
-using DineBook.Application.Paging;
+﻿using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -34,7 +34,7 @@ namespace DineBook.Application.Services
             var restaurants = await _db.Restaurants.GroupBy(_ => 1)
                 .Select(g => new { Total = g.Count(), Active = g.Sum(r => r.Status == RestaurantStatus.Active ? 1 : 0) })
                 .FirstOrDefaultAsync(ct);
-            var users = await _db.Users.GroupBy(_ => 1)
+            var users = await _db.ApplicationUsers.GroupBy(_ => 1)
                 .Select(g => new { Total = g.Count(), Customers = g.Sum(u => u.Role == UserRole.Customer ? 1 : 0) })
                 .FirstOrDefaultAsync(ct);
             var bookingsToday = await _db.Reservations.CountAsync(r => r.StartsAt >= dayStart && r.StartsAt < nextDay, ct);
@@ -62,7 +62,7 @@ namespace DineBook.Application.Services
         {
             return await _db.Orders.AsNoTracking()
                 .Include(o => o.Restaurant)
-                .Include(o => o.Items)
+                .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
                 .Include(o => o.Payments)
                 .OrderByDescending(o => o.CreatedDateTime)
                 .Take(ClampRows(take))
@@ -77,6 +77,9 @@ namespace DineBook.Application.Services
             _db.Payments.AsNoTracking()
                 .Include(p => p.Order)
                 .ThenInclude(o => o.Restaurant)
+                .Include(p => p.Order)
+                .ThenInclude(o => o.Reservation)
+                .ThenInclude(r => r.Customer)
                 .OrderByDescending(p => p.CreatedDateTime)
                 .ThenByDescending(p => p.Id)
                 .ToPagedAsync(page, pageSize, ct);
@@ -89,6 +92,31 @@ namespace DineBook.Application.Services
                 .OrderByDescending(p => p.CreatedDateTime)
                 .Take(ClampRows(take))
                 .ToListAsync(ct);
+        }
+
+        public async Task<IReadOnlyList<DailyRevenue>> GetDailyRevenueAsync(int days, CancellationToken ct = default)
+        {
+            var count = Math.Clamp(days, 1, 31);
+            var today = DateTime.UtcNow.Date;
+            var firstDay = today.AddDays(-(count - 1));
+            var since = new DateTimeOffset(firstDay, TimeSpan.Zero);
+
+            var paid = await _db.Payments.AsNoTracking()
+                .Where(p => p.Status == PaymentStatus.Paid && p.PaidDateTime != null && p.PaidDateTime >= since)
+                .Select(p => new { p.PaidDateTime, Amount = p.Amount.Amount })
+                .ToListAsync(ct);
+
+            var byDay = paid
+                .GroupBy(x => x.PaidDateTime!.Value.UtcDateTime.Date)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.Amount));
+
+            return Enumerable.Range(0, count)
+                .Select(i =>
+                {
+                    var day = firstDay.AddDays(i);
+                    return new DailyRevenue(day, byDay.TryGetValue(day, out var amount) ? amount : 0m);
+                })
+                .ToList();
         }
     }
 }

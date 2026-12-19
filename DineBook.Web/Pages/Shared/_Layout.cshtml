@@ -184,7 +184,7 @@
                     }
                     @if (CurrentUser.IsSignedIn(User))
                     {
-                        <button type="button" class="btn btn-link customer-signout" data-bs-toggle="modal" data-bs-target="#logout-modal">Sign out</button>
+                        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="btn btn-link customer-signout">Sign out</button></form>
                     }
                 </nav>
                 }
@@ -234,6 +234,15 @@
     <script src="~/js/phone-field.js" asp-append-version="true" defer></script>
     <script src="~/js/required-marks.js" asp-append-version="true" defer></script>
     <script src="~/js/sidebar-toggle.js" asp-append-version="true" defer></script>
+    @* Charts for the Admin and operations shells. Loaded here, outside <main>, so they are not re-run on every
+       boosted navigation, and they are present on any page of the shell that is reached without a full load. *@
+    @if (isAdminShell || isOpsShell)
+    {
+        <script src="~/lib/amcharts/index.js" asp-append-version="true" defer></script>
+        <script src="~/lib/amcharts/xy.js" asp-append-version="true" defer></script>
+        <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
+        <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
+    }
     @if (shellNav)
     {
         <script src="~/lib/htmx/htmx.min.js" asp-append-version="true" defer></script>
@@ -251,10 +260,6 @@
     else
     {
         @await RenderSectionAsync("Scripts", required: false)
-    }
-    @if (CurrentUser.IsSignedIn(User))
-    {
-        <partial name="_LogoutModal" />
     }
 </body>
 </html>

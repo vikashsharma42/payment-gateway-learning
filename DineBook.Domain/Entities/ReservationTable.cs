@@ -1,27 +1,33 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Validation;
+using System;
 
 namespace DineBook.Domain.Entities
 {
-    // One table held by a booking. A standard booking holds one table; a party may hold several combined tables.
-    // The booking's TableId is its first (main) table. Every held table, including the main one, has a row here.
-    public class ReservationTable : Entity
+    public class ReservationTable : Entity, IAuditableEntity
     {
-        // Required by EF Core
+        // Used by EF Core when it loads the row; values are set from the mapped columns
         private ReservationTable()
         {
         }
 
-        // Called by Reservation.HoldTables only
-        internal ReservationTable(Table table)
+        public ReservationTable(Table table)
         {
             DomainValidation<Table>.Ensure(table, nameof(table)).IsNotNull();
-            TableId = table.Id;
+            Table = table;
         }
 
-        public long ReservationId { get; internal set; }
+        public long ReservationId { get; private set; }
 
         public long TableId { get; private set; }
+
+        public DateTimeOffset CreatedDateTime { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTimeOffset UpdatedDateTime { get; set; }
+
+        public string UpdatedBy { get; set; }
 
         public virtual Reservation Reservation { get; private set; }
 

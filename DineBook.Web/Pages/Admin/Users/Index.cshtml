@@ -13,10 +13,10 @@
     </div>
 </div>
 
-<section class="ad-kpis" aria-label="User figures on this page">
-    <article class="ad-kpi ad-kpi--terracotta"><div><p class="ad-kpi-value">@Model.Users.Items.Count</p><p class="ad-kpi-label">On this page</p></div></article>
-    <article class="ad-kpi ad-kpi--amber"><div><p class="ad-kpi-value">@Model.Users.Items.Count(u => u.IsActive)</p><p class="ad-kpi-label">Active</p></div></article>
-    <article class="ad-kpi ad-kpi--sand"><div><p class="ad-kpi-value">@Model.Users.Items.Count(u => !u.IsActive)</p><p class="ad-kpi-label">Inactive</p></div></article>
+<section class="dbk-kpis" aria-label="User figures on this page">
+    <article class="dbk-kpi dbk-kpi--terracotta"><div><p class="dbk-kpi-value">@Model.Users.Items.Count</p><p class="dbk-kpi-label">On this page</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><div><p class="dbk-kpi-value">@Model.Users.Items.Count(u => u.IsActive)</p><p class="dbk-kpi-label">Active</p></div></article>
+    <article class="dbk-kpi dbk-kpi--sand"><div><p class="dbk-kpi-value">@Model.Users.Items.Count(u => !u.IsActive)</p><p class="dbk-kpi-label">Inactive</p></div></article>
 </section>
 
 <form method="get" class="d-flex gap-2 mb-3" role="search">
@@ -39,18 +39,18 @@
 }
 else
 {
-    <section class="ad-panel">
-    <ul class="ad-list">
+    <section class="dbk-panel">
+    <ul class="dbk-list">
         @foreach (var user in Model.Users.Items)
         {
-            <li class="ad-list-item">
-                <div class="ad-list-main">
-                    <span>@user.FullName</span>
-                    <span class="ad-muted">@user.Email · @Model.RestaurantNameFor(user)</span>
+            <li class="dbk-list-item">
+                <div class="dbk-list-main">
+                    <span>@($"{user.FirstName} {user.LastName}".Trim())</span>
+                    <span class="dbk-muted">@user.Email · @Model.RestaurantNameFor(user)</span>
                 </div>
-                <div class="ad-list-meta">
+                <div class="dbk-list-meta">
                     <span class="af-role" data-role="@user.Role">@user.Role</span>
-                    <span class="ad-badge @(user.IsActive ? "ad-badge--success" : "")">@(user.IsActive ? "Active" : "Inactive")</span>
+                    <span class="dbk-badge @(user.IsActive ? "dbk-badge--success" : "")">@(user.IsActive ? "Active" : "Inactive")</span>
                     <form method="post" asp-page-handler="SetActive" asp-route-search="@Model.Query.Search" asp-route-page="@Model.Query.Page" asp-route-pageSize="@Model.Query.PageSize" class="d-inline">
                         <input type="hidden" name="userId" value="@user.Id" />
                         <input type="hidden" name="active" value="@(!user.IsActive)" />
@@ -107,8 +107,16 @@ else
                         <select asp-for="Input.RestaurantId" asp-items="Model.RestaurantOptions" class="form-select">
                             <option value="">Select a restaurant (not required for Admin)</option>
                         </select>
-                        <div class="form-text">Staff and managers switch between this restaurant's locations after sign-in.</div>
                         <span asp-validation-for="Input.RestaurantId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.LocationId" class="form-label"></label>
+                        <select asp-for="Input.LocationId" asp-items="Model.LocationOptions" class="form-select">
+                            <option value="">Select a location (not required for Admin)</option>
+                        </select>
+                        <div class="form-text">Staff and managers work at this one location only.</div>
+                        <span asp-validation-for="Input.LocationId" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-1">

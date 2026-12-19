@@ -1,4 +1,4 @@
-using DineBook.Application.Paging;
+﻿using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using System.Threading;
@@ -49,5 +49,6 @@ namespace DineBook.Application.Services.Interface
         string Email,
         string Password,
         UserRole Role,
-        long? RestaurantId);
+        long? RestaurantId,
+        long? LocationId);
 }

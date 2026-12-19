@@ -5,7 +5,7 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
 using DineBook.Payments.Gateway;
-using DineBook.Web.Dtos;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -258,10 +258,10 @@ namespace DineBook.Web.Pages
                 return false;
 
             ReservationCode = Order.Reservation?.Code ?? string.Empty;
-            BookingLocationSlug = Order.Restaurant?.LocationSlugFor(Order.Reservation) ?? string.Empty;
+            BookingLocationSlug = Order.Reservation.Table?.Location?.Slug ?? string.Empty;
             RestaurantName = Order.Restaurant?.Name ?? string.Empty;
 
-            Bill = Order.BillFor(Order.Restaurant);
+            Bill = Order.CalculateBill();
             FoodMinimum = Order.Reservation.MinimumFoodOrder;
 
             Credit = await _payments.AdvanceCreditAsync(Order, ct);
@@ -276,6 +276,14 @@ namespace DineBook.Web.Pages
             return string.IsNullOrEmpty(ReservationCode)
                 ? RedirectToPage("/Restaurants/Index", new { slug = Slug })
                 : RedirectToPage("/Reservations/Details", new { slug = Slug, locationSlug = BookingLocationSlug, code = ReservationCode });
+        }
+
+        // The checkout form. The payer's email and phone come from the signed-in account, never from the form.
+        public class CheckoutDto
+        {
+            // One key per checkout form. A double submit or a "back" resubmit sends the same key,
+            // so the customer gets the same payment instead of a new one.
+            public string IdempotencyKey { get; set; } = string.Empty;
         }
     }
 
