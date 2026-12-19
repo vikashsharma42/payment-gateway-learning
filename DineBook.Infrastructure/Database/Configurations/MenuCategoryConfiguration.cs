@@ -10,11 +10,16 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(MenuCategory));
             builder.Property<byte[]>("RowVersion").IsRowVersion();
-            builder.Property(x => x.CreatedBy).IsRequired();
-            builder.Property(x => x.UpdatedBy).IsRequired();
 
-            // Names are unique within one location's menu
-            builder.HasIndex(x => new { x.LocationId, x.Name }).IsUnique();
+            // A category name is unique within its menu, so each menu can have its own Starters
+            builder.HasIndex(x => new { x.MenuId, x.Name }).IsUnique().HasFilter("[MenuId] IS NOT NULL");
+
+            // The menu and the category must belong to the same location
+            builder.HasAlternateKey(x => new { x.Id, x.LocationId });
+            builder.HasOne(x => x.Menu).WithMany(m => m.Categories)
+                .HasForeignKey(x => new { x.MenuId, x.LocationId })
+                .HasPrincipalKey(m => new { m.Id, m.LocationId })
+                .IsRequired(false);
         }
     }
 }

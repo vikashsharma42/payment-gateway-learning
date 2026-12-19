@@ -1,4 +1,4 @@
-﻿/*
+/*
     DineBook CREATE-ONLY schema script, matching the current Domain (DineBook.Domain)
     and the EF Core mapping (DineBook.Infrastructure/Database/Configurations).
 
@@ -19,7 +19,7 @@
     - Customer details for a booking come from ApplicationUser (Reservation.ApplicationUserId).
     - Each staff member and manager works at exactly one location (ApplicationUser.LocationId, required for those roles).
       Customers and admins have no location.
-    - A Payment belongs to a booking (ReservationId, required). Its customer is the booking's customer.
+    - A Payment belongs to exactly one of: a reservation (deposit, ReservationId) or an order (food, OrderId).
       A food payment also has an order (OrderId, optional).
       AdvanceApplied is the deposit used on a food payment; RefundedAmount is the amount refunded so far.
     - Restaurant payment settings are per environment: SandboxAppId, SandboxSecretKeyEncrypted, ProductionAppId and
@@ -271,7 +271,8 @@ BEGIN TRY
     CREATE UNIQUE INDEX IX_Table_Location_Label ON dbo.[Table] (LocationId, Label);
 
     /* MenuCategory (section of a menu, for example Starters). */
-    CREATE TABLE dbo.MenuCategory
+    /* Menu (Breakfast, Lunch, Dinner ...). Belongs to one location. */
+    CREATE TABLE dbo.Menu
     (
         Id              BIGINT IDENTITY(1,1) NOT NULL,
         LocationId      BIGINT         NOT NULL,
@@ -281,12 +282,31 @@ BEGIN TRY
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
         UpdatedBy       NVARCHAR(256)  NOT NULL,
         RowVersion      ROWVERSION     NOT NULL,
-        CONSTRAINT PK_MenuCategory PRIMARY KEY (Id),
-        CONSTRAINT FK_MenuCategory_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id)
+        CONSTRAINT PK_Menu PRIMARY KEY (Id),
+        CONSTRAINT UQ_Menu_Id_Location UNIQUE (Id, LocationId),
+        CONSTRAINT FK_Menu_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id)
     );
-    CREATE UNIQUE INDEX IX_MenuCategory_Location_Name ON dbo.MenuCategory (LocationId, Name);
+    CREATE UNIQUE INDEX IX_Menu_Location_Name ON dbo.Menu (LocationId, Name);
 
-    /* MenuItem (dish, one row per location). Price is Money: Price_Amount and Price_Currency.
+    CREATE TABLE dbo.MenuCategory
+    (
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
+        LocationId      BIGINT         NOT NULL,
+        MenuId          BIGINT         NULL,
+        Name            NVARCHAR(50)   NOT NULL,
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_MenuCategory PRIMARY KEY (Id),
+        CONSTRAINT UQ_MenuCategory_Id_Location UNIQUE (Id, LocationId),
+        CONSTRAINT FK_MenuCategory_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
+        CONSTRAINT FK_MenuCategory_Menu FOREIGN KEY (MenuId, LocationId) REFERENCES dbo.Menu (Id, LocationId)
+    );
+    CREATE UNIQUE INDEX IX_MenuCategory_Menu_Name ON dbo.MenuCategory (MenuId, Name) WHERE MenuId IS NOT NULL;
+
+    /* MenuItem (dish, one row per location). Price is Money: Amount and Currency.
        MenuCategoryId is optional: a dish without a category is listed under Other. */
     CREATE TABLE dbo.MenuItem
     (
@@ -295,10 +315,13 @@ BEGIN TRY
         MenuCategoryId  BIGINT         NULL,
         Name            NVARCHAR(100)  NOT NULL,
         Description     NVARCHAR(300)  NOT NULL,
-        Price_Amount    DECIMAL(18,2)  NOT NULL,
-        Price_Currency  NVARCHAR(3)    NOT NULL,
+        Amount          DECIMAL(18,2)  NOT NULL,
+        Currency        NVARCHAR(3)    NOT NULL,
         ImageUrl        NVARCHAR(100)  NOT NULL,
         IsAvailable     BIT            NOT NULL,
+        IsVegetarian    BIT            NOT NULL CONSTRAINT DF_MenuItem_IsVegetarian DEFAULT (0),
+        IsVegan         BIT            NOT NULL CONSTRAINT DF_MenuItem_IsVegan DEFAULT (0),
+        IsGlutenFree    BIT            NOT NULL CONSTRAINT DF_MenuItem_IsGlutenFree DEFAULT (0),
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
@@ -306,10 +329,89 @@ BEGIN TRY
         RowVersion      ROWVERSION     NOT NULL,
         CONSTRAINT PK_MenuItem PRIMARY KEY (Id),
         CONSTRAINT FK_MenuItem_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
-        CONSTRAINT FK_MenuItem_MenuCategory FOREIGN KEY (MenuCategoryId) REFERENCES dbo.MenuCategory (Id),
-        CONSTRAINT CK_MenuItem_Price CHECK (Price_Amount > 0 AND Price_Amount <= 100000)
+        CONSTRAINT FK_MenuItem_MenuCategory FOREIGN KEY (MenuCategoryId, LocationId) REFERENCES dbo.MenuCategory (Id, LocationId),
+        CONSTRAINT CK_MenuItem_Price CHECK (Amount > 0 AND Amount <= 100000),
+        CONSTRAINT CK_MenuItem_Dietary CHECK (IsVegan = 0 OR IsVegetarian = 1)
     );
     CREATE INDEX IX_MenuItem_Location_Available ON dbo.MenuItem (LocationId, IsAvailable);
+
+    /* MenuItemVariant: a size of a dish with its own price (Half, Full). */
+    CREATE TABLE dbo.MenuItemVariant
+    (
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
+        MenuItemId      BIGINT         NOT NULL,
+        Name            NVARCHAR(50)   NOT NULL,
+        Price_Amount    DECIMAL(18,2)  NOT NULL,
+        Price_Currency  NVARCHAR(3)    NOT NULL,
+        IsAvailable     BIT            NOT NULL,
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_MenuItemVariant PRIMARY KEY (Id),
+        CONSTRAINT FK_MenuItemVariant_MenuItem FOREIGN KEY (MenuItemId) REFERENCES dbo.MenuItem (Id),
+        CONSTRAINT CK_MenuItemVariant_Price CHECK (Price_Amount > 0)
+    );
+    CREATE UNIQUE INDEX IX_MenuItemVariant_MenuItem_Name ON dbo.MenuItemVariant (MenuItemId, Name);
+
+    /* MenuModifierGroup: a choice for a dish (toppings). The customer picks between MinSelect and MaxSelect options. */
+    CREATE TABLE dbo.MenuModifierGroup
+    (
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
+        MenuItemId      BIGINT         NOT NULL,
+        Name            NVARCHAR(50)   NOT NULL,
+        MinSelect       INT            NOT NULL,
+        MaxSelect       INT            NOT NULL,
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_MenuModifierGroup PRIMARY KEY (Id),
+        CONSTRAINT FK_MenuModifierGroup_MenuItem FOREIGN KEY (MenuItemId) REFERENCES dbo.MenuItem (Id),
+        CONSTRAINT CK_MenuModifierGroup_Selection CHECK (MinSelect >= 0 AND MaxSelect >= MinSelect AND MaxSelect >= 1)
+    );
+    CREATE UNIQUE INDEX IX_MenuModifierGroup_MenuItem_Name ON dbo.MenuModifierGroup (MenuItemId, Name);
+
+    /* MenuModifierOption: one option of a group, with its own price (zero allowed). */
+    CREATE TABLE dbo.MenuModifierOption
+    (
+        Id                     BIGINT IDENTITY(1,1) NOT NULL,
+        MenuModifierGroupId    BIGINT         NOT NULL,
+        Name                   NVARCHAR(50)   NOT NULL,
+        Price_Amount           DECIMAL(18,2)  NOT NULL,
+        Price_Currency         NVARCHAR(3)    NOT NULL,
+        CreatedDateTime        DATETIMEOFFSET NOT NULL,
+        CreatedBy              NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime        DATETIMEOFFSET NOT NULL,
+        UpdatedBy              NVARCHAR(256)  NOT NULL,
+        RowVersion             ROWVERSION     NOT NULL,
+        CONSTRAINT PK_MenuModifierOption PRIMARY KEY (Id),
+        CONSTRAINT FK_MenuModifierOption_Group FOREIGN KEY (MenuModifierGroupId) REFERENCES dbo.MenuModifierGroup (Id),
+        CONSTRAINT CK_MenuModifierOption_Price CHECK (Price_Amount >= 0)
+    );
+    CREATE UNIQUE INDEX IX_MenuModifierOption_Group_Name ON dbo.MenuModifierOption (MenuModifierGroupId, Name);
+
+    /* MenuItemAvailability: a day and a time window in which the dish can be ordered. */
+    CREATE TABLE dbo.MenuItemAvailability
+    (
+        Id              BIGINT IDENTITY(1,1) NOT NULL,
+        MenuItemId      BIGINT         NOT NULL,
+        Day             NVARCHAR(10)   NOT NULL,
+        StartTime       TIME(0)        NOT NULL,
+        EndTime         TIME(0)        NOT NULL,
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        RowVersion      ROWVERSION     NOT NULL,
+        CONSTRAINT PK_MenuItemAvailability PRIMARY KEY (Id),
+        CONSTRAINT FK_MenuItemAvailability_MenuItem FOREIGN KEY (MenuItemId) REFERENCES dbo.MenuItem (Id),
+        CONSTRAINT CK_MenuItemAvailability_Times CHECK (StartTime < EndTime),
+        CONSTRAINT CK_MenuItemAvailability_Day CHECK (Day IN (N'Sunday', N'Monday', N'Tuesday', N'Wednesday', N'Thursday', N'Friday', N'Saturday'))
+    );
+    CREATE INDEX IX_MenuItemAvailability_MenuItem_Day ON dbo.MenuItemAvailability (MenuItemId, Day);
 
     /* Reservation (booking). Guest name, phone and email are read from ApplicationUser. */
     CREATE TABLE dbo.Reservation
@@ -396,15 +498,36 @@ BEGIN TRY
     CREATE INDEX IX_Orders_ReservationId ON dbo.Orders (ReservationId);
     CREATE INDEX IX_Orders_Restaurant_CreatedDateTime ON dbo.Orders (RestaurantId, CreatedDateTime);
 
+    /* OrderStatusHistory: every status change of an order (Pending, Placed, Served, Cancelled). */
+    CREATE TABLE dbo.OrderStatusHistory
+    (
+        Id          BIGINT IDENTITY(1,1) NOT NULL,
+        OrderId     BIGINT         NOT NULL,
+        Status      NVARCHAR(20)   NOT NULL,
+        CreatedDateTime DATETIMEOFFSET NOT NULL,
+        CreatedBy       NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime DATETIMEOFFSET NOT NULL,
+        UpdatedBy       NVARCHAR(256)  NOT NULL,
+        CONSTRAINT PK_OrderStatusHistory PRIMARY KEY (Id),
+        CONSTRAINT FK_OrderStatusHistory_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id) ON DELETE CASCADE,
+        CONSTRAINT CK_OrderStatusHistory_Status CHECK (Status IN (N'Pending', N'Placed', N'Served', N'Cancelled'))
+    );
+    CREATE INDEX IX_OrderStatusHistory_OrderId_ChangedAt ON dbo.OrderStatusHistory (OrderId, ChangedAt);
+
     /* OrderItem (one dish in an order). The price is copied at ordering time. The item limit is MaxQuantityPerItem in the Domain. */
     CREATE TABLE dbo.OrderItem
     (
         Id                 BIGINT IDENTITY(1,1) NOT NULL,
         OrderId            BIGINT         NOT NULL,
         MenuItemId         BIGINT         NOT NULL,
-        UnitPrice_Amount   DECIMAL(18,2)  NOT NULL,
-        UnitPrice_Currency NVARCHAR(3)    NOT NULL,
+        Amount             DECIMAL(18,2)  NOT NULL,
+        Currency           NVARCHAR(3)    NOT NULL,
         Quantity           INT            NOT NULL,
+        ItemNameSnapshot      NVARCHAR(100)  NULL,
+        CategoryNameSnapshot  NVARCHAR(50)   NULL,
+        ImageUrlSnapshot      NVARCHAR(100)  NULL,
+        VariantNameSnapshot   NVARCHAR(50)   NULL,
+        SpecialInstructions   NVARCHAR(200)  NULL,
         CreatedDateTime    DATETIMEOFFSET NOT NULL,
         CreatedBy          NVARCHAR(256)  NOT NULL,
         UpdatedDateTime    DATETIMEOFFSET NOT NULL,
@@ -413,10 +536,24 @@ BEGIN TRY
         CONSTRAINT PK_OrderItem PRIMARY KEY (Id),
         CONSTRAINT FK_OrderItem_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id),
         CONSTRAINT FK_OrderItem_MenuItem FOREIGN KEY (MenuItemId) REFERENCES dbo.MenuItem (Id),
-        CONSTRAINT CK_OrderItem_UnitPrice CHECK (UnitPrice_Amount > 0),
+        CONSTRAINT CK_OrderItem_UnitPrice CHECK (Amount > 0),
         CONSTRAINT CK_OrderItem_Quantity CHECK (Quantity >= 1)
     );
     CREATE INDEX IX_OrderItem_OrderId ON dbo.OrderItem (OrderId);
+
+    /* OrderItemSelectedOption: the modifier options chosen for an order line, copied at ordering time. */
+    CREATE TABLE dbo.OrderItemSelectedOption
+    (
+        Id                BIGINT IDENTITY(1,1) NOT NULL,
+        OrderItemId       BIGINT         NOT NULL,
+        Name              NVARCHAR(50)   NOT NULL,
+        Amount      DECIMAL(18,2)  NOT NULL,
+        Currency    NVARCHAR(3)    NOT NULL,
+        CONSTRAINT PK_OrderItemSelectedOption PRIMARY KEY (Id),
+        CONSTRAINT FK_OrderItemSelectedOption_OrderItem FOREIGN KEY (OrderItemId) REFERENCES dbo.OrderItem (Id) ON DELETE CASCADE,
+        CONSTRAINT CK_OrderItemSelectedOption_Price CHECK (Amount >= 0)
+    );
+    CREATE INDEX IX_OrderItemSelectedOption_OrderItemId ON dbo.OrderItemSelectedOption (OrderItemId);
 
     /* Payment (one Cashfree attempt). Every payment belongs to a booking (ReservationId).
        A food payment also has OrderId. Amount is Money: Amount_Amount and Amount_Currency.
@@ -425,7 +562,8 @@ BEGIN TRY
     (
         Id                BIGINT IDENTITY(1,1) NOT NULL,
         OrderId           BIGINT           NULL,
-        ReservationId     BIGINT           NOT NULL,
+        Purpose           NVARCHAR(30)     NOT NULL,
+        ReservationId     BIGINT NOT NULL,
         PublicId          UNIQUEIDENTIFIER NOT NULL,
         Amount_Amount     DECIMAL(18,2)    NOT NULL,
         Amount_Currency   NVARCHAR(3)      NOT NULL,
@@ -461,30 +599,15 @@ BEGIN TRY
         CONSTRAINT CK_Payment_AdvanceApplied CHECK (AdvanceApplied >= 0),
         CONSTRAINT CK_Payment_RefundedAmount CHECK (RefundedAmount >= 0),
         CONSTRAINT CK_Payment_Status CHECK (Status IN (N'Pending', N'Paid', N'Failed', N'Refunded', N'RefundPending')),
-        CONSTRAINT CK_Payment_FailureReason CHECK (FailureReason IS NULL OR FailureReason IN (N'Declined', N'Abandoned', N'GatewayError', N'Cancelled'))
+        CONSTRAINT CK_Payment_FailureReason CHECK (FailureReason IS NULL OR FailureReason IN (N'Declined', N'Abandoned', N'GatewayError', N'Cancelled')),
+        CONSTRAINT CK_Payment_Purpose CHECK (Purpose IN (N'ReservationDeposit', N'FoodOrderPayment')),
+        CONSTRAINT CK_Payment_OneOwner CHECK ((Purpose = N'ReservationDeposit' AND ReservationId IS NOT NULL AND OrderId IS NULL) OR (Purpose = N'FoodOrderPayment' AND OrderId IS NOT NULL AND ReservationId IS NULL))
     );
     CREATE UNIQUE INDEX IX_Payment_GatewayOrderId ON dbo.Payment (GatewayOrderId);
     CREATE UNIQUE INDEX IX_Payment_IdempotencyKey ON dbo.Payment (IdempotencyKey) WHERE IdempotencyKey IS NOT NULL;
     CREATE INDEX IX_Payment_OrderId ON dbo.Payment (OrderId);
     CREATE INDEX IX_Payment_ReservationId ON dbo.Payment (ReservationId);
     CREATE INDEX IX_Payment_Status_CreatedDateTime ON dbo.Payment (Status, CreatedDateTime);
-
-    /* OutboxMessage: emails waiting to be sent by the background job (see Email outbox) */
-    CREATE TABLE dbo.OutboxMessage
-    (
-        Id                  BIGINT IDENTITY(1,1) NOT NULL,
-        ToAddress           NVARCHAR(320)  NOT NULL,
-        Subject             NVARCHAR(300)  NOT NULL,
-        HtmlBody            NVARCHAR(MAX)  NOT NULL,
-        CreatedDateTime     DATETIMEOFFSET NOT NULL,
-        NextAttemptDateTime DATETIMEOFFSET NOT NULL,
-        SentDateTime        DATETIMEOFFSET NULL,
-        Attempts            INT            NOT NULL DEFAULT 0,
-        LastError           NVARCHAR(1000) NULL,
-        CONSTRAINT PK_OutboxMessage PRIMARY KEY (Id)
-    );
-    CREATE INDEX IX_OutboxMessage_SentDateTime_NextAttemptDateTime
-        ON dbo.OutboxMessage (SentDateTime, NextAttemptDateTime);
 
     /* Security events: suspected attacks, failed sign-ins and refused requests (risk scoring and the admin security log) */
     CREATE TABLE dbo.SecurityEvent

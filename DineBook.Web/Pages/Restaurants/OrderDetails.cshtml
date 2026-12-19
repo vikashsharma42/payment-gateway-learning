@@ -204,11 +204,11 @@
         <section class="gp-card" aria-labelledby="bill-title">
             <h2 id="bill-title" class="gp-card-title">Bill summary</h2>
             <div class="bill-summary">
-                <div class="bill-row"><span>Subtotal</span><span>@Money.Inr(bill.Subtotal.Amount)</span></div>
-                <div class="bill-row"><span>@restaurant.TaxType (@restaurant.TaxPercent.ToString("0.##")%)</span><span>@Money.Inr(bill.Tax.Amount)</span></div>
-                @if (bill.AccessFee.Amount > 0m)
+                <div class="bill-row"><span>Subtotal</span><span>@Money.Inr(bill.subtotal.Amount)</span></div>
+                <div class="bill-row"><span>@restaurant.TaxType (@restaurant.TaxPercent.ToString("0.##")%)</span><span>@Money.Inr(bill.tax.Amount)</span></div>
+                @if (bill.accessFee.Amount > 0m)
                 {
-                    <div class="bill-row"><span>Other fees</span><span>@Money.Inr(bill.AccessFee.Amount)</span></div>
+                    <div class="bill-row"><span>Other fees</span><span>@Money.Inr(bill.accessFee.Amount)</span></div>
                 }
                 <div class="bill-row bill-total"><span>Total bill</span><span>@Money.Inr(bill.Total.Amount)</span></div>
                 @if (Model.Line is not null && Model.Line.AdvanceApplied > 0m)

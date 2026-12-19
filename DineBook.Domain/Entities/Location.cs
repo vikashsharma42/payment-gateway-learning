@@ -61,6 +61,9 @@ namespace DineBook.Domain.Entities
         private readonly List<Table> _tables = [];
         public virtual IReadOnlyCollection<Table> Tables => _tables.AsReadOnly();
 
+        private readonly List<Menu> _menus = [];
+        public virtual IReadOnlyCollection<Menu> Menus => _menus.AsReadOnly();
+
         private readonly List<MenuCategory> _menuCategories = [];
         public virtual IReadOnlyCollection<MenuCategory> MenuCategories => _menuCategories.AsReadOnly();
 
@@ -140,6 +143,13 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<Table>.Ensure(table).IsNotNull();
             _tables.Add(table);
+        }
+
+        public void AddMenu(Menu menu)
+        {
+            DomainValidation<Menu>.Ensure(menu).IsNotNull();
+            DomainValidation<bool>.Ensure(_menus.All(m => !string.Equals(m.Name, menu.Name, StringComparison.OrdinalIgnoreCase))).IsTrue("This location already has a menu with that name.");
+            _menus.Add(menu);
         }
 
         public void AddMenuCategory(MenuCategory menuCategory)

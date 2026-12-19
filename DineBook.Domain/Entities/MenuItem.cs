@@ -3,6 +3,7 @@ using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
@@ -41,6 +42,12 @@ namespace DineBook.Domain.Entities
 
         public bool IsAvailable { get; private set; }
 
+        public bool IsVegetarian { get; private set; }
+
+        public bool IsVegan { get; private set; }
+
+        public bool IsGlutenFree { get; private set; }
+
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -55,6 +62,15 @@ namespace DineBook.Domain.Entities
 
         private readonly List<OrderItem> _orderItems = [];
         public virtual IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
+
+        private readonly List<MenuItemVariant> _variants = [];
+        public virtual IReadOnlyCollection<MenuItemVariant> Variants => _variants.AsReadOnly();
+
+        private readonly List<MenuModifierGroup> _modifierGroups = [];
+        public virtual IReadOnlyCollection<MenuModifierGroup> ModifierGroups => _modifierGroups.AsReadOnly();
+
+        private readonly List<MenuItemAvailability> _availabilities = [];
+        public virtual IReadOnlyCollection<MenuItemAvailability> Availabilities => _availabilities.AsReadOnly();
 
         public void Update(string name, string description)
         {
@@ -90,6 +106,73 @@ namespace DineBook.Domain.Entities
         public void SetAvailability(bool available)
         {
             IsAvailable = available;
+        }
+
+        public void SetDietary(bool vegetarian, bool vegan, bool glutenFree)
+        {
+            DomainValidation<bool>.Ensure(!vegan || vegetarian).IsTrue("A vegan dish is also vegetarian.");
+
+            IsVegetarian = vegetarian;
+            IsVegan = vegan;
+            IsGlutenFree = glutenFree;
+        }
+
+        public void AddVariant(MenuItemVariant variant)
+        {
+            DomainValidation<MenuItemVariant>.Ensure(variant).IsNotNull();
+            DomainValidation<bool>.Ensure(_variants.All(v => !string.Equals(v.Name, variant.Name, StringComparison.OrdinalIgnoreCase))).IsTrue("This dish already has a size with that name.");
+            _variants.Add(variant);
+        }
+
+        public void AddModifierGroup(MenuModifierGroup group)
+        {
+            DomainValidation<MenuModifierGroup>.Ensure(group).IsNotNull();
+            DomainValidation<bool>.Ensure(_modifierGroups.All(g => !string.Equals(g.Name, group.Name, StringComparison.OrdinalIgnoreCase)))
+                .IsTrue("This dish already has a choice with that name.");
+            _modifierGroups.Add(group);
+        }
+
+        public void AddAvailability(MenuItemAvailability availability)
+        {
+            DomainValidation<MenuItemAvailability>.Ensure(availability).IsNotNull();
+            _availabilities.Add(availability);
+        }
+
+        // With no availability windows the dish is served at all times
+        public bool IsAvailableAt(DateTime nowLocal)
+        {
+            if (_availabilities.Count == 0)
+                return true;
+
+            var time = TimeOnly.FromDateTime(nowLocal);
+            return _availabilities.Any(a => a.Covers(nowLocal.DayOfWeek, time));
+        }
+
+        // The rules for ordering this dish: it is available, the size is valid, and every choice is within its limits
+        public void EnsureCanOrder(DateTime nowLocal, MenuItemVariant variant, IReadOnlyList<MenuModifierOption> options)
+        {
+            DomainValidation<bool>.Ensure(IsAvailable).IsTrue($"{Name} is not available right now.");
+            DomainValidation<bool>.Ensure(IsAvailableAt(nowLocal)).IsTrue($"{Name} is not served at this time.");
+
+            if (_variants.Count > 0)
+            {
+                DomainValidation<bool>.Ensure(variant is not null && _variants.Contains(variant)).IsTrue($"Choose a size for {Name}.");
+                DomainValidation<bool>.Ensure(variant.IsAvailable).IsTrue($"{Name} ({variant.Name}) is not available right now.");
+            }
+            else
+            {
+                DomainValidation<bool>.Ensure(variant is null).IsTrue($"{Name} has no sizes.");
+            }
+
+            var chosen = options ?? Array.Empty<MenuModifierOption>();
+            foreach (var group in _modifierGroups)
+            {
+                var count = chosen.Count(group.Contains);
+                DomainValidation<bool>.Ensure(count >= group.MinSelect && count <= group.MaxSelect)
+                    .IsTrue($"Choose between {group.MinSelect} and {group.MaxSelect} options for {group.Name}.");
+            }
+            DomainValidation<bool>.Ensure(chosen.All(o => _modifierGroups.Any(g => g.Contains(o))))
+                .IsTrue("A selected option does not belong to this dish.");
         }
 
         public void AddOrderItem(OrderItem orderItem)

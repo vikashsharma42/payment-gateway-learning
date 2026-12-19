@@ -368,3 +368,47 @@ Task 64: restore Scripts section on Admin/Reports (chart was blank).
 Task 23: admin charts and paging across pages. Payments trend uses whole-platform daily revenue; Orders paged with _Pager and database status counts; admin-charts.js binds once and waits for amCharts; chart libraries loaded once in _Layout for Admin and ops shells (per-page copies removed from six pages). Built: No. Tested: No. Verified by reading code only.
 Task 24: dashboard revenue panel forced to position static (workaround; root rule not found). Built: No. Tested: No.
 Task 65: agent rules (Data access rules, Include instead of domain helpers) and docs updated to the current code: database.md rewritten, architecture, api, security, codingrules, prd and testing corrected. Schema script: LocationId on ApplicationUser, MenuCategory.RestaurantId removed, MenuItem category optional, Payment.CustomerId removed. Built: No (no .NET SDK). Tested: No.
+
+Task 11: menu hierarchy, dish sizes, modifiers and availability; order line snapshots; order status history; payment purpose;
+        idempotent payment receipts; category-to-menu location check; composite keys for the menu chain.
+        Counts are against the upload payment-gateway-learning_a872f0.zip (cumulative for this task, including the Money column rename).
+        Files added: 14 (Domain 8: Menu, MenuItemVariant, MenuModifierGroup, MenuModifierOption, MenuItemAvailability, OrderStatusHistory,
+          Enums/PaymentPurpose, ValueObjects/OrderItemOption; Infrastructure 6: MenuConfiguration, MenuItemVariantConfiguration,
+          MenuModifierGroupConfiguration, MenuModifierOptionConfiguration, MenuItemAvailabilityConfiguration, OrderStatusHistoryConfiguration).
+        Files modified: 17 (Domain 7: Location, MenuCategory, MenuItem, OrderItem, Orders, Payment, Reservation; Application 2: PaymentService,
+          FoodOrderService; Infrastructure 7: ApplicationDbContext, MenuCategoryConfiguration, MenuItemConfiguration, OrderItemsConfiguration,
+          PaymentConfiguration, ValueObjectMappings, DB-Schema/ddd-domain-migration.sql; docs/database.md 1).
+        Files deleted: 0.
+        Entity counts (Domain entity files): 18 -> 24. EF configurations: 19 -> 25. DbSets: 15 -> 21. SQL tables: 19 -> 26.
+        Entity changes: added Menu, MenuItemVariant, MenuModifierGroup, MenuModifierOption, MenuItemAvailability, OrderStatusHistory.
+          MenuItem gained IsVegetarian, IsVegan, IsGlutenFree and the variant, modifier group and availability collections.
+          OrderItem gained ItemNameSnapshot, CategoryNameSnapshot, ImageUrlSnapshot, VariantNameSnapshot, SpecialInstructions and SelectedOptions.
+          Payment gained Purpose; ReservationId is now optional (long?). MenuCategory gained MenuId and Menu.
+        Relationship changes: Location -> Menu -> MenuCategory (optional menu, composite key with LocationId so both belong to one location);
+          MenuCategory -> MenuItem (composite key with LocationId); MenuItem -> MenuItemVariant, MenuModifierGroup, MenuItemAvailability;
+          MenuModifierGroup -> MenuModifierOption; OrderItem -> OrderItemSelectedOption (owned); Orders -> OrderStatusHistory.
+          A category name is unique within its menu (filtered index), replacing the unique name per location.
+          Payment: exactly one owner, an order (food) or a reservation (deposit), enforced by CHECK CK_Payment_OneOwner.
+        Configuration changes: MenuCategory alternate key (Id, LocationId) and composite FK to Menu; MenuItem composite FK to MenuCategory;
+          owned Money columns for variant, option and selected-option prices (Price_Amount, Price_Currency); OrderStatus, DayOfWeek and
+          PaymentPurpose stored as strings; CHECK constraints for group selection, availability times and dietary flags.
+        Breaking changes:
+          - Payment constructors take a PaymentPurpose as the first argument. Reservation.AddPayment refuses food payments;
+            Orders.AddPayment refuses deposits.
+          - OrderItem.UpdatePrice is refused once a line has a snapshot. FoodOrderService now calls TakeSnapshot, so a dish that has
+            sizes or required choices cannot be ordered until those choices are part of the order request.
+          - MenuCategory names are unique per menu, not per location.
+          - Orders status changes go through one rule set (Pending to Placed or Cancelled; Placed to Served or Cancelled) and are recorded.
+        Build: DineBook.Domain on .NET 10 (target changed in a copy): Build succeeded, 0 errors, 0 warnings.
+          Application, Infrastructure, Email, Payments: compiled with the C# compiler against the new Domain; 0 errors in resolved code.
+          Remaining errors are missing NuGet package types (no package feed in the agent environment). Web and Pdf not compiled.
+        Tests: no test project exists in the solution. No tests were written or run.
+        Remaining issues:
+          - The SQL script was not run against SQL Server (no database in the agent environment). Check constraints and the owned
+            OrderItemSelectedOption mapping are unverified.
+          - Email idempotency: the webhook path sends the receipt only when MarkAsPaid changes the payment. The order path already
+            claims the payment once (TryClaimPaidAsync); not re-verified by running.
+          - Tenant composite keys cover the menu chain only. Location, Table, Reservation and Orders still use single-column keys.
+          - No size or option selection in the food-order request, so dishes with sizes or required choices cannot be ordered yet.
+          - OrderStatus lacks Preparing and Completed, which the specification lists. Decision pending.
+          - Allergen tracking not added (dietary flags only). Identity memberships (Phase 3) not implemented, as specified.

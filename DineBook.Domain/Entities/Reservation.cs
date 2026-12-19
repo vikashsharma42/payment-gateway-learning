@@ -213,6 +213,7 @@ namespace DineBook.Domain.Entities
         public void AddPayment(Payment payment)
         {
             DomainValidation<Payment>.Ensure(payment).IsNotNull();
+            payment.AttachToReservation();
             _payments.Add(payment);
         }
 

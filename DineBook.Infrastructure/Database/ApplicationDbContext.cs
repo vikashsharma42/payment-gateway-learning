@@ -29,6 +29,18 @@ namespace DineBook.Infrastructure.Database
 
         public DbSet<MenuItem> MenuItems { get; set; }
 
+        public DbSet<Menu> Menus { get; set; }
+
+        public DbSet<MenuItemVariant> MenuItemVariants { get; set; }
+
+        public DbSet<MenuModifierGroup> MenuModifierGroups { get; set; }
+
+        public DbSet<MenuModifierOption> MenuModifierOptions { get; set; }
+
+        public DbSet<MenuItemAvailability> MenuItemAvailabilities { get; set; }
+
+        public DbSet<OrderStatusHistory> OrderStatusHistories { get; set; }
+
         // Food ordering
         public DbSet<Orders> Orders { get; set; }
 

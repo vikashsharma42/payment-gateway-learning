@@ -112,9 +112,9 @@
             </div>
 
             <div class="ck-totals">
-                <div class="ck-row"><span>Food subtotal</span><span>@Money.Inr(Model.Bill.Subtotal.Amount)</span></div>
-                <div class="ck-row"><span>Tax (@Model.Order.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%)</span><span>@Money.Inr(Model.Bill.Tax.Amount)</span></div>
-                <div class="ck-row"><span>System access fee</span><span>@Money.Inr(Model.Bill.AccessFee.Amount)</span></div>
+                <div class="ck-row"><span>Food subtotal</span><span>@Money.Inr(Model.Bill.subtotal.Amount)</span></div>
+                <div class="ck-row"><span>Tax (@Model.Order.Restaurant.TaxPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%)</span><span>@Money.Inr(Model.Bill.tax.Amount)</span></div>
+                <div class="ck-row"><span>System access fee</span><span>@Money.Inr(Model.Bill.accessFee.Amount)</span></div>
                 <div class="ck-row ck-row-strong"><span>Order total</span><span>@Money.Inr(Model.Bill.Total.Amount)</span></div>
 
                 @if (Model.Credit > 0)

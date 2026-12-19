@@ -8,11 +8,6 @@ namespace DineBook.Domain.ValueObjects
     {
         public const string DefaultCurrency = "INR";
 
-        // Used by EF Core when it loads the row; values are set from the mapped columns
-        private Money()
-        {
-        }
-
         public Money(decimal amount, string currency)
         {
             DomainValidation<decimal>.Ensure(amount).IsGreaterThanOrEqualTo(0m, "Amount cannot be negative.");

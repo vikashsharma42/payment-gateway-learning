@@ -286,7 +286,7 @@ namespace DineBook.Application.Services
 
             // The row is saved BEFORE Cashfree hears about the order, so no order can exist without a row
             var gatewayOrderId = $"dep_{Guid.NewGuid():N}";
-            var payment = new Payment(gatewayOrderId, string.Empty, key);
+            var payment = new Payment(PaymentPurpose.ReservationDeposit, gatewayOrderId, string.Empty, key);
             payment.UpdateAmount(new Money(reservation.DepositAmount, Money.DefaultCurrency));
             reservation.AddPayment(payment);
             payment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(reservation.RestaurantId, ct));
@@ -500,7 +500,7 @@ namespace DineBook.Application.Services
                 var due = order.IsPaid ? 0m : Math.Max(0m, total - credit);
 
                 lines.Add(new ReservationOrderBill(
-                    order.PublicId, order.Id, bill.Subtotal.Amount, bill.Tax.Amount, bill.AccessFee.Amount,
+                    order.PublicId, order.Id, bill.subtotal.Amount, bill.tax.Amount, bill.accessFee.Amount,
                     total, credit, paidOnline, due, order.IsPaid));
             }
 
@@ -574,11 +574,10 @@ namespace DineBook.Application.Services
                 throw new DomainException("The booking advance doesn't cover this whole order. Please pay the remaining amount.");
 
             var key = Guid.NewGuid().ToString("N");
-            var payment = new Payment($"adv_{key}", "booking-advance", $"idem_{key}", credit);
+            var payment = new Payment(PaymentPurpose.FoodOrderPayment, $"adv_{key}", "booking-advance", $"idem_{key}", credit);
             payment.UpdateAmount(new Money(0m, Money.DefaultCurrency));
 
             order.AddPayment(payment);
-            order.Reservation.AddPayment(payment);
             payment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
             _db.Payments.Add(payment);
             payment.MarkAsPaid();
@@ -919,10 +918,9 @@ namespace DineBook.Application.Services
             {
                 // The row is saved BEFORE Cashfree hears about the order (see AttachGatewaySessionAsync)
                 var cashfreeOrderId = $"cust_{Guid.NewGuid():N}";
-                var duePayment = new Payment(cashfreeOrderId, string.Empty, key, credit);
+                var duePayment = new Payment(PaymentPurpose.FoodOrderPayment, cashfreeOrderId, string.Empty, key, credit);
                 duePayment.UpdateAmount(due);
                 order.AddPayment(duePayment);
-                order.Reservation.AddPayment(duePayment);
                 duePayment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
                 _db.Payments.Add(duePayment);
                 await _db.SaveChangesAsync(ct);
@@ -937,10 +935,9 @@ namespace DineBook.Application.Services
             }
 
             // The booking advance covers the whole order: nothing is sent to the gateway
-            var advancePayment = new Payment($"adv_{Guid.NewGuid():N}", "booking-advance", key, credit);
+            var advancePayment = new Payment(PaymentPurpose.FoodOrderPayment, $"adv_{Guid.NewGuid():N}", "booking-advance", key, credit);
             advancePayment.UpdateAmount(due);
             order.AddPayment(advancePayment);
-            order.Reservation.AddPayment(advancePayment);
             advancePayment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
             _db.Payments.Add(advancePayment);
             await _db.SaveChangesAsync(ct);
@@ -1291,13 +1288,17 @@ namespace DineBook.Application.Services
             // Reload it (now Paid, with the new row version), then raise the event. Saving the old entity would match no row
             // and throw DbUpdateConcurrencyException.
             await _db.Entry(payment).ReloadAsync(ct);
-            payment.MarkAsPaid();
+            // A repeated webhook finds the payment already paid: nothing is sent twice
+            var justPaid = payment.MarkAsPaid();
             await ApplyGatewayDetailsAsync(payment, paid, ct);
             await _db.SaveChangesAsync(ct);
-            await SendEmailAsync(new PaymentReceivedEmailModel((await CustomerEmailAsync(payment, ct)), payment.GatewayOrderId, payment.Amount.Amount), ct);
-            _logger.LogInformation("Payment {GatewayOrderId} marked paid", gatewayOrderId);
+            if (justPaid)
+            {
+                await SendEmailAsync(new PaymentReceivedEmailModel((await CustomerEmailAsync(payment, ct)), payment.GatewayOrderId, payment.Amount.Amount), ct);
+                _logger.LogInformation("Payment {GatewayOrderId} marked paid", gatewayOrderId);
+            }
 
-            await ConfirmPaidDepositAsync(payment, justPaid: true, ct);
+            await ConfirmPaidDepositAsync(payment, justPaid: justPaid, ct);
             return true;
         }
 
