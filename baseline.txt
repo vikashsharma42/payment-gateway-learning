@@ -412,3 +412,9 @@ Task 11: menu hierarchy, dish sizes, modifiers and availability; order line snap
           - No size or option selection in the food-order request, so dishes with sizes or required choices cannot be ordered yet.
           - OrderStatus lacks Preparing and Completed, which the specification lists. Decision pending.
           - Allergen tracking not added (dietary flags only). Identity memberships (Phase 3) not implemented, as specified.
+Task 28: RestaurantMembership and MenuItemDietaryTag entities, configurations, DbSets and tables (create script and new ddd-membership-dietary-alter.sql). Existing columns and app behaviour unchanged.
+        Built: No (no .NET SDK in the agent environment; IST after 19:00). Verified by code reading only.
+Task 29: MenuItemDietaryTag table, entity, configuration and DbSet removed (approved). Dietary flags stay on MenuItem. ALTER script now only adds RestaurantMembership.
+        Built: No (no .NET SDK in the agent environment; IST after 19:00). Verified by code reading and grep only.
+Task 30: docs updated (database.md relationships and diagram link, testing.md membership ALTER step, updated relationship SVG added to docs/).
+        Built: No. Documentation only.

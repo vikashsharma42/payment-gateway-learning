@@ -12,6 +12,9 @@ namespace DineBook.Infrastructure.Database
         // Identity and sessions
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
 
+        // A user's role at each restaurant they belong to
+        public DbSet<RestaurantMembership> RestaurantMemberships { get; set; }
+
         // Restaurants, tables and reservations
         public DbSet<Restaurant> Restaurants { get; set; }
 

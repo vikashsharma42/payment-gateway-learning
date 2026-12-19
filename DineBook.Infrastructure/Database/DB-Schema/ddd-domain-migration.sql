@@ -2,10 +2,11 @@
     DineBook CREATE-ONLY schema script, matching the current Domain (DineBook.Domain)
     and the EF Core mapping (DineBook.Infrastructure/Database/Configurations).
 
-    Tables (19, including the performance and security logs):
-      ApplicationUser, Restaurant, Location, LocationSetting, LocationTableSize, LocationDepositRule, Table,
-      MenuCategory, MenuItem, Reservation, ReservationTable, Orders, OrderItem, Payment, SecurityEvent,
-      PageViewMetric, ApiCallMetric, ClientScriptError, OutboxMessage
+    Tables (26):
+      ApplicationUser, RestaurantMembership, Restaurant, Location, LocationSetting, LocationTableSize, LocationDepositRule,
+      Table, Menu, MenuCategory, MenuItem, MenuItemVariant, MenuModifierGroup, MenuModifierOption, MenuItemAvailability,
+      Reservation, ReservationTable, Orders, OrderStatusHistory, OrderItem, OrderItemSelectedOption, Payment,
+      SecurityEvent, PageViewMetric, ApiCallMetric, ClientScriptError
 
     Mapping notes:
     - Address (Location) and Money (MenuItem.Price, OrderItem.UnitPrice, Payment.Amount)
@@ -25,6 +26,9 @@
     - Restaurant payment settings are per environment: SandboxAppId, SandboxSecretKeyEncrypted, ProductionAppId and
       ProductionSecretKeyEncrypted, with SandboxEnvironment and ProductionEnvironment naming the environment.
     - OutboxMessage is not mapped by any Domain entity or EF configuration. It is kept until the email outbox is decided.
+    - RestaurantMembership: one row per user per restaurant (Customer, Staff or Manager). Admins have none.
+      It is new and is not yet read by sign-in; ApplicationUser.RestaurantId, LocationId and Role are still authoritative.
+    - Dietary flags (MenuItem.IsVegetarian, IsVegan, IsGlutenFree) are MenuItem columns. No separate table.
     - Party kinds: Standard is 1 to MaxGuestsPerBooking (9 by default), FamilyParty is FamilyPartyMinGuests (10 by default)
       and up. Both limits are per location in LocationSetting. LargeParty is kept only so existing rows stay valid.
     - Deposits: LocationDepositRule holds the percentages per reservation kind and guest band.
@@ -57,7 +61,8 @@ IF EXISTS
     SELECT 1 FROM sys.tables
     WHERE schema_id = SCHEMA_ID(N'dbo')
       AND name IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
-                   N'LocationSetting', N'LocationTableSize', N'LocationDepositRule', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent')
+                   N'LocationSetting', N'LocationTableSize', N'LocationDepositRule', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent',
+                   N'RestaurantMembership')
 )
     THROW 51002, 'One or more DineBook tables already exist. Do not rerun this script on a partly created schema.', 1;
 
@@ -412,6 +417,26 @@ BEGIN TRY
         CONSTRAINT CK_MenuItemAvailability_Day CHECK (Day IN (N'Sunday', N'Monday', N'Tuesday', N'Wednesday', N'Thursday', N'Friday', N'Saturday'))
     );
     CREATE INDEX IX_MenuItemAvailability_MenuItem_Day ON dbo.MenuItemAvailability (MenuItemId, Day);
+
+    /* RestaurantMembership: a user's role at one restaurant. Admins have no membership (see the check). */
+    CREATE TABLE dbo.RestaurantMembership
+    (
+        Id                BIGINT IDENTITY(1,1) NOT NULL,
+        ApplicationUserId BIGINT         NOT NULL,
+        RestaurantId      BIGINT         NOT NULL,
+        Role              NVARCHAR(20)   NOT NULL,
+        CreatedDateTime   DATETIMEOFFSET NOT NULL,
+        CreatedBy         NVARCHAR(256)  NOT NULL,
+        UpdatedDateTime   DATETIMEOFFSET NOT NULL,
+        UpdatedBy         NVARCHAR(256)  NOT NULL,
+        RowVersion        ROWVERSION     NOT NULL,
+        CONSTRAINT PK_RestaurantMembership PRIMARY KEY (Id),
+        CONSTRAINT FK_RestaurantMembership_ApplicationUser FOREIGN KEY (ApplicationUserId) REFERENCES dbo.ApplicationUser (Id),
+        CONSTRAINT FK_RestaurantMembership_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
+        CONSTRAINT CK_RestaurantMembership_Role CHECK (Role IN (N'Customer', N'Staff', N'Manager'))
+    );
+    CREATE UNIQUE INDEX IX_RestaurantMembership_User_Restaurant ON dbo.RestaurantMembership (ApplicationUserId, RestaurantId);
+    CREATE INDEX IX_RestaurantMembership_Restaurant ON dbo.RestaurantMembership (RestaurantId);
 
     /* Reservation (booking). Guest name, phone and email are read from ApplicationUser. */
     CREATE TABLE dbo.Reservation

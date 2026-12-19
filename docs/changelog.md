@@ -2,6 +2,34 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Docs updated for the membership table and the removed dietary table (2026-12-19)
+
+- **Built:** No. **Tested:** No. Documentation only. No code changed in this step.
+- **Changed (docs):** `database.md` (Mermaid relationships now show `RestaurantMembership`; points to the updated diagram); `testing.md` (Step 2 says when to run `ddd-membership-dietary-alter.sql`, and not on a fresh install).
+- **Added (docs folder):** `DineBook_Updated_Relationship_Diagram.svg`, the diagram from the review. `DineBook_Complete_ER_Diagram.svg` is kept for reference.
+- **Open:** the diagram and the code still differ on `Reservation.LocationId`, the global identity model, and the other items listed in the earlier entry. Nothing in the docs says those are done.
+- **Verified by:** reading the docs against the scripts and the entity code. The Mermaid block was not rendered.
+
+## Dietary table removed; dietary flags stay on MenuItem (2026-12-19)
+
+- **Built:** No. **Tested:** No. The agent environment has no .NET SDK. The IST time was 22:19 at the time of the earlier change, after the 19:00 cutoff, so no build was run.
+- **Removed (Domain):** `MenuItemDietaryTag` entity and `DietaryTag` enum. Deleted, with approval.
+- **Removed (Infrastructure):** `MenuItemDietaryTagConfiguration`, and the `MenuItemDietaryTags` DbSet in `ApplicationDbContext`.
+- **Schema:** `ddd-domain-migration.sql` no longer creates `MenuItemDietaryTag`. Create script now lists 26 tables. `ddd-membership-dietary-alter.sql` now only adds `RestaurantMembership` (with its backfill and a preflight check). Dietary flags `IsVegetarian`, `IsVegan` and `IsGlutenFree` stay on `MenuItem` and are not changed.
+- **Docs:** `database.md` updated: the `MenuItem` entry lists the dietary flags, the table and unique-key entries for the removed table are gone. The earlier entry for this date mentions the removed table and is kept as history.
+- **Schema impact:** the removed table was never in a deployed database (created only in the scripts). No data to migrate.
+- **Verified by:** reading the code and confirming with grep that no other file references the removed names. Not built, not run against SQL Server.
+
+## Membership and dietary tag tables added (2026-12-19)
+
+- **Built:** No. **Tested:** No. The agent environment has no .NET SDK, and the IST time was 22:19, after the 19:00 cutoff, so no build was run.
+- **Added (Domain):** `RestaurantMembership` (user, restaurant, role; rejects Admin) and `MenuItemDietaryTag` (dish, tag); `DietaryTag` enum (Vegetarian, Vegan, GlutenFree).
+- **Added (Infrastructure):** `RestaurantMembershipConfiguration`, `MenuItemDietaryTagConfiguration`, and two DbSets in `ApplicationDbContext`.
+- **Schema:** `ddd-domain-migration.sql` (create-only) gets both tables. New `ddd-membership-dietary-alter.sql` for existing databases: preflight stops if a customer, staff or manager has no restaurant; creates the tables if missing; backfills memberships from `ApplicationUser` and tags from the `MenuItem` flags; changes no existing row. Rerunnable.
+- **Not changed (deliberately):** sign-in and authorisation still read `ApplicationUser.RestaurantId`, `LocationId` and `Role`; `MenuItem.SetDietary` still writes only the flags. Nothing new is read or written by the app yet.
+- **Still open from the relationship diagram (needs decisions):** move role and location from `ApplicationUser` to `RestaurantMembership`; `Reservation.LocationId`; remove `Table.RestaurantId`; `SecurityEvent` user link; `LocationId` on the three metrics tables; `Menu` to `MenuCategory` required; the flags replaced by dietary tags.
+- **Verified by:** reading the code against the existing patterns (`MenuItemAvailability`, `ApplicationUser` configuration). Not compiled, not run against SQL Server.
+
 ## Agent rules, data-access rules and docs brought up to date (2026-12-18)
 
 - **Built:** No. **Tested:** No. The agent environment has no .NET SDK, so `dotnet build` could not run. The IST time was 08:57, so a build was required. Not run for this reason.

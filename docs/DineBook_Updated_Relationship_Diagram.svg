@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1900 1580" role="img" aria-label="Updated DineBook database relationship diagram" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#94a3b8"/></marker>
+  <style>
+    .bg{fill:#080d16}.panel{fill:#0d1726;stroke:#293b52;stroke-width:1.5}
+    .paneltitle{font:600 21px Inter,Arial,sans-serif;fill:#a9bdd6;letter-spacing:.5px}
+    .node{fill:#102139;stroke:#4b83b8;stroke-width:1.8}
+    .nt{font:500 18px Inter,Arial,sans-serif;fill:#edf4fc}
+    .edge{fill:none;stroke:#94a3b8;stroke-width:2;opacity:.88;marker-end:url(#arrow)}
+    .optional{stroke-dasharray:8 7}
+    .el{font:14px Inter,Arial,sans-serif;fill:#d1dbe8;paint-order:stroke;stroke:#080d16;stroke-width:5px;stroke-linejoin:round}
+    .h{font:700 32px Inter,Arial,sans-serif;fill:#f1f5f9}
+    .sh{font:15px Inter,Arial,sans-serif;fill:#9aaabd}
+  </style>
+</defs>
+<rect class="bg" width="1900" height="1580"/>
+<text class="h" x="55" y="52">DineBook · Updated Database Relationship Map</text>
+<text class="sh" x="55" y="80">ApplicationUser is connected to membership, customer reservations, customer orders and security events.</text>
+
+<!-- Panels -->
+<rect class="panel" x="35" y="105" width="1830" height="205" rx="16"/>
+<text class="paneltitle" x="55" y="137">1 · Identity, Membership &amp; Restaurant</text>
+<rect class="panel" x="35" y="335" width="1830" height="245" rx="16"/>
+<text class="paneltitle" x="55" y="367">2 · Location &amp; Configuration</text>
+<rect class="panel" x="35" y="605" width="1830" height="205" rx="16"/>
+<text class="paneltitle" x="55" y="637">3 · Reservations</text>
+<rect class="panel" x="35" y="835" width="1830" height="360" rx="16"/>
+<text class="paneltitle" x="55" y="867">4 · Menu Management</text>
+<rect class="panel" x="35" y="1220" width="1830" height="190" rx="16"/>
+<text class="paneltitle" x="55" y="1252">5 · Food Ordering &amp; Payments</text>
+<rect class="panel" x="35" y="1435" width="1830" height="125" rx="16"/>
+<text class="paneltitle" x="55" y="1467">6 · Platform &amp; Observability</text>
+
+<!-- Relationships: identity -->
+<path class="edge" d="M300 205 L405 205"/><text class="el" x="350" y="190" text-anchor="middle">has memberships</text>
+<path class="edge" d="M300 255 C355 255 350 260 405 260"/><text class="el" x="350" y="281" text-anchor="middle">restaurant member</text>
+<path class="edge" d="M760 235 L900 235"/><text class="el" x="830" y="220" text-anchor="middle">owns locations</text>
+
+<!-- Location config -->
+<path class="edge" d="M1050 435 L1150 435"/><text class="el" x="1100" y="420" text-anchor="middle">has</text>
+<path class="edge" d="M1050 455 C1100 490 1100 510 1150 510"/><text class="el" x="1100" y="500" text-anchor="middle">defines sizes</text>
+<path class="edge" d="M1050 475 C1230 555 1450 555 1530 510"/><text class="el" x="1310" y="548" text-anchor="middle">defines deposit rules</text>
+<path class="edge" d="M1050 415 C1080 390 1100 390 1150 390"/><text class="el" x="1100" y="380" text-anchor="middle">has tables</text>
+
+<!-- Reservation relationships -->
+<path class="edge" d="M300 235 C500 570 610 685 720 685"/><text class="el" x="490" y="520" text-anchor="middle">customer makes</text>
+<path class="edge" d="M1050 435 C1000 560 920 625 900 665"/><text class="el" x="1000" y="565" text-anchor="middle">receives bookings</text>
+<path class="edge" d="M980 685 L1120 685"/><text class="el" x="1050" y="670" text-anchor="middle">has allocations</text>
+<path class="edge" d="M1270 685 C1370 650 1450 650 1530 685"/><text class="el" x="1400" y="640" text-anchor="middle">allocates table(s)</text>
+<path class="edge" d="M1270 730 C1370 760 1450 760 1530 730"/><text class="el" x="1400" y="780" text-anchor="middle">references</text>
+
+<!-- Menu hierarchy -->
+<path class="edge" d="M1050 455 C750 770 330 900 180 930"/><text class="el" x="560" y="780" text-anchor="middle">offers menus</text>
+<path class="edge" d="M300 930 L430 930"/><text class="el" x="365" y="915" text-anchor="middle">contains</text>
+<path class="edge" d="M680 930 L810 930"/><text class="el" x="745" y="915" text-anchor="middle">contains</text>
+<path class="edge" d="M1050 910 C1120 900 1160 900 1230 900"/><text class="el" x="1140" y="885" text-anchor="middle">has variants</text>
+<path class="edge" d="M1050 950 L1230 985"/><text class="el" x="1140" y="970" text-anchor="middle">has modifier groups</text>
+<path class="edge" d="M1490 985 L1580 985"/><text class="el" x="1535" y="970" text-anchor="middle">contains</text>
+<path class="edge" d="M930 970 C930 1035 930 1060 930 1100"/><text class="el" x="950" y="1045">availability</text>
+
+<!-- Customer order and menu reference -->
+<path class="edge" d="M300 250 C430 1040 570 1300 720 1320"/><text class="el" x="430" y="1120" text-anchor="middle">customer places</text>
+<path class="edge" d="M1050 480 C970 850 900 1120 900 1300"/><text class="el" x="990" y="1120" text-anchor="middle">location receives</text>
+<path class="edge" d="M980 1320 L1120 1320"/><text class="el" x="1050" y="1305" text-anchor="middle">contains</text>
+<path class="edge" d="M930 970 C780 1100 750 1180 800 1300"/><text class="el" x="740" y="1150" text-anchor="middle">menu item snapshot</text>
+<path class="edge" d="M980 1355 C1080 1380 1120 1380 1220 1355"/><text class="el" x="1100" y="1395" text-anchor="middle">tracks status</text>
+
+<!-- Payments -->
+<path class="edge" d="M980 710 C1250 880 1430 1120 1510 1300"/><text class="el" x="1300" y="1080" text-anchor="middle">reservation deposit</text>
+<path class="edge" d="M1370 1320 L1510 1320"/><text class="el" x="1440" y="1305" text-anchor="middle">food order payment</text>
+
+<!-- Observability -->
+<path class="edge optional" d="M180 275 C180 1330 300 1470 390 1495"/><text class="el" x="240" y="1390">actor (optional)</text>
+<path class="edge optional" d="M1050 480 C900 1300 850 1450 850 1495"/><text class="el" x="900" y="1430">location scope (verify)</text>
+
+<!-- Nodes identity -->
+<g><rect class="node" x="70" y="170" width="230" height="70" rx="9"/><text class="nt" x="185" y="212" text-anchor="middle">ApplicationUser</text></g>
+<g><rect class="node" x="405" y="170" width="355" height="70" rx="9"/><text class="nt" x="582" y="212" text-anchor="middle">RestaurantMembership</text></g>
+<g><rect class="node" x="900" y="170" width="250" height="70" rx="9"/><text class="nt" x="1025" y="212" text-anchor="middle">Restaurant</text></g>
+
+<!-- Location -->
+<g><rect class="node" x="800" y="400" width="250" height="70" rx="9"/><text class="nt" x="925" y="442" text-anchor="middle">Location</text></g>
+<g><rect class="node" x="1150" y="365" width="250" height="60" rx="9"/><text class="nt" x="1275" y="402" text-anchor="middle">Table</text></g>
+<g><rect class="node" x="1150" y="445" width="250" height="60" rx="9"/><text class="nt" x="1275" y="482" text-anchor="middle">LocationSetting</text></g>
+<g><rect class="node" x="1450" y="445" width="330" height="60" rx="9"/><text class="nt" x="1615" y="482" text-anchor="middle">LocationTableSize</text></g>
+<g><rect class="node" x="1450" y="365" width="330" height="60" rx="9"/><text class="nt" x="1615" y="402" text-anchor="middle">LocationDepositRule</text></g>
+
+<!-- Reservations -->
+<g><rect class="node" x="720" y="650" width="260" height="70" rx="9"/><text class="nt" x="850" y="692" text-anchor="middle">Reservation</text></g>
+<g><rect class="node" x="1120" y="650" width="300" height="70" rx="9"/><text class="nt" x="1270" y="692" text-anchor="middle">ReservationTable</text></g>
+<g><rect class="node" x="1530" y="650" width="250" height="70" rx="9"/><text class="nt" x="1655" y="692" text-anchor="middle">Table</text></g>
+
+<!-- Menu -->
+<g><rect class="node" x="70" y="895" width="230" height="70" rx="9"/><text class="nt" x="185" y="937" text-anchor="middle">Menu</text></g>
+<g><rect class="node" x="430" y="895" width="250" height="70" rx="9"/><text class="nt" x="555" y="937" text-anchor="middle">MenuCategory</text></g>
+<g><rect class="node" x="810" y="895" width="240" height="70" rx="9"/><text class="nt" x="930" y="937" text-anchor="middle">MenuItem</text></g>
+<g><rect class="node" x="1230" y="865" width="260" height="60" rx="9"/><text class="nt" x="1360" y="902" text-anchor="middle">MenuItemVariant</text></g>
+<g><rect class="node" x="1230" y="955" width="260" height="60" rx="9"/><text class="nt" x="1360" y="992" text-anchor="middle">MenuModifierGroup</text></g>
+<g><rect class="node" x="1580" y="955" width="250" height="60" rx="9"/><text class="nt" x="1705" y="992" text-anchor="middle">MenuModifierOption</text></g>
+<g><rect class="node" x="810" y="1090" width="260" height="60" rx="9"/><text class="nt" x="940" y="1127" text-anchor="middle">MenuItemAvailability</text></g>
+<text class="sh" x="1090" y="1140">Dietary flags (e.g. IsVegetarian, IsVegan) are MenuItem properties — no separate table.</text>
+
+<!-- Ordering and payment -->
+<g><rect class="node" x="720" y="1285" width="260" height="70" rx="9"/><text class="nt" x="850" y="1327" text-anchor="middle">Orders</text></g>
+<g><rect class="node" x="1120" y="1285" width="250" height="70" rx="9"/><text class="nt" x="1245" y="1327" text-anchor="middle">OrderItem</text></g>
+<g><rect class="node" x="1510" y="1285" width="300" height="70" rx="9"/><text class="nt" x="1660" y="1327" text-anchor="middle">Payment</text></g>
+<g><rect class="node" x="1220" y="1360" width="300" height="40" rx="8"/><text class="nt" x="1370" y="1387" text-anchor="middle">OrderStatusHistory</text></g>
+
+<!-- Monitoring -->
+<g><rect class="node" x="390" y="1470" width="250" height="60" rx="9"/><text class="nt" x="515" y="1507" text-anchor="middle">SecurityEvent</text></g>
+<g><rect class="node" x="720" y="1470" width="250" height="60" rx="9"/><text class="nt" x="845" y="1507" text-anchor="middle">PageViewMetric</text></g>
+<g><rect class="node" x="1050" y="1470" width="250" height="60" rx="9"/><text class="nt" x="1175" y="1507" text-anchor="middle">ApiCallMetric</text></g>
+<g><rect class="node" x="1380" y="1470" width="300" height="60" rx="9"/><text class="nt" x="1530" y="1507" text-anchor="middle">ClientScriptError</text></g>
+
+<text class="sh" x="55" y="1568">Dashed links are optional / require confirmation. Payment purpose: ReservationDeposit or FoodOrderPayment.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjY2MwOTk2MS01ZjdlLTRhYjMtOTExYS1iNmIwNjU4MjVkMmMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaPcpRHahQfyxaVBlludIwWYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphY2I5YjM0Yi00MmUxLTQyMjMtOTNkNS1lZmQxNzEyZGM3N2JscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNov5BmaVsW1CXrQzIV0Nq+KwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggecbmgtLYQVyTZZMwDzQhHRkgYzN/GJFWRjgKO5w1Q4akZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDPX15h+ADKzgSLXgncK/YwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYILOUaCJMAlxNwLeWe1hXwDUd/QOJQPVKuXx8eI9e1sgWZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSiLZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmNjYzA5OTYxLTVmN2UtNGFiMy05MTFhLWI2YjA2NTgyNWQyYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjZmODliYzNlLTViYjctNGVjOC1iZWUzLTI1MDQ1ODFlOTJhMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB5xuaC0thBXJNlkzAPNCEdGSBjM38YkVZGOAo7nDVDhqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggPsD1ejMahsuU6XfaIt3BNovqN9SO3g6xCuIv8/rBeVOiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg9XUsZ6qufoQBft/JyoAihr2cLHcrFrZCRe20VeRNgWd0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQL6ExoamAqL+a790y0uwTtKnPiT3xStFozDHPVWvACsM4yKxMJLnl0isY2yReRGVz4o7070jo/M60BSwY/0+C8M=</c2pa:manifest></metadata></svg>

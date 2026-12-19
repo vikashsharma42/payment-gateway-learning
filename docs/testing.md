@@ -25,6 +25,8 @@ Scripts are in `DineBook.Infrastructure/Database/DB-Schema/`:
 1. Create an empty database named `DineBook` yourself (`CREATE DATABASE DineBook;`). `database-creation.sql` is fully commented out.
 2. Run `ddd-domain-migration.sql`. It creates all tables and refuses to run if any of them exist.
 
+Existing databases (not a fresh install): run `ddd-membership-dietary-alter.sql` once. It adds the `RestaurantMembership` table and backfills it from `ApplicationUser`. It stops, changing nothing, if a customer, staff or manager has no restaurant. Safe to rerun. Do not run it on a database created from `ddd-domain-migration.sql`, since that script already creates the table.
+
 The database is created new, so there are no migration scripts for older databases (removed by the owner). `drop-schema.sql` removes every table (development only). The project does not use EF migrations.
 In the Development environment, `DiningSeeder` adds sample restaurants at startup.
 
