@@ -41,7 +41,7 @@ namespace DineBook.Application.Services
                 ?? throw new DomainException("Account not found. Please sign in again.");
 
             // The domain validates and normalizes the name and phone
-            user.UpdateProfile(firstName, lastName, countryCode, phone);
+            user.Update(firstName, lastName, countryCode, phone);
 
             // Phone is unique per restaurant, so another account at the same restaurant cannot use it
             var phoneTaken = await _db.ApplicationUsers.AnyAsync(

@@ -7,11 +7,6 @@ namespace DineBook.Domain.Entities
 {
     public class MenuCategory : Entity, IAuditableEntity
     {
-        // Used by EF Core when it loads the row; values are set from the mapped columns
-        private MenuCategory()
-        {
-        }
-
         public MenuCategory(string name)
         {
             DomainValidation<string>.Ensure(name, "Category").IsNotNullOrWhiteSpace().HasMaxLength(50);

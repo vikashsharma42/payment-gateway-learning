@@ -96,7 +96,7 @@ namespace DineBook.Application.Services
                 request.FirstName,
                 request.LastName,
                 request.Role,
-                countryCode: DineBook.Domain.Enums.CountryRules.Default,
+                countryCode: CountryRules.Default,
                 phone: null,
                 restaurantId);
 

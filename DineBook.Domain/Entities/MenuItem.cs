@@ -62,7 +62,7 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
 
             Name = name.Trim();
-            Description = (description ?? string.Empty).Trim();
+            Description = description?.Trim();
         }
 
         public void UpdatePrice(Money money)

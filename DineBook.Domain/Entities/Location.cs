@@ -67,12 +67,6 @@ namespace DineBook.Domain.Entities
         private readonly List<MenuItem> _menuItems = [];
         public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
 
-        internal void SetSlug(string slug)
-        {
-            DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The location URL is not valid.");
-            Slug = slug;
-        }
-
         public void Update(string name, string phone, string email)
         {
             ArgumentNullException.ThrowIfNull(name);
@@ -82,8 +76,8 @@ namespace DineBook.Domain.Entities
 
             Name = name.Trim();
             Slug = RestaurantSlug.FromName(Name);
-            Phone = (phone ?? string.Empty).Trim();
-            Email = email.Trim();
+            Phone = phone?.Trim();
+            Email = email?.Trim();
         }
 
         public void SetDefault(bool isDefault)
@@ -94,26 +88,9 @@ namespace DineBook.Domain.Entities
             IsDefault = isDefault;
         }
 
-        public void MakeDefault() => SetDefault(true);
-
         public void ClearDefault() => SetDefault(false);
 
         public void SetActive(bool active) => IsActive = active;
-
-        public void ChangeSlug(string slug)
-        {
-            DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The location URL is not valid.");
-            Slug = slug;
-        }
-
-        public void UpdateContact(string phone, string email)
-        {
-            DomainValidation<string>.Ensure(phone ?? string.Empty, nameof(phone)).HasMaxLength(15);
-            DomainValidation<string>.Ensure(email ?? string.Empty, nameof(email)).IsNotNullOrWhiteSpace("Location email is required.").HasMaxLength(254);
-
-            Phone = (phone ?? string.Empty).Trim();
-            Email = email.Trim();
-        }
 
         // Saves the booking limits, table sizes and deposit rules. The first settings row is updated; a location without one gets one.
         public void ApplyBookingPolicy(LocationBookingPolicy policy)
@@ -146,10 +123,6 @@ namespace DineBook.Domain.Entities
                 setting.DepositRules.Select(r => new DepositRuleOption(r.Kind, r.MinGuests, r.MaxGuests, r.BaseAmount, r.AdvancePercent, r.CancellationPercent)),
                 setting.ChangeCutoffHours, setting.DepositWindowMinutes, setting.MaxDepositRetries);
         }
-
-        internal void Activate() => IsActive = true;
-
-        internal void Deactivate() => IsActive = false;
 
         public void UpdateAddress(Address address)
         {

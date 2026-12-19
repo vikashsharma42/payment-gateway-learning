@@ -10,11 +10,6 @@ namespace DineBook.Domain.Entities
 {
     public class ApplicationUser : Entity, IAuditableEntity
     {
-        // Used by EF Core when it loads the row; values are set from the mapped columns
-        private ApplicationUser()
-        {
-        }
-
         public ApplicationUser(
             string email,
             string passwordHash,
@@ -30,7 +25,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(firstName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(lastName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<UserRole>.Ensure(role).IsDefinedEnum();
-
             DomainValidation<bool>.Ensure(Enum.IsDefined(countryCode)).IsTrue("Choose your country.");
 
             var normalizedPhone = NormalizePhone(phone);
@@ -96,7 +90,7 @@ namespace DineBook.Domain.Entities
         private readonly List<Reservation> _reservations = [];
         public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
 
-        public void UpdateProfile(string firstName, string lastName, Country countryCode, string phone)
+        public void Update(string firstName, string lastName, Country countryCode, string phone)
         {
             DomainValidation<string>.Ensure(firstName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(lastName).IsNotNullOrWhiteSpace().HasMaxLength(100);
@@ -121,18 +115,16 @@ namespace DineBook.Domain.Entities
 
         public void Activate() => IsActive = true;
 
+        public void Deactivate() => IsActive = false;
+
         public void AssignLocation(Location location)
         {
             DomainValidation<Location>.Ensure(location).IsNotNull();
-            DomainValidation<bool>.Ensure(Role == UserRole.Staff || Role == UserRole.Manager)
-                .IsTrue("Only staff and managers work at a location.");
-            DomainValidation<bool>.Ensure(location.RestaurantId == RestaurantId)
-                .IsTrue("That location belongs to another restaurant.");
+            DomainValidation<bool>.Ensure(Role == UserRole.Staff || Role == UserRole.Manager).IsTrue("Only staff and managers work at a location.");
+            DomainValidation<bool>.Ensure(location.RestaurantId == RestaurantId).IsTrue("That location belongs to another restaurant.");
 
             LocationId = location.Id;
         }
-
-        public void Deactivate() => IsActive = false;
 
         public void AddReservation(Reservation reservation)
         {

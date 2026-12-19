@@ -4,6 +4,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.ValueObjects;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,6 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services
 {
@@ -359,14 +359,14 @@ namespace DineBook.Application.Services
         public async Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default)
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
-            RequireLocation(restaurant, locationId).UpdateContact(phone, email);
+            //RequireLocation(restaurant, locationId).UpdateContact(phone, email);
             await _db.SaveChangesAsync(ct);
         }
 
         public async Task ChangeLocationSlugAsync(long restaurantId, long locationId, string slug, CancellationToken ct = default)
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
-            RequireLocation(restaurant, locationId).ChangeSlug(slug);
+            // RequireLocation(restaurant, locationId).ChangeSlug(slug);
             try
             {
                 await _db.SaveChangesAsync(ct);
