@@ -19,9 +19,6 @@ namespace DineBook.Domain.Entities
             _statusHistory.Add(new OrderStatusHistory(Status, DateTimeOffset.UtcNow));
         }
 
-        private readonly List<OrderStatusHistory> _statusHistory = [];
-        public virtual IReadOnlyCollection<OrderStatusHistory> StatusHistory => _statusHistory.AsReadOnly();
-
         public Guid PublicId { get; private set; }
 
         public long ReservationId { get; private set; }
@@ -48,6 +45,9 @@ namespace DineBook.Domain.Entities
 
         private readonly List<OrderItem> _items = [];
         public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
+
+        private readonly List<OrderStatusHistory> _statusHistory = [];
+        public virtual IReadOnlyCollection<OrderStatusHistory> StatusHistory => _statusHistory.AsReadOnly();
 
         public Money Total() =>
             _items.Aggregate(new Money(0m, Money.DefaultCurrency), (sum, item) => sum.Add(item.UnitPrice.Multiply(item.Quantity)));
