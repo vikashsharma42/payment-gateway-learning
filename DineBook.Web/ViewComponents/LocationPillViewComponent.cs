@@ -29,8 +29,8 @@ namespace DineBook.Web.ViewComponents
 
             // The location in the address, or the restaurant's default location when there is none
             var location = string.IsNullOrWhiteSpace(locationSlug)
-                ? (restaurant.DefaultLocation is { IsActive: true } d ? d : restaurant.Locations.Where(l => l.IsActive).FirstOrDefault())
-                : restaurant.Locations.Where(l => l.IsActive).FirstOrDefault(l => string.Equals(l.Slug, locationSlug, StringComparison.OrdinalIgnoreCase));
+                ? (restaurant.DefaultLocation is { Status: DineBook.Domain.Enums.Status.Active } d ? d : restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault())
+                : restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault(l => string.Equals(l.Slug, locationSlug, StringComparison.OrdinalIgnoreCase));
             if (location is null)
                 return Content(string.Empty);
 

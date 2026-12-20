@@ -46,7 +46,7 @@ else
     <div class="rst-grid">
         @foreach (var restaurant in items)
         {
-            var locationCount = restaurant.Locations.Where(l => l.IsActive).Count();
+            var locationCount = restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).Count();
             <article class="rst-card">
                 <div class="rst-photo">
                     <img src="~/img/restaurant/wizard-dining.webp" alt="" loading="lazy" />

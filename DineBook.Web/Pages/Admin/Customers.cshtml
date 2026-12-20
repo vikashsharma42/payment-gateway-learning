@@ -48,7 +48,7 @@
                             </td>
                             <td>@c.Email</td>
                             <td>@(string.IsNullOrWhiteSpace(c.Phone) ? "—" : c.Phone)</td>
-                            <td><span class="dbk-pill @(c.IsActive ? "dbk-pill--success" : "dbk-pill--danger")">@(c.IsActive ? "Active" : "Inactive")</span></td>
+                            <td><span class="dbk-pill @((c.Status == DineBook.Domain.Enums.Status.Active) ? "dbk-pill--success" : "dbk-pill--danger")">@((c.Status == DineBook.Domain.Enums.Status.Active) ? "Active" : "Inactive")</span></td>
                         </tr>
                     }
                 </tbody>

@@ -1,3 +1,4 @@
+using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
@@ -87,7 +88,7 @@ namespace DineBook.Web.Pages.Admin
             }
 
             ToastSuccess($"Welcome back, {user.FirstName}.");
-            return RedirectAfterSignIn(user.Role, null, ReturnUrl) ?? Page();
+            return RedirectAfterSignIn(UserClaimsFactory.RoleOf(user), null, ReturnUrl) ?? Page();
         }
 
         public class InputModal

@@ -84,9 +84,9 @@ namespace DineBook.Web.Pages
             // Staff and managers sign in at their restaurant's default location, administrators at /admin/login
             if (!wasAdmin && restaurant is not null)
             {
-                var location = restaurant.DefaultLocation is { IsActive: true } d
+                var location = restaurant.DefaultLocation is { Status: DineBook.Domain.Enums.Status.Active } d
                     ? d
-                    : restaurant.Locations.Where(l => l.IsActive).FirstOrDefault();
+                    : restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault();
 
                 if (location is not null)
                     return RedirectToPage("/Restaurants/LocationLogin", new { slug = restaurant.Slug, locationSlug = location.Slug });

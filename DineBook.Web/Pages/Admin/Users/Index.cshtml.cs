@@ -1,3 +1,4 @@
+using DineBook.Application.Security;
 using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -43,7 +44,7 @@ namespace DineBook.Web.Pages.Admin.Users
 
         // Each staff member or manager works at one location, so the form picks the location (its restaurant is checked against it)
         public IEnumerable<SelectListItem> LocationOptions =>
-            Restaurants.SelectMany(r => r.Locations.Where(l => l.IsActive)
+            Restaurants.SelectMany(r => r.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active)
                 .Select(l => new SelectListItem($"{r.Name} · {l.Name}", l.Id.ToString(CultureInfo.InvariantCulture))));
 
         public string RestaurantNameFor(ApplicationUser user) =>
@@ -92,7 +93,7 @@ namespace DineBook.Web.Pages.Admin.Users
                 id = u.Id,
                 name = $"{u.FirstName} {u.LastName}".Trim(),
                 email = u.Email,
-                role = u.Role.ToString()
+                role = UserClaimsFactory.RoleOf(u).ToString()
             });
 
             return new JsonResult(new { items, page = result.Page, totalPages = result.TotalPages, hasNext = result.HasNext });

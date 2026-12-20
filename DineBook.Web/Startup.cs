@@ -151,7 +151,7 @@ namespace DineBook.Web
                         var current = long.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId)
                             ? await db.ApplicationUsers.AsNoTracking()
                                 .Where(u => u.Id == userId)
-                                .Select(u => new { u.IsActive, u.Role, u.RestaurantId })
+                                .Select(u => new { IsActive = u.Status == DineBook.Domain.Enums.Status.Active, Role = u.Roles.Select(r => r.Role).FirstOrDefault(), u.RestaurantId })
                                 .FirstOrDefaultAsync(context.HttpContext.RequestAborted)
                             : null;
 

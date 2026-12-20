@@ -107,6 +107,13 @@ namespace DineBook.Domain.Entities
             _roles.Add(role);
         }
 
+        // Turns the login on or off. A login that is off cannot sign in.
+        public void SetStatus(Status status)
+        {
+            DomainValidation<bool>.Ensure(Enum.IsDefined(status)).IsTrue("Choose a valid status.");
+            Status = status;
+        }
+
         public bool IsCustomer => _roles.Any(r => r.Role == UserRole.Customer);
 
         public void AddReservation(Reservation reservation)

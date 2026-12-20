@@ -1,3 +1,4 @@
+using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -101,7 +102,7 @@ namespace DineBook.Web.Pages.Restaurants
             }
 
             ToastSuccess($"Welcome back, {user.FirstName}.");
-            return GoAfterSignIn(user.Role) ?? Page();
+            return GoAfterSignIn(UserClaimsFactory.RoleOf(user)) ?? Page();
         }
 
         // A safe ReturnUrl wins; staff and managers go to the staff dashboard; customers land on this location.
@@ -116,8 +117,8 @@ namespace DineBook.Web.Pages.Restaurants
 
             // The location in the address, or the restaurant's default location when there is none
             Location = string.IsNullOrWhiteSpace(LocationSlug)
-                ? (Restaurant.DefaultLocation is { IsActive: true } d ? d : Restaurant.Locations.Where(l => l.IsActive).FirstOrDefault())
-                : Restaurant.Locations.Where(l => l.IsActive).FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
+                ? (Restaurant.DefaultLocation is { Status: DineBook.Domain.Enums.Status.Active } d ? d : Restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault())
+                : Restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
 
             return Location is not null;
         }

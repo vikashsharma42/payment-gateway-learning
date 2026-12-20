@@ -76,7 +76,7 @@ else
                         </dd>
 
                         <dt class="col-sm-4">Status</dt>
-                        <dd class="col-sm-8">@(location.IsActive ? "Open" : "Closed for staff and new bookings")</dd>
+                        <dd class="col-sm-8">@(location.Status == DineBook.Domain.Enums.Status.Active ? "Open" : "Closed for staff and new bookings")</dd>
 
                         <dt class="col-sm-4">Address</dt>
                         <dd class="col-sm-8">

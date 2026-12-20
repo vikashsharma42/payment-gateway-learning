@@ -73,7 +73,7 @@ namespace DineBook.Web.Pages.Restaurants
             if (Restaurant is null || !Restaurant.IsActive)
                 return NotFoundWithToast(RestaurantNotFoundMessage);
 
-            SelectedLocation = Restaurant.Locations.Where(l => l.IsActive)
+            SelectedLocation = Restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active)
                 .FirstOrDefault(l => string.Equals(l.Slug, LocationSlug, StringComparison.OrdinalIgnoreCase));
             if (SelectedLocation is null)
                 return NotFoundWithToast(LocationNotFoundMessage);

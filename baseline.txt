@@ -432,3 +432,7 @@ Task 39 (fork): DiningSeeder fixed for the domain (Restaurant 13-argument constr
         Built: developer reported Infrastructure errors; fixed by code reading. Web not yet updated.
 Task 40 (fork): build fixes: MenuItem food-type check typed bool; Orders uses AddOrderHistory; Reservation customer check qualifies Status enum; DiningSeeder trailing comma removed.
         Built: No. Verified by code reading only.
+Task 41 (fork): CreateRestaurantRequest reordered (required first), LocationEmai renamed to LocationEmail, web call uses named arguments.
+        Built: No. Verified by code reading only.
+Task 42 (fork): Web moved to the role row and Location.Status; ApplicationUser.SetStatus added; GetUsersAsync includes roles. Domain compiles (checked with .NET 8). Application, Infrastructure, Web not compiled here (no NuGet).
+        Built: Domain only.

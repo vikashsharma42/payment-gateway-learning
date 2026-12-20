@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Paging;
+using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Helpers;
 using System;
@@ -102,19 +102,19 @@ namespace DineBook.Application.Services.Interface
         string ZipCode,
         string Phone,
         string Email,
-        string LocationEmai,
-        LocationBookingPolicy LocationPolicy = null,
+        string LocationEmail,
         string OwnerName,
-        string Description = null,
-        decimal TaxPercent,
-        decimal SystemAccessFee,
-        string LocationPhone = null,
         string TaxType,
+        decimal? TaxPercent = null,
+        decimal? SystemAccessFee = null,
+        LocationBookingPolicy LocationPolicy = null,
+        string Description = null,
+        string LocationPhone = null,
         bool IsOpen = true,
-       IReadOnlyList<NewTableRequest> Tables = null,
-       IReadOnlyList<NewMenuDishRequest> Menu = null,
-       IReadOnlyList<string> Cuisines = null,
-       IReadOnlyList<string> Amenities = null,
+        IReadOnlyList<NewTableRequest> Tables = null,
+        IReadOnlyList<NewMenuDishRequest> Menu = null,
+        IReadOnlyList<string> Cuisines = null,
+        IReadOnlyList<string> Amenities = null,
         PaymentAccountRequest PaymentAccount = null);
 
     // Environment is the one that takes new payments: "sandbox" or "production"

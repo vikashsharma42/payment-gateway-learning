@@ -2,6 +2,25 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Build fixes: Web project moved to the new user and location model (2026-12-20)
+
+- **Built here:** the Domain project compiles with no errors, checked with the .NET 8 SDK and framework references in this environment. Common compiles too. Application, Infrastructure and Web could not be compiled here: they need EF Core, ASP.NET and other NuGet packages, and NuGet is not reachable from this environment. The project targets net11.0.
+- **Domain:** `ApplicationUser.SetStatus(Status)` replaces `Activate` and `Deactivate`, which were removed. `Location.SetStatus` and `Location.SetDefault` restored earlier.
+- **Application:** `RegistrationService.SetUserActiveAsync` uses `SetStatus`; `GetUsersAsync` includes the roles so the admin list shows each login's role.
+- **Web, role:** `UserClaimsFactory.RoleOf(user)` gives a login's role. Used by admin and location sign-in, the admin users list and its search. The admin customers page and the session check in `Startup` read the role row and the status.
+- **Web, location status:** location checks use `Status == Active` (restaurant and table checks are unchanged). Fourteen files.
+- **Still to confirm on the developer's machine:** Web and Application compile; view-level details in the Razor pages (the Users and Customers pages were changed by text replacement, not by compiler).
+
+## Build fix: CreateRestaurantRequest parameter order (2026-12-20)
+
+- **Built:** No. The developer's build reported "Optional parameters must appear after all required parameters" in the Application project.
+- **Fixed:** `CreateRestaurantRequest` had optional parameters between required ones. All required fields now come first; the optional ones follow. `TaxPercent` and `SystemAccessFee` are optional and nullable, because the service already applies the defaults with `??`.
+- **Fixed (spelling):** the record field `LocationEmai` is `LocationEmail`, the name the service reads.
+- **Web:** `Admin/Restaurants/Add.cshtml.cs` builds the request with named arguments for the optional values.
+- **Checked:** a bracket-aware scan of every record, class and method parameter list in Application and Web found no other optional-before-required order.
+- **Analyzer messages left as they are:** suggestions to use `System.Uri` for image URLs and to validate arguments for null. They do not stop the build.
+- **Still open:** the Web project still uses the old user fields (about 26 files).
+
 ## Build fix: Domain and seeder errors from the second build (2026-12-20)
 
 - **Built:** No. The developer's Rebuild All reported these errors; they were fixed by reading the code.

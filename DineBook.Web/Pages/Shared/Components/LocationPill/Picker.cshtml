@@ -28,7 +28,7 @@
                     @foreach (var location in locations)
                     {
                         var isSelected = location.Id == Model.SelectedLocation.Id;
-                        var isOpen = location.IsActive;
+                        var isOpen = location.Status == DineBook.Domain.Enums.Status.Active;
                         var address = $"{location.Address.Street}, {location.Address.City}, {location.Address.State} {location.Address.ZipCode}";
 
                         if (isOpen)

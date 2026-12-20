@@ -15,8 +15,8 @@
 
 <section class="dbk-kpis" aria-label="User figures on this page">
     <article class="dbk-kpi dbk-kpi--terracotta"><div><p class="dbk-kpi-value">@Model.Users.Items.Count</p><p class="dbk-kpi-label">On this page</p></div></article>
-    <article class="dbk-kpi dbk-kpi--amber"><div><p class="dbk-kpi-value">@Model.Users.Items.Count(u => u.IsActive)</p><p class="dbk-kpi-label">Active</p></div></article>
-    <article class="dbk-kpi dbk-kpi--sand"><div><p class="dbk-kpi-value">@Model.Users.Items.Count(u => !u.IsActive)</p><p class="dbk-kpi-label">Inactive</p></div></article>
+    <article class="dbk-kpi dbk-kpi--amber"><div><p class="dbk-kpi-value">@Model.Users.Items.Count(u => u.Status == DineBook.Domain.Enums.Status.Active)</p><p class="dbk-kpi-label">Active</p></div></article>
+    <article class="dbk-kpi dbk-kpi--sand"><div><p class="dbk-kpi-value">@Model.Users.Items.Count(u => u.Status != DineBook.Domain.Enums.Status.Active)</p><p class="dbk-kpi-label">Inactive</p></div></article>
 </section>
 
 <form method="get" class="d-flex gap-2 mb-3" role="search">
@@ -49,12 +49,12 @@ else
                     <span class="dbk-muted">@user.Email · @Model.RestaurantNameFor(user)</span>
                 </div>
                 <div class="dbk-list-meta">
-                    <span class="af-role" data-role="@user.Role">@user.Role</span>
-                    <span class="dbk-badge @(user.IsActive ? "dbk-badge--success" : "")">@(user.IsActive ? "Active" : "Inactive")</span>
+                    <span class="af-role" data-role="@DineBook.Application.Security.UserClaimsFactory.RoleOf(user)">@DineBook.Application.Security.UserClaimsFactory.RoleOf(user)</span>
+                    <span class="dbk-badge @((user.Status == DineBook.Domain.Enums.Status.Active) ? "dbk-badge--success" : "")">@((user.Status == DineBook.Domain.Enums.Status.Active) ? "Active" : "Inactive")</span>
                     <form method="post" asp-page-handler="SetActive" asp-route-search="@Model.Query.Search" asp-route-page="@Model.Query.Page" asp-route-pageSize="@Model.Query.PageSize" class="d-inline">
                         <input type="hidden" name="userId" value="@user.Id" />
-                        <input type="hidden" name="active" value="@(!user.IsActive)" />
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(user.IsActive ? "Turn off" : "Turn on")</button>
+                        <input type="hidden" name="active" value="@(!(user.Status == DineBook.Domain.Enums.Status.Active))" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@((user.Status == DineBook.Domain.Enums.Status.Active) ? "Turn off" : "Turn on")</button>
                     </form>
                 </div>
             </li>

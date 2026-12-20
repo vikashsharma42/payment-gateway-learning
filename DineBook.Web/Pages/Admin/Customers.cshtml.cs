@@ -33,10 +33,10 @@ namespace DineBook.Web.Pages.Admin
 
         public async Task OnGetAsync(CancellationToken ct)
         {
-            var customers = _db.ApplicationUsers.AsNoTracking().Where(u => u.Role == UserRole.Customer);
+            var customers = _db.ApplicationUsers.AsNoTracking().Where(u => u.Roles.Any(r => r.Role == UserRole.Customer));
 
             Total = await customers.CountAsync(ct);
-            Active = await customers.CountAsync(u => u.IsActive, ct);
+            Active = await customers.CountAsync(u => u.Status == DineBook.Domain.Enums.Status.Active, ct);
             Inactive = Total - Active;
             Items = await customers.OrderByDescending(u => u.CreatedDateTime).Take(Rows).ToListAsync(ct);
         }

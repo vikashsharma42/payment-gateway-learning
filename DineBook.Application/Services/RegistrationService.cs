@@ -126,7 +126,7 @@ namespace DineBook.Application.Services
         {
             var term = (search ?? string.Empty).Trim();
 
-            var query = _db.ApplicationUsers.AsNoTracking().AsQueryable();
+            var query = _db.ApplicationUsers.Include(u => u.Roles).AsNoTracking().AsQueryable();
             if (term.Length > 0)
             {
                 query = query.Where(u =>
@@ -158,10 +158,7 @@ namespace DineBook.Application.Services
             var user = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == userId, ct)
                 ?? throw new DomainException("User not found.");
 
-            if (isActive)
-                user.Activate();
-            else
-                user.Deactivate();
+            user.SetStatus(isActive ? Status.Active : Status.Inactive);
 
             await _db.SaveChangesAsync(ct);
         }
