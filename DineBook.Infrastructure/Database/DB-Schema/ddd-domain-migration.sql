@@ -526,7 +526,7 @@ BEGIN TRY
         CONSTRAINT FK_OrderStatusHistory_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id) ON DELETE CASCADE,
         CONSTRAINT CK_OrderStatusHistory_Status CHECK (Status IN (N'Pending', N'Placed', N'Served', N'Cancelled'))
     );
-    CREATE INDEX IX_OrderStatusHistory_OrderId_ChangedAt ON dbo.OrderStatusHistory (OrderId);
+    CREATE INDEX IX_OrderStatusHistory_OrderId_CreatedDateTime ON dbo.OrderStatusHistory (OrderId, CreatedDateTime);
 
     /* OrderItem (one dish in an order). The price is copied at ordering time. The item limit is MaxQuantityPerItem in the Domain. */
     CREATE TABLE dbo.OrderItem

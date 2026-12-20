@@ -124,10 +124,10 @@ namespace DineBook.Infrastructure.Database
                     "Asha Rao", "1234567809", "Spice Route is a popular restaurant known for its delicious North Indian cuisine.", "spiceroute@example.com", "GST",
                     Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
                     [Cuisine.NorthIndian], [], true);
-                // Domain order: environment, encrypted secret, app id, for each environment
+                // Domain order: sandbox environment, sandbox secret, sandbox app id, then production environment, production app id, production secret
                 spiceRoute.SetPaymentGatewaySecrets(
                     "sandbox", sandbox.ProtectedSecretKey, sandbox.AppId,
-                    "production", production.ProtectedSecretKey, production.AppId);
+                    "production", production.AppId, production.ProtectedSecretKey);
                 var seedPolicy = StandardBookingPolicy();
 
                 var spiceMain = new Location("Main", "+911100000001", "main.spiceroute@example.com");
@@ -143,10 +143,10 @@ namespace DineBook.Infrastructure.Database
                     "Vikram Mehta", "1234567890", "Chai & Co. is a cozy tea house serving the best chai in town.", "chaiandco@example.com", "GST",
                     Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
                     [Cuisine.NorthIndian], [], true);
-                // Domain order: environment, encrypted secret, app id, for each environment
+                // Domain order: sandbox environment, sandbox secret, sandbox app id, then production environment, production app id, production secret
                 chai.SetPaymentGatewaySecrets(
                     "sandbox", sandbox.ProtectedSecretKey, sandbox.AppId,
-                    "production", production.ProtectedSecretKey, production.AppId);
+                    "production", production.AppId, production.ProtectedSecretKey);
                 var chaiMainLocation = new Location("Main", "+911100000003", "main.chaiandco@example.com");
                 chaiMainLocation.UpdateAddress(new Address("45 Sample Lane", "Sample City", "Sample State", "India", "110016"));
                 chaiMainLocation.ApplyBookingPolicy(seedPolicy);

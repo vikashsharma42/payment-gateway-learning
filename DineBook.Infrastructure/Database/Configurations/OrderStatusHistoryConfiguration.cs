@@ -11,7 +11,8 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.ToTable(nameof(OrderStatusHistory));
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
             builder.HasOne(x => x.Order).WithMany(o => o.StatusHistory).HasForeignKey(x => x.OrderId);
-            builder.HasIndex(x => x.OrderId);
+            // Status history of one order, in time order. CreatedDateTime is when the status was set.
+            builder.HasIndex(x => new { x.OrderId, x.CreatedDateTime });
         }
     }
 }

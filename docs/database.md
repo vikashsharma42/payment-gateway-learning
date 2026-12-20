@@ -2,7 +2,7 @@
 
 SQL Server, EF Core (`Microsoft.EntityFrameworkCore.SqlServer`). No EF migrations: the schema is `DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql`. It is create-only and refuses to run if any of its tables already exist, so it is for a new database. Run `drop-schema.sql` only on a development database.
 
-A schema change needs three things kept in step: the Domain entity, its EF configuration in `Database/Configurations`, and the SQL script. Existing databases use `DB-Schema/ddd-membership-dietary-alter.sql` (creates `RestaurantMembership` if missing and backfills it; changes no existing row). Other schema changes still need their own ALTER script.
+A schema change needs three things kept in step: the Domain entity, its EF configuration in `Database/Configurations`, and the SQL script. There are no ALTER scripts. When the schema changes, drop the development database with `drop-schema.sql` and run `ddd-domain-migration.sql` again.
 
 Connection: `ConnectionStrings:DbConnection`. The context retries transient failures and uses a 30 s command timeout. Every transaction runs inside an execution strategy, so the retries are safe.
 
