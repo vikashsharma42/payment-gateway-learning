@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace DineBook.Application.Services.Interface
 {
-    // The restaurant's own details, as saved from the Edit page. A blank secret in PaymentAccount keeps the stored key.
+    // The restaurant's own details, as saved from the Edit page. The payment keys are not part of this request.
     public sealed record UpdateRestaurantRequest(
         string Name,
         TimeOnly OpensAt,
@@ -17,6 +17,5 @@ namespace DineBook.Application.Services.Interface
         decimal SystemAccessFee,
         IEnumerable<string> Cuisines,
         IEnumerable<string> Amenities,
-        bool IsOpen,
-        PaymentAccountRequest PaymentAccount);
+        bool IsOpen);
 }

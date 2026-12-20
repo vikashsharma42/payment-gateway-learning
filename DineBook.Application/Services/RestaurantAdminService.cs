@@ -129,6 +129,13 @@ namespace DineBook.Application.Services
             if (request.Tables is null || request.Tables.Count == 0)
                 throw new DomainException("Add at least one table to the first location.");
 
+            // The database requires labels to be unique within a location, so refuse a repeat here with a readable message
+            var duplicateLabel = request.Tables
+                .GroupBy(t => t.Label.Trim(), StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault(g => g.Count() > 1);
+            if (duplicateLabel is not null)
+                throw new DomainException($"Table \"{duplicateLabel.Key}\" is listed more than once. Each table needs its own label.");
+
             _db.Restaurants.Add(restaurant);
             await _db.SaveChangesAsync(ct);
 
@@ -308,6 +315,35 @@ namespace DineBook.Application.Services
 
             table.Rename(label);
 
+            await _db.SaveChangesAsync(ct);
+        }
+
+        // Saves the restaurant's own details. The payment keys are not changed here.
+        public async Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default)
+        {
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+            var name = (request.Name ?? string.Empty).Trim();
+
+            if (await _db.Restaurants.AnyAsync(r => r.Name == name && r.Id != restaurantId, ct))
+                throw new DomainException("A restaurant with this name already exists.");
+
+            restaurant.Update(
+                name, request.OpensAt, request.ClosesAt, request.OwnerName, request.Phone, request.Description,
+                request.Email, request.TaxType, request.TaxPercent, request.SystemAccessFee,
+                ParseCuisines(request.Cuisines), ParseAmenities(request.Amenities), request.IsOpen);
+
+            await _db.SaveChangesAsync(ct);
+        }
+
+        // Saves one location's name, phone, email and address
+        public async Task UpdateLocationDetailsAsync(long restaurantId, long locationId, string name, string phone, string email, string street, string city, string state, string country, string zipCode, CancellationToken ct = default)
+        {
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+            var location = restaurant.Locations.FirstOrDefault(l => l.Id == locationId)
+                ?? throw new DomainException("Location not found.");
+
+            location.Update(name, phone, email);
+            location.UpdateAddress(CreateAddress(street, city, state, country, zipCode));
             await _db.SaveChangesAsync(ct);
         }
 

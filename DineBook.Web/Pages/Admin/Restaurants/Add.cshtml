@@ -106,38 +106,28 @@
 
                 <fieldset class="mb-3">
                     <legend class="form-label fs-6 mb-1">Cashfree payment account</legend>
-                    <div class="form-text mb-2">This restaurant's own Cashfree keys. Sandbox is for testing, production takes real money. The keys of the one you use are required; the other can be added later. Secret keys are encrypted and never shown again.</div>
+                    <div class="form-text mb-2">This restaurant's own Cashfree keys. Enter both: sandbox is for testing, production takes real money. Payments use the production keys from the moment the restaurant is saved. Secret keys are encrypted and never shown again.</div>
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label asp-for="Input.CashfreeEnvironment" class="form-label" for="Input_CashfreeEnvironment"></label>
-                            <select id="Input_CashfreeEnvironment" name="Input.CashfreeEnvironment" class="form-select" required>
-                                <option value="sandbox" selected="@(Model.Input.CashfreeEnvironment == "sandbox" ? "selected" : null)">Sandbox (testing)</option>
-                                <option value="production" selected="@(Model.Input.CashfreeEnvironment == "production" ? "selected" : null)">Production (real money)</option>
-                            </select>
-                            <span asp-validation-for="Input.CashfreeEnvironment" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="row g-3 mt-0">
-                        <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeSandboxAppId">Sandbox app ID</label>
-                            <input id="Input_CashfreeSandboxAppId" name="Input.CashfreeSandboxAppId" class="form-control" value="@Model.Input.CashfreeSandboxAppId" maxlength="100" data-cashfree="sandbox" />
+                            <label class="form-label" for="Input_CashfreeSandboxAppId">Sandbox app ID <span class="text-danger">*</span></label>
+                            <input id="Input_CashfreeSandboxAppId" name="Input.CashfreeSandboxAppId" class="form-control" value="@Model.Input.CashfreeSandboxAppId" maxlength="100" required data-cashfree="sandbox" />
                             <span asp-validation-for="Input.CashfreeSandboxAppId" class="text-danger small"></span>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeSandboxSecretKey">Sandbox secret key</label>
-                            <input id="Input_CashfreeSandboxSecretKey" name="Input.CashfreeSandboxSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" data-cashfree="sandbox" />
+                            <label class="form-label" for="Input_CashfreeSandboxSecretKey">Sandbox secret key <span class="text-danger">*</span></label>
+                            <input id="Input_CashfreeSandboxSecretKey" name="Input.CashfreeSandboxSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" required data-cashfree="sandbox" />
                             <span asp-validation-for="Input.CashfreeSandboxSecretKey" class="text-danger small"></span>
                         </div>
                     </div>
                     <div class="row g-3 mt-0">
                         <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeProductionAppId">Production app ID</label>
-                            <input id="Input_CashfreeProductionAppId" name="Input.CashfreeProductionAppId" class="form-control" value="@Model.Input.CashfreeProductionAppId" maxlength="100" data-cashfree="production" />
+                            <label class="form-label" for="Input_CashfreeProductionAppId">Production app ID <span class="text-danger">*</span></label>
+                            <input id="Input_CashfreeProductionAppId" name="Input.CashfreeProductionAppId" class="form-control" value="@Model.Input.CashfreeProductionAppId" maxlength="100" required data-cashfree="production" />
                             <span asp-validation-for="Input.CashfreeProductionAppId" class="text-danger small"></span>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeProductionSecretKey">Production secret key</label>
-                            <input id="Input_CashfreeProductionSecretKey" name="Input.CashfreeProductionSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" data-cashfree="production" />
+                            <label class="form-label" for="Input_CashfreeProductionSecretKey">Production secret key <span class="text-danger">*</span></label>
+                            <input id="Input_CashfreeProductionSecretKey" name="Input.CashfreeProductionSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" required data-cashfree="production" />
                             <span asp-validation-for="Input.CashfreeProductionSecretKey" class="text-danger small"></span>
                         </div>
                     </div>

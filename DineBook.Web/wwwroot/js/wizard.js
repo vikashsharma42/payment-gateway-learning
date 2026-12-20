@@ -127,7 +127,6 @@
     addRow("System access fee", "₹" + field("Input.SystemAccessFee"), RESTAURANT);
     addRow("Cuisines", checkedValues("Input.Cuisines"), RESTAURANT);
     addRow("Amenities", checkedValues("Input.Amenities"), RESTAURANT);
-    addRow("Take payments with", field("Input.CashfreeEnvironment"), RESTAURANT);
     addRow("Sandbox app ID", field("Input.CashfreeSandboxAppId"), RESTAURANT);
     addRow("Production app ID", field("Input.CashfreeProductionAppId"), RESTAURANT);
     addRow("Sandbox secret key", field("Input.CashfreeSandboxSecretKey") ? "Entered (hidden)" : "Not entered", RESTAURANT);
@@ -146,8 +145,11 @@
     addRow("Standard table sizes", plural(lines("Input.Settings.TableSizes"), "size", "sizes"), BOOKING);
     addRow("Deposit rules", plural(lines("Input.Settings.DepositRules"), "rule", "rules"), BOOKING);
 
-    addHeading("Tables");
-    addRow("Tables", plural(lines("Input.TablesText"), "table", "tables"), TABLES_MENU);
+    // The edit page has no tables step, so there is no tables section to review
+    if (form.querySelector('[name="Input.TablesText"]')) {
+      addHeading("Tables");
+      addRow("Tables", plural(lines("Input.TablesText"), "table", "tables"), TABLES_MENU);
+    }
   }
 
   // The description counter and the Restaurant Features panel follow what is typed and ticked

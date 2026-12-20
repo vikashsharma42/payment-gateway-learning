@@ -53,7 +53,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     Tables: Helpers.BookingPolicyText.ParseTables(Input.TablesText),
                     Cuisines: Input.Cuisines,
                     Amenities: Input.Amenities,
-                    PaymentAccount: new PaymentAccountRequest(Input.CashfreeEnvironment,
+                    PaymentAccount: new PaymentAccountRequest(Environment: null,
                         Input.CashfreeSandboxAppId, Input.CashfreeSandboxSecretKey,
                         Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
 

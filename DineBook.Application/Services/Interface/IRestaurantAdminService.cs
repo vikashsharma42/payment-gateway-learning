@@ -21,6 +21,12 @@ namespace DineBook.Application.Services.Interface
 
         Task UpdateHoursAsync(long restaurantId, TimeOnly opensAt, TimeOnly closesAt, CancellationToken ct = default);
 
+        /// <summary>Saves the restaurant's own details. The payment keys are not changed here.</summary>
+        Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default);
+
+        /// <summary>Saves one location's name, phone, email and address.</summary>
+        Task UpdateLocationDetailsAsync(long restaurantId, long locationId, string name, string phone, string email, string street, string city, string state, string country, string zipCode, CancellationToken ct = default);
+
         /// <summary>Creates the restaurant and its first location (the address is stored on the location).</summary>
         Task<Restaurant> CreateRestaurantAsync(CreateRestaurantRequest request, CancellationToken ct = default);
 

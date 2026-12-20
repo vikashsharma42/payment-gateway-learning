@@ -34,7 +34,7 @@
     function flagImage(base, option) {
         var img = document.createElement('img');
         img.className = 'phone-flag';
-        img.src = (base || '/img/flags/') + option.getAttribute('data-flag') + '.svg';
+        img.src = (base || '/img/flags/') + option.getAttribute('data-flag') + '.webp';
         img.alt = '';
         img.width = 20;
         img.height = 15;

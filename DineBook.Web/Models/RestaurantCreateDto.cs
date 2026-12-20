@@ -73,24 +73,24 @@ namespace DineBook.Web.Models
         public Collection<string> Amenities { get; set; } = [];
 
         // ----- The restaurant's own Cashfree keys. Secrets are encrypted before they are saved. -----
-        // Both environments need an app id and secret key when a restaurant is created (checked by the service).
-        [Required(ErrorMessage = "Choose sandbox or production.")]
-        [RegularExpression("^(sandbox|production)$", ErrorMessage = "Choose sandbox or production.")]
-        [Display(Name = "Take payments with")]
-        public string CashfreeEnvironment { get; set; } = "sandbox";
-
+        // The domain stores both environments. Each needs an app id and a secret key when the restaurant is created.
+        // There is no "take payments with" choice: payments use production once its keys are saved.
+        [Required(ErrorMessage = "Sandbox app id is required.")]
         [StringLength(100)]
         [Display(Name = "Sandbox app id")]
         public string CashfreeSandboxAppId { get; set; }
 
+        [Required(ErrorMessage = "Sandbox secret key is required.")]
         [StringLength(200, ErrorMessage = "The secret key is too long.")]
         [Display(Name = "Sandbox secret key")]
         public string CashfreeSandboxSecretKey { get; set; }
 
+        [Required(ErrorMessage = "Production app id is required.")]
         [StringLength(100)]
         [Display(Name = "Production app id")]
         public string CashfreeProductionAppId { get; set; }
 
+        [Required(ErrorMessage = "Production secret key is required.")]
         [StringLength(200, ErrorMessage = "The secret key is too long.")]
         [Display(Name = "Production secret key")]
         public string CashfreeProductionSecretKey { get; set; }
