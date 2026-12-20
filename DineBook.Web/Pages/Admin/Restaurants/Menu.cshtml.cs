@@ -1,5 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -27,15 +28,41 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public Location CurrentLocation { get; private set; }
 
+        // "categories" (default) or "items"
+        public string View { get; private set; } = "categories";
+
+        // "all" (default), "active" or "inactive"
+        public string Filter { get; private set; } = "all";
+
+        public string Search { get; private set; } = string.Empty;
+
+        // The category row open for editing, if any
+        public long? EditId { get; private set; }
+
         public IReadOnlyList<MenuCategory> Categories { get; private set; } = Array.Empty<MenuCategory>();
+
+        public IReadOnlyList<MenuCategory> VisibleCategories { get; private set; } = Array.Empty<MenuCategory>();
 
         public IReadOnlyList<MenuItem> Items { get; private set; } = Array.Empty<MenuItem>();
 
-        public async Task<IActionResult> OnGetAsync(long id, long? locationId, CancellationToken ct)
+        public int DishCount(long categoryId) => Items.Count(i => i.MenuCategoryId == categoryId);
+
+        public int TotalCategoryCount => Categories.Count;
+
+        public int ActiveCategoryCount => Categories.Count(c => c.Status == DineBook.Domain.Enums.Status.Active);
+
+        public int InactiveCategoryCount => Categories.Count(c => c.Status == DineBook.Domain.Enums.Status.Inactive);
+
+        public async Task<IActionResult> OnGetAsync(long id, long? locationId, string view, string filter, string q, long? editId, CancellationToken ct)
         {
             Restaurant = await _reservations.GetRestaurantAsync(id, ct);
             if (Restaurant is null)
                 return NotFound();
+
+            View = string.Equals(view, "items", StringComparison.OrdinalIgnoreCase) ? "items" : "categories";
+            Filter = filter is "active" or "inactive" ? filter : "all";
+            Search = (q ?? string.Empty).Trim();
+            EditId = editId;
 
             CurrentLocation = Restaurant.Locations.OrderBy(l => l.Id).FirstOrDefault(l => l.Id == locationId)
                               ?? Restaurant.Locations.OrderByDescending(l => l.IsDefault).ThenBy(l => l.Id).FirstOrDefault();
@@ -44,31 +71,64 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             {
                 Categories = await _admin.GetMenuCategoriesAsync(Restaurant.Id, CurrentLocation.Id, ct);
                 Items = await _admin.GetMenuAsync(Restaurant.Id, CurrentLocation.Id, ct);
+
+                var filtered = Categories.AsEnumerable();
+                if (Filter == "active") filtered = filtered.Where(c => c.Status == DineBook.Domain.Enums.Status.Active);
+                if (Filter == "inactive") filtered = filtered.Where(c => c.Status == DineBook.Domain.Enums.Status.Inactive);
+                if (Search.Length > 0) filtered = filtered.Where(c => c.Name.Contains(Search, StringComparison.OrdinalIgnoreCase));
+                VisibleCategories = filtered.ToList();
             }
 
             return Page();
         }
 
+        // ----- Categories -----
+
         public async Task<IActionResult> OnPostAddCategoryAsync(long id, long locationId, string name, CancellationToken ct)
         {
             await _admin.AddMenuCategoryAsync(id, locationId, (name ?? string.Empty).Trim(), ct);
             ToastSuccess("Category added.");
-            return RedirectToLocation(id, locationId);
+            return RedirectToCategories(id, locationId);
         }
 
-        public async Task<IActionResult> OnPostRenameCategoryAsync(long id, long locationId, long categoryId, string name, CancellationToken ct)
+        // Saves the row opened with the edit icon: name and status
+        public async Task<IActionResult> OnPostSaveCategoryAsync(long id, long locationId, long categoryId, string name, bool isActive, CancellationToken ct)
         {
+            await EnsureInLocationAsync(id, locationId, categoryId, ct);
             await _admin.RenameMenuCategoryAsync(id, categoryId, (name ?? string.Empty).Trim(), ct);
-            ToastSuccess("Category renamed.");
-            return RedirectToLocation(id, locationId);
+            await _admin.SetMenuCategoryStatusAsync(id, categoryId, StatusOf(isActive), ct);
+            ToastSuccess("Category saved.");
+            return RedirectToCategories(id, locationId);
         }
+
+        // The Status switch in the list
+        public async Task<IActionResult> OnPostToggleCategoryAsync(long id, long locationId, long categoryId, bool value, CancellationToken ct)
+        {
+            await EnsureInLocationAsync(id, locationId, categoryId, ct);
+            await _admin.SetMenuCategoryStatusAsync(id, categoryId, StatusOf(value), ct);
+            ToastSuccess(value ? "Category is active." : "Category is inactive.");
+            return RedirectToCategories(id, locationId);
+        }
+
+        private static Status StatusOf(bool isActive) =>
+            isActive ? Status.Active : Status.Inactive;
+
+        public async Task<IActionResult> OnPostDeleteCategoryAsync(long id, long locationId, long categoryId, CancellationToken ct)
+        {
+            await EnsureInLocationAsync(id, locationId, categoryId, ct);
+            await _admin.DeleteMenuCategoryAsync(id, categoryId, ct);
+            ToastSuccess("Category deleted.");
+            return RedirectToCategories(id, locationId);
+        }
+
+        // ----- Items -----
 
         public async Task<IActionResult> OnPostAddItemAsync(long id, long locationId, string name, string description, string category, decimal price, CancellationToken ct)
         {
             await _admin.AddMenuItemAsync(id, locationId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
                 (category ?? string.Empty).Trim(), price, ct);
             ToastSuccess("Dish added.");
-            return RedirectToLocation(id, locationId);
+            return RedirectToItems(id, locationId);
         }
 
         public async Task<IActionResult> OnPostUpdateItemAsync(long id, long locationId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct)
@@ -77,7 +137,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             await _admin.UpdateMenuItemAsync(id, menuItemId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
                 price, (imageUrl ?? string.Empty).Trim(), ct);
             ToastSuccess("Dish saved.");
-            return RedirectToLocation(id, locationId);
+            return RedirectToItems(id, locationId);
         }
 
         public async Task<IActionResult> OnPostAvailabilityAsync(long id, long locationId, long menuItemId, bool available, CancellationToken ct)
@@ -85,7 +145,17 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             await EnsureOnMenuAsync(id, locationId, menuItemId, ct);
             await _admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
             ToastSuccess(available ? "Dish is available." : "Dish marked unavailable.");
-            return RedirectToLocation(id, locationId);
+            return RedirectToItems(id, locationId);
+        }
+
+        // ----- Checks and redirects -----
+
+        // The service looks categories up by id, so confirm the category is on this location's menu first
+        private async Task EnsureInLocationAsync(long restaurantId, long locationId, long categoryId, CancellationToken ct)
+        {
+            var categories = await _admin.GetMenuCategoriesAsync(restaurantId, locationId, ct);
+            if (!categories.Any(c => c.Id == categoryId))
+                throw new DomainException("This category is not on this location's menu.");
         }
 
         // The service looks items up by id, so confirm the dish is on this location's menu first
@@ -96,7 +166,10 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 throw new DomainException("This dish is not on this location's menu.");
         }
 
-        private RedirectToPageResult RedirectToLocation(long id, long locationId) =>
-            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId });
+        private RedirectToPageResult RedirectToCategories(long id, long locationId) =>
+            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view = "categories" });
+
+        private RedirectToPageResult RedirectToItems(long id, long locationId) =>
+            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view = "items" });
     }
 }

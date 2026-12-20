@@ -1,5 +1,6 @@
 using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
+using DineBook.Domain.Exceptions;
 using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
@@ -179,6 +180,16 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<MenuCategory>.Ensure(menuCategory).IsNotNull();
             _menuCategories.Add(menuCategory);
+        }
+
+        // A category with dishes is not removed, so no dish loses its section without the owner choosing where it goes
+        public void RemoveMenuCategory(MenuCategory menuCategory)
+        {
+            DomainValidation<MenuCategory>.Ensure(menuCategory).IsNotNull();
+            if (_menuItems.Any(i => i.MenuCategoryId == menuCategory.Id))
+                throw new DomainException("Move or delete this category's dishes before deleting the category.");
+
+            _menuCategories.Remove(menuCategory);
         }
 
         public void AddMenuItem(MenuItem menuItem)

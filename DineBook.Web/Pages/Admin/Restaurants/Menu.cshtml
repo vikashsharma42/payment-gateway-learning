@@ -5,9 +5,10 @@
     ViewData["PageCss"] = "~/css/admin-forms.css";
     var restaurant = Model.Restaurant;
     var location = Model.CurrentLocation;
+    var isItems = Model.View == "items";
 }
 
-<nav aria-label="breadcrumb" class="mb-3">
+<nav aria-label="breadcrumb" class="mb-2">
     <ol class="breadcrumb mb-0">
         <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
         <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">@restaurant.Name</a></li>
@@ -15,7 +16,11 @@
     </ol>
 </nav>
 
-<h1 class="h2 mb-3">@restaurant.Name</h1>
+<div class="d-flex align-items-center gap-2 mb-1">
+    <h1 class="h3 mb-0">@restaurant.Name</h1>
+    <span class="badge @(restaurant.IsActive ? "text-bg-success" : "text-bg-secondary")">@(restaurant.IsActive ? "Active" : "Closed")</span>
+</div>
+<p class="dbk-muted mb-3">Manage this restaurant's menu by location.</p>
 
 <ul class="nav nav-tabs mb-4">
     <li class="nav-item"><a class="nav-link" asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">Details</a></li>
@@ -28,141 +33,220 @@
 }
 else
 {
-    <nav aria-label="Locations" class="nav nav-pills mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-3">
         @foreach (var loc in restaurant.Locations.OrderBy(l => l.Id))
         {
-            <a class="nav-link @(loc.Id == location.Id ? "active" : "")"
+            <a class="btn btn-sm @(loc.Id == location.Id ? "btn-primary" : "btn-outline-secondary")"
                asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@loc.Id"
                aria-current="@(loc.Id == location.Id ? "page" : null)">@loc.Name@(loc.IsDefault ? " (default)" : "")</a>
         }
-    </nav>
+    </div>
 
-    <div class="row g-4">
-        <div class="col-lg-4">
-            <div class="card shadow-sm af-card mb-4">
-                <div class="card-body">
-                    <h2 class="h5">Categories</h2>
-                    @if (Model.Categories.Count == 0)
-                    {
-                        <p class="dbk-muted">No categories at @location.Name yet.</p>
-                    }
-                    <ul class="list-group list-group-flush mb-3">
-                        @foreach (var category in Model.Categories)
-                        {
-                            <li class="list-group-item px-0">
-                                <form method="post" asp-page-handler="RenameCategory" asp-route-id="@restaurant.Id" class="d-flex gap-2" data-submit-once>
-                                    <input type="hidden" name="locationId" value="@location.Id" />
-                                    <input type="hidden" name="categoryId" value="@category.Id" />
-                                    <input name="name" class="form-control form-control-sm" value="@category.Name" maxlength="50" required aria-label="Category name" />
-                                    <button class="btn btn-sm btn-outline-secondary">Save</button>
-                                </form>
-                                <small class="dbk-muted">@Model.Items.Count(i => i.MenuCategoryId == category.Id) dishes</small>
-                            </li>
-                        }
-                    </ul>
-                    <form method="post" asp-page-handler="AddCategory" asp-route-id="@restaurant.Id" class="d-flex gap-2" data-submit-once>
-                        <input type="hidden" name="locationId" value="@location.Id" />
-                        <input name="name" class="form-control form-control-sm" placeholder="New category" maxlength="50" required aria-label="New category name" />
-                        <button class="btn btn-sm btn-brand">Add</button>
-                    </form>
-                </div>
-            </div>
+    <ul class="nav nav-underline mb-4">
+        <li class="nav-item"><a class="nav-link @(isItems ? "" : "active")" aria-current="@(isItems ? null : "page")"
+               asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="categories">Categories</a></li>
+        <li class="nav-item"><a class="nav-link @(isItems ? "active" : "")" aria-current="@(isItems ? "page" : null)"
+               asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="items">Items</a></li>
+    </ul>
 
-            <div class="card shadow-sm af-card">
-                <div class="card-body">
-                    <h2 class="h5">Add a dish</h2>
-                    <form method="post" asp-page-handler="AddItem" asp-route-id="@restaurant.Id" data-submit-once>
-                        <input type="hidden" name="locationId" value="@location.Id" />
-                        <div class="mb-2">
-                            <label class="form-label" for="add-name">Name</label>
-                            <input id="add-name" name="name" class="form-control" maxlength="100" required />
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label" for="add-category">Category</label>
-                            <input id="add-category" name="category" class="form-control" maxlength="100" list="category-options" placeholder="e.g. Starters" />
-                            <datalist id="category-options">
-                                @foreach (var category in Model.Categories)
-                                {
-                                    <option value="@category.Name"></option>
-                                }
-                            </datalist>
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label" for="add-price">Price (₹)</label>
-                            <input id="add-price" name="price" type="number" step="0.01" min="0" class="form-control" required />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="add-description">Description</label>
-                            <input id="add-description" name="description" class="form-control" maxlength="300" />
-                        </div>
-                        <button class="btn btn-brand w-100">Add dish</button>
-                    </form>
+    @if (!isItems)
+    {
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <form method="get" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" class="d-flex gap-2 flex-grow-1" style="max-width: 360px;">
+                <input type="hidden" name="locationId" value="@location.Id" />
+                <input type="hidden" name="filter" value="@Model.Filter" />
+                <input type="search" name="q" value="@Model.Search" class="form-control form-control-sm" placeholder="Search categories" aria-label="Search categories" />
+            </form>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Filter categories">
+                    <a class="btn @(Model.Filter == "all" ? "btn-dark" : "btn-outline-secondary")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-filter="all" asp-route-q="@Model.Search">All (@Model.TotalCategoryCount)</a>
+                    <a class="btn @(Model.Filter == "active" ? "btn-dark" : "btn-outline-secondary")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-filter="active" asp-route-q="@Model.Search">Active (@Model.ActiveCategoryCount)</a>
+                    <a class="btn @(Model.Filter == "inactive" ? "btn-dark" : "btn-outline-secondary")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-filter="inactive" asp-route-q="@Model.Search">Inactive (@Model.InactiveCategoryCount)</a>
                 </div>
+                <details class="d-inline-block">
+                    <summary class="btn btn-sm btn-brand">New category</summary>
+                    <form method="post" asp-page-handler="AddCategory" asp-route-id="@restaurant.Id" class="card card-body shadow-sm mt-2 p-3 position-absolute" style="z-index: 5; width: 280px;" data-submit-once>
+                        <input type="hidden" name="locationId" value="@location.Id" />
+                        <label class="form-label" for="new-category">Category name</label>
+                        <input id="new-category" name="name" class="form-control form-control-sm mb-2" maxlength="50" required />
+                        <button class="btn btn-sm btn-brand">Add category</button>
+                    </form>
+                </details>
             </div>
         </div>
 
-        <div class="col-lg-8">
-            <div class="card shadow-sm af-card">
-                <div class="card-body">
-                    <h2 class="h5">Dishes at @location.Name</h2>
-                    @if (Model.Items.Count == 0)
+        <div class="table-responsive card shadow-sm af-card">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Active</th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.VisibleCategories.Count == 0)
                     {
-                        <p class="dbk-muted mb-0">No dishes yet. Add the first one on the left.</p>
+                        <tr>
+                            <td colspan="3" class="dbk-muted text-center py-4">
+                                @(Model.TotalCategoryCount == 0 ? $"No categories at {location.Name} yet." : "No categories match this search or filter.")
+                            </td>
+                        </tr>
                     }
-                    else
+                    @foreach (var category in Model.VisibleCategories)
                     {
-                        <div class="accordion" id="dishes">
+                        if (Model.EditId == category.Id)
+                        {
+                            <tr>
+                                <td colspan="3">
+                                    <form method="post" asp-page-handler="SaveCategory" asp-route-id="@restaurant.Id" class="row g-2 align-items-end" data-submit-once>
+                                        <input type="hidden" name="locationId" value="@location.Id" />
+                                        <input type="hidden" name="categoryId" value="@category.Id" />
+                                        <div class="col-md-6">
+                                            <label class="form-label small">Name</label>
+                                            <input name="name" class="form-control form-control-sm" value="@category.Name" maxlength="50" required />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" name="isActive" value="true" id="active-@category.Id" checked="@(category.Status == DineBook.Domain.Enums.Status.Active)" />
+                                                <label class="form-check-label small" for="active-@category.Id">Active</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 d-flex gap-2">
+                                            <button class="btn btn-sm btn-brand">Save</button>
+                                            <a class="btn btn-sm btn-outline-secondary" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id">Cancel</a>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr>
+                                <td>
+                                    <div>@category.Name</div>
+                                    <small class="dbk-muted">@Model.DishCount(category.Id) dishes</small>
+                                </td>
+                                <td>
+                                    <form method="post" asp-page-handler="ToggleCategory" asp-route-id="@restaurant.Id" data-submit-once>
+                                        <input type="hidden" name="locationId" value="@location.Id" />
+                                        <input type="hidden" name="categoryId" value="@category.Id" />
+                                        <input type="hidden" name="value" value="@(category.Status == DineBook.Domain.Enums.Status.Active ? "false" : "true")" />
+                                        <button class="btn btn-sm p-0 border-0" aria-pressed="@(category.Status == DineBook.Domain.Enums.Status.Active ? "true" : "false")" aria-label="Active for @category.Name">
+                                            <span class="badge @(category.Status == DineBook.Domain.Enums.Status.Active ? "text-bg-success" : "text-bg-secondary")">@(category.Status == DineBook.Domain.Enums.Status.Active ? "Active" : "Inactive")</span>
+                                        </button>
+                                    </form>
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-editId="@category.Id" asp-route-filter="@Model.Filter" asp-route-q="@Model.Search">Edit</a>
+                                    <form method="post" asp-page-handler="DeleteCategory" asp-route-id="@restaurant.Id" class="d-inline" data-submit-once data-confirm-message="Delete the category @category.Name? This cannot be undone.">
+                                        <input type="hidden" name="locationId" value="@location.Id" />
+                                        <input type="hidden" name="categoryId" value="@category.Id" />
+                                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card shadow-sm af-card">
+                    <div class="card-body">
+                        <h2 class="h5 mb-3">Add a dish</h2>
+                        <form method="post" asp-page-handler="AddItem" asp-route-id="@restaurant.Id" data-submit-once>
+                            <input type="hidden" name="locationId" value="@location.Id" />
+                            <div class="mb-2">
+                                <label class="form-label" for="add-name">Name <span class="text-danger">*</span></label>
+                                <input id="add-name" name="name" class="form-control" maxlength="100" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="add-category">Category</label>
+                                <input id="add-category" name="category" class="form-control" maxlength="100" list="category-options" placeholder="e.g. Starters" />
+                                <datalist id="category-options">
+                                    @foreach (var category in Model.Categories)
+                                    {
+                                        <option value="@category.Name"></option>
+                                    }
+                                </datalist>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="add-price">Price (₹) <span class="text-danger">*</span></label>
+                                <input id="add-price" name="price" type="number" step="0.01" min="0" class="form-control" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="add-description">Description</label>
+                                <input id="add-description" name="description" class="form-control" maxlength="300" />
+                            </div>
+                            <button class="btn btn-brand w-100">Add dish</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card shadow-sm af-card">
+                    <div class="card-body p-0">
+                        <h2 class="h5 px-3 pt-3 mb-2">Dishes at @location.Name</h2>
+                        @if (Model.Items.Count == 0)
+                        {
+                            <p class="dbk-muted px-3 pb-3 mb-0">No dishes yet. Add the first one on the left.</p>
+                        }
+                        else
+                        {
                             @foreach (var item in Model.Items)
                             {
-                                <div class="accordion-item">
-                                    <h3 class="accordion-header">
-                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#dish-@item.Id">
-                                            <span class="me-auto">@item.Name <span class="dbk-muted">· @(item.MenuCategory?.Name ?? "Other")</span></span>
-                                            <span class="me-3">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</span>
-                                            <span class="badge @(item.IsAvailable ? "text-bg-success" : "text-bg-secondary")">@(item.IsAvailable ? "Available" : "Unavailable")</span>
-                                        </button>
-                                    </h3>
-                                    <div id="dish-@item.Id" class="accordion-collapse collapse" data-bs-parent="#dishes">
-                                        <div class="accordion-body">
-                                            <form method="post" asp-page-handler="UpdateItem" asp-route-id="@restaurant.Id" data-submit-once>
-                                                <input type="hidden" name="locationId" value="@location.Id" />
-                                                <input type="hidden" name="menuItemId" value="@item.Id" />
-                                                <div class="row g-2">
-                                                    <div class="col-md-6">
-                                                        <label class="form-label">Name</label>
-                                                        <input name="name" class="form-control" value="@item.Name" maxlength="100" required />
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <label class="form-label">Price (₹)</label>
-                                                        <input name="price" type="number" step="0.01" min="0" class="form-control" value="@item.Price.Amount" required />
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <label class="form-label">Photo URL</label>
-                                                        <input name="imageUrl" class="form-control" value="@item.ImageUrl" maxlength="500" />
-                                                    </div>
-                                                    <div class="col-12">
-                                                        <label class="form-label">Description</label>
-                                                        <input name="description" class="form-control" value="@item.Description" maxlength="300" />
-                                                    </div>
+                                <details class="border-top">
+                                    <summary class="d-flex align-items-center gap-3 px-3 py-2" style="cursor:pointer;list-style:none;">
+                                        <span class="flex-grow-1">@item.Name <span class="dbk-muted">· @(item.MenuCategory?.Name ?? "Other")</span></span>
+                                        <span>@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</span>
+                                        <span class="badge @(item.IsAvailable ? "text-bg-success" : "text-bg-secondary")">@(item.IsAvailable ? "Available" : "Unavailable")</span>
+                                        <span aria-hidden="true">▾</span>
+                                    </summary>
+                                    <div class="px-3 pb-3">
+                                        <form method="post" asp-page-handler="UpdateItem" asp-route-id="@restaurant.Id" data-submit-once>
+                                            <input type="hidden" name="locationId" value="@location.Id" />
+                                            <input type="hidden" name="menuItemId" value="@item.Id" />
+                                            <div class="row g-2">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Name</label>
+                                                    <input name="name" class="form-control" value="@item.Name" maxlength="100" required />
                                                 </div>
-                                                <div class="d-flex justify-content-between align-items-center mt-3">
-                                                    <button class="btn btn-brand">Save changes</button>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Price (₹)</label>
+                                                    <input name="price" type="number" step="0.01" min="0" class="form-control" value="@item.Price.Amount" required />
                                                 </div>
-                                            </form>
-                                            <form method="post" asp-page-handler="Availability" asp-route-id="@restaurant.Id" class="mt-2" data-submit-once>
-                                                <input type="hidden" name="locationId" value="@location.Id" />
-                                                <input type="hidden" name="menuItemId" value="@item.Id" />
-                                                <input type="hidden" name="available" value="@(!item.IsAvailable ? "true" : "false")" />
-                                                <button class="btn btn-sm btn-outline-secondary">@(item.IsAvailable ? "Mark unavailable" : "Mark available")</button>
-                                            </form>
-                                        </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Photo URL</label>
+                                                    <input name="imageUrl" class="form-control" value="@item.ImageUrl" maxlength="500" />
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label">Description</label>
+                                                    <input name="description" class="form-control" value="@item.Description" maxlength="300" />
+                                                </div>
+                                            </div>
+                                            <div class="mt-3">
+                                                <button class="btn btn-sm btn-brand">Save changes</button>
+                                            </div>
+                                        </form>
+                                        <form method="post" asp-page-handler="Availability" asp-route-id="@restaurant.Id" class="mt-2" data-submit-once>
+                                            <input type="hidden" name="locationId" value="@location.Id" />
+                                            <input type="hidden" name="menuItemId" value="@item.Id" />
+                                            <input type="hidden" name="available" value="@(!item.IsAvailable ? "true" : "false")" />
+                                            <button class="btn btn-sm btn-outline-secondary">@(item.IsAvailable ? "Mark unavailable" : "Mark available")</button>
+                                        </form>
                                     </div>
-                                </div>
+                                </details>
                             }
-                        </div>
-                    }
+                        }
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    }
 }

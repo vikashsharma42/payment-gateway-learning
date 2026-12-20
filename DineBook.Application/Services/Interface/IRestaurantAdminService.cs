@@ -76,6 +76,12 @@ namespace DineBook.Application.Services.Interface
 
         Task SetMenuItemAvailabilityAsync(long menuItemId, bool available, CancellationToken ct = default);
 
+        /// <summary>Makes a category active or inactive.</summary>
+        Task SetMenuCategoryStatusAsync(long restaurantId, long categoryId, DineBook.Domain.Enums.Status status, CancellationToken ct = default);
+
+        /// <summary>Deletes a category. Refused while it still has dishes.</summary>
+        Task DeleteMenuCategoryAsync(long restaurantId, long categoryId, CancellationToken ct = default);
+
         Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default);
 
         Task ChangeLocationSlugAsync(long restaurantId, long locationId, string slug, CancellationToken ct = default);

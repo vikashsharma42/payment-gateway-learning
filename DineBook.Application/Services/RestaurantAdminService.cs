@@ -466,6 +466,23 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        public async Task SetMenuCategoryStatusAsync(long restaurantId, long categoryId, DineBook.Domain.Enums.Status status, CancellationToken ct = default)
+        {
+            var restaurant = await LoadMenuAsync(restaurantId, ct);
+
+            RequireCategory(restaurant, categoryId).SetStatus(status);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task DeleteMenuCategoryAsync(long restaurantId, long categoryId, CancellationToken ct = default)
+        {
+            var restaurant = await LoadMenuAsync(restaurantId, ct);
+            var category = RequireCategory(restaurant, categoryId);
+
+            RequireLocation(restaurant, category.LocationId).RemoveMenuCategory(category);
+            await _db.SaveChangesAsync(ct);
+        }
+
         public async Task MoveMenuItemAsync(long restaurantId, long menuItemId, long categoryId, CancellationToken ct = default)
         {
             var restaurant = await LoadMenuAsync(restaurantId, ct);

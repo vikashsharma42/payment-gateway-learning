@@ -10,6 +10,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(MenuCategory));
             builder.Property<byte[]>("RowVersion").IsRowVersion();
+            builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
             // A category name is unique within its menu, so each menu can have its own Starters
             builder.HasIndex(x => new { x.MenuId, x.Name }).IsUnique().HasFilter("[MenuId] IS NOT NULL");
