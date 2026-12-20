@@ -146,9 +146,8 @@
     addRow("Standard table sizes", plural(lines("Input.Settings.TableSizes"), "size", "sizes"), BOOKING);
     addRow("Deposit rules", plural(lines("Input.Settings.DepositRules"), "rule", "rules"), BOOKING);
 
-    addHeading("Tables and menu");
+    addHeading("Tables");
     addRow("Tables", plural(lines("Input.TablesText"), "table", "tables"), TABLES_MENU);
-    addRow("Menu dishes", plural(lines("Input.MenuText"), "dish", "dishes"), TABLES_MENU);
   }
 
   // The description counter and the Restaurant Features panel follow what is typed and ticked

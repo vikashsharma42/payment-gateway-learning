@@ -57,7 +57,7 @@ else
             };
             <li class="nav-item">
                 <a class="nav-link @(Model.View == section ? "active" : "")" aria-current="@(Model.View == section ? "page" : null)"
-                   asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="@section">@label</a>
+                   asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="@(section)">@label</a>
             </li>
         }
     </ul>

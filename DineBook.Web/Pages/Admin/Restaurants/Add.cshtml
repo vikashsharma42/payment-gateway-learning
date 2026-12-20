@@ -27,7 +27,7 @@
     <li class="wz-step is-current" data-step-indicator="1" aria-current="step"><span class="wz-step-num">1</span><span class="wz-step-label">Restaurant</span></li>
     <li class="wz-step" data-step-indicator="2"><span class="wz-step-num">2</span><span class="wz-step-label">First location</span></li>
     <li class="wz-step" data-step-indicator="3"><span class="wz-step-num">3</span><span class="wz-step-label">Booking settings</span></li>
-    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span class="wz-step-label">Tables and menu</span></li>
+    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span class="wz-step-label">Tables</span></li>
     <li class="wz-step" data-step-indicator="5"><span class="wz-step-num">5</span><span class="wz-step-label">Review and save</span></li>
 </ol>
 
@@ -51,7 +51,7 @@
                 <div class="wz-grid">
                     <div class="wz-span-2">
                         <label asp-for="Input.Name" class="form-label">Restaurant Name</label>
-                        <input asp-for="Input.Name" class="form-control" placeholder="e.g. The Garden Bistro" required />
+                        <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" required />
                         <span asp-validation-for="Input.Name" class="text-danger small"></span>
                     </div>
                     <div>
@@ -278,27 +278,20 @@
             </section>
 
             <section class="wz-panel" data-wizard-step="4" aria-labelledby="wz-h4" hidden>
-                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("menu", 40)</span><strong>Set tables and menu</strong><span>Add table types and menu categories.</span></aside>
+                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("tables", 40)</span><strong>Set up your tables</strong><span>Add the tables guests can book at this location.</span></aside>
                 <header class="wz-head">
                     <span class="wz-head-icon">@Icons.Svg("tables", 30)</span>
                     <div>
-                        <h2 id="wz-h4" class="wz-title">Tables and menu</h2>
-                        <p class="wz-help">The tables guests book, and the dishes they can order at this location. Tables are checked against the booking settings.</p>
+                        <h2 id="wz-h4" class="wz-title">Tables</h2>
+                        <p class="wz-help">The tables guests book at this location. Tables are checked against the booking settings.</p>
                     </div>
                 </header>
 
-                <div class="mb-3">
+                <div class="mb-0">
                     <label asp-for="Input.TablesText" class="form-label"></label>
                     <textarea asp-for="Input.TablesText" class="form-control font-monospace" rows="5" maxlength="2000" required></textarea>
                     <div class="form-text">One table per line: label, seats, and optionally "private" for a private dining room. Example: T1, 2 or PR1, 12, private.</div>
                     <span asp-validation-for="Input.TablesText" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-0">
-                    <label asp-for="Input.MenuText" class="form-label"></label>
-                    <textarea asp-for="Input.MenuText" class="form-control font-monospace" rows="6" maxlength="4000"></textarea>
-                    <div class="form-text">One dish per line: category | dish | price | description (optional). Leave the category empty to list the dish under Other. The menu is optional.</div>
-                    <span asp-validation-for="Input.MenuText" class="text-danger small"></span>
                 </div>
             </section>
 

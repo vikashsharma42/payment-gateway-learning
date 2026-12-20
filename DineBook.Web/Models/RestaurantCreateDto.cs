@@ -141,15 +141,11 @@ namespace DineBook.Web.Models
         [Display(Name = "Zip / postal code")]
         public string ZipCode { get; set; }
 
-        // ----- First location's tables and menu (text, one line per table or dish) -----
+        // ----- First location's tables (text, one line per table) -----
         [Required(ErrorMessage = "Add at least one table.")]
         [StringLength(2000, ErrorMessage = "The tables list is too long.")]
         [Display(Name = "Tables")]
         public string TablesText { get; set; } = "T1, 2\nT2, 2\nT3, 4";
-
-        [StringLength(4000, ErrorMessage = "The menu is too long.")]
-        [Display(Name = "Menu")]
-        public string MenuText { get; set; }
 
         // ----- First location's booking settings (LocationSetting) -----
         public LocationSettingsDto Settings { get; set; } = new();

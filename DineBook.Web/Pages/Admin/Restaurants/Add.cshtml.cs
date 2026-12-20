@@ -51,14 +51,13 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     LocationPhone: locationPhone,
                     IsOpen: Input.IsOpen,
                     Tables: Helpers.BookingPolicyText.ParseTables(Input.TablesText),
-                    Menu: Helpers.BookingPolicyText.ParseMenu(Input.MenuText),
                     Cuisines: Input.Cuisines,
                     Amenities: Input.Amenities,
                     PaymentAccount: new PaymentAccountRequest(Input.CashfreeEnvironment,
                         Input.CashfreeSandboxAppId, Input.CashfreeSandboxSecretKey,
                         Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
 
-                ToastSuccess("Restaurant created. Next, add its tables and menu.");
+                ToastSuccess("Restaurant created. Next, add its tables.");
                 return RedirectToPage("/Admin/Restaurants/Index");
             }
             catch (DomainException ex)
