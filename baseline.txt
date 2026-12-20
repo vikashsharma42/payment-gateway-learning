@@ -436,3 +436,9 @@ Task 41 (fork): CreateRestaurantRequest reordered (required first), LocationEmai
         Built: No. Verified by code reading only.
 Task 42 (fork): Web moved to the role row and Location.Status; ApplicationUser.SetStatus added; GetUsersAsync includes roles. Domain compiles (checked with .NET 8). Application, Infrastructure, Web not compiled here (no NuGet).
         Built: Domain only.
+Task 43 (fork): Application build fixes: Slug on CreateRestaurantRequest, System.Linq in AdminAccountSeeder.
+        Built: developer reported Application errors; fixed by code reading.
+Task 44 (fork): restaurant web address always generated from the name; Slug removed from CreateRestaurantRequest.
+        Built: No. Verified by code reading.
+Task 45 (fork): restaurant and location web addresses generated from the name and applied; unique within restaurant for locations. Restaurant.UseSlug public; Location.UseSlug added.
+        Built: No. Domain compiled with .NET 8 references.

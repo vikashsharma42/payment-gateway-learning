@@ -83,23 +83,12 @@ namespace DineBook.Application.Services
                 throw new DomainException("A restaurant with this name already exists.");
 
             // Name, address and time rules are checked by the domain objects.
-            // The web address is free or made unique here, because that needs the database.
+            // The web address is generated from the name and made unique here, because that needs the database.
             var baseSlug = RestaurantSlug.FromName(name);
-            var chosenSlug = (request.Slug ?? string.Empty).Trim().ToLowerInvariant();
-            string slug;
-            if (chosenSlug.Length > 0)
+            var slug = baseSlug;
+            for (var number = 2; await _db.Restaurants.AnyAsync(r => r.Slug == slug, ct); number++)
             {
-                if (await _db.Restaurants.AnyAsync(r => r.Slug == chosenSlug, ct))
-                    throw new DomainException("Another restaurant already uses this web address.");
-                slug = chosenSlug;
-            }
-            else
-            {
-                slug = baseSlug;
-                for (var number = 2; await _db.Restaurants.AnyAsync(r => r.Slug == slug, ct); number++)
-                {
-                    slug = RestaurantSlug.WithSuffix(baseSlug, number);
-                }
+                slug = RestaurantSlug.WithSuffix(baseSlug, number);
             }
 
             var account = request.PaymentAccount ?? throw new DomainException("A Cashfree payment account is required.");
@@ -118,6 +107,8 @@ namespace DineBook.Application.Services
                 ParseCuisines(request.Cuisines),
                 ParseAmenities(request.Amenities),
                 request.IsOpen);
+
+            restaurant.UseSlug(slug);
 
             // Domain order: environment, encrypted secret, app id (sandbox), then the same for production
             restaurant.SetPaymentGatewaySecrets(
@@ -200,6 +191,7 @@ namespace DineBook.Application.Services
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
             var location = new Location(request.Name, request.Phone, request.Email);
+            location.UseSlug(UniqueLocationSlug(restaurant, location.Name));
             location.UpdateAddress(CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode));
             if (request.Policy is not null)
                 location.ApplyBookingPolicy(request.Policy);
@@ -207,6 +199,19 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
 
             return location;
+        }
+
+        // The web address of a location is its name, with a number added if another location of the restaurant has it
+        private static string UniqueLocationSlug(Restaurant restaurant, string name)
+        {
+            var baseSlug = RestaurantSlug.FromName(name);
+            var slug = baseSlug;
+            for (var number = 2; restaurant.Locations.Any(l => l.Slug == slug); number++)
+            {
+                slug = RestaurantSlug.WithSuffix(baseSlug, number);
+            }
+
+            return slug;
         }
 
         public async Task SetLocationActiveAsync(long restaurantId, long locationId, bool active, CancellationToken ct = default)

@@ -180,7 +180,8 @@ namespace DineBook.Domain.Entities
             ClosesAt = closesAt;
         }
 
-        private void UseSlug(string slug)
+        // The web address is generated from the name; the application makes it unique across restaurants
+        public void UseSlug(string slug)
         {
             DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The restaurant URL is not valid.");
 

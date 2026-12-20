@@ -2,6 +2,25 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Location and restaurant web addresses applied and made unique (2026-12-20)
+
+- **Bug fixed:** `RestaurantAdminService` computed a unique restaurant web address but never applied it. It is now applied with `Restaurant.UseSlug`, which is public.
+- **Location web address:** generated from the location name, like the restaurant. `Location.UseSlug` (new, validated) sets it. `AddLocationAsync` gives the location a web address that is unique within its restaurant, with a number added when needed (`UniqueLocationSlug`).
+- **Domain:** `Restaurant.UseSlug` changed from private to public. `Location.UseSlug` added.
+- **Open:** `IRestaurantAdminService.ChangeLocationSlugAsync` is still there. It does not change the slug and has no caller in the web project. It is a removal candidate and needs your approval before it is deleted.
+
+## Restaurant web address is generated, not entered (2026-12-20)
+
+- **Changed:** `CreateRestaurantRequest` has no `Slug`. The web address is always generated from the restaurant name, and made unique with a numeric suffix. The earlier optional `Slug` parameter added for the build fix is removed.
+- **Changed (Application):** `RestaurantAdminService.CreateRestaurantCoreAsync` builds the slug from the name only.
+
+## Build fix: Application project (2026-12-20)
+
+- **Developer's build:** Domain, Common, Payments, Email, Infrastructure and Web built or passed the compile step. Application failed with five errors.
+- **Fixed:** `CreateRestaurantRequest` had no `Slug` field, though the service reads it; it is now an optional last parameter, so no existing caller changes. This also removed the knock-on errors about `Length` and `string`/`int`. `AdminAccountSeeder` is missing `using System.Linq`, needed for `Roles.Any`; added.
+- **Checked:** every `request.` field read by `RestaurantAdminService` exists on its request type.
+- **Not verified here:** Application cannot be compiled in this environment (NuGet is unreachable), so further errors may appear after these.
+
 ## Build fixes: Web project moved to the new user and location model (2026-12-20)
 
 - **Built here:** the Domain project compiles with no errors, checked with the .NET 8 SDK and framework references in this environment. Common compiles too. Application, Infrastructure and Web could not be compiled here: they need EF Core, ASP.NET and other NuGet packages, and NuGet is not reachable from this environment. The project targets net11.0.

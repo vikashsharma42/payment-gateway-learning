@@ -71,6 +71,13 @@ namespace DineBook.Domain.Entities
         private readonly List<MenuItem> _menuItems = [];
         public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
 
+        // The web address is generated from the name; the application makes it unique within the restaurant
+        public void UseSlug(string slug)
+        {
+            DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The location web address is not valid.");
+            Slug = slug;
+        }
+
         public void Update(string name, string phone, string email)
         {
             ArgumentNullException.ThrowIfNull(name);
