@@ -16,8 +16,8 @@ namespace DineBook.Infrastructure.Database.Configurations
             // ISO 3166-1 alpha-2 country code, for example IN
             builder.Property(x => x.CountryCode).HasConversion<string>().HasMaxLength(2).IsRequired();
 
-            // Restaurant of this login. Null for admins.
-            builder.HasOne<Restaurant>()
+            // Restaurant of this login. Null for admins. Named so EF uses the Restaurant navigation and does not add a second key (RestaurantId1).
+            builder.HasOne(x => x.Restaurant)
                 .WithMany()
                 .HasForeignKey(x => x.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);

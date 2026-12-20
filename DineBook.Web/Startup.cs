@@ -446,6 +446,9 @@ namespace DineBook.Web
                     ?? new SeedCashfreeKeys("SAMPLE-APP-ID", protector.Protect("sample-secret-replace-me"));
 
                 await DiningSeeder.SeedAsync(db, sandbox, production);
+
+                // Sample menus go on the sample locations, so this runs after them (development only)
+                await scope.ServiceProvider.GetRequiredService<AdminAccountSeeder>().SeedSampleMenusAsync();
             }
         }
 

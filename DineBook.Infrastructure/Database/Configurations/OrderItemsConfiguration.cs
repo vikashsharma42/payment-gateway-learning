@@ -13,6 +13,9 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property<byte[]>("RowVersion").IsRowVersion();
             builder.OwnsOne(x => x.UnitPrice, a => ValueObjectMappings.MapMoney(a));
 
+            // SelectedOptions is a read-only view over the mapped _selectedOptions field below, so it is not a second relationship
+            builder.Ignore(x => x.SelectedOptions);
+
             builder.OwnsMany<OrderItemOption>("_selectedOptions", o =>
             {
                 o.ToTable("OrderItemSelectedOption");
