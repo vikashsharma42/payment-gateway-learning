@@ -23,6 +23,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         public InputModal Input { get; set; } = new();
 
         // The wizard's fields. They are the same names the view binds to, so the layout is unchanged.
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
         public class InputModal : RestaurantCreateDto
         {
         }

@@ -31,6 +31,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public long RestaurantId { get; private set; }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
         public class InputModal : RestaurantEditDto
         {
         }

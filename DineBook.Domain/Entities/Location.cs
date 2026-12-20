@@ -161,6 +161,7 @@ namespace DineBook.Domain.Entities
         // Puts a staff member or manager at this location. They must belong to this restaurant.
         public void AddStaff(ApplicationUser user)
         {
+            ArgumentNullException.ThrowIfNull(user);
             DomainValidation<ApplicationUser>.Ensure(user).IsNotNull();
             DomainValidation<bool>.Ensure(user.RestaurantId == RestaurantId).IsTrue("That staff member works at another restaurant.");
 
