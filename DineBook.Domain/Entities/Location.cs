@@ -116,6 +116,22 @@ namespace DineBook.Domain.Entities
                 setting.ChangeCutoffHours, setting.DepositWindowMinutes, setting.MaxDepositRetries);
         }
 
+        // Opens or closes the location. A closed location takes no bookings or staff.
+        public void SetStatus(Status status)
+        {
+            DomainValidation<bool>.Ensure(Enum.IsDefined(status)).IsTrue("Choose a valid status.");
+            Status = status;
+        }
+
+        // Only an open location can be the restaurant's default
+        public void SetDefault(bool isDefault)
+        {
+            if (isDefault)
+                DomainValidation<bool>.Ensure(Status == Status.Active).IsTrue("Open the location before making it the default.");
+
+            IsDefault = isDefault;
+        }
+
         public void UpdateAddress(Address address)
         {
             DomainValidation<Address>.Ensure(address).IsNotNull();
@@ -132,6 +148,17 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<Table>.Ensure(table).IsNotNull();
             _tables.Add(table);
+        }
+
+        // Puts a staff member or manager at this location. They must belong to this restaurant.
+        public void AddStaff(ApplicationUser user)
+        {
+            DomainValidation<ApplicationUser>.Ensure(user).IsNotNull();
+            DomainValidation<bool>.Ensure(user.RestaurantId == RestaurantId).IsTrue("That staff member works at another restaurant.");
+
+            var role = user.Roles.FirstOrDefault();
+            DomainValidation<bool>.Ensure(role is not null).IsTrue("Give the user a role before assigning a location.");
+            role.AssignLocation(this);
         }
 
         public void AddMenu(Menu menu)

@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Paging;
+using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -34,8 +34,9 @@ namespace DineBook.Application.Services
             var restaurants = await _db.Restaurants.GroupBy(_ => 1)
                 .Select(g => new { Total = g.Count(), Active = g.Sum(r => r.Status == RestaurantStatus.Active ? 1 : 0) })
                 .FirstOrDefaultAsync(ct);
+            var customerCount = await _db.ApplicationUserRoles.CountAsync(r => r.Role == UserRole.Customer, ct);
             var users = await _db.ApplicationUsers.GroupBy(_ => 1)
-                .Select(g => new { Total = g.Count(), Customers = g.Sum(u => u.Role == UserRole.Customer ? 1 : 0) })
+                .Select(g => new { Total = g.Count() })
                 .FirstOrDefaultAsync(ct);
             var bookingsToday = await _db.Reservations.CountAsync(r => r.StartsAt >= dayStart && r.StartsAt < nextDay, ct);
             var placedOrders = await _db.Orders.CountAsync(o => o.Status == OrderStatus.Placed, ct);
@@ -44,7 +45,7 @@ namespace DineBook.Application.Services
                 restaurants?.Total ?? 0,
                 restaurants?.Active ?? 0,
                 users?.Total ?? 0,
-                users?.Customers ?? 0,
+                customerCount,
                 bookingsToday,
                 placedOrders);
         }

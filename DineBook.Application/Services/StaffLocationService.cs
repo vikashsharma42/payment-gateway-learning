@@ -1,4 +1,5 @@
-﻿using DineBook.Application.Services.Interface;
+using DineBook.Domain.Enums;
+using DineBook.Application.Services.Interface;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
@@ -20,7 +21,7 @@ namespace DineBook.Application.Services
         {
             var assignment = await _db.ApplicationUsers.AsNoTracking()
                 .Where(u => u.Id == userId)
-                .Select(u => new { u.RestaurantId, u.LocationId })
+                .Select(u => new { u.RestaurantId, LocationId = u.Roles.Select(r => r.LocationId).FirstOrDefault() })
                 .FirstOrDefaultAsync(ct);
 
             if (assignment?.RestaurantId is null)
@@ -38,7 +39,7 @@ namespace DineBook.Application.Services
             // A staff member or manager works at one location only. The location chosen on the page is not used.
             // Without an assigned location (LocationId null) nothing matches and the workspace is empty.
             var activeLocations = restaurant.Locations
-                .Where(location => location.IsActive && location.Id == assignment.LocationId)
+                .Where(location => location.Status == Status.Active && location.Id == assignment.LocationId)
                 .ToList();
 
             if (activeLocations.Count == 0)

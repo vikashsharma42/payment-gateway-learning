@@ -31,8 +31,8 @@ namespace DineBook.Domain.Entities
             ArgumentNullException.ThrowIfNull(customer);
 
             DomainValidation<ApplicationUser>.Ensure(customer, nameof(customer)).IsNotNull();
-            DomainValidation<bool>.Ensure(customer.Role == UserRole.Customer).IsTrue("Only customers can book a table.");
-            DomainValidation<bool>.Ensure(customer.IsActive).IsTrue("This account is inactive.");
+            DomainValidation<bool>.Ensure(customer.IsCustomer).IsTrue("Only customers can book a table.");
+            DomainValidation<bool>.Ensure(customer.Status == Status.Active).IsTrue("This account is inactive.");
             DomainValidation<long>.Ensure(customer.Id, nameof(customer)).IsGreaterThan(0);
             DomainValidation<string>.Ensure(code).HasLength(8);
             DomainValidation<int>.Ensure(guests).IsGreaterThanOrEqualTo(1);

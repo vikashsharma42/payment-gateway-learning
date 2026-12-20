@@ -23,7 +23,7 @@ namespace DineBook.Application.Services
     {
         public async Task SeedAsync(CancellationToken ct = default)
         {
-            if (await db.ApplicationUsers.AnyAsync(u => u.Role == UserRole.Admin, ct))
+            if (await db.ApplicationUsers.AnyAsync(u => u.Roles.Any(r => r.Role == UserRole.Admin), ct))
                 return;
 
             var email = (configuration["Admin:Email"]).ToLowerInvariant();
@@ -47,10 +47,11 @@ namespace DineBook.Application.Services
                 hasher.Hash(password),
                 "System",
                 "Administrator",
-                UserRole.Admin,
                 countryCode: CountryRules.Default,
-                phone: null,
-                restaurantId: null);
+                phone: null);
+
+            // An admin has a role and no restaurant
+            admin.AddRole(new ApplicationUserRole(UserRole.Admin));
 
             db.ApplicationUsers.Add(admin);
             await db.SaveChangesAsync(ct);

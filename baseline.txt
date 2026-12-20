@@ -418,3 +418,15 @@ Task 29: MenuItemDietaryTag table, entity, configuration and DbSet removed (appr
         Built: No (no .NET SDK in the agent environment; IST after 19:00). Verified by code reading and grep only.
 Task 30: docs updated (database.md relationships and diagram link, testing.md membership ALTER step, updated relationship SVG added to docs/).
         Built: No. Documentation only.
+Task 34 (fork): role and location moved to ApplicationUserRole; foreign keys set by parent methods; Status replaces IsActive. Solution does not compile until application and web are updated.
+        Built: No. Verified by code reading only.
+Task 35 (fork): infrastructure aligned with the domain: role mapping, Status, FoodType, money column names, Location.Status in the create script.
+        Built: No. Verified by code reading only.
+Task 36 (fork): rule saved in docs/codingrules.md: foreign keys are set by the parent method, never by a constructor.
+        Built: No. Documentation only.
+Task 37 (fork): Application services follow the new user model (claims, sign-in, staff, registration, customers, seeder, monitor). Web project not yet updated.
+        Built: No. Verified by code reading only.
+Task 38 (fork): Application audited against the current domain: payment-secret order fixed, Restaurant.Update call fixed, MenuItem food type set, Location.SetStatus and SetDefault restored in the domain, ReservationService uses Location.Status.
+        Built: No. Verified by code reading only.
+Task 39 (fork): DiningSeeder fixed for the domain (Restaurant 13-argument constructor and SetPaymentGatewaySecrets; MenuItem food type). Build error list from the developer's Rebuild All.
+        Built: developer reported Infrastructure errors; fixed by code reading. Web not yet updated.

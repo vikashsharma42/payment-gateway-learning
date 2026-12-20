@@ -79,7 +79,7 @@ namespace DineBook.Application.Services
 
             // The public directory lists only restaurants with an open location. The admin list shows all of them.
             if (openOnly)
-                query = query.Where(r => r.Status == RestaurantStatus.Active && r.Locations.Any(l => l.IsActive));
+                query = query.Where(r => r.Status == RestaurantStatus.Active && r.Locations.Any(l => l.Status == Status.Active));
 
             return query
                 .OrderBy(r => r.Name)
@@ -131,7 +131,7 @@ namespace DineBook.Application.Services
             var id = locationId ?? restaurant.Locations.FirstOrDefault(l => l.IsDefault)?.Id
                 ?? throw new DomainException("Choose a location for your booking.");
 
-            return restaurant.Locations.Where(l => l.IsActive).FirstOrDefault(l => l.Id == id)
+            return restaurant.Locations.Where(l => l.Status == Status.Active).FirstOrDefault(l => l.Id == id)
                 ?? throw new DomainException("This location is not open for bookings.");
         }
 

@@ -123,9 +123,11 @@ namespace DineBook.Infrastructure.Database
                 var spiceRoute = new Restaurant("Spice Route", new TimeOnly(12, 0), new TimeOnly(23, 30),
                     "Asha Rao", "1234567809", "Spice Route is a popular restaurant known for its delicious North Indian cuisine.", "spiceroute@example.com", "GST",
                     Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
-                    [Cuisine.NorthIndian], [], true,
-                    "sandbox", sandbox.AppId, sandbox.ProtectedSecretKey,
-                    "production", production.AppId, production.ProtectedSecretKey);
+                    [Cuisine.NorthIndian], [], true,);
+                // Domain order: environment, encrypted secret, app id, for each environment
+                spiceRoute.SetPaymentGatewaySecrets(
+                    "sandbox", sandbox.ProtectedSecretKey, sandbox.AppId,
+                    "production", production.ProtectedSecretKey, production.AppId);
                 var seedPolicy = StandardBookingPolicy();
 
                 var spiceMain = new Location("Main", "+911100000001", "main.spiceroute@example.com");
@@ -140,9 +142,11 @@ namespace DineBook.Infrastructure.Database
                 var chai = new Restaurant("Chai & Co.", new TimeOnly(8, 0), new TimeOnly(22, 0),
                     "Vikram Mehta", "1234567890", "Chai & Co. is a cozy tea house serving the best chai in town.", "chaiandco@example.com", "GST",
                     Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
-                    [Cuisine.NorthIndian], [], true,
-                    "sandbox", sandbox.AppId, sandbox.ProtectedSecretKey,
-                    "production", production.AppId, production.ProtectedSecretKey);
+                    [Cuisine.NorthIndian], [], true,);
+                // Domain order: environment, encrypted secret, app id, for each environment
+                chai.SetPaymentGatewaySecrets(
+                    "sandbox", sandbox.ProtectedSecretKey, sandbox.AppId,
+                    "production", production.ProtectedSecretKey, production.AppId);
                 var chaiMainLocation = new Location("Main", "+911100000003", "main.chaiandco@example.com");
                 chaiMainLocation.UpdateAddress(new Address("45 Sample Lane", "Sample City", "Sample State", "India", "110016"));
                 chaiMainLocation.ApplyBookingPolicy(seedPolicy);
@@ -247,7 +251,9 @@ namespace DineBook.Infrastructure.Database
             }
 
             var imageUrl = $"/img/dishes/{dish.PhotoSeed}.webp";
-            var menuItem = new MenuItem(dish.Name, dish.Description, dish.Price);
+            // The sample data has no diet field. Dishes whose name starts with "Veg " are vegetarian; the rest are non-vegetarian.
+            var foodType = dish.Name.StartsWith("Veg ", StringComparison.Ordinal) ? FoodType.Vegetarian : FoodType.NonVegetarian;
+            var menuItem = new MenuItem(dish.Name, dish.Description, dish.Price, foodType, isGlutenFree: false);
             location.AddMenuItem(menuItem);
             menuItem.UpdateImage(imageUrl);
             await db.SaveChangesAsync(ct);

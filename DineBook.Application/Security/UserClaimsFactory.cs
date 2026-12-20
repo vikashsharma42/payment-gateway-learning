@@ -1,6 +1,9 @@
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using System.Collections.Generic;
 using System.Globalization;
+using System;
+using System.Linq;
 using System.Security.Claims;
 
 namespace DineBook.Application.Security
@@ -14,6 +17,10 @@ namespace DineBook.Application.Security
         public const string RestaurantSlugClaim = "restaurant_slug";
         public const string DefaultLocationSlugClaim = "location_slug";
 
+        // The role of the login. Its role row must be loaded.
+        public static UserRole RoleOf(ApplicationUser user) =>
+            user.Roles.FirstOrDefault()?.Role ?? throw new InvalidOperationException("This login has no role.");
+
         public static IReadOnlyList<Claim> Create(ApplicationUser user, string restaurantSlug = null, string defaultLocationSlug = null)
         {
             var claims = new List<Claim>
@@ -23,7 +30,7 @@ namespace DineBook.Application.Security
                 new(ClaimTypes.Email, user.Email),
                 new(ClaimTypes.GivenName, user.FirstName),
                 new(ClaimTypes.Surname, user.LastName),
-                new(ClaimTypes.Role, user.Role.ToString())
+                new(ClaimTypes.Role, RoleOf(user).ToString())
             };
 
             if (user.RestaurantId is { } restaurantId)

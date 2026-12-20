@@ -11,22 +11,25 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(ApplicationUser));
             builder.Property<byte[]>("RowVersion").IsRowVersion();
-            builder.Property(x => x.Role).HasConversion<string>().HasMaxLength(20).IsRequired();
+            builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
             // ISO 3166-1 alpha-2 country code, for example IN
             builder.Property(x => x.CountryCode).HasConversion<string>().HasMaxLength(2).IsRequired();
 
-            // Restaurant of a customer or staff member. Null for admins.
+            // Restaurant of this login. Null for admins.
             builder.HasOne<Restaurant>()
                 .WithMany()
                 .HasForeignKey(x => x.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // The one location of a staff member or manager. Null for admins and customers.
-            builder.HasOne<Location>()
-                .WithMany()
-                .HasForeignKey(x => x.LocationId)
+            // Roles of this login (one). Each role row references its login.
+            builder.HasMany(x => x.Roles)
+                .WithOne(r => r.ApplicationUser)
+                .HasForeignKey(r => r.ApplicationUserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Navigation(nameof(ApplicationUser.Roles))
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
 
             // A customer's bookings. The booking's ApplicationUserId is the customer (defined once, here)
             builder.HasMany(x => x.Reservations)

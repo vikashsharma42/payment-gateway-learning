@@ -2,6 +2,59 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Build fix: DiningSeeder matches the domain (2026-12-20)
+
+- **Built:** the developer's Rebuild All failed in `DineBook.Infrastructure`. The Domain project built. Errors reported: `Restaurant` has no 19-argument constructor (`DiningSeeder.cs`, two sites), and `MenuItem` requires a food type (one site). The `Metadata file ... could not be found` errors come from the failed Infrastructure project, not from a separate problem.
+- **Fixed:** both sample restaurants use the 13-argument `Restaurant` constructor and then call `SetPaymentGatewaySecrets` in the domain's order (environment, encrypted secret, app id). The sample dish passes a food type: names starting with "Veg " are vegetarian, the rest non-vegetarian, and not gluten free. The sample data has no diet field, so this is an approximation and is commented in the code.
+- **Warnings:** the rest of the list are analyzer suggestions (unused expressions, null checks, nested types). They do not stop the build.
+- **Still failing:** the Web project, which still uses `ApplicationUser.Role` and related fields (about 26 files). It was not reached in this build.
+
+## Application audit against the current domain (2026-12-20)
+
+- **Built:** No. **Tested:** No. Not compiled. Checked by comparing every domain constructor, every removed domain member, and every method name called from the Application project with the current domain.
+- **Bug fixed (silent):** `RestaurantAdminService` passed the sandbox app id and the encrypted sandbox secret in the wrong order to `Restaurant.SetPaymentGatewaySecrets`. Both are strings, so it compiled. Order is now environment, encrypted secret, app id, for each environment.
+- **Fixed (compile):** `Restaurant.Update` no longer takes the six payment-secret arguments; `Reapply` passes the thirteen fields it takes. `MenuItem` takes a food type and a gluten-free flag: the two dish-creating methods pass `FoodType.NonVegetarian` and `false` until the dish form has those fields.
+- **Domain restored (flag for review):** `Location.SetStatus(Status)` and `Location.SetDefault(bool)` were removed from the domain, but the admin pages open and close locations and set the default through them. They are restored with the same rules as before: a location must be open to be the default. If the removal was intended, the callers must change instead.
+- **Fixed:** `ReservationService` checks a location with `Status == Status.Active` instead of `IsActive`.
+- **Checked and unchanged:** constructors of reservations, payments, metrics, security events, tables, menus, categories and money; `Payment` methods; `Menu.AddCategory`; `MenuCategory.AddMenuItem`.
+- **Open:** the dish form has no food-type or gluten-free field. The web project still reads `Role`, `IsActive` and `LocationId` in about 26 files. The solution does not compile until the web project is updated.
+
+## Application services follow the new user model (2026-12-20)
+
+- **Built:** No. **Tested:** No. Not compiled. Checked by reading the code.
+- **Claims and sign-in:** `UserClaimsFactory` reads the role from the login's role row (`RoleOf`). `WebAuthenticationService` loads the roles, checks `Status` instead of `IsActive`, and takes the staff location from the role row.
+- **Staff:** `StaffLocationService` takes the location from the role row and checks `Location.Status`.
+- **Registration:** a customer is created with `Restaurant.AddUser` and `ApplicationUser.AddRole` (the phone is checked when the role is attached). Staff are created with `AddUser` (not for an admin), `AddRole`, and `Location.AddStaff`. The user list orders by the role row.
+- **Customers:** `CustomerService` filters on the customer role row; the profile update loads the roles so `ApplicationUser.Update` can check the phone.
+- **Admin seeder:** the admin login has an admin role row and no restaurant.
+- **Platform monitor:** the customer count comes from the role rows.
+- **Open:** the web project still reads `Role`, `IsActive` and `LocationId` in about 26 files (sign-in pages, admin pages, startup checks, and the header). Those must be updated before the solution builds. The solution does not compile yet.
+
+## Rule saved: foreign keys are set by the parent (2026-12-20)
+
+- **Built:** No. Documentation only. No code changed in this step.
+- **Changed (docs):** `codingrules.md` (Code rules): foreign keys are set by a parent method, never by a constructor. A constructor takes only the child's own values. The examples are `Restaurant.AddUser`, `Location.AddStaff` and `ApplicationUser.AddRole`. The entity-constructor bullet no longer implies that constructors take ids.
+- **Open:** the current code still has constructors with ids (for example `RestaurantMembership` in the main project, and `MenuItem` takes `FoodType`, which is an enum and not an id). Those are handled with the application and web work.
+
+## Infrastructure aligned with the current domain (2026-12-20)
+
+- **Built:** No. **Tested:** No. Not compiled. Checked by reading the code and comparing each EF configuration and each SQL table with the domain.
+- **Mapping:** `ApplicationUserRoleConfiguration` (new), `ApplicationUserConfiguration` (maps `Status` and the `Roles` collection; no `Role` or `LocationId`), `LocationConfiguration` (maps `Status`), `MenuItemConfiguration` (maps `FoodType`), `ApplicationDbContext` (`ApplicationUserRoles`).
+- **SQL, create script:** `ApplicationUserRole` replaces `RestaurantMembership`. `ApplicationUser` has no `Role`, `LocationId` or `IsActive`. `Location.IsActive` became `Location.Status`. `MenuItem` has `FoodType` in place of `IsVegetarian` and `IsVegan`. Money columns use the `<Property>_Amount` and `<Property>_Currency` names that the mapping produces: `MenuItem.Price_*`, `OrderItem.UnitPrice_*`, `OrderItemSelectedOption.Price_*`.
+- **Checked and unchanged:** `PageViewMetric`, `ApiCallMetric`, `Payment`, `MenuItemVariant`, `MenuModifierOption`, `Restaurant`. Their columns already match the domain and the mapping.
+- **Open:** the ALTER script for existing databases does not yet cover the money renames, `FoodType`, or `Location.Status`. Use a fresh database for now. The application and web layers still need updating before the solution builds.
+
+## Fork: role and location moved to ApplicationUserRole; foreign keys set by parents (2026-12-20)
+
+- **Built:** No. **Tested:** No. **Status: the solution does NOT compile yet.** About 44 application and web files still read `ApplicationUser.Role`, `IsActive` or `LocationId`, or call `AssignLocation`. They are listed in the next entry's open items.
+- **Design decisions (confirmed):** one login per restaurant; no multi-restaurant access; no merged logins. A customer has a restaurant and no location, so the customer can book any location of that restaurant. Staff and managers have one location, stored on their role row. Foreign keys are set by parent methods, never through constructors.
+- **Domain:** `RestaurantMembership` replaced by `ApplicationUserRole` (role, and location for staff and managers). `ApplicationUser` loses `Role` and `LocationId`, keeps `RestaurantId`, and gets `Roles` and `AddRole`. The customer phone rule moved to the role row (`ApplicationUserRole.AttachTo`). `Restaurant.AddUser` sets the login's restaurant. `Location.AddStaff` sets a staff member's location and checks the restaurant. `ApplicationUser.IsActive` became `Status`. `Reservation` checks `IsCustomer` and `Status`.
+- **Infrastructure:** `ApplicationUserRoleConfiguration` replaces `RestaurantMembershipConfiguration`. `ApplicationUserConfiguration` maps `Status`, the `Roles` collection, and no longer maps `Role` or `LocationId`. `ApplicationDbContext` exposes `ApplicationUserRoles`.
+- **Schema:** the create script has `ApplicationUserRole` (one row per login, unique) and no `Role`, `LocationId` or `IsActive` on `ApplicationUser`. `Status` replaces `IsActive`.
+- **ALTER script:** stage 1 creates `ApplicationUserRole` and copies role and location into it, without changing existing columns. Stage 2 drops the old columns and `RestaurantMembership`, and does nothing unless `@ApproveDrop` is set to 1 after approval.
+- **Open (must do before the build works):** update the 44 application and web files; `RegistrationService` and `AdminAccountSeeder` create logins with the old constructor, so they must call `AddRole` and `Restaurant.AddUser`. `UserClaimsFactory`, `WebAuthenticationService`, `Startup`, sign-in pages and admin pages read the role and status; they must read `ApplicationUserRole` and `Status`. `docs/database.md` and `docs/testing.md` still mention `RestaurantMembership`.
+- **Verified by:** reading the edited files. Not compiled, not run against SQL Server.
+
 ## Docs updated for the membership table and the removed dietary table (2026-12-19)
 
 - **Built:** No. **Tested:** No. Documentation only. No code changed in this step.

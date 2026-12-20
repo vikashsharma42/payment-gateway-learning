@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Paging;
+using DineBook.Application.Paging;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -119,10 +119,11 @@ namespace DineBook.Application.Services
                 ParseAmenities(request.Amenities),
                 request.IsOpen);
 
+            // Domain order: environment, encrypted secret, app id (sandbox), then the same for production
             restaurant.SetPaymentGatewaySecrets(
                 SandboxEnvironment,
-                account.SandboxAppId?.Trim(),
                 EncryptNewKey(SandboxEnvironment, account.SandboxSecretKey),
+                account.SandboxAppId?.Trim(),
                 ProductionEnvironment,
                 account.ProductionAppId?.Trim(),
                 EncryptNewKey(ProductionEnvironment, account.ProductionSecretKey));
@@ -161,7 +162,8 @@ namespace DineBook.Application.Services
                 var category = categoryName.Length == 0
                     ? null
                     : location.MenuCategories.First(c => string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase));
-                var dishItem = new MenuItem(dish.Name, dish.Description, dish.Price);
+                // The dish form has no food-type field yet: a new dish is non-vegetarian and not gluten free until it is set
+                var dishItem = new MenuItem(dish.Name, dish.Description, dish.Price, FoodType.NonVegetarian, false);
                 location.AddMenuItem(dishItem);
                 category?.AddMenuItem(dishItem);
             }
@@ -211,7 +213,7 @@ namespace DineBook.Application.Services
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);
 
-            RequireLocation(restaurant, locationId).SetActive(active);
+            RequireLocation(restaurant, locationId).SetStatus(active ? Status.Active : Status.Inactive);
             await _db.SaveChangesAsync(ct);
         }
 
@@ -225,9 +227,7 @@ namespace DineBook.Application.Services
                 ownerName ?? restaurant.OwnerName, phone ?? restaurant.Phone, description ?? restaurant.Description,
                 restaurant.Email, restaurant.TaxType,
                 taxPercent ?? restaurant.TaxPercent, systemAccessFee ?? restaurant.SystemAccessFee,
-                restaurant.Cuisine.ToList(), restaurant.Amenity.ToList(), restaurant.IsActive,
-                restaurant.SandboxEnvironment, restaurant.SandboxAppId, restaurant.SandboxSecretKeyEncrypted,
-                restaurant.ProductionEnvironment, restaurant.ProductionAppId, restaurant.ProductionSecretKeyEncrypted);
+                restaurant.Cuisine.ToList(), restaurant.Amenity.ToList(), restaurant.IsActive);
         }
 
         private const string SandboxEnvironment = "sandbox";
@@ -500,7 +500,8 @@ namespace DineBook.Application.Services
                 }
             }
 
-            var item = new MenuItem(name, description, price);
+            // The dish form has no food-type field yet: a new dish is non-vegetarian and not gluten free until it is set
+            var item = new MenuItem(name, description, price, FoodType.NonVegetarian, false);
             location.AddMenuItem(item);
             menuCategory?.AddMenuItem(item);
             await _db.SaveChangesAsync(ct);

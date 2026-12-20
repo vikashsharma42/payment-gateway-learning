@@ -229,6 +229,13 @@ namespace DineBook.Domain.Entities
             _orders.Add(order);
         }
 
+        // Sets the restaurant of a login. The login must not already belong to one.
+        public void AddUser(ApplicationUser user)
+        {
+            DomainValidation<ApplicationUser>.Ensure(user).IsNotNull();
+            user.AssignRestaurant(Id);
+        }
+
         public void AddReservation(Reservation reservation)
         {
             DomainValidation<Reservation>.Ensure(reservation).IsNotNull();

@@ -3,7 +3,7 @@
     and the EF Core mapping (DineBook.Infrastructure/Database/Configurations).
 
     Tables (26):
-      ApplicationUser, RestaurantMembership, Restaurant, Location, LocationSetting, LocationTableSize, LocationDepositRule,
+      ApplicationUser, ApplicationUserRole, Restaurant, Location, LocationSetting, LocationTableSize, LocationDepositRule,
       Table, Menu, MenuCategory, MenuItem, MenuItemVariant, MenuModifierGroup, MenuModifierOption, MenuItemAvailability,
       Reservation, ReservationTable, Orders, OrderStatusHistory, OrderItem, OrderItemSelectedOption, Payment,
       SecurityEvent, PageViewMetric, ApiCallMetric, ClientScriptError
@@ -18,17 +18,17 @@
     - Each location has its own menu: MenuCategory and MenuItem carry LocationId (a dish at two locations is two rows).
     - Table labels are unique per location (no soft delete in the Domain).
     - Customer details for a booking come from ApplicationUser (Reservation.ApplicationUserId).
-    - Each staff member and manager works at exactly one location (ApplicationUser.LocationId, required for those roles).
-      Customers and admins have no location.
+    - Each staff member and manager works at exactly one location (ApplicationUserRole.LocationId, required for those roles).
+      Customers have no location and can book any location of their restaurant. Admins have no location.
+    - A login has one role (ApplicationUserRole, unique per ApplicationUser). The restaurant is ApplicationUser.RestaurantId;
+      admins have none.
     - A Payment belongs to exactly one of: a reservation (deposit, ReservationId) or an order (food, OrderId).
       A food payment also has an order (OrderId, optional).
       AdvanceApplied is the deposit used on a food payment; RefundedAmount is the amount refunded so far.
     - Restaurant payment settings are per environment: SandboxAppId, SandboxSecretKeyEncrypted, ProductionAppId and
       ProductionSecretKeyEncrypted, with SandboxEnvironment and ProductionEnvironment naming the environment.
     - OutboxMessage is not mapped by any Domain entity or EF configuration. It is kept until the email outbox is decided.
-    - RestaurantMembership: one row per user per restaurant (Customer, Staff or Manager). Admins have none.
-      It is new and is not yet read by sign-in; ApplicationUser.RestaurantId, LocationId and Role are still authoritative.
-    - Dietary flags (MenuItem.IsVegetarian, IsVegan, IsGlutenFree) are MenuItem columns. No separate table.
+    - Dietary: MenuItem.FoodType (Vegetarian, NonVegetarian, Vegan, Eggetarian) and MenuItem.IsGlutenFree. No separate table.
     - Party kinds: Standard is 1 to MaxGuestsPerBooking (9 by default), FamilyParty is FamilyPartyMinGuests (10 by default)
       and up. Both limits are per location in LocationSetting. LargeParty is kept only so existing rows stay valid.
     - Deposits: LocationDepositRule holds the percentages per reservation kind and guest band.
@@ -62,7 +62,7 @@ IF EXISTS
     WHERE schema_id = SCHEMA_ID(N'dbo')
       AND name IN (N'ApplicationUser', N'Restaurant', N'Location', N'Table', N'MenuCategory',
                    N'LocationSetting', N'LocationTableSize', N'LocationDepositRule', N'MenuItem', N'Reservation', N'ReservationTable', N'Orders', N'OrderItem', N'Payment', N'SecurityEvent',
-                   N'RestaurantMembership')
+                   N'ApplicationUserRole')
 )
     THROW 51002, 'One or more DineBook tables already exist. Do not rerun this script on a partly created schema.', 1;
 
@@ -106,7 +106,7 @@ BEGIN TRY
     );
     CREATE UNIQUE INDEX IX_Restaurant_Slug ON dbo.Restaurant (Slug);
 
-    /* ApplicationUser (Identity). Customers and staff belong to a restaurant; admins do not. */
+    /* ApplicationUser (Identity). One login per restaurant. Role and location are in ApplicationUserRole. */
     CREATE TABLE dbo.ApplicationUser
     (
         Id              BIGINT IDENTITY(1,1) NOT NULL,
@@ -114,12 +114,10 @@ BEGIN TRY
         PasswordHash    NVARCHAR(500) NOT NULL,
         FirstName       NVARCHAR(100) NOT NULL,
         LastName        NVARCHAR(100) NOT NULL,
-        Role            NVARCHAR(20)  NOT NULL,
         CountryCode     NVARCHAR(2)   NOT NULL,
         Phone           NVARCHAR(15)  NULL,
         RestaurantId    BIGINT        NULL,
-        LocationId      BIGINT        NULL,
-        IsActive        BIT           NOT NULL,
+        Status          NVARCHAR(20)  NOT NULL,
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256) NOT NULL,
         UpdatedDateTime DATETIMEOFFSET NOT NULL,
@@ -127,17 +125,7 @@ BEGIN TRY
         RowVersion      ROWVERSION     NOT NULL,
         CONSTRAINT PK_ApplicationUser PRIMARY KEY (Id),
         CONSTRAINT FK_ApplicationUser_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
-        CONSTRAINT CK_ApplicationUser_Role CHECK (Role IN (N'Customer', N'Staff', N'Manager', N'Admin')),
-        CONSTRAINT CK_ApplicationUser_Restaurant CHECK
-        (
-            (Role = N'Admin' AND RestaurantId IS NULL)
-            OR (Role <> N'Admin' AND RestaurantId IS NOT NULL)
-        ),
-        CONSTRAINT CK_ApplicationUser_Location CHECK
-        (
-            (Role IN (N'Staff', N'Manager') AND LocationId IS NOT NULL)
-            OR (Role IN (N'Customer', N'Admin') AND LocationId IS NULL)
-        )
+        CONSTRAINT CK_ApplicationUser_Status CHECK (Status IN (N'Active', N'Inactive'))
     );
     /* One account per email and per phone within a restaurant, so one address can book at two restaurants.
        Admins (RestaurantId IS NULL) stay unique platform-wide, because NULLs are equal in a unique index. */
@@ -154,7 +142,7 @@ BEGIN TRY
         IsDefault       BIT            NOT NULL CONSTRAINT DF_Location_IsDefault DEFAULT (0),
         Phone           NVARCHAR(15)   NOT NULL,
         Email           NVARCHAR(254) NOT NULL,
-        IsActive        BIT            NOT NULL,
+        Status          NVARCHAR(20)   NOT NULL,
         Street          NVARCHAR(200)  NOT NULL,
         City            NVARCHAR(100)  NOT NULL,
         State           NVARCHAR(100)  NOT NULL,
@@ -167,12 +155,9 @@ BEGIN TRY
         RowVersion      ROWVERSION     NOT NULL,
         CONSTRAINT PK_Location PRIMARY KEY (Id),
         CONSTRAINT FK_Location_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
-        CONSTRAINT UQ_Location_Restaurant_Slug UNIQUE (RestaurantId, Slug)
+        CONSTRAINT UQ_Location_Restaurant_Slug UNIQUE (RestaurantId, Slug),
+        CONSTRAINT CK_Location_Status CHECK (Status IN (N'Active', N'Inactive'))
     );
-
-    /* The one location of a staff member or manager (added here because Location is created after ApplicationUser). */
-    ALTER TABLE dbo.ApplicationUser ADD CONSTRAINT FK_ApplicationUser_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id);
-    CREATE INDEX IX_ApplicationUser_LocationId ON dbo.ApplicationUser (LocationId);
 
     /* LocationSetting: booking settings of one location (one row per location, one-to-one with Location).
        The Domain checks that the limits fit together. The deposit rules are in LocationDepositRule. */
@@ -311,7 +296,7 @@ BEGIN TRY
     );
     CREATE UNIQUE INDEX IX_MenuCategory_Menu_Name ON dbo.MenuCategory (MenuId, Name) WHERE MenuId IS NOT NULL;
 
-    /* MenuItem (dish, one row per location). Price is Money: Amount and Currency.
+    /* MenuItem (dish, one row per location). Price is Money: Price_Amount and Price_Currency.
        MenuCategoryId is optional: a dish without a category is listed under Other. */
     CREATE TABLE dbo.MenuItem
     (
@@ -320,12 +305,11 @@ BEGIN TRY
         MenuCategoryId  BIGINT         NULL,
         Name            NVARCHAR(100)  NOT NULL,
         Description     NVARCHAR(300)  NOT NULL,
-        Amount          DECIMAL(18,2)  NOT NULL,
-        Currency        NVARCHAR(3)    NOT NULL,
+        Price_Amount    DECIMAL(18,2)  NOT NULL,
+        Price_Currency  NVARCHAR(3)    NOT NULL,
         ImageUrl        NVARCHAR(100)  NOT NULL,
         IsAvailable     BIT            NOT NULL,
-        IsVegetarian    BIT            NOT NULL CONSTRAINT DF_MenuItem_IsVegetarian DEFAULT (0),
-        IsVegan         BIT            NOT NULL CONSTRAINT DF_MenuItem_IsVegan DEFAULT (0),
+        FoodType        NVARCHAR(20)   NOT NULL,
         IsGlutenFree    BIT            NOT NULL CONSTRAINT DF_MenuItem_IsGlutenFree DEFAULT (0),
         CreatedDateTime DATETIMEOFFSET NOT NULL,
         CreatedBy       NVARCHAR(256)  NOT NULL,
@@ -335,8 +319,8 @@ BEGIN TRY
         CONSTRAINT PK_MenuItem PRIMARY KEY (Id),
         CONSTRAINT FK_MenuItem_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
         CONSTRAINT FK_MenuItem_MenuCategory FOREIGN KEY (MenuCategoryId, LocationId) REFERENCES dbo.MenuCategory (Id, LocationId),
-        CONSTRAINT CK_MenuItem_Price CHECK (Amount > 0 AND Amount <= 100000),
-        CONSTRAINT CK_MenuItem_Dietary CHECK (IsVegan = 0 OR IsVegetarian = 1)
+        CONSTRAINT CK_MenuItem_Price CHECK (Price_Amount > 0 AND Price_Amount <= 100000),
+        CONSTRAINT CK_MenuItem_FoodType CHECK (FoodType IN (N'Vegetarian', N'NonVegetarian', N'Vegan', N'Eggetarian'))
     );
     CREATE INDEX IX_MenuItem_Location_Available ON dbo.MenuItem (LocationId, IsAvailable);
 
@@ -418,25 +402,30 @@ BEGIN TRY
     );
     CREATE INDEX IX_MenuItemAvailability_MenuItem_Day ON dbo.MenuItemAvailability (MenuItemId, Day);
 
-    /* RestaurantMembership: a user's role at one restaurant. Admins have no membership (see the check). */
-    CREATE TABLE dbo.RestaurantMembership
+    /* ApplicationUserRole: the role of one login. Staff and managers also have one location (LocationId). */
+    CREATE TABLE dbo.ApplicationUserRole
     (
         Id                BIGINT IDENTITY(1,1) NOT NULL,
         ApplicationUserId BIGINT         NOT NULL,
-        RestaurantId      BIGINT         NOT NULL,
         Role              NVARCHAR(20)   NOT NULL,
+        LocationId        BIGINT         NULL,
         CreatedDateTime   DATETIMEOFFSET NOT NULL,
         CreatedBy         NVARCHAR(256)  NOT NULL,
         UpdatedDateTime   DATETIMEOFFSET NOT NULL,
         UpdatedBy         NVARCHAR(256)  NOT NULL,
         RowVersion        ROWVERSION     NOT NULL,
-        CONSTRAINT PK_RestaurantMembership PRIMARY KEY (Id),
-        CONSTRAINT FK_RestaurantMembership_ApplicationUser FOREIGN KEY (ApplicationUserId) REFERENCES dbo.ApplicationUser (Id),
-        CONSTRAINT FK_RestaurantMembership_Restaurant FOREIGN KEY (RestaurantId) REFERENCES dbo.Restaurant (Id),
-        CONSTRAINT CK_RestaurantMembership_Role CHECK (Role IN (N'Customer', N'Staff', N'Manager'))
+        CONSTRAINT PK_ApplicationUserRole PRIMARY KEY (Id),
+        CONSTRAINT FK_ApplicationUserRole_ApplicationUser FOREIGN KEY (ApplicationUserId) REFERENCES dbo.ApplicationUser (Id),
+        CONSTRAINT FK_ApplicationUserRole_Location FOREIGN KEY (LocationId) REFERENCES dbo.Location (Id),
+        CONSTRAINT CK_ApplicationUserRole_Role CHECK (Role IN (N'Customer', N'Staff', N'Manager', N'Admin')),
+        CONSTRAINT CK_ApplicationUserRole_Location CHECK
+        (
+            (Role IN (N'Staff', N'Manager') AND LocationId IS NOT NULL)
+            OR (Role IN (N'Customer', N'Admin') AND LocationId IS NULL)
+        )
     );
-    CREATE UNIQUE INDEX IX_RestaurantMembership_User_Restaurant ON dbo.RestaurantMembership (ApplicationUserId, RestaurantId);
-    CREATE INDEX IX_RestaurantMembership_Restaurant ON dbo.RestaurantMembership (RestaurantId);
+    CREATE UNIQUE INDEX UX_ApplicationUserRole_ApplicationUserId ON dbo.ApplicationUserRole (ApplicationUserId);
+    CREATE INDEX IX_ApplicationUserRole_LocationId ON dbo.ApplicationUserRole (LocationId);
 
     /* Reservation (booking). Guest name, phone and email are read from ApplicationUser. */
     CREATE TABLE dbo.Reservation
@@ -545,8 +534,8 @@ BEGIN TRY
         Id                 BIGINT IDENTITY(1,1) NOT NULL,
         OrderId            BIGINT         NOT NULL,
         MenuItemId         BIGINT         NOT NULL,
-        Amount             DECIMAL(18,2)  NOT NULL,
-        Currency           NVARCHAR(3)    NOT NULL,
+        UnitPrice_Amount   DECIMAL(18,2)  NOT NULL,
+        UnitPrice_Currency NVARCHAR(3)    NOT NULL,
         Quantity           INT            NOT NULL,
         ItemNameSnapshot      NVARCHAR(100)  NULL,
         CategoryNameSnapshot  NVARCHAR(50)   NULL,
@@ -561,7 +550,7 @@ BEGIN TRY
         CONSTRAINT PK_OrderItem PRIMARY KEY (Id),
         CONSTRAINT FK_OrderItem_Orders FOREIGN KEY (OrderId) REFERENCES dbo.Orders (Id),
         CONSTRAINT FK_OrderItem_MenuItem FOREIGN KEY (MenuItemId) REFERENCES dbo.MenuItem (Id),
-        CONSTRAINT CK_OrderItem_UnitPrice CHECK (Amount > 0),
+        CONSTRAINT CK_OrderItem_UnitPrice CHECK (UnitPrice_Amount > 0),
         CONSTRAINT CK_OrderItem_Quantity CHECK (Quantity >= 1)
     );
     CREATE INDEX IX_OrderItem_OrderId ON dbo.OrderItem (OrderId);
@@ -572,11 +561,11 @@ BEGIN TRY
         Id                BIGINT IDENTITY(1,1) NOT NULL,
         OrderItemId       BIGINT         NOT NULL,
         Name              NVARCHAR(50)   NOT NULL,
-        Amount      DECIMAL(18,2)  NOT NULL,
-        Currency    NVARCHAR(3)    NOT NULL,
+        Price_Amount    DECIMAL(18,2)  NOT NULL,
+        Price_Currency  NVARCHAR(3)    NOT NULL,
         CONSTRAINT PK_OrderItemSelectedOption PRIMARY KEY (Id),
         CONSTRAINT FK_OrderItemSelectedOption_OrderItem FOREIGN KEY (OrderItemId) REFERENCES dbo.OrderItem (Id) ON DELETE CASCADE,
-        CONSTRAINT CK_OrderItemSelectedOption_Price CHECK (Amount >= 0)
+        CONSTRAINT CK_OrderItemSelectedOption_Price CHECK (Price_Amount >= 0)
     );
     CREATE INDEX IX_OrderItemSelectedOption_OrderItemId ON dbo.OrderItemSelectedOption (OrderItemId);
 

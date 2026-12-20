@@ -10,12 +10,12 @@ namespace DineBook.Domain.Entities
 {
     public class ApplicationUser : Entity, IAuditableEntity
     {
+        // One login per restaurant. Admins have no restaurant (null).
         public ApplicationUser(
             string email,
             string passwordHash,
             string firstName,
             string lastName,
-            UserRole role,
             Country countryCode,
             string phone)
         {
@@ -23,19 +23,10 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(passwordHash).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(firstName).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(lastName).IsNotNullOrWhiteSpace().HasMaxLength(100);
-            DomainValidation<UserRole>.Ensure(role).IsDefinedEnum();
             DomainValidation<bool>.Ensure(Enum.IsDefined(countryCode)).IsTrue("Choose your country.");
 
             var normalizedPhone = NormalizePhone(phone);
-            if (role == UserRole.Customer)
-            {
-                DomainValidation<string>.Ensure(normalizedPhone, nameof(phone)).IsNotNullOrWhiteSpace("A phone number is required for customers.").HasMaxLength(15);
-                PhoneNumbers.EnsureStored(countryCode, normalizedPhone);
-            }
-            else
-            {
-                DomainValidation<string>.Ensure(normalizedPhone, nameof(phone)).HasMaxLength(15);
-            }
+            DomainValidation<string>.Ensure(normalizedPhone, nameof(phone)).HasMaxLength(15);
 
             Email = email.Trim().ToLowerInvariant();
             PasswordHash = passwordHash.Trim();
@@ -46,10 +37,8 @@ namespace DineBook.Domain.Entities
             Status = Status.Active;
         }
 
+        // The restaurant this login belongs to. Set by Restaurant.AddUser; null for admins.
         public long? RestaurantId { get; private set; }
-
-        // The one location a staff member or manager works at. Null for admins and customers.
-        public long? LocationId { get; private set; }
 
         public string Email { get; private set; }
 
@@ -75,7 +64,8 @@ namespace DineBook.Domain.Entities
 
         public virtual Restaurant Restaurant { get; private set; }
 
-        public virtual Location Location { get; private set; }
+        private readonly List<ApplicationUserRole> _roles = [];
+        public virtual IReadOnlyCollection<ApplicationUserRole> Roles => _roles.AsReadOnly();
 
         private readonly List<Reservation> _reservations = [];
         public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
@@ -87,12 +77,37 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(Enum.IsDefined(countryCode)).IsTrue("Choose your country.");
 
             var normalizedPhone = NormalizePhone(phone);
+            DomainValidation<bool>.Ensure(normalizedPhone.Length > 0 || !IsCustomer)
+                .IsTrue("A phone number is required for customers.");
 
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
             CountryCode = countryCode;
             Phone = normalizedPhone.Length == 0 ? null : normalizedPhone;
         }
+
+        // Set by Restaurant.AddUser. Foreign keys come from the parent, never from the constructor.
+        internal void AssignRestaurant(long restaurantId)
+        {
+            DomainValidation<long>.Ensure(restaurantId).IsGreaterThan(0, "A user needs a restaurant.");
+            DomainValidation<bool>.Ensure(RestaurantId is null).IsTrue("This login already belongs to a restaurant.");
+
+            RestaurantId = restaurantId;
+        }
+
+        // A login has one role. An admin has no restaurant; every other role has one.
+        public void AddRole(ApplicationUserRole role)
+        {
+            DomainValidation<ApplicationUserRole>.Ensure(role).IsNotNull();
+            DomainValidation<bool>.Ensure(_roles.Count == 0).IsTrue("This login already has a role.");
+            DomainValidation<bool>.Ensure((role.Role == UserRole.Admin) == (RestaurantId is null))
+                .IsTrue("An admin has no restaurant; every other role needs one.");
+
+            role.AttachTo(this);
+            _roles.Add(role);
+        }
+
+        public bool IsCustomer => _roles.Any(r => r.Role == UserRole.Customer);
 
         public void AddReservation(Reservation reservation)
         {
