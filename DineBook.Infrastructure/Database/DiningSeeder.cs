@@ -123,7 +123,7 @@ namespace DineBook.Infrastructure.Database
                 var spiceRoute = new Restaurant("Spice Route", new TimeOnly(12, 0), new TimeOnly(23, 30),
                     "Asha Rao", "1234567809", "Spice Route is a popular restaurant known for its delicious North Indian cuisine.", "spiceroute@example.com", "GST",
                     Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
-                    [Cuisine.NorthIndian], [], true,);
+                    [Cuisine.NorthIndian], [], true);
                 // Domain order: environment, encrypted secret, app id, for each environment
                 spiceRoute.SetPaymentGatewaySecrets(
                     "sandbox", sandbox.ProtectedSecretKey, sandbox.AppId,
@@ -142,7 +142,7 @@ namespace DineBook.Infrastructure.Database
                 var chai = new Restaurant("Chai & Co.", new TimeOnly(8, 0), new TimeOnly(22, 0),
                     "Vikram Mehta", "1234567890", "Chai & Co. is a cozy tea house serving the best chai in town.", "chaiandco@example.com", "GST",
                     Restaurant.DefaultTaxPercent, Restaurant.DefaultSystemAccessFee,
-                    [Cuisine.NorthIndian], [], true,);
+                    [Cuisine.NorthIndian], [], true);
                 // Domain order: environment, encrypted secret, app id, for each environment
                 chai.SetPaymentGatewaySecrets(
                     "sandbox", sandbox.ProtectedSecretKey, sandbox.AppId,

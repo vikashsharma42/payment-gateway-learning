@@ -67,18 +67,18 @@ namespace DineBook.Domain.Entities
 
         public void MarkServed()
         {
-            ChangeStatus(OrderStatus.Served);
+            AddOrderHistory(OrderStatus.Served);
         }
 
         public void MarkPlaced()
         {
-            ChangeStatus(OrderStatus.Placed);
+            AddOrderHistory(OrderStatus.Placed);
         }
 
         public void Cancel()
         {
             DomainValidation<bool>.Ensure(IsPaid).IsFalse("A paid order cannot be cancelled.");
-            ChangeStatus(OrderStatus.Cancelled);
+            AddOrderHistory(OrderStatus.Cancelled);
         }
 
         // The allowed moves: Pending to Placed or Cancelled, and Placed to Served or Cancelled

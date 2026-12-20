@@ -430,3 +430,5 @@ Task 38 (fork): Application audited against the current domain: payment-secret o
         Built: No. Verified by code reading only.
 Task 39 (fork): DiningSeeder fixed for the domain (Restaurant 13-argument constructor and SetPaymentGatewaySecrets; MenuItem food type). Build error list from the developer's Rebuild All.
         Built: developer reported Infrastructure errors; fixed by code reading. Web not yet updated.
+Task 40 (fork): build fixes: MenuItem food-type check typed bool; Orders uses AddOrderHistory; Reservation customer check qualifies Status enum; DiningSeeder trailing comma removed.
+        Built: No. Verified by code reading only.

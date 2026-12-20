@@ -21,8 +21,7 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
-            DomainValidation<FoodType>.Ensure(Enum.IsDefined(foodType)).IsTrue("Choose a valid food type.");
-            DomainValidation<bool>.Ensure(isGlutenFree).IsNotNull();
+            DomainValidation<bool>.Ensure(Enum.IsDefined(foodType)).IsTrue("Choose a valid food type.");
 
             Name = name.Trim();
             Description = description?.Trim();

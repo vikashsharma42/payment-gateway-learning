@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Build fix: Domain and seeder errors from the second build (2026-12-20)
+
+- **Built:** No. The developer's Rebuild All reported these errors; they were fixed by reading the code.
+- **Domain, `MenuItem`:** the food-type check was typed `DomainValidation<FoodType>` with a boolean argument. It is now `DomainValidation<bool>`. The no-op gluten-free null check was removed; the flag is still stored.
+- **Domain, `Orders`:** `MarkServed`, `MarkPlaced` and `Cancel` called `ChangeStatus`, which no longer exists. They now call `AddOrderHistory`, which applies the move rules.
+- **Domain, `Reservation`:** inside `Reservation`, `Status` is the reservation's own property, so `Status.Active` was read as `ReservationStatus.Active`. The customer check now names `DineBook.Domain.Enums.Status.Active`.
+- **Infrastructure, `DiningSeeder`:** a stray trailing comma in the two restaurant constructor calls made them invalid. Removed.
+- **Checked:** a scan of every `DomainValidation<T>` call for a boolean expression under a non-bool `T` found no others.
+- **Still failing:** the Web project, which still uses the old user fields (about 26 files). It was not reached.
+
 ## Build fix: DiningSeeder matches the domain (2026-12-20)
 
 - **Built:** the developer's Rebuild All failed in `DineBook.Infrastructure`. The Domain project built. Errors reported: `Restaurant` has no 19-argument constructor (`DiningSeeder.cs`, two sites), and `MenuItem` requires a food type (one site). The `Metadata file ... could not be found` errors come from the failed Infrastructure project, not from a separate problem.
