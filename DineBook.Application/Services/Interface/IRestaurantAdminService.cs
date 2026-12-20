@@ -60,6 +60,8 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Soft-deletes a table. Past bookings keep it; new bookings no longer use it.</summary>
         Task RemoveTableAsync(long restaurantId, long tableId, CancellationToken ct = default);
 
+        Task SetTableAvailabilityAsync(long restaurantId, long tableId, bool available, CancellationToken ct = default);
+
         /// <summary>The categories of one location's menu, by name.</summary>
         Task<IReadOnlyList<MenuCategory>> GetMenuCategoriesAsync(long restaurantId, long locationId, CancellationToken ct = default);
 
@@ -81,6 +83,14 @@ namespace DineBook.Application.Services.Interface
             CancellationToken ct = default);
 
         Task SetMenuItemAvailabilityAsync(long menuItemId, bool available, CancellationToken ct = default);
+
+        Task UpdateVariantAsync(long restaurantId, long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct = default);
+
+        Task UpdateModifierGroupAsync(long restaurantId, long locationId, long groupId, string name, int minSelect, int maxSelect, CancellationToken ct = default);
+
+        Task UpdateModifierOptionAsync(long restaurantId, long locationId, long optionId, string name, decimal price, CancellationToken ct = default);
+
+        Task UpdateAvailabilityWindowAsync(long restaurantId, long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct = default);
 
         /// <summary>Menus, variants, modifier groups and options, and availability windows of one location (read only).</summary>
         Task<MenuTables> GetMenuTablesAsync(long restaurantId, long locationId, CancellationToken ct = default);

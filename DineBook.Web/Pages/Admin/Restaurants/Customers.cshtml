@@ -17,7 +17,7 @@
 </nav>
 
 <h1 class="h2 mb-1">@restaurant.Name</h1>
-<p class="text-muted mb-3">Everyone who has booked at this restaurant, across all its locations.</p>
+<p class="text-muted mb-3">Customer accounts created for this restaurant.</p>
 
 <partial name="_RestaurantTabs" />
 
@@ -29,7 +29,6 @@
                     <th scope="col">Name</th>
                     <th scope="col">Email</th>
                     <th scope="col">Phone</th>
-                    <th scope="col" class="text-center">Bookings here</th>
                 </tr>
             </thead>
             <tbody>
@@ -39,12 +38,11 @@
                         <td>@($"{customer.FirstName} {customer.LastName}".Trim())</td>
                         <td>@customer.Email</td>
                         <td>@(string.IsNullOrWhiteSpace(customer.Phone) ? "—" : customer.Phone)</td>
-                        <td class="text-center">@customer.Bookings</td>
                     </tr>
                 }
                 @if (Model.Customers.TotalCount == 0)
                 {
-                    <tr><td colspan="4" class="text-center text-muted py-4">No customers have booked here yet.</td></tr>
+                    <tr><td colspan="3" class="text-center text-muted py-4">No customer accounts for this restaurant yet.</td></tr>
                 }
             </tbody>
         </table>

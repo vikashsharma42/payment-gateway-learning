@@ -253,9 +253,9 @@
             <div class="wz-nav">
                 <a asp-page="/Admin/Restaurants/Details" asp-route-id="@Model.RestaurantId" class="btn btn-outline-secondary">Cancel</a>
                 <span class="wz-spacer"></span>
-                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden>Back</button>
-                <button type="button" class="btn btn-brand" data-wizard-next>Next</button>
-                <button type="submit" class="btn btn-brand" data-wizard-save hidden>Save changes</button>
+                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back</button>
+                <button type="button" class="btn btn-brand" data-wizard-next>Next<i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-brand" data-wizard-save hidden><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Save changes</button>
             </div>
         </form>
     </div>

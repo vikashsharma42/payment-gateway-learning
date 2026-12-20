@@ -72,15 +72,16 @@ namespace DineBook.Domain.Entities
             Label = label.Trim();
         }
 
+        // Puts a table back in service. A table with guests seated at it cannot be changed.
         public void Activate()
         {
-            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.OutOfService);
+            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.Occupied);
             Status = TableStatus.Available;
         }
 
+        // Takes a table out of service. A table with guests seated at it cannot be taken out.
         public void Deactivate()
         {
-            DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.Available);
             DomainValidation<TableStatus>.Ensure(Status).IsNotEqualTo(TableStatus.Occupied);
             Status = TableStatus.OutOfService;
         }

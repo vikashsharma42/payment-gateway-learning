@@ -49,6 +49,12 @@ namespace DineBook.Domain.Entities
             Price = new Money(price, Money.DefaultCurrency);
         }
 
+        public void Rename(string name)
+        {
+            DomainValidation<string>.Ensure(name, "Size").IsNotNullOrWhiteSpace().HasMaxLength(50);
+            Name = name.Trim();
+        }
+
         public void SetAvailability(bool available)
         {
             IsAvailable = available;

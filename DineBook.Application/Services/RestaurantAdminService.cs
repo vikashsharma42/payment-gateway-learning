@@ -423,8 +423,34 @@ namespace DineBook.Application.Services
                 .FirstOrDefaultAsync(t => t.Id == tableId && t.RestaurantId == restaurantId, ct)
                 ?? throw new DomainException("Table not found.");
 
-            // A booking keeps its table, so a table with bookings that have not finished cannot be removed.
-            // A day of margin covers bookings still on their way to being seated, and the restaurant's own timezone.
+            await EnsureNoOpenBookingsAsync(restaurantId, tableId, table.Label, "removing", ct);
+            table.Deactivate();
+            await _db.SaveChangesAsync(ct);
+        }
+
+        // Puts a table in or out of service. Taking it out of service is blocked while its bookings are still open.
+        public async Task SetTableAvailabilityAsync(long restaurantId, long tableId, bool available, CancellationToken ct = default)
+        {
+            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
+            var table = RequireTable(restaurant, tableId);
+
+            if (available)
+            {
+                table.Activate();
+            }
+            else
+            {
+                await EnsureNoOpenBookingsAsync(restaurantId, tableId, table.Label, "taking it out of service", ct);
+                table.Deactivate();
+            }
+
+            await _db.SaveChangesAsync(ct);
+        }
+
+        // A booking keeps its table, so a table with bookings that have not finished cannot be removed or taken out of service.
+        // A day of margin covers bookings still on their way to being seated, and the restaurant's own timezone.
+        private async Task EnsureNoOpenBookingsAsync(long restaurantId, long tableId, string label, string action, CancellationToken ct)
+        {
             var from = DateTime.UtcNow.AddDays(-1);
             var hasOpenBookings = await _db.Reservations.AsNoTracking().AnyAsync(r =>
                 r.RestaurantId == restaurantId
@@ -434,10 +460,7 @@ namespace DineBook.Application.Services
                 && r.HeldTables.Any(h => h.TableId == tableId), ct);
 
             if (hasOpenBookings)
-                throw new DomainException($"Table {table.Label} has bookings that are not finished. Move them to another table before removing it.");
-
-            table.Deactivate();
-            await _db.SaveChangesAsync(ct);
+                throw new DomainException($"Table {label} has bookings that are not finished. Move them to another table before {action}.");
         }
 
         public async Task<IReadOnlyList<MenuItem>> GetMenuAsync(long restaurantId, long locationId, CancellationToken ct = default)
@@ -448,6 +471,49 @@ namespace DineBook.Application.Services
                 .ThenBy(m => m.MenuCategory.Name)
                 .ThenBy(m => m.Name)
                 .ToListAsync(ct);
+        }
+
+        // Each of these looks the row up on this location's menu of this restaurant, so another location's row cannot be changed
+        public async Task UpdateVariantAsync(long restaurantId, long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct = default)
+        {
+            var variant = await _db.MenuItemVariants
+                .FirstOrDefaultAsync(v => v.Id == variantId && v.MenuItem.LocationId == locationId && v.MenuItem.Location.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Size not found on this location's menu.");
+
+            variant.Rename(name);
+            variant.ChangePrice(price);
+            variant.SetAvailability(isAvailable);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task UpdateModifierGroupAsync(long restaurantId, long locationId, long groupId, string name, int minSelect, int maxSelect, CancellationToken ct = default)
+        {
+            var group = await _db.MenuModifierGroups
+                .FirstOrDefaultAsync(g => g.Id == groupId && g.MenuItem.LocationId == locationId && g.MenuItem.Location.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Choice not found on this location's menu.");
+
+            group.Update(name, minSelect, maxSelect);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task UpdateModifierOptionAsync(long restaurantId, long locationId, long optionId, string name, decimal price, CancellationToken ct = default)
+        {
+            var option = await _db.MenuModifierOptions
+                .FirstOrDefaultAsync(o => o.Id == optionId && o.MenuModifierGroup.MenuItem.LocationId == locationId && o.MenuModifierGroup.MenuItem.Location.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Option not found on this location's menu.");
+
+            option.Update(name, price);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task UpdateAvailabilityWindowAsync(long restaurantId, long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct = default)
+        {
+            var window = await _db.MenuItemAvailabilities
+                .FirstOrDefaultAsync(a => a.Id == windowId && a.MenuItem.LocationId == locationId && a.MenuItem.Location.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Time window not found on this location's menu.");
+
+            window.Update(day, startTime, endTime);
+            await _db.SaveChangesAsync(ct);
         }
 
         public async Task<MenuTables> GetMenuTablesAsync(long restaurantId, long locationId, CancellationToken ct = default)

@@ -39,5 +39,14 @@ namespace DineBook.Domain.Entities
         public string UpdatedBy { get; set; }
 
         public virtual MenuModifierGroup MenuModifierGroup { get; private set; }
+
+        public void Update(string name, decimal price)
+        {
+            DomainValidation<string>.Ensure(name, "Option").IsNotNullOrWhiteSpace().HasMaxLength(50);
+            DomainValidation<decimal>.Ensure(price).IsGreaterThanOrEqualTo(0m, "An option price cannot be negative.");
+
+            Name = name.Trim();
+            Price = new Money(price, Money.DefaultCurrency);
+        }
     }
 }

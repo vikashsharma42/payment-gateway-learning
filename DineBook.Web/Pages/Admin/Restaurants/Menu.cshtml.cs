@@ -156,7 +156,41 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             return RedirectToItems(id, locationId);
         }
 
+        // ----- Sizes, choices, options and time windows -----
+
+        public async Task<IActionResult> OnPostEditVariantAsync(long id, long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct)
+        {
+            await _admin.UpdateVariantAsync(id, locationId, variantId, (name ?? string.Empty).Trim(), price, isAvailable, ct);
+            ToastSuccess("Size saved.");
+            return RedirectToView(id, locationId, "variants");
+        }
+
+        public async Task<IActionResult> OnPostEditGroupAsync(long id, long locationId, long groupId, string name, int minSelect, int maxSelect, CancellationToken ct)
+        {
+            await _admin.UpdateModifierGroupAsync(id, locationId, groupId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
+            ToastSuccess("Choice saved.");
+            return RedirectToView(id, locationId, "modifier-groups");
+        }
+
+        public async Task<IActionResult> OnPostEditOptionAsync(long id, long locationId, long optionId, string name, decimal price, CancellationToken ct)
+        {
+            await _admin.UpdateModifierOptionAsync(id, locationId, optionId, (name ?? string.Empty).Trim(), price, ct);
+            ToastSuccess("Option saved.");
+            return RedirectToView(id, locationId, "modifier-options");
+        }
+
+        public async Task<IActionResult> OnPostEditWindowAsync(long id, long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
+        {
+            await _admin.UpdateAvailabilityWindowAsync(id, locationId, windowId, day, startTime, endTime, ct);
+            ToastSuccess("Time window saved.");
+            return RedirectToView(id, locationId, "availability");
+        }
+
         // ----- Checks and redirects -----
+
+        private RedirectToPageResult RedirectToView(long id, long locationId, string view) =>
+            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view });
+
 
         // The service looks categories up by id, so confirm the category is on this location's menu first
         private async Task EnsureInLocationAsync(long restaurantId, long locationId, long categoryId, CancellationToken ct)

@@ -42,6 +42,15 @@ namespace DineBook.Domain.Entities
 
         public virtual MenuItem MenuItem { get; private set; }
 
+        public void Update(DayOfWeek day, TimeOnly startTime, TimeOnly endTime)
+        {
+            DomainValidation<bool>.Ensure(startTime < endTime).IsTrue("The start time must be before the end time.");
+
+            Day = day;
+            StartTime = startTime;
+            EndTime = endTime;
+        }
+
         public bool Covers(DayOfWeek day, TimeOnly time) => Day == day && time >= StartTime && time < EndTime;
     }
 }

@@ -49,6 +49,18 @@ namespace DineBook.Domain.Entities
 
         public virtual IReadOnlyCollection<MenuModifierOption> Options => _options.AsReadOnly();
 
+        public void Update(string name, int minSelect, int maxSelect)
+        {
+            DomainValidation<string>.Ensure(name, "Choice").IsNotNullOrWhiteSpace().HasMaxLength(50);
+            DomainValidation<int>.Ensure(minSelect).IsGreaterThanOrEqualTo(0, "The fewest choices cannot be negative.");
+            DomainValidation<int>.Ensure(maxSelect).IsGreaterThanOrEqualTo(1, "At least one choice must be allowed.");
+            DomainValidation<bool>.Ensure(maxSelect >= minSelect).IsTrue("The most choices must be at least the fewest choices.");
+
+            Name = name.Trim();
+            MinSelect = minSelect;
+            MaxSelect = maxSelect;
+        }
+
         public void AddOption(MenuModifierOption option)
         {
             DomainValidation<MenuModifierOption>.Ensure(option).IsNotNull();

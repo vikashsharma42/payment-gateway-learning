@@ -1,6 +1,5 @@
 using DineBook.Application.Paging;
-using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -11,39 +10,41 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
-    // Customers who have booked at one restaurant, newest names first, paged
+    // Customer accounts registered with one restaurant, by name, paged
     public class CustomersModel : AppPageModel
     {
-        private readonly IReservationService _reservations;
         private readonly ApplicationDbContext _db;
 
-        public CustomersModel(IReservationService reservations, ApplicationDbContext db)
+        public CustomersModel(ApplicationDbContext db)
         {
-            _reservations = reservations;
             _db = db;
         }
 
-        public Restaurant Restaurant { get; private set; }
+        public RestaurantHeader Restaurant { get; private set; }
 
         public PagedResult<CustomerRow> Customers { get; private set; }
 
         [BindProperty(SupportsGet = true, Name = "Page")]
         public int PageNumber { get; set; } = 1;
 
-        public record CustomerRow(long Id, string FirstName, string LastName, string Email, string Phone, int Bookings);
+        public record RestaurantHeader(long Id, string Name);
+
+        public record CustomerRow(long Id, string FirstName, string LastName, string Email, string Phone);
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
-            Restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            Restaurant = await _db.Restaurants.AsNoTracking()
+                .Where(r => r.Id == id)
+                .Select(r => new RestaurantHeader(r.Id, r.Name))
+                .FirstOrDefaultAsync(ct);
+
             if (Restaurant is null)
                 return NotFound();
 
             var rows = _db.ApplicationUsers.AsNoTracking()
-                .Where(u => _db.Reservations.Any(r => r.RestaurantId == id && r.ApplicationUserId == u.Id))
+                .Where(u => u.RestaurantId == id && u.Roles.Any(r => r.Role == UserRole.Customer))
                 .OrderBy(u => u.FirstName).ThenBy(u => u.LastName).ThenBy(u => u.Id)
-                .Select(u => new CustomerRow(
-                    u.Id, u.FirstName, u.LastName, u.Email, u.Phone,
-                    _db.Reservations.Count(r => r.RestaurantId == id && r.ApplicationUserId == u.Id)));
+                .Select(u => new CustomerRow(u.Id, u.FirstName, u.LastName, u.Email, u.Phone));
 
             Customers = await rows.ToPagedAsync(PageNumber, PagingExtensions.DefaultPageSize, ct);
             return Page();

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
-    // Tables of one location of a restaurant, and adding a table or a private dining room
+    // Tables of one location of a restaurant, and adding, editing and switching them in or out of service
     public class TablesModel : AppPageModel
     {
         private readonly IReservationService _reservations;
@@ -79,7 +79,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     await _admin.AddTableAsync(id, Input.LocationId, Input.Label, Input.Capacity, ct);
 
                 ToastSuccess(Input.IsPrivateDining ? "Private dining room added." : "Table added.");
-                return RedirectToPage("/Admin/Restaurants/Tables", new { id, locationId = Input.LocationId });
+                return RedirectToTables(id, Input.LocationId);
             }
             catch (DomainException ex)
             {
@@ -87,5 +87,48 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 return Page();
             }
         }
+
+        public async Task<IActionResult> OnPostEditTableAsync(long id, long locationId, long tableId, string label, int capacity, bool isPrivateDining, CancellationToken ct)
+        {
+            var table = await FindTableAsync(id, locationId, tableId, ct);
+            var newLabel = (label ?? string.Empty).Trim();
+
+            if (capacity < 1 || capacity > 40)
+                throw new DomainException("Seats must be 1 to 40.");
+
+            if (table.Label != newLabel)
+                await _admin.RenameTableAsync(id, tableId, newLabel, ct);
+
+            if (table.Capacity != capacity)
+                await _admin.ChangeTableCapacityAsync(id, tableId, capacity, ct);
+
+            if (table.IsPrivateDining != isPrivateDining)
+                await _admin.SetTablePrivateDiningAsync(id, tableId, isPrivateDining, ct);
+
+            ToastSuccess("Table saved.");
+            return RedirectToTables(id, locationId);
+        }
+
+        public async Task<IActionResult> OnPostToggleAvailabilityAsync(long id, long locationId, long tableId, bool available, CancellationToken ct)
+        {
+            await FindTableAsync(id, locationId, tableId, ct);
+            await _admin.SetTableAvailabilityAsync(id, tableId, available, ct);
+
+            ToastSuccess(available ? "Table is back in service." : "Table taken out of service.");
+            return RedirectToTables(id, locationId);
+        }
+
+        // Confirms the table is on this location of this restaurant, and returns it
+        private async Task<Table> FindTableAsync(long id, long locationId, long tableId, CancellationToken ct)
+        {
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
+            return restaurant.Locations.FirstOrDefault(l => l.Id == locationId)?.Tables.FirstOrDefault(t => t.Id == tableId)
+                ?? throw new DomainException("Table not found at this location.");
+        }
+
+        private RedirectToPageResult RedirectToTables(long id, long locationId) =>
+            RedirectToPage("/Admin/Restaurants/Tables", new { id, locationId });
     }
 }
