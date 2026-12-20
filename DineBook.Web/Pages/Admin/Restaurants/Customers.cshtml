@@ -1,0 +1,54 @@
+@page "{id:long}"
+@model CustomersModel
+@{
+    ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Customers";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    ViewData["RestaurantId"] = Model.Restaurant.Id;
+    ViewData["ActiveTab"] = "customers";
+    var restaurant = Model.Restaurant;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">@restaurant.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Customers</li>
+    </ol>
+</nav>
+
+<h1 class="h2 mb-1">@restaurant.Name</h1>
+<p class="text-muted mb-3">Everyone who has booked at this restaurant, across all its locations.</p>
+
+<partial name="_RestaurantTabs" />
+
+<div class="card shadow-sm af-card">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col" class="text-center">Bookings here</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var customer in Model.Customers.Items)
+                {
+                    <tr>
+                        <td>@($"{customer.FirstName} {customer.LastName}".Trim())</td>
+                        <td>@customer.Email</td>
+                        <td>@(string.IsNullOrWhiteSpace(customer.Phone) ? "—" : customer.Phone)</td>
+                        <td class="text-center">@customer.Bookings</td>
+                    </tr>
+                }
+                @if (Model.Customers.TotalCount == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-4">No customers have booked here yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pager" model="Model.Customers" />

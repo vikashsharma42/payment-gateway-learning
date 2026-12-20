@@ -86,8 +86,8 @@ namespace DineBook.Domain.Entities
             DomainValidation<string>.Ensure(phone ?? string.Empty, nameof(phone)).HasMaxLength(15);
             DomainValidation<string>.Ensure(email ?? string.Empty, nameof(email)).IsNotNullOrWhiteSpace("Location email is required.").HasMaxLength(254);
 
+            // The web address (Slug) is not changed here. It is set when the location is created.
             Name = name.Trim();
-            Slug = RestaurantSlug.FromName(Name);
             Phone = phone?.Trim();
             Email = email?.Trim();
         }

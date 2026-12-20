@@ -22,10 +22,8 @@
 </div>
 <p class="dbk-muted mb-3">Manage this restaurant's menu by location.</p>
 
-<ul class="nav nav-tabs mb-4">
-    <li class="nav-item"><a class="nav-link" asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">Details</a></li>
-    <li class="nav-item"><a class="nav-link active" aria-current="page" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id">Menu</a></li>
-</ul>
+@{ ViewData["RestaurantId"] = restaurant.Id; ViewData["ActiveTab"] = "menu"; }
+<partial name="_RestaurantTabs" />
 
 @if (location is null)
 {

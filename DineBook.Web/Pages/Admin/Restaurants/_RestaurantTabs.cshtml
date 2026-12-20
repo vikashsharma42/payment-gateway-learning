@@ -1,0 +1,13 @@
+@{
+    var restaurantId = ViewData["RestaurantId"];
+    var activeTab = ViewData["ActiveTab"] as string;
+    string TabClass(string key) => activeTab == key ? "nav-link active" : "nav-link";
+    string TabCurrent(string key) => activeTab == key ? "page" : null;
+}
+<ul class="nav nav-tabs mb-4 flex-wrap">
+    <li class="nav-item"><a class="@TabClass("details")" aria-current="@TabCurrent("details")" asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurantId">Details</a></li>
+    <li class="nav-item"><a class="@TabClass("locations")" aria-current="@TabCurrent("locations")" asp-page="/Admin/Restaurants/Locations" asp-route-id="@restaurantId">Locations</a></li>
+    <li class="nav-item"><a class="@TabClass("tables")" aria-current="@TabCurrent("tables")" asp-page="/Admin/Restaurants/Tables" asp-route-id="@restaurantId">Tables</a></li>
+    <li class="nav-item"><a class="@TabClass("customers")" aria-current="@TabCurrent("customers")" asp-page="/Admin/Restaurants/Customers" asp-route-id="@restaurantId">Customers</a></li>
+    <li class="nav-item"><a class="@TabClass("menu")" aria-current="@TabCurrent("menu")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurantId">Menu</a></li>
+</ul>

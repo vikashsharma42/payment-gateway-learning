@@ -2,9 +2,13 @@
 @model DetailsModel
 @{
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name}";
-    ViewData["PageCss"] = "~/css/admin-forms.css";
+    ViewData["PageCss"] = "~/css/restaurant-details.css";
     var restaurant = Model.Restaurant;
     string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+    var defaultLocation = restaurant.DefaultLocation ?? restaurant.Locations.FirstOrDefault();
+    var addressLine = defaultLocation?.Address is null
+        ? "No address yet"
+        : $"{defaultLocation.Address.Street}, {defaultLocation.Address.City}, {defaultLocation.Address.State}";
 }
 
 <nav aria-label="breadcrumb" class="mb-3">
@@ -14,67 +18,112 @@
     </ol>
 </nav>
 
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <h1 class="h2 mb-0">@restaurant.Name</h1>
-    <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-brand">Edit</a>
-</div>
-
-<ul class="nav nav-tabs mb-4">
-    <li class="nav-item"><a class="nav-link active" aria-current="page" asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">Details</a></li>
-    <li class="nav-item"><a class="nav-link" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id">Menu</a></li>
-</ul>
-
-<div class="card shadow-sm mb-4 af-card">
-    <div class="card-body">
-        <h2 class="h5">Restaurant</h2>
-        <dl class="row mb-0">
-            <dt class="col-sm-4">Web address</dt><dd class="col-sm-8">/@restaurant.Slug</dd>
-            <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@(restaurant.IsActive ? "Open for bookings" : "Closed to guests")</dd>
-            <dt class="col-sm-4">Hours</dt><dd class="col-sm-8">@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</dd>
-            <dt class="col-sm-4">Owner</dt><dd class="col-sm-8">@Text(restaurant.OwnerName)</dd>
-            <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@Text(restaurant.Phone)</dd>
-            <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Text(restaurant.Email)</dd>
-            <dt class="col-sm-4">About</dt><dd class="col-sm-8">@Text(restaurant.Description)</dd>
-            <dt class="col-sm-4">Cuisines</dt><dd class="col-sm-8">@Text(string.Join(", ", restaurant.Cuisine))</dd>
-            <dt class="col-sm-4">Amenities</dt><dd class="col-sm-8">@Text(string.Join(", ", restaurant.Amenity))</dd>
-            <dt class="col-sm-4">@restaurant.TaxType</dt><dd class="col-sm-8">@restaurant.TaxPercent%</dd>
-            <dt class="col-sm-4">System access fee</dt><dd class="col-sm-8">₹@(restaurant.SystemAccessFee)</dd>
-        </dl>
+<section class="rd-hero" aria-labelledby="rd-name">
+    <div class="rd-hero-body">
+        <div>
+            <h1 id="rd-name" class="rd-title">@restaurant.Name</h1>
+            <p class="rd-address">@addressLine</p>
+            <div class="rd-badges">
+                <span class="rd-badge @(restaurant.IsActive ? "rd-badge-open" : "rd-badge-closed")">@(restaurant.IsActive ? "Open for bookings" : "Closed to guests")</span>
+                <span class="rd-badge">@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</span>
+                <span class="rd-badge">/@restaurant.Slug</span>
+            </div>
+        </div>
+        <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-light">Edit</a>
     </div>
+</section>
+
+<div class="rd-tabs">
+    @{ ViewData["RestaurantId"] = restaurant.Id; ViewData["ActiveTab"] = "details"; }
+    <partial name="_RestaurantTabs" />
 </div>
 
-<div class="card shadow-sm mb-4 af-card">
-    <div class="card-body">
-        <h2 class="h5">Cashfree payment account</h2>
-        <dl class="row mb-0">
-            <dt class="col-sm-4">Sandbox (testing)</dt><dd class="col-sm-8">@Text(restaurant.SandboxEnvironment) · app ID @Text(restaurant.SandboxAppId)</dd>
-            <dt class="col-sm-4">Production (real money)</dt><dd class="col-sm-8">@Text(restaurant.ProductionEnvironment) · app ID @Text(restaurant.ProductionAppId)</dd>
-        </dl>
+<div class="rd-grid">
+    <div>
+        <section class="rd-card" aria-labelledby="rd-info">
+            <h2 id="rd-info">Restaurant</h2>
+            <dl class="rd-facts">
+                <div><dt>Owner</dt><dd>@Text(restaurant.OwnerName)</dd></div>
+                <div><dt>Phone</dt><dd>@Text(restaurant.Phone)</dd></div>
+                <div class="rd-wide"><dt>Email</dt><dd>@Text(restaurant.Email)</dd></div>
+                <div class="rd-wide"><dt>About</dt><dd>@Text(restaurant.Description)</dd></div>
+            </dl>
+        </section>
+
+        <section class="rd-card" aria-labelledby="rd-gateway">
+            <h2 id="rd-gateway">Payment gateway (Cashfree)</h2>
+            <div class="rd-chips">
+                <span class="rd-pill rd-pill-sandbox">Sandbox · app ID @Text(restaurant.SandboxAppId)</span>
+                <span class="rd-pill rd-pill-production">Production · app ID @Text(restaurant.ProductionAppId)</span>
+            </div>
+            <p class="rd-muted mt-2">Keys are set when the restaurant is created and are not shown here.</p>
+        </section>
+
+        <section class="rd-card" aria-labelledby="rd-tax">
+            <h2 id="rd-tax">Tax and fees</h2>
+            <dl class="rd-facts">
+                <div><dt>Tax type</dt><dd>@Text(restaurant.TaxType)</dd></div>
+                <div><dt>Tax</dt><dd>@restaurant.TaxPercent%</dd></div>
+                <div class="rd-wide"><dt>System access fee</dt><dd>₹@restaurant.SystemAccessFee, added once to each food order after tax</dd></div>
+            </dl>
+        </section>
+
+        <section class="rd-card" aria-labelledby="rd-features">
+            <h2 id="rd-features">Cuisines and amenities</h2>
+            <p class="rd-muted mb-2">Cuisines</p>
+            <div class="rd-chips mb-3">
+                @if (restaurant.Cuisine.Count == 0)
+                {
+                    <span class="rd-muted">None selected</span>
+                }
+                @foreach (var cuisine in restaurant.Cuisine)
+                {
+                    <span class="rd-chip">@cuisine</span>
+                }
+            </div>
+            <p class="rd-muted mb-2">Amenities</p>
+            <div class="rd-chips">
+                @if (restaurant.Amenity.Count == 0)
+                {
+                    <span class="rd-muted">None selected</span>
+                }
+                @foreach (var amenity in restaurant.Amenity)
+                {
+                    <span class="rd-chip">@amenity</span>
+                }
+            </div>
+        </section>
     </div>
-</div>
 
-<div class="table-responsive card shadow-sm af-card">
-    <table class="table mb-0 align-middle">
-        <thead>
-            <tr>
-                <th scope="col">Location</th>
-                <th scope="col">Address</th>
-                <th scope="col">Contact</th>
-                <th scope="col">Status</th>
-                <th scope="col" class="text-center">Tables</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var location in restaurant.Locations.OrderBy(l => l.Id))
-            {
-                <tr>
-                    <td>@location.Name@(location.IsDefault ? " (default)" : "")</td>
-                    <td>@location.Address.Street, @location.Address.City, @location.Address.State @location.Address.ZipCode</td>
-                    <td>@Text(location.Phone)<br />@Text(location.Email)</td>
-                    <td>@(location.Status == DineBook.Domain.Enums.Status.Active ? "Open" : "Closed")</td>
-                    <td class="text-center">@restaurant.Tables.Count(t => t.LocationId == location.Id)</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <section class="rd-card" aria-labelledby="rd-locations">
+        <h2 id="rd-locations">Locations</h2>
+        @foreach (var location in restaurant.Locations.OrderBy(l => l.Id))
+        {
+            <article class="rd-location">
+                <div class="rd-location-head">
+                    <h3 class="rd-location-name">@location.Name</h3>
+                    <div class="d-flex gap-2">
+                        @if (location.IsDefault)
+                        {
+                            <span class="rd-badge" style="background: var(--brand-soft); color: var(--brand);">Default</span>
+                        }
+                        <span class="rd-badge @(location.Status == DineBook.Domain.Enums.Status.Active ? "rd-badge-open" : "rd-badge-closed")">@(location.Status == DineBook.Domain.Enums.Status.Active ? "Open" : "Closed")</span>
+                    </div>
+                </div>
+                @if (location.Address is not null)
+                {
+                    <p class="rd-location-address">@location.Address.Street, @location.Address.City, @location.Address.State @location.Address.ZipCode, @location.Address.Country</p>
+                }
+                <div class="rd-location-meta">
+                    <div><span>Phone </span><strong>@Text(location.Phone)</strong></div>
+                    <div><span>Email </span><strong>@Text(location.Email)</strong></div>
+                    <div><span>Tables </span><strong>@location.Tables.Count</strong></div>
+                </div>
+            </article>
+        }
+        @if (!restaurant.Locations.Any())
+        {
+            <p class="rd-muted">No locations yet.</p>
+        }
+    </section>
 </div>

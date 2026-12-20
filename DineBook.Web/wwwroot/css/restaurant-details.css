@@ -1,0 +1,118 @@
+/* Admin restaurant details: hero banner, info cards and location cards. Uses the site tokens from site.css. */
+
+.rd-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md, 12px);
+  min-height: 15rem;
+  display: flex;
+  align-items: flex-end;
+  color: #fff;
+  background: var(--brand-tint) url("../img/restaurant/hero.webp") center / cover no-repeat;
+}
+.rd-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(41, 37, 36, 0.15) 0%, rgba(41, 37, 36, 0.78) 100%);
+}
+.rd-hero-body {
+  position: relative;
+  width: 100%;
+  padding: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.rd-title { margin: 0; font-size: 1.9rem; font-weight: 700; color: #fff; }
+.rd-address { margin: 0.25rem 0 0; font-size: 0.95rem; opacity: 0.9; }
+.rd-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.rd-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+.rd-badge-open { background: #2f7d4f; }
+.rd-badge-closed { background: #6b6259; }
+
+.rd-tabs { margin: 1.25rem 0 1.5rem; }
+
+.rd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 991.98px) {
+  .rd-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.rd-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(41, 37, 36, 0.06));
+}
+.rd-card + .rd-card { margin-top: 1.25rem; }
+.rd-card h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rd-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.25rem; margin: 0; }
+.rd-facts div { min-width: 0; }
+.rd-facts dt { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-strong); margin: 0 0 0.15rem; }
+.rd-facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.rd-facts .rd-wide { grid-column: 1 / -1; }
+@media (max-width: 575.98px) {
+  .rd-facts { grid-template-columns: minmax(0, 1fr); }
+}
+
+.rd-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.rd-chip {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--brand-soft);
+  color: var(--brand-strong, var(--brand));
+}
+.rd-muted { color: var(--muted-strong); font-size: 0.9rem; margin: 0; }
+
+.rd-location {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+}
+.rd-location + .rd-location { margin-top: 0.9rem; }
+.rd-location-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.rd-location-name { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.rd-location-address { margin: 0.4rem 0 0; color: var(--muted-strong); font-size: 0.92rem; }
+.rd-location-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.75rem; font-size: 0.9rem; }
+.rd-location-meta span { color: var(--muted-strong); }
+.rd-location-meta strong { color: var(--ink); font-weight: 600; }
+
+.rd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.rd-pill::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.rd-pill-sandbox { background: #fdf3e1; color: #8a5a12; border-color: #f1d9a6; }
+.rd-pill-production { background: #e8f3ec; color: #2f7d4f; border-color: #bfdcc9; }

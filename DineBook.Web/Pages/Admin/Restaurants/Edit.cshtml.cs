@@ -1,6 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
 using DineBook.Web.Infrastructure;

@@ -347,27 +347,6 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
-        public async Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default)
-        {
-            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
-            //RequireLocation(restaurant, locationId).UpdateContact(phone, email);
-            await _db.SaveChangesAsync(ct);
-        }
-
-        public async Task ChangeLocationSlugAsync(long restaurantId, long locationId, string slug, CancellationToken ct = default)
-        {
-            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
-            // RequireLocation(restaurant, locationId).ChangeSlug(slug);
-            try
-            {
-                await _db.SaveChangesAsync(ct);
-            }
-            catch (DbUpdateException)
-            {
-                throw new DomainException("That web address is already used by another location of this restaurant.");
-            }
-        }
-
         public async Task SetOwnerNameAsync(long restaurantId, string ownerName, CancellationToken ct = default)
         {
             var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)

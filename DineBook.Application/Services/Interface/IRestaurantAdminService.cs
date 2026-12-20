@@ -91,10 +91,6 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Deletes a category. Refused while it still has dishes.</summary>
         Task DeleteMenuCategoryAsync(long restaurantId, long categoryId, CancellationToken ct = default);
 
-        Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default);
-
-        Task ChangeLocationSlugAsync(long restaurantId, long locationId, string slug, CancellationToken ct = default);
-
         Task SetOwnerNameAsync(long restaurantId, string ownerName, CancellationToken ct = default);
 
         Task UpdateDetailsAsync(long restaurantId, string phone, string description, CancellationToken ct = default);
