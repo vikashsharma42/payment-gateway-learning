@@ -42,14 +42,27 @@ else
         }
     </div>
 
-    <ul class="nav nav-underline mb-4">
-        <li class="nav-item"><a class="nav-link @(isItems ? "" : "active")" aria-current="@(isItems ? null : "page")"
-               asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="categories">Categories</a></li>
-        <li class="nav-item"><a class="nav-link @(isItems ? "active" : "")" aria-current="@(isItems ? "page" : null)"
-               asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="items">Items</a></li>
+    <ul class="nav nav-underline mb-4 flex-wrap">
+        @foreach (var section in MenuModel.Sections)
+        {
+            var label = section switch
+            {
+                "categories" => "Categories",
+                "items" => "Items",
+                "menus" => "Menus",
+                "variants" => "Variants",
+                "modifier-groups" => "Modifier groups",
+                "modifier-options" => "Modifier options",
+                _ => "Availability"
+            };
+            <li class="nav-item">
+                <a class="nav-link @(Model.View == section ? "active" : "")" aria-current="@(Model.View == section ? "page" : null)"
+                   asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="@section">@label</a>
+            </li>
+        }
     </ul>
 
-    @if (!isItems)
+    @if (Model.View == "categories")
     {
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <form method="get" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" class="d-flex gap-2 flex-grow-1" style="max-width: 360px;">
@@ -152,7 +165,7 @@ else
             </table>
         </div>
     }
-    else
+    else if (isItems)
     {
         <div class="row g-4">
             <div class="col-lg-4">
@@ -246,6 +259,114 @@ else
                         }
                     </div>
                 </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm af-card">
+            <div class="table-responsive">
+                @switch (Model.View)
+                {
+                    case "menus":
+                        <table class="table mb-0 align-middle">
+                            <thead><tr><th scope="col">Menu</th><th scope="col">Created</th></tr></thead>
+                            <tbody>
+                                @if (Model.Tables.Menus.Count == 0)
+                                {
+                                    <tr><td colspan="2" class="dbk-muted text-center py-4">No menus at @location.Name yet.</td></tr>
+                                }
+                                @foreach (var menu in Model.Tables.Menus)
+                                {
+                                    <tr><td>@menu.Name</td><td>@menu.CreatedDateTime.ToString("dd MMM yyyy")</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                        break;
+
+                    case "variants":
+                        <table class="table mb-0 align-middle">
+                            <thead><tr><th scope="col">Dish</th><th scope="col">Variant</th><th scope="col">Price</th><th scope="col">Available</th></tr></thead>
+                            <tbody>
+                                @if (Model.Tables.Variants.Count == 0)
+                                {
+                                    <tr><td colspan="4" class="dbk-muted text-center py-4">No variants at @location.Name yet.</td></tr>
+                                }
+                                @foreach (var variant in Model.Tables.Variants)
+                                {
+                                    <tr>
+                                        <td>@variant.MenuItem.Name</td>
+                                        <td>@variant.Name</td>
+                                        <td>@DineBook.Web.Helpers.Money.Inr(variant.Price.Amount)</td>
+                                        <td>@(variant.IsAvailable ? "Yes" : "No")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        break;
+
+                    case "modifier-groups":
+                        <table class="table mb-0 align-middle">
+                            <thead><tr><th scope="col">Dish</th><th scope="col">Group</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+                            <tbody>
+                                @if (Model.Tables.ModifierGroups.Count == 0)
+                                {
+                                    <tr><td colspan="4" class="dbk-muted text-center py-4">No modifier groups at @location.Name yet.</td></tr>
+                                }
+                                @foreach (var group in Model.Tables.ModifierGroups)
+                                {
+                                    <tr>
+                                        <td>@group.MenuItem.Name</td>
+                                        <td>@group.Name</td>
+                                        <td>@group.MinSelect</td>
+                                        <td>@group.MaxSelect</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        break;
+
+                    case "modifier-options":
+                        <table class="table mb-0 align-middle">
+                            <thead><tr><th scope="col">Group</th><th scope="col">Option</th><th scope="col">Price</th></tr></thead>
+                            <tbody>
+                                @if (Model.Tables.ModifierOptions.Count == 0)
+                                {
+                                    <tr><td colspan="3" class="dbk-muted text-center py-4">No modifier options at @location.Name yet.</td></tr>
+                                }
+                                @foreach (var option in Model.Tables.ModifierOptions)
+                                {
+                                    <tr>
+                                        <td>@option.MenuModifierGroup.Name</td>
+                                        <td>@option.Name</td>
+                                        <td>@DineBook.Web.Helpers.Money.Inr(option.Price.Amount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        break;
+
+                    default:
+                        <table class="table mb-0 align-middle">
+                            <thead><tr><th scope="col">Dish</th><th scope="col">Day</th><th scope="col">From</th><th scope="col">To</th></tr></thead>
+                            <tbody>
+                                @if (Model.Tables.Availability.Count == 0)
+                                {
+                                    <tr><td colspan="4" class="dbk-muted text-center py-4">No availability windows at @location.Name yet.</td></tr>
+                                }
+                                @foreach (var window in Model.Tables.Availability)
+                                {
+                                    <tr>
+                                        <td>@window.MenuItem.Name</td>
+                                        <td>@window.Day</td>
+                                        <td>@window.StartTime.ToString("HH:mm")</td>
+                                        <td>@window.EndTime.ToString("HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        break;
+                }
             </div>
         </div>
     }

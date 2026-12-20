@@ -1,6 +1,5 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -28,8 +27,16 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public Location CurrentLocation { get; private set; }
 
-        // "categories" (default) or "items"
+        // Tabs in the order the page shows them
+        public static readonly string[] Sections =
+        {
+            "categories", "items", "menus", "variants", "modifier-groups", "modifier-options", "availability"
+        };
+
         public string View { get; private set; } = "categories";
+
+        public MenuTables Tables { get; private set; } = new(Array.Empty<Menu>(), Array.Empty<MenuItemVariant>(),
+            Array.Empty<MenuModifierGroup>(), Array.Empty<MenuModifierOption>(), Array.Empty<MenuItemAvailability>());
 
         // "all" (default), "active" or "inactive"
         public string Filter { get; private set; } = "all";
@@ -59,7 +66,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             if (Restaurant is null)
                 return NotFound();
 
-            View = string.Equals(view, "items", StringComparison.OrdinalIgnoreCase) ? "items" : "categories";
+            View = Sections.FirstOrDefault(s => string.Equals(s, view, StringComparison.OrdinalIgnoreCase)) ?? "categories";
             Filter = filter is "active" or "inactive" ? filter : "all";
             Search = (q ?? string.Empty).Trim();
             EditId = editId;
@@ -71,6 +78,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             {
                 Categories = await _admin.GetMenuCategoriesAsync(Restaurant.Id, CurrentLocation.Id, ct);
                 Items = await _admin.GetMenuAsync(Restaurant.Id, CurrentLocation.Id, ct);
+                Tables = await _admin.GetMenuTablesAsync(Restaurant.Id, CurrentLocation.Id, ct);
 
                 var filtered = Categories.AsEnumerable();
                 if (Filter == "active") filtered = filtered.Where(c => c.Status == DineBook.Domain.Enums.Status.Active);
@@ -110,8 +118,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             return RedirectToCategories(id, locationId);
         }
 
-        private static Status StatusOf(bool isActive) =>
-            isActive ? Status.Active : Status.Inactive;
+        private static DineBook.Domain.Enums.Status StatusOf(bool isActive) =>
+            isActive ? DineBook.Domain.Enums.Status.Active : DineBook.Domain.Enums.Status.Inactive;
 
         public async Task<IActionResult> OnPostDeleteCategoryAsync(long id, long locationId, long categoryId, CancellationToken ct)
         {

@@ -23,6 +23,11 @@ namespace DineBook.Domain.Entities
 
         public Status Status { get; private set; }
 
+        public void SetStatus(Status status)
+        {
+            Status = status;
+        }
+
         public DateTimeOffset CreatedDateTime { get; set; }
 
         public string CreatedBy { get; set; }
@@ -37,11 +42,6 @@ namespace DineBook.Domain.Entities
 
         private readonly List<MenuItem> _menuItems = [];
         public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();
-
-        public void SetStatus(Status status)
-        {
-            Status = status;
-        }
 
         public void Update(string name)
         {

@@ -76,6 +76,9 @@ namespace DineBook.Application.Services.Interface
 
         Task SetMenuItemAvailabilityAsync(long menuItemId, bool available, CancellationToken ct = default);
 
+        /// <summary>Menus, variants, modifier groups and options, and availability windows of one location (read only).</summary>
+        Task<MenuTables> GetMenuTablesAsync(long restaurantId, long locationId, CancellationToken ct = default);
+
         /// <summary>Makes a category active or inactive.</summary>
         Task SetMenuCategoryStatusAsync(long restaurantId, long categoryId, DineBook.Domain.Enums.Status status, CancellationToken ct = default);
 
@@ -136,6 +139,14 @@ namespace DineBook.Application.Services.Interface
 
     // A dish of the first location's menu. An empty category lists it under "Other".
     public sealed record NewMenuDishRequest(string Category, string Name, decimal Price, string Description);
+
+    // The menu tables of one location, read together for the admin Menu tabs
+    public sealed record MenuTables(
+        IReadOnlyList<Menu> Menus,
+        IReadOnlyList<MenuItemVariant> Variants,
+        IReadOnlyList<MenuModifierGroup> ModifierGroups,
+        IReadOnlyList<MenuModifierOption> ModifierOptions,
+        IReadOnlyList<MenuItemAvailability> Availability);
 
     public sealed record AddLocationRequest(
         string Name,

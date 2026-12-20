@@ -435,6 +435,40 @@ namespace DineBook.Application.Services
                 .ToListAsync(ct);
         }
 
+        public async Task<MenuTables> GetMenuTablesAsync(long restaurantId, long locationId, CancellationToken ct = default)
+        {
+            var menus = await _db.Menus.AsNoTracking()
+                .Where(m => m.Location.RestaurantId == restaurantId && m.LocationId == locationId)
+                .OrderBy(m => m.Name)
+                .ToListAsync(ct);
+
+            var variants = await _db.MenuItemVariants.AsNoTracking()
+                .Include(v => v.MenuItem)
+                .Where(v => v.MenuItem.Location.RestaurantId == restaurantId && v.MenuItem.LocationId == locationId)
+                .OrderBy(v => v.MenuItem.Name).ThenBy(v => v.Name)
+                .ToListAsync(ct);
+
+            var groups = await _db.MenuModifierGroups.AsNoTracking()
+                .Include(g => g.MenuItem)
+                .Where(g => g.MenuItem.Location.RestaurantId == restaurantId && g.MenuItem.LocationId == locationId)
+                .OrderBy(g => g.MenuItem.Name).ThenBy(g => g.Name)
+                .ToListAsync(ct);
+
+            var options = await _db.MenuModifierOptions.AsNoTracking()
+                .Include(o => o.MenuModifierGroup).ThenInclude(g => g.MenuItem)
+                .Where(o => o.MenuModifierGroup.MenuItem.Location.RestaurantId == restaurantId && o.MenuModifierGroup.MenuItem.LocationId == locationId)
+                .OrderBy(o => o.MenuModifierGroup.Name).ThenBy(o => o.Name)
+                .ToListAsync(ct);
+
+            var availability = await _db.MenuItemAvailabilities.AsNoTracking()
+                .Include(a => a.MenuItem)
+                .Where(a => a.MenuItem.Location.RestaurantId == restaurantId && a.MenuItem.LocationId == locationId)
+                .OrderBy(a => a.MenuItem.Name).ThenBy(a => a.Day).ThenBy(a => a.StartTime)
+                .ToListAsync(ct);
+
+            return new MenuTables(menus, variants, groups, options, availability);
+        }
+
         public async Task<IReadOnlyList<MenuCategory>> GetMenuCategoriesAsync(long restaurantId, long locationId, CancellationToken ct = default)
         {
             return await _db.MenuCategories.AsNoTracking()
