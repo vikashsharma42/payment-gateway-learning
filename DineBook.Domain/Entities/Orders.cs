@@ -16,7 +16,6 @@ namespace DineBook.Domain.Entities
             Status = OrderStatus.Pending;
             OrderNo = OrderNumberHelper.Generate(DateTime.UtcNow);
             PublicId = Guid.NewGuid();
-            _statusHistory.Add(new OrderStatusHistory(Status, DateTimeOffset.UtcNow));
         }
 
         public Guid PublicId { get; private set; }
@@ -89,11 +88,11 @@ namespace DineBook.Domain.Entities
                 or (OrderStatus.Placed, OrderStatus.Served)
                 or (OrderStatus.Placed, OrderStatus.Cancelled);
 
-        private void ChangeStatus(OrderStatus next)
+        private void AddOrderHistory(OrderStatus status)
         {
-            DomainValidation<bool>.Ensure(IsAllowedMove(Status, next)).IsTrue($"An order cannot move from {Status} to {next}.");
-            Status = next;
-            _statusHistory.Add(new OrderStatusHistory(next, DateTimeOffset.UtcNow));
+            DomainValidation<bool>.Ensure(IsAllowedMove(Status, status)).IsTrue($"An order cannot move from {Status} to {status}.");
+            Status = status;
+            _statusHistory.Add(new OrderStatusHistory(status));
         }
 
         public void AddPayment(Payment payment)

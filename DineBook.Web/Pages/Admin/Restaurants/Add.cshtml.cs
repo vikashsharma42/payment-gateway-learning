@@ -2,8 +2,8 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -44,7 +44,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     Input.Name, Input.OpensAt, Input.ClosesAt, Input.LocationName, Input.Street, Input.City,
                     Input.State, Input.Country, Input.ZipCode, phone, Input.Email, Input.LocationEmail,
                     Input.Settings.ToPolicy(), Input.OwnerName, Input.Description, Input.TaxPercent,
-                    Input.SystemAccessFee, locationPhone, Slug: null, LocationSlug: null,
+                    Input.SystemAccessFee, locationPhone,
                     Input.TaxType, IsOpen: Input.IsOpen, Helpers.BookingPolicyText.ParseTables(Input.TablesText),
                     Helpers.BookingPolicyText.ParseMenu(Input.MenuText), Input.Cuisines,
                     Input.Amenities,
@@ -53,7 +53,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                         Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
 
                 ToastSuccess("Restaurant created. Next, add its tables and menu.");
-                return RedirectToPage("/Admin/Restaurants/Edit", new { id = restaurant.Id });
+                return RedirectToPage("/Admin/Restaurants/Index");
             }
             catch (DomainException ex)
             {

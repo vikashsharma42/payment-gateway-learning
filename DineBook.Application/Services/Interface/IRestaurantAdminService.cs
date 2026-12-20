@@ -1,10 +1,10 @@
 ﻿using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services.Interface
 {
@@ -34,18 +34,6 @@ namespace DineBook.Application.Services.Interface
 
         /// <summary>Makes a location the default one. The restaurant's web address opens its default location.</summary>
         Task SetDefaultLocationAsync(long restaurantId, long locationId, CancellationToken ct = default);
-
-        /// <summary>Saves the restaurant's own details (name, hours, owner, contact, cuisines, amenities, open flag, Cashfree account).</summary>
-        Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default);
-
-        /// <summary>Saves the name, address and contact of one location.</summary>
-        Task UpdateLocationDetailsAsync(long restaurantId, long locationId, string name, string street, string city, string state, string country, string zipCode, string phone, string email, CancellationToken ct = default);
-
-        /// <summary>
-        /// Saves the restaurant's sandbox and production Cashfree keys and chooses which one takes payments.
-        /// A blank secret keeps the saved one. Secrets are encrypted before they are stored and are never returned.
-        /// </summary>
-        Task SetPaymentAccountAsync(long restaurantId, PaymentAccountRequest account, CancellationToken ct = default);
 
         Task<Table> AddTableAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default);
 
@@ -113,22 +101,20 @@ namespace DineBook.Application.Services.Interface
         string Country,
         string ZipCode,
         string Phone,
-        string Email = null,
-        string LocationEmail = null,
+        string Email,
+        string LocationEmai,
         LocationBookingPolicy LocationPolicy = null,
-        string OwnerName = null,
+        string OwnerName,
         string Description = null,
-        decimal? TaxPercent = null,
-        decimal? SystemAccessFee = null,
+        decimal TaxPercent,
+        decimal SystemAccessFee,
         string LocationPhone = null,
-        string Slug = null,
-        string LocationSlug = null,
-        string TaxType = null,
+        string TaxType,
         bool IsOpen = true,
-        System.Collections.Generic.IReadOnlyList<NewTableRequest> Tables = null,
-        System.Collections.Generic.IReadOnlyList<NewMenuDishRequest> Menu = null,
-        System.Collections.Generic.IReadOnlyList<string> Cuisines = null,
-        System.Collections.Generic.IReadOnlyList<string> Amenities = null,
+       IReadOnlyList<NewTableRequest> Tables = null,
+       IReadOnlyList<NewMenuDishRequest> Menu = null,
+       IReadOnlyList<string> Cuisines = null,
+       IReadOnlyList<string> Amenities = null,
         PaymentAccountRequest PaymentAccount = null);
 
     // Environment is the one that takes new payments: "sandbox" or "production"

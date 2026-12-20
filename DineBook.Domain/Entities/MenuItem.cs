@@ -1,4 +1,5 @@
 using DineBook.Domain.Abstractions;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
@@ -16,16 +17,20 @@ namespace DineBook.Domain.Entities
         {
         }
 
-        public MenuItem(string name, string description, decimal price)
+        public MenuItem(string name, string description, decimal price, FoodType foodType, bool isGlutenFree)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<string>.Ensure(description ?? string.Empty, nameof(description)).HasMaxLength(300);
+            DomainValidation<FoodType>.Ensure(Enum.IsDefined(foodType)).IsTrue("Choose a valid food type.");
+            DomainValidation<bool>.Ensure(isGlutenFree).IsNotNull();
 
             Name = name.Trim();
-            Description = (description ?? string.Empty).Trim();
+            Description = description?.Trim();
             Price = new Money(price, Money.DefaultCurrency);
             ImageUrl = PlaceholderImageUrl;
             IsAvailable = true;
+            FoodType = foodType;
+            IsGlutenFree = isGlutenFree;
         }
 
         public long LocationId { get; private set; }
@@ -42,9 +47,7 @@ namespace DineBook.Domain.Entities
 
         public bool IsAvailable { get; private set; }
 
-        public bool IsVegetarian { get; private set; }
-
-        public bool IsVegan { get; private set; }
+        public FoodType FoodType { get; private set; }
 
         public bool IsGlutenFree { get; private set; }
 
@@ -106,15 +109,6 @@ namespace DineBook.Domain.Entities
         public void SetAvailability(bool available)
         {
             IsAvailable = available;
-        }
-
-        public void SetDietary(bool vegetarian, bool vegan, bool glutenFree)
-        {
-            DomainValidation<bool>.Ensure(!vegan || vegetarian).IsTrue("A vegan dish is also vegetarian.");
-
-            IsVegetarian = vegetarian;
-            IsVegan = vegan;
-            IsGlutenFree = glutenFree;
         }
 
         public void AddVariant(MenuItemVariant variant)

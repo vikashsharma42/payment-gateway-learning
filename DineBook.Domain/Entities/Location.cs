@@ -1,4 +1,5 @@
 using DineBook.Domain.Abstractions;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Helpers;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
@@ -26,7 +27,7 @@ namespace DineBook.Domain.Entities
             Slug = RestaurantSlug.FromName(Name);
             Phone = (phone ?? string.Empty).Trim();
             Email = email.Trim();
-            IsActive = true;
+            Status = Status.Active;
         }
 
         public long RestaurantId { get; private set; }
@@ -41,7 +42,7 @@ namespace DineBook.Domain.Entities
 
         public string Email { get; private set; }
 
-        public bool IsActive { get; private set; }
+        public Status Status { get; private set; }
 
         public Address Address { get; private set; }
 
@@ -82,18 +83,6 @@ namespace DineBook.Domain.Entities
             Phone = phone?.Trim();
             Email = email?.Trim();
         }
-
-        public void SetDefault(bool isDefault)
-        {
-            if (isDefault)
-                DomainValidation<bool>.Ensure(IsActive).IsTrue("Open the location before making it the default.");
-
-            IsDefault = isDefault;
-        }
-
-        public void ClearDefault() => SetDefault(false);
-
-        public void SetActive(bool active) => IsActive = active;
 
         // Saves the booking limits, table sizes and deposit rules. The first settings row is updated; a location without one gets one.
         public void ApplyBookingPolicy(LocationBookingPolicy policy)

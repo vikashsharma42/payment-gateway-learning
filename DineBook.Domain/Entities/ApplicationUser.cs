@@ -17,8 +17,7 @@ namespace DineBook.Domain.Entities
             string lastName,
             UserRole role,
             Country countryCode,
-            string phone,
-            long? restaurantId)
+            string phone)
         {
             DomainValidation<string>.Ensure(email).IsNotNullOrWhiteSpace().HasMaxLength(254).IsEmail("A valid email is required.");
             DomainValidation<string>.Ensure(passwordHash).IsNotNullOrWhiteSpace();
@@ -38,24 +37,13 @@ namespace DineBook.Domain.Entities
                 DomainValidation<string>.Ensure(normalizedPhone, nameof(phone)).HasMaxLength(15);
             }
 
-            if (role == UserRole.Admin)
-            {
-                DomainValidation<bool>.Ensure(restaurantId is null).IsTrue("Admins are not tied to a restaurant.");
-            }
-            else
-            {
-                DomainValidation<bool>.Ensure(restaurantId is not null && restaurantId > 0).IsTrue("Choose the restaurant for this user.");
-            }
-
             Email = email.Trim().ToLowerInvariant();
             PasswordHash = passwordHash.Trim();
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
-            Role = role;
             CountryCode = countryCode;
             Phone = normalizedPhone.Length == 0 ? null : normalizedPhone;
-            RestaurantId = role == UserRole.Admin ? null : restaurantId;
-            IsActive = true;
+            Status = Status.Active;
         }
 
         public long? RestaurantId { get; private set; }
@@ -69,15 +57,13 @@ namespace DineBook.Domain.Entities
 
         public string LastName { get; private set; }
 
-        public UserRole Role { get; private set; }
-
         public string PasswordHash { get; private set; }
 
         public Country CountryCode { get; private set; }
 
         public string Phone { get; private set; }
 
-        public bool IsActive { get; private set; }
+        public Status Status { get; private set; }
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -86,6 +72,10 @@ namespace DineBook.Domain.Entities
         public DateTimeOffset UpdatedDateTime { get; set; }
 
         public string UpdatedBy { get; set; }
+
+        public virtual Restaurant Restaurant { get; private set; }
+
+        public virtual Location Location { get; private set; }
 
         private readonly List<Reservation> _reservations = [];
         public virtual IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
@@ -97,33 +87,11 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(Enum.IsDefined(countryCode)).IsTrue("Choose your country.");
 
             var normalizedPhone = NormalizePhone(phone);
-            if (Role == UserRole.Customer)
-            {
-                DomainValidation<string>.Ensure(normalizedPhone, nameof(phone)).IsNotNullOrWhiteSpace("A phone number is required for customers.").HasMaxLength(15);
-                PhoneNumbers.EnsureStored(countryCode, normalizedPhone);
-            }
-            else
-            {
-                DomainValidation<string>.Ensure(normalizedPhone, nameof(phone)).HasMaxLength(15);
-            }
 
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
             CountryCode = countryCode;
             Phone = normalizedPhone.Length == 0 ? null : normalizedPhone;
-        }
-
-        public void Activate() => IsActive = true;
-
-        public void Deactivate() => IsActive = false;
-
-        public void AssignLocation(Location location)
-        {
-            DomainValidation<Location>.Ensure(location).IsNotNull();
-            DomainValidation<bool>.Ensure(Role == UserRole.Staff || Role == UserRole.Manager).IsTrue("Only staff and managers work at a location.");
-            DomainValidation<bool>.Ensure(location.RestaurantId == RestaurantId).IsTrue("That location belongs to another restaurant.");
-
-            LocationId = location.Id;
         }
 
         public void AddReservation(Reservation reservation)

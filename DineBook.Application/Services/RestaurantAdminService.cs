@@ -117,7 +117,9 @@ namespace DineBook.Application.Services
                 request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee,
                 ParseCuisines(request.Cuisines),
                 ParseAmenities(request.Amenities),
-                request.IsOpen,
+                request.IsOpen);
+
+            restaurant.SetPaymentGatewaySecrets(
                 SandboxEnvironment,
                 account.SandboxAppId?.Trim(),
                 EncryptNewKey(SandboxEnvironment, account.SandboxSecretKey),
@@ -166,58 +168,6 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
 
             return restaurant;
-        }
-
-        public async Task SetPaymentAccountAsync(long restaurantId, PaymentAccountRequest account, CancellationToken ct = default)
-        {
-            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
-                ?? throw new DomainException("Restaurant not found.");
-
-            ApplyPaymentAccount(restaurant, account);
-            await _db.SaveChangesAsync(ct);
-        }
-
-        // The restaurant keeps a sandbox key pair and a production key pair, so both are sent on every save.
-        private void ApplyPaymentAccount(Restaurant restaurant, PaymentAccountRequest account)
-        {
-            if (account is null)
-                throw new DomainException("A Cashfree payment account is required.");
-
-            var sandbox = ResolveKeys(SandboxEnvironment, account.SandboxAppId, account.SandboxSecretKey,
-                restaurant.SandboxAppId, restaurant.SandboxSecretKeyEncrypted);
-            var production = ResolveKeys(ProductionEnvironment, account.ProductionAppId, account.ProductionSecretKey,
-                restaurant.ProductionAppId, restaurant.ProductionSecretKeyEncrypted);
-
-            restaurant.Update(
-                restaurant.Name, restaurant.OpensAt, restaurant.ClosesAt,
-                restaurant.OwnerName, restaurant.Phone, restaurant.Description,
-                restaurant.Email, restaurant.TaxType,
-                restaurant.TaxPercent, restaurant.SystemAccessFee,
-                restaurant.Cuisine.ToList(), restaurant.Amenity.ToList(), restaurant.IsActive,
-                SandboxEnvironment, sandbox.AppId, sandbox.SecretKeyEncrypted,
-                ProductionEnvironment, production.AppId, production.SecretKeyEncrypted);
-        }
-
-        // An environment needs an app id. A new secret is encrypted here. A blank secret keeps the stored one,
-        // and only while the app id is the stored one.
-        private (string AppId, string SecretKeyEncrypted) ResolveKeys(string environment, string appId, string secretKey,
-            string storedAppId, string storedSecretKeyEncrypted)
-        {
-            var id = (appId ?? string.Empty).Trim();
-            var secret = (secretKey ?? string.Empty).Trim();
-
-            if (id.Length == 0)
-                throw new DomainException($"Enter the {environment} app id and secret key.");
-
-            if (secret.Length == 0)
-            {
-                if (!string.Equals(id, storedAppId, StringComparison.Ordinal))
-                    throw new DomainException($"Enter the {environment} secret key for this app id.");
-
-                return (id, storedSecretKeyEncrypted);
-            }
-
-            return (id, _secrets.Protect(secret));
         }
 
         // A new restaurant needs a secret key for each environment. It is encrypted here, so only the encrypted text is stored.
@@ -563,40 +513,6 @@ namespace DineBook.Application.Services
             var item = await FindMenuItemAsync(menuItemId, ct);
 
             item.SetAvailability(available);
-            await _db.SaveChangesAsync(ct);
-        }
-
-        public async Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default)
-        {
-            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == restaurantId, ct)
-                ?? throw new DomainException("Restaurant not found.");
-
-            var name = (request.Name ?? string.Empty).Trim();
-            if (await _db.Restaurants.AnyAsync(r => r.Name == name && r.Id != restaurantId, ct))
-                throw new DomainException("Another restaurant already has this name.");
-
-            // The stored Cashfree secrets are passed as null, so they are kept; ApplyPaymentAccount then sets the account
-            restaurant.Update(
-                name, request.OpensAt, request.ClosesAt,
-                request.OwnerName, request.Phone, request.Description,
-                request.Email, request.TaxType,
-                request.TaxPercent, request.SystemAccessFee,
-                ParseCuisines(request.Cuisines), ParseAmenities(request.Amenities), request.IsOpen,
-                restaurant.SandboxEnvironment, restaurant.SandboxAppId, restaurant.SandboxSecretKeyEncrypted,
-                restaurant.ProductionEnvironment, restaurant.ProductionAppId, restaurant.ProductionSecretKeyEncrypted);
-
-            ApplyPaymentAccount(restaurant, request.PaymentAccount);
-            await _db.SaveChangesAsync(ct);
-        }
-
-        public async Task UpdateLocationDetailsAsync(long restaurantId, long locationId, string name, string street, string city, string state, string country, string zipCode, string phone, string email, CancellationToken ct = default)
-        {
-            var restaurant = await LoadRestaurantAsync(restaurantId, ct);
-            var location = restaurant.Locations.FirstOrDefault(l => l.Id == locationId)
-                ?? throw new DomainException("Location not found.");
-
-            location.UpdateAddress(CreateAddress(street, city, state, country, zipCode));
-            location.Update(name, phone, email);
             await _db.SaveChangesAsync(ct);
         }
 
