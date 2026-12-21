@@ -1,7 +1,9 @@
+using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -17,10 +19,12 @@ namespace DineBook.Web.Pages.Admin
         private const int Rows = 100;
 
         private readonly ApplicationDbContext _db;
+        private readonly IRegistrationService _registration;
 
-        public CustomersModel(ApplicationDbContext db)
+        public CustomersModel(ApplicationDbContext db, IRegistrationService registration)
         {
             _db = db;
+            _registration = registration;
         }
 
         public IReadOnlyList<ApplicationUser> Items { get; private set; } = Array.Empty<ApplicationUser>();
@@ -33,12 +37,26 @@ namespace DineBook.Web.Pages.Admin
 
         public async Task OnGetAsync(CancellationToken ct)
         {
-            var customers = _db.ApplicationUsers.AsNoTracking().Where(u => u.Roles.Any(r => r.Role == UserRole.Customer));
+            var customers = _db.ApplicationUsers
+                .AsNoTracking()
+                .Where(u => u.Roles.Any(r => r.Role == UserRole.Customer));
 
             Total = await customers.CountAsync(ct);
-            Active = await customers.CountAsync(u => u.Status == DineBook.Domain.Enums.Status.Active, ct);
+            Active = await customers.CountAsync(u => u.Status == Status.Active, ct);
             Inactive = Total - Active;
-            Items = await customers.OrderByDescending(u => u.CreatedDateTime).Take(Rows).ToListAsync(ct);
+            Items = await customers
+                .OrderByDescending(u => u.CreatedDateTime)
+                .Take(Rows)
+                .ToListAsync(ct);
+        }
+
+        // Turns a customer account on or off. Open sessions of a switched-off account end at their next request.
+        public async Task<IActionResult> OnPostSetActiveAsync(long userId, bool active, CancellationToken ct)
+        {
+            await _registration.SetUserActiveAsync(userId, active, ct);
+
+            ToastSuccess(active ? "The customer account is on again." : "The customer account is off. Its open sessions end at their next request.");
+            return RedirectToPage();
         }
     }
 }

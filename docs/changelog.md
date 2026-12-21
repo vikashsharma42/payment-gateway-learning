@@ -2,158 +2,52 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
-## Location and restaurant web addresses applied and made unique (2026-12-20)
+## Admin login spacing; customer activate/deactivate and status pills (2026-12-21)
 
-- **Bug fixed:** `RestaurantAdminService` computed a unique restaurant web address but never applied it. It is now applied with `Restaurant.UseSlug`, which is public.
-- **Location web address:** generated from the location name, like the restaurant. `Location.UseSlug` (new, validated) sets it. `AddLocationAsync` gives the location a web address that is unique within its restaurant, with a number added when needed (`UniqueLocationSlug`).
-- **Domain:** `Restaurant.UseSlug` changed from private to public. `Location.UseSlug` added.
-- **Open:** `IRestaurantAdminService.ChangeLocationSlugAsync` is still there. It does not change the slug and has no caller in the web project. It is a removal candidate and needs your approval before it is deleted.
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `wwwroot/css/auth.css`: the login form fields are spaced evenly (grid gap) and field error lines sit closer to their field.
+- **Changed:** `Pages/Admin/Customers.cshtml`: new Action column with Activate or Deactivate buttons (POST, anti-forgery form per row). Status pills are green for Active and red for Inactive.
+- **Changed:** `Pages/Admin/Customers.cshtml.cs`: injects `IRegistrationService`; new `OnPostSetActiveAsync` calls `SetUserActiveAsync`, the same service the Users page uses.
+- **Schema:** none.
+- **Open:** the Customers page does not guard against deactivating the signed-in account. Customers are not administrators, so this cannot happen from this page.
 
-## Restaurant web address is generated, not entered (2026-12-20)
+## Portal icons for add, edit, details and remove; Tables add form above the list (2026-12-21)
 
-- **Changed:** `CreateRestaurantRequest` has no `Slug`. The web address is always generated from the restaurant name, and made unique with a numeric suffix. The earlier optional `Slug` parameter added for the build fix is removed.
-- **Changed (Application):** `RestaurantAdminService.CreateRestaurantCoreAsync` builds the slug from the name only.
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** restaurant list "View Details →" is now an eye icon button (with a title and aria-label). Edit, Add and Remove buttons on the admin and manager pages now carry icons from the `Icons` helper. Icons helper gained `edit`, `trash` and `more`.
+- **Changed:** Manager Tables: the "Add a table" block sits above the table list. The empty-state text says "above".
+- **Not found in this source:** the admin Locations tab in the screenshots (`/Admin/Restaurants/Locations/{id}`, with "+ Add location" below the table). This source has only a read-only location table in `Admin/Restaurants/Details.cshtml`. The running app seems to be built from newer files, so those changes need those files.
+- **Schema:** none.
 
-## Build fix: Application project (2026-12-20)
+## Payment.SetAmount added to the Domain (2026-12-17)
 
-- **Developer's build:** Domain, Common, Payments, Email, Infrastructure and Web built or passed the compile step. Application failed with five errors.
-- **Fixed:** `CreateRestaurantRequest` had no `Slug` field, though the service reads it; it is now an optional last parameter, so no existing caller changes. This also removed the knock-on errors about `Length` and `string`/`int`. `AdminAccountSeeder` is missing `using System.Linq`, needed for `Roles.Any`; added.
-- **Checked:** every `request.` field read by `RestaurantAdminService` exists on its request type.
-- **Not verified here:** Application cannot be compiled in this environment (NuGet is unreachable), so further errors may appear after these.
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Domain/Entities/Payment.cs`: new `SetAmount(Money amount)`. It rejects a null amount and allows the change only while the payment is Pending. This is the only Domain change in this entry. It was requested because the constructors do not take an amount.
+- **Schema:** none.
+- **Open:** the Payment constructors still do not take `ReservationId` or `CustomerId`, and no method sets them. The service layer must set them some other way, or the Domain needs the same kind of change.
 
-## Build fixes: Web project moved to the new user and location model (2026-12-20)
+## Fresh-install schema aligned with the current Domain and EF mapping (2026-12-17)
 
-- **Built here:** the Domain project compiles with no errors, checked with the .NET 8 SDK and framework references in this environment. Common compiles too. Application, Infrastructure and Web could not be compiled here: they need EF Core, ASP.NET and other NuGet packages, and NuGet is not reachable from this environment. The project targets net11.0.
-- **Domain:** `ApplicationUser.SetStatus(Status)` replaces `Activate` and `Deactivate`, which were removed. `Location.SetStatus` and `Location.SetDefault` restored earlier.
-- **Application:** `RegistrationService.SetUserActiveAsync` uses `SetStatus`; `GetUsersAsync` includes the roles so the admin list shows each login's role.
-- **Web, role:** `UserClaimsFactory.RoleOf(user)` gives a login's role. Used by admin and location sign-in, the admin users list and its search. The admin customers page and the session check in `Startup` read the role row and the status.
-- **Web, location status:** location checks use `Status == Active` (restaurant and table checks are unchanged). Fourteen files.
-- **Still to confirm on the developer's machine:** Web and Application compile; view-level details in the Razor pages (the Users and Customers pages were changed by text replacement, not by compiler).
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Checked by reading the SQL against the Domain entities and the EF configurations.
+- **Changed:** `DB-Schema/ddd-domain-migration.sql`.
+  - Restaurant: `Cuisine` and `Amenity` (NVARCHAR(255), enum lists) replace `Cuisines` and `Amenities`. The Cashfree columns and their checks are replaced by `SandboxEnvironment`, `SandboxAppId`, `SandboxSecretKeyEncrypted`, `ProductionEnvironment`, `ProductionAppId` and `ProductionSecretKeyEncrypted`.
+  - Table: `Location`, `IsDeleted` and `DeletedAt` removed. Label is unique per location (no filter).
+  - MenuItem: `RestaurantId`, `Category` and `DeletedAt` removed. `MenuCategoryId` is required.
+  - OrderItem: `ItemName`, `CategoryName` and `ImageUrl` removed. The quantity check is now at least 1, because the Domain limit is `MaxQuantityPerItem` (30).
+  - Payment: `CustomerId` added (required, FK to ApplicationUser). `ReservationId` required. `CustomerEmail` removed. The target check is removed, since ReservationId is always set.
+  - Orders: `Pending` added to the status check (the Domain has it).
+  - LocationTableSize: `MinimumFoodOrder` moved before the table constraints. It was after them, which is a syntax error.
+  - Header notes and table count (19) updated.
+- **Changed:** `docs/database.md` to match the script.
+- **Schema:** fresh-install only. An existing database needs an upgrade script, which is not written yet. It must drop or migrate the removed columns and add a NOT NULL `CustomerId`. Check existing rows before adding constraints.
+- **Open:** the service layer still uses members the Domain removed (see below). `OutboxMessage` is kept, but no Domain entity or EF configuration maps it.
 
-## Build fix: CreateRestaurantRequest parameter order (2026-12-20)
-
-- **Built:** No. The developer's build reported "Optional parameters must appear after all required parameters" in the Application project.
-- **Fixed:** `CreateRestaurantRequest` had optional parameters between required ones. All required fields now come first; the optional ones follow. `TaxPercent` and `SystemAccessFee` are optional and nullable, because the service already applies the defaults with `??`.
-- **Fixed (spelling):** the record field `LocationEmai` is `LocationEmail`, the name the service reads.
-- **Web:** `Admin/Restaurants/Add.cshtml.cs` builds the request with named arguments for the optional values.
-- **Checked:** a bracket-aware scan of every record, class and method parameter list in Application and Web found no other optional-before-required order.
-- **Analyzer messages left as they are:** suggestions to use `System.Uri` for image URLs and to validate arguments for null. They do not stop the build.
-- **Still open:** the Web project still uses the old user fields (about 26 files).
-
-## Build fix: Domain and seeder errors from the second build (2026-12-20)
-
-- **Built:** No. The developer's Rebuild All reported these errors; they were fixed by reading the code.
-- **Domain, `MenuItem`:** the food-type check was typed `DomainValidation<FoodType>` with a boolean argument. It is now `DomainValidation<bool>`. The no-op gluten-free null check was removed; the flag is still stored.
-- **Domain, `Orders`:** `MarkServed`, `MarkPlaced` and `Cancel` called `ChangeStatus`, which no longer exists. They now call `AddOrderHistory`, which applies the move rules.
-- **Domain, `Reservation`:** inside `Reservation`, `Status` is the reservation's own property, so `Status.Active` was read as `ReservationStatus.Active`. The customer check now names `DineBook.Domain.Enums.Status.Active`.
-- **Infrastructure, `DiningSeeder`:** a stray trailing comma in the two restaurant constructor calls made them invalid. Removed.
-- **Checked:** a scan of every `DomainValidation<T>` call for a boolean expression under a non-bool `T` found no others.
-- **Still failing:** the Web project, which still uses the old user fields (about 26 files). It was not reached.
-
-## Build fix: DiningSeeder matches the domain (2026-12-20)
-
-- **Built:** the developer's Rebuild All failed in `DineBook.Infrastructure`. The Domain project built. Errors reported: `Restaurant` has no 19-argument constructor (`DiningSeeder.cs`, two sites), and `MenuItem` requires a food type (one site). The `Metadata file ... could not be found` errors come from the failed Infrastructure project, not from a separate problem.
-- **Fixed:** both sample restaurants use the 13-argument `Restaurant` constructor and then call `SetPaymentGatewaySecrets` in the domain's order (environment, encrypted secret, app id). The sample dish passes a food type: names starting with "Veg " are vegetarian, the rest non-vegetarian, and not gluten free. The sample data has no diet field, so this is an approximation and is commented in the code.
-- **Warnings:** the rest of the list are analyzer suggestions (unused expressions, null checks, nested types). They do not stop the build.
-- **Still failing:** the Web project, which still uses `ApplicationUser.Role` and related fields (about 26 files). It was not reached in this build.
-
-## Application audit against the current domain (2026-12-20)
-
-- **Built:** No. **Tested:** No. Not compiled. Checked by comparing every domain constructor, every removed domain member, and every method name called from the Application project with the current domain.
-- **Bug fixed (silent):** `RestaurantAdminService` passed the sandbox app id and the encrypted sandbox secret in the wrong order to `Restaurant.SetPaymentGatewaySecrets`. Both are strings, so it compiled. Order is now environment, encrypted secret, app id, for each environment.
-- **Fixed (compile):** `Restaurant.Update` no longer takes the six payment-secret arguments; `Reapply` passes the thirteen fields it takes. `MenuItem` takes a food type and a gluten-free flag: the two dish-creating methods pass `FoodType.NonVegetarian` and `false` until the dish form has those fields.
-- **Domain restored (flag for review):** `Location.SetStatus(Status)` and `Location.SetDefault(bool)` were removed from the domain, but the admin pages open and close locations and set the default through them. They are restored with the same rules as before: a location must be open to be the default. If the removal was intended, the callers must change instead.
-- **Fixed:** `ReservationService` checks a location with `Status == Status.Active` instead of `IsActive`.
-- **Checked and unchanged:** constructors of reservations, payments, metrics, security events, tables, menus, categories and money; `Payment` methods; `Menu.AddCategory`; `MenuCategory.AddMenuItem`.
-- **Open:** the dish form has no food-type or gluten-free field. The web project still reads `Role`, `IsActive` and `LocationId` in about 26 files. The solution does not compile until the web project is updated.
-
-## Application services follow the new user model (2026-12-20)
-
-- **Built:** No. **Tested:** No. Not compiled. Checked by reading the code.
-- **Claims and sign-in:** `UserClaimsFactory` reads the role from the login's role row (`RoleOf`). `WebAuthenticationService` loads the roles, checks `Status` instead of `IsActive`, and takes the staff location from the role row.
-- **Staff:** `StaffLocationService` takes the location from the role row and checks `Location.Status`.
-- **Registration:** a customer is created with `Restaurant.AddUser` and `ApplicationUser.AddRole` (the phone is checked when the role is attached). Staff are created with `AddUser` (not for an admin), `AddRole`, and `Location.AddStaff`. The user list orders by the role row.
-- **Customers:** `CustomerService` filters on the customer role row; the profile update loads the roles so `ApplicationUser.Update` can check the phone.
-- **Admin seeder:** the admin login has an admin role row and no restaurant.
-- **Platform monitor:** the customer count comes from the role rows.
-- **Open:** the web project still reads `Role`, `IsActive` and `LocationId` in about 26 files (sign-in pages, admin pages, startup checks, and the header). Those must be updated before the solution builds. The solution does not compile yet.
-
-## Rule saved: foreign keys are set by the parent (2026-12-20)
-
-- **Built:** No. Documentation only. No code changed in this step.
-- **Changed (docs):** `codingrules.md` (Code rules): foreign keys are set by a parent method, never by a constructor. A constructor takes only the child's own values. The examples are `Restaurant.AddUser`, `Location.AddStaff` and `ApplicationUser.AddRole`. The entity-constructor bullet no longer implies that constructors take ids.
-- **Open:** the current code still has constructors with ids (for example `RestaurantMembership` in the main project, and `MenuItem` takes `FoodType`, which is an enum and not an id). Those are handled with the application and web work.
-
-## Infrastructure aligned with the current domain (2026-12-20)
-
-- **Built:** No. **Tested:** No. Not compiled. Checked by reading the code and comparing each EF configuration and each SQL table with the domain.
-- **Mapping:** `ApplicationUserRoleConfiguration` (new), `ApplicationUserConfiguration` (maps `Status` and the `Roles` collection; no `Role` or `LocationId`), `LocationConfiguration` (maps `Status`), `MenuItemConfiguration` (maps `FoodType`), `ApplicationDbContext` (`ApplicationUserRoles`).
-- **SQL, create script:** `ApplicationUserRole` replaces `RestaurantMembership`. `ApplicationUser` has no `Role`, `LocationId` or `IsActive`. `Location.IsActive` became `Location.Status`. `MenuItem` has `FoodType` in place of `IsVegetarian` and `IsVegan`. Money columns use the `<Property>_Amount` and `<Property>_Currency` names that the mapping produces: `MenuItem.Price_*`, `OrderItem.UnitPrice_*`, `OrderItemSelectedOption.Price_*`.
-- **Checked and unchanged:** `PageViewMetric`, `ApiCallMetric`, `Payment`, `MenuItemVariant`, `MenuModifierOption`, `Restaurant`. Their columns already match the domain and the mapping.
-- **Open:** the ALTER script for existing databases does not yet cover the money renames, `FoodType`, or `Location.Status`. Use a fresh database for now. The application and web layers still need updating before the solution builds.
-
-## Fork: role and location moved to ApplicationUserRole; foreign keys set by parents (2026-12-20)
-
-- **Built:** No. **Tested:** No. **Status: the solution does NOT compile yet.** About 44 application and web files still read `ApplicationUser.Role`, `IsActive` or `LocationId`, or call `AssignLocation`. They are listed in the next entry's open items.
-- **Design decisions (confirmed):** one login per restaurant; no multi-restaurant access; no merged logins. A customer has a restaurant and no location, so the customer can book any location of that restaurant. Staff and managers have one location, stored on their role row. Foreign keys are set by parent methods, never through constructors.
-- **Domain:** `RestaurantMembership` replaced by `ApplicationUserRole` (role, and location for staff and managers). `ApplicationUser` loses `Role` and `LocationId`, keeps `RestaurantId`, and gets `Roles` and `AddRole`. The customer phone rule moved to the role row (`ApplicationUserRole.AttachTo`). `Restaurant.AddUser` sets the login's restaurant. `Location.AddStaff` sets a staff member's location and checks the restaurant. `ApplicationUser.IsActive` became `Status`. `Reservation` checks `IsCustomer` and `Status`.
-- **Infrastructure:** `ApplicationUserRoleConfiguration` replaces `RestaurantMembershipConfiguration`. `ApplicationUserConfiguration` maps `Status`, the `Roles` collection, and no longer maps `Role` or `LocationId`. `ApplicationDbContext` exposes `ApplicationUserRoles`.
-- **Schema:** the create script has `ApplicationUserRole` (one row per login, unique) and no `Role`, `LocationId` or `IsActive` on `ApplicationUser`. `Status` replaces `IsActive`.
-- **ALTER script:** stage 1 creates `ApplicationUserRole` and copies role and location into it, without changing existing columns. Stage 2 drops the old columns and `RestaurantMembership`, and does nothing unless `@ApproveDrop` is set to 1 after approval.
-- **Open (must do before the build works):** update the 44 application and web files; `RegistrationService` and `AdminAccountSeeder` create logins with the old constructor, so they must call `AddRole` and `Restaurant.AddUser`. `UserClaimsFactory`, `WebAuthenticationService`, `Startup`, sign-in pages and admin pages read the role and status; they must read `ApplicationUserRole` and `Status`. `docs/database.md` and `docs/testing.md` still mention `RestaurantMembership`.
-- **Verified by:** reading the edited files. Not compiled, not run against SQL Server.
-
-## Docs updated for the membership table and the removed dietary table (2026-12-19)
-
-- **Built:** No. **Tested:** No. Documentation only. No code changed in this step.
-- **Changed (docs):** `database.md` (Mermaid relationships now show `RestaurantMembership`; points to the updated diagram); `testing.md` (Step 2 says when to run `ddd-membership-dietary-alter.sql`, and not on a fresh install).
-- **Added (docs folder):** `DineBook_Updated_Relationship_Diagram.svg`, the diagram from the review. `DineBook_Complete_ER_Diagram.svg` is kept for reference.
-- **Open:** the diagram and the code still differ on `Reservation.LocationId`, the global identity model, and the other items listed in the earlier entry. Nothing in the docs says those are done.
-- **Verified by:** reading the docs against the scripts and the entity code. The Mermaid block was not rendered.
-
-## Dietary table removed; dietary flags stay on MenuItem (2026-12-19)
-
-- **Built:** No. **Tested:** No. The agent environment has no .NET SDK. The IST time was 22:19 at the time of the earlier change, after the 19:00 cutoff, so no build was run.
-- **Removed (Domain):** `MenuItemDietaryTag` entity and `DietaryTag` enum. Deleted, with approval.
-- **Removed (Infrastructure):** `MenuItemDietaryTagConfiguration`, and the `MenuItemDietaryTags` DbSet in `ApplicationDbContext`.
-- **Schema:** `ddd-domain-migration.sql` no longer creates `MenuItemDietaryTag`. Create script now lists 26 tables. `ddd-membership-dietary-alter.sql` now only adds `RestaurantMembership` (with its backfill and a preflight check). Dietary flags `IsVegetarian`, `IsVegan` and `IsGlutenFree` stay on `MenuItem` and are not changed.
-- **Docs:** `database.md` updated: the `MenuItem` entry lists the dietary flags, the table and unique-key entries for the removed table are gone. The earlier entry for this date mentions the removed table and is kept as history.
-- **Schema impact:** the removed table was never in a deployed database (created only in the scripts). No data to migrate.
-- **Verified by:** reading the code and confirming with grep that no other file references the removed names. Not built, not run against SQL Server.
-
-## Membership and dietary tag tables added (2026-12-19)
-
-- **Built:** No. **Tested:** No. The agent environment has no .NET SDK, and the IST time was 22:19, after the 19:00 cutoff, so no build was run.
-- **Added (Domain):** `RestaurantMembership` (user, restaurant, role; rejects Admin) and `MenuItemDietaryTag` (dish, tag); `DietaryTag` enum (Vegetarian, Vegan, GlutenFree).
-- **Added (Infrastructure):** `RestaurantMembershipConfiguration`, `MenuItemDietaryTagConfiguration`, and two DbSets in `ApplicationDbContext`.
-- **Schema:** `ddd-domain-migration.sql` (create-only) gets both tables. New `ddd-membership-dietary-alter.sql` for existing databases: preflight stops if a customer, staff or manager has no restaurant; creates the tables if missing; backfills memberships from `ApplicationUser` and tags from the `MenuItem` flags; changes no existing row. Rerunnable.
-- **Not changed (deliberately):** sign-in and authorisation still read `ApplicationUser.RestaurantId`, `LocationId` and `Role`; `MenuItem.SetDietary` still writes only the flags. Nothing new is read or written by the app yet.
-- **Still open from the relationship diagram (needs decisions):** move role and location from `ApplicationUser` to `RestaurantMembership`; `Reservation.LocationId`; remove `Table.RestaurantId`; `SecurityEvent` user link; `LocationId` on the three metrics tables; `Menu` to `MenuCategory` required; the flags replaced by dietary tags.
-- **Verified by:** reading the code against the existing patterns (`MenuItemAvailability`, `ApplicationUser` configuration). Not compiled, not run against SQL Server.
-
-## Agent rules, data-access rules and docs brought up to date (2026-12-18)
-
-- **Built:** No. **Tested:** No. The agent environment has no .NET SDK, so `dotnet build` could not run. The IST time was 08:57, so a build was required. Not run for this reason.
-- **Changed (docs):** `database.md` rewritten from the current entities, EF mappings and `ddd-domain-migration.sql`. Removed the columns and features that no longer exist (Cashfree columns on Restaurant, `Table.IsDeleted`, `MenuItem.DeletedAt`, `Payment.CustomerId`, `Payment.CustomerEmail`, `OrderItem.ItemName`, `OrderItem.CategoryName`). Added `ApplicationUser.LocationId`, `LocationTableSize`, `LocationDepositRule` and the current deposit fields.
-- **Changed (docs):** `architecture.md` (staff location, menu ownership, booking policy methods, domain events, deposit and cutoff rules), `api.md` (staff form, menu handlers, bookings handlers), `security.md` (location cookie, secret key columns), `codingrules.md` (example handler), `prd.md` (one location per staff member or manager), `testing.md` (manual checks for this change, and an open item on booking policy checks).
-- **Added:** `agents.md`: "Data access rules" (load with `Include`/`ThenInclude`, `AsSplitQuery()` for two or more collections, `Select` only the members used, filter and page in the database). Domain rules: no computed property or fallback value to hide a missing load, and no entity method added only to read a relation. `codingrules.md` points to these rules.
-- **Code changes from earlier in this session (not logged at the time):**
-  - Staff and managers have one location: `ApplicationUser.LocationId`, `AssignLocation`, a foreign key, and a workspace limited to that location.
-  - `Location.TryGetBookingPolicy()`, `Location.ApplyBookingPolicy`, `LocationSetting.ApplyBookingPolicy`, `Location.SetDefault`, and `Location.SetActive`/`ChangeSlug`/`UpdateContact`.
-  - `Table.SetPrivateDining` (one public method), `MenuItem.MoveTo`, `OrderItem.LineTotal()`.
-  - `Restaurant.DefaultLocation` (kept as a computed read of `IsDefault`; see open items).
-  - `RestaurantFeatures` in `ValueObjects`.
-  - Dish name, category and customer details are read from loaded relations, with the queries including `MenuItem`, `MenuCategory` and `Customer`. `OrderItem.ItemName`, `OrderItem.DisplayCategory`, and the `Reservation` customer properties were removed.
-  - Menu items are not deleted. `RemoveMenuItemAsync` and its page handler were removed.
-  - Admin Edit page: the five admin calls that were commented out (location contact, details, owner name, charges, web address) are live again.
-- **Schema:** `ddd-domain-migration.sql` (create-only): `ApplicationUser.LocationId` with a foreign key to Location and a check (staff and managers need one; customers and admins must not); `MenuCategory.RestaurantId` removed (not mapped); `MenuItem.MenuCategoryId` nullable; `Payment.CustomerId` removed. **Existing databases need an ALTER script, not yet written.** Fresh databases: run the create script.
-- **Code and documentation discrepancies (open):**
-  1. The Staff page still has a location picker that writes `DineBook.Location`. Access no longer uses it (`StaffLocationService` ignores it). Remove the picker or say why it stays.
-  2. Saving a location's booking policy does not check existing tables. The docs previously said it did. Not implemented.
-  3. `Restaurant.DefaultLocation` is a computed property. The data-access rule says not to use these to hide missing loads. Decide: keep it (it reads `IsDefault`, which is a stored flag) or replace it with a query.
-  4. About 50 `IDE0058` warnings ("Expression value is never used") have no file or line in the build output, so they are not yet located. Send the full build output to fix them.
-  5. Existing staff have no `LocationId` and there is no screen to assign one. They see no workspace until an admin sets it in the database.
-- **Verified by:** reading the code and checking each identifier in the docs against the source. Not built, not run.
+**Code and documentation discrepancies**
+- Services and Web still use removed members: Cashfree properties (`RestaurantAdminService`, `PaymentService`, Restaurant admin pages), `MenuItem.DeletedAt` and `Category`, `Payment.CustomerEmail`, `OrderItem` name fields. About 27 references in Application, Infrastructure and Web.
+- `Restaurant.Update` parameter `pandboxSecretKeyEncrypted` is misspelled in the Domain. It compiles, and the Domain was not changed in this task.
+- EF `LocationConfiguration` cascades Location from Restaurant. The SQL does not.
+- `MenuCategory` keeps `RestaurantId` in SQL, because the Domain has a `Restaurant` navigation. EF maps it through that navigation.
+- `docs/database.md` said "11 tables" and listed Cashfree columns on Restaurant, both out of date before this change.
 
 ## Admin theme matched to the Super Admin showcase (2026-12-14)
 

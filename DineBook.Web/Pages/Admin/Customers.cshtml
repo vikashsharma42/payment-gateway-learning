@@ -14,7 +14,10 @@
 </div>
 
 <section class="dbk-kpis" aria-label="Customer figures">
-    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span><div><p class="dbk-kpi-value">@Model.Total</p><p class="dbk-kpi-label">Total customers</p></div></article>
+    <article class="dbk-kpi dbk-kpi--terracotta">
+        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span>
+            <div><
+                p class="dbk-kpi-value">@Model.Total</p><p class="dbk-kpi-label">Total customers</p></div></article>
     <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@Model.Active</p><p class="dbk-kpi-label">Active</p></div></article>
     <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@Model.Inactive</p><p class="dbk-kpi-label">Inactive</p></div></article>
 </section>
@@ -34,6 +37,7 @@
                         <th scope="col">Email</th>
                         <th scope="col">Phone</th>
                         <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -48,7 +52,22 @@
                             </td>
                             <td>@c.Email</td>
                             <td>@(string.IsNullOrWhiteSpace(c.Phone) ? "—" : c.Phone)</td>
-                            <td><span class="dbk-pill @((c.Status == DineBook.Domain.Enums.Status.Active) ? "dbk-pill--success" : "dbk-pill--danger")">@((c.Status == DineBook.Domain.Enums.Status.Active) ? "Active" : "Inactive")</span></td>
+                                <td>
+                                    <span class="dbk-pill @(c.Status == Status.Active ? "dbk-pill--success" : "dbk-pill--danger")">
+                                        @(c.Status == Status.Active ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <form method="post" asp-page-handler="SetActive" class="d-inline">
+                                        <input type="hidden" name="userId" value="@c.Id" />
+                                        <input type="hidden" name="active" value="@(c.Status != Status.Active)" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm @(c.Status == Status.Active ? "btn-outline-danger" : "btn-outline-success")">
+                                            @(c.Status == Status.Active ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </td>
                         </tr>
                     }
                 </tbody>

@@ -103,7 +103,7 @@ DineBook.Application/Services/StaffLocationService.cs                           
 DineBook.Domain/Entities/Location.cs                                                       Modified        3
 DineBook.Domain/Entities/LocationBookingPolicy.cs                                         Created   3
 DineBook.Domain/Entities/LocationSetting.cs                                               Created   3
-DineBook.Domain/Entities/Payment.cs                                                       Modified  1
+DineBook.Domain/Entities/Payment.cs                                                       Modified  2
 DineBook.Domain/Entities/Reservation.cs                                                   Modified  3
 DineBook.Domain/Entities/ReservationPolicy.cs                                              Modified        1
 DineBook.Domain/Entities/ReservationRules.cs                                              Modified  5
@@ -120,7 +120,7 @@ DineBook.Infrastructure/Database/Configurations/LocationSettingConfiguration.cs 
 DineBook.Infrastructure/Database/Configurations/PaymentConfiguration.cs                   Modified  1
 DineBook.Infrastructure/Database/Configurations/ReservationConfiguration.cs                Modified        1
 DineBook.Infrastructure/Database/Configurations/ReservationTableConfiguration.cs           Created         0
-DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql                       Modified  4
+DineBook.Infrastructure/Database/DB-Schema/ddd-domain-migration.sql                       Modified  5
 DineBook.Infrastructure/Database/DB-Schema/party-bookings-upgrade.sql                      Created         2
 DineBook.Infrastructure/Database/DiningSeeder.cs                                          Modified  5
 DineBook.Payments/Cashfree/CashfreeGateway.cs                                              Modified        1
@@ -136,7 +136,7 @@ DineBook.Web/Pages/Admin/Login.cshtml.cs                                        
 DineBook.Web/Pages/Admin/Restaurants/Manage.cshtml                                        Modified  3
 DineBook.Web/Pages/Checkout.cshtml.cs                                                     Modified  2
 DineBook.Web/Pages/Customer/Payments.cshtml.cs                                            Modified  1
-DineBook.Web/Pages/Customer/Reservations.cshtml                                           Modified  5
+DineBook.Web/Pages/Customer/Reservations.cshtml                                           Modified  6
 DineBook.Web/Pages/Customer/Reservations.cshtml.cs                                        Modified  4
 DineBook.Web/Pages/Directory.cshtml                                                        Deleted         5
 DineBook.Web/Pages/Directory.cshtml.cs                                                     Deleted         2
@@ -147,7 +147,7 @@ DineBook.Web/Pages/Manager/Dashboard.cshtml                                     
 DineBook.Web/Pages/Manager/ManagerPageModel.cs                                            Modified  1
 DineBook.Web/Pages/Manager/Reservations.cshtml                                            Modified  2
 DineBook.Web/Pages/Manager/Reservations.cshtml.cs                                          Modified        1
-DineBook.Web/Pages/Manager/Tables.cshtml                                                  Modified  7
+DineBook.Web/Pages/Manager/Tables.cshtml                                                  Modified  8
 DineBook.Web/Pages/Manager/Tables.cshtml.cs                                               Modified  6
 DineBook.Web/Pages/Payments/Result.cshtml                                                  Deleted         3
 DineBook.Web/Pages/Payments/Result.cshtml.cs                                               Deleted         3
@@ -236,7 +236,7 @@ docs/agents.md                                                                  
 docs/api.md                                                                               Modified  9
 docs/architecture.md                                                                      Modified  12
 docs/changelog.md                                                                         Modified  44
-docs/database.md                                                                          Modified  4
+docs/database.md                                                                          Modified  5
 docs/gateway.md                                                                            Created         3
 docs/prd.md                                                                               Modified  9
 docs/projectstructure.md                                                                  Modified  3
@@ -262,7 +262,7 @@ DineBook.Web/Pages/Staff/Orders.cshtml                                          
 DineBook.Web/Pages/Manager/Orders.cshtml                                                  Modified  1
 DineBook.Web/Pages/Manager/Locations.cshtml                                               Modified  1
 DineBook.Web/wwwroot/js/ux.js                                                             Modified  1
-DineBook.Web/Pages/Manager/Menu.cshtml                                                    Modified  1
+DineBook.Web/Pages/Manager/Menu.cshtml                                                    Modified  2
 DineBook.Web/Pages/Manager/Restaurant/Charges.cshtml                                      Modified  1
 DineBook.Web/Pages/Admin/Monitoring/Index.cshtml                                          Modified  2
 DineBook.Web/Pages/Admin/Performance/Index.cshtml                                         Modified  1
@@ -367,78 +367,11 @@ Task 64: restore Scripts section on Admin/Reports (chart was blank).
         Built: No.
 Task 23: admin charts and paging across pages. Payments trend uses whole-platform daily revenue; Orders paged with _Pager and database status counts; admin-charts.js binds once and waits for amCharts; chart libraries loaded once in _Layout for Admin and ops shells (per-page copies removed from six pages). Built: No. Tested: No. Verified by reading code only.
 Task 24: dashboard revenue panel forced to position static (workaround; root rule not found). Built: No. Tested: No.
-Task 65: agent rules (Data access rules, Include instead of domain helpers) and docs updated to the current code: database.md rewritten, architecture, api, security, codingrules, prd and testing corrected. Schema script: LocationId on ApplicationUser, MenuCategory.RestaurantId removed, MenuItem category optional, Payment.CustomerId removed. Built: No (no .NET SDK). Tested: No.
-
-Task 11: menu hierarchy, dish sizes, modifiers and availability; order line snapshots; order status history; payment purpose;
-        idempotent payment receipts; category-to-menu location check; composite keys for the menu chain.
-        Counts are against the upload payment-gateway-learning_a872f0.zip (cumulative for this task, including the Money column rename).
-        Files added: 14 (Domain 8: Menu, MenuItemVariant, MenuModifierGroup, MenuModifierOption, MenuItemAvailability, OrderStatusHistory,
-          Enums/PaymentPurpose, ValueObjects/OrderItemOption; Infrastructure 6: MenuConfiguration, MenuItemVariantConfiguration,
-          MenuModifierGroupConfiguration, MenuModifierOptionConfiguration, MenuItemAvailabilityConfiguration, OrderStatusHistoryConfiguration).
-        Files modified: 17 (Domain 7: Location, MenuCategory, MenuItem, OrderItem, Orders, Payment, Reservation; Application 2: PaymentService,
-          FoodOrderService; Infrastructure 7: ApplicationDbContext, MenuCategoryConfiguration, MenuItemConfiguration, OrderItemsConfiguration,
-          PaymentConfiguration, ValueObjectMappings, DB-Schema/ddd-domain-migration.sql; docs/database.md 1).
-        Files deleted: 0.
-        Entity counts (Domain entity files): 18 -> 24. EF configurations: 19 -> 25. DbSets: 15 -> 21. SQL tables: 19 -> 26.
-        Entity changes: added Menu, MenuItemVariant, MenuModifierGroup, MenuModifierOption, MenuItemAvailability, OrderStatusHistory.
-          MenuItem gained IsVegetarian, IsVegan, IsGlutenFree and the variant, modifier group and availability collections.
-          OrderItem gained ItemNameSnapshot, CategoryNameSnapshot, ImageUrlSnapshot, VariantNameSnapshot, SpecialInstructions and SelectedOptions.
-          Payment gained Purpose; ReservationId is now optional (long?). MenuCategory gained MenuId and Menu.
-        Relationship changes: Location -> Menu -> MenuCategory (optional menu, composite key with LocationId so both belong to one location);
-          MenuCategory -> MenuItem (composite key with LocationId); MenuItem -> MenuItemVariant, MenuModifierGroup, MenuItemAvailability;
-          MenuModifierGroup -> MenuModifierOption; OrderItem -> OrderItemSelectedOption (owned); Orders -> OrderStatusHistory.
-          A category name is unique within its menu (filtered index), replacing the unique name per location.
-          Payment: exactly one owner, an order (food) or a reservation (deposit), enforced by CHECK CK_Payment_OneOwner.
-        Configuration changes: MenuCategory alternate key (Id, LocationId) and composite FK to Menu; MenuItem composite FK to MenuCategory;
-          owned Money columns for variant, option and selected-option prices (Price_Amount, Price_Currency); OrderStatus, DayOfWeek and
-          PaymentPurpose stored as strings; CHECK constraints for group selection, availability times and dietary flags.
-        Breaking changes:
-          - Payment constructors take a PaymentPurpose as the first argument. Reservation.AddPayment refuses food payments;
-            Orders.AddPayment refuses deposits.
-          - OrderItem.UpdatePrice is refused once a line has a snapshot. FoodOrderService now calls TakeSnapshot, so a dish that has
-            sizes or required choices cannot be ordered until those choices are part of the order request.
-          - MenuCategory names are unique per menu, not per location.
-          - Orders status changes go through one rule set (Pending to Placed or Cancelled; Placed to Served or Cancelled) and are recorded.
-        Build: DineBook.Domain on .NET 10 (target changed in a copy): Build succeeded, 0 errors, 0 warnings.
-          Application, Infrastructure, Email, Payments: compiled with the C# compiler against the new Domain; 0 errors in resolved code.
-          Remaining errors are missing NuGet package types (no package feed in the agent environment). Web and Pdf not compiled.
-        Tests: no test project exists in the solution. No tests were written or run.
-        Remaining issues:
-          - The SQL script was not run against SQL Server (no database in the agent environment). Check constraints and the owned
-            OrderItemSelectedOption mapping are unverified.
-          - Email idempotency: the webhook path sends the receipt only when MarkAsPaid changes the payment. The order path already
-            claims the payment once (TryClaimPaidAsync); not re-verified by running.
-          - Tenant composite keys cover the menu chain only. Location, Table, Reservation and Orders still use single-column keys.
-          - No size or option selection in the food-order request, so dishes with sizes or required choices cannot be ordered yet.
-          - OrderStatus lacks Preparing and Completed, which the specification lists. Decision pending.
-          - Allergen tracking not added (dietary flags only). Identity memberships (Phase 3) not implemented, as specified.
-Task 28: RestaurantMembership and MenuItemDietaryTag entities, configurations, DbSets and tables (create script and new ddd-membership-dietary-alter.sql). Existing columns and app behaviour unchanged.
-        Built: No (no .NET SDK in the agent environment; IST after 19:00). Verified by code reading only.
-Task 29: MenuItemDietaryTag table, entity, configuration and DbSet removed (approved). Dietary flags stay on MenuItem. ALTER script now only adds RestaurantMembership.
-        Built: No (no .NET SDK in the agent environment; IST after 19:00). Verified by code reading and grep only.
-Task 30: docs updated (database.md relationships and diagram link, testing.md membership ALTER step, updated relationship SVG added to docs/).
-        Built: No. Documentation only.
-Task 34 (fork): role and location moved to ApplicationUserRole; foreign keys set by parent methods; Status replaces IsActive. Solution does not compile until application and web are updated.
-        Built: No. Verified by code reading only.
-Task 35 (fork): infrastructure aligned with the domain: role mapping, Status, FoodType, money column names, Location.Status in the create script.
-        Built: No. Verified by code reading only.
-Task 36 (fork): rule saved in docs/codingrules.md: foreign keys are set by the parent method, never by a constructor.
-        Built: No. Documentation only.
-Task 37 (fork): Application services follow the new user model (claims, sign-in, staff, registration, customers, seeder, monitor). Web project not yet updated.
-        Built: No. Verified by code reading only.
-Task 38 (fork): Application audited against the current domain: payment-secret order fixed, Restaurant.Update call fixed, MenuItem food type set, Location.SetStatus and SetDefault restored in the domain, ReservationService uses Location.Status.
-        Built: No. Verified by code reading only.
-Task 39 (fork): DiningSeeder fixed for the domain (Restaurant 13-argument constructor and SetPaymentGatewaySecrets; MenuItem food type). Build error list from the developer's Rebuild All.
-        Built: developer reported Infrastructure errors; fixed by code reading. Web not yet updated.
-Task 40 (fork): build fixes: MenuItem food-type check typed bool; Orders uses AddOrderHistory; Reservation customer check qualifies Status enum; DiningSeeder trailing comma removed.
-        Built: No. Verified by code reading only.
-Task 41 (fork): CreateRestaurantRequest reordered (required first), LocationEmai renamed to LocationEmail, web call uses named arguments.
-        Built: No. Verified by code reading only.
-Task 42 (fork): Web moved to the role row and Location.Status; ApplicationUser.SetStatus added; GetUsersAsync includes roles. Domain compiles (checked with .NET 8). Application, Infrastructure, Web not compiled here (no NuGet).
-        Built: Domain only.
-Task 43 (fork): Application build fixes: Slug on CreateRestaurantRequest, System.Linq in AdminAccountSeeder.
-        Built: developer reported Application errors; fixed by code reading.
-Task 44 (fork): restaurant web address always generated from the name; Slug removed from CreateRestaurantRequest.
-        Built: No. Verified by code reading.
-Task 45 (fork): restaurant and location web addresses generated from the name and applied; unique within restaurant for locations. Restaurant.UseSlug public; Location.UseSlug added.
-        Built: No. Domain compiled with .NET 8 references.
+Task 65: fresh-install schema (ddd-domain-migration.sql) aligned with the current Domain and EF configurations: Restaurant Cuisine/Amenity and Sandbox/Production columns; Table without Location, IsDeleted, DeletedAt; MenuItem without RestaurantId, Category, DeletedAt (MenuCategoryId required); OrderItem without ItemName, CategoryName, ImageUrl; Payment with CustomerId, without CustomerEmail; Orders Pending status; LocationTableSize column order fixed. docs/database.md updated.
+        Built: No (after 19:00 IST, no build). Verified by code reading only.
+Task 66: Payment.SetAmount(Money) added (Domain, requested): sets the amount of a pending payment; needed because the constructors do not take an amount.
+        Built: No (after 19:00 IST, no build). Verified by code reading only.
+Task 67: portal icons (Icons.Svg) added to Add, Edit, Remove and View details buttons; restaurant list View details is an eye icon instead of an arrow link; Manager Tables add-a-table block moved above the table list. Icons helper gained edit, trash and more.
+        Built: No (after 19:00 IST, no build). Verified by code reading only.
+Task 68: admin login spacing (auth.css grid gap); Customers page Activate/Deactivate (POST SetActive via IRegistrationService.SetUserActiveAsync) and Active/Inactive status pills.
+        Built: No (after 19:00 IST, no build). Verified by code reading only.

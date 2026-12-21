@@ -1,5 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -41,7 +42,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         // "all" (default), "active" or "inactive"
         public string Filter { get; private set; } = "all";
 
-        public string Search { get; private set; } = string.Empty;
+        public string Search { get; private set; }
 
         // The category row open for editing, if any
         public long? EditId { get; private set; }
@@ -56,9 +57,9 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public int TotalCategoryCount => Categories.Count;
 
-        public int ActiveCategoryCount => Categories.Count(c => c.Status == DineBook.Domain.Enums.Status.Active);
+        public int ActiveCategoryCount => Categories.Count(c => c.Status == Status.Active);
 
-        public int InactiveCategoryCount => Categories.Count(c => c.Status == DineBook.Domain.Enums.Status.Inactive);
+        public int InactiveCategoryCount => Categories.Count(c => c.Status == Status.Inactive);
 
         public async Task<IActionResult> OnGetAsync(long id, long? locationId, string view, string filter, string q, long? editId, CancellationToken ct)
         {
