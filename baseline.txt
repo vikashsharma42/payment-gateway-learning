@@ -375,3 +375,4 @@ Task 67: portal icons (Icons.Svg) added to Add, Edit, Remove and View details bu
         Built: No (after 19:00 IST, no build). Verified by code reading only.
 Task 68: admin login spacing (auth.css grid gap); Customers page Activate/Deactivate (POST SetActive via IRegistrationService.SetUserActiveAsync) and Active/Inactive status pills.
         Built: No (after 19:00 IST, no build). Verified by code reading only.
+Task 69: restaurant Customers tab status pills, Activate/Deactivate (checked against restaurant), email/phone colours; Restaurants index details icon. Built: No (after 19:00 IST). Verified by code reading only.

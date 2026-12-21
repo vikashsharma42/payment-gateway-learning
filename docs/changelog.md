@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant customers: status and activate/deactivate; contact colours; icon details link (2026-12-21)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Customers.cshtml` and `.cshtml.cs`: Status pill (green Active, red Inactive), Activate/Deactivate per row, email shown in blue and phone in green with icons. The handler `OnPostSetActiveAsync` checks the account belongs to this restaurant before it calls `IRegistrationService.SetUserActiveAsync`, so the page cannot change another restaurant's customers.
+- **Changed:** `Pages/Admin/Restaurants/Index.cshtml`: "View Details →" is now an eye icon button (title and aria-label set).
+- **Changed:** `wwwroot/css/admin-theme.css`: style for the icon-only details button.
+- **Schema:** none.
+
 ## Admin login spacing; customer activate/deactivate and status pills (2026-12-21)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

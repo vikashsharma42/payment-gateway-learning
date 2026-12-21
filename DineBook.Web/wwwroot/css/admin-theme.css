@@ -984,3 +984,15 @@ body.admin-shell .workspace-main .dbk-overview .dbk-activity {
     body.admin-shell .workspace-main .dbk-hero-text { max-width: 58%; }
     body.admin-shell .workspace-main .dbk-hero-img { width: 48%; }
 }
+
+/* Icon-only details link on restaurant cards */
+body.admin-shell .workspace-main .rst-link.rst-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line-strong, #e7e5e4);
+    border-radius: 8px;
+    background: #fff;
+}

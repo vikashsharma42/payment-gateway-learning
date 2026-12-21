@@ -29,6 +29,8 @@
                     <th scope="col">Name</th>
                     <th scope="col">Email</th>
                     <th scope="col">Phone</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -36,13 +38,23 @@
                 {
                     <tr>
                         <td>@($"{customer.FirstName} {customer.LastName}".Trim())</td>
-                        <td>@customer.Email</td>
-                        <td>@(string.IsNullOrWhiteSpace(customer.Phone) ? "—" : customer.Phone)</td>
+                        <td><span class="text-primary">@Icons.Svg("mail", 14) @customer.Email</span></td>
+                        <td><span class="text-success">@Icons.Svg("phone", 14) @(string.IsNullOrWhiteSpace(customer.Phone) ? "—" : customer.Phone)</span></td>
+                        <td>
+                            <span class="dbk-pill @(customer.IsActive ? "dbk-pill--success" : "dbk-pill--danger")">@(customer.IsActive ? "Active" : "Inactive")</span>
+                        </td>
+                        <td class="text-end">
+                            <form method="post" asp-page-handler="SetActive" asp-route-id="@restaurant.Id" class="d-inline">
+                                <input type="hidden" name="userId" value="@customer.Id" />
+                                <input type="hidden" name="active" value="@(!customer.IsActive ? "true" : "false")" />
+                                <button type="submit" class="btn btn-sm @(customer.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(customer.IsActive ? "Deactivate" : "Activate")</button>
+                            </form>
+                        </td>
                     </tr>
                 }
                 @if (Model.Customers.TotalCount == 0)
                 {
-                    <tr><td colspan="3" class="text-center text-muted py-4">No customer accounts for this restaurant yet.</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-4">No customer accounts for this restaurant yet.</td></tr>
                 }
             </tbody>
         </table>

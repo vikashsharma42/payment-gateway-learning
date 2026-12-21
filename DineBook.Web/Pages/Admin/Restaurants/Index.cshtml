@@ -78,7 +78,7 @@ else
                         }
                     </div>
                     <div class="rst-actions">
-                        <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="rst-link" aria-label="Details of @restaurant.Name">View Details →</a>
+                        <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="rst-link rst-icon" title="View details" aria-label="View details of @restaurant.Name">@Icons.Svg("eye", 16)</a>
                         <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit</a>
                     </div>
                 </div>
