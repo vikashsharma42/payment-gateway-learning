@@ -186,6 +186,50 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             return RedirectToView(id, locationId, "availability");
         }
 
+        // ----- Add: menus, sizes, choices, options and time windows -----
+
+        public async Task<IActionResult> OnPostAddMenuAsync(long id, long locationId, string name, CancellationToken ct)
+        {
+            await _admin.AddMenuAsync(id, locationId, (name ?? string.Empty).Trim(), ct);
+            ToastSuccess("Menu added.");
+            return RedirectToView(id, locationId, "menus");
+        }
+
+        public async Task<IActionResult> OnPostEditMenuAsync(long id, long locationId, long menuId, string name, CancellationToken ct)
+        {
+            await _admin.RenameMenuAsync(id, locationId, menuId, name, ct);
+            ToastSuccess("Menu saved.");
+            return RedirectToView(id, locationId, "menus");
+        }
+
+        public async Task<IActionResult> OnPostAddVariantAsync(long id, long locationId, long menuItemId, string name, decimal price, CancellationToken ct)
+        {
+            await _admin.AddVariantAsync(id, locationId, menuItemId, (name ?? string.Empty).Trim(), price, ct);
+            ToastSuccess("Size added.");
+            return RedirectToView(id, locationId, "variants");
+        }
+
+        public async Task<IActionResult> OnPostAddGroupAsync(long id, long locationId, long menuItemId, string name, int minSelect, int maxSelect, CancellationToken ct)
+        {
+            await _admin.AddModifierGroupAsync(id, locationId, menuItemId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
+            ToastSuccess("Choice added.");
+            return RedirectToView(id, locationId, "modifier-groups");
+        }
+
+        public async Task<IActionResult> OnPostAddOptionAsync(long id, long locationId, long groupId, string name, decimal price, CancellationToken ct)
+        {
+            await _admin.AddModifierOptionAsync(id, locationId, groupId, (name ?? string.Empty).Trim(), price, ct);
+            ToastSuccess("Option added.");
+            return RedirectToView(id, locationId, "modifier-options");
+        }
+
+        public async Task<IActionResult> OnPostAddWindowAsync(long id, long locationId, long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
+        {
+            await _admin.AddAvailabilityWindowAsync(id, locationId, menuItemId, day, startTime, endTime, ct);
+            ToastSuccess("Time window added.");
+            return RedirectToView(id, locationId, "availability");
+        }
+
         // ----- Checks and redirects -----
 
         private RedirectToPageResult RedirectToView(long id, long locationId, string view) =>

@@ -299,9 +299,292 @@ else
     }
     else
     {
+    @if (Model.View == "variants")
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addVariantModal">
+                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add size
+            </button>
+        </div>
+
+        <div class="modal fade" id="addVariantModal" tabindex="-1" aria-labelledby="addVariantModalTitle" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" asp-page-handler="AddVariant" asp-route-id="@restaurant.Id" data-submit-once>
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="addVariantModalTitle">Add a size</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="locationId" value="@location.Id" />
+                            <div class="mb-2">
+                                <label class="form-label" for="add-variant-dish">Dish</label>
+                                <select id="add-variant-dish" name="menuItemId" class="form-select" required>
+                                    <option value="" disabled selected>Choose a dish</option>
+                                    @foreach (var dish in Model.Items)
+                                    {
+                                        <option value="@dish.Id">@dish.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="add-variant-name">Size name (e.g. Half, Full)</label>
+                                <input id="add-variant-name" name="name" type="text" class="form-control" maxlength="50" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="add-variant-price">Price (₹)</label>
+                                <input id="add-variant-price" name="price" type="number" class="form-control" step="0.01" min="0.01" required />
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add size</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.View == "modifier-groups")
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addGroupModal">
+                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add choice
+            </button>
+        </div>
+
+        <div class="modal fade" id="addGroupModal" tabindex="-1" aria-labelledby="addGroupModalTitle" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" asp-page-handler="AddGroup" asp-route-id="@restaurant.Id" data-submit-once>
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="addGroupModalTitle">Add a choice</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="locationId" value="@location.Id" />
+                            <div class="mb-2">
+                                <label class="form-label" for="add-group-dish">Dish</label>
+                                <select id="add-group-dish" name="menuItemId" class="form-select" required>
+                                    <option value="" disabled selected>Choose a dish</option>
+                                    @foreach (var dish in Model.Items)
+                                    {
+                                        <option value="@dish.Id">@dish.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="add-group-name">Choice name (e.g. Toppings)</label>
+                                <input id="add-group-name" name="name" type="text" class="form-control" maxlength="50" required />
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label" for="add-group-min">Fewest choices</label>
+                                    <input id="add-group-min" name="minSelect" type="number" min="0" value="0" class="form-control" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="add-group-max">Most choices</label>
+                                    <input id="add-group-max" name="maxSelect" type="number" min="1" value="1" class="form-control" required />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add choice</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.View == "modifier-options")
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addOptionModal">
+                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add option
+            </button>
+        </div>
+
+        <div class="modal fade" id="addOptionModal" tabindex="-1" aria-labelledby="addOptionModalTitle" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" asp-page-handler="AddOption" asp-route-id="@restaurant.Id" data-submit-once>
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="addOptionModalTitle">Add an option</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="locationId" value="@location.Id" />
+                            <div class="mb-2">
+                                <label class="form-label" for="add-option-group">Choice</label>
+                                <select id="add-option-group" name="groupId" class="form-select" required>
+                                    <option value="" disabled selected>Choose a choice</option>
+                                    @foreach (var g in Model.Tables.ModifierGroups)
+                                    {
+                                        <option value="@g.Id">@g.MenuItem.Name · @g.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="add-option-name">Option name (e.g. Extra cheese)</label>
+                                <input id="add-option-name" name="name" type="text" class="form-control" maxlength="50" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="add-option-price">Price (₹)</label>
+                                <input id="add-option-price" name="price" type="number" class="form-control" step="0.01" min="0" value="0" required />
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add option</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.View == "availability")
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addWindowModal">
+                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add time window
+            </button>
+        </div>
+
+        <div class="modal fade" id="addWindowModal" tabindex="-1" aria-labelledby="addWindowModalTitle" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" asp-page-handler="AddWindow" asp-route-id="@restaurant.Id" data-submit-once>
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="addWindowModalTitle">Add a time window</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="locationId" value="@location.Id" />
+                            <div class="mb-2">
+                                <label class="form-label" for="add-window-dish">Dish</label>
+                                <select id="add-window-dish" name="menuItemId" class="form-select" required>
+                                    <option value="" disabled selected>Choose a dish</option>
+                                    @foreach (var dish in Model.Items)
+                                    {
+                                        <option value="@dish.Id">@dish.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="add-window-day">Day</label>
+                                <select id="add-window-day" name="day" class="form-select">
+                                    @foreach (var day in Enum.GetValues<DayOfWeek>())
+                                    {
+                                        <option value="@((int)day)">@day</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label" for="add-window-start">From</label>
+                                    <input id="add-window-start" name="startTime" type="time" class="form-control" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="add-window-end">To</label>
+                                    <input id="add-window-end" name="endTime" type="time" class="form-control" required />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add time window</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.View == "menus")
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addMenuModal">
+                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add menu
+            </button>
+        </div>
+
+        <div class="modal fade" id="addMenuModal" tabindex="-1" aria-labelledby="addMenuModalTitle" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" asp-page-handler="AddMenu" asp-route-id="@restaurant.Id" data-submit-once>
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="addMenuModalTitle">Add a menu to @location.Name</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="locationId" value="@location.Id" />
+                            <div class="mb-2">
+                                <label class="form-label" for="add-menu-name">Menu name (e.g. Lunch)</label>
+                                <input id="add-menu-name" name="name" type="text" class="form-control" maxlength="50" required />
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add menu</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
         <div class="card shadow-sm af-card">
             <div class="table-responsive">
-                @if (Model.View == "variants")
+                @if (Model.View == "menus")
+                {
+                    <table class="table mb-0 align-middle">
+                        <thead><tr><th scope="col">Menu</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <tbody>
+                            @if (Model.Tables.Menus.Count == 0)
+                            {
+                                <tr><td colspan="2" class="dbk-muted text-center py-4">No menus at @location.Name yet.</td></tr>
+                            }
+                            @foreach (var menu in Model.Tables.Menus)
+                            {
+                                <tr>
+                                    <td>@menu.Name</td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editMenu-@menu.Id">
+                                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    @foreach (var menu in Model.Tables.Menus)
+                    {
+                        <div class="modal fade" id="editMenu-@menu.Id" tabindex="-1" aria-labelledby="editMenuTitle-@menu.Id" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="post" asp-page-handler="EditMenu" asp-route-id="@restaurant.Id" data-submit-once>
+                                        <div class="modal-header">
+                                            <h2 class="modal-title h5" id="editMenuTitle-@menu.Id">Edit menu</h2>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <input type="hidden" name="locationId" value="@location.Id" />
+                                            <input type="hidden" name="menuId" value="@menu.Id" />
+                                            <label class="form-label" for="menu-name-@menu.Id">Menu name</label>
+                                            <input id="menu-name-@menu.Id" name="name" class="form-control" value="@menu.Name" maxlength="50" required />
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else if (Model.View == "variants")
                 {
                     <table class="table mb-0 align-middle">
                         <thead><tr><th scope="col">Dish</th><th scope="col">Size</th><th scope="col" class="text-end">Price</th><th scope="col">Available</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>

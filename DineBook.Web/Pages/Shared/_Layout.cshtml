@@ -30,6 +30,8 @@
     var shellNav = navShell is not null;
     var noBoost = ViewData["NoBoost"] is true;
     var navOn = shellNav && !noBoost;
+    // A page that fills the whole window on its own (the admin sign-in): no site header or footer around it
+    var authFull = ViewData["AuthFull"] is true;
     // Workspace pages move focus to the main content after navigation, as the customer pages do
 }
 <!DOCTYPE html>
@@ -135,6 +137,12 @@
             </div>
         </div>
     }
+    else if (authFull)
+    {
+        <main id="main" class="auth-full-main" tabindex="-1">
+            @RenderBody()
+        </main>
+    }
     else
     {
         <header class="customer-header" id="customer-header">
@@ -200,7 +208,7 @@
         </main>
     }
 
-    @if (isCustomerShell)
+    @if (isCustomerShell && !authFull)
     {
         <footer class="site-footer">
             <div class="site-footer-inner">
@@ -212,7 +220,7 @@
             </div>
         </footer>
     }
-    else if (!isWorkspaceRole)
+    else if (!isWorkspaceRole && !authFull)
     {
         <footer class="site-footer">
             <div class="container d-flex flex-wrap justify-content-between gap-2">
@@ -224,6 +232,7 @@
 
     </div>
     <div id="toast-host" class="toast-container position-fixed top-0 end-0 p-3" data-toast="@toastJson"></div>
+    <partial name="_ConfirmModal" />
 
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true" defer></script>
     <script src="~/js/modal-open.js" asp-append-version="true" defer></script>

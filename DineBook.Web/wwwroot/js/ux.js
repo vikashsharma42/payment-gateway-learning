@@ -103,14 +103,68 @@
         form.addEventListener('change', update);
         update();
     });
-    // 5. Destructive actions: a form with data-confirm-message asks first. Runs in the capture phase,
-    //    so it also stops HTMX from sending the form when the user cancels.
+    // 5. Destructive actions: a form with data-confirm-message asks first, in the page's own dialog
+    //    (Pages/Shared/_ConfirmModal.cshtml) instead of the browser's pop-up. Runs in the capture phase,
+    //    so it also stops HTMX from sending the form until the user agrees.
+    var confirmEl = null;
+    var confirmForm = null;
+    var confirmed = false;
+
+    function pick(el, selector) { return el.querySelector(selector); }
+
+    function openConfirm(form) {
+        var message = form.dataset.confirmMessage;
+        var isLogout = /\/logout\/?(\?|$)/i.test(form.getAttribute('action') || '');
+        var verb = (message.match(/^(Delete|Remove|Unblock)\b/i) || [])[1];
+
+        pick(confirmEl, '[data-confirm-title]').textContent = form.dataset.confirmTitle || (isLogout ? 'Logout' : 'Please confirm');
+        pick(confirmEl, '[data-confirm-text]').textContent = message;
+        pick(confirmEl, '[data-confirm-ok]').textContent = form.dataset.confirmButton || (isLogout ? 'Log out' : (verb || 'Confirm'));
+        pick(confirmEl, '[data-confirm-icon="logout"]').hidden = !isLogout;
+        pick(confirmEl, '[data-confirm-icon="warn"]').hidden = isLogout;
+
+        confirmForm = form;
+        confirmed = false;
+        window.bootstrap.Modal.getOrCreateInstance(confirmEl).show();
+    }
+
     document.addEventListener('submit', function (event) {
         var form = event.target;
         if (!form || !form.dataset || !form.dataset.confirmMessage) return;
-        if (!window.confirm(form.dataset.confirmMessage)) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
+
+        // Second pass: the user agreed, let the form go
+        if (form.dataset.confirmed === '1') {
+            delete form.dataset.confirmed;
+            return;
         }
+
+        confirmEl = confirmEl || document.getElementById('confirm-modal');
+        if (!confirmEl || !window.bootstrap) {
+            // No dialog on this page: fall back to the browser's own
+            if (!window.confirm(form.dataset.confirmMessage)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+            return;
+        }
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openConfirm(form);
     }, true);
+
+    document.addEventListener('click', function (event) {
+        var ok = event.target.closest && event.target.closest('[data-confirm-ok]');
+        if (!ok || !confirmForm) return;
+
+        var form = confirmForm;
+        confirmed = true;
+        window.bootstrap.Modal.getOrCreateInstance(confirmEl).hide();
+        form.dataset.confirmed = '1';
+        if (form.requestSubmit) form.requestSubmit(); else form.submit();
+    });
+
+    document.addEventListener('hidden.bs.modal', function (event) {
+        if (event.target === confirmEl && !confirmed) confirmForm = null;
+    });
 })();

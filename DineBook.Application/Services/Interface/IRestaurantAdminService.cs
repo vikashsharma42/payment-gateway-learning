@@ -92,6 +92,23 @@ namespace DineBook.Application.Services.Interface
 
         Task UpdateAvailabilityWindowAsync(long restaurantId, long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct = default);
 
+        /// <summary>Adds a named menu (such as Lunch) to one location.</summary>
+        Task AddMenuAsync(long restaurantId, long locationId, string name, CancellationToken ct = default);
+
+        Task RenameMenuAsync(long restaurantId, long locationId, long menuId, string name, CancellationToken ct = default);
+
+        /// <summary>Adds a size (such as Half or Full) with its own price to a dish of this location.</summary>
+        Task AddVariantAsync(long restaurantId, long locationId, long menuItemId, string name, decimal price, CancellationToken ct = default);
+
+        /// <summary>Adds a choice (such as Toppings) to a dish of this location.</summary>
+        Task AddModifierGroupAsync(long restaurantId, long locationId, long menuItemId, string name, int minSelect, int maxSelect, CancellationToken ct = default);
+
+        /// <summary>Adds an option (such as Extra cheese) to a choice of this location.</summary>
+        Task AddModifierOptionAsync(long restaurantId, long locationId, long groupId, string name, decimal price, CancellationToken ct = default);
+
+        /// <summary>Adds a day and time window in which a dish of this location is served.</summary>
+        Task AddAvailabilityWindowAsync(long restaurantId, long locationId, long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct = default);
+
         /// <summary>Menus, variants, modifier groups and options, and availability windows of one location (read only).</summary>
         Task<MenuTables> GetMenuTablesAsync(long restaurantId, long locationId, CancellationToken ct = default);
 

@@ -330,3 +330,103 @@
 @media (max-width: 560px) {
   .auth-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Full-window sign-in (admin): no page scroll, dark brand panel on the left ---------- */
+.auth-full-main { display: block; outline: none; }
+
+.auth-screen--full {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.auth-screen--full .auth-form-side { overflow-y: auto; }
+
+.auth-scene--admin {
+  justify-content: center;
+  gap: 2rem;
+  background:
+    radial-gradient(60rem 36rem at 85% 8%, rgba(217, 119, 79, 0.28), transparent 60%),
+    linear-gradient(150deg, #1c0f0b 0%, #2c1610 50%, #4a2216 100%);
+}
+
+.auth-scene--admin::before,
+.auth-scene--admin::after { display: none; }
+
+.auth-scene-body { position: relative; z-index: 1; max-width: 34rem; }
+
+.auth-pill {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.auth-scene-title {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.auth-scene-sub {
+  margin: 0 0 2rem;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.auth-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+
+.auth-points li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.auth-point-dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #f0a98f;
+  box-shadow: 0 0 0 4px rgba(240, 169, 143, 0.22);
+}
+
+.auth-scene-foot {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-height: 760px) and (min-width: 861px) {
+  .auth-pill { margin-bottom: 1rem; }
+  .auth-scene-sub { margin-bottom: 1.25rem; }
+  .auth-points { gap: 0.6rem; }
+  .auth-points li { padding: 0.7rem 1rem; }
+}
+
+@media (max-width: 860px) {
+  .auth-screen--full { height: auto; min-height: 100dvh; overflow: visible; }
+  .auth-scene--admin { gap: 1.25rem; }
+  .auth-scene-sub { margin-bottom: 1rem; }
+  .auth-points { display: none; }
+  .auth-scene-foot { display: none; }
+}

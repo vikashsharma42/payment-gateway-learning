@@ -3,19 +3,22 @@
 @{
     ViewData["Title"] = "Administrator sign in";
     ViewData["AuthStyles"] = true;
+    ViewData["AuthFull"] = true;
 }
 
-<div class="auth-screen">
-    <section class="auth-scene" aria-hidden="true">
-        <div class="auth-brand"><span class="auth-brand-dot"></span>DineBook Admin</div>
-        <div class="auth-tagline">
-            <h2>Manage the whole platform from one place.</h2>
-            <p>Restaurants, users, payments and monitoring.</p>
+<div class="auth-screen auth-screen--full">
+    <section class="auth-scene auth-scene--admin" aria-label="About DineBook Admin">
+        <div class="auth-scene-body">
+            <span class="auth-pill">DineBook Admin</span>
+            <h2 class="auth-scene-title">Manage the whole platform from one place.</h2>
+            <p class="auth-scene-sub">Your control room for restaurants, bookings, payments and people.</p>
+            <ul class="auth-points">
+                <li><span class="auth-point-dot" aria-hidden="true"></span>Restaurants, locations, tables and menus</li>
+                <li><span class="auth-point-dot" aria-hidden="true"></span>Reservations, orders and payments, with reports</li>
+                <li><span class="auth-point-dot" aria-hidden="true"></span>Users, security settings and platform monitoring</li>
+            </ul>
         </div>
-        <div class="auth-table">
-            <span class="plate"></span><span class="plate"></span><span class="plate"></span>
-            <span class="surface"></span>
-        </div>
+        <p class="auth-scene-foot">DineBook · Table reservations</p>
     </section>
 
     <div class="auth-form-side" tabindex="-1">

@@ -516,6 +516,73 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        public async Task AddMenuAsync(long restaurantId, long locationId, string name, CancellationToken ct = default)
+        {
+            var location = await _db.Locations.Include(l => l.Menus)
+                .FirstOrDefaultAsync(l => l.Id == locationId && l.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Location not found.");
+
+            location.AddMenu(new Menu(name));
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task RenameMenuAsync(long restaurantId, long locationId, long menuId, string name, CancellationToken ct = default)
+        {
+            var location = await _db.Locations.Include(l => l.Menus)
+                .FirstOrDefaultAsync(l => l.Id == locationId && l.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Location not found.");
+
+            var menu = location.Menus.FirstOrDefault(m => m.Id == menuId)
+                ?? throw new DomainException("Menu not found on this location.");
+
+            var newName = (name ?? string.Empty).Trim();
+            if (location.Menus.Any(m => m.Id != menu.Id && string.Equals(m.Name, newName, StringComparison.OrdinalIgnoreCase)))
+                throw new DomainException("This location already has a menu with that name.");
+
+            menu.Update(newName);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task AddVariantAsync(long restaurantId, long locationId, long menuItemId, string name, decimal price, CancellationToken ct = default)
+        {
+            var item = await _db.MenuItems.Include(m => m.Variants)
+                .FirstOrDefaultAsync(m => m.Id == menuItemId && m.LocationId == locationId && m.Location.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Dish not found on this location's menu.");
+
+            item.AddVariant(new MenuItemVariant(name, price));
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task AddModifierGroupAsync(long restaurantId, long locationId, long menuItemId, string name, int minSelect, int maxSelect, CancellationToken ct = default)
+        {
+            var item = await _db.MenuItems.Include(m => m.ModifierGroups)
+                .FirstOrDefaultAsync(m => m.Id == menuItemId && m.LocationId == locationId && m.Location.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Dish not found on this location's menu.");
+
+            item.AddModifierGroup(new MenuModifierGroup(name, minSelect, maxSelect));
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task AddModifierOptionAsync(long restaurantId, long locationId, long groupId, string name, decimal price, CancellationToken ct = default)
+        {
+            var group = await _db.MenuModifierGroups.Include(g => g.Options)
+                .FirstOrDefaultAsync(g => g.Id == groupId && g.MenuItem.LocationId == locationId && g.MenuItem.Location.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Choice not found on this location's menu.");
+
+            group.AddOption(new MenuModifierOption(name, price));
+            await _db.SaveChangesAsync(ct);
+        }
+
+        public async Task AddAvailabilityWindowAsync(long restaurantId, long locationId, long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct = default)
+        {
+            var item = await _db.MenuItems.Include(m => m.Availabilities)
+                .FirstOrDefaultAsync(m => m.Id == menuItemId && m.LocationId == locationId && m.Location.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Dish not found on this location's menu.");
+
+            item.AddAvailability(new MenuItemAvailability(day, startTime, endTime));
+            await _db.SaveChangesAsync(ct);
+        }
+
         public async Task<MenuTables> GetMenuTablesAsync(long restaurantId, long locationId, CancellationToken ct = default)
         {
             var menus = await _db.Menus.AsNoTracking()
