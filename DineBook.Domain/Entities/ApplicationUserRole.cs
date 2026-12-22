@@ -52,6 +52,15 @@ namespace DineBook.Domain.Entities
             }
         }
 
+        // Changes a staff member between Staff and Manager. Customers and admins keep their role.
+        public void ChangeRole(UserRole role)
+        {
+            DomainValidation<bool>.Ensure(Role == UserRole.Staff || Role == UserRole.Manager).IsTrue("Only staff and managers can change role.");
+            DomainValidation<bool>.Ensure(role == UserRole.Staff || role == UserRole.Manager).IsTrue("Choose Staff or Manager.");
+
+            Role = role;
+        }
+
         // Called by Location.AddStaff. Only staff and managers work at a location.
         internal void AssignLocation(Location location)
         {

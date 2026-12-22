@@ -221,6 +221,32 @@ namespace DineBook.Application.Services
             return slug;
         }
 
+        // The staff member must belong to this restaurant. Names and the role are checked by the domain; the location must be at this restaurant.
+        public async Task UpdateStaffAsync(long restaurantId, long userId, string firstName, string lastName, UserRole role, long locationId, CancellationToken ct = default)
+        {
+            var user = await _db.ApplicationUsers
+                .Include(u => u.Roles)
+                .FirstOrDefaultAsync(u => u.Id == userId && u.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Staff member not found.");
+
+            var staffRole = user.Roles.FirstOrDefault(r => r.Role == UserRole.Staff || r.Role == UserRole.Manager)
+                ?? throw new DomainException("Only staff and managers can be edited here.");
+
+            var location = await _db.Locations
+                .FirstOrDefaultAsync(l => l.Id == locationId && l.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Location not found at this restaurant.");
+
+            // A staff member can stay at a location that is closed; moving someone to a closed location is refused
+            if (location.Status != Status.Active && staffRole.LocationId != location.Id)
+                throw new DomainException("Open the location before moving staff to it.");
+
+            user.Update(firstName, lastName, user.CountryCode, user.Phone);
+            staffRole.ChangeRole(role);
+            location.AddStaff(user);
+
+            await _db.SaveChangesAsync(ct);
+        }
+
         public async Task SetLocationActiveAsync(long restaurantId, long locationId, bool active, CancellationToken ct = default)
         {
             var restaurant = await LoadRestaurantAsync(restaurantId, ct);

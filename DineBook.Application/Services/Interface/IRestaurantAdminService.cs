@@ -1,5 +1,6 @@
 using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Helpers;
 using System;
 using System.Collections.Generic;
@@ -37,6 +38,9 @@ namespace DineBook.Application.Services.Interface
 
         /// <summary>Closes or reopens a location for staff. The last open location cannot be closed.</summary>
         Task SetLocationActiveAsync(long restaurantId, long locationId, bool active, CancellationToken ct = default);
+
+        /// <summary>Changes a staff member's first and last name, role and location. The email and restaurant are not changed here.</summary>
+        Task UpdateStaffAsync(long restaurantId, long userId, string firstName, string lastName, UserRole role, long locationId, CancellationToken ct = default);
 
         /// <summary>Makes a location the default one. The restaurant's web address opens its default location.</summary>
         Task SetDefaultLocationAsync(long restaurantId, long locationId, CancellationToken ct = default);

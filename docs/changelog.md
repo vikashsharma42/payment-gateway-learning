@@ -2,6 +2,22 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Details page: two-column layout after Locations removed (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Details.cshtml`: the Cuisines and amenities card moved into the right-hand column, so the grid is no longer half empty since the Locations card was removed. Restaurant and Tax and fees stay in the left column. Mobile stacks as before.
+- **Schema:** none.
+
+## Staff edit: name, role and location (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Domain/Entities/ApplicationUserRole.cs`: new `ChangeRole(UserRole)`. Only a Staff or Manager login can change, and only to Staff or Manager.
+- **Changed:** `DineBook.Application/Services/Interface/IRestaurantAdminService.cs` and `RestaurantAdminService.cs`: new `UpdateStaffAsync`. It loads the user with their roles, requires the user to belong to the restaurant and to be Staff or Manager, and requires the location to belong to the restaurant. A closed location is refused unless the staff member already works there. Names go through the existing `ApplicationUser.Update`, the role through `ChangeRole`, and the location through `Location.AddStaff`.
+- **Changed:** `Pages/Admin/Restaurants/Staff.cshtml` and `.cshtml.cs`: an Edit button per row opens a modal with first name, last name, role and location. The new `OnPostEditAsync` calls `UpdateStaffAsync`. A DomainException is shown as a message. The model now loads every location of the restaurant; a closed one is listed as "(closed)".
+- **Not changed:** email and restaurant cannot be edited here. Changing an email needs a check that it is unique for the restaurant and a sign-in change, so it is left out.
+- **Schema:** none.
+- **Open:** `docs/api.md` and `docs/testing.md` are not updated.
+
 ## Pagination on admin tables; button styles (2026-12-22)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

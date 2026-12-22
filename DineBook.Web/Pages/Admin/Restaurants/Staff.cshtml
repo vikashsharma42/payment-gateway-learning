@@ -33,6 +33,7 @@
                     <th scope="col">Role</th>
                     <th scope="col">Location</th>
                     <th scope="col">Status</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -47,13 +48,69 @@
                         <td>
                             <span class="dbk-pill @(member.IsActive ? "dbk-pill--success" : "dbk-pill--danger")">@(member.IsActive ? "Active" : "Inactive")</span>
                         </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#edit-staff-@member.Id"
+                                    aria-label="Edit @member.Email">
+                                <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit
+                            </button>
+                        </td>
                     </tr>
                 }
                 @if (Model.Staff.Count == 0)
                 {
-                    <tr><td colspan="6" class="text-center text-muted py-4">No staff or managers for this restaurant yet.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">No staff or managers for this restaurant yet.</td></tr>
                 }
             </tbody>
         </table>
     </div>
 </div>
+
+@foreach (var member in Model.Staff)
+{
+    <div class="modal fade" id="edit-staff-@member.Id" tabindex="-1" aria-labelledby="edit-staff-title-@member.Id" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-page-handler="Edit" asp-route-id="@restaurant.Id" data-submit-once>
+                    <input type="hidden" name="userId" value="@member.Id" />
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="edit-staff-title-@member.Id">Edit staff member</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="first-@member.Id">First name</label>
+                                <input id="first-@member.Id" name="firstName" class="form-control" value="@member.FirstName" maxlength="100" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="last-@member.Id">Last name</label>
+                                <input id="last-@member.Id" name="lastName" class="form-control" value="@member.LastName" maxlength="100" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="role-@member.Id">Role</label>
+                                <select id="role-@member.Id" name="role" class="form-select">
+                                    <option value="Staff" selected="@(member.Role == UserRole.Staff)">Staff</option>
+                                    <option value="Manager" selected="@(member.Role == UserRole.Manager)">Manager</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="location-@member.Id">Location</label>
+                                <select id="location-@member.Id" name="locationId" class="form-select" required>
+                                    @foreach (var option in Model.Locations)
+                                    {
+                                        <option value="@option.Id" selected="@(option.Id == member.LocationId)">@option.Name@(option.IsActive ? "" : " (closed)")</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <p class="form-text mb-0">The email address and restaurant cannot be changed here.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-brand">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
