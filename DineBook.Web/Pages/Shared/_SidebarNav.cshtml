@@ -45,6 +45,10 @@
                         <a class="@Cls(IsActive("/Staff/Orders"))" aria-current="@Current(IsActive("/Staff/Orders"))" asp-page="/Staff/Orders">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
                         <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store")<span class="side-label">Details</span></a>
                     </div>
+                    <div class="nav-group">
+                        <div class="nav-group-label">Account</div>
+                        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="side-link side-logout" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button></form>
+                    </div>
                     break;
 
                 case UserRole.Manager:
@@ -59,6 +63,10 @@
                         <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store")<span class="side-label">Details</span></a>
                         <a class="@Cls(IsActive("/Manager/Tables"))" aria-current="@Current(IsActive("/Manager/Tables"))" asp-page="/Manager/Tables">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
                         <a class="@Cls(IsActive("/Manager/Menu"))" aria-current="@Current(IsActive("/Manager/Menu"))" asp-page="/Manager/Menu">@Icons.Svg("menu")<span class="side-label">Menu</span></a>
+                    </div>
+                    <div class="nav-group">
+                        <div class="nav-group-label">Account</div>
+                        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="side-link side-logout" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button></form>
                     </div>
                     break;
 

@@ -398,3 +398,17 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 1. Open `/admin/login`: under "Administrator sign in" the line about restaurant staff and managers shows.
 2. Enter a staff or manager email with the correct password: the toast reads "The email or password is incorrect." and no "administrator account" wording appears.
 3. Enter an administrator email with the correct password: sign-in succeeds and opens the admin dashboard.
+
+## Manager location limits (manual, not run)
+
+1. Sign in as a manager assigned to location A, with a second location B in the same restaurant.
+2. On Menu and Tables for location A: add a dish or table, rename a table, change seats, and mark a table private. Each succeeds.
+3. Using a form for location B (for example a copied `locationId` or `tableId` from location B), try the same changes: a toast says the change is only for the assigned location, and nothing changes.
+4. Booking settings for location B are refused the same way.
+
+## Staff and manager sign-out (manual, not run)
+
+1. Sign in as a staff member, then as a manager, at the restaurant's location login.
+2. In the sidebar, under Account, click Logout. The confirm dialog appears; choose Log out.
+3. Expected: a "You have signed out." toast, then the restaurant's location sign-in page. Opening the staff dashboard address again shows the sign-in page.
+4. The icon at the bottom of the sidebar also signs out.

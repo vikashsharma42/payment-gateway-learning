@@ -1,21 +1,19 @@
-using DineBook.Web.Helpers;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Web.Pages.Manager
 {
     // Tables of one location: add, rename, change seats, mark private dining rooms, save the location's booking settings, and remove
     public class TablesModel : ManagerPageModel
     {
-        public TablesModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
-            : base(staffLocations, admin)
+        public TablesModel(IStaffLocationService staffLocations, IRestaurantAdminService admin) : base(staffLocations, admin)
         {
         }
 
@@ -38,27 +36,31 @@ namespace DineBook.Web.Pages.Manager
 
         public Task<IActionResult> OnPostAddAsync(long locationId, string label, int capacity, bool privateDining, CancellationToken ct) =>
             RunAsync(
-                ws => privateDining
-                    ? Admin.AddPrivateDiningRoomAsync(ws.Restaurant.Id, locationId, (label ?? string.Empty).Trim(), capacity, ct)
-                    : Admin.AddTableAsync(ws.Restaurant.Id, locationId, (label ?? string.Empty).Trim(), capacity, ct),
+                ws =>
+                {
+                    RequireAssignedLocation(ws, locationId);
+                    return privateDining
+                        ? Admin.AddPrivateDiningRoomAsync(ws.Restaurant.Id, locationId, (label ?? string.Empty).Trim(), capacity, ct)
+                        : Admin.AddTableAsync(ws.Restaurant.Id, locationId, (label ?? string.Empty).Trim(), capacity, ct);
+                },
                 privateDining ? "Private dining room added." : "Table added.",
                 ct);
 
         public Task<IActionResult> OnPostRenameAsync(long tableId, string label, CancellationToken ct) =>
             RunAsync(
-                ws => Admin.RenameTableAsync(ws.Restaurant.Id, tableId, (label ?? string.Empty).Trim(), ct),
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.RenameTableAsync(ws.Restaurant.Id, tableId, (label ?? string.Empty).Trim(), ct); },
                 "Table renamed.",
                 ct);
 
         public Task<IActionResult> OnPostCapacityAsync(long tableId, int capacity, CancellationToken ct) =>
             RunAsync(
-                ws => Admin.ChangeTableCapacityAsync(ws.Restaurant.Id, tableId, capacity, ct),
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.ChangeTableCapacityAsync(ws.Restaurant.Id, tableId, capacity, ct); },
                 "Seats updated.",
                 ct);
 
         public Task<IActionResult> OnPostPrivateAsync(long tableId, bool isPrivateDining, CancellationToken ct) =>
             RunAsync(
-                ws => Admin.SetTablePrivateDiningAsync(ws.Restaurant.Id, tableId, isPrivateDining, ct),
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.SetTablePrivateDiningAsync(ws.Restaurant.Id, tableId, isPrivateDining, ct); },
                 isPrivateDining ? "Marked as a private dining room." : "Marked as a standard table.",
                 ct);
 
@@ -79,7 +81,9 @@ namespace DineBook.Web.Pages.Manager
             int maxDepositRetries,
             CancellationToken ct) =>
             RunAsync(
-                ws => Admin.SetLocationBookingPolicyAsync(
+                ws =>
+                {
+                    RequireAssignedLocation(ws, locationId); return Admin.SetLocationBookingPolicyAsync(
                     ws.Restaurant.Id,
                     locationId,
                     LocationBookingPolicy.Create(
@@ -90,18 +94,19 @@ namespace DineBook.Web.Pages.Manager
                         privateDiningMaxSeats,
                         maxCombinedTables,
                         privateDiningMinimumFoodOrder,
-                        DineBook.Web.Helpers.BookingPolicyText.ParseTableSizes(sizes),
-                        DineBook.Web.Helpers.BookingPolicyText.ParseDepositRules(depositRules),
+                        BookingPolicyText.ParseTableSizes(sizes),
+                        BookingPolicyText.ParseDepositRules(depositRules),
                         changeCutoffHours,
                         depositWindowMinutes,
                         maxDepositRetries),
-                    ct),
+                    ct);
+                },
                 "Booking settings saved.",
                 ct);
 
         public Task<IActionResult> OnPostRemoveAsync(long tableId, CancellationToken ct) =>
             RunAsync(
-                ws => Admin.RemoveTableAsync(ws.Restaurant.Id, tableId, ct),
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.RemoveTableAsync(ws.Restaurant.Id, tableId, ct); },
                 "Table removed. Past bookings keep it.",
                 ct);
 

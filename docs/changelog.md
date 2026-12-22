@@ -2,6 +2,26 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff and manager sign-out: labelled Logout in the navigation (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the admin sidebar has a labelled Logout item in its navigation. Staff and managers had only a small icon in the user card at the bottom of the sidebar, which can sit below the visible area, so sign-out was hard to find and looked broken. Code reading found the sign-out page and the sign-out itself correct for staff and managers. Not reproduced at runtime.
+- **Changed:** `DineBook.Web/Pages/Shared/_SidebarNav.cshtml`: the Staff and Manager navigation each gain an Account group with a Logout item. It posts to the same `/Logout` page and uses the same confirm dialog as admin. The icon in the user card stays.
+- **Changed:** `DineBook.Web/wwwroot/css/chrome.css`: the operations shell gets the same `side-logout` layout as the admin shell (`admin-theme.css`).
+- **Open:** if sign-out still fails after this, the page it stops on and any message or trace ID shown are needed.
+- **Schema:** none.
+
+## Manager changes limited to the assigned location (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** a manager's workspace is one assigned location, but the Menu and Tables handlers checked only the restaurant. A manager could change the menu, tables or booking settings of another location in the same restaurant.
+- **Changed:** `DineBook.Web/Pages/Manager/ManagerPageModel.cs`: new `RequireAssignedLocation` and `RequireTableAtAssignedLocation`, run inside `RunAsync`, so a refusal shows as a toast.
+- **Changed:** `DineBook.Web/Pages/Manager/Menu.cshtml.cs`: Add, Update and Availability require the posted location to be the assigned one. Update and Availability also confirm the dish is on that location's menu.
+- **Changed:** `DineBook.Web/Pages/Manager/Tables.cshtml.cs`: Add and booking Settings require the assigned location. Rename, Seats, Private and Remove require the table to be at the assigned location.
+- **Not changed:** the restaurant ownership checks in `RestaurantAdminService`, and staff pages.
+- **Open:** the Orders trend chart on the staff and manager dashboards shows fractional ticks (0.5, 1.0) for whole-number counts and overlapping date labels in `wwwroot/js/admin-charts.js`. Not changed: needs a browser check.
+- **Schema:** none.
+
 ## Admin login: wrong-password message and staff hint (2026-12-22)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

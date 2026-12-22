@@ -240,6 +240,17 @@ body.ops-shell .nav-group-label { color: rgba(253, 241, 236, 0.7); }
 body.ops-shell .sidebar-user { border-top: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; }
 body.ops-shell .sidebar-user-role { color: rgba(253, 241, 236, 0.75); }
 body.ops-shell .sidebar-signout { color: #ffffff; }
+/* Logout in the navigation: same look as the admin Logout item (admin-theme.css) */
+body.ops-shell .app-sidebar .side-logout {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: calc(100% - 16px);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
 
 
 /* ---------- Admin top bar: signed-in user on the right (matches the admin reference design) ---------- */

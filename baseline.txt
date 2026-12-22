@@ -380,3 +380,7 @@ Task 70: restaurant details page tab bar (nowrap, sideways scroll on narrow scre
         Built: No (after 19:00 IST, no build). Verified by code reading only.
 Task 71: admin login wrong-password message no longer says "for an administrator account"; hint that staff and managers sign in on their restaurant's login page (Admin/Login.cshtml and .cshtml.cs).
         Built: No (after 19:00 IST, no build). Verified by code reading only.
+Task 72: manager Menu and Tables handlers limited to the manager's assigned location (ManagerPageModel.cs, Menu.cshtml.cs, Tables.cshtml.cs).
+        Built: No (after 19:00 IST, no build). Verified by code reading only.
+Task 73: labelled Logout item in the staff and manager navigation (_SidebarNav.cshtml); operations-shell style for it (chrome.css).
+        Built: No (after 19:00 IST, no build). Verified by code reading only.

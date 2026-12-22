@@ -39,8 +39,8 @@ namespace DineBook.Web.Pages.Manager
         {
             _returnLocationId = locationId;
             return RunAsync(
-                ws => Admin.AddMenuItemAsync(ws.Restaurant.Id, locationId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
-                    (category ?? string.Empty).Trim(), price, ct),
+                ws => { RequireAssignedLocation(ws, locationId); return Admin.AddMenuItemAsync(ws.Restaurant.Id, locationId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
+                    (category ?? string.Empty).Trim(), price, ct); },
                 "Dish added to this location's menu.",
                 ct);
         }
@@ -48,9 +48,13 @@ namespace DineBook.Web.Pages.Manager
         public Task<IActionResult> OnPostUpdateAsync(long locationId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(
-                ws => Admin.UpdateMenuItemAsync(ws.Restaurant.Id, menuItemId, (name ?? string.Empty).Trim(),
-                    (description ?? string.Empty).Trim(), price, (imageUrl ?? string.Empty).Trim(), ct),
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
+                await Admin.UpdateMenuItemAsync(ws.Restaurant.Id, menuItemId, (name ?? string.Empty).Trim(),
+                    (description ?? string.Empty).Trim(), price, (imageUrl ?? string.Empty).Trim(), ct);
+            },
                 "Dish saved.",
                 ct);
         }
@@ -60,6 +64,7 @@ namespace DineBook.Web.Pages.Manager
             _returnLocationId = locationId;
             return RunAsync(async ws =>
             {
+                RequireAssignedLocation(ws, locationId);
                 await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
                 await Admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
             }, available ? "Dish is available." : "Dish marked unavailable.", ct);
