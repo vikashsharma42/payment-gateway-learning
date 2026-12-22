@@ -2,6 +2,25 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin login: wrong-password message and staff hint (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** `/admin/login` only accepts administrator accounts (no restaurant). A staff or manager who used it got "The email or password is incorrect for an administrator account", although the password was right, so it looked like a login fault. Code reading found no fault in the restaurant login path (`/{slug}/{location}/login`) or in the post-sign-in checks.
+- **Changed:** `DineBook.Web/Pages/Admin/Login.cshtml.cs`: the wrong-password toast is now "The email or password is incorrect." It stays the same for an unknown email and a wrong password, so it does not reveal which accounts exist.
+- **Changed:** `DineBook.Web/Pages/Admin/Login.cshtml`: a line under the heading says restaurant staff and managers sign in on their restaurant's own login page.
+- **Not changed:** who can sign in on the admin page (still administrators only), and the restaurant login.
+- **Open:** a real staff or manager sign-in failure at their restaurant's login page is not reproduced. If it still fails there, the address used and the message shown are needed.
+- **Schema:** none.
+
+## Restaurant details page: tab bar and mobile hero (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only. The CSS braces were checked by count; no browser check was run.
+- **Changed:** `DineBook.Web/wwwroot/css/restaurant-details.css` only. The tab bar on Admin > Restaurants > Details (Details, Locations, Tables, Customers, Staff, Menu) stays on one line and scrolls sideways on narrow screens instead of wrapping. Below 576px the hero is shorter and its title smaller.
+- **Scope:** the other five tab pages load `admin-forms.css`, not this file, so they are unchanged. The tab bar markup (`_RestaurantTabs.cshtml`) is unchanged.
+- **Not changed:** the login pages (`Admin/Login`, location login) were not part of this task.
+- **Open:** the same nowrap tab bar could be applied to the other tab pages by moving these rules to a shared stylesheet. Not done.
+- **Schema:** none.
+
 ## Staff edit and add show changes at once (2026-12-22)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

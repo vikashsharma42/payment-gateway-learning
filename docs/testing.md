@@ -385,3 +385,16 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 1. With a paid deposit, add dishes: Booking deposit and To pay now show, and To pay now equals the amount on Cashfree.
 2. Order a second time after the deposit is used up: the note says no unused amount is left.
 3. With an order total below the deposit, To pay now is ₹0.00.
+
+## Restaurant details tab bar (manual, not run)
+
+1. Sign in as an administrator and open Admin > Restaurants > Details for a restaurant.
+2. At a desktop width, the six tabs (Details, Locations, Tables, Customers, Staff, Menu) sit on one line with the active tab underlined in terracotta.
+3. At a phone width (under 576px), the tab bar does not wrap; swipe it sideways to reach Menu. The hero is shorter and the restaurant name is smaller.
+4. Open each tab from the bar. Each page still opens with the tab bar as before.
+
+## Admin login hint and message (manual, not run)
+
+1. Open `/admin/login`: under "Administrator sign in" the line about restaurant staff and managers shows.
+2. Enter a staff or manager email with the correct password: the toast reads "The email or password is incorrect." and no "administrator account" wording appears.
+3. Enter an administrator email with the correct password: sign-in succeeds and opens the admin dashboard.

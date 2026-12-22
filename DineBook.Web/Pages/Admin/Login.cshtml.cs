@@ -83,7 +83,7 @@ namespace DineBook.Web.Pages.Admin
             {
                 await _security.RecordAsync(SecurityEventKind.LoginFailed, address, agent, Request.Method, path, email,
                     "Wrong email or password", false, ct);
-                ToastError("The email or password is incorrect for an administrator account.");
+                ToastError("The email or password is incorrect.");
                 return Page();
             }
 

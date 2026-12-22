@@ -376,3 +376,7 @@ Task 67: portal icons (Icons.Svg) added to Add, Edit, Remove and View details bu
 Task 68: admin login spacing (auth.css grid gap); Customers page Activate/Deactivate (POST SetActive via IRegistrationService.SetUserActiveAsync) and Active/Inactive status pills.
         Built: No (after 19:00 IST, no build). Verified by code reading only.
 Task 69: restaurant Customers tab status pills, Activate/Deactivate (checked against restaurant), email/phone colours; Restaurants index details icon. Built: No (after 19:00 IST). Verified by code reading only.
+Task 70: restaurant details page tab bar (nowrap, sideways scroll on narrow screens) and mobile hero size (restaurant-details.css).
+        Built: No (after 19:00 IST, no build). Verified by code reading only.
+Task 71: admin login wrong-password message no longer says "for an administrator account"; hint that staff and managers sign in on their restaurant's login page (Admin/Login.cshtml and .cshtml.cs).
+        Built: No (after 19:00 IST, no build). Verified by code reading only.
