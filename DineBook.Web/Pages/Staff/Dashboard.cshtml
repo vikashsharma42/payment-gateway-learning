@@ -1,8 +1,12 @@
 @page
 @model DashboardModel
+@using System.Globalization
 @{
     ViewData["Title"] = "Staff · Dashboard";
     ViewData["PageCss"] = "~/css/staff-v2.css";
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    var firstName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "there").Split(' ')[0];
 }
 
 @if (Model.Workspace is null)
@@ -16,11 +20,15 @@
 else
 {
     var ws = Model.Workspace;
+    var ordersSeries = Model.Chart.Day;
+    var hasOrders = ordersSeries.Values.Sum() > 0;
+    var seatsTotal = ws.Restaurant.Tables.Where(t => t.LocationId == ws.Current.Id).Sum(t => t.Capacity);
 
-    <header class="st-head">
-        <div>
-            <p class="st-kicker">Working at @ws.Current.Name</p>
-            <h1 class="st-title">@ws.Restaurant.Name</h1>
+    <section class="st-hero" aria-labelledby="st-welcome">
+        <div class="st-hero-text">
+            <p class="st-kicker">@ws.Restaurant.Name · @ws.Current.Name</p>
+            <h1 id="st-welcome" class="st-title">@greeting, @firstName</h1>
+            <p class="st-muted mb-0">Here is what needs your attention at this location today.</p>
         </div>
 
         <form method="post" asp-page-handler="Switch" class="st-switch" data-submit-once>
@@ -35,26 +43,63 @@ else
             </div>
             <button type="submit" class="btn btn-brand">Switch location</button>
         </form>
-    </header>
-
-    @await Html.PartialAsync("_OrderChartPanel", new DineBook.Web.Infrastructure.OrderChartPanel(Model.Chart, "staff-orders-chart", "Orders placed at " + Model.Workspace.Current.Name))
-
-    <section class="dbk-kpis" aria-label="Today's work">
-        <a class="dbk-kpi dbk-kpi--amber" asp-page="/Staff/Reservations" style="text-decoration:none;color:inherit">
-            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
-            <div><p class="dbk-kpi-value">@Model.TodayBookingCount</p><p class="dbk-kpi-label">Bookings today</p></div>
-        </a>
-        <a class="dbk-kpi dbk-kpi--rose" asp-page="/Staff/Orders" style="text-decoration:none;color:inherit">
-            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
-            <div><p class="dbk-kpi-value">@Model.PlacedOrderCount</p><p class="dbk-kpi-label">Orders to serve</p></div>
-        </a>
     </section>
 
-    <nav class="dbk-quick" aria-label="Quick actions">
-        <a class="dbk-quick-tile" asp-page="/Staff/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
-        <a class="dbk-quick-tile" asp-page="/Staff/Orders">@Icons.Svg("orders", 20)<span>Orders</span></a>
-        <a class="dbk-quick-tile" asp-page="/Staff/Details">@Icons.Svg("store", 20)<span>Details</span></a>
-    </nav>
+    <section class="dbk-kpis" aria-label="Today's work">
+        <a class="dbk-kpi dbk-kpi--amber st-kpi-link" asp-page="/Staff/Reservations">
+            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+            <div>
+                <p class="dbk-kpi-value">@Model.TodayBookingCount</p>
+                <p class="dbk-kpi-label">Bookings today</p>
+                <p class="dbk-kpi-foot">View reservations</p>
+            </div>
+        </a>
+        <a class="dbk-kpi dbk-kpi--rose st-kpi-link" asp-page="/Staff/Orders">
+            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+            <div>
+                <p class="dbk-kpi-value">@Model.PlacedOrderCount</p>
+                <p class="dbk-kpi-label">Orders to serve</p>
+                <p class="dbk-kpi-foot">Waiting in the kitchen queue</p>
+            </div>
+        </a>
+        <article class="dbk-kpi dbk-kpi--sand">
+            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span>
+            <div>
+                <p class="dbk-kpi-value">@seatsTotal</p>
+                <p class="dbk-kpi-label">Total seats</p>
+                <p class="dbk-kpi-foot">@ws.Restaurant.Tables.Count(t => t.LocationId == ws.Current.Id) tables</p>
+            </div>
+        </article>
+    </section>
+
+    <div class="st-layout">
+        <section class="st-panel st-panel--chart" aria-labelledby="orders-chart-heading">
+            <header class="st-panel-head">
+                <div>
+                    <h2 id="orders-chart-heading" class="st-card-title">Orders trend</h2>
+                    <p class="st-muted st-note">Orders placed at @ws.Current.Name</p>
+                </div>
+            </header>
+            @if (hasOrders)
+            {
+                @await Html.PartialAsync("_OrderChartPanel", new DineBook.Web.Infrastructure.OrderChartPanel(Model.Chart, "staff-orders-chart", "Orders placed at " + ws.Current.Name))
+            }
+            else
+            {
+                <div class="st-chart-empty">
+                    <span aria-hidden="true">📈</span>
+                    <p class="mb-0">No orders yet today. Your trend will appear here once guests start ordering.</p>
+                </div>
+            }
+        </section>
+
+        <nav class="st-quick" aria-label="Quick actions">
+            <p class="st-kicker">Quick actions</p>
+            <a class="dbk-quick-tile" asp-page="/Staff/Reservations">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
+            <a class="dbk-quick-tile" asp-page="/Staff/Orders">@Icons.Svg("orders", 20)<span>Orders</span></a>
+            <a class="dbk-quick-tile" asp-page="/Staff/Details">@Icons.Svg("store", 20)<span>Restaurant details</span></a>
+        </nav>
+    </div>
 
     <div class="st-grid">
         <section class="st-card" aria-labelledby="address-heading">
@@ -95,7 +140,7 @@ else
                                     var angle = 2 * Math.PI * seat / seats;
                                     var x = 50 + 62 * Math.Cos(angle);
                                     var y = 50 + 70 * Math.Sin(angle);
-                                    <span class="st-seat-dot" style="left:@(x.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;top:@(y.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                                    <span class="st-seat-dot" style="left:@(x.ToString("0.#", CultureInfo.InvariantCulture))%;top:@(y.ToString("0.#", CultureInfo.InvariantCulture))%"></span>
                                 }
                             </div>
                             <span class="st-seat-meta">Seats @table.Capacity</span>
@@ -107,4 +152,3 @@ else
         </section>
     </div>
 }
-

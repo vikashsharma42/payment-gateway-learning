@@ -20,6 +20,9 @@ namespace DineBook.Web.Pages.Manager
 
         public IReadOnlyList<MenuItem> Menu { get; private set; } = Array.Empty<MenuItem>();
 
+        // Sizes, choices, options and time windows of this location's dishes
+        public MenuTables Details { get; private set; }
+
         // The location the manager is working on. Kept when an action redirects back to this page.
         private long? _returnLocationId;
 
@@ -29,7 +32,10 @@ namespace DineBook.Web.Pages.Manager
         {
             await LoadWorkspaceAsync(locationId, ct);
             if (Workspace is not null)
+            {
                 Menu = await Admin.GetMenuAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
+                Details = await Admin.GetMenuTablesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
+            }
 
             return Page();
         }
@@ -68,6 +74,95 @@ namespace DineBook.Web.Pages.Manager
                 await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
                 await Admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
             }, available ? "Dish is available." : "Dish marked unavailable.", ct);
+        }
+
+        // ----- Sizes (variants) -----
+
+        public Task<IActionResult> OnPostAddVariantAsync(long locationId, long menuItemId, string name, decimal price, CancellationToken ct)
+        {
+            _returnLocationId = locationId;
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
+                await Admin.AddVariantAsync(ws.Restaurant.Id, locationId, menuItemId, (name ?? string.Empty).Trim(), price, ct);
+            }, "Size added.", ct);
+        }
+
+        public Task<IActionResult> OnPostEditVariantAsync(long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct)
+        {
+            _returnLocationId = locationId;
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await Admin.UpdateVariantAsync(ws.Restaurant.Id, locationId, variantId, (name ?? string.Empty).Trim(), price, isAvailable, ct);
+            }, "Size saved.", ct);
+        }
+
+        // ----- Choices (modifier groups) and their options -----
+
+        public Task<IActionResult> OnPostAddGroupAsync(long locationId, long menuItemId, string name, int minSelect, int maxSelect, CancellationToken ct)
+        {
+            _returnLocationId = locationId;
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
+                await Admin.AddModifierGroupAsync(ws.Restaurant.Id, locationId, menuItemId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
+            }, "Choice added.", ct);
+        }
+
+        public Task<IActionResult> OnPostEditGroupAsync(long locationId, long groupId, string name, int minSelect, int maxSelect, CancellationToken ct)
+        {
+            _returnLocationId = locationId;
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await Admin.UpdateModifierGroupAsync(ws.Restaurant.Id, locationId, groupId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
+            }, "Choice saved.", ct);
+        }
+
+        public Task<IActionResult> OnPostAddOptionAsync(long locationId, long groupId, string name, decimal price, CancellationToken ct)
+        {
+            _returnLocationId = locationId;
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await Admin.AddModifierOptionAsync(ws.Restaurant.Id, locationId, groupId, (name ?? string.Empty).Trim(), price, ct);
+            }, "Option added.", ct);
+        }
+
+        public Task<IActionResult> OnPostEditOptionAsync(long locationId, long optionId, string name, decimal price, CancellationToken ct)
+        {
+            _returnLocationId = locationId;
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await Admin.UpdateModifierOptionAsync(ws.Restaurant.Id, locationId, optionId, (name ?? string.Empty).Trim(), price, ct);
+            }, "Option saved.", ct);
+        }
+
+        // ----- Time windows when a dish can be ordered -----
+
+        public Task<IActionResult> OnPostAddWindowAsync(long locationId, long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
+        {
+            _returnLocationId = locationId;
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
+                await Admin.AddAvailabilityWindowAsync(ws.Restaurant.Id, locationId, menuItemId, day, startTime, endTime, ct);
+            }, "Time window added.", ct);
+        }
+
+        public Task<IActionResult> OnPostEditWindowAsync(long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
+        {
+            _returnLocationId = locationId;
+            return RunAsync(async ws =>
+            {
+                RequireAssignedLocation(ws, locationId);
+                await Admin.UpdateAvailabilityWindowAsync(ws.Restaurant.Id, locationId, windowId, day, startTime, endTime, ct);
+            }, "Time window saved.", ct);
         }
 
         // The service looks items up by id, so the page confirms the dish is on this location's menu of the manager's restaurant first

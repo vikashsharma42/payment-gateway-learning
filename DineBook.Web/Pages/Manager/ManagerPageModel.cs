@@ -29,7 +29,7 @@ namespace DineBook.Web.Pages.Manager
         public StaffWorkspace Workspace { get; protected set; }
 
         protected long? CookieLocationId() =>
-            long.TryParse(Request.Cookies[Staff.DashboardModel.LocationCookie], out var id) ? id : null;
+            long.TryParse(Request.Cookies[DineBook.Web.Pages.Staff.DashboardModel.LocationCookie], out var id) ? id : null;
 
         protected async Task LoadWorkspaceAsync(long? locationId, CancellationToken ct) =>
             Workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, locationId ?? CookieLocationId(), ct);

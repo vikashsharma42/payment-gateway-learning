@@ -1,19 +1,21 @@
+﻿using DineBook.Web.Helpers;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Domain.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Web.Pages.Manager
 {
     // Tables of one location: add, rename, change seats, mark private dining rooms, save the location's booking settings, and remove
     public class TablesModel : ManagerPageModel
     {
-        public TablesModel(IStaffLocationService staffLocations, IRestaurantAdminService admin) : base(staffLocations, admin)
+        public TablesModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+            : base(staffLocations, admin)
         {
         }
 
@@ -81,9 +83,7 @@ namespace DineBook.Web.Pages.Manager
             int maxDepositRetries,
             CancellationToken ct) =>
             RunAsync(
-                ws =>
-                {
-                    RequireAssignedLocation(ws, locationId); return Admin.SetLocationBookingPolicyAsync(
+                ws => { RequireAssignedLocation(ws, locationId); return Admin.SetLocationBookingPolicyAsync(
                     ws.Restaurant.Id,
                     locationId,
                     LocationBookingPolicy.Create(
@@ -94,14 +94,20 @@ namespace DineBook.Web.Pages.Manager
                         privateDiningMaxSeats,
                         maxCombinedTables,
                         privateDiningMinimumFoodOrder,
-                        BookingPolicyText.ParseTableSizes(sizes),
-                        BookingPolicyText.ParseDepositRules(depositRules),
+                        DineBook.Web.Helpers.BookingPolicyText.ParseTableSizes(sizes),
+                        DineBook.Web.Helpers.BookingPolicyText.ParseDepositRules(depositRules),
                         changeCutoffHours,
                         depositWindowMinutes,
                         maxDepositRetries),
-                    ct);
-                },
+                    ct); },
                 "Booking settings saved.",
+                ct);
+
+        // Takes a table out of service or puts it back. The service refuses while guests are seated at it.
+        public Task<IActionResult> OnPostAvailabilityAsync(long tableId, bool available, CancellationToken ct) =>
+            RunAsync(
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.SetTableAvailabilityAsync(ws.Restaurant.Id, tableId, available, ct); },
+                available ? "Table is back in service." : "Table taken out of service.",
                 ct);
 
         public Task<IActionResult> OnPostRemoveAsync(long tableId, CancellationToken ct) =>

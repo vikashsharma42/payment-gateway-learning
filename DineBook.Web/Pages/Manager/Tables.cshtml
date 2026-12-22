@@ -72,6 +72,11 @@ else
                                 <input type="hidden" name="isPrivateDining" value="@(table.IsPrivateDining ? "false" : "true")" />
                                 <button class="btn btn-sm btn-outline-secondary">@(table.IsPrivateDining ? "Make standard" : "Make private room")</button>
                             </form>
+                            <form method="post" asp-page-handler="Availability" data-submit-once>
+                                <input type="hidden" name="tableId" value="@table.Id" />
+                                <input type="hidden" name="available" value="@(table.IsActive ? "false" : "true")" />
+                                <button class="btn btn-sm btn-outline-secondary">@(table.IsActive ? "Take out of service" : "Back in service")</button>
+                            </form>
                             <form method="post" asp-page-handler="Remove" data-submit-once data-confirm-message="Remove table @table.Label?">
                                 <input type="hidden" name="tableId" value="@table.Id" />
                                 <button class="btn btn-sm btn-outline-danger">Remove</button>
