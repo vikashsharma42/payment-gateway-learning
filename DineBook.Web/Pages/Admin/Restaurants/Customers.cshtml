@@ -47,7 +47,11 @@
                             <form method="post" asp-page-handler="SetActive" asp-route-id="@restaurant.Id" class="d-inline">
                                 <input type="hidden" name="userId" value="@customer.Id" />
                                 <input type="hidden" name="active" value="@(!customer.IsActive ? "true" : "false")" />
-                                <button type="submit" class="btn btn-sm @(customer.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(customer.IsActive ? "Deactivate" : "Activate")</button>
+                                <input type="hidden" name="Page" value="@Model.Customers.Page" />
+                                <button type="submit" class="btn btn-sm @(customer.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                        title="@(customer.IsActive ? "Deactivate" : "Activate")" aria-label="@(customer.IsActive ? "Deactivate" : "Activate") @customer.Email">
+                                    @Icons.Svg(customer.IsActive ? "power-off" : "power", 16)
+                                </button>
                             </form>
                         </td>
                     </tr>

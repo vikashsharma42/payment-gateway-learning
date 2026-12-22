@@ -2,6 +2,19 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Location list pills and Add button; Cashfree removed from restaurant details; customer toggle icons and redirect fix (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Details.cshtml`: removed the "Payment gateway (Cashfree)" section (sandbox and production app IDs). The page's Locations list still shows Tables counts.
+- **Changed:** `Pages/Admin/Restaurants/Locations.cshtml`: removed the Tables column; Open and Closed are `dbk-pill` pills (green and red); the "Add location" button sits above the table; the empty-state text says "above". The Add location modal is unchanged.
+- **Changed:** `Pages/Admin/Restaurants/Customers.cshtml` and `.cshtml.cs`: Activate and Deactivate are icon-only buttons (power icon, with title and aria-label). The handler redirected with `RedirectToPage(new { id, Page = PageNumber })`. "Page" is a reserved Razor Pages route value, so the redirect failed with "No page named ''". It now redirects to `Url.Page("/Admin/Restaurants/Customers", new { id })` with `?Page=` in the query string. The form sends the current page as a hidden `Page` field so paging is kept. The belongs-to-restaurant check is unchanged.
+- **Changed:** `Pages/Admin/Customers.cshtml`: Activate and Deactivate are icon-only buttons, the same as above. Its handler already redirected with `RedirectToPage()`, so it is unchanged.
+- **Changed:** `Helpers/Icons.cs` (shared helper, outside the Admin folder): added `power` and `power-off` icons. No other page outside Admin uses activate/deactivate or the Tables column for locations, so no change was made outside Admin.
+- **Changed:** `Pages/Admin/Customers.cshtml.cs` and `.cshtml`: the list now projects into a `CustomerRow` record (Id, names, email, phone, IsActive) in the query, so the password hash and other unused account fields are no longer read from the database. The counts (total and active) are unchanged; inactive is still total minus active. The view reads `IsActive` in place of `Status`.
+- **Not found:** no customer list exists outside the Admin folder (`Pages/Customer` is the signed-in customer's own area), so nothing outside Admin was changed for customers.
+- **Schema:** none.
+- **Open:** `Pages/Admin/Users/Index.cshtml.cs` redirects with `RedirectToPage(new { Search, Page, PageSize })`, which has the same reserved `Page` key. It was not changed because it was not in the request and has not been reproduced. `Pages/Staff/Details.cshtml` shows a location's status as plain text ("Open" / "Closed for staff and new bookings"); it was not changed. `Pages/Admin/Customers.cshtml` has a stray `<div><` line in the summary cards that was left as it is.
+
 ## Restaurant customers: status and activate/deactivate; contact colours; icon details link (2026-12-21)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

@@ -1,5 +1,4 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
@@ -27,13 +26,16 @@ namespace DineBook.Web.Pages.Admin
             _registration = registration;
         }
 
-        public IReadOnlyList<ApplicationUser> Items { get; private set; } = Array.Empty<ApplicationUser>();
+        public IReadOnlyList<CustomerRow> Items { get; private set; } = Array.Empty<CustomerRow>();
 
         public int Total { get; private set; }
 
         public int Active { get; private set; }
 
         public int Inactive { get; private set; }
+
+        // Only the members the page shows. The password and other account fields are not read.
+        public record CustomerRow(long Id, string FirstName, string LastName, string Email, string Phone, bool IsActive);
 
         public async Task OnGetAsync(CancellationToken ct)
         {
@@ -47,6 +49,7 @@ namespace DineBook.Web.Pages.Admin
             Items = await customers
                 .OrderByDescending(u => u.CreatedDateTime)
                 .Take(Rows)
+                .Select(u => new CustomerRow(u.Id, u.FirstName, u.LastName, u.Email, u.Phone, u.Status == Status.Active))
                 .ToListAsync(ct);
         }
 

@@ -53,18 +53,20 @@
                             <td>@c.Email</td>
                             <td>@(string.IsNullOrWhiteSpace(c.Phone) ? "—" : c.Phone)</td>
                                 <td>
-                                    <span class="dbk-pill @(c.Status == Status.Active ? "dbk-pill--success" : "dbk-pill--danger")">
-                                        @(c.Status == Status.Active ? "Active" : "Inactive")
+                                    <span class="dbk-pill @(c.IsActive ? "dbk-pill--success" : "dbk-pill--danger")">
+                                        @(c.IsActive ? "Active" : "Inactive")
                                     </span>
                                 </td>
                                 <td class="text-end">
                                     <form method="post" asp-page-handler="SetActive" class="d-inline">
                                         <input type="hidden" name="userId" value="@c.Id" />
-                                        <input type="hidden" name="active" value="@(c.Status != Status.Active)" />
+                                        <input type="hidden" name="active" value="@(!c.IsActive)" />
 
                                         <button type="submit"
-                                                class="btn btn-sm @(c.Status == Status.Active ? "btn-outline-danger" : "btn-outline-success")">
-                                            @(c.Status == Status.Active ? "Deactivate" : "Activate")
+                                                class="btn btn-sm @(c.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                                title="@(c.IsActive ? "Deactivate" : "Activate")"
+                                                aria-label="@(c.IsActive ? "Deactivate" : "Activate") @c.Email">
+                                            @Icons.Svg(c.IsActive ? "power-off" : "power", 16)
                                         </button>
                                     </form>
                                 </td>

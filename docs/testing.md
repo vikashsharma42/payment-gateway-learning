@@ -151,6 +151,9 @@ Not run: the agent that wrote this change had no .NET SDK. Run after your build.
 4. Open `/Admin/Restaurants`: open and closed restaurants are listed. Search, each sortable header, the pager, Add restaurant, Details and Edit work.
 5. On Edit, save production keys and switch to Production: the saved sandbox keys remain. Switch back without retyping secrets.
 6. Pay in sandbox, switch the restaurant to Production, then open My dining: the sandbox payment is still confirmed (`Payment.GatewayEnvironment` is `sandbox`).
+7. Open `/Admin/Restaurants/Details/{id}`: there is no "Payment gateway (Cashfree)" section; the other sections are unchanged.
+8. Open `/Admin/Restaurants/Locations/{id}`: no Tables column; Open and Closed show as green and red pills; the "Add location" button is above the table. Add a location: it saves and appears in the list.
+9. Open `/Admin/Restaurants/Customers/{id}` (and `/Admin/Customers`): each row shows a power icon (Activate) or power-off icon (Deactivate) with a tooltip. Click one: the toast shows, the status pill changes, and the page stays on the same page number of the list. Repeat on page 2 of a long list.
 
 ## New restaurant wizard layout (manual, not run)
 

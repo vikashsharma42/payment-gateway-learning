@@ -65,7 +65,10 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             await _registration.SetUserActiveAsync(userId, active, ct);
 
             ToastSuccess(active ? "The customer account is on again." : "The customer account is off. Its open sessions end at their next request.");
-            return RedirectToPage(new { id, Page = PageNumber });
+
+            // "Page" is a reserved route value in Razor Pages (it names the page), so the page number goes in the query string
+            var pageUrl = Url.Page("/Admin/Restaurants/Customers", new { id });
+            return LocalRedirect($"{pageUrl}?Page={PageNumber}");
         }
     }
 }
