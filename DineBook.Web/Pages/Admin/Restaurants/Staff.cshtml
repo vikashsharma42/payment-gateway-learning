@@ -1,5 +1,5 @@
 @page "{id:long}"
-@model StaffModel
+@model DineBook.Web.Pages.Admin.Restaurants.StaffModel;
 @{
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Staff";
     ViewData["PageCss"] = "~/css/admin-forms.css";
@@ -21,6 +21,12 @@
 <p class="text-muted mb-3">Staff and managers who work at this restaurant, and the location each one works at.</p>
 
 <partial name="_RestaurantTabs" />
+
+<div class="d-flex justify-content-end mb-3">
+    <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+        <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add staff
+    </button>
+</div>
 
 <div class="card shadow-sm af-card">
     <div class="table-responsive">
@@ -65,12 +71,68 @@
     </div>
 </div>
 
+<div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffTitle" aria-hidden="true" data-open-on-load="@(Model.ShowCreateModal ? "true" : null)">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Create" asp-route-id="@restaurant.Id" hx-boost="false" data-submit-once>
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="addStaffTitle">Add a staff member</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                    <p class="text-muted small">They sign in with this email and the temporary password, at this restaurant.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Input.FirstName" class="form-label"></label>
+                            <input asp-for="Input.FirstName" class="form-control" maxlength="100" required />
+                            <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.LastName" class="form-label"></label>
+                            <input asp-for="Input.LastName" class="form-control" maxlength="100" required />
+                            <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Email" class="form-label"></label>
+                            <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" required />
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Password" class="form-label"></label>
+                            <input asp-for="Input.Password" type="password" class="form-control" minlength="12" maxlength="128" autocomplete="new-password" required />
+                            <div class="form-text">At least 12 characters.</div>
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Role" class="form-label"></label>
+                            <select asp-for="Input.Role" asp-items="Model.RoleOptions" class="form-select"></select>
+                            <span asp-validation-for="Input.Role" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.LocationId" class="form-label"></label>
+                            <select asp-for="Input.LocationId" asp-items="Model.LocationOptions" class="form-select" required>
+                                <option value="">Choose a location</option>
+                            </select>
+                            <span asp-validation-for="Input.LocationId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-brand"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Add staff</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @foreach (var member in Model.Staff)
 {
     <div class="modal fade" id="edit-staff-@member.Id" tabindex="-1" aria-labelledby="edit-staff-title-@member.Id" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form method="post" asp-page-handler="Edit" asp-route-id="@restaurant.Id" data-submit-once>
+                <form method="post" asp-page-handler="Edit" asp-route-id="@restaurant.Id" hx-boost="false" data-submit-once>
                     <input type="hidden" name="userId" value="@member.Id" />
                     <div class="modal-header">
                         <h2 class="modal-title h5" id="edit-staff-title-@member.Id">Edit staff member</h2>

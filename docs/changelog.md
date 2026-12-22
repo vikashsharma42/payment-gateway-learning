@@ -2,6 +2,22 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff edit and add show changes at once (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the admin shell boosts forms with HTMX and swaps only `#main`. After a save the page could keep the old name and role until a full reload (F5), although the change was saved.
+- **Changed:** `Pages/Admin/Restaurants/Staff.cshtml`: the Edit and Add staff forms have `hx-boost="false"`, so a save loads the page in full. This follows the Logout form.
+- **Open:** not reproduced in a running app. If the role still looks stale after this, check the browser console and the toast message.
+- **Schema:** none.
+
+## Add staff on the restaurant Staff tab (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Staff.cshtml`: "Add staff" button and popup (first name, last name, email, temporary password of 12+ characters, role Staff or Manager, location). Locations listed are the active ones of this restaurant.
+- **Changed:** `Pages/Admin/Restaurants/Staff.cshtml.cs`: new `OnPostCreateAsync` calls the existing `IRegistrationService.CreateStaffUserAsync` with this restaurant's id. Admin is not offered here. Domain errors (for example a duplicate email) show inside the popup, which reopens with the error (`data-open-on-load`). The restaurant loading moved to a shared `LoadAsync`.
+- **Schema:** none.
+- **Open:** `docs/api.md` and `docs/testing.md` are not updated.
+
 ## Details page: two-column layout after Locations removed (2026-12-22)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

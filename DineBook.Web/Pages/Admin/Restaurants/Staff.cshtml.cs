@@ -4,8 +4,11 @@ using DineBook.Domain.Exceptions;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,11 +20,58 @@ namespace DineBook.Web.Pages.Admin.Restaurants
     {
         private readonly ApplicationDbContext _db;
         private readonly IRestaurantAdminService _admin;
+        private readonly IRegistrationService _registration;
 
-        public StaffModel(ApplicationDbContext db, IRestaurantAdminService admin)
+        public StaffModel(ApplicationDbContext db, IRestaurantAdminService admin, IRegistrationService registration)
         {
             _db = db;
             _admin = admin;
+            _registration = registration;
+        }
+
+        [BindProperty]
+        public NewStaffInput Input { get; set; }
+
+        // Set when the add popup has to be shown again with its errors
+        public bool ShowCreateModal { get; private set; }
+
+        // Staff and managers only: an admin is not tied to one restaurant, so it is not created from here    
+        public IEnumerable<SelectListItem> RoleOptions { get; } = [new(nameof(UserRole.Staff), nameof(UserRole.Staff)), new(nameof(UserRole.Manager), nameof(UserRole.Manager))];
+
+        public IEnumerable<SelectListItem> LocationOptions =>
+            Locations.Where(l => l.IsActive).Select(l => new SelectListItem(l.Name, l.Id.ToString(CultureInfo.InvariantCulture)));
+
+        public class NewStaffInput
+        {
+            [Required(ErrorMessage = "First name is required.")]
+            [StringLength(100)]
+            [Display(Name = "First name")]
+            public string FirstName { get; set; }
+
+            [Required(ErrorMessage = "Last name is required.")]
+            [StringLength(100)]
+            [Display(Name = "Last name")]
+            public string LastName { get; set; }
+
+            [Required(ErrorMessage = "Email is required.")]
+            [EmailAddress(ErrorMessage = "Enter a valid email.")]
+            [StringLength(254)]
+            [Display(Name = "Email")]
+            public string Email { get; set; }
+
+            [Required(ErrorMessage = "Password is required.")]
+            [StringLength(128, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters.")]
+            [DataType(DataType.Password)]
+            [Display(Name = "Temporary password")]
+            public string Password { get; set; }
+
+            [Required(ErrorMessage = "Choose a role.")]
+            [Display(Name = "Role")]
+            public UserRole Role { get; set; } = UserRole.Staff;
+
+            [Required(ErrorMessage = "Choose the location.")]
+            [Display(Name = "Location")]
+            public long? LocationId { get; set; }
         }
 
         public RestaurantHeader Restaurant { get; private set; }
@@ -39,13 +89,58 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
+            if (!await LoadAsync(id, ct))
+                return NotFound();
+
+            return Page();
+        }
+
+        // Adds a staff member or manager to this restaurant, at one of its locations
+        public async Task<IActionResult> OnPostCreateAsync(long id, CancellationToken ct)
+        {
+            if (!await LoadAsync(id, ct))
+                return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                ShowCreateModal = true;
+                return Page();
+            }
+
+            if (Input.Role is not (UserRole.Staff or UserRole.Manager))
+            {
+                ModelState.AddModelError("Input.Role", "Choose Staff or Manager.");
+                ShowCreateModal = true;
+                return Page();
+            }
+
+            try
+            {
+                var staff = new StaffUserRequest(Input.FirstName, Input.LastName, Input.Email, Input.Password, Input.Role, id, Input.LocationId);
+                await _registration.CreateStaffUserAsync(staff, ct);
+
+                ToastSuccess($"{Input.FirstName} {Input.LastName} was added as {Input.Role}.");
+                return RedirectToPage("/Admin/Restaurants/Staff", new { id });
+            }
+            catch (DomainException ex)
+            {
+                // Shown inside the popup, which is opened again with the error
+                ModelState.AddModelError(string.Empty, ex.Message);
+                ShowCreateModal = true;
+                return Page();
+            }
+        }
+
+        // Loads the restaurant header, its locations and its staff. False when the restaurant does not exist.
+        private async Task<bool> LoadAsync(long id, CancellationToken ct)
+        {
             Restaurant = await _db.Restaurants.AsNoTracking()
                 .Where(r => r.Id == id)
                 .Select(r => new RestaurantHeader(r.Id, r.Name))
                 .FirstOrDefaultAsync(ct);
 
             if (Restaurant is null)
-                return NotFound();
+                return false;
 
             Locations = await _db.Locations.AsNoTracking()
                 .Where(l => l.RestaurantId == id)
@@ -78,15 +173,15 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     u.IsActive))
                 .ToList();
 
-            return Page();
+            return true;
         }
 
         // Saves name, role and location of one staff member. Failed checks (for example a closed location) are shown as a message.
-        public async Task<IActionResult> OnPostEditAsync(long id, long userId, string firstName, string lastName, UserRole role, long locationId, CancellationToken ct)
+        public async Task<IActionResult> OnPostEditAsync(long id, long userId, string firstName, string lastName, long locationId, CancellationToken ct)
         {
             try
             {
-                await _admin.UpdateStaffAsync(id, userId, firstName, lastName, role, locationId, ct);
+                await _admin.UpdateStaffAsync(id, userId, firstName, lastName, locationId, ct);
                 ToastSuccess("Staff member saved.");
             }
             catch (DomainException ex)
