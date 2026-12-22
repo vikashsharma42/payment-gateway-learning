@@ -87,7 +87,7 @@ else
         </div>
 
         <div class="table-responsive card shadow-sm af-card">
-            <table class="table mb-0 align-middle">
+            <table data-paginate="10" class="table mb-0 align-middle">
                 <thead>
                     <tr>
                         <th scope="col">Name</th>
@@ -212,7 +212,7 @@ else
 
         <div class="card shadow-sm af-card">
             <div class="table-responsive">
-                <table class="table mb-0 align-middle">
+                <table data-paginate="10" class="table mb-0 align-middle">
                     <thead>
                         <tr>
                             <th scope="col">Dish</th>
@@ -537,7 +537,7 @@ else
             <div class="table-responsive">
                 @if (Model.View == "menus")
                 {
-                    <table class="table mb-0 align-middle">
+                    <table data-paginate="10" class="table mb-0 align-middle">
                         <thead><tr><th scope="col">Menu</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.Menus.Count == 0)
@@ -586,7 +586,7 @@ else
                 }
                 else if (Model.View == "variants")
                 {
-                    <table class="table mb-0 align-middle">
+                    <table data-paginate="10" class="table mb-0 align-middle">
                         <thead><tr><th scope="col">Dish</th><th scope="col">Size</th><th scope="col" class="text-end">Price</th><th scope="col">Available</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.Variants.Count == 0)
@@ -648,7 +648,7 @@ else
                 }
                 else if (Model.View == "modifier-groups")
                 {
-                    <table class="table mb-0 align-middle">
+                    <table data-paginate="10" class="table mb-0 align-middle">
                         <thead><tr><th scope="col">Dish</th><th scope="col">Choice</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.ModifierGroups.Count == 0)
@@ -712,7 +712,7 @@ else
                 }
                 else if (Model.View == "modifier-options")
                 {
-                    <table class="table mb-0 align-middle">
+                    <table data-paginate="10" class="table mb-0 align-middle">
                         <thead><tr><th scope="col">Choice</th><th scope="col">Option</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.ModifierOptions.Count == 0)
@@ -769,7 +769,7 @@ else
                 }
                 else
                 {
-                    <table class="table mb-0 align-middle">
+                    <table data-paginate="10" class="table mb-0 align-middle">
                         <thead><tr><th scope="col">Dish</th><th scope="col">Day</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.Availability.Count == 0)

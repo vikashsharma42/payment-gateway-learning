@@ -99,6 +99,15 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             }
         }
 
+        // Closes or reopens one location. The service refuses to close the last open location (a DomainException, shown by the error filter).
+        public async Task<IActionResult> OnPostSetActiveAsync(long id, long locationId, bool active, CancellationToken ct)
+        {
+            await _admin.SetLocationActiveAsync(id, locationId, active, ct);
+
+            ToastSuccess(active ? "Location is open." : "Location is closed.");
+            return RedirectToPage("/Admin/Restaurants/Locations", new { id });
+        }
+
         private string ResolvePhone(Country country, string typed, string field)
         {
             if (string.IsNullOrWhiteSpace(typed))

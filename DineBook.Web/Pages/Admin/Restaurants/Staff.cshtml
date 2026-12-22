@@ -1,0 +1,59 @@
+@page "{id:long}"
+@model StaffModel
+@{
+    ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Staff";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    ViewData["RestaurantId"] = Model.Restaurant.Id;
+    ViewData["ActiveTab"] = "staff";
+    var restaurant = Model.Restaurant;
+    string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">@restaurant.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Staff</li>
+    </ol>
+</nav>
+
+<h1 class="h2 mb-1">@restaurant.Name</h1>
+<p class="text-muted mb-3">Staff and managers who work at this restaurant, and the location each one works at.</p>
+
+<partial name="_RestaurantTabs" />
+
+<div class="card shadow-sm af-card">
+    <div class="table-responsive">
+        <table data-paginate="10" class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Location</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model.Staff)
+                {
+                    <tr>
+                        <td>@($"{member.FirstName} {member.LastName}".Trim())</td>
+                        <td>@member.Email</td>
+                        <td>@Text(member.Phone)</td>
+                        <td>@member.Role</td>
+                        <td>@Text(member.LocationName)</td>
+                        <td>
+                            <span class="dbk-pill @(member.IsActive ? "dbk-pill--success" : "dbk-pill--danger")">@(member.IsActive ? "Active" : "Inactive")</span>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Staff.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No staff or managers for this restaurant yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

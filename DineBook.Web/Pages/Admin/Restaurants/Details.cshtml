@@ -85,36 +85,4 @@
             </div>
         </section>
     </div>
-
-    <section class="rd-card" aria-labelledby="rd-locations">
-        <h2 id="rd-locations">Locations</h2>
-        @foreach (var location in restaurant.Locations.OrderBy(l => l.Id))
-        {
-            <article class="rd-location">
-                <div class="rd-location-head">
-                    <h3 class="rd-location-name">@location.Name</h3>
-                    <div class="d-flex gap-2">
-                        @if (location.IsDefault)
-                        {
-                            <span class="rd-badge" style="background: var(--brand-soft); color: var(--brand);">Default</span>
-                        }
-                        <span class="rd-badge @(location.Status == DineBook.Domain.Enums.Status.Active ? "rd-badge-open" : "rd-badge-closed")">@(location.Status == DineBook.Domain.Enums.Status.Active ? "Open" : "Closed")</span>
-                    </div>
-                </div>
-                @if (location.Address is not null)
-                {
-                    <p class="rd-location-address">@location.Address.Street, @location.Address.City, @location.Address.State @location.Address.ZipCode, @location.Address.Country</p>
-                }
-                <div class="rd-location-meta">
-                    <div><span>Phone </span><strong>@Text(location.Phone)</strong></div>
-                    <div><span>Email </span><strong>@Text(location.Email)</strong></div>
-                    <div><span>Tables </span><strong>@location.Tables.Count</strong></div>
-                </div>
-            </article>
-        }
-        @if (!restaurant.Locations.Any())
-        {
-            <p class="rd-muted">No locations yet.</p>
-        }
-    </section>
 </div>

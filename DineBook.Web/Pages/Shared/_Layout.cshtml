@@ -272,5 +272,9 @@
     {
         @await RenderSectionAsync("Scripts", required: false)
     }
+    @if (isAdminShell)
+    {
+        <script src="~/js/table-pager.js" asp-append-version="true" defer></script>
+    }
 </body>
 </html>

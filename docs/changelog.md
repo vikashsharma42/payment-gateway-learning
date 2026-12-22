@@ -2,6 +2,30 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Pagination on admin tables; button styles (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Customers.cshtml` and `.cshtml.cs`: the list was capped at 100 rows. It now pages with `ToPagedAsync` (20 per page) and the shared `_Pager`. The stray `<div><` in the Total customers card is fixed.
+- **Changed:** `Pages/Admin/Reservations.cshtml` and `.cshtml.cs`: same as Customers. The status filter tabs reset to page 1. The "Bookings on this page" figure counts the rows on the current page.
+- **Added:** `wwwroot/js/table-pager.js`: pages any `<table data-paginate="N">` in the browser, 10 rows per page, with Previous and Next. An edit row stays with its item. It re-runs after boosted navigation (`htmx:load`). Loaded for the admin shell from `Pages/Shared/_Layout.cshtml`.
+- **Changed:** `data-paginate="10"` on the tables of `Pages/Admin/Restaurants/Locations`, `Tables`, `Staff` and the seven tables in `Menu.cshtml`. These lists are small per restaurant, so they page in the browser.
+- **Changed:** `wwwroot/css/admin-theme.css`: buttons share one radius and weight, small buttons have one padding, buttons in tables do not wrap, button groups have matching corners, disabled buttons are dimmed, and keyboard focus is visible.
+- **Already paged, unchanged:** Restaurant list, restaurant customers, dashboard, orders, payments, reservations on manager and staff pages, users, monitoring, performance.
+- **Schema:** none.
+- **Open:** `Pages/Admin/Customers.cshtml`'s activate/deactivate form still redirects to page 1. Menu tables page in the browser, so a large menu would load in full. `docs/testing.md` is not updated.
+
+## Location activate/deactivate; Staff tab; Details without locations; Users removed from sidebar (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Locations.cshtml` and `.cshtml.cs`: new Action column with an Activate or Deactivate button per location (power icon, same style as the Customers page). The new `OnPostSetActiveAsync` calls the existing `IRestaurantAdminService.SetLocationActiveAsync`, which checks the location belongs to the restaurant. The service refuses to close the last open location; that `DomainException` is shown by the error filter.
+- **Changed:** `Pages/Admin/Restaurants/Details.cshtml`: the Locations card is removed. The page still shows the address from the default location.
+- **Changed:** `Pages/Admin/Restaurants/_RestaurantTabs.cshtml`: new Staff tab between Customers and Menu.
+- **Added:** `Pages/Admin/Restaurants/Staff.cshtml` and `.cshtml.cs`: read-only list of the restaurant's staff and managers (name, email, phone, role, location, status). Customers and admins are not listed. Queries `ApplicationDbContext` directly, as the Customers page does.
+- **Changed:** `Pages/Shared/_SidebarNav.cshtml`: the Users link is removed from the admin sidebar. The `/Admin/Users` page itself is unchanged and still reachable by its address.
+- **Not changed:** `DineBook.API`, `DineBook.Tests`. The "improve menu" and breadcrumb items from the request are not done yet (see Open).
+- **Schema:** none.
+- **Open:** "improve menu" was not specified and is not changed. The breadcrumb text "Admin · Spice Route · DineBook" linking to `/Admin/Restaurants/Details/1` was not added: its placement was unclear. `docs/api.md` (new Staff route) and `docs/testing.md` (manual tests) are not updated.
+
 ## Location list pills and Add button; Cashfree removed from restaurant details; customer toggle icons and redirect fix (2026-12-22)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

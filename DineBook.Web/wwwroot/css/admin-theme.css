@@ -285,6 +285,62 @@ body.admin-shell .workspace-main .btn-outline-primary {
     font-weight: 500;
 }
 
+/* Button polish: one shape for every button, no wrapping inside tables, clear keyboard focus */
+body.admin-shell .workspace-main .btn {
+    border-radius: 10px;
+    font-weight: 600;
+    line-height: 1.25;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+body.admin-shell .workspace-main .btn-sm {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.875rem;
+}
+
+body.admin-shell .workspace-main .btn-brand:hover {
+    box-shadow: 0 6px 16px rgba(184, 91, 63, 0.32);
+}
+
+body.admin-shell .workspace-main .btn-outline-danger,
+body.admin-shell .workspace-main .btn-outline-success {
+    border-width: 1.5px;
+}
+
+body.admin-shell .workspace-main .btn:focus-visible {
+    outline: 3px solid rgba(184, 91, 63, 0.35);
+    outline-offset: 2px;
+}
+
+body.admin-shell .workspace-main .btn:disabled,
+body.admin-shell .workspace-main .btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+body.admin-shell .workspace-main .table .btn,
+body.admin-shell .workspace-main .dbk-table .btn {
+    white-space: nowrap;
+}
+
+body.admin-shell .workspace-main .table .btn + .btn {
+    margin-left: 0.4rem;
+}
+
+body.admin-shell .workspace-main .btn-group > .btn {
+    border-radius: 0;
+}
+
+body.admin-shell .workspace-main .btn-group > .btn:first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
+
+body.admin-shell .workspace-main .btn-group > .btn:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
 /* ---------- Tabs: underline style like Reports and Security ---------- */
 body.admin-shell .workspace-main .nav-tabs {
     border-bottom: 1px solid #f1e5dd;
