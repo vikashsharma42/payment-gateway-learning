@@ -2,6 +2,22 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Manager and staff shell: remove the framed box and extra space (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only; not checked in a browser.
+- **Cause:** `site.css` pads the whole `body` for the operations shell (`body.ops-shell`, padding around the top and sides). That padding framed the app in a box with empty space on the right and bottom, and pushed the sidebar in from the edges. The ops sidebar had no padding rule of its own, because the admin one only covers the admin shell.
+- **Changed:** `DineBook.Web/wwwroot/css/chrome.css`: `body.ops-shell` has no padding; the ops sidebar panel gets the padding the admin sidebar has.
+- **Open:** page-level spacing inside the workspace (card and section gaps) is not changed. Need a browser check at full width.
+- **Schema:** none.
+
+## Manager and staff sidebar: orange, as in admin (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only; not checked in a browser.
+- **Cause:** `site.css` paints every `.app-sidebar .sidebar-panel` black (`#292521`). Only the admin shell cleared it (`admin-theme.css`), so the manager and staff sidebar showed black although its orange gradient was set in `chrome.css`.
+- **Changed:** `DineBook.Web/wwwroot/css/chrome.css`: `body.ops-shell .sidebar-panel` is transparent, and the ops sidebar uses admin's gradient (`#bd5a3c` to `#8c3d28`).
+- **Open:** the wide-screen layout of the manager Menu page and the Orders trend chart axis labels (overlapping dates, fractional ticks) are not changed. Need a browser check.
+- **Schema:** none.
+
 ## Staff and manager sign-out: labelled Logout in the navigation (2026-12-22)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
