@@ -478,3 +478,37 @@ body.ops-shell .workspace-main .badge {
 
 /* ---------- Data tables: rows-per-page picker (admin) ---------- */
 .dbk-size-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+
+/* Sidebar: expandable group (Manager > Menu) */
+.app-sidebar .side-group { margin: 0; }
+.app-sidebar .side-group > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.app-sidebar .side-group > summary::-webkit-details-marker { display: none; }
+.app-sidebar .side-group > summary .side-chevron {
+  margin-left: auto;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  transition: transform 0.15s ease;
+}
+.app-sidebar .side-group[open] > summary .side-chevron { transform: rotate(180deg); }
+.app-sidebar .side-sub {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0 6px 34px;
+}
+.app-sidebar .side-sub-link {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.8;
+}
+.app-sidebar .side-sub-link:hover { opacity: 1; background: rgba(255,255,255,0.06); }
+.app-sidebar .side-sub-link.is-active { opacity: 1; font-weight: 600; background: rgba(255,255,255,0.10); }
+.sidebar-collapsed .app-sidebar .side-sub { display: none; }

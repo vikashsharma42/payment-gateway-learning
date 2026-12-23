@@ -1,8 +1,12 @@
-@using System
-@model (DineBook.Domain.Entities.MenuItem Item, DineBook.Web.Pages.Manager.MenuModel Page)
+﻿@using System
+@model (DineBook.Domain.Entities.MenuItem Item, DineBook.Web.Pages.Manager.MenuModel Page, string View)
 @{
     var item = Model.Item;
     var page = Model.Page;
+    var view = Model.View;
+    var showSizes = view is "dishes" or "categories" or "sizes";
+    var showChoices = view is "dishes" or "categories" or "choices";
+    var showTimes = view is "dishes" or "categories" or "times";
     var locationId = page.Workspace.Current.Id;
     var variants = page.Details?.Variants.Where(v => v.MenuItemId == item.Id).ToList() ?? new();
     var groups = page.Details?.ModifierGroups.Where(g => g.MenuItemId == item.Id).ToList() ?? new();
@@ -10,6 +14,8 @@
     var days = Enum.GetValues<DayOfWeek>();
 }
 
+@if (showSizes)
+{
 <section class="mgr-subsection" aria-label="Sizes for @item.Name">
     <h3 class="mgr-subtitle">Sizes</h3>
     @if (variants.Count == 0)
@@ -35,7 +41,10 @@
         <button class="btn btn-sm btn-brand">Add size</button>
     </form>
 </section>
+}
 
+@if (showChoices)
+{
 <section class="mgr-subsection" aria-label="Choices for @item.Name">
     <h3 class="mgr-subtitle">Choices and options</h3>
     @foreach (var g in groups)
@@ -77,7 +86,10 @@
         <button class="btn btn-sm btn-brand">Add choice</button>
     </form>
 </section>
+}
 
+@if (showTimes)
+{
 <section class="mgr-subsection" aria-label="Times @item.Name can be ordered">
     <h3 class="mgr-subtitle">Ordering times</h3>
     <p class="mgr-muted">Leave this empty to allow ordering at any time.</p>
@@ -111,3 +123,4 @@
         <button class="btn btn-sm btn-brand">Add time</button>
     </form>
 </section>
+}

@@ -1,4 +1,4 @@
-@{
+﻿@{
     // The sidebar for staff, managers and admins. Each role sees only its own links.
     // Access itself is enforced by the folder policies in Startup and by each page.
     var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
@@ -62,7 +62,21 @@
                         <div class="nav-group-label">Restaurant</div>
                         <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store")<span class="side-label">Details</span></a>
                         <a class="@Cls(IsActive("/Manager/Tables"))" aria-current="@Current(IsActive("/Manager/Tables"))" asp-page="/Manager/Tables">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
-                        <a class="@Cls(IsActive("/Manager/Menu"))" aria-current="@Current(IsActive("/Manager/Menu"))" asp-page="/Manager/Menu">@Icons.Svg("menu")<span class="side-label">Menu</span></a>
+                        @{
+                            var menuOpen = IsActive("/Manager/Menu");
+                            var menuView = ViewContext.HttpContext.Request.Query["view"].ToString();
+                            var subs = new (string View, string Label)[] { ("dishes", "Dishes"), ("categories", "Categories"), ("sizes", "Sizes"), ("choices", "Choices"), ("times", "Ordering times") };
+                        }
+                        <details class="side-group"@(menuOpen ? " open" : "")>
+                            <summary class="@Cls(menuOpen)" aria-current="@Current(menuOpen)">@Icons.Svg("menu")<span class="side-label">Menu</span><span class="side-chevron" aria-hidden="true">&#9662;</span></summary>
+                            <div class="side-sub">
+                                @foreach (var sub in subs)
+                                {
+                                    var subActive = menuOpen && (string.IsNullOrEmpty(menuView) ? sub.View == "dishes" : menuView == sub.View);
+                                    <a class="side-sub-link@(subActive ? " is-active" : "")" aria-current="@Current(subActive)" asp-page="/Manager/Menu" asp-route-view="@(sub.View == "dishes" ? null : sub.View)">@sub.Label</a>
+                                }
+                            </div>
+                        </details>
                     </div>
                     <div class="nav-group">
                         <div class="nav-group-label">Account</div>

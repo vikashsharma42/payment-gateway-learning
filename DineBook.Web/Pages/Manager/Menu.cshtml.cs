@@ -26,10 +26,18 @@ namespace DineBook.Web.Pages.Manager
         // The location the manager is working on. Kept when an action redirects back to this page.
         private long? _returnLocationId;
 
-        protected override object ReturnRoute => _returnLocationId is long id ? new { locationId = id } : null;
+        // Keeps the sub-view (Dishes, Sizes, ...) when an action redirects back
+        protected override object ReturnRoute => _returnLocationId is long id
+            ? new { locationId = id, view = View == "dishes" ? null : View }
+            : null;
 
-        public async Task<IActionResult> OnGetAsync(long? locationId, CancellationToken ct)
+        // Which part of the menu the page shows: dishes (default), categories, sizes, choices or times
+        public string View { get; private set; } = "dishes";
+
+        public async Task<IActionResult> OnGetAsync(long? locationId, string view, CancellationToken ct)
         {
+            View = view is "categories" or "sizes" or "choices" or "times" ? view : "dishes";
+
             await LoadWorkspaceAsync(locationId, ct);
             if (Workspace is not null)
             {
