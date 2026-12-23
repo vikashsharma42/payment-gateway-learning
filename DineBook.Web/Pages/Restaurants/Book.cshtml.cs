@@ -3,7 +3,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Domain.Helpers;
+using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,10 +13,11 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
+using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Restaurants
 {
@@ -105,7 +106,7 @@ namespace DineBook.Web.Pages.Restaurants
         private IActionResult RedirectTeamAccount()
         {
             ToastWarning("Table bookings are available to customer accounts only.");
-            return RedirectAfterSignIn(CurrentUserRole, string.Empty, string.Empty, string.Empty);
+            return RedirectAfterSignIn(CurrentUserRole, null, null);
         }
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)

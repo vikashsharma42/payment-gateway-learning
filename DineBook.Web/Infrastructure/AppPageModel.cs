@@ -79,6 +79,32 @@ namespace DineBook.Web.Infrastructure
 
         private void SetToast(string type, string message) => TempData[ToastKey] = JsonSerializer.Serialize(new ToastMessage(type, message));
 
+        // Where a signed-in user goes next. Every sign-in page uses this one rule.
+        // A safe ReturnUrl wins. Admins go to their dashboard, staff and managers to the staff dashboard,
+        // and customers to their restaurant. Null means there is nowhere to go, so the caller keeps the sign-in page.
+        // For a customer, pass the location address they signed in from to land on that location.
+        protected IActionResult RedirectAfterSignIn(UserRole role, string restaurantSlug, string returnUrl, string locationSlug = null)
+        {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return LocalRedirect(returnUrl);
+
+            switch (role)
+            {
+                case UserRole.Admin:
+                    return RedirectToPage("/Admin/Dashboard");
+                case UserRole.Staff:
+                case UserRole.Manager:
+                    return RedirectToPage("/Staff/Dashboard");
+                default:
+                    if (string.IsNullOrEmpty(restaurantSlug))
+                        return null;
+
+                    return string.IsNullOrEmpty(locationSlug)
+                        ? RedirectToPage("/Restaurants/Index", new { slug = restaurantSlug })
+                        : RedirectToPage("/Restaurants/Location", new { slug = restaurantSlug, locationSlug });
+            }
+        }
+
         public const string RestaurantNotFoundMessage = "We couldn't find a restaurant at this address.";
         public const string LocationNotFoundMessage = "We couldn't find that location at this restaurant.";
 
@@ -103,32 +129,6 @@ namespace DineBook.Web.Infrastructure
                 && RestaurantSlug.IsValid(slug))
             {
                 RestaurantCookie.Remember(Response, slug);
-            }
-        }
-
-        // Where a signed-in user goes next. Every sign-in page uses this one rule.
-        // A safe ReturnUrl wins. Admins go to their dashboard, staff and managers to the staff dashboard,
-        // and customers to their restaurant. Null means there is nowhere to go, so the caller keeps the sign-in page.
-        // For a customer, pass the location address they signed in from to land on that location.
-        protected IActionResult RedirectAfterSignIn(UserRole role, string restaurantSlug, string returnUrl, string locationSlug)
-        {
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                return LocalRedirect(returnUrl);
-
-            switch (role)
-            {
-                case UserRole.Admin:
-                    return RedirectToPage("/Admin/Dashboard", new { slug = restaurantSlug, locationSlug });
-                case UserRole.Staff:
-                case UserRole.Manager:
-                    return RedirectToPage("/Dashboard");
-                default:
-                    if (string.IsNullOrEmpty(restaurantSlug))
-                        return null;
-
-                    return string.IsNullOrEmpty(locationSlug)
-                        ? RedirectToPage("/Restaurants/Index", new { slug = restaurantSlug })
-                        : RedirectToPage("/Restaurants/Location", new { slug = restaurantSlug, locationSlug });
             }
         }
     }

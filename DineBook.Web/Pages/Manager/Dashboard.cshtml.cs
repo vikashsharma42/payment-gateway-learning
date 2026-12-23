@@ -40,10 +40,11 @@ namespace DineBook.Web.Pages.Manager
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
             var workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
-            if (workspace is null)
-                return Page();
+            // No assignment, or no web address on the location: the dashboard page itself explains which
+            if (workspace is null || string.IsNullOrWhiteSpace(workspace.Restaurant.Slug) || string.IsNullOrWhiteSpace(workspace.Current.Slug))
+                return RedirectToPage("/Dashboard");
 
-            return RedirectToPage("/Dashboard", new { slug = workspace.Restaurant.Slug, locationSlug = workspace.Current.Slug });
+            return LocalRedirect(DineBook.Web.Pages.DashboardModel.DashboardPath(workspace));
         }
     }
 }

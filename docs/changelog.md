@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Fix: "No page named '/Dashboard' matches the supplied values" (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the redirects used `RedirectToPage("/Dashboard", new { slug, locationSlug })`. When a slug was null or blank, no route matched, and the framework threw the error. Not reproduced at runtime.
+- **Changed:** `Pages/Dashboard.cshtml`: a second `@page` with no route values, so `/Dashboard` is a valid page name. `Pages/Dashboard.cshtml.cs`: the address is built by `DashboardPath` (slugs escaped) and redirected with `LocalRedirect`; a location with a blank slug shows a toast and the page, without redirecting.
+- **Changed:** `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs`: use `DashboardPath`; with no assignment or a blank slug they go to `/Dashboard`, which shows the matching message (no loop).
+- **Open:** if the error still appears, the page name and the `DineBook.Web.Pages.Dashboard` route in the error message are needed, and whether a location has an empty slug in the database.
+- **Schema:** none.
+
 ## Docs updated for the dashboard change; unused dashboard views deleted (2026-12-23)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Docs only; no code changed in this entry.
