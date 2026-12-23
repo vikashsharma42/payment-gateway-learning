@@ -1,6 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -56,10 +57,18 @@ namespace DineBook.Web.Pages
             if (Workspace is null)
                 return Page();
 
-            // The address must name this user's own restaurant and location. Any other address goes to the right one.
-            if (!string.Equals(slug, Workspace.Restaurant.Slug, StringComparison.Ordinal) || !string.Equals(locationSlug, Workspace.Current.Slug, StringComparison.Ordinal))
+            // A location without a web address cannot have a dashboard address: say so, and show the page without redirecting
+            if (string.IsNullOrWhiteSpace(Workspace.Restaurant.Slug) || string.IsNullOrWhiteSpace(Workspace.Current.Slug))
             {
-                return RedirectToPage("/Dashboard", new { slug = Workspace.Restaurant.Slug, locationSlug = Workspace.Current.Slug });
+                ToastError("This location has no web address yet. Ask an admin to set one.");
+                return Page();
+            }
+
+            // The address must name this user's own restaurant and location. Any other address goes to the right one.
+            if (!string.Equals(slug, Workspace.Restaurant.Slug, StringComparison.Ordinal)
+                || !string.Equals(locationSlug, Workspace.Current.Slug, StringComparison.Ordinal))
+            {
+                return LocalRedirect(DashboardAddress.For(Workspace));
             }
 
             var restaurantId = Workspace.Restaurant.Id;

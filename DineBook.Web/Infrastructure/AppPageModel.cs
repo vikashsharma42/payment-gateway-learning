@@ -94,7 +94,7 @@ namespace DineBook.Web.Infrastructure
                     return RedirectToPage("/Admin/Dashboard");
                 case UserRole.Staff:
                 case UserRole.Manager:
-                    return RedirectToPage("/Staff/Dashboard");
+                    return RedirectToPage("/Dashboard", new { slug = restaurantSlug, locationSlug });
                 default:
                     if (string.IsNullOrEmpty(restaurantSlug))
                         return null;

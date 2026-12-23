@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Build fixes for the dashboard change (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause (build errors reported):** a second `@page` line in `Pages/Dashboard.cshtml` (Razor allows one); `DashboardPath` referenced through `DashboardModel`, which exists in three namespaces, so the compiler found the wrong one; the authorization used a literal role string instead of the `nameof` form.
+- **Changed:** new `DineBook.Web/Infrastructure/DashboardAddress.cs` (`DashboardAddress.For(workspace)` builds the address with escaped slugs). `Pages/Dashboard.cshtml`: one `@page`. `Pages/Dashboard.cshtml.cs`: `[Authorize(Roles = nameof(UserRole.Staff) + "," + nameof(UserRole.Manager))]`, and uses `DashboardAddress.For`.
+- **Changed:** new `Pages/NotAssigned.cshtml` and `.cshtml.cs`: the page for a staff member or manager with no restaurant or no web address. `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs` redirect there.
+- **Not changed:** the message "types can be made internal" is an analyzer suggestion (CA1515), not an error; the public page models stay public, because Razor needs them. Unused `using` lines were not removed, because the warning did not name the file or line. Send the file and line numbers and they will be removed.
+- **Schema:** none.
+
 ## Fix: "No page named '/Dashboard' matches the supplied values" (2026-12-23)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

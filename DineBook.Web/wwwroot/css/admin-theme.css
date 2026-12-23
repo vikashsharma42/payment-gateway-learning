@@ -1052,3 +1052,63 @@ body.admin-shell .workspace-main .rst-link.rst-icon {
     border-radius: 8px;
     background: #fff;
 }
+
+/* ---------- Manager shell: tighter density (manager only; admin keeps its spacing) ---------- */
+body.ops-shell.admin-shell .workspace-topbar {
+    min-height: 52px;
+    padding: 0.45rem 1.25rem;
+}
+body.ops-shell.admin-shell .workspace-main {
+    width: 100%;
+    padding: 0.9rem clamp(0.75rem, 2vw, 1.25rem) 1.25rem;
+}
+body.ops-shell.admin-shell .workspace-main .page-stagger > * + * {
+    margin-top: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-page-top {
+    margin-bottom: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-page-top .dbk-title {
+    font-size: 1.3rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-muted {
+    margin-bottom: 0;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-kpis {
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-kpi {
+    padding: 0.6rem 0.75rem;
+    gap: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-kpi-value {
+    font-size: 1.15rem;
+    line-height: 1.2;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-kpi-label {
+    font-size: 0.78rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-table-card,
+body.ops-shell.admin-shell .workspace-main .dbk-panel,
+body.ops-shell.admin-shell .workspace-main .dbk-chart-panel {
+    margin-bottom: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-table th,
+body.ops-shell.admin-shell .workspace-main .dbk-table td {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-panel-head {
+    padding: 0.7rem 0.9rem;
+}
+body.ops-shell.admin-shell .workspace-main .mgr-panel,
+body.ops-shell.admin-shell .workspace-main .card {
+    padding: 0.85rem;
+    margin-bottom: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .site-footer,
+body.ops-shell.admin-shell .site-footer {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}

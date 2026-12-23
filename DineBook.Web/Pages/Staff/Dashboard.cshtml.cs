@@ -51,11 +51,11 @@ namespace DineBook.Web.Pages.Staff
         public async Task<IActionResult> OnGetAsync(long? locationId, CancellationToken ct)
         {
             var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
-            // No assignment, or no web address on the location: the dashboard page itself explains which
+            // No assignment, or no web address on the location: say so on a page of its own
             if (workspace is null || string.IsNullOrWhiteSpace(workspace.Restaurant.Slug) || string.IsNullOrWhiteSpace(workspace.Current.Slug))
-                return RedirectToPage("/Dashboard");
+                return RedirectToPage("/NotAssigned");
 
-            return LocalRedirect(DineBook.Web.Pages.DashboardModel.DashboardPath(workspace));
+            return LocalRedirect(DashboardAddress.For(workspace));
         }
 
         public async Task<IActionResult> OnPostSwitchAsync(CancellationToken ct)

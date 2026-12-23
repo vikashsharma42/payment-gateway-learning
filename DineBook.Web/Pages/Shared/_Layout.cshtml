@@ -19,6 +19,8 @@
     var isOpsShell = shellRole == UserRole.Manager || shellRole == UserRole.Staff;
     // The platform administration area (the /Admin pages, UserRole.Admin) gets its own scope.
     var isAdminShell = shellRole == UserRole.Admin;
+    // The manager shell uses the same look as the admin shell (sidebar, top bar, dbk-* components).
+    var isManagerShell = shellRole == UserRole.Manager;
 
     // Shell navigation layer (HTMX + Alpine.js, wwwroot/js/shell-nav.js). Three shells use it: the customer shell
     // (public and customer pages, not the /Admin sign-in), the Admin shell and the operations shell (Manager and Staff,
@@ -47,13 +49,13 @@
     <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/chrome.css" asp-append-version="true" />
-    @if (isAdminShell)
+    @if (isAdminShell || isManagerShell)
     {
         <link rel="stylesheet" href="~/css/admin-theme.css" asp-append-version="true" />
     }
     <meta name="theme-color" content="#9a3412" />
 </head>
-<body class="@(isCustomerShell ? "customer-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null)))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
+<body class="@(isCustomerShell ? "customer-shell" : (isManagerShell ? "ops-shell admin-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null))))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
     @* Page stylesheets sit in the body, not the head: boosted navigation (shell-nav.js) swaps only the body parts
        listed in hx-select-oob, so a page's own CSS must travel with it. Browsers apply stylesheets linked from the body. *@
     <div id="page-styles" hidden>
