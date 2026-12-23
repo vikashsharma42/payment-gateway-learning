@@ -1112,3 +1112,112 @@ body.ops-shell.admin-shell .site-footer {
     padding-top: 0.6rem;
     padding-bottom: 0.6rem;
 }
+
+/* Manager shell: the page body fills the window (it was capped at 1200px by the shared ops-shell rule) */
+body.ops-shell.admin-shell {
+    width: 100%;
+    max-width: none;
+}
+
+/* Manager shell: the shell wrapper and layout columns also fill the full window width */
+body.ops-shell.admin-shell > #shell-root,
+body.ops-shell.admin-shell #shell-root,
+body.ops-shell.admin-shell .app-layout,
+body.ops-shell.admin-shell .app-content,
+body.ops-shell.admin-shell .workspace-topbar,
+body.ops-shell.admin-shell .site-footer {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 auto;
+}
+
+/* Manager shell: full-width page and a background that scrolls with the page (fixed backgrounds stop at the viewport height) */
+body.ops-shell.admin-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    background-attachment: scroll !important;
+}
+html:has(body.ops-shell.admin-shell) {
+    background: #fdf7f3;
+}
+body.ops-shell.admin-shell > #shell-root {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* ---------- Manager and staff pages (operations shell): one consistent, compact density ----------
+   Covers the page-level classes in mgr-v2, ops-v2, manager-dashboard-v2 and staff-v2. */
+body.ops-shell .workspace-main {
+    padding: 0.9rem clamp(0.75rem, 2vw, 1.25rem) 1.25rem;
+}
+body.ops-shell .mg-head,
+body.ops-shell .st-head,
+body.ops-shell .st-page-head,
+body.ops-shell .ops-head,
+body.ops-shell .mgr-head {
+    margin-bottom: 0.75rem;
+}
+body.ops-shell .mg-title,
+body.ops-shell .st-title,
+body.ops-shell .ops-title,
+body.ops-shell .mgr-title {
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+body.ops-shell .mg-kicker,
+body.ops-shell .st-kicker,
+body.ops-shell .ops-kicker,
+body.ops-shell .mgr-kicker {
+    margin-bottom: 2px;
+}
+body.ops-shell .mg-stats,
+body.ops-shell .st-actions,
+body.ops-shell .ops-strip {
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+}
+body.ops-shell .mg-stat,
+body.ops-shell .st-action {
+    padding: 0.6rem 0.8rem;
+}
+body.ops-shell .mg-stat-value {
+    font-size: 1.3rem;
+}
+body.ops-shell .st-action-value {
+    font-size: 1.6rem;
+}
+body.ops-shell .st-grid,
+body.ops-shell .mgr-two {
+    gap: 0.75rem;
+}
+body.ops-shell .mgr-panel,
+body.ops-shell .mg-panel,
+body.ops-shell .st-panel {
+    padding: 0.85rem;
+    margin-bottom: 0.6rem;
+}
+body.ops-shell .mgr-panel-title,
+body.ops-shell .mg-panel-title {
+    margin-bottom: 0.5rem;
+}
+body.ops-shell .mgr-tabs {
+    gap: 6px;
+    margin-bottom: 0.6rem;
+}
+body.ops-shell .ops-empty,
+body.ops-shell .mg-empty,
+body.ops-shell .st-empty,
+body.ops-shell .mgr-empty {
+    padding: 1.25rem 1rem;
+}
+body.ops-shell .ops-table tbody td {
+    padding: 0.5rem 0.75rem;
+}
+body.ops-shell .ops-table thead th {
+    padding: 0.5rem 0.75rem;
+}
+body.ops-shell .ops-card,
+body.ops-shell .st-card {
+    margin-bottom: 0.6rem;
+}

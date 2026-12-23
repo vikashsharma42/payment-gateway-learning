@@ -102,7 +102,7 @@
         </nav>
 
         @* Admin signs out from the Logout link; the name is already in the top bar *@
-        @if (role != UserRole.Admin)
+        @if (role != UserRole.Admin && role != UserRole.Manager)
         {
             <div class="sidebar-user">
                 <span class="avatar" aria-hidden="true">@initials</span>
