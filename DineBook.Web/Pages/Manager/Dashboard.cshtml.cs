@@ -36,35 +36,14 @@ namespace DineBook.Web.Pages.Manager
         // Today's bookings counted by the hour they start (index 0 = midnight)
         public int[] BookingsPerHour { get; private set; } = new int[24];
 
+        // Old address: sends the manager to their dashboard at /{restaurant}/{location}/dashboard
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(null, ct);
-            if (Workspace is null)
+            var workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+            if (workspace is null)
                 return Page();
 
-            var restaurantId = Workspace.Restaurant.Id;
-            var today = _reservations.LocalNow().Date;
-
-            OpenLocationCount = Workspace.Locations.Count;
-            TableCount = Workspace.Restaurant.Tables.Count;
-            // Each location has its own menu: the count is for the location being worked on
-            DishCount = (await Admin.GetMenuAsync(restaurantId, Workspace.Current.Id, ct)).Count;
-
-            var bookings = await _work.GetRestaurantReservationsAsync(restaurantId, today, ct);
-            foreach (var booking in bookings.Where(b => b.StartsAt.Date == today))
-            {
-                TodayBookingCount++;
-                BookingsPerHour[booking.StartsAt.Hour]++;
-            }
-
-            var orders = await _work.GetRestaurantOrdersAsync(restaurantId, ct);
-            PlacedOrderCount = orders.Count(o => o.Status == OrderStatus.Placed);
-            
-            var now = _reservations.LocalNow();
-            var times = await _work.GetOrderTimesAsync(restaurantId, null, OrderChartBuilder.Since(now), ct);
-            Chart = OrderChartBuilder.Build(times, now);
-
-            return Page();
+            return RedirectToPage("/Dashboard", new { slug = workspace.Restaurant.Slug, locationSlug = workspace.Current.Slug });
         }
     }
 }

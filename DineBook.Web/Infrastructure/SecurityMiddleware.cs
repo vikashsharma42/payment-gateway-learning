@@ -1,4 +1,3 @@
-using System.Threading;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Security;
@@ -7,6 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DineBook.Web.Infrastructure

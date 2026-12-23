@@ -1,0 +1,89 @@
+using DineBook.Application.Services.Interface;
+using DineBook.Domain.Enums;
+using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace DineBook.Web.Pages
+{
+    // One dashboard for staff and managers, at /{restaurant}/{location}/dashboard.
+    // Each account works at one location, so the figures are for that location. A manager also sees the menu count.
+    [Authorize(Roles = nameof(UserRole.Staff) + "," + nameof(UserRole.Manager))]
+    public class DashboardModel : AppPageModel
+    {
+        private readonly IStaffLocationService _staffLocations;
+        private readonly IStaffWorkService _work;
+        private readonly IRestaurantAdminService _admin;
+        private readonly IReservationService _reservations;
+
+        public DashboardModel(
+            IStaffLocationService staffLocations,
+            IStaffWorkService work,
+            IRestaurantAdminService admin,
+            IReservationService reservations)
+        {
+            _staffLocations = staffLocations;
+            _work = work;
+            _admin = admin;
+            _reservations = reservations;
+        }
+
+        public StaffWorkspace Workspace { get; private set; }
+
+        public bool IsManager => User.IsInRole(nameof(UserRole.Manager));
+
+        public int TodayBookingCount { get; private set; }
+
+        public int PlacedOrderCount { get; private set; }
+
+        public int TableCount { get; private set; }
+
+        public int SeatCount { get; private set; }
+
+        public int DishCount { get; private set; }
+
+        public OrderChart Chart { get; private set; } = new(OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData);
+
+        public async Task<IActionResult> OnGetAsync(string slug, string locationSlug, CancellationToken ct)
+        {
+            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+
+            // No restaurant or no open location assigned: the page explains that
+            if (Workspace is null)
+                return Page();
+
+            // The address must name this user's own restaurant and location. Any other address goes to the right one.
+            if (!string.Equals(slug, Workspace.Restaurant.Slug, StringComparison.Ordinal) || !string.Equals(locationSlug, Workspace.Current.Slug, StringComparison.Ordinal))
+            {
+                return RedirectToPage("/Dashboard", new { slug = Workspace.Restaurant.Slug, locationSlug = Workspace.Current.Slug });
+            }
+
+            var restaurantId = Workspace.Restaurant.Id;
+            var locationId = Workspace.Current.Id;
+            var today = _reservations.LocalNow().Date;
+
+            var bookings = await _work.GetReservationsAsync(restaurantId, locationId, today, ct);
+            TodayBookingCount = bookings.Count(b => b.StartsAt.Date == today);
+
+            var orders = await _work.GetOrdersAsync(restaurantId, locationId, ct);
+            PlacedOrderCount = orders.Count(o => o.Status == OrderStatus.Placed);
+
+            var tables = Workspace.Restaurant.Tables.Where(t => t.LocationId == locationId).ToList();
+            TableCount = tables.Count;
+            SeatCount = tables.Sum(t => t.Capacity);
+
+            if (IsManager)
+                DishCount = (await _admin.GetMenuAsync(restaurantId, locationId, ct)).Count;
+
+            var now = _reservations.LocalNow();
+            var times = await _work.GetOrderTimesAsync(restaurantId, locationId, OrderChartBuilder.Since(now), ct);
+            Chart = OrderChartBuilder.Build(times, now);
+
+            return Page();
+        }
+    }
+}

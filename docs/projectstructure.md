@@ -61,3 +61,9 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 1. Rule in Domain. 2. Method on a service interface and service. 3. Register a new service in `Application/DependencyInjection`. 4. Mapping and SQL script if data changes. 5. Page and DTO in Web. 6. Update docs.
 
 Example, a new manager action: rule on the entity in `Domain/Entities`; method on `IRestaurantAdminService` and `RestaurantAdminService`; a handler `OnPostXxxAsync(..., CancellationToken ct)` in `Pages/Manager/*.cshtml.cs` calling `RunAsync(...)`; a form button in the matching `.cshtml`; a row in the POST handlers table of [api.md](api.md); a line in [changelog.md](changelog.md).
+
+
+## Dashboard pages (added 2026-12-23)
+
+- `DineBook.Web/Pages/Dashboard.cshtml` and `.cshtml.cs`: the one dashboard for staff and managers, at `/{slug}/{locationSlug}/dashboard`. Role decides the links and the dish count.
+- `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs`: old addresses, now redirects. Their `.cshtml` views are unused (see [changelog.md](changelog.md) for the removal status).

@@ -65,6 +65,7 @@
 ## Authorization and permissions
 
 - Manager pages take the restaurant from the signed-in account. The staff location is checked on every request.
+- The dashboard at `/{slug}/{locationSlug}/dashboard` loads only the signed-in account's own restaurant and location. A different slug in the address redirects to the account's own address; no other location's data is loaded.
 - `AdminAccountSeeder` creates the first admin when none exists and never changes an existing one. It does nothing (only a log warning) when `Admin:Email` or `Admin:Password` is blank, or when `Admin:Email` already belongs to a non-admin account.
 - Admin refunds store the refund id first, so a retry is safe. The order status is not changed.
 

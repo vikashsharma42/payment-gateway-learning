@@ -45,13 +45,13 @@ namespace DineBook.Web.Pages.Admin
             if (IsAuthenticated)
             {
                 if (CurrentUserRole == UserRole.Admin)
-                    return RedirectAfterSignIn(UserRole.Admin, null, ReturnUrl);
+                    return RedirectAfterSignIn(UserRole.Admin, string.Empty, ReturnUrl, string.Empty);
 
                 var restaurant = CurrentUserRestaurantId == 0
                     ? null
                     : await _reservations.GetRestaurantAsync(CurrentUserRestaurantId, ct);
 
-                var redirect = RedirectAfterSignIn(CurrentUserRole, restaurant?.Slug, ReturnUrl);
+                var redirect = RedirectAfterSignIn(CurrentUserRole, restaurant?.Slug, ReturnUrl, string.Empty);
                 if (redirect is not null)
                     return redirect;
             }
@@ -88,7 +88,7 @@ namespace DineBook.Web.Pages.Admin
             }
 
             ToastSuccess($"Welcome back, {user.FirstName}.");
-            return RedirectAfterSignIn(UserClaimsFactory.RoleOf(user), null, ReturnUrl) ?? Page();
+            return RedirectAfterSignIn(UserClaimsFactory.RoleOf(user), string.Empty, ReturnUrl, string.Empty) ?? Page();
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]

@@ -47,28 +47,14 @@ namespace DineBook.Web.Pages.Staff
 
         public OrderChart Chart { get; private set; } = new(OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData);
 
+        // Old address: sends the user to their own dashboard at /{restaurant}/{location}/dashboard
         public async Task<IActionResult> OnGetAsync(long? locationId, CancellationToken ct)
         {
-            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, locationId ?? ReadCookieLocationId(), ct);
+            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+            if (workspace is null)
+                return Page();
 
-            // The user has no restaurant (or no open location): the page explains that
-            if (Workspace is not null)
-            {
-                Input.LocationId = Workspace.Current.Id;
-
-                var today = _reservations.LocalNow().Date;
-                var bookings = await _work.GetReservationsAsync(Workspace.Restaurant.Id, Workspace.Current.Id, today, ct);
-                TodayBookingCount = bookings.Count(b => b.StartsAt.Date == today);
-
-                var orders = await _work.GetOrdersAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
-                PlacedOrderCount = orders.Count(o => o.Status == OrderStatus.Placed);
-
-                var now = _reservations.LocalNow();
-                var times = await _work.GetOrderTimesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, OrderChartBuilder.Since(now), ct);
-                Chart = OrderChartBuilder.Build(times, now);
-            }
-
-            return Page();
+            return RedirectToPage("/Dashboard", new { slug = workspace.Restaurant.Slug, locationSlug = workspace.Current.Slug });
         }
 
         public async Task<IActionResult> OnPostSwitchAsync(CancellationToken ct)

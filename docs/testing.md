@@ -133,7 +133,7 @@ Not run: the agent that wrote this change had no .NET SDK. Run after your build.
 | 2   | Sign in at `/Admin/Login`, then open `/`                                                                                                              | 302 to `/Admin/Dashboard`                                                                                                                         |
 | 3   | Signed out, open `/Admin/Dashboard`                                                                                                                   | Still sent to `/Admin/Login` (policy `AdminOnly` unchanged)                                                                                       |
 | 4   | Signed in as a customer, open `/`                                                                                                                     | 302 to that customer's own restaurant (`/{slug}`, then its default location)                                                                      |
-| 5   | Signed in as staff or a manager, open `/`                                                                                                             | 302 to `/Staff/Dashboard`                                                                                                                         |
+| 5   | Signed in as staff or a manager, open `/`                                                                                                             | 302 to `/Staff/Dashboard`, which redirects to `/{restaurant}/{location}/dashboard`                                                                                                                         |
 | 6   | Open `/{slug}` and `/{slug}/{locationSlug}`                                                                                                           | Restaurant redirects to a location; the location page loads                                                                                       |
 | 7   | Open `/nope`, `/nope/{locationSlug}`, `/nope/{locationSlug}/menu`, `/nope/{locationSlug}/book`, `/nope/{locationSlug}/login`, `/nope/Registration`    | Each: status 404, page "We couldn't find a restaurant at this address", no header links                                                           |
 | 8   | Open `/{slug}/nope`, `/{slug}/nope/menu`, `/{slug}/nope/book`, `/{slug}/nope/login`                                                                   | Each: status 404, page "We couldn't find that location at {restaurant name}" with a button to the restaurant. Not the restaurant page from step 7 |
@@ -412,3 +412,18 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 2. In the sidebar, under Account, click Logout. The confirm dialog appears; choose Log out.
 3. Expected: a "You have signed out." toast, then the restaurant's location sign-in page. Opening the staff dashboard address again shows the sign-in page.
 4. The icon at the bottom of the sidebar also signs out.
+
+
+## Dashboard (staff and manager), added 2026-12-23
+
+Not run: no build and no browser check were made for this change.
+
+| #   | Step | Expected |
+|-----|------|----------|
+| D1  | Sign in as a staff member at their restaurant's sign-in page | Lands on `/{restaurant-slug}/{location-slug}/dashboard` with the restaurant and location name in the header |
+| D2  | Sign in as a manager | Same address as D1; the dashboard shows the dish count and the Tables and Menu links |
+| D3  | Open `/{restaurant-slug}/{other-slug}/dashboard` for a location the account is not assigned to | Redirect to the account's own dashboard address; no other location's figures are shown |
+| D4  | Open `/Staff/Dashboard` or `/Manager/Dashboard` | Redirect to the dashboard address (D1 or D2) |
+| D5  | Staff account opens `/Manager/Dashboard` | Refused by the manager policy, as before |
+| D6  | Sidebar Dashboard link, staff and manager | Opens the dashboard (through the redirect) |
+| D7  | Account with no restaurant | Page shows "You are not assigned to a restaurant yet." |

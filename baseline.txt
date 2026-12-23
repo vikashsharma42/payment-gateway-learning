@@ -88,6 +88,8 @@ Task 46: pending items: restaurant help text (checked against the venue page); R
         Built: No (no .NET SDK in the agent environment). node --check passed on rum.js and shell-nav.js.
 Task 47: booking page Show times updates only the times and day chips (HTMX partial update); no whole-page swap.
         Built: No. Verified by node --check and a headless browser test of the scripts on a stand-in page.
+Task 48: one dashboard for staff and managers at /{restaurant}/{location}/dashboard; old Staff and Manager dashboard URLs redirect to it.
+        Built: No (after 19:00 IST). Verified by code reading only.
 Built: No for all tasks (no build or test was run; Tasks 6 and 7 verified by code reading only: no .NET SDK or NuGet access in the agent environment).
 Path                                                                                       Status    Changes
 ------------------------------------------------------------------------------------------------------------

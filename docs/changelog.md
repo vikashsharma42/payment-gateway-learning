@@ -2,6 +2,32 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Docs updated for the dashboard change; unused dashboard views deleted (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Docs only; no code changed in this entry.
+- **Docs changed:** `api.md` (page list, the Staff and Manager rows, the POST handler note for Switch); `testing.md` (sign-in redirect row 5, and new manual tests D1 to D7 for the dashboard); `projectstructure.md` (the new page and the two redirect files); `security.md` (the address check on the dashboard).
+- **Deleted (confirmed by the developer, 2026-12-23):** `DineBook.Web/Pages/Staff/Dashboard.cshtml` (154 lines) and `DineBook.Web/Pages/Manager/Dashboard.cshtml` (67 lines). They were unused: both old addresses redirect to `/{slug}/{locationSlug}/dashboard`. The two `.cshtml.cs` files stay (they hold the redirect and the staff location switch, which other pages read).
+- **Schema:** none.
+
+## One dashboard for staff and managers at /{restaurant}/{location}/dashboard (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** new `DineBook.Web/Pages/Dashboard.cshtml` and `.cshtml.cs`: one page for Staff and Manager at `/{slug}/{locationSlug}/dashboard`. Managers also see the dish count, the Tables and Menu links. Staff see Restaurant details. Each account works at one location (`StaffLocationService`), so the figures are for that location.
+- **Changed:** the URL is checked against the signed-in account's own restaurant and location. A different slug redirects to the right address; no other restaurant's data is loaded.
+- **Changed:** `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs`: `OnGetAsync` now redirects to the new page. Their views are no longer shown. The staff location switch (`OnPostSwitchAsync`) and `LocationCookie` are kept, because other pages read the cookie.
+- **Unchanged:** sign-in still goes to `/Staff/Dashboard`, which redirects, so the sign-in pages are not edited. The sidebar links are unchanged and go through that redirect.
+- **Behaviour change:** the manager dashboard now counts bookings, orders and tables for the manager's own location. Before, it counted across the restaurant's locations (for a single-location account the result is the same).
+- **Not done:** the layout width (see the entry above). Old views `Pages/Staff/Dashboard.cshtml` and `Pages/Manager/Dashboard.cshtml` are still in the project but unused; delete them once the new page is checked.
+- **Schema:** none.
+
+## Manager and staff: workspace fills the window (2026-12-23) - NOT FIXED
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. **Not fixed:** a browser check (Manager dashboard, 1900px window, 2026-12-23 19:59 IST) showed the content still ends at about x=1485, leaving empty space on the right. The rules below did not change that; the element that sets the width is not yet identified.
+- **Cause:** `site.css` caps `body.ops-shell .workspace-main` at `width: min(100%, 1200px)` (admin shares this cap). The top bar and content stop at the same edge.
+- **Changed:** `DineBook.Web/wwwroot/css/chrome.css` (end of file): ops `.app-layout`, `.app-content` and `.workspace-main` take the full width, with no max-width.
+- **Open:** the 1200px cap also applies to admin; it is unchanged. The thin gap at the left edge of the sidebar in the screenshot is not explained by the code read and is not changed. Needs a browser check.
+- **Schema:** none.
+
 ## Manager and staff shell: remove the framed box and extra space (2026-12-23)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only; not checked in a browser.
