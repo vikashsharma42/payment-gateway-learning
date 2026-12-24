@@ -151,12 +151,12 @@ nav[aria-label="Pages"] { animation: chrome-rise 0.35s ease both; }
   background: rgba(255, 255, 255, 0.08);
 }
 
-body.admin-shell .sidebar-open {
+:is(body.admin-shell, body.ops-shell) .sidebar-open {
   display: none;
 }
 
 @media (min-width: 992px) {
-  body.admin-shell .app-sidebar {
+  :is(body.admin-shell, body.ops-shell) .app-sidebar {
     position: sticky !important;
     top: 0;
     align-self: flex-start;
@@ -165,50 +165,50 @@ body.admin-shell .sidebar-open {
     transition: width 0.2s ease, flex-basis 0.2s ease;
   }
 
-  body.admin-shell .sidebar-panel {
+  :is(body.admin-shell, body.ops-shell) .sidebar-panel {
     height: 100%;
     min-height: 0;
   }
 
-  body.admin-shell .sidebar-brand,
-  body.admin-shell .sidebar-user {
+  :is(body.admin-shell, body.ops-shell) .sidebar-brand,
+  :is(body.admin-shell, body.ops-shell) .sidebar-user {
     flex: 0 0 auto;
   }
 
-  body.admin-shell .sidebar-scroll {
+  :is(body.admin-shell, body.ops-shell) .sidebar-scroll {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
   /* Icon-only rail: the sidebar stays as a narrow strip with the icons, as in the reference design */
-  body.admin-shell.sidebar-collapsed .app-sidebar {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .app-sidebar {
     flex: 0 0 76px;
     width: 76px;
   }
 
-  body.admin-shell.sidebar-collapsed .side-label,
-  body.admin-shell.sidebar-collapsed .nav-group-label,
-  body.admin-shell.sidebar-collapsed .sidebar-user-name,
-  body.admin-shell.sidebar-collapsed .sidebar-user-role,
-  body.admin-shell.sidebar-collapsed .sidebar-brand .brand .side-label {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .side-label,
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .nav-group-label,
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-user-name,
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-user-role,
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-brand .brand .side-label {
     display: none;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-scroll .side-link {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-scroll .side-link {
     justify-content: center;
     padding: 10px 0;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-user {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-user {
     justify-content: center;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-user .min-w-0 {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-user .min-w-0 {
     display: none;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-open {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-open {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -537,4 +537,31 @@ body.ops-shell .workspace-main {
   width: 100%;
   max-width: none;
   margin: 0;
+}
+
+/* Staff and manager sidebar: Logout stays pinned at the bottom; the list scrolls with its scrollbar hidden */
+body.ops-shell .sidebar-scroll {
+  scrollbar-width: none;
+}
+body.ops-shell .sidebar-scroll::-webkit-scrollbar {
+  display: none;
+}
+body.ops-shell .sidebar-footer {
+  flex: 0 0 auto;
+  padding: 0.5rem 0 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+body.ops-shell .sidebar-footer .nav-group-label {
+  color: rgba(253, 241, 236, 0.7);
+}
+body.ops-shell .sidebar-footer .side-logout {
+  width: 100%;
+  color: #fdf1ec;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+body.ops-shell .sidebar-footer .side-logout:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
 }

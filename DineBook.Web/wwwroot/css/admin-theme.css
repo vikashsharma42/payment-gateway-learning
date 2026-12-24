@@ -92,8 +92,8 @@ body.admin-shell {
             font-weight: 700;
         }
 
-        body.admin-shell .app-sidebar .sidebar-signout,
-        body.admin-shell .app-sidebar .sidebar-collapse {
+        :is(body.admin-shell, body.ops-shell) .app-sidebar .sidebar-signout,
+        :is(body.admin-shell, body.ops-shell) .app-sidebar .sidebar-collapse {
             color: #fff;
         }
 
@@ -979,7 +979,7 @@ body.admin-shell .app-sidebar .sidebar-brand .brand-mark {
     height: auto;
 }
 
-body.admin-shell .app-sidebar .sidebar-collapse {
+:is(body.admin-shell, body.ops-shell) .app-sidebar .sidebar-collapse {
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;

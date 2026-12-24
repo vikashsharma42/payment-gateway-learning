@@ -24,13 +24,10 @@
             <a class="brand" asp-page="@(role == DineBook.Domain.Enums.UserRole.Admin ? "/Admin/Dashboard" : "/Dashboard")">
                 <span class="brand-mark">@Icons.Svg(role == UserRole.Admin ? "cloche" : "utensils", role == UserRole.Admin ? 24 : 16)</span><span class="side-label">DineBook</span>
             </a>
-            @if (role == UserRole.Admin)
-            {
-                <button type="button" id="sidebar-collapse" class="sidebar-collapse d-none d-lg-inline-flex" aria-controls="app-sidebar"
+            <button type="button" id="sidebar-collapse" class="sidebar-collapse d-none d-lg-inline-flex" aria-controls="app-sidebar"
                         aria-expanded="true" aria-label="Hide sidebar" title="Hide sidebar">
                     <span aria-hidden="true">&lsaquo;</span>
                 </button>
-            }
             <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close menu"></button>
         </div>
 
@@ -68,10 +65,6 @@
                             </details>
                         </div>
                     }
-                    <div class="nav-group">
-                        <div class="nav-group-label">Account</div>
-                        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="side-link side-logout" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button></form>
-                    </div>
                     break;
 
                 case UserRole.Admin:
@@ -101,6 +94,13 @@
                     <div class="sidebar-user-role">@role</div>
                 </div>
                 <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="sidebar-signout" aria-label="Sign out" title="Sign out">@Icons.Svg("logout")</button></form>
+            </div>
+        }
+        @if (role == UserRole.Staff || role == UserRole.Manager)
+        {
+            <div class="sidebar-footer">
+                <div class="nav-group-label">Account</div>
+                <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="side-link side-logout" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button></form>
             </div>
         }
     </div>

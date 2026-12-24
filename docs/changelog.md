@@ -2,6 +2,27 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff and manager sidebar: pinned logout, hidden scrollbar (2026-12-24)
+
+- **Changed:** the Logout item for staff and managers is now in a footer at the bottom of the sidebar (`Pages/Shared/_SidebarNav.cshtml`, `.sidebar-footer`), outside the scrolling list. The Admin sidebar is unchanged.
+- **Changed:** the ops sidebar's list scrolls with its scrollbar hidden (`wwwroot/css/chrome.css`), so opening Menu no longer shows a scrollbar.
+- **Open:** the font for the staff and manager shells is still Inter, as on every shell. The font to use has not been chosen.
+- **Built:** No. The .NET SDK is not installed here, and nothing was run in a browser, so this is unverified.
+
+## Signed-in staff no longer hit a 500 on sign-in pages (2026-12-24)
+
+- **Fixed:** a signed-in staff member or manager who opened `/admin/login` or the booking page got `InvalidOperationException: No page named '/Dashboard' matches the supplied values`. `AppPageModel.RedirectAfterSignIn` built the `/Dashboard` address with a missing `locationSlug`. It now returns null when either part is missing, so the caller shows its own page.
+- **Changed:** `Pages/Admin/Login.cshtml.cs` now takes `IStaffLocationService`. A signed-in staff member or manager goes to their own dashboard address (`DashboardAddress.For`), and a safe `ReturnUrl` still wins.
+- **Open:** after a staff or manager signs in through `/admin/login` (POST), the sign-in form is shown again instead of the dashboard. Staff should sign in at their restaurant's address, which already redirects correctly.
+- **Built:** No. The .NET SDK is not installed here, so this is unverified.
+
+## Sidebar toggle for staff and managers (2026-12-24)
+
+- **Changed:** the hide and show sidebar control, which only Admin had, now works for managers and staff too. The collapse button is rendered for every role (`Pages/Shared/_SidebarNav.cshtml`), and the show button for the ops shell (`Pages/Shared/_Layout.cshtml`). `wwwroot/js/sidebar-toggle.js` runs on the ops shell as well as the admin shell. Collapsed view keeps icons only; expanded view shows labels, as on Admin.
+- **Changed (CSS):** the collapse rules in `wwwroot/css/chrome.css` and `wwwroot/css/admin-theme.css` now match `body.ops-shell` as well as `body.admin-shell`, using `:is()`. Admin styling is unchanged.
+- **Open:** the sidebar links on staff and manager pages still send the user to the Dashboard. The cause was not found by reading the code (the links, routes, layout, navigation script and sign-in redirects all looked correct). It needs reproducing in the browser (the link URL shown on hover, and the request in the network tab).
+- **Built:** No. The .NET SDK is not installed here, and the browser was not run, so this is unverified.
+
 ## Manager page models use constructor injection (2026-12-24)
 
 - **Changed:** `Pages/Staff/ManagerPageModel.cs` no longer takes or declares services. Its shared helpers `LoadWorkspaceAsync` and `RunAsync` take `IStaffLocationService` as an argument. `MenuModel` and `TablesModel` inject `IStaffLocationService` and `IRestaurantAdminService` directly, as `Admin/Login` does, and pass their own fields to the helpers. Their behaviour is unchanged.

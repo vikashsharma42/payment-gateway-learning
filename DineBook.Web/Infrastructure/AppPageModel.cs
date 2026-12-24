@@ -94,6 +94,10 @@ namespace DineBook.Web.Infrastructure
                     return RedirectToPage("/Admin/Dashboard");
                 case UserRole.Staff:
                 case UserRole.Manager:
+                    // The dashboard address needs both parts. Without them, return null so the caller shows its page.
+                    if (string.IsNullOrEmpty(restaurantSlug) || string.IsNullOrEmpty(locationSlug))
+                        return null;
+
                     return RedirectToPage("/Dashboard", new { slug = restaurantSlug, locationSlug });
                 default:
                     if (string.IsNullOrEmpty(restaurantSlug))

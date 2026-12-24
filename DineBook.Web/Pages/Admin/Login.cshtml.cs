@@ -18,12 +18,14 @@ namespace DineBook.Web.Pages.Admin
         private readonly IWebAuthenticationService _authentication;
         private readonly ISecurityService _security;
         private readonly IReservationService _reservations;
+        private readonly IStaffLocationService _staffLocations;
 
-        public LoginModel(IWebAuthenticationService authentication, ISecurityService security, IReservationService reservations)
+        public LoginModel(IWebAuthenticationService authentication, ISecurityService security, IReservationService reservations, IStaffLocationService staffLocations)
         {
             _authentication = authentication;
             _security = security;
             _reservations = reservations;
+            _staffLocations = staffLocations;
         }
 
         [BindProperty]
@@ -46,6 +48,23 @@ namespace DineBook.Web.Pages.Admin
             {
                 if (CurrentUserRole == UserRole.Admin)
                     return RedirectAfterSignIn(UserRole.Admin, null, ReturnUrl);
+
+                // Staff and managers: their own dashboard address, which names their restaurant and location
+                if (CurrentUserRole is UserRole.Staff or UserRole.Manager)
+                {
+                    if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+                        return LocalRedirect(ReturnUrl);
+
+                    var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+                    if (workspace is not null
+                        && !string.IsNullOrWhiteSpace(workspace.Restaurant.Slug)
+                        && !string.IsNullOrWhiteSpace(workspace.Current.Slug))
+                    {
+                        return LocalRedirect(DashboardAddress.For(workspace));
+                    }
+
+                    return Page();
+                }
 
                 var restaurant = CurrentUserRestaurantId == 0
                     ? null

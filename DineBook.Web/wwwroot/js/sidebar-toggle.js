@@ -1,4 +1,4 @@
-// Admin sidebar: hide it to give the page the full width on a desktop, and show it again. The choice is
+// Admin, manager and staff sidebar: hide it to give the page the full width on a desktop, and show it again. The choice is
 // remembered in this browser. On phones the sidebar is an offcanvas menu and this script does nothing there.
 // No inline script (CSP).
 (function () {
@@ -6,7 +6,7 @@
 
   var KEY = "dinebook.adminSidebar";
   var body = document.body;
-  if (!body || !body.classList.contains("admin-shell")) {
+  if (!body || !(body.classList.contains("admin-shell") || body.classList.contains("ops-shell"))) {
     return;
   }
 
