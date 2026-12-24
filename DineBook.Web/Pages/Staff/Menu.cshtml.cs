@@ -24,6 +24,9 @@ namespace DineBook.Web.Pages.Staff
 
         public IReadOnlyList<MenuItem> Menu { get; private set; } = Array.Empty<MenuItem>();
 
+        // The active categories of the current location, for the Add dish dropdown
+        public IReadOnlyList<MenuCategory> Categories { get; private set; } = Array.Empty<MenuCategory>();
+
         // Sizes, choices, options and time windows of this location's dishes
         public MenuTables Details { get; private set; }
 
@@ -46,6 +49,8 @@ namespace DineBook.Web.Pages.Staff
             if (Workspace is not null)
             {
                 Menu = await _admin.GetMenuAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
+                Categories = (await _admin.GetMenuCategoriesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct))
+                    .Where(c => c.Status == DineBook.Domain.Enums.Status.Active).ToList();
                 Details = await _admin.GetMenuTablesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
             }
 
@@ -53,12 +58,11 @@ namespace DineBook.Web.Pages.Staff
         }
 
         // Every change names the location whose menu it is for. The service checks that the location is the manager's.
-        public Task<IActionResult> OnPostAddAsync(long locationId, string name, string description, string category, decimal price, CancellationToken ct)
+        public Task<IActionResult> OnPostAddAsync(long locationId, string name, string description, long categoryId, decimal price, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(_staffLocations, 
-                ws => { RequireAssignedLocation(ws, locationId); return _admin.AddMenuItemAsync(ws.Restaurant.Id, locationId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
-                    (category ?? string.Empty).Trim(), price, ct); },
+            return RunAsync(_staffLocations,
+                ws => { RequireAssignedLocation(ws, locationId); return _admin.AddMenuItemToCategoryAsync(ws.Restaurant.Id, locationId, categoryId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(), price, ct); },
                 "Dish added to this location's menu.",
                 ct);
         }

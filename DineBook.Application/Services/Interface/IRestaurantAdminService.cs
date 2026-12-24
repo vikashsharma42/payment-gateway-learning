@@ -88,6 +88,11 @@ namespace DineBook.Application.Services.Interface
             long restaurantId, long locationId, string name, string description, string category, decimal price,
             CancellationToken ct = default);
 
+        /// <summary>Adds a dish to a category of one location. The category is required and must belong to that location.</summary>
+        Task<MenuItem> AddMenuItemToCategoryAsync(
+            long restaurantId, long locationId, long categoryId, string name, string description, decimal price,
+            CancellationToken ct = default);
+
         Task SetMenuItemAvailabilityAsync(long menuItemId, bool available, CancellationToken ct = default);
 
         Task UpdateVariantAsync(long restaurantId, long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct = default);

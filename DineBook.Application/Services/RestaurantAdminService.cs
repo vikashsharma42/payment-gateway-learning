@@ -753,6 +753,25 @@ namespace DineBook.Application.Services
             return item;
         }
 
+        public async Task<MenuItem> AddMenuItemToCategoryAsync(
+            long restaurantId, long locationId, long categoryId, string name, string description, decimal price,
+            CancellationToken ct = default)
+        {
+            var restaurant = await LoadGraphAsync(restaurantId, ct);
+            var location = RequireLocation(restaurant, locationId);
+
+            var menuCategory = location.MenuCategories.FirstOrDefault(c => c.Id == categoryId)
+                ?? throw new DomainException("Choose a category of this location.");
+
+            // The dish form has no food-type field yet: a new dish is non-vegetarian and not gluten free until it is set
+            var item = new MenuItem(name, description, price, FoodType.NonVegetarian, false);
+            location.AddMenuItem(item);
+            menuCategory.AddMenuItem(item);
+            await _db.SaveChangesAsync(ct);
+
+            return item;
+        }
+
         public async Task SetMenuItemAvailabilityAsync(long menuItemId, bool available, CancellationToken ct = default)
         {
             var item = await FindMenuItemAsync(menuItemId, ct);

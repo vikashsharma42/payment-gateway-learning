@@ -107,8 +107,18 @@ else
                                 <input id="add-name" name="name" class="form-control" maxlength="100" required />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label" for="add-category">Category (optional)</label>
-                                <input id="add-category" name="category" class="form-control" maxlength="100" placeholder="e.g. Starters" />
+                                <label class="form-label" for="add-category">Category</label>
+                                <select id="add-category" name="categoryId" class="form-select" required>
+                                    <option value="">Choose a category</option>
+                                    @foreach (var category in Model.Categories)
+                                    {
+                                        <option value="@category.Id">@category.Name</option>
+                                    }
+                                </select>
+                                @if (!Model.Categories.Any())
+                                {
+                                    <div class="form-text">This location has no categories yet. Add one on the Categories tab first.</div>
+                                }
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="add-price">Price (₹)</label>
@@ -116,7 +126,7 @@ else
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="add-description">Description</label>
-                                <input id="add-description" name="description" class="form-control" maxlength="300" />
+                                <textarea id="add-description" name="description" class="form-control" rows="3" maxlength="300"></textarea>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -151,7 +161,7 @@ else
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label" for="edit-description-@item.Id">Description</label>
-                                    <input id="edit-description-@item.Id" name="description" class="form-control" value="@item.Description" maxlength="300" />
+                                    <textarea id="edit-description-@item.Id" name="description" class="form-control" rows="3" maxlength="300">@item.Description</textarea>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label" for="edit-image-@item.Id">Photo URL</label>
