@@ -81,7 +81,7 @@ else
                                         <td>@(item.MenuCategory?.Name ?? "Other")</td>
                                         <td class="text-end">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</td>
                                         <td>
-                                            <form method="post" asp-page-handler="Availability" class="m-0 mgr-toggle" data-submit-once>
+                                            <form method="post" asp-page-handler="Availability" asp-route-view="@Model.View" class="m-0 mgr-toggle" data-submit-once>
                                                 <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
                                                 <input type="hidden" name="menuItemId" value="@item.Id" />
                                                 <input type="hidden" name="available" value="@(!item.IsAvailable ? "true" : "false")" />
@@ -108,7 +108,7 @@ else
         <div class="modal fade" id="add-dish-modal" tabindex="-1" aria-labelledby="add-dish-title" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <form method="post" asp-page-handler="Add" data-submit-once>
+                    <form method="post" asp-page-handler="Add" asp-route-view="@Model.View" data-submit-once>
                         <div class="modal-header">
                             <h2 class="modal-title h5" id="add-dish-title">Add a dish to @Model.Workspace.Current.Name</h2>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -156,7 +156,7 @@ else
             <div class="modal fade" id="edit-dish-@item.Id" tabindex="-1" aria-labelledby="edit-dish-title-@item.Id" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" asp-page-handler="Update" data-submit-once>
+                        <form method="post" asp-page-handler="Update" asp-route-view="@Model.View" data-submit-once>
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="edit-dish-title-@item.Id">Edit @item.Name</h2>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -206,26 +206,10 @@ else
         {
             @if (Model.View == "sizes")
             {
-                <section class="mgr-panel mb-3">
-                    <h2 class="mgr-panel-title h6">Add a size</h2>
-                    <form method="post" asp-page-handler="AddVariant" class="mgr-add-row" data-submit-once>
-                        <input type="hidden" name="locationId" value="@locationId" />
-                        <select name="menuItemId" class="form-select" required aria-label="Dish">
-                            <option value="">Choose a dish</option>
-                            @foreach (var d in dishes)
-                            {
-                                <option value="@d.Id">@d.Name</option>
-                            }
-                        </select>
-                        <input name="name" class="form-control" placeholder="Size, e.g. Large" maxlength="60" required aria-label="New size name" />
-                        <input name="price" type="number" step="0.01" min="0" class="form-control" placeholder="Price (₹)" required aria-label="New size price" />
-                        <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add size</button>
-                    </form>
-                </section>
-
                 <section class="mgr-panel">
-                    <div class="mgr-table-tools">
+                    <div class="mgr-table-tools d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <input type="search" class="form-control mgr-filter" placeholder="Filter by dish or category" aria-label="Filter sizes" data-table-filter="sizes-table" />
+                        <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#add-size-modal"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add size</button>
                     </div>
                     <div class="table-responsive">
                         <table class="table align-middle mb-0" id="sizes-table">
@@ -234,8 +218,8 @@ else
                                     <th scope="col">Dish</th>
                                     <th scope="col">Size</th>
                                     <th scope="col" class="text-end">Price (₹)</th>
-                                    <th scope="col">Available</th>
-                                    <th scope="col" class="text-end">Save</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -243,17 +227,17 @@ else
                                 {
                                     <tr data-row data-search="@dishName.GetValueOrDefault(v.MenuItemId) @dishCategory.GetValueOrDefault(v.MenuItemId) @v.Name">
                                         <td>
-                                            <form id="variant-@v.Id" method="post" asp-page-handler="EditVariant" class="m-0" data-submit-once>
-                                                <input type="hidden" name="locationId" value="@locationId" />
-                                                <input type="hidden" name="variantId" value="@v.Id" />
-                                                @dishName.GetValueOrDefault(v.MenuItemId)
-                                                <div class="small mgr-muted">@dishCategory.GetValueOrDefault(v.MenuItemId)</div>
-                                            </form>
+                                            @dishName.GetValueOrDefault(v.MenuItemId)
+                                            <div class="small mgr-muted">@dishCategory.GetValueOrDefault(v.MenuItemId)</div>
                                         </td>
-                                        <td><input form="variant-@v.Id" name="name" class="form-control form-control-sm" value="@v.Name" maxlength="60" required aria-label="Size name" /></td>
-                                        <td class="text-end"><input form="variant-@v.Id" name="price" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" value="@v.Price.Amount" required aria-label="Size price" /></td>
-                                        <td><input form="variant-@v.Id" type="checkbox" class="form-check-input" name="isAvailable" value="true" checked="@v.IsAvailable" aria-label="Available" /></td>
-                                        <td class="text-end"><button form="variant-@v.Id" class="btn btn-sm btn-outline-secondary">Save</button></td>
+                                        <td>@v.Name</td>
+                                        <td class="text-end">@DineBook.Web.Helpers.Money.Inr(v.Price.Amount)</td>
+                                        <td>
+                                            <span class="badge rounded-pill @(v.IsAvailable ? "text-bg-success" : "text-bg-secondary")">@(v.IsAvailable ? "Available" : "Unavailable")</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit-size-@v.Id"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</button>
+                                        </td>
                                     </tr>
                                 }
                                 @if (!details.Variants.Any())
@@ -266,13 +250,87 @@ else
                         </table>
                     </div>
                 </section>
+
+                <div class="modal fade" id="add-size-modal" tabindex="-1" aria-labelledby="add-size-title" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="post" asp-page-handler="AddVariant" asp-route-view="@Model.View" data-submit-once>
+                                <div class="modal-header">
+                                    <h2 class="modal-title h5" id="add-size-title">Add a size</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="locationId" value="@locationId" />
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-size-dish">Dish</label>
+                                        <select id="add-size-dish" name="menuItemId" class="form-select" required>
+                                            <option value="">Choose a dish</option>
+                                            @foreach (var d in dishes)
+                                            {
+                                                <option value="@d.Id">@d.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-size-name">Size</label>
+                                        <input id="add-size-name" name="name" class="form-control" placeholder="e.g. Large" maxlength="60" required />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-size-price">Price (₹)</label>
+                                        <input id="add-size-price" name="price" type="number" step="0.01" min="0" class="form-control" required />
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add size</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                @foreach (var v in details.Variants)
+                {
+                    <div class="modal fade" id="edit-size-@v.Id" tabindex="-1" aria-labelledby="edit-size-title-@v.Id" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="post" asp-page-handler="EditVariant" asp-route-view="@Model.View" data-submit-once>
+                                    <div class="modal-header">
+                                        <h2 class="modal-title h5" id="edit-size-title-@v.Id">Edit size for @dishName.GetValueOrDefault(v.MenuItemId)</h2>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="hidden" name="locationId" value="@locationId" />
+                                        <input type="hidden" name="variantId" value="@v.Id" />
+                                        <div class="mb-3">
+                                            <label class="form-label" for="edit-size-name-@v.Id">Size</label>
+                                            <input id="edit-size-name-@v.Id" name="name" class="form-control" value="@v.Name" maxlength="60" required />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" for="edit-size-price-@v.Id">Price (₹)</label>
+                                            <input id="edit-size-price-@v.Id" name="price" type="number" step="0.01" min="0" class="form-control" value="@v.Price.Amount" required />
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" role="switch" id="edit-size-avail-@v.Id" name="isAvailable" value="true" checked="@v.IsAvailable" />
+                                            <label class="form-check-label" for="edit-size-avail-@v.Id">Available to order</label>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button class="btn btn-brand">Save changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
             }
 
             @if (Model.View == "choices")
             {
                 <section class="mgr-panel mb-3">
                     <h2 class="mgr-panel-title h6">Add a choice</h2>
-                    <form method="post" asp-page-handler="AddGroup" class="mgr-add-row" data-submit-once>
+                    <form method="post" asp-page-handler="AddGroup" asp-route-view="@Model.View" class="mgr-add-row" data-submit-once>
                         <input type="hidden" name="locationId" value="@locationId" />
                         <select name="menuItemId" class="form-select" required aria-label="Dish">
                             <option value="">Choose a dish</option>
@@ -310,7 +368,7 @@ else
                                 {
                                     <tr data-row data-search="@dishName.GetValueOrDefault(g.MenuItemId) @dishCategory.GetValueOrDefault(g.MenuItemId) @g.Name">
                                         <td>
-                                            <form id="group-@g.Id" method="post" asp-page-handler="EditGroup" class="m-0" data-submit-once>
+                                            <form id="group-@g.Id" method="post" asp-page-handler="EditGroup" asp-route-view="@Model.View" class="m-0" data-submit-once>
                                                 <input type="hidden" name="locationId" value="@locationId" />
                                                 <input type="hidden" name="groupId" value="@g.Id" />
                                                 @dishName.GetValueOrDefault(g.MenuItemId)
@@ -336,7 +394,7 @@ else
 
                 <section class="mgr-panel">
                     <h2 class="mgr-panel-title h6">Options</h2>
-                    <form method="post" asp-page-handler="AddOption" class="mgr-add-row mb-3" data-submit-once>
+                    <form method="post" asp-page-handler="AddOption" asp-route-view="@Model.View" class="mgr-add-row mb-3" data-submit-once>
                         <input type="hidden" name="locationId" value="@locationId" />
                         <select name="groupId" class="form-select" required aria-label="Choice">
                             <option value="">Choose a choice</option>
@@ -378,7 +436,7 @@ else
                                     var parent = groupById[o.MenuModifierGroupId];
                                     <tr data-row data-search="@dishName.GetValueOrDefault(parent.MenuItemId) @parent.Name @o.Name">
                                         <td>
-                                            <form id="option-@o.Id" method="post" asp-page-handler="EditOption" class="m-0" data-submit-once>
+                                            <form id="option-@o.Id" method="post" asp-page-handler="EditOption" asp-route-view="@Model.View" class="m-0" data-submit-once>
                                                 <input type="hidden" name="locationId" value="@locationId" />
                                                 <input type="hidden" name="optionId" value="@o.Id" />
                                                 @dishName.GetValueOrDefault(parent.MenuItemId)
@@ -407,7 +465,7 @@ else
                 <section class="mgr-panel mb-3">
                     <h2 class="mgr-panel-title h6">Add an ordering time</h2>
                     <p class="mgr-muted small mb-2">Leave a dish with no times to allow ordering at any time.</p>
-                    <form method="post" asp-page-handler="AddWindow" class="mgr-add-row" data-submit-once>
+                    <form method="post" asp-page-handler="AddWindow" asp-route-view="@Model.View" class="mgr-add-row" data-submit-once>
                         <input type="hidden" name="locationId" value="@locationId" />
                         <select name="menuItemId" class="form-select" required aria-label="Dish">
                             <option value="">Choose a dish</option>
@@ -448,7 +506,7 @@ else
                                 {
                                     <tr data-row data-search="@dishName.GetValueOrDefault(w.MenuItemId) @dishCategory.GetValueOrDefault(w.MenuItemId)">
                                         <td>
-                                            <form id="window-@w.Id" method="post" asp-page-handler="EditWindow" class="m-0" data-submit-once>
+                                            <form id="window-@w.Id" method="post" asp-page-handler="EditWindow" asp-route-view="@Model.View" class="m-0" data-submit-once>
                                                 <input type="hidden" name="locationId" value="@locationId" />
                                                 <input type="hidden" name="windowId" value="@w.Id" />
                                                 @dishName.GetValueOrDefault(w.MenuItemId)

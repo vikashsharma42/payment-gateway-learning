@@ -1,7 +1,9 @@
 ﻿using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,9 +43,20 @@ namespace DineBook.Web.Pages.Staff
         // Which part of the menu the page shows: dishes (default), categories, sizes, choices or times
         public string View { get; private set; } = "dishes";
 
+        // Forms post to the same page with ?view=..., so each save knows which sub-view to return to
+        public override void OnPageHandlerExecuting(PageHandlerExecutingContext context)
+        {
+            base.OnPageHandlerExecuting(context);
+            if (HttpMethods.IsPost(context.HttpContext.Request.Method))
+                View = NormalizeView(context.HttpContext.Request.Query["view"].ToString());
+        }
+
+        private static string NormalizeView(string view) =>
+            view is "categories" or "sizes" or "choices" or "times" ? view : "dishes";
+
         public async Task<IActionResult> OnGetAsync(string view, CancellationToken ct)
         {
-            View = view is "categories" or "sizes" or "choices" or "times" ? view : "dishes";
+            View = NormalizeView(view);
 
             await LoadWorkspaceAsync(_staffLocations, ct);
             if (Workspace is not null)
