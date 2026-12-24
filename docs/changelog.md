@@ -2,6 +2,42 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Booking settings: empty states and a sticky save bar (2026-12-24)
+
+- **Changed:** manager booking settings (`Pages/Staff/Tables.cshtml`): an empty deposit-rules or table-sizes list says what that means, in its own row. Adding a row removes it. Save is in a bar at the bottom of the section (`.mgr-savebar` in `wwwroot/css/mgr-v2.css`), and it stays in view while scrolling. The bar notes that changes apply to new bookings.
+- **Changed:** `wwwroot/js/booking-settings.js` skips the empty-state row when it writes the rows back on submit.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made. Not run in a browser. `booking-settings.js` passes `node --check`.
+
+## Calmer type for every shell; booking settings as editable rows (2026-12-24)
+
+- **Changed:** `wwwroot/css/type-calm.css` is loaded last, inside `#page-styles` in `Pages/Shared/_Layout.cshtml`. It cuts the wide letter-spacing, sets sidebar items and table headers to sentence case, and lightens headings and buttons. Applies to customer, manager, staff and admin.
+- **Changed:** manager booking settings (`Pages/Staff/Tables.cshtml`): deposit rules and standard table sizes are editable rows with Add and Remove. `wwwroot/js/booking-settings.js` writes the rows into the same hidden `depositRules` and `sizes` fields on submit, so the server handler is unchanged.
+- **Open:** the admin and customer pages still use their own tracked labels in places. The type-calm rules only override what is listed.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made. Not run in a browser. `booking-settings.js` passes `node --check`.
+
+## Manager Tables and Menu: toggles replace the take-out and mark buttons (2026-12-24)
+
+- **Changed:** Manager Tables: the Status badge and the "Take out of service" button are one switch, "In service" / "Out of service". Turning it posts to the existing Availability handler (`Pages/Staff/Tables.cshtml`).
+- **Changed:** Manager Menu, Dishes and Categories views: the Available badge and the "Mark unavailable" button are one switch, "Available" / "Unavailable" (`Pages/Staff/Menu.cshtml`). It posts to the existing Availability handler.
+- **Changed:** both pages load `js/auto-submit.js`, so a switch submits when it changes. The switch is coloured with the brand colour (`.mgr-toggle` in `wwwroot/css/mgr-v2.css`).
+- **Open:** the Sizes, Choices and Ordering times sections, and the booking settings form, are still not data tables with popups.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made. Not run in a browser.
+
+## Plus Jakarta Sans for every shell; dashboard role pill restyled (2026-12-24)
+
+- **Changed:** the site font is now Plus Jakarta Sans, for the customer, manager, staff and admin shells. The change is in the `--font` variable and the `@font-face` in `wwwroot/css/site.css`. The file is self-hosted from `wwwroot/fonts/plus-jakarta-sans-latin-wght-normal.woff2` and `...latin-ext...woff2`, with its OFL licence in `PlusJakartaSans-LICENSE.txt`. The preload in `Pages/Shared/_Layout.cshtml` points to it.
+- **Changed:** the role pill on the dashboard (`.st-dash-role` in `wwwroot/css/staff-v2.css`) has a dot, a border, and a softer tint for manager and staff.
+- **Open:** the Inter files (`inter-latin*.woff2`) are unused and still in `wwwroot/fonts`. Delete them only after confirmation. Not run in a browser.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made.
+
+## Manager Tables and Menu: table view with Add and Edit popups (2026-12-24)
+
+- **Changed:** Manager Tables (`Pages/Staff/Tables.cshtml`) is a table with Label, Seats, Type, Status and Actions. Add table opens a popup. Edit opens a popup for label, seats and private room. Take out of service and Remove stay as row actions.
+- **Added:** `OnPostEditAsync` in `Pages/Staff/Tables.cshtml.cs`. It applies rename, seat and private-room changes through the existing admin service calls, and checks seats are 1 to 40 as the admin page does.
+- **Changed:** Manager Menu (`Pages/Staff/Menu.cshtml`), Dishes and Categories views: a table with Dish, Category, Price, Status and Actions. Add dish opens a popup, and Edit opens a popup for name, price, description and photo URL. Mark available or unavailable stays as a row action. The Sizes, Choices and Ordering times views keep their existing layout.
+- **Open:** the Remove, Take out of service and Mark available forms still submit straight away, with no popup. The Category of an existing dish cannot be changed here, as before. Not run in a browser.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made.
+
 ## Staff and manager sidebar links open their pages again (2026-12-24)
 
 - **Fixed:** clicking Bookings, Orders, Details, Tables, Menu or the DineBook brand in the staff and manager sidebar did nothing and stayed on Dashboard. Those pages are routed as `/{slug}/{locationSlug}/...`, and the sidebar links did not pass those two route values, so the link had no address (`Pages/Shared/_SidebarNav.cshtml`). The links now take `slug` and `locationSlug` from the current route. The Admin sidebar is unchanged, because its pages have no such route values.

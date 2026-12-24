@@ -252,18 +252,31 @@
 
 /* Dashboard redesign: role badge, grouped shortcuts beside the chart, location card (manager and staff share it) */
 .st-dash-role {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  line-height: 1;
   border-radius: 999px;
-  padding: 3px 10px;
-  margin-right: 8px;
+  border: 1px solid currentColor;
+  padding: 5px 11px 5px 9px;
+  margin-right: 10px;
   vertical-align: middle;
+  white-space: nowrap;
 }
-.st-dash-role--manager { background: #f6e3d9; color: #8a3b22; }
-.st-dash-role--staff { background: #e4efe6; color: #2f5d3a; }
+.st-dash-role::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.st-dash-role--manager { background: rgba(184, 91, 63, 0.12); color: #8a3b22; border-color: rgba(184, 91, 63, 0.35); }
+.st-dash-role--staff { background: rgba(47, 93, 58, 0.1); color: #2f5d3a; border-color: rgba(47, 93, 58, 0.3); }
 .st-dash-date { font-size: 0.9rem; color: var(--muted); }
 .st-dash-grid {
   display: grid;

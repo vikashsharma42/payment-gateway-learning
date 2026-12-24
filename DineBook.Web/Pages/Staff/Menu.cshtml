@@ -1,5 +1,8 @@
 @page "{slug}/{locationSlug}/manage/menu"
 @model MenuModel
+@section Scripts {
+    <script src="~/js/auto-submit.js" asp-append-version="true"></script>
+}
 @{
     ViewData["Title"] = "Manager · Menu";
     ViewData["PageCss"] = "~/css/mgr-v2.css";
@@ -22,108 +25,185 @@ else
 {
     @if (Model.View is "dishes" or "categories")
     {
-    <section class="mgr-panel" aria-labelledby="add-dish">
-        <h2 id="add-dish" class="mgr-panel-title">Add a dish to @Model.Workspace.Current.Name</h2>
-        <form method="post" asp-page-handler="Add" class="mgr-grid-form" data-submit-once>
-            <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
-            <div class="mgr-field">
-                <label class="form-label" for="add-name">Name</label>
-                <input id="add-name" name="name" class="form-control" maxlength="100" required />
-            </div>
-            <div class="mgr-field">
-                <label class="form-label" for="add-category">Category (optional)</label>
-                <input id="add-category" name="category" class="form-control" maxlength="100" placeholder="e.g. Starters" />
-            </div>
-            <div class="mgr-field">
-                <label class="form-label" for="add-price">Price (₹)</label>
-                <input id="add-price" name="price" type="number" step="0.01" min="0" class="form-control" required />
-            </div>
-            <div class="mgr-field">
-                <label class="form-label" for="add-description">Description</label>
-                <input id="add-description" name="description" class="form-control" maxlength="300" />
-            </div>
-            <div class="mgr-actions mgr-span">
-                <button type="submit" class="btn btn-brand">Add dish</button>
-            </div>
-        </form>
-    </section>
-    }
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="mgr-panel-title mb-0">Dishes at @Model.Workspace.Current.Name</h2>
+            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#add-dish-modal">Add dish</button>
+        </div>
 
-    @if (Model.Menu.Count == 0)
-    {
-        <section class="mgr-empty">
-            <span class="mgr-empty-icon" aria-hidden="true">🍛</span>
-            <p class="mgr-empty-title">No dishes have been added at @Model.Workspace.Current.Name yet.</p>
-            <p class="mgr-muted mb-0">Add the first item above.</p>
-        </section>
-    }
-    else
-    {
-        <div class="mgr-dishes">
-            @foreach (var group in Model.Menu.GroupBy(i => i.MenuCategory?.Name ?? "Other"))
-            {
-            @if (Model.View == "categories")
-            {
-                <h2 class="mgr-subtitle mt-3">@group.Key <span class="mgr-muted">· @group.Count() dishes</span></h2>
-            }
-            @foreach (var item in group)
-            {
-                <details class="mgr-dish">
-                    <summary class="mgr-dish-head">
-                        <span class="mgr-dish-main">
-                            <span class="mgr-dish-name">@item.Name</span>
-                            <span class="mgr-muted">@(item.MenuCategory?.Name ?? "Other")</span>
-                        </span>
-                        <span class="mgr-dish-side">
-                            <span class="mgr-dish-price">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</span>
-                            <span class="badge @(item.IsAvailable ? "text-bg-success" : "text-bg-secondary")">@(item.IsAvailable ? "Available" : "Unavailable")</span>
-                        </span>
-                    </summary>
-                    <div class="mgr-dish-body">
-                        @if (Model.View is "dishes" or "categories")
-                        {
-                        <form method="post" asp-page-handler="Update" class="mgr-grid-form" data-submit-once>
+        @if (Model.Menu.Count == 0)
+        {
+            <section class="mgr-empty">
+                <span class="mgr-empty-icon" aria-hidden="true">🍛</span>
+                <p class="mgr-empty-title">No dishes have been added at @Model.Workspace.Current.Name yet.</p>
+                <p class="mgr-muted mb-0">Use Add dish to add the first item.</p>
+            </section>
+        }
+        else
+        {
+            <section class="mgr-panel">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Dish</th>
+                                <th scope="col">Category</th>
+                                <th scope="col" class="text-end">Price</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var group in Model.Menu.GroupBy(i => i.MenuCategory?.Name ?? "Other"))
+                            {
+                                @if (Model.View == "categories")
+                                {
+                                    <tr>
+                                        <th colspan="5" scope="colgroup" class="mgr-subtitle">@group.Key <span class="mgr-muted">· @group.Count() dishes</span></th>
+                                    </tr>
+                                }
+                                @foreach (var item in group)
+                                {
+                                    <tr>
+                                        <td>@item.Name</td>
+                                        <td>@(item.MenuCategory?.Name ?? "Other")</td>
+                                        <td class="text-end">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</td>
+                                        <td>
+                                            <form method="post" asp-page-handler="Availability" class="m-0 mgr-toggle" data-submit-once>
+                                                <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
+                                                <input type="hidden" name="menuItemId" value="@item.Id" />
+                                                <input type="hidden" name="available" value="@(!item.IsAvailable ? "true" : "false")" />
+                                                <div class="form-check form-switch mb-0 d-flex align-items-center gap-2">
+                                                    <input class="form-check-input" type="checkbox" role="switch" id="avail-@item.Id" checked="@item.IsAvailable" data-auto-submit aria-label="Available: @item.Name" />
+                                                    <label class="form-check-label small" for="avail-@item.Id">@(item.IsAvailable ? "Available" : "Unavailable")</label>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit-dish-@item.Id">Edit</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+
+        <div class="modal fade" id="add-dish-modal" tabindex="-1" aria-labelledby="add-dish-title" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" asp-page-handler="Add" data-submit-once>
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="add-dish-title">Add a dish to @Model.Workspace.Current.Name</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
                             <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
-                            <input type="hidden" name="menuItemId" value="@item.Id" />
-                            <div class="mgr-field">
-                                <label class="form-label">Name</label>
-                                <input name="name" class="form-control" value="@item.Name" maxlength="100" required />
+                            <div class="mb-3">
+                                <label class="form-label" for="add-name">Name</label>
+                                <input id="add-name" name="name" class="form-control" maxlength="100" required />
                             </div>
-                            <div class="mgr-field">
-                                <label class="form-label">Price (₹)</label>
-                                <input name="price" type="number" step="0.01" min="0" class="form-control" value="@item.Price.Amount" required />
+                            <div class="mb-3">
+                                <label class="form-label" for="add-category">Category (optional)</label>
+                                <input id="add-category" name="category" class="form-control" maxlength="100" placeholder="e.g. Starters" />
                             </div>
-                            <div class="mgr-field">
-                                <label class="form-label">Description</label>
-                                <input name="description" class="form-control" value="@item.Description" maxlength="300" />
+                            <div class="mb-3">
+                                <label class="form-label" for="add-price">Price (₹)</label>
+                                <input id="add-price" name="price" type="number" step="0.01" min="0" class="form-control" required />
                             </div>
-                            <div class="mgr-field">
-                                <label class="form-label">Photo URL</label>
-                                <input name="imageUrl" type="text" class="form-control" value="@item.ImageUrl" maxlength="500" />
+                            <div class="mb-3">
+                                <label class="form-label" for="add-description">Description</label>
+                                <input id="add-description" name="description" class="form-control" maxlength="300" />
                             </div>
-                            <div class="mgr-actions mgr-span">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand">Add dish</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @foreach (var item in Model.Menu)
+        {
+            <div class="modal fade" id="edit-dish-@item.Id" tabindex="-1" aria-labelledby="edit-dish-title-@item.Id" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form method="post" asp-page-handler="Update" data-submit-once>
+                            <div class="modal-header">
+                                <h2 class="modal-title h5" id="edit-dish-title-@item.Id">Edit @item.Name</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
+                                <input type="hidden" name="menuItemId" value="@item.Id" />
+                                <div class="mb-3">
+                                    <label class="form-label" for="edit-name-@item.Id">Name</label>
+                                    <input id="edit-name-@item.Id" name="name" class="form-control" value="@item.Name" maxlength="100" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="edit-price-@item.Id">Price (₹)</label>
+                                    <input id="edit-price-@item.Id" name="price" type="number" step="0.01" min="0" class="form-control" value="@item.Price.Amount" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="edit-description-@item.Id">Description</label>
+                                    <input id="edit-description-@item.Id" name="description" class="form-control" value="@item.Description" maxlength="300" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="edit-image-@item.Id">Photo URL</label>
+                                    <input id="edit-image-@item.Id" name="imageUrl" type="text" class="form-control" value="@item.ImageUrl" maxlength="500" />
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                                 <button class="btn btn-brand">Save changes</button>
                             </div>
                         </form>
-                        }
-
-                        @await Html.PartialAsync("_DishSizes", (item, Model, Model.View))
-
-                        @if (Model.View is "dishes" or "categories")
-                        {
-                        <div class="mgr-dish-tools">
-                            <form method="post" asp-page-handler="Availability" data-submit-once>
-                                <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
-                                <input type="hidden" name="menuItemId" value="@item.Id" />
-                                <input type="hidden" name="available" value="@(!item.IsAvailable ? "true" : "false")" />
-                                <button class="btn btn-sm btn-outline-secondary">@(item.IsAvailable ? "Mark unavailable" : "Mark available")</button>
-                            </form>
-                        </div>
-                        }
                     </div>
-                </details>
-            }
-            }
-        </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        @* Sizes, choices and ordering times keep their own forms, one row per dish *@
+        @if (Model.Menu.Count == 0)
+        {
+            <section class="mgr-empty">
+                <span class="mgr-empty-icon" aria-hidden="true">🍛</span>
+                <p class="mgr-empty-title">No dishes have been added at @Model.Workspace.Current.Name yet.</p>
+                <p class="mgr-muted mb-0">Add dishes under Dishes first.</p>
+            </section>
+        }
+        else
+        {
+            <div class="mgr-dishes">
+                @foreach (var group in Model.Menu.GroupBy(i => i.MenuCategory?.Name ?? "Other"))
+                {
+                    @foreach (var item in group)
+                    {
+                        <details class="mgr-dish">
+                            <summary class="mgr-dish-head">
+                                <span class="mgr-dish-main">
+                                    <span class="mgr-dish-name">@item.Name</span>
+                                    <span class="mgr-muted">@(item.MenuCategory?.Name ?? "Other")</span>
+                                </span>
+                                <span class="mgr-dish-side">
+                                    <span class="mgr-dish-price">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</span>
+                                    <span class="badge @(item.IsAvailable ? "text-bg-success" : "text-bg-secondary")">@(item.IsAvailable ? "Available" : "Unavailable")</span>
+                                </span>
+                            </summary>
+                            <div class="mgr-dish-body">
+                                @await Html.PartialAsync("_DishSizes", (item, Model, Model.View))
+                            </div>
+                        </details>
+                    }
+                }
+            </div>
+        }
     }
 }

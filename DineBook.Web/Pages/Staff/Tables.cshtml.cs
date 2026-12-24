@@ -1,6 +1,7 @@
 ﻿using DineBook.Web.Helpers;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -62,6 +63,31 @@ namespace DineBook.Web.Pages.Staff
             RunAsync(_staffLocations, 
                 ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.ChangeTableCapacityAsync(ws.Restaurant.Id, tableId, capacity, ct); },
                 "Seats updated.",
+                ct);
+
+        // The edit popup saves label, seats and private room together. Each change goes through the same service call as before.
+        public Task<IActionResult> OnPostEditAsync(long locationId, long tableId, string label, int capacity, bool isPrivateDining, CancellationToken ct) =>
+            RunAsync(_staffLocations,
+                async ws =>
+                {
+                    RequireAssignedLocation(ws, locationId);
+                    RequireTableAtAssignedLocation(ws, tableId);
+                    if (capacity < 1 || capacity > 40)
+                        throw new DomainException("Seats must be 1 to 40.");
+
+                    var table = ws.Restaurant.Tables.First(t => t.Id == tableId);
+                    var newLabel = (label ?? string.Empty).Trim();
+
+                    if (table.Label != newLabel)
+                        await _admin.RenameTableAsync(ws.Restaurant.Id, tableId, newLabel, ct);
+
+                    if (table.Capacity != capacity)
+                        await _admin.ChangeTableCapacityAsync(ws.Restaurant.Id, tableId, capacity, ct);
+
+                    if (table.IsPrivateDining != isPrivateDining)
+                        await _admin.SetTablePrivateDiningAsync(ws.Restaurant.Id, tableId, isPrivateDining, ct);
+                },
+                "Table saved.",
                 ct);
 
         public Task<IActionResult> OnPostPrivateAsync(long tableId, bool isPrivateDining, CancellationToken ct) =>

@@ -1,0 +1,52 @@
+// Booking settings: the deposit rules and table sizes are edited as rows. On submit, the rows are written back
+// to the text fields the server reads ("kind, from, to, base, advance, cancellation" and "seats: minimum").
+// Add and remove buttons copy or delete a row from the template on the page. No inline script (CSP).
+(function () {
+    "use strict";
+
+    var form = document.getElementById("booking-settings-form");
+    if (!form) return;
+
+    function addRow(templateId, bodyId) {
+        var template = document.getElementById(templateId);
+        var body = document.getElementById(bodyId);
+        if (!template || !body) return;
+        // The "nothing here yet" row goes once a real row is added
+        Array.prototype.forEach.call(body.querySelectorAll("[data-empty]"), function (row) { row.remove(); });
+        body.appendChild(template.content.cloneNode(true));
+    }
+
+    document.addEventListener("click", function (event) {
+        var target = event.target;
+        if (!target || !target.closest) return;
+
+        var add = target.closest("[data-add-row]");
+        if (add) {
+            addRow(add.getAttribute("data-template"), add.getAttribute("data-body"));
+            return;
+        }
+
+        var remove = target.closest("[data-remove-row]");
+        if (remove) {
+            var row = remove.closest("tr");
+            if (row) row.remove();
+        }
+    });
+
+    function field(row, name) {
+        var el = row.querySelector('[data-field="' + name + '"]');
+        return el ? el.value.trim() : "";
+    }
+
+    form.addEventListener("submit", function () {
+        var rules = Array.prototype.map.call(document.querySelectorAll("#rule-rows tr:not([data-empty])"), function (row) {
+            return [field(row, "kind"), field(row, "from"), field(row, "to"), field(row, "base"), field(row, "advance"), field(row, "cancel")].join(", ");
+        });
+        var sizes = Array.prototype.map.call(document.querySelectorAll("#size-rows tr:not([data-empty])"), function (row) {
+            return field(row, "seats") + ": " + field(row, "minimum");
+        });
+
+        document.getElementById("deposit-rules").value = rules.join("\n");
+        document.getElementById("table-sizes").value = sizes.join("\n");
+    });
+})();

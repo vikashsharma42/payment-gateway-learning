@@ -207,3 +207,18 @@
 .mgr-indent { padding-left: 20px; }
 .mgr-group { margin-bottom: 12px; }
 .mgr-check { font-size: 0.88rem; display: inline-flex; gap: 6px; align-items: center; }
+
+/* Manager toggles (table in service, dish available): brand colour when on */
+.mgr-toggle .form-check-input { cursor: pointer; }
+.mgr-toggle .form-check-input:checked { background-color: var(--brand); border-color: var(--brand); }
+.mgr-toggle .form-check-input:focus { box-shadow: 0 0 0 0.2rem rgba(184, 91, 63, 0.25); }
+
+/* Booking settings: editable rows for deposit rules and table sizes */
+.mgr-rows-table td { vertical-align: middle; padding-top: 0.45rem; padding-bottom: 0.45rem; }
+.mgr-rows-table .form-control, .mgr-rows-table .form-select { min-width: 0; }
+.mgr-settings-group { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(184, 91, 63, 0.18); }
+.mgr-settings-group:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.mgr-settings-group-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a3b22; margin: 0 0 0.25rem; }
+
+/* Booking settings: save bar stays in view at the bottom of the section */
+.mgr-savebar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; padding: 0.9rem 0 0; border-top: 1px solid rgba(184, 91, 63, 0.18); background: #fffaf7; }
