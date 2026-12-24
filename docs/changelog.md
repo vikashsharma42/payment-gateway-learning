@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff and manager sidebar links open their pages again (2026-12-24)
+
+- **Fixed:** clicking Bookings, Orders, Details, Tables, Menu or the DineBook brand in the staff and manager sidebar did nothing and stayed on Dashboard. Those pages are routed as `/{slug}/{locationSlug}/...`, and the sidebar links did not pass those two route values, so the link had no address (`Pages/Shared/_SidebarNav.cshtml`). The links now take `slug` and `locationSlug` from the current route. The Admin sidebar is unchanged, because its pages have no such route values.
+- **Open:** the fix is from reading the code. It has not been run in a browser; check each link after a deploy.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made.
+
 ## Staff and manager sidebar: pinned logout, hidden scrollbar (2026-12-24)
 
 - **Changed:** the Logout item for staff and managers is now in a footer at the bottom of the sidebar (`Pages/Shared/_SidebarNav.cshtml`, `.sidebar-footer`), outside the scrolling list. The Admin sidebar is unchanged.

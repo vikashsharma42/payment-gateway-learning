@@ -9,6 +9,11 @@
     // The page the visitor is on, for example "/Staff/Tables"
     var current = (ViewContext.RouteData.Values["page"] as string) ?? string.Empty;
 
+    // Staff and manager pages are routed as /{slug}/{locationSlug}/..., so their links must carry both parts.
+    // Razor Pages does not carry them over to a different page, and a link built without them has no address.
+    var routeSlug = ViewContext.RouteData.Values["slug"] as string;
+    var routeLocation = ViewContext.RouteData.Values["locationSlug"] as string;
+
     // An item is active on its own page, or on any page below its folder when `section` is given
     bool IsActive(string page, string section = null) =>
         string.Equals(current, page, StringComparison.OrdinalIgnoreCase)
@@ -21,7 +26,7 @@
 <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-label="Sidebar">
     <div class="sidebar-panel">
         <div class="sidebar-brand d-flex align-items-center justify-content-between">
-            <a class="brand" asp-page="@(role == DineBook.Domain.Enums.UserRole.Admin ? "/Admin/Dashboard" : "/Dashboard")">
+            <a class="brand" asp-page="@(role == DineBook.Domain.Enums.UserRole.Admin ? "/Admin/Dashboard" : "/Dashboard")" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">
                 <span class="brand-mark">@Icons.Svg(role == UserRole.Admin ? "cloche" : "utensils", role == UserRole.Admin ? 24 : 16)</span><span class="side-label">DineBook</span>
             </a>
             <button type="button" id="sidebar-collapse" class="sidebar-collapse d-none d-lg-inline-flex" aria-controls="app-sidebar"
@@ -38,16 +43,16 @@
                 case UserRole.Manager:
                     <div class="nav-group">
                         <div class="nav-group-label">Service</div>
-                        <a class="@Cls(IsActive("/Dashboard"))" aria-current="@Current(IsActive("/Dashboard"))" asp-page="/Dashboard">@Icons.Svg("dashboard")<span class="side-label">Dashboard</span></a>
-                        <a class="@Cls(IsActive("/Staff/Reservations"))" aria-current="@Current(IsActive("/Staff/Reservations"))" asp-page="/Staff/Reservations">@Icons.Svg("calendar")<span class="side-label">Bookings</span></a>
-                        <a class="@Cls(IsActive("/Staff/Orders"))" aria-current="@Current(IsActive("/Staff/Orders"))" asp-page="/Staff/Orders">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
-                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details">@Icons.Svg("store")<span class="side-label">Details</span></a>
+                        <a class="@Cls(IsActive("/Dashboard"))" aria-current="@Current(IsActive("/Dashboard"))" asp-page="/Dashboard" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("dashboard")<span class="side-label">Dashboard</span></a>
+                        <a class="@Cls(IsActive("/Staff/Reservations"))" aria-current="@Current(IsActive("/Staff/Reservations"))" asp-page="/Staff/Reservations" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("calendar")<span class="side-label">Bookings</span></a>
+                        <a class="@Cls(IsActive("/Staff/Orders"))" aria-current="@Current(IsActive("/Staff/Orders"))" asp-page="/Staff/Orders" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
+                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("store")<span class="side-label">Details</span></a>
                     </div>
                     @if (role == UserRole.Manager)
                     {
                         <div class="nav-group">
                             <div class="nav-group-label">Restaurant</div>
-                            <a class="@Cls(IsActive("/Staff/Tables"))" aria-current="@Current(IsActive("/Staff/Tables"))" asp-page="/Staff/Tables">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
+                            <a class="@Cls(IsActive("/Staff/Tables"))" aria-current="@Current(IsActive("/Staff/Tables"))" asp-page="/Staff/Tables" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
                             @{
                                 var menuOpen = IsActive("/Staff/Menu");
                                 var menuView = ViewContext.HttpContext.Request.Query["view"].ToString();
@@ -59,7 +64,7 @@
                                     @foreach (var sub in subs)
                                     {
                                         var subActive = menuOpen && (string.IsNullOrEmpty(menuView) ? sub.View == "dishes" : menuView == sub.View);
-                                        <a class="side-sub-link@(subActive ? " is-active" : "")" aria-current="@Current(subActive)" asp-page="/Staff/Menu" asp-route-view="@(sub.View == "dishes" ? null : sub.View)">@sub.Label</a>
+                                        <a class="side-sub-link@(subActive ? " is-active" : "")" aria-current="@Current(subActive)" asp-page="/Staff/Menu" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation" asp-route-view="@(sub.View == "dishes" ? null : sub.View)">@sub.Label</a>
                                     }
                                 </div>
                             </details>
