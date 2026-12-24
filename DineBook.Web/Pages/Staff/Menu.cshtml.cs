@@ -13,10 +13,18 @@ namespace DineBook.Web.Pages.Staff
     // Dishes and their categories, prices, descriptions, photos and availability
     public class MenuModel : ManagerPageModel
     {
+        private readonly IStaffLocationService _staffLocations;
+        private readonly IRestaurantAdminService _admin;
+
         public MenuModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
-            : base(staffLocations, admin)
         {
+            _staffLocations = staffLocations;
+            _admin = admin;
         }
+
+        protected override IStaffLocationService StaffLocations => _staffLocations;
+
+        protected override IRestaurantAdminService Admin => _admin;
 
         public IReadOnlyList<MenuItem> Menu { get; private set; } = Array.Empty<MenuItem>();
 

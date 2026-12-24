@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Manager page models use constructor injection (2026-12-24)
+
+- **Changed:** `Pages/Staff/ManagerPageModel.cs` no longer takes services through its constructor. It declares `StaffLocations` and `Admin` as abstract properties. `MenuModel` and `TablesModel` now inject `IStaffLocationService` and `IRestaurantAdminService` directly, the same way `Admin/Login` does. Their behaviour is unchanged.
+- **Checked across the portal:** no other page model passes services through a base constructor. The other page models already inject through their own constructors, and the `GetRequiredService` calls left are in background services and startup code.
+- **Built:** No. The .NET SDK is not installed here, so this is unverified.
+- **Open:** the hidden `reservationId` input in `Pages/Staff/Reservations.cshtml` has not been changed. The approach is still to be decided.
+
 ## Dead code removed (2026-12-24)
 
 - **Deleted (confirmed by the developer, 2026-12-24):** `DineBook.Web/Models/LocationSwitchDto.cs`, `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs`, `DineBook.Web/Pages/Staff/Index.cshtml` and `DineBook.Web/Pages/Staff/Index.cshtml.cs`. Nothing referenced them. The `/Staff` and `/Staff/Dashboard` addresses no longer have a page; `/Staff` is covered by the folder authorization rule in `Startup.cs`.

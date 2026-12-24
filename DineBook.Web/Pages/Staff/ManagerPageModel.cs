@@ -15,15 +15,10 @@ namespace DineBook.Web.Pages.Staff
     [Authorize(Roles = "Manager")]
     public abstract class ManagerPageModel : AppPageModel
     {
-        protected ManagerPageModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
-        {
-            StaffLocations = staffLocations;
-            Admin = admin;
-        }
+        // Each page injects its own services through its constructor and returns them here
+        protected abstract IStaffLocationService StaffLocations { get; }
 
-        protected IStaffLocationService StaffLocations { get; }
-
-        protected IRestaurantAdminService Admin { get; }
+        protected abstract IRestaurantAdminService Admin { get; }
 
         // The manager's restaurant with its locations. Null when the account has no restaurant.
         public StaffWorkspace Workspace { get; protected set; }

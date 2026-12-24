@@ -1,23 +1,31 @@
-﻿using DineBook.Web.Helpers;
-using DineBook.Application.Services.Interface;
+﻿using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Helpers;
+using DineBook.Web.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Web.Pages.Staff
 {
     // Tables of one location: add, rename, change seats, mark private dining rooms, save the location's booking settings, and remove
     public class TablesModel : ManagerPageModel
     {
+        private readonly IStaffLocationService _staffLocations;
+        private readonly IRestaurantAdminService _admin;
+
         public TablesModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
-            : base(staffLocations, admin)
         {
+            _staffLocations = staffLocations;
+            _admin = admin;
         }
+
+        protected override IStaffLocationService StaffLocations => _staffLocations;
+
+        protected override IRestaurantAdminService Admin => _admin;
 
         public IReadOnlyList<Table> Tables { get; private set; } = Array.Empty<Table>();
 
@@ -83,7 +91,9 @@ namespace DineBook.Web.Pages.Staff
             int maxDepositRetries,
             CancellationToken ct) =>
             RunAsync(
-                ws => { RequireAssignedLocation(ws, locationId); return Admin.SetLocationBookingPolicyAsync(
+                ws =>
+                {
+                    RequireAssignedLocation(ws, locationId); return Admin.SetLocationBookingPolicyAsync(
                     ws.Restaurant.Id,
                     locationId,
                     LocationBookingPolicy.Create(
@@ -94,12 +104,13 @@ namespace DineBook.Web.Pages.Staff
                         privateDiningMaxSeats,
                         maxCombinedTables,
                         privateDiningMinimumFoodOrder,
-                        DineBook.Web.Helpers.BookingPolicyText.ParseTableSizes(sizes),
-                        DineBook.Web.Helpers.BookingPolicyText.ParseDepositRules(depositRules),
+                        BookingPolicyText.ParseTableSizes(sizes),
+                        BookingPolicyText.ParseDepositRules(depositRules),
                         changeCutoffHours,
                         depositWindowMinutes,
                         maxDepositRetries),
-                    ct); },
+                    ct);
+                },
                 "Booking settings saved.",
                 ct);
 
