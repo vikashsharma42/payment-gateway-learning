@@ -285,6 +285,7 @@
   align-items: start;
   margin-bottom: 20px;
 }
+.st-dash-main { display: grid; gap: 0; min-width: 0; }
 .st-dash-side { display: grid; gap: 16px; min-width: 0; }
 .st-dash-actions {
   background: var(--surface);

@@ -386,3 +386,7 @@ Task 72: manager Menu and Tables handlers limited to the manager's assigned loca
         Built: No (after 19:00 IST, no build). Verified by code reading only.
 Task 73: labelled Logout item in the staff and manager navigation (_SidebarNav.cshtml); operations-shell style for it (chrome.css).
         Built: No (after 19:00 IST, no build). Verified by code reading only.
+Task 18: booking settings edit moved from a popup to a page (Pages/Staff/BookingSettingsEdit); staff dashboard bookings-per-day chart (IStaffWorkService.GetBookingStartTimesAsync).
+        Built: No (no .NET SDK in the agent environment; after 19:00 IST). Verified by code reading only.
+Task 19: staff and manager page addresses moved under the location: /{slug}/{locationSlug}/Staff/<Page>/... (seven Pages/Staff @page directives).
+        Built: No (no .NET SDK in the agent environment; after 19:00 IST). Verified by code reading only.

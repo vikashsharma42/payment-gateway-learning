@@ -1,6 +1,7 @@
 ﻿using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
@@ -86,6 +87,16 @@ namespace DineBook.Application.Services
                 query = query.Where(o => LocationTableIds(location).Contains(o.Reservation.TableId));
 
             return await query.Select(o => o.CreatedDateTime).ToListAsync(ct);
+        }
+
+        public async Task<IReadOnlyList<DateTime>> GetBookingStartTimesAsync(long restaurantId, long locationId, DateTime from, DateTime to, CancellationToken ct = default)
+        {
+            return await _db.Reservations.AsNoTracking().IgnoreQueryFilters()
+                .Where(r => r.RestaurantId == restaurantId && LocationTableIds(locationId).Contains(r.TableId)
+                    && r.StartsAt >= from && r.StartsAt < to
+                    && r.Status != ReservationStatus.Cancelled && r.Status != ReservationStatus.PendingPayment)
+                .Select(r => r.StartsAt)
+                .ToListAsync(ct);
         }
 
         public Task<PagedResult<Reservation>> GetReservationsPageAsync(long restaurantId, long locationId, DateTime from, int page, int pageSize, CancellationToken ct = default) =>

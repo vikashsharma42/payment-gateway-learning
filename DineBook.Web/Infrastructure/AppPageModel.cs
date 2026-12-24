@@ -98,7 +98,7 @@ namespace DineBook.Web.Infrastructure
                     if (string.IsNullOrEmpty(restaurantSlug) || string.IsNullOrEmpty(locationSlug))
                         return null;
 
-                    return RedirectToPage("/Dashboard", new { slug = restaurantSlug, locationSlug });
+                    return LocalRedirect(DashboardAddress.For(restaurantSlug, locationSlug));
                 default:
                     if (string.IsNullOrEmpty(restaurantSlug))
                         return null;

@@ -5,6 +5,7 @@ using DineBook.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,6 +16,8 @@ namespace DineBook.Web.Pages
     // A manager also sees the menu count. Anyone else who opens the address sees the restaurant's public location page.
     public class DashboardModel : AppPageModel
     {
+        public sealed record BookingDay(DateTime Day, int Count);
+
         private readonly IStaffLocationService _staffLocations;
         private readonly IStaffWorkService _work;
         private readonly IRestaurantAdminService _admin;
@@ -45,6 +48,9 @@ namespace DineBook.Web.Pages
         public int SeatCount { get; private set; }
 
         public int DishCount { get; private set; }
+
+        // Bookings per day at this location, last 7 days, oldest first (Bookings per day chart)
+        public IReadOnlyList<BookingDay> BookingsLastWeek { get; private set; } = Array.Empty<BookingDay>();
 
         public OrderChart Chart { get; private set; } = new(OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData);
 
@@ -93,6 +99,17 @@ namespace DineBook.Web.Pages
             var now = _reservations.LocalNow();
             var times = await _work.GetOrderTimesAsync(restaurantId, locationId, OrderChartBuilder.Since(now), ct);
             Chart = OrderChartBuilder.Build(times, now);
+
+            var weekStart = today.AddDays(-6);
+            var starts = await _work.GetBookingStartTimesAsync(restaurantId, locationId, weekStart, today.AddDays(1), ct);
+            var countsByDay = starts.GroupBy(s => s.Date).ToDictionary(g => g.Key, g => g.Count());
+            BookingsLastWeek = Enumerable.Range(0, 7)
+                .Select(i =>
+                {
+                    var day = weekStart.AddDays(i);
+                    return new BookingDay(day, countsByDay.TryGetValue(day, out var count) ? count : 0);
+                })
+                .ToList();
 
             return Page();
         }

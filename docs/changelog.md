@@ -2,6 +2,29 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff and manager sign-in goes to /dashboard (2026-12-24)
+
+- **Changed:** `Infrastructure/DashboardAddress.cs` builds `/{slug}/{locationSlug}/dashboard`. Sign-in redirects for staff and managers use it: `AppPageModel.RedirectAfterSignIn` (location sign-in) and `Pages/Admin/Login.cshtml.cs` (root and admin login for a signed-in staff account). The old `/{slug}/{locationSlug}` address still opens the same page.
+- **Open:** the sidebar and dashboard "Dashboard" links still use `asp-page="/Dashboard"`, so they generate the short address. Not changed.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST. Not run in a browser.
+
+## Staff and manager pages sit under the location address (2026-12-24)
+
+- **Changed:** every staff and manager page now uses `/{slug}/{locationSlug}/Staff/<Page>/...`, for example `/spice-route/south/Staff/Reservations/bookings`. The `@page` directives changed in `Pages/Staff/Reservations.cshtml`, `Orders.cshtml`, `Details.cshtml`, `Menu.cshtml`, `Tables.cshtml`, `BookingSettings.cshtml` and `BookingSettingsEdit.cshtml`. They are absolute now, so the folder no longer puts `/Staff/<Page>` first.
+- **Unchanged:** the dashboard stays at `/{slug}/{locationSlug}`. Sidebar and dashboard links use `asp-page` with the same `slug` and `locationSlug` values, so they follow the new addresses. `IsActive` in `_SidebarNav.cshtml` matches on the page path, which did not change.
+- **Open:** old `/Staff/<Page>/{slug}/{locationSlug}/...` addresses no longer exist. Bookmarks to them will 404. `api.md` is updated.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made. Not run in a browser.
+
+## Edit booking settings is a page; staff dashboard shows bookings per day (2026-12-24)
+
+- **Changed:** the Edit booking settings popup is now a page, `Pages/Staff/BookingSettingsEdit.cshtml` and `.cshtml.cs`, at `/{slug}/{locationSlug}/manage/settings/edit`. Its heading reads "Edit booking settings at {location}". The Edit settings button on `Pages/Staff/BookingSettings.cshtml` is a link to it. The modal is removed, and so is the `Settings` save handler from `BookingSettings.cshtml.cs`, which now only loads the read-only summary.
+- **Changed:** saving on the edit page (`OnPostSettingsAsync` in `BookingSettingsEdit.cshtml.cs`) returns to `/manage/settings` with the "Booking settings saved." toast. A rule that fails (`DomainException`) shows a toast and the form reloads, as before. The location check (`RequireAssignedLocation`) is unchanged.
+- **Added:** the staff and manager dashboard (`Pages/Dashboard.cshtml`, `.cshtml.cs`) has a "Bookings per day" line chart for the last 7 days at the location, drawn with the same amCharts script as the admin Revenue overview (`js/admin-charts.js`). It sits above the Orders trend chart. Cancelled and unpaid (pending payment) bookings are not counted.
+- **Added:** `IStaffWorkService.GetBookingStartTimesAsync` and `StaffWorkService` implementation: start times of the location's bookings in a date range, read with a projection of `StartsAt` only.
+- **Changed:** `wwwroot/css/staff-v2.css` gets `.st-dash-main`, which stacks the two dashboard charts in the main column.
+- **Open:** the "Orders trend" chart is unchanged. The staff dashboard's Orders trend chart already used amCharts, because the ops shell loads it. If the bookings chart looks wrong in a browser, check the console for `[admin-charts]` warnings. The Edit page has no "Cancel" button, only the back link. The docs/api.md route for booking settings was out of date (it said `/Staff/BookingSettings/...`) and is now corrected.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST (21:36 IST), so no build was made. Not run in a browser. `booking-settings.js` passes `node --check`.
+
 ## Staff dashboard at /{restaurant}/{location}; booking settings page; Add dish category dropdown (2026-12-24)
 
 - **Changed:** the staff and manager dashboard address is `/{slug}/{locationSlug}` (`Infrastructure/DashboardAddress.cs`, `Pages/Dashboard.cshtml`). The old `/dashboard` address still works (route added in `Startup.cs`). The public location page moved to `/{slug}/{locationSlug}/info` (`Pages/Restaurants/Location.cshtml`).

@@ -29,6 +29,9 @@ namespace DineBook.Application.Services.Interface
         /// <summary>When each food order was placed, from the given moment (UTC), for charts. Restaurant-wide, or one location when locationId is set.</summary>
         Task<IReadOnlyList<DateTimeOffset>> GetOrderTimesAsync(long restaurantId, long? locationId, DateTimeOffset since, CancellationToken ct = default);
 
+        /// <summary>Start times of the location's bookings from one moment up to (not including) another, for the bookings chart. Cancelled and unpaid bookings are left out.</summary>
+        Task<IReadOnlyList<DateTime>> GetBookingStartTimesAsync(long restaurantId, long locationId, DateTime from, DateTime to, CancellationToken ct = default);
+
         /// <summary>One page of bookings at the location from the given moment, earliest first.</summary>
         Task<PagedResult<Reservation>> GetReservationsPageAsync(long restaurantId, long locationId, DateTime from, int page, int pageSize, CancellationToken ct = default);
 
