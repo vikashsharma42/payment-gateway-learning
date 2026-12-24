@@ -2,10 +2,20 @@
 @model MenuModel
 @section Scripts {
     <script src="~/js/auto-submit.js" asp-append-version="true"></script>
+    <script src="~/js/menu-tables.js" asp-append-version="true" defer></script>
 }
 @{
     ViewData["Title"] = "Manager · Menu";
     ViewData["PageCss"] = "~/css/mgr-v2.css";
+
+    // Lookups for the table views. Null-safe, because this runs before the workspace check.
+    var locationId = Model.Workspace?.Current.Id ?? 0;
+    var dishes = Model.Menu.OrderBy(i => i.MenuCategory?.Name ?? "Other").ThenBy(i => i.Name).ToList();
+    var dishName = Model.Menu.ToDictionary(i => i.Id, i => i.Name);
+    var dishCategory = Model.Menu.ToDictionary(i => i.Id, i => i.MenuCategory?.Name ?? "Other");
+    var details = Model.Details;
+    var groupById = details is null ? null : details.ModifierGroups.ToDictionary(g => g.Id);
+    var days = Enum.GetValues<DayOfWeek>();
 }
 
 <header class="mgr-head">
@@ -41,8 +51,11 @@ else
         else
         {
             <section class="mgr-panel">
+                <div class="mgr-table-tools">
+                    <input type="search" class="form-control mgr-filter" placeholder="Filter by dish or category" aria-label="Filter dishes" data-table-filter="dishes-table" />
+                </div>
                 <div class="table-responsive">
-                    <table class="table align-middle mb-0">
+                    <table class="table align-middle mb-0" id="dishes-table">
                         <thead>
                             <tr>
                                 <th scope="col">Dish</th>
@@ -63,7 +76,7 @@ else
                                 }
                                 @foreach (var item in group)
                                 {
-                                    <tr>
+                                    <tr data-row data-search="@item.Name @(item.MenuCategory?.Name ?? "Other")">
                                         <td>@item.Name</td>
                                         <td>@(item.MenuCategory?.Name ?? "Other")</td>
                                         <td class="text-end">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</td>
@@ -180,7 +193,7 @@ else
     }
     else
     {
-        @* Sizes, choices and ordering times keep their own forms, one row per dish *@
+        @* Sizes, choices and ordering times: one table row per item, each row saves on its own *@
         @if (Model.Menu.Count == 0)
         {
             <section class="mgr-empty">
@@ -191,29 +204,280 @@ else
         }
         else
         {
-            <div class="mgr-dishes">
-                @foreach (var group in Model.Menu.GroupBy(i => i.MenuCategory?.Name ?? "Other"))
-                {
-                    @foreach (var item in group)
-                    {
-                        <details class="mgr-dish">
-                            <summary class="mgr-dish-head">
-                                <span class="mgr-dish-main">
-                                    <span class="mgr-dish-name">@item.Name</span>
-                                    <span class="mgr-muted">@(item.MenuCategory?.Name ?? "Other")</span>
-                                </span>
-                                <span class="mgr-dish-side">
-                                    <span class="mgr-dish-price">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</span>
-                                    <span class="badge @(item.IsAvailable ? "text-bg-success" : "text-bg-secondary")">@(item.IsAvailable ? "Available" : "Unavailable")</span>
-                                </span>
-                            </summary>
-                            <div class="mgr-dish-body">
-                                @await Html.PartialAsync("_DishSizes", (item, Model, Model.View))
-                            </div>
-                        </details>
-                    }
-                }
-            </div>
+            @if (Model.View == "sizes")
+            {
+                <section class="mgr-panel mb-3">
+                    <h2 class="mgr-panel-title h6">Add a size</h2>
+                    <form method="post" asp-page-handler="AddVariant" class="mgr-add-row" data-submit-once>
+                        <input type="hidden" name="locationId" value="@locationId" />
+                        <select name="menuItemId" class="form-select" required aria-label="Dish">
+                            <option value="">Choose a dish</option>
+                            @foreach (var d in dishes)
+                            {
+                                <option value="@d.Id">@d.Name</option>
+                            }
+                        </select>
+                        <input name="name" class="form-control" placeholder="Size, e.g. Large" maxlength="60" required aria-label="New size name" />
+                        <input name="price" type="number" step="0.01" min="0" class="form-control" placeholder="Price (₹)" required aria-label="New size price" />
+                        <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add size</button>
+                    </form>
+                </section>
+
+                <section class="mgr-panel">
+                    <div class="mgr-table-tools">
+                        <input type="search" class="form-control mgr-filter" placeholder="Filter by dish or category" aria-label="Filter sizes" data-table-filter="sizes-table" />
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="sizes-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Dish</th>
+                                    <th scope="col">Size</th>
+                                    <th scope="col" class="text-end">Price (₹)</th>
+                                    <th scope="col">Available</th>
+                                    <th scope="col" class="text-end">Save</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in details.Variants.OrderBy(v => dishName.GetValueOrDefault(v.MenuItemId)).ThenBy(v => v.Name))
+                                {
+                                    <tr data-row data-search="@dishName.GetValueOrDefault(v.MenuItemId) @dishCategory.GetValueOrDefault(v.MenuItemId) @v.Name">
+                                        <td>
+                                            <form id="variant-@v.Id" method="post" asp-page-handler="EditVariant" class="m-0" data-submit-once>
+                                                <input type="hidden" name="locationId" value="@locationId" />
+                                                <input type="hidden" name="variantId" value="@v.Id" />
+                                                @dishName.GetValueOrDefault(v.MenuItemId)
+                                                <div class="small mgr-muted">@dishCategory.GetValueOrDefault(v.MenuItemId)</div>
+                                            </form>
+                                        </td>
+                                        <td><input form="variant-@v.Id" name="name" class="form-control form-control-sm" value="@v.Name" maxlength="60" required aria-label="Size name" /></td>
+                                        <td class="text-end"><input form="variant-@v.Id" name="price" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" value="@v.Price.Amount" required aria-label="Size price" /></td>
+                                        <td><input form="variant-@v.Id" type="checkbox" class="form-check-input" name="isAvailable" value="true" checked="@v.IsAvailable" aria-label="Available" /></td>
+                                        <td class="text-end"><button form="variant-@v.Id" class="btn btn-sm btn-outline-secondary">Save</button></td>
+                                    </tr>
+                                }
+                                @if (!details.Variants.Any())
+                                {
+                                    <tr data-empty>
+                                        <td colspan="5" class="text-center text-muted py-3">No sizes yet. Dishes without sizes use their base price.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
+
+            @if (Model.View == "choices")
+            {
+                <section class="mgr-panel mb-3">
+                    <h2 class="mgr-panel-title h6">Add a choice</h2>
+                    <form method="post" asp-page-handler="AddGroup" class="mgr-add-row" data-submit-once>
+                        <input type="hidden" name="locationId" value="@locationId" />
+                        <select name="menuItemId" class="form-select" required aria-label="Dish">
+                            <option value="">Choose a dish</option>
+                            @foreach (var d in dishes)
+                            {
+                                <option value="@d.Id">@d.Name</option>
+                            }
+                        </select>
+                        <input name="name" class="form-control" placeholder="e.g. Spice level" maxlength="60" required aria-label="New choice name" />
+                        <input name="minSelect" type="number" min="0" class="form-control" value="0" aria-label="Minimum to pick" title="Minimum to pick" />
+                        <input name="maxSelect" type="number" min="1" class="form-control" value="1" aria-label="Maximum to pick" title="Maximum to pick" />
+                        <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add choice</button>
+                    </form>
+                </section>
+
+                <section class="mgr-panel mb-3">
+                    <h2 class="mgr-panel-title h6">Choices</h2>
+                    <div class="mgr-table-tools">
+                        <input type="search" class="form-control mgr-filter" placeholder="Filter by dish or choice" aria-label="Filter choices" data-table-filter="choices-table" />
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="choices-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Dish</th>
+                                    <th scope="col">Choice</th>
+                                    <th scope="col" class="text-end">Min to pick</th>
+                                    <th scope="col" class="text-end">Max to pick</th>
+                                    <th scope="col" class="text-end">Options</th>
+                                    <th scope="col" class="text-end">Save</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var g in details.ModifierGroups.OrderBy(g => dishName.GetValueOrDefault(g.MenuItemId)).ThenBy(g => g.Name))
+                                {
+                                    <tr data-row data-search="@dishName.GetValueOrDefault(g.MenuItemId) @dishCategory.GetValueOrDefault(g.MenuItemId) @g.Name">
+                                        <td>
+                                            <form id="group-@g.Id" method="post" asp-page-handler="EditGroup" class="m-0" data-submit-once>
+                                                <input type="hidden" name="locationId" value="@locationId" />
+                                                <input type="hidden" name="groupId" value="@g.Id" />
+                                                @dishName.GetValueOrDefault(g.MenuItemId)
+                                            </form>
+                                        </td>
+                                        <td><input form="group-@g.Id" name="name" class="form-control form-control-sm" value="@g.Name" maxlength="60" required aria-label="Choice name" /></td>
+                                        <td class="text-end"><input form="group-@g.Id" name="minSelect" type="number" min="0" class="form-control form-control-sm text-end" value="@g.MinSelect" aria-label="Minimum to pick" /></td>
+                                        <td class="text-end"><input form="group-@g.Id" name="maxSelect" type="number" min="1" class="form-control form-control-sm text-end" value="@g.MaxSelect" aria-label="Maximum to pick" /></td>
+                                        <td class="text-end"><span class="badge text-bg-light">@details.ModifierOptions.Count(o => o.MenuModifierGroupId == g.Id)</span></td>
+                                        <td class="text-end"><button form="group-@g.Id" class="btn btn-sm btn-outline-secondary">Save</button></td>
+                                    </tr>
+                                }
+                                @if (!details.ModifierGroups.Any())
+                                {
+                                    <tr data-empty>
+                                        <td colspan="6" class="text-center text-muted py-3">No choices yet. Add one above, such as spice level or add-ons.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="mgr-panel">
+                    <h2 class="mgr-panel-title h6">Options</h2>
+                    <form method="post" asp-page-handler="AddOption" class="mgr-add-row mb-3" data-submit-once>
+                        <input type="hidden" name="locationId" value="@locationId" />
+                        <select name="groupId" class="form-select" required aria-label="Choice">
+                            <option value="">Choose a choice</option>
+                            @foreach (var d in dishes)
+                            {
+                                var dishGroups = details.ModifierGroups.Where(g => g.MenuItemId == d.Id).ToList();
+                                @if (dishGroups.Count > 0)
+                                {
+                                    <optgroup label="@d.Name">
+                                        @foreach (var g in dishGroups)
+                                        {
+                                            <option value="@g.Id">@g.Name</option>
+                                        }
+                                    </optgroup>
+                                }
+                            }
+                        </select>
+                        <input name="name" class="form-control" placeholder="Option, e.g. Extra cheese" maxlength="60" required aria-label="New option name" />
+                        <input name="price" type="number" step="0.01" min="0" class="form-control" placeholder="Extra ₹" required aria-label="New option price" />
+                        <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add option</button>
+                    </form>
+                    <div class="mgr-table-tools">
+                        <input type="search" class="form-control mgr-filter" placeholder="Filter by dish, choice or option" aria-label="Filter options" data-table-filter="options-table" />
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="options-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Dish</th>
+                                    <th scope="col">Choice</th>
+                                    <th scope="col">Option</th>
+                                    <th scope="col" class="text-end">Extra (₹)</th>
+                                    <th scope="col" class="text-end">Save</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var o in details.ModifierOptions.OrderBy(o => dishName.GetValueOrDefault(groupById[o.MenuModifierGroupId].MenuItemId)).ThenBy(o => o.Name))
+                                {
+                                    var parent = groupById[o.MenuModifierGroupId];
+                                    <tr data-row data-search="@dishName.GetValueOrDefault(parent.MenuItemId) @parent.Name @o.Name">
+                                        <td>
+                                            <form id="option-@o.Id" method="post" asp-page-handler="EditOption" class="m-0" data-submit-once>
+                                                <input type="hidden" name="locationId" value="@locationId" />
+                                                <input type="hidden" name="optionId" value="@o.Id" />
+                                                @dishName.GetValueOrDefault(parent.MenuItemId)
+                                            </form>
+                                        </td>
+                                        <td>@parent.Name</td>
+                                        <td><input form="option-@o.Id" name="name" class="form-control form-control-sm" value="@o.Name" maxlength="60" required aria-label="Option name" /></td>
+                                        <td class="text-end"><input form="option-@o.Id" name="price" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" value="@o.Price.Amount" required aria-label="Option extra price" /></td>
+                                        <td class="text-end"><button form="option-@o.Id" class="btn btn-sm btn-outline-secondary">Save</button></td>
+                                    </tr>
+                                }
+                                @if (!details.ModifierOptions.Any())
+                                {
+                                    <tr data-empty>
+                                        <td colspan="5" class="text-center text-muted py-3">No options yet. Add an option to a choice above.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
+
+            @if (Model.View == "times")
+            {
+                <section class="mgr-panel mb-3">
+                    <h2 class="mgr-panel-title h6">Add an ordering time</h2>
+                    <p class="mgr-muted small mb-2">Leave a dish with no times to allow ordering at any time.</p>
+                    <form method="post" asp-page-handler="AddWindow" class="mgr-add-row" data-submit-once>
+                        <input type="hidden" name="locationId" value="@locationId" />
+                        <select name="menuItemId" class="form-select" required aria-label="Dish">
+                            <option value="">Choose a dish</option>
+                            @foreach (var d in dishes)
+                            {
+                                <option value="@d.Id">@d.Name</option>
+                            }
+                        </select>
+                        <select name="day" class="form-select" aria-label="New time day">
+                            @foreach (var d in days)
+                            {
+                                <option value="@((int)d)">@d</option>
+                            }
+                        </select>
+                        <input name="startTime" type="time" class="form-control" value="11:00" required aria-label="New start" />
+                        <input name="endTime" type="time" class="form-control" value="22:00" required aria-label="New end" />
+                        <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add time</button>
+                    </form>
+                </section>
+
+                <section class="mgr-panel">
+                    <div class="mgr-table-tools">
+                        <input type="search" class="form-control mgr-filter" placeholder="Filter by dish or category" aria-label="Filter times" data-table-filter="times-table" />
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="times-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Dish</th>
+                                    <th scope="col">Day</th>
+                                    <th scope="col">Start</th>
+                                    <th scope="col">End</th>
+                                    <th scope="col" class="text-end">Save</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var w in details.Availability.OrderBy(w => dishName.GetValueOrDefault(w.MenuItemId)).ThenBy(w => w.Day).ThenBy(w => w.StartTime))
+                                {
+                                    <tr data-row data-search="@dishName.GetValueOrDefault(w.MenuItemId) @dishCategory.GetValueOrDefault(w.MenuItemId)">
+                                        <td>
+                                            <form id="window-@w.Id" method="post" asp-page-handler="EditWindow" class="m-0" data-submit-once>
+                                                <input type="hidden" name="locationId" value="@locationId" />
+                                                <input type="hidden" name="windowId" value="@w.Id" />
+                                                @dishName.GetValueOrDefault(w.MenuItemId)
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <select form="window-@w.Id" name="day" class="form-select form-select-sm" aria-label="Day">
+                                                @foreach (var d in days)
+                                                {
+                                                    <option value="@((int)d)" selected="@(d == w.Day)">@d</option>
+                                                }
+                                            </select>
+                                        </td>
+                                        <td><input form="window-@w.Id" name="startTime" type="time" class="form-control form-control-sm" value="@w.StartTime.ToString("HH:mm")" required aria-label="Start" /></td>
+                                        <td><input form="window-@w.Id" name="endTime" type="time" class="form-control form-control-sm" value="@w.EndTime.ToString("HH:mm")" required aria-label="End" /></td>
+                                        <td class="text-end"><button form="window-@w.Id" class="btn btn-sm btn-outline-secondary">Save</button></td>
+                                    </tr>
+                                }
+                                @if (!details.Availability.Any())
+                                {
+                                    <tr data-empty>
+                                        <td colspan="5" class="text-center text-muted py-3">No ordering times. Every dish can be ordered at any time.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
         }
     }
 }

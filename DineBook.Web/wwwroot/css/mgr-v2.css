@@ -222,3 +222,15 @@
 
 /* Booking settings: save bar stays in view at the bottom of the section */
 .mgr-savebar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; padding: 0.9rem 0 0; border-top: 1px solid rgba(184, 91, 63, 0.18); background: #fffaf7; }
+
+/* Menu tables: filter box and add-row forms */
+.mgr-table-tools { margin-bottom: .75rem; }
+.mgr-filter { max-width: 320px; }
+.mgr-add-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: .5rem;
+    align-items: center;
+}
+.mgr-add-row .btn { white-space: nowrap; }
+.mgr-panel .table td, .mgr-panel .table th { vertical-align: middle; }
