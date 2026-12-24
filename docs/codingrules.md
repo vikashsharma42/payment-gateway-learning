@@ -28,7 +28,7 @@ Settings come from `.editorconfig` and `DineBook.Web.csproj`; the rest are conve
 - Every handler is `async Task` and takes a `CancellationToken`. Today's one exception is the synchronous `IActionResult OnGet()` in `Admin/Login.cshtml.cs`. A handler that only redirects returns `Task.FromResult`.
 - Business rules: a `DomainException` that a POST handler does not catch is shown by `DomainErrorPageFilter` as a toast, and the page redirects to itself (Post/Redirect/Get). Do not write `catch (DomainException) { ToastError(...) }` for that. Catch `DomainException` in a handler only when the page must show something else: the form again with the typed values (`Page()`), field errors, or a reload of the data.
 - Do not catch exceptions just to log them: `GlobalExceptionHandler` logs every unhandled exception once. Catch only where the code can recover, must roll back a transaction, retry, clean up, or translate an exception into a domain message (for example a unique-key violation).
-- Pages inherit `AppPageModel` (manager pages `ManagerPageModel`). Exceptions today: `Payments/Webhook`, `Admin/Logout` and `Error` derive from `PageModel`.
+- Pages inherit `AppPageModel` (manager pages in `Pages/Staff/` use `ManagerPageModel`). Exceptions today: `Payments/Webhook`, `Admin/Logout` and `Error` derive from `PageModel`.
 - Read-only queries use `AsNoTracking()`. Load relations with `Include`/`ThenInclude`, add `AsSplitQuery()` when there are two or more collections, and project with `Select` what the page uses (see agents.md, Data access rules).
 - No inline scripts (CSP). Put JavaScript in `wwwroot/js`. Styles go in `wwwroot/css/site.css`.
 - No raw SQL built from input, no `Html.Raw`, no secrets in the repository.
@@ -37,7 +37,7 @@ Settings come from `.editorconfig` and `DineBook.Web.csproj`; the rest are conve
 - Entities have public constructors that validate their own values (never a foreign key), private setters, a private parameterless constructor for EF, `virtual` navigation properties next to each foreign key, and private lists exposed as `IReadOnlyCollection`.
 - A new service goes in `Application/Services` with its interface in `Services/Interface`, and is registered in `AddDineBookApplication()`.
 
-Example page handler (real code, `Pages/Manager/Menu.cshtml.cs`): a rule failure becomes a toast, then the page redirects. Dishes are not deleted; managers mark them unavailable.
+Example page handler (real code, `Pages/Staff/Menu.cshtml.cs`): a rule failure becomes a toast, then the page redirects. Dishes are not deleted; managers mark them unavailable.
 ```csharp
 public Task<IActionResult> OnPostAvailabilityAsync(long locationId, long menuItemId, bool available, CancellationToken ct)
 {

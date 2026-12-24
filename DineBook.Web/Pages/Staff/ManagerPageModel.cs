@@ -8,7 +8,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Manager
+namespace DineBook.Web.Pages.Staff
 {
     // Shared by the manager pages. The restaurant always comes from the signed-in account,
     // so a manager can only change the restaurant they are assigned to.
@@ -28,11 +28,9 @@ namespace DineBook.Web.Pages.Manager
         // The manager's restaurant with its locations. Null when the account has no restaurant.
         public StaffWorkspace Workspace { get; protected set; }
 
-        protected long? CookieLocationId() =>
-            long.TryParse(Request.Cookies[DineBook.Web.Pages.Staff.DashboardModel.LocationCookie], out var id) ? id : null;
-
-        protected async Task LoadWorkspaceAsync(long? locationId, CancellationToken ct) =>
-            Workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, locationId ?? CookieLocationId(), ct);
+        // The account's own location. Staff and managers work at one location, so no location is passed.
+        protected async Task LoadWorkspaceAsync(CancellationToken ct) =>
+            Workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
 
         // Route values kept when an action redirects back to the same page (the page number, for example)
         protected virtual object ReturnRoute => null;
@@ -56,7 +54,7 @@ namespace DineBook.Web.Pages.Manager
         {
             try
             {
-                var workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, CookieLocationId(), ct)
+                var workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
                     ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
 
                 await action(workspace);

@@ -249,3 +249,65 @@
 @media (prefers-reduced-motion: reduce) {
   .st-hero, .st-kpi-link { animation: none; transition: none; }
 }
+
+/* Dashboard redesign: role badge, grouped shortcuts beside the chart, location card (manager and staff share it) */
+.st-dash-role {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.st-dash-role--manager { background: #f6e3d9; color: #8a3b22; }
+.st-dash-role--staff { background: #e4efe6; color: #2f5d3a; }
+.st-dash-date { font-size: 0.9rem; color: var(--muted); }
+.st-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+.st-dash-side { display: grid; gap: 16px; min-width: 0; }
+.st-dash-actions {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 16px;
+  display: grid;
+  gap: 8px;
+}
+.st-dash-actions .st-card-title { margin: 0 4px 4px; }
+.st-dash-action {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 12px);
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.st-dash-action svg { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: #f6efe9; color: #8a3b22; box-sizing: border-box; }
+.st-dash-action strong { display: block; font-size: 0.95rem; line-height: 1.2; }
+.st-dash-action small { display: block; color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
+.st-dash-action:hover { background: #fbf7f3; border-color: var(--line); }
+.st-dash-action:focus-visible { outline: 3px solid var(--brand, #cf3f1d); outline-offset: 2px; }
+.st-dash-location { margin: 0; }
+@media (max-width: 1100px) {
+  .st-dash-grid { grid-template-columns: 1fr; }
+  .st-dash-side { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .st-dash-side { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-dash-action { transition: none; }
+}

@@ -1,4 +1,4 @@
-@page
+@page "{slug}/{locationSlug}/bookings"
 @model ReservationsModel
 @{
     ViewData["Title"] = "Staff · Bookings";
@@ -74,6 +74,21 @@ else
                         <td data-label="Status"><span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span></td>
                         <td class="ops-actions">
                             <div class="ops-actions-row">
+                                @if (User.IsInRole("Manager") && booking.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation)
+                                {
+                                    <form method="post" asp-page-handler="ConfirmParty" data-submit-once>
+                                        <input type="hidden" name="reservationId" value="@booking.Id" />
+                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
+                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
+                                        <button class="btn btn-sm btn-brand">Confirm party</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="DeclineParty" data-submit-once>
+                                        <input type="hidden" name="reservationId" value="@booking.Id" />
+                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
+                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
+                                        <button class="btn btn-sm btn-outline-danger">Decline</button>
+                                    </form>
+                                }
                                 @if (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed)
                                 {
                                     <form method="post" asp-page-handler="Seat" data-submit-once>

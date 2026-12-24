@@ -1,4 +1,4 @@
-@page
+@page "{slug}/{locationSlug}/manage/tables"
 @model TablesModel
 @using System.Linq
 @{
@@ -21,15 +21,6 @@
 }
 else
 {
-    <nav aria-label="Locations" class="mgr-tabs">
-        @foreach (var location in Model.Workspace.Locations)
-        {
-            <a class="mgr-tab @(location.Id == Model.Workspace.Current.Id ? "is-active" : "")"
-               asp-page="/Manager/Tables" asp-route-locationId="@location.Id"
-               aria-current="@(location.Id == Model.Workspace.Current.Id ? "page" : null)">@location.Name</a>
-        }
-    </nav>
-
     <section class="mgr-panel" aria-labelledby="tables-title">
         <h2 id="tables-title" class="mgr-panel-title">Tables at @Model.Workspace.Current.Name</h2>
 

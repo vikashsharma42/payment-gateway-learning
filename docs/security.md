@@ -64,16 +64,15 @@
 
 ## Authorization and permissions
 
-- Manager pages take the restaurant from the signed-in account. The staff location is checked on every request.
-- The dashboard at `/{slug}/{locationSlug}/dashboard` loads only the signed-in account's own restaurant and location. A different slug in the address redirects to the account's own address; no other location's data is loaded.
+- Staff and manager pages take the restaurant and location from the signed-in account. The location is checked on every request.
+- The dashboard at `/{slug}/{locationSlug}` loads only the signed-in account's own restaurant and location. A different slug in the address redirects to the account's own address; no other location's data is loaded.
 - `AdminAccountSeeder` creates the first admin when none exists and never changes an existing one. It does nothing (only a log warning) when `Admin:Email` or `Admin:Password` is blank, or when `Admin:Email` already belongs to a non-admin account.
 - Admin refunds store the refund id first, so a retry is safe. The order status is not changed.
 
 | Area | Who | Enforced by |
 |------|-----|-------------|
 | `/Admin/...` (except login, logout) | Admin | Folder policy `AdminOnly` |
-| `/Manager/...` | Manager | Folder policy `ManagerOnly`, `ManagerPageModel` |
-| `/Staff/...` | Staff, Manager | Folder policy `StaffArea`, plus `[Authorize(Roles = "Staff,Manager")]` on each staff page |
+| `/Staff/...` (pages moved here from `/Manager/...`; the manager pages use `ManagerPageModel`) | Staff, Manager | Folder policy `StaffArea`, plus `[Authorize(Roles = "Staff,Manager")]` on each page; manager-only pages also require `Manager` | 
 | `/Customer/...` | Customer | Folder policy `CustomerOnly` |
 | `/{slug}/...` customer pages | Customer of that restaurant | Checks inside the page (`IsCustomerOf`, ownership) |
 | `/{slug}/{locationSlug}/Checkout/{id}` | Signed-in user who owns the booking | `[Authorize]` on the page, then an ownership check (another account's order is 404) |

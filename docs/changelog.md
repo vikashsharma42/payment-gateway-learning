@@ -2,6 +2,52 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Dead code removed (2026-12-24)
+
+- **Deleted (confirmed by the developer, 2026-12-24):** `DineBook.Web/Models/LocationSwitchDto.cs`, `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs`, `DineBook.Web/Pages/Staff/Index.cshtml` and `DineBook.Web/Pages/Staff/Index.cshtml.cs`. Nothing referenced them. The `/Staff` and `/Staff/Dashboard` addresses no longer have a page; `/Staff` is covered by the folder authorization rule in `Startup.cs`.
+- **Built:** No. The .NET SDK is not installed here, so the removal is unverified. Check with a build before shipping.
+- **Open:** the older entries above that say these files are "kept" are out of date.
+
+## Critical bug audit and hold expiry job (2026-12-24)
+
+- **Built:** No. The .NET SDK is not installed here (`dotnet` not found), and it is now before the 19:00 IST cut-off, so a build is still owed. **Tested:** No. Verified by reading the code only.
+- **Audit (Restaurant Reservation System checklist, the 10 "Recommended priority tests"):** already handled in code, not yet tested:
+  - two customers book the last table: restaurant lock, then table picked inside it (`ReservationService.CreateAsync`)
+  - payment succeeds, browser closed: webhook marks paid; `PaymentReconcileService` reconciles
+  - same webhook twice: conditional claim in `MarkPaidAsync`; a repeat only re-confirms the booking
+  - payment after the hold expires: `DecideDepositAsync` refunds when the table was given away
+  - double-click on Book: `ClientRequestId` returns the booking already made, under the restaurant lock
+  - advance deducted twice: advance is recalculated from the held deposit and applied once per order (`BuildBill`, `AllocateAdvance`)
+  - database fails after payment: webhook is rejected with an error, so Cashfree sends it again
+  - another customer's booking: lookups are limited to the signed-in customer's own bookings
+- **Gap fixed (bugs 26 and 62):** a pending booking whose deposit window closed was never released. Added `IReservationService.ReleaseExpiredDepositHoldsAsync` (implemented in `ReservationService`, with a private `ReleaseOneExpiredHoldAsync`): it takes the restaurant lock, checks the booking is still `PendingPayment` and its window closed, then calls `ReleaseUnpaid()`. Added `DineBook.Web/Infrastructure/ReservationHoldExpiryService.cs` (runs every minute) and registered it in `Startup.cs`. A deposit paid after release is refunded by `DecideDepositAsync`.
+- **Open (needs a business decision):** bug 35, excess advance (food bill lower than the advance). The leftover is calculated; no policy says whether it is refunded, kept as credit or forfeited.
+- **Open (not verified):** bug 36, refund amount on cancel after paying the advance. The cancel rules exist; the refund amount is not checked against the cancellation policy.
+- **Customer-facing note:** a customer whose window closes while the Cashfree page is open will still be able to pay; the payment is refunded. The booking page should say so. Not changed.
+- **Schema:** none.
+
+## Dashboard layout for staff and managers (2026-12-24)
+
+- **Built:** No. The .NET SDK is not installed in this environment (`dotnet` not found), so `dotnet build` could not run. Time was 08:58 IST, before the 19:00 cut-off, so a build is still owed. Tested: No. Verified by reading the Razor and CSS only.
+- **Changed:** `DineBook.Web/Pages/Dashboard.cshtml`: the header shows a role badge (Manager or Staff) and today's date. The four figures stay the same. A two-column layout puts the orders chart beside a Shortcuts panel and the location card. Shortcuts are grouped: Bookings, Orders and Restaurant details for everyone; Tables and Menu for managers only. Each shortcut has a one-line description.
+- **Changed:** `DineBook.Web/wwwroot/css/staff-v2.css`: new `st-dash-*` rules (role badge, grid, shortcut list). Collapses to one column at 1100px and below; reduced-motion respected.
+- **Not changed:** the page model and the data it loads. No new queries.
+- **Open:** the greeting and date use the server clock, not the restaurant's time zone. Checked on desktop and mobile widths: not yet.
+- **Schema:** none.
+
+## Staff and managers: one address per location, one folder (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only. Pages and routes below are not yet checked in a browser.
+- **Changed (addresses):** staff and managers work at `https://localhost:7080/{restaurant}/{location}`. That is the dashboard. Other pages sit under it: `/{restaurant}/{location}/bookings`, `/orders`, `/details`, `/manage/tables` and `/manage/menu` (the menu is `manage/menu` because `/{restaurant}/{location}/menu` is the customer menu). The old `/{restaurant}/{location}/dashboard` address still works.
+- **Changed (customers):** the public location page moved to `/{restaurant}/{location}/info`. Customers who open `/{restaurant}/{location}` are sent there. Links that were generated from the page name update on their own, but any address typed or bookmarked as `/{restaurant}/{location}` now lands on the sign-in or the info page.
+- **Changed (sign-in):** staff and managers land on `/{restaurant}/{location}` after sign-in (`AppPageModel.RedirectAfterSignIn` uses the dashboard page, which now has that address).
+- **Changed (roles):** the `Pages/Manager` folder is deleted. Its menu, tables and the shared base class moved to `Pages/Staff`. Managers and staff now use the same bookings and orders pages. Only managers see the party confirm and decline buttons (checked again in the handler, not just the page). The menu and tables pages are gated by the `Manager` role on their base class. The `ManagerOnly` policy is removed.
+- **Changed (location):** staff and managers see only their assigned location. The location switcher is removed: the `Switch` handler and form in `Pages/Staff/Index` and `Pages/Staff/Dashboard`, and the location cookie reads on the staff pages. The menu and tables pages no longer show a location list. `LocationSwitchDto` is no longer used (file kept; see open items).
+- **Changed (old addresses):** `/Staff` (the old location page) now redirects to the dashboard. `/Staff/Dashboard` and `/Manager/Dashboard` have no page. `/Manager/Reservations`, `/Manager/Orders`, `/Manager/Menu`, `/Manager/Tables` and `/Manager/Locations` no longer exist (`Locations` never had a page).
+- **Changed (docs):** `docs/api.md`, `docs/security.md`, `docs/testing.md`, `docs/projectstructure.md`, `docs/codingrules.md` use the new addresses.
+- **Open:** `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Staff/Index.cshtml` are not used by any route now (kept). `Models/LocationSwitchDto.cs` is unused (kept until confirmed). `docs/testing.md` still names the old "Manager > Locations" menu item in one row. Hard-coded links in views were not all checked; see the test list.
+- **Schema:** none.
+
 ## Build fixes for the dashboard change (2026-12-23)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

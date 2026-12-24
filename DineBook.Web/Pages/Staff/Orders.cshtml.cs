@@ -39,7 +39,7 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct);
+            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
             if (Workspace is not null)
                 IncomingOrders = await _work.GetOrdersPageAsync(Workspace.Restaurant.Id, Workspace.Current.Id, Query.Page, Query.PageSize, ct);
 
@@ -55,7 +55,7 @@ namespace DineBook.Web.Pages.Staff
         // Checks the order is at this location, runs the action, then shows the result
         private async Task<IActionResult> ActAsync(long orderId, Func<long, Task> action, string success, CancellationToken ct)
         {
-            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct)
+            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
                 ?? throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
 
             await _work.EnsureOrderAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, orderId, ct);
@@ -64,8 +64,5 @@ namespace DineBook.Web.Pages.Staff
 
             return RedirectToPage(new { Query.Page, Query.PageSize });
         }
-
-        private long? ReadCookieLocationId() =>
-            long.TryParse(Request.Cookies[DashboardModel.LocationCookie], out var id) ? id : null;
     }
 }

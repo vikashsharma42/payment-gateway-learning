@@ -8,7 +8,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Manager
+namespace DineBook.Web.Pages.Staff
 {
     // Dishes and their categories, prices, descriptions, photos and availability
     public class MenuModel : ManagerPageModel
@@ -34,11 +34,11 @@ namespace DineBook.Web.Pages.Manager
         // Which part of the menu the page shows: dishes (default), categories, sizes, choices or times
         public string View { get; private set; } = "dishes";
 
-        public async Task<IActionResult> OnGetAsync(long? locationId, string view, CancellationToken ct)
+        public async Task<IActionResult> OnGetAsync(string view, CancellationToken ct)
         {
             View = view is "categories" or "sizes" or "choices" or "times" ? view : "dishes";
 
-            await LoadWorkspaceAsync(locationId, ct);
+            await LoadWorkspaceAsync(ct);
             if (Workspace is not null)
             {
                 Menu = await Admin.GetMenuAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);

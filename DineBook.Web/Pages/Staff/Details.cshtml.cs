@@ -19,13 +19,12 @@ namespace DineBook.Web.Pages.Staff
             _staffLocations = staffLocations;
         }
 
-        // The restaurant and the assigned location (the one chosen on the dashboard). Null when not assigned.
+        // The restaurant and the assigned location. Null when not assigned.
         public StaffWorkspace Workspace { get; private set; }
 
         public async Task OnGetAsync(CancellationToken ct)
         {
-            long? locationId = long.TryParse(Request.Cookies[DashboardModel.LocationCookie], out var id) ? id : null;
-            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, locationId, ct);
+            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
         }
     }
 }

@@ -1,4 +1,4 @@
-@page "{slug}/{locationSlug}/dashboard"
+@page "{slug}/{locationSlug}"
 @model DashboardModel
 @using System.Globalization
 @{
@@ -7,8 +7,10 @@
     var hour = DateTime.Now.Hour;
     var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
     var firstName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "there").Split(' ')[0];
-    var bookingsPage = Model.IsManager ? "/Manager/Reservations" : "/Staff/Reservations";
-    var ordersPage = Model.IsManager ? "/Manager/Orders" : "/Staff/Orders";
+    var roleLabel = Model.IsManager ? "Manager" : "Staff";
+    var today = DateTime.Now.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture);
+    var bookingsPage = "/Staff/Reservations";
+    var ordersPage = "/Staff/Orders";
 }
 
 @if (Model.Workspace is null)
@@ -27,11 +29,14 @@ else
         <div class="st-hero-text">
             <p class="st-kicker">@ws.Restaurant.Name · @ws.Current.Name</p>
             <h1 id="dash-welcome" class="st-title">@greeting, @firstName</h1>
-            <p class="st-muted mb-0">Here is what needs your attention at this location today.</p>
+            <p class="st-muted mb-0">
+                <span class="st-dash-role st-dash-role--@(Model.IsManager ? "manager" : "staff")">@roleLabel</span>
+                <span class="st-dash-date">@today</span>
+            </p>
         </div>
     </section>
 
-    <section class="dbk-kpis" aria-label="Key figures">
+    <section class="dbk-kpis" aria-label="Key figures for today">
         <a class="dbk-kpi dbk-kpi--amber st-kpi-link" asp-page="@bookingsPage">
             <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
             <div><p class="dbk-kpi-value">@Model.TodayBookingCount</p><p class="dbk-kpi-label">Bookings today</p></div>
@@ -48,43 +53,60 @@ else
         {
             <article class="dbk-kpi dbk-kpi--sand">
                 <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("menu", 22)</span>
-                <div><p class="dbk-kpi-value">@Model.DishCount</p><p class="dbk-kpi-label">Dishes at @ws.Current.Name</p></div>
+                <div><p class="dbk-kpi-value">@Model.DishCount</p><p class="dbk-kpi-label">Dishes on the menu</p></div>
             </article>
         }
     </section>
 
-    <section class="st-panel st-panel--chart" aria-labelledby="orders-chart-heading">
-        <header class="st-panel-head">
-            <h2 id="orders-chart-heading" class="st-card-title">Orders trend</h2>
-            <p class="st-muted st-note">Orders placed at @ws.Current.Name</p>
-        </header>
-        @await Html.PartialAsync("_OrderChartPanel", new DineBook.Web.Infrastructure.OrderChartPanel(Model.Chart, "dashboard-orders-chart", "Orders placed at " + ws.Current.Name))
-    </section>
+    <div class="st-dash-grid">
+        <section class="st-panel st-panel--chart st-dash-chart" aria-labelledby="orders-chart-heading">
+            <header class="st-panel-head">
+                <h2 id="orders-chart-heading" class="st-card-title">Orders trend</h2>
+                <p class="st-muted st-note">Orders placed at @ws.Current.Name</p>
+            </header>
+            @await Html.PartialAsync("_OrderChartPanel", new DineBook.Web.Infrastructure.OrderChartPanel(Model.Chart, "dashboard-orders-chart", "Orders placed at " + ws.Current.Name))
+        </section>
 
-    <nav class="dbk-quick" aria-label="Quick actions">
-        <a class="dbk-quick-tile" asp-page="@bookingsPage">@Icons.Svg("calendar", 20)<span>Bookings</span></a>
-        <a class="dbk-quick-tile" asp-page="@ordersPage">@Icons.Svg("orders", 20)<span>Orders and payments</span></a>
-        @if (Model.IsManager)
-        {
-            <a class="dbk-quick-tile" asp-page="/Manager/Tables">@Icons.Svg("tables", 20)<span>Tables</span></a>
-            <a class="dbk-quick-tile" asp-page="/Manager/Menu">@Icons.Svg("menu", 20)<span>Menu</span></a>
-        }
-        else
-        {
-            <a class="dbk-quick-tile" asp-page="/Staff/Details">@Icons.Svg("store", 20)<span>Restaurant details</span></a>
-        }
-    </nav>
+        <aside class="st-dash-side" aria-label="Shortcuts and location">
+            <nav class="st-dash-actions" aria-labelledby="quick-heading">
+                <h2 id="quick-heading" class="st-card-title">Shortcuts</h2>
+                <a class="st-dash-action" asp-page="@bookingsPage">
+                    @Icons.Svg("calendar", 18)
+                    <span><strong>Bookings</strong><small>Seat, complete or mark no-show</small></span>
+                </a>
+                <a class="st-dash-action" asp-page="@ordersPage">
+                    @Icons.Svg("orders", 18)
+                    <span><strong>Orders and payments</strong><small>Serve or cancel food orders</small></span>
+                </a>
+                @if (Model.IsManager)
+                {
+                    <a class="st-dash-action" asp-page="/Staff/Tables">
+                        @Icons.Svg("tables", 18)
+                        <span><strong>Tables</strong><small>Seats, private rooms, booking rules</small></span>
+                    </a>
+                    <a class="st-dash-action" asp-page="/Staff/Menu">
+                        @Icons.Svg("menu", 18)
+                        <span><strong>Menu</strong><small>Dishes, sizes, choices, ordering times</small></span>
+                    </a>
+                }
+                <a class="st-dash-action" asp-page="/Staff/Details">
+                    @Icons.Svg("store", 18)
+                    <span><strong>Restaurant details</strong><small>Read only for @roleLabel.ToLowerInvariant()</small></span>
+                </a>
+            </nav>
 
-    <section class="st-card" aria-labelledby="address-heading">
-        <h2 id="address-heading" class="st-card-title">@ws.Current.Name</h2>
-        <address class="st-address">
-            @ws.Current.Address.Street<br />
-            @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
-            @ws.Current.Address.Country
-        </address>
-        @if (!string.IsNullOrEmpty(ws.Current.Phone))
-        {
-            <p class="st-phone">☎ @ws.Current.Phone</p>
-        }
-    </section>
+            <section class="st-card st-dash-location" aria-labelledby="address-heading">
+                <h2 id="address-heading" class="st-card-title">@ws.Current.Name</h2>
+                <address class="st-address">
+                    @ws.Current.Address.Street<br />
+                    @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
+                    @ws.Current.Address.Country
+                </address>
+                @if (!string.IsNullOrEmpty(ws.Current.Phone))
+                {
+                    <p class="st-phone">☎ @ws.Current.Phone</p>
+                }
+            </section>
+        </aside>
+    </div>
 }

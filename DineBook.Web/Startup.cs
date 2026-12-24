@@ -53,6 +53,7 @@ namespace DineBook.Web
             services.AddHostedService<SecurityLogCleanupService>();
             services.AddHostedService<RefundRetryService>();
             services.AddHostedService<PaymentReconcileService>();
+            services.AddHostedService<ReservationHoldExpiryService>();
             services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
@@ -64,7 +65,9 @@ namespace DineBook.Web
                 // Each dashboard is limited to its own role. Restaurant scope is checked on each page.
                 options.Conventions.AuthorizeFolder("/Customer", "CustomerOnly");
                 options.Conventions.AuthorizeFolder("/Staff", "StaffArea");
-                options.Conventions.AuthorizeFolder("/Manager", "ManagerOnly");
+
+                // Staff and managers: /{restaurant}/{location} is the dashboard; the old dashboard address still works
+                options.Conventions.AddPageRoute("/Dashboard", "{slug}/{locationSlug}/dashboard");
             }).AddMvcOptions(options =>
             {
                 // Convert unhandled DomainException on POST into a toast and redirect.
@@ -176,7 +179,6 @@ namespace DineBook.Web
 
                 // Staff work the floor and managers can do the same, so both may open the staff pages
                 options.AddPolicy("StaffArea", policy => policy.RequireRole(nameof(UserRole.Staff), nameof(UserRole.Manager)));
-                options.AddPolicy("ManagerOnly", policy => policy.RequireRole(nameof(UserRole.Manager)));
             });
 
             // Rate limits. Only POST requests are counted; reads are never limited.

@@ -11,9 +11,8 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages
 {
-    // One dashboard for staff and managers, at /{restaurant}/{location}/dashboard.
-    // Each account works at one location, so the figures are for that location. A manager also sees the menu count.
-    [Authorize(Roles = nameof(UserRole.Staff) + "," + nameof(UserRole.Manager))]
+    // One page for staff and managers at /{restaurant}/{location}. Each account works at one location, so the figures are for that location.
+    // A manager also sees the menu count. Anyone else who opens the address sees the restaurant's public location page.
     public class DashboardModel : AppPageModel
     {
         private readonly IStaffLocationService _staffLocations;
@@ -51,6 +50,9 @@ namespace DineBook.Web.Pages
 
         public async Task<IActionResult> OnGetAsync(string slug, string locationSlug, CancellationToken ct)
         {
+            if (!User.IsInRole(nameof(UserRole.Staff)) && !User.IsInRole(nameof(UserRole.Manager)))
+                return RedirectToPage("/Restaurants/Location", new { slug, locationSlug });
+
             Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
 
             // No restaurant or no open location assigned: the page explains that

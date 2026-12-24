@@ -1,4 +1,4 @@
-﻿@page
+@page "{slug}/{locationSlug}/manage/menu"
 @model MenuModel
 @{
     ViewData["Title"] = "Manager · Menu";
@@ -8,7 +8,7 @@
 <header class="mgr-head">
     <p class="mgr-kicker">Manager · Setup</p>
     <h1 class="mgr-title">Menu</h1>
-    <p class="mgr-sub">@(Model.View switch { "categories" => "Dishes grouped by category.", "sizes" => "Sizes for each dish.", "choices" => "Choices and options for each dish.", "times" => "When each dish can be ordered.", _ => "Each location has its own menu. Select a location, then add or change its dishes." })</p>
+    <p class="mgr-sub">@(Model.View switch { "categories" => "Dishes grouped by category.", "sizes" => "Sizes for each dish.", "choices" => "Choices and options for each dish.", "times" => "When each dish can be ordered.", _ => "Add or change the dishes on this location's menu." })</p>
 </header>
 
 @if (Model.Workspace is null)
@@ -20,15 +20,6 @@
 }
 else
 {
-    <nav aria-label="Locations" class="mgr-tabs">
-        @foreach (var location in Model.Workspace.Locations)
-        {
-            <a class="mgr-tab @(location.Id == Model.Workspace.Current.Id ? "is-active" : "")"
-               asp-page="/Manager/Menu" asp-route-locationId="@location.Id"
-               aria-current="@(location.Id == Model.Workspace.Current.Id ? "page" : null)">@location.Name</a>
-        }
-    </nav>
-
     @if (Model.View is "dishes" or "categories")
     {
     <section class="mgr-panel" aria-labelledby="add-dish">

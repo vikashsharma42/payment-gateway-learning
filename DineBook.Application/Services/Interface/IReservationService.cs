@@ -44,6 +44,9 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Signed-in customer cancels their own booking up to the cutoff. The booking must belong to this account.</summary>
         Task<Reservation> CancelOwnBookingAsync(long customerId, string code, CancellationToken ct = default);
 
+        /// <summary>Releases bookings still waiting for their deposit after the deposit window has closed. Returns how many were released.</summary>
+        Task<int> ReleaseExpiredDepositHoldsAsync(CancellationToken ct = default);
+
         /// <summary>Signed-in customer changes the party size and/or special requests of their own booking, up to the cutoff.</summary>
         Task<Reservation> UpdateOwnBookingAsync(long customerId, string code, int guests, string specialRequests, CancellationToken ct = default);
 

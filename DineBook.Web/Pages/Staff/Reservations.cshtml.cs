@@ -40,7 +40,7 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct);
+            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
             if (Workspace is not null)
             {
                 var today = _reservations.LocalNow().Date;
@@ -59,10 +59,17 @@ namespace DineBook.Web.Pages.Staff
         public Task<IActionResult> OnPostNoShowAsync(long reservationId, CancellationToken ct) =>
             ActAsync(reservationId, restaurantId => _reservations.MarkNoShowAsync(restaurantId, reservationId, ct), "Marked as no-show.", ct);
 
+        // Managers only: a party that asked for confirmation at this location
+        public Task<IActionResult> OnPostConfirmPartyAsync(long reservationId, CancellationToken ct) =>
+            ManagerActAsync(reservationId, restaurantId => _reservations.ConfirmPartyRequestAsync(restaurantId, reservationId, ct), "Party confirmed. The guest has been emailed.", ct);
+
+        public Task<IActionResult> OnPostDeclinePartyAsync(long reservationId, CancellationToken ct) =>
+            ManagerActAsync(reservationId, restaurantId => _reservations.DeclinePartyRequestAsync(restaurantId, reservationId, ct), "Party declined. Its tables are released.", ct);
+
         // Checks the booking is at this location, runs the action, then shows the result
         private async Task<IActionResult> ActAsync(long reservationId, Func<long, Task> action, string success, CancellationToken ct)
         {
-            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, ReadCookieLocationId(), ct)
+            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
                 ?? throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
 
             await _work.EnsureReservationAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, reservationId, ct);
@@ -72,7 +79,13 @@ namespace DineBook.Web.Pages.Staff
             return RedirectToPage(new { Query.Page, Query.PageSize });
         }
 
-        private long? ReadCookieLocationId() =>
-            long.TryParse(Request.Cookies[DashboardModel.LocationCookie], out var id) ? id : null;
+        // Same check as ActAsync, for changes only a manager may make
+        private async Task<IActionResult> ManagerActAsync(long reservationId, Func<long, Task> action, string success, CancellationToken ct)
+        {
+            if (!User.IsInRole(nameof(DineBook.Domain.Enums.UserRole.Manager)))
+                return Forbid();
+
+            return await ActAsync(reservationId, action, success, ct);
+        }
     }
 }

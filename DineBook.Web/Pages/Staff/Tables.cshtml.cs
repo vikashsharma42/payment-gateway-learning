@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DineBook.Domain.Helpers;
 
-namespace DineBook.Web.Pages.Manager
+namespace DineBook.Web.Pages.Staff
 {
     // Tables of one location: add, rename, change seats, mark private dining rooms, save the location's booking settings, and remove
     public class TablesModel : ManagerPageModel
@@ -24,9 +24,9 @@ namespace DineBook.Web.Pages.Manager
         // The booking settings of the current location. Null until the manager saves them.
         public LocationBookingPolicy CurrentPolicy { get; private set; }
 
-        public async Task<IActionResult> OnGetAsync(long? locationId, CancellationToken ct)
+        public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(locationId, ct);
+            await LoadWorkspaceAsync(ct);
             if (Workspace is not null)
             {
                 Tables = Workspace.Restaurant.Tables.Where(t => t.LocationId == Workspace.Current.Id).OrderBy(t => t.Label).ToList();
