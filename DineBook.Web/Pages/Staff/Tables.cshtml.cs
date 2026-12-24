@@ -1,13 +1,13 @@
-﻿using DineBook.Application.Services.Interface;
+﻿using DineBook.Web.Helpers;
+using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Domain.Helpers;
-using DineBook.Web.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DineBook.Domain.Helpers;
 
 namespace DineBook.Web.Pages.Staff
 {
@@ -23,10 +23,6 @@ namespace DineBook.Web.Pages.Staff
             _admin = admin;
         }
 
-        protected override IStaffLocationService StaffLocations => _staffLocations;
-
-        protected override IRestaurantAdminService Admin => _admin;
-
         public IReadOnlyList<Table> Tables { get; private set; } = Array.Empty<Table>();
 
         // The booking settings of the current location. Null until the manager saves them.
@@ -34,7 +30,7 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(ct);
+            await LoadWorkspaceAsync(_staffLocations, ct);
             if (Workspace is not null)
             {
                 Tables = Workspace.Restaurant.Tables.Where(t => t.LocationId == Workspace.Current.Id).OrderBy(t => t.Label).ToList();
@@ -45,32 +41,32 @@ namespace DineBook.Web.Pages.Staff
         }
 
         public Task<IActionResult> OnPostAddAsync(long locationId, string label, int capacity, bool privateDining, CancellationToken ct) =>
-            RunAsync(
+            RunAsync(_staffLocations, 
                 ws =>
                 {
                     RequireAssignedLocation(ws, locationId);
                     return privateDining
-                        ? Admin.AddPrivateDiningRoomAsync(ws.Restaurant.Id, locationId, (label ?? string.Empty).Trim(), capacity, ct)
-                        : Admin.AddTableAsync(ws.Restaurant.Id, locationId, (label ?? string.Empty).Trim(), capacity, ct);
+                        ? _admin.AddPrivateDiningRoomAsync(ws.Restaurant.Id, locationId, (label ?? string.Empty).Trim(), capacity, ct)
+                        : _admin.AddTableAsync(ws.Restaurant.Id, locationId, (label ?? string.Empty).Trim(), capacity, ct);
                 },
                 privateDining ? "Private dining room added." : "Table added.",
                 ct);
 
         public Task<IActionResult> OnPostRenameAsync(long tableId, string label, CancellationToken ct) =>
-            RunAsync(
-                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.RenameTableAsync(ws.Restaurant.Id, tableId, (label ?? string.Empty).Trim(), ct); },
+            RunAsync(_staffLocations, 
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.RenameTableAsync(ws.Restaurant.Id, tableId, (label ?? string.Empty).Trim(), ct); },
                 "Table renamed.",
                 ct);
 
         public Task<IActionResult> OnPostCapacityAsync(long tableId, int capacity, CancellationToken ct) =>
-            RunAsync(
-                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.ChangeTableCapacityAsync(ws.Restaurant.Id, tableId, capacity, ct); },
+            RunAsync(_staffLocations, 
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.ChangeTableCapacityAsync(ws.Restaurant.Id, tableId, capacity, ct); },
                 "Seats updated.",
                 ct);
 
         public Task<IActionResult> OnPostPrivateAsync(long tableId, bool isPrivateDining, CancellationToken ct) =>
-            RunAsync(
-                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.SetTablePrivateDiningAsync(ws.Restaurant.Id, tableId, isPrivateDining, ct); },
+            RunAsync(_staffLocations, 
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.SetTablePrivateDiningAsync(ws.Restaurant.Id, tableId, isPrivateDining, ct); },
                 isPrivateDining ? "Marked as a private dining room." : "Marked as a standard table.",
                 ct);
 
@@ -90,10 +86,8 @@ namespace DineBook.Web.Pages.Staff
             int depositWindowMinutes,
             int maxDepositRetries,
             CancellationToken ct) =>
-            RunAsync(
-                ws =>
-                {
-                    RequireAssignedLocation(ws, locationId); return Admin.SetLocationBookingPolicyAsync(
+            RunAsync(_staffLocations, 
+                ws => { RequireAssignedLocation(ws, locationId); return _admin.SetLocationBookingPolicyAsync(
                     ws.Restaurant.Id,
                     locationId,
                     LocationBookingPolicy.Create(
@@ -104,26 +98,25 @@ namespace DineBook.Web.Pages.Staff
                         privateDiningMaxSeats,
                         maxCombinedTables,
                         privateDiningMinimumFoodOrder,
-                        BookingPolicyText.ParseTableSizes(sizes),
-                        BookingPolicyText.ParseDepositRules(depositRules),
+                        DineBook.Web.Helpers.BookingPolicyText.ParseTableSizes(sizes),
+                        DineBook.Web.Helpers.BookingPolicyText.ParseDepositRules(depositRules),
                         changeCutoffHours,
                         depositWindowMinutes,
                         maxDepositRetries),
-                    ct);
-                },
+                    ct); },
                 "Booking settings saved.",
                 ct);
 
         // Takes a table out of service or puts it back. The service refuses while guests are seated at it.
         public Task<IActionResult> OnPostAvailabilityAsync(long tableId, bool available, CancellationToken ct) =>
-            RunAsync(
-                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.SetTableAvailabilityAsync(ws.Restaurant.Id, tableId, available, ct); },
+            RunAsync(_staffLocations, 
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.SetTableAvailabilityAsync(ws.Restaurant.Id, tableId, available, ct); },
                 available ? "Table is back in service." : "Table taken out of service.",
                 ct);
 
         public Task<IActionResult> OnPostRemoveAsync(long tableId, CancellationToken ct) =>
-            RunAsync(
-                ws => { RequireTableAtAssignedLocation(ws, tableId); return Admin.RemoveTableAsync(ws.Restaurant.Id, tableId, ct); },
+            RunAsync(_staffLocations, 
+                ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.RemoveTableAsync(ws.Restaurant.Id, tableId, ct); },
                 "Table removed. Past bookings keep it.",
                 ct);
 

@@ -15,17 +15,12 @@ namespace DineBook.Web.Pages.Staff
     [Authorize(Roles = "Manager")]
     public abstract class ManagerPageModel : AppPageModel
     {
-        // Each page injects its own services through its constructor and returns them here
-        protected abstract IStaffLocationService StaffLocations { get; }
-
-        protected abstract IRestaurantAdminService Admin { get; }
-
         // The manager's restaurant with its locations. Null when the account has no restaurant.
         public StaffWorkspace Workspace { get; protected set; }
 
         // The account's own location. Staff and managers work at one location, so no location is passed.
-        protected async Task LoadWorkspaceAsync(CancellationToken ct) =>
-            Workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+        protected async Task LoadWorkspaceAsync(IStaffLocationService staffLocations, CancellationToken ct) =>
+            Workspace = await staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
 
         // Route values kept when an action redirects back to the same page (the page number, for example)
         protected virtual object ReturnRoute => null;
@@ -45,11 +40,11 @@ namespace DineBook.Web.Pages.Staff
         }
 
         // Runs one change for the manager's restaurant. A rule that fails becomes a toast, then the page reloads.
-        protected async Task<IActionResult> RunAsync(Func<StaffWorkspace, Task> action, string success, CancellationToken ct)
+        protected async Task<IActionResult> RunAsync(IStaffLocationService staffLocations, Func<StaffWorkspace, Task> action, string success, CancellationToken ct)
         {
             try
             {
-                var workspace = await StaffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
+                var workspace = await staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
                     ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
 
                 await action(workspace);

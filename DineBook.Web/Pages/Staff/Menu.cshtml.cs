@@ -22,10 +22,6 @@ namespace DineBook.Web.Pages.Staff
             _admin = admin;
         }
 
-        protected override IStaffLocationService StaffLocations => _staffLocations;
-
-        protected override IRestaurantAdminService Admin => _admin;
-
         public IReadOnlyList<MenuItem> Menu { get; private set; } = Array.Empty<MenuItem>();
 
         // Sizes, choices, options and time windows of this location's dishes
@@ -46,11 +42,11 @@ namespace DineBook.Web.Pages.Staff
         {
             View = view is "categories" or "sizes" or "choices" or "times" ? view : "dishes";
 
-            await LoadWorkspaceAsync(ct);
+            await LoadWorkspaceAsync(_staffLocations, ct);
             if (Workspace is not null)
             {
-                Menu = await Admin.GetMenuAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
-                Details = await Admin.GetMenuTablesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
+                Menu = await _admin.GetMenuAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
+                Details = await _admin.GetMenuTablesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct);
             }
 
             return Page();
@@ -60,8 +56,8 @@ namespace DineBook.Web.Pages.Staff
         public Task<IActionResult> OnPostAddAsync(long locationId, string name, string description, string category, decimal price, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(
-                ws => { RequireAssignedLocation(ws, locationId); return Admin.AddMenuItemAsync(ws.Restaurant.Id, locationId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
+            return RunAsync(_staffLocations, 
+                ws => { RequireAssignedLocation(ws, locationId); return _admin.AddMenuItemAsync(ws.Restaurant.Id, locationId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
                     (category ?? string.Empty).Trim(), price, ct); },
                 "Dish added to this location's menu.",
                 ct);
@@ -70,11 +66,11 @@ namespace DineBook.Web.Pages.Staff
         public Task<IActionResult> OnPostUpdateAsync(long locationId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
                 await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
-                await Admin.UpdateMenuItemAsync(ws.Restaurant.Id, menuItemId, (name ?? string.Empty).Trim(),
+                await _admin.UpdateMenuItemAsync(ws.Restaurant.Id, menuItemId, (name ?? string.Empty).Trim(),
                     (description ?? string.Empty).Trim(), price, (imageUrl ?? string.Empty).Trim(), ct);
             },
                 "Dish saved.",
@@ -84,11 +80,11 @@ namespace DineBook.Web.Pages.Staff
         public Task<IActionResult> OnPostAvailabilityAsync(long locationId, long menuItemId, bool available, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
                 await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
-                await Admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
+                await _admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
             }, available ? "Dish is available." : "Dish marked unavailable.", ct);
         }
 
@@ -97,21 +93,21 @@ namespace DineBook.Web.Pages.Staff
         public Task<IActionResult> OnPostAddVariantAsync(long locationId, long menuItemId, string name, decimal price, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
                 await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
-                await Admin.AddVariantAsync(ws.Restaurant.Id, locationId, menuItemId, (name ?? string.Empty).Trim(), price, ct);
+                await _admin.AddVariantAsync(ws.Restaurant.Id, locationId, menuItemId, (name ?? string.Empty).Trim(), price, ct);
             }, "Size added.", ct);
         }
 
         public Task<IActionResult> OnPostEditVariantAsync(long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
-                await Admin.UpdateVariantAsync(ws.Restaurant.Id, locationId, variantId, (name ?? string.Empty).Trim(), price, isAvailable, ct);
+                await _admin.UpdateVariantAsync(ws.Restaurant.Id, locationId, variantId, (name ?? string.Empty).Trim(), price, isAvailable, ct);
             }, "Size saved.", ct);
         }
 
@@ -120,41 +116,41 @@ namespace DineBook.Web.Pages.Staff
         public Task<IActionResult> OnPostAddGroupAsync(long locationId, long menuItemId, string name, int minSelect, int maxSelect, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
                 await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
-                await Admin.AddModifierGroupAsync(ws.Restaurant.Id, locationId, menuItemId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
+                await _admin.AddModifierGroupAsync(ws.Restaurant.Id, locationId, menuItemId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
             }, "Choice added.", ct);
         }
 
         public Task<IActionResult> OnPostEditGroupAsync(long locationId, long groupId, string name, int minSelect, int maxSelect, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
-                await Admin.UpdateModifierGroupAsync(ws.Restaurant.Id, locationId, groupId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
+                await _admin.UpdateModifierGroupAsync(ws.Restaurant.Id, locationId, groupId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
             }, "Choice saved.", ct);
         }
 
         public Task<IActionResult> OnPostAddOptionAsync(long locationId, long groupId, string name, decimal price, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
-                await Admin.AddModifierOptionAsync(ws.Restaurant.Id, locationId, groupId, (name ?? string.Empty).Trim(), price, ct);
+                await _admin.AddModifierOptionAsync(ws.Restaurant.Id, locationId, groupId, (name ?? string.Empty).Trim(), price, ct);
             }, "Option added.", ct);
         }
 
         public Task<IActionResult> OnPostEditOptionAsync(long locationId, long optionId, string name, decimal price, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
-                await Admin.UpdateModifierOptionAsync(ws.Restaurant.Id, locationId, optionId, (name ?? string.Empty).Trim(), price, ct);
+                await _admin.UpdateModifierOptionAsync(ws.Restaurant.Id, locationId, optionId, (name ?? string.Empty).Trim(), price, ct);
             }, "Option saved.", ct);
         }
 
@@ -163,28 +159,28 @@ namespace DineBook.Web.Pages.Staff
         public Task<IActionResult> OnPostAddWindowAsync(long locationId, long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
                 await EnsureOnMenuAsync(ws.Restaurant.Id, locationId, menuItemId, ct);
-                await Admin.AddAvailabilityWindowAsync(ws.Restaurant.Id, locationId, menuItemId, day, startTime, endTime, ct);
+                await _admin.AddAvailabilityWindowAsync(ws.Restaurant.Id, locationId, menuItemId, day, startTime, endTime, ct);
             }, "Time window added.", ct);
         }
 
         public Task<IActionResult> OnPostEditWindowAsync(long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
         {
             _returnLocationId = locationId;
-            return RunAsync(async ws =>
+            return RunAsync(_staffLocations, async ws =>
             {
                 RequireAssignedLocation(ws, locationId);
-                await Admin.UpdateAvailabilityWindowAsync(ws.Restaurant.Id, locationId, windowId, day, startTime, endTime, ct);
+                await _admin.UpdateAvailabilityWindowAsync(ws.Restaurant.Id, locationId, windowId, day, startTime, endTime, ct);
             }, "Time window saved.", ct);
         }
 
         // The service looks items up by id, so the page confirms the dish is on this location's menu of the manager's restaurant first
         private async Task EnsureOnMenuAsync(long restaurantId, long locationId, long menuItemId, CancellationToken ct)
         {
-            var items = await Admin.GetMenuAsync(restaurantId, locationId, ct);
+            var items = await _admin.GetMenuAsync(restaurantId, locationId, ct);
             if (!items.Any(i => i.Id == menuItemId))
                 throw new DomainException("This dish is not on this location's menu.");
         }

@@ -4,7 +4,7 @@
 
 ## Manager page models use constructor injection (2026-12-24)
 
-- **Changed:** `Pages/Staff/ManagerPageModel.cs` no longer takes services through its constructor. It declares `StaffLocations` and `Admin` as abstract properties. `MenuModel` and `TablesModel` now inject `IStaffLocationService` and `IRestaurantAdminService` directly, the same way `Admin/Login` does. Their behaviour is unchanged.
+- **Changed:** `Pages/Staff/ManagerPageModel.cs` no longer takes or declares services. Its shared helpers `LoadWorkspaceAsync` and `RunAsync` take `IStaffLocationService` as an argument. `MenuModel` and `TablesModel` inject `IStaffLocationService` and `IRestaurantAdminService` directly, as `Admin/Login` does, and pass their own fields to the helpers. Their behaviour is unchanged.
 - **Checked across the portal:** no other page model passes services through a base constructor. The other page models already inject through their own constructors, and the `GetRequiredService` calls left are in background services and startup code.
 - **Built:** No. The .NET SDK is not installed here, so this is unverified.
 - **Open:** the hidden `reservationId` input in `Pages/Staff/Reservations.cshtml` has not been changed. The approach is still to be decided.
