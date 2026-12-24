@@ -60,6 +60,9 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Changes how many guests a table seats. A standard table must keep one of its location's sizes.</summary>
         Task ChangeTableCapacityAsync(long restaurantId, long tableId, int capacity, CancellationToken ct = default);
 
+        // Label and seats in one save. Used by the staff table edit form. Private dining is changed by SetTablePrivateDiningAsync.
+        Task UpdateTableAsync(long restaurantId, long tableId, string label, int capacity, CancellationToken ct = default);
+
         /// <summary>Soft-deletes a table. Past bookings keep it; new bookings no longer use it.</summary>
         Task RemoveTableAsync(long restaurantId, long tableId, CancellationToken ct = default);
 

@@ -53,6 +53,7 @@
                         <div class="nav-group">
                             <div class="nav-group-label">Restaurant</div>
                             <a class="@Cls(IsActive("/Staff/Tables"))" aria-current="@Current(IsActive("/Staff/Tables"))" asp-page="/Staff/Tables" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
+                            <a class="@Cls(IsActive("/Staff/BookingSettings"))" aria-current="@Current(IsActive("/Staff/BookingSettings"))" asp-page="/Staff/BookingSettings" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("rupee")<span class="side-label">Booking settings</span></a>
                             @{
                                 var menuOpen = IsActive("/Staff/Menu");
                                 var menuView = ViewContext.HttpContext.Request.Query["view"].ToString();

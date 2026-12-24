@@ -414,6 +414,28 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        public async Task UpdateTableAsync(long restaurantId, long tableId, string label, int capacity, CancellationToken ct = default)
+        {
+            var table = await _db.Tables
+                .FirstOrDefaultAsync(t => t.Id == tableId && t.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Table not found.");
+
+            var newLabel = (label ?? string.Empty).Trim();
+            var sizeChanged = table.Capacity != capacity;
+
+            // Domain rules run in memory; nothing is written until the single SaveChangesAsync below
+            if (table.Label != newLabel)
+                table.Rename(newLabel);
+            if (sizeChanged)
+                table.ChangeCapacity(capacity);
+
+            // Only a seat change can break a booking already on this table
+            if (sizeChanged)
+                await EnsureBookingsFitTableAsync(restaurantId, tableId, capacity, table.IsPrivateDining, ct);
+
+            await _db.SaveChangesAsync(ct);
+        }
+
         public async Task UpdateMenuItemAsync(long restaurantId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct = default)
         {
             var item = await _db.MenuItems

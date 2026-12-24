@@ -27,7 +27,7 @@ else
     {
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="mgr-panel-title mb-0">Dishes at @Model.Workspace.Current.Name</h2>
-            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#add-dish-modal">Add dish</button>
+            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#add-dish-modal"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add dish</button>
         </div>
 
         @if (Model.Menu.Count == 0)
@@ -80,7 +80,7 @@ else
                                         </td>
                                         <td class="text-end">
                                             <div class="d-inline-flex flex-wrap justify-content-end gap-2">
-                                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit-dish-@item.Id">Edit</button>
+                                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit-dish-@item.Id"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</button>
                                             </div>
                                         </td>
                                     </tr>
@@ -121,7 +121,7 @@ else
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button class="btn btn-brand">Add dish</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add dish</button>
                         </div>
                     </form>
                 </div>

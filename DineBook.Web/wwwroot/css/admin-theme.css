@@ -1221,3 +1221,19 @@ body.ops-shell .ops-card,
 body.ops-shell .st-card {
     margin-bottom: 0.6rem;
 }
+
+/* Booking settings: read-only summary */
+body.ops-shell .mgr-readonly-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.6rem;
+}
+body.ops-shell .mgr-readonly-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line, #e6dfd6);
+    border-radius: 12px;
+    background: var(--surface, #fffdf9);
+}

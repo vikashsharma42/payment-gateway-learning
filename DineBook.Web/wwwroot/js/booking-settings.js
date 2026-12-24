@@ -16,22 +16,27 @@
         body.appendChild(template.content.cloneNode(true));
     }
 
-    document.addEventListener("click", function (event) {
-        var target = event.target;
-        if (!target || !target.closest) return;
+    // htmx re-runs this script on every page swap. Register the delegated click handler only once,
+    // otherwise each click adds one row per registered copy.
+    if (!window.dbBookingRowsBound) {
+        window.dbBookingRowsBound = true;
+        document.addEventListener("click", function (event) {
+            var target = event.target;
+            if (!target || !target.closest) return;
 
-        var add = target.closest("[data-add-row]");
-        if (add) {
-            addRow(add.getAttribute("data-template"), add.getAttribute("data-body"));
-            return;
-        }
+            var add = target.closest("[data-add-row]");
+            if (add) {
+                addRow(add.getAttribute("data-template"), add.getAttribute("data-body"));
+                return;
+            }
 
-        var remove = target.closest("[data-remove-row]");
-        if (remove) {
-            var row = remove.closest("tr");
-            if (row) row.remove();
-        }
-    });
+            var remove = target.closest("[data-remove-row]");
+            if (remove) {
+                var row = remove.closest("tr");
+                if (row) row.remove();
+            }
+        });
+    }
 
     function field(row, name) {
         var el = row.querySelector('[data-field="' + name + '"]');

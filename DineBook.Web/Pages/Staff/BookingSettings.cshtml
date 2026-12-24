@@ -1,0 +1,300 @@
+﻿@page "{slug}/{locationSlug}/manage/settings"
+@model BookingSettingsModel
+@using System.Linq
+@using DineBook.Domain.Enums
+@section Scripts {
+    <script src="~/js/booking-settings.js" asp-append-version="true" defer></script>
+}
+@{
+    ViewData["Title"] = "Manager · Booking settings";
+    ViewData["PageCss"] = "~/css/mgr-v2.css";
+}
+
+<header class="mgr-head">
+    <p class="mgr-kicker">Manager · Setup</p>
+    <h1 class="mgr-title">Booking settings</h1>
+    <p class="mgr-sub">Guest limits, deposits and table sizes for each location.</p>
+</header>
+
+@if (Model.Workspace is null)
+{
+    <section class="mgr-empty">
+        <span class="mgr-empty-icon" aria-hidden="true">🧭</span>
+        <p class="mgr-empty-title">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
+    </section>
+}
+else
+{
+    <aside class="mgr-panel mgr-panel-note mb-4" aria-labelledby="rules-note-title">
+        <h2 id="rules-note-title" class="mgr-panel-title">How these settings work</h2>
+        <p class="mgr-muted">Each location sets its own limits and table sizes. Bookings and tables here follow these numbers.</p>
+        <p class="mgr-muted mt-2">Changes to deposit rules apply only to bookings made after you save, so existing bookings keep their amounts.</p>
+    </aside>
+
+    <section class="mgr-panel" aria-labelledby="settings-title">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 id="settings-title" class="mgr-panel-title mb-1">Booking settings at @Model.Workspace.Current.Name</h2>
+                <p class="mgr-muted mb-0">These limits apply to this location only.</p>
+            </div>
+            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#edit-settings-modal"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit settings</button>
+        </div>
+
+        @if (Model.CurrentPolicy is null)
+        {
+            <p class="mgr-muted mb-0">No booking settings saved yet. Choose Edit settings to add them.</p>
+        }
+        else
+        {
+            <div class="mgr-readonly-grid">
+                <div><span class="mgr-muted small">Guests booked straight away online</span><strong>@Model.CurrentPolicy.MaxGuestsPerBooking</strong></div>
+                <div><span class="mgr-muted small">Family party from</span><strong>@Model.CurrentPolicy.FamilyPartyMinGuests guests</strong></div>
+                <div><span class="mgr-muted small">Largest party</span><strong>@Model.CurrentPolicy.MaxPartyGuests guests</strong></div>
+                <div><span class="mgr-muted small">Changes close</span><strong>@Model.CurrentPolicy.ChangeCutoffHours hours before</strong></div>
+                <div><span class="mgr-muted small">Deposit window</span><strong>@Model.CurrentPolicy.DepositWindowMinutes minutes</strong></div>
+                <div><span class="mgr-muted small">Deposit retry attempts</span><strong>@Model.CurrentPolicy.MaxDepositRetries</strong></div>
+                <div><span class="mgr-muted small">Private room seats</span><strong>@Model.CurrentPolicy.PrivateDiningMinSeats to @Model.CurrentPolicy.PrivateDiningMaxSeats</strong></div>
+                <div><span class="mgr-muted small">Most tables a large party may combine</span><strong>@Model.CurrentPolicy.MaxCombinedTables</strong></div>
+                <div><span class="mgr-muted small">Private room minimum food order</span><strong>₹@Model.CurrentPolicy.PrivateDiningMinimumFoodOrder.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
+            </div>
+
+            <h3 class="mgr-settings-group-title mt-4">Deposit rules</h3>
+            @if (Model.CurrentPolicy.DepositRules.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table mgr-rows-table align-middle mb-0">
+                        <thead>
+                            <tr><th scope="col">Booking type</th><th scope="col">Guests</th><th scope="col">Base amount (₹)</th><th scope="col">Advance %</th><th scope="col">Cancellation %</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var rule in Model.CurrentPolicy.DepositRules)
+                            {
+                                <tr>
+                                    <td>@(rule.Kind == ReservationKind.FamilyParty ? "Family party" : "Standard")</td>
+                                    <td>@rule.MinGuests to @rule.MaxGuests</td>
+                                    <td>@rule.BaseAmount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                    <td>@rule.AdvancePercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                    <td>@rule.CancellationPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="mgr-muted mb-0">No deposit rules. Bookings take no deposit until you add one.</p>
+            }
+
+            <h3 class="mgr-settings-group-title mt-4">Table sizes</h3>
+            @if (Model.CurrentPolicy.TableSizes.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table mgr-rows-table align-middle mb-0">
+                        <thead>
+                            <tr><th scope="col">Seats</th><th scope="col">Minimum food order (₹)</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var size in Model.CurrentPolicy.TableSizes)
+                            {
+                                <tr>
+                                    <td>@size.Seats</td>
+                                    <td>@size.MinimumFoodOrder.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="mgr-muted mb-0">No table sizes yet. Add the seat counts your standard tables use, with their minimum food order.</p>
+            }
+        }
+    </section>
+
+    <div class="modal fade" id="edit-settings-modal" tabindex="-1" aria-labelledby="edit-settings-title" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="edit-settings-title">Edit booking settings at @Model.Workspace.Current.Name</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+            <form method="post" asp-page-handler="Settings" id="booking-settings-form" data-submit-once>
+                <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
+                @* The rows below are written into these two fields when the form is submitted (booking-settings.js) *@
+                <textarea id="deposit-rules" name="depositRules" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.DepositRules.Select(r => $"{r.Kind}, {r.MinGuests}, {r.MaxGuests}, {r.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
+                <textarea id="table-sizes" name="sizes" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.TableSizes.Select(s => $"{s.Seats}: {s.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
+
+                <div class="mgr-settings-group">
+                    <p class="mgr-settings-group-title">Guests</p>
+                    <div class="mgr-grid-form">
+                        <div class="mgr-field">
+                            <label class="form-label" for="max-online">Guests booked straight away online</label>
+                            <input id="max-online" name="maxGuestsPerBooking" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxGuestsPerBooking" required />
+                        </div>
+                        <div class="mgr-field">
+                            <label class="form-label" for="family-min">Family party from (guests)</label>
+                            <input id="family-min" name="familyPartyMinGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.FamilyPartyMinGuests" required />
+                        </div>
+                        <div class="mgr-field">
+                            <label class="form-label" for="max-party">Largest party (guests)</label>
+                            <input id="max-party" name="maxPartyGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxPartyGuests" required />
+                        </div>
+                        <div class="mgr-field">
+                            <label class="form-label" for="cutoff-hours">Changes close (hours before booking)</label>
+                            <input id="cutoff-hours" name="changeCutoffHours" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.ChangeCutoffHours" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mgr-settings-group">
+                    <p class="mgr-settings-group-title">Deposits</p>
+                    <div class="mgr-grid-form">
+                        <div class="mgr-field">
+                            <label class="form-label" for="deposit-window">Deposit window (minutes)</label>
+                            <input id="deposit-window" name="depositWindowMinutes" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.DepositWindowMinutes" required />
+                        </div>
+                        <div class="mgr-field">
+                            <label class="form-label" for="deposit-retries">Deposit retry attempts</label>
+                            <input id="deposit-retries" name="maxDepositRetries" type="number" min="0" class="form-control" value="@Model.CurrentPolicy?.MaxDepositRetries" required />
+                        </div>
+                    </div>
+
+                    <p class="mgr-muted small mt-3 mb-2">Deposit = base amount × advance % ÷ 100. Cancellation fee = deposit × cancellation % ÷ 100. A booking type with no rule takes no deposit.</p>
+                    <div class="table-responsive">
+                        <table class="table mgr-rows-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Booking type</th>
+                                    <th scope="col">From guests</th>
+                                    <th scope="col">To guests</th>
+                                    <th scope="col">Base amount (₹)</th>
+                                    <th scope="col">Advance %</th>
+                                    <th scope="col">Cancellation %</th>
+                                    <th scope="col"><span class="visually-hidden">Remove</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="rule-rows">
+                                @if (Model.CurrentPolicy is not null)
+                                {
+                                    foreach (var rule in Model.CurrentPolicy.DepositRules)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <select class="form-select form-select-sm" data-field="kind" aria-label="Booking type">
+                                                    <option value="Standard" selected="@(rule.Kind == ReservationKind.Standard)">Standard</option>
+                                                    <option value="FamilyParty" selected="@(rule.Kind == ReservationKind.FamilyParty)">Family party</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" min="1" class="form-control form-control-sm" data-field="from" aria-label="From guests" value="@rule.MinGuests" required /></td>
+                                            <td><input type="number" min="1" class="form-control form-control-sm" data-field="to" aria-label="To guests" value="@rule.MaxGuests" required /></td>
+                                            <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="base" aria-label="Base amount in rupees" value="@rule.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)" required /></td>
+                                            <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="advance" aria-label="Advance percent" value="@rule.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)" required /></td>
+                                            <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="cancel" aria-label="Cancellation percent" value="@rule.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)" required /></td>
+                                            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
+                                        </tr>
+                                    }
+                                }
+                                @if (!(Model.CurrentPolicy?.DepositRules.Any() ?? false))
+                                {
+                                    <tr data-empty>
+                                        <td colspan="7" class="text-center text-muted py-3">No deposit rules. Bookings take no deposit until you add one.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="rule-template" data-body="rule-rows"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add deposit rule</button>
+                </div>
+
+                <div class="mgr-settings-group">
+                    <p class="mgr-settings-group-title">Private dining and table sizes</p>
+                    <div class="mgr-grid-form">
+                        <div class="mgr-field">
+                            <label class="form-label" for="private-min">Private room: fewest seats</label>
+                            <input id="private-min" name="privateDiningMinSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMinSeats" required />
+                        </div>
+                        <div class="mgr-field">
+                            <label class="form-label" for="private-max">Private room: most seats</label>
+                            <input id="private-max" name="privateDiningMaxSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMaxSeats" required />
+                        </div>
+                        <div class="mgr-field">
+                            <label class="form-label" for="max-combined">Most tables a large party may combine</label>
+                            <input id="max-combined" name="maxCombinedTables" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxCombinedTables" required />
+                        </div>
+                        <div class="mgr-field">
+                            <label class="form-label" for="private-minimum">Private room minimum food order (₹)</label>
+                            <input id="private-minimum" name="privateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.PrivateDiningMinimumFoodOrder ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
+                        </div>
+                    </div>
+
+                    <p class="mgr-muted small mt-3 mb-2">A standard table must seat one of these sizes. A family party (10 guests and up) needs a free private dining room, and tables are never combined for it.</p>
+                    <div class="table-responsive">
+                        <table class="table mgr-rows-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Seats</th>
+                                    <th scope="col">Minimum food order (₹)</th>
+                                    <th scope="col"><span class="visually-hidden">Remove</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="size-rows">
+                                @if (Model.CurrentPolicy is not null)
+                                {
+                                    foreach (var size in Model.CurrentPolicy.TableSizes)
+                                    {
+                                        <tr>
+                                            <td><input type="number" min="1" class="form-control form-control-sm" data-field="seats" aria-label="Seats" value="@size.Seats" required /></td>
+                                            <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="minimum" aria-label="Minimum food order in rupees" value="@size.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)" required /></td>
+                                            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
+                                        </tr>
+                                    }
+                                }
+                                @if (!(Model.CurrentPolicy?.TableSizes.Any() ?? false))
+                                {
+                                    <tr data-empty>
+                                        <td colspan="3" class="text-center text-muted py-3">No table sizes yet. Add the seat counts your standard tables use, with their minimum food order.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="size-template" data-body="size-rows"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add table size</button>
+                </div>
+
+                <div class="mgr-savebar">
+                    <p class="mgr-muted small mb-0">Changes apply to new bookings. Bookings already made keep their amounts.</p>
+                    <button type="submit" class="btn btn-brand">Save booking settings</button>
+                </div>
+            </form>
+            <template id="rule-template">
+                <tr>
+                    <td>
+                        <select class="form-select form-select-sm" data-field="kind" aria-label="Booking type">
+                            <option value="Standard" selected>Standard</option>
+                            <option value="FamilyParty">Family party</option>
+                        </select>
+                    </td>
+                    <td><input type="number" min="1" class="form-control form-control-sm" data-field="from" aria-label="From guests" required /></td>
+                    <td><input type="number" min="1" class="form-control form-control-sm" data-field="to" aria-label="To guests" required /></td>
+                    <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="base" aria-label="Base amount in rupees" required /></td>
+                    <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="advance" aria-label="Advance percent" required /></td>
+                    <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="cancel" aria-label="Cancellation percent" required /></td>
+                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
+                </tr>
+            </template>
+
+            <template id="size-template">
+                <tr>
+                    <td><input type="number" min="1" class="form-control form-control-sm" data-field="seats" aria-label="Seats" required /></td>
+                    <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="minimum" aria-label="Minimum food order in rupees" required /></td>
+                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
+                </tr>
+            </template>
+                </div>
+            </div>
+        </div>
+    </div>
+}
