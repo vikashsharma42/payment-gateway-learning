@@ -328,28 +328,10 @@ else
 
             @if (Model.View == "choices")
             {
-                <section class="mgr-panel mb-3">
-                    <h2 class="mgr-panel-title h6">Add a choice</h2>
-                    <form method="post" asp-page-handler="AddGroup" asp-route-view="@Model.View" class="mgr-add-row" data-submit-once>
-                        <input type="hidden" name="locationId" value="@locationId" />
-                        <select name="menuItemId" class="form-select" required aria-label="Dish">
-                            <option value="">Choose a dish</option>
-                            @foreach (var d in dishes)
-                            {
-                                <option value="@d.Id">@d.Name</option>
-                            }
-                        </select>
-                        <input name="name" class="form-control" placeholder="e.g. Spice level" maxlength="60" required aria-label="New choice name" />
-                        <input name="minSelect" type="number" min="0" class="form-control" value="0" aria-label="Minimum to pick" title="Minimum to pick" />
-                        <input name="maxSelect" type="number" min="1" class="form-control" value="1" aria-label="Maximum to pick" title="Maximum to pick" />
-                        <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add choice</button>
-                    </form>
-                </section>
-
-                <section class="mgr-panel mb-3">
-                    <h2 class="mgr-panel-title h6">Choices</h2>
-                    <div class="mgr-table-tools">
+                <section class="mgr-panel">
+                    <div class="mgr-table-tools d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <input type="search" class="form-control mgr-filter" placeholder="Filter by dish or choice" aria-label="Filter choices" data-table-filter="choices-table" />
+                        <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#add-group-modal"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add choice</button>
                     </div>
                     <div class="table-responsive">
                         <table class="table align-middle mb-0" id="choices-table">
@@ -360,31 +342,27 @@ else
                                     <th scope="col" class="text-end">Min to pick</th>
                                     <th scope="col" class="text-end">Max to pick</th>
                                     <th scope="col" class="text-end">Options</th>
-                                    <th scope="col" class="text-end">Save</th>
+                                    <th scope="col" class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var g in details.ModifierGroups.OrderBy(g => dishName.GetValueOrDefault(g.MenuItemId)).ThenBy(g => g.Name))
                                 {
                                     <tr data-row data-search="@dishName.GetValueOrDefault(g.MenuItemId) @dishCategory.GetValueOrDefault(g.MenuItemId) @g.Name">
-                                        <td>
-                                            <form id="group-@g.Id" method="post" asp-page-handler="EditGroup" asp-route-view="@Model.View" class="m-0" data-submit-once>
-                                                <input type="hidden" name="locationId" value="@locationId" />
-                                                <input type="hidden" name="groupId" value="@g.Id" />
-                                                @dishName.GetValueOrDefault(g.MenuItemId)
-                                            </form>
+                                        <td>@dishName.GetValueOrDefault(g.MenuItemId)</td>
+                                        <td>@g.Name</td>
+                                        <td class="text-end">@g.MinSelect</td>
+                                        <td class="text-end">@g.MaxSelect</td>
+                                        <td class="text-end"><span class="badge rounded-pill text-bg-light">@details.ModifierOptions.Count(o => o.MenuModifierGroupId == g.Id)</span></td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit-group-@g.Id"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</button>
                                         </td>
-                                        <td><input form="group-@g.Id" name="name" class="form-control form-control-sm" value="@g.Name" maxlength="60" required aria-label="Choice name" /></td>
-                                        <td class="text-end"><input form="group-@g.Id" name="minSelect" type="number" min="0" class="form-control form-control-sm text-end" value="@g.MinSelect" aria-label="Minimum to pick" /></td>
-                                        <td class="text-end"><input form="group-@g.Id" name="maxSelect" type="number" min="1" class="form-control form-control-sm text-end" value="@g.MaxSelect" aria-label="Maximum to pick" /></td>
-                                        <td class="text-end"><span class="badge text-bg-light">@details.ModifierOptions.Count(o => o.MenuModifierGroupId == g.Id)</span></td>
-                                        <td class="text-end"><button form="group-@g.Id" class="btn btn-sm btn-outline-secondary">Save</button></td>
                                     </tr>
                                 }
                                 @if (!details.ModifierGroups.Any())
                                 {
                                     <tr data-empty>
-                                        <td colspan="6" class="text-center text-muted py-3">No choices yet. Add one above, such as spice level or add-ons.</td>
+                                        <td colspan="6" class="text-center text-muted py-3">No choices yet. Add one, such as spice level or add-ons.</td>
                                     </tr>
                                 }
                             </tbody>
@@ -392,32 +370,96 @@ else
                     </div>
                 </section>
 
-                <section class="mgr-panel">
-                    <h2 class="mgr-panel-title h6">Options</h2>
-                    <form method="post" asp-page-handler="AddOption" asp-route-view="@Model.View" class="mgr-add-row mb-3" data-submit-once>
-                        <input type="hidden" name="locationId" value="@locationId" />
-                        <select name="groupId" class="form-select" required aria-label="Choice">
-                            <option value="">Choose a choice</option>
-                            @foreach (var d in dishes)
-                            {
-                                var dishGroups = details.ModifierGroups.Where(g => g.MenuItemId == d.Id).ToList();
-                                @if (dishGroups.Count > 0)
-                                {
-                                    <optgroup label="@d.Name">
-                                        @foreach (var g in dishGroups)
-                                        {
-                                            <option value="@g.Id">@g.Name</option>
-                                        }
-                                    </optgroup>
-                                }
-                            }
-                        </select>
-                        <input name="name" class="form-control" placeholder="Option, e.g. Extra cheese" maxlength="60" required aria-label="New option name" />
-                        <input name="price" type="number" step="0.01" min="0" class="form-control" placeholder="Extra ₹" required aria-label="New option price" />
-                        <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add option</button>
-                    </form>
-                    <div class="mgr-table-tools">
+                <div class="modal fade" id="add-group-modal" tabindex="-1" aria-labelledby="add-group-title" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="post" asp-page-handler="AddGroup" asp-route-view="@Model.View" data-submit-once>
+                                <div class="modal-header">
+                                    <h2 class="modal-title h5" id="add-group-title">Add a choice</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="locationId" value="@locationId" />
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-group-dish">Dish</label>
+                                        <select id="add-group-dish" name="menuItemId" class="form-select" required>
+                                            <option value="">Choose a dish</option>
+                                            @foreach (var d in dishes)
+                                            {
+                                                <option value="@d.Id">@d.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-group-name">Choice</label>
+                                        <input id="add-group-name" name="name" class="form-control" placeholder="e.g. Spice level" maxlength="60" required />
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="form-label" for="add-group-min">Min to pick</label>
+                                            <input id="add-group-min" name="minSelect" type="number" min="0" class="form-control" value="0" required />
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label" for="add-group-max">Max to pick</label>
+                                            <input id="add-group-max" name="maxSelect" type="number" min="1" class="form-control" value="1" required />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add choice</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                @foreach (var g in details.ModifierGroups)
+                {
+                    <div class="modal fade" id="edit-group-@g.Id" tabindex="-1" aria-labelledby="edit-group-title-@g.Id" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="post" asp-page-handler="EditGroup" asp-route-view="@Model.View" data-submit-once>
+                                    <div class="modal-header">
+                                        <h2 class="modal-title h5" id="edit-group-title-@g.Id">Edit choice for @dishName.GetValueOrDefault(g.MenuItemId)</h2>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="hidden" name="locationId" value="@locationId" />
+                                        <input type="hidden" name="groupId" value="@g.Id" />
+                                        <div class="mb-3">
+                                            <label class="form-label" for="edit-group-name-@g.Id">Choice</label>
+                                            <input id="edit-group-name-@g.Id" name="name" class="form-control" value="@g.Name" maxlength="60" required />
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <label class="form-label" for="edit-group-min-@g.Id">Min to pick</label>
+                                                <input id="edit-group-min-@g.Id" name="minSelect" type="number" min="0" class="form-control" value="@g.MinSelect" required />
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label" for="edit-group-max-@g.Id">Max to pick</label>
+                                                <input id="edit-group-max-@g.Id" name="maxSelect" type="number" min="1" class="form-control" value="@g.MaxSelect" required />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button class="btn btn-brand">Save changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+
+            @if (Model.View == "choices")
+            {
+                @* Options are a second table on the same page *@
+                <section class="mgr-panel mt-3">
+                    <div class="mgr-table-tools d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <input type="search" class="form-control mgr-filter" placeholder="Filter by dish, choice or option" aria-label="Filter options" data-table-filter="options-table" />
+                        <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#add-option-modal"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add option</button>
                     </div>
                     <div class="table-responsive">
                         <table class="table align-middle mb-0" id="options-table">
@@ -427,7 +469,7 @@ else
                                     <th scope="col">Choice</th>
                                     <th scope="col">Option</th>
                                     <th scope="col" class="text-end">Extra (₹)</th>
-                                    <th scope="col" class="text-end">Save</th>
+                                    <th scope="col" class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -435,60 +477,113 @@ else
                                 {
                                     var parent = groupById[o.MenuModifierGroupId];
                                     <tr data-row data-search="@dishName.GetValueOrDefault(parent.MenuItemId) @parent.Name @o.Name">
-                                        <td>
-                                            <form id="option-@o.Id" method="post" asp-page-handler="EditOption" asp-route-view="@Model.View" class="m-0" data-submit-once>
-                                                <input type="hidden" name="locationId" value="@locationId" />
-                                                <input type="hidden" name="optionId" value="@o.Id" />
-                                                @dishName.GetValueOrDefault(parent.MenuItemId)
-                                            </form>
-                                        </td>
+                                        <td>@dishName.GetValueOrDefault(parent.MenuItemId)</td>
                                         <td>@parent.Name</td>
-                                        <td><input form="option-@o.Id" name="name" class="form-control form-control-sm" value="@o.Name" maxlength="60" required aria-label="Option name" /></td>
-                                        <td class="text-end"><input form="option-@o.Id" name="price" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" value="@o.Price.Amount" required aria-label="Option extra price" /></td>
-                                        <td class="text-end"><button form="option-@o.Id" class="btn btn-sm btn-outline-secondary">Save</button></td>
+                                        <td>@o.Name</td>
+                                        <td class="text-end">@DineBook.Web.Helpers.Money.Inr(o.Price.Amount)</td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit-option-@o.Id"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</button>
+                                        </td>
                                     </tr>
                                 }
                                 @if (!details.ModifierOptions.Any())
                                 {
                                     <tr data-empty>
-                                        <td colspan="5" class="text-center text-muted py-3">No options yet. Add an option to a choice above.</td>
+                                        <td colspan="5" class="text-center text-muted py-3">No options yet. Add an option to a choice.</td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
                     </div>
                 </section>
+
+                <div class="modal fade" id="add-option-modal" tabindex="-1" aria-labelledby="add-option-title" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="post" asp-page-handler="AddOption" asp-route-view="@Model.View" data-submit-once>
+                                <div class="modal-header">
+                                    <h2 class="modal-title h5" id="add-option-title">Add an option</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="locationId" value="@locationId" />
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-option-group">Choice</label>
+                                        <select id="add-option-group" name="groupId" class="form-select" required>
+                                            <option value="">Choose a choice</option>
+                                            @foreach (var d in dishes)
+                                            {
+                                                var dishGroups = details.ModifierGroups.Where(g => g.MenuItemId == d.Id).ToList();
+                                                @if (dishGroups.Count > 0)
+                                                {
+                                                    <optgroup label="@d.Name">
+                                                        @foreach (var g in dishGroups)
+                                                        {
+                                                            <option value="@g.Id">@g.Name</option>
+                                                        }
+                                                    </optgroup>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-option-name">Option</label>
+                                        <input id="add-option-name" name="name" class="form-control" placeholder="e.g. Extra cheese" maxlength="60" required />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-option-price">Extra price (₹)</label>
+                                        <input id="add-option-price" name="price" type="number" step="0.01" min="0" class="form-control" value="0" required />
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add option</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                @foreach (var o in details.ModifierOptions)
+                {
+                    <div class="modal fade" id="edit-option-@o.Id" tabindex="-1" aria-labelledby="edit-option-title-@o.Id" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="post" asp-page-handler="EditOption" asp-route-view="@Model.View" data-submit-once>
+                                    <div class="modal-header">
+                                        <h2 class="modal-title h5" id="edit-option-title-@o.Id">Edit option for @groupById[o.MenuModifierGroupId].Name</h2>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="hidden" name="locationId" value="@locationId" />
+                                        <input type="hidden" name="optionId" value="@o.Id" />
+                                        <div class="mb-3">
+                                            <label class="form-label" for="edit-option-name-@o.Id">Option</label>
+                                            <input id="edit-option-name-@o.Id" name="name" class="form-control" value="@o.Name" maxlength="60" required />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" for="edit-option-price-@o.Id">Extra price (₹)</label>
+                                            <input id="edit-option-price-@o.Id" name="price" type="number" step="0.01" min="0" class="form-control" value="@o.Price.Amount" required />
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button class="btn btn-brand">Save changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
             }
 
             @if (Model.View == "times")
             {
-                <section class="mgr-panel mb-3">
-                    <h2 class="mgr-panel-title h6">Add an ordering time</h2>
-                    <p class="mgr-muted small mb-2">Leave a dish with no times to allow ordering at any time.</p>
-                    <form method="post" asp-page-handler="AddWindow" asp-route-view="@Model.View" class="mgr-add-row" data-submit-once>
-                        <input type="hidden" name="locationId" value="@locationId" />
-                        <select name="menuItemId" class="form-select" required aria-label="Dish">
-                            <option value="">Choose a dish</option>
-                            @foreach (var d in dishes)
-                            {
-                                <option value="@d.Id">@d.Name</option>
-                            }
-                        </select>
-                        <select name="day" class="form-select" aria-label="New time day">
-                            @foreach (var d in days)
-                            {
-                                <option value="@((int)d)">@d</option>
-                            }
-                        </select>
-                        <input name="startTime" type="time" class="form-control" value="11:00" required aria-label="New start" />
-                        <input name="endTime" type="time" class="form-control" value="22:00" required aria-label="New end" />
-                        <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add time</button>
-                    </form>
-                </section>
-
                 <section class="mgr-panel">
-                    <div class="mgr-table-tools">
+                    <p class="mgr-muted small mb-2">Dishes with no ordering times can be ordered at any time.</p>
+                    <div class="mgr-table-tools d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <input type="search" class="form-control mgr-filter" placeholder="Filter by dish or category" aria-label="Filter times" data-table-filter="times-table" />
+                        <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#add-window-modal"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add time</button>
                     </div>
                     <div class="table-responsive">
                         <table class="table align-middle mb-0" id="times-table">
@@ -498,31 +593,20 @@ else
                                     <th scope="col">Day</th>
                                     <th scope="col">Start</th>
                                     <th scope="col">End</th>
-                                    <th scope="col" class="text-end">Save</th>
+                                    <th scope="col" class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var w in details.Availability.OrderBy(w => dishName.GetValueOrDefault(w.MenuItemId)).ThenBy(w => w.Day).ThenBy(w => w.StartTime))
                                 {
                                     <tr data-row data-search="@dishName.GetValueOrDefault(w.MenuItemId) @dishCategory.GetValueOrDefault(w.MenuItemId)">
-                                        <td>
-                                            <form id="window-@w.Id" method="post" asp-page-handler="EditWindow" asp-route-view="@Model.View" class="m-0" data-submit-once>
-                                                <input type="hidden" name="locationId" value="@locationId" />
-                                                <input type="hidden" name="windowId" value="@w.Id" />
-                                                @dishName.GetValueOrDefault(w.MenuItemId)
-                                            </form>
+                                        <td>@dishName.GetValueOrDefault(w.MenuItemId)</td>
+                                        <td>@w.Day</td>
+                                        <td>@w.StartTime.ToString("HH:mm")</td>
+                                        <td>@w.EndTime.ToString("HH:mm")</td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#edit-window-@w.Id"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</button>
                                         </td>
-                                        <td>
-                                            <select form="window-@w.Id" name="day" class="form-select form-select-sm" aria-label="Day">
-                                                @foreach (var d in days)
-                                                {
-                                                    <option value="@((int)d)" selected="@(d == w.Day)">@d</option>
-                                                }
-                                            </select>
-                                        </td>
-                                        <td><input form="window-@w.Id" name="startTime" type="time" class="form-control form-control-sm" value="@w.StartTime.ToString("HH:mm")" required aria-label="Start" /></td>
-                                        <td><input form="window-@w.Id" name="endTime" type="time" class="form-control form-control-sm" value="@w.EndTime.ToString("HH:mm")" required aria-label="End" /></td>
-                                        <td class="text-end"><button form="window-@w.Id" class="btn btn-sm btn-outline-secondary">Save</button></td>
                                     </tr>
                                 }
                                 @if (!details.Availability.Any())
@@ -535,6 +619,98 @@ else
                         </table>
                     </div>
                 </section>
+
+                <div class="modal fade" id="add-window-modal" tabindex="-1" aria-labelledby="add-window-title" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="post" asp-page-handler="AddWindow" asp-route-view="@Model.View" data-submit-once>
+                                <div class="modal-header">
+                                    <h2 class="modal-title h5" id="add-window-title">Add an ordering time</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="locationId" value="@locationId" />
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-window-dish">Dish</label>
+                                        <select id="add-window-dish" name="menuItemId" class="form-select" required>
+                                            <option value="">Choose a dish</option>
+                                            @foreach (var d in dishes)
+                                            {
+                                                <option value="@d.Id">@d.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="add-window-day">Day</label>
+                                        <select id="add-window-day" name="day" class="form-select">
+                                            @foreach (var d in days)
+                                            {
+                                                <option value="@((int)d)">@d</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="form-label" for="add-window-start">Start</label>
+                                            <input id="add-window-start" name="startTime" type="time" class="form-control" value="11:00" required />
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label" for="add-window-end">End</label>
+                                            <input id="add-window-end" name="endTime" type="time" class="form-control" value="22:00" required />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button class="btn btn-brand"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add time</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                @foreach (var w in details.Availability)
+                {
+                    <div class="modal fade" id="edit-window-@w.Id" tabindex="-1" aria-labelledby="edit-window-title-@w.Id" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="post" asp-page-handler="EditWindow" asp-route-view="@Model.View" data-submit-once>
+                                    <div class="modal-header">
+                                        <h2 class="modal-title h5" id="edit-window-title-@w.Id">Edit time for @dishName.GetValueOrDefault(w.MenuItemId)</h2>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="hidden" name="locationId" value="@locationId" />
+                                        <input type="hidden" name="windowId" value="@w.Id" />
+                                        <div class="mb-3">
+                                            <label class="form-label" for="edit-window-day-@w.Id">Day</label>
+                                            <select id="edit-window-day-@w.Id" name="day" class="form-select">
+                                                @foreach (var d in days)
+                                                {
+                                                    <option value="@((int)d)" selected="@(d == w.Day)">@d</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <label class="form-label" for="edit-window-start-@w.Id">Start</label>
+                                                <input id="edit-window-start-@w.Id" name="startTime" type="time" class="form-control" value="@w.StartTime.ToString("HH:mm")" required />
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label" for="edit-window-end-@w.Id">End</label>
+                                                <input id="edit-window-end-@w.Id" name="endTime" type="time" class="form-control" value="@w.EndTime.ToString("HH:mm")" required />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button class="btn btn-brand">Save changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
             }
         }
     }
