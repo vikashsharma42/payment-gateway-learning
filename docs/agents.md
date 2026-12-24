@@ -44,6 +44,13 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 - Prefer moving files to an archive folder (for example `wwwroot/img-archive/`) when the developer has not asked for permanent removal.
 - Record each confirmed deletion in `changelog.md`.
 
+## Changelog and API docs (required for every change)
+
+- After every code, script, style or docs change, add an entry at the top of `changelog.md` (newest first). Each entry has a date, a **Changed** list naming the files, an **Open** line for anything left undone, and a **Built** line saying whether it was compiled or run.
+- If the change adds, removes or changes a page, route, handler, form field or JSON shape, update `api.md` in the same change: the row in its table, or a note under it. Do not leave `api.md` describing the old behaviour.
+- If the change adds or changes a business rule, update the doc that owns it (see the table above). Do not describe the same rule in two places; link to the owner.
+- Do not mark anything Built unless it was compiled or run. Say "No, the .NET SDK is not installed here" when that is the case.
+
 ## Data access rules
 
 - Load the related rows a query needs with `Include` and `ThenInclude`, in the query that uses them. Do not load them in a second query per row.

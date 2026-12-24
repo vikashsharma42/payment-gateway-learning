@@ -2,6 +2,18 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff dashboard at /{restaurant}/{location}; booking settings page; Add dish category dropdown (2026-12-24)
+
+- **Changed:** the staff and manager dashboard address is `/{slug}/{locationSlug}` (`Infrastructure/DashboardAddress.cs`, `Pages/Dashboard.cshtml`). The old `/dashboard` address still works (route added in `Startup.cs`). The public location page moved to `/{slug}/{locationSlug}/info` (`Pages/Restaurants/Location.cshtml`).
+- **Changed:** booking settings have their own page `Pages/Staff/BookingSettings.cshtml` and `.cshtml.cs`, with the Save handler moved there. The page shows a read-only summary, and Edit settings opens the form in a modal. The sidebar has a Booking settings link under Tables. `Pages/Staff/Tables.cshtml` no longer shows booking settings.
+- **Changed:** Tables edit popup saves the label and seats only, through `RestaurantAdminService.UpdateTableAsync` (one save). Private dining has its own action.
+- **Changed:** Add dish (`Pages/Staff/Menu.cshtml`): Category is a required dropdown of the location's active categories, handled by `AddMenuItemToCategoryAsync`. Description is a text area in the Add and Edit popups. The Admin Menu page still uses the free-text category.
+- **Changed:** `booking-settings.js` registers its click handler once, so Add deposit rule and Add table size add one row per click.
+- **Changed:** Font Awesome icons on the Add and Edit buttons of the manager and staff pages.
+- **Changed:** `docs/agents.md` now requires a changelog entry and an `api.md` update for every change.
+- **Open:** the running app returned 404 for `/spice-route/south` after a restart. The routes in this code match that address, so a 404 means the app that started is an older build. Rebuild (not just the Web project) and restart the app. Staff and manager dashboard links depend on `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs`, which are not in this copy; check they exist.
+- **Built:** No. The .NET SDK is not installed here. Not run in a browser.
+
 ## Booking settings: empty states and a sticky save bar (2026-12-24)
 
 - **Changed:** manager booking settings (`Pages/Staff/Tables.cshtml`): an empty deposit-rules or table-sizes list says what that means, in its own row. Adding a row removes it. Save is in a bar at the bottom of the section (`.mgr-savebar` in `wwwroot/css/mgr-v2.css`), and it stays in view while scrolling. The bar notes that changes apply to new bookings.

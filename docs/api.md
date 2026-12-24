@@ -6,6 +6,9 @@ Status key used below: **Implemented** unless marked **Broken** (referenced in c
 
 ## Pages and addresses
 
+**Staff and managers:** after sign-in, `/{slug}/{locationSlug}` (for example `/spice-route/south`) is the staff dashboard for their own restaurant and location. Any other staff address redirects to their own. The old `/{slug}/{locationSlug}/dashboard` still works. The public location page is at `/{slug}/{locationSlug}/info`. Staff menu and table pages are under `/Staff/...` (for example `/Staff/Menu/{slug}/{locationSlug}/manage/menu`) and booking settings are at `/Staff/BookingSettings/{slug}/{locationSlug}/manage/settings`.
+
+
 Restaurants are reached by their **slug** (for example `spice-garden`). Each restaurant has one or more **locations**, and each location has its own tables.
 
 | URL                                                                                                                                                                              | Who can open it                               | What it does                                                                                                                                                                                                                                                                                                                                                                          |
