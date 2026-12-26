@@ -400,10 +400,10 @@ Task 21: menu split into folders per table (Pages/Staff/Menu/{Menus,Categories,D
 Task 22: menu code-behind uses constructor injection (no base-class services); MenuChecks static helpers; agents.md Dependency injection rule.
         Built: No (no .NET SDK in the agent environment). Verified by code reading.
 
-Task 23: menu popup script moved into each menu Index page (Phoenix pattern); shared staff-popup.js and _StaffPopupFrame moved into Pages/Staff/Menu and archive.
+Task 23: menu popup script moved into each menu Index page; shared staff-popup.js and _StaffPopupFrame moved into Pages/Staff/Menu and archive.
         Built: No (no .NET SDK in the agent environment). Verified with node --check.
 
-Task 24: menu lists on DataTables (Phoenix jQuery 3.4.1 and DataTables bundle), IndexData JSON handlers, modal popups with asp-items dropdowns, no foreach; agents.md Lists rule.
+Task 24: menu lists on DataTables, IndexData JSON handlers, modal popups with asp-items dropdowns, no foreach; agents.md Lists rule.
         Built: No (no .NET SDK in the agent environment). Verified with node --check.
 
 Task 25: Tables index on DataTables; Settings summary on DataTables; Settings Edit rows from JSON via booking-settings.js; sidebar loop removed; toasts for menu and tables.
@@ -415,10 +415,10 @@ Task 26: fixed Visual Studio build errors: CA1305 invariant culture, DayChoices 
 Task 27: server-side DataTables for menu and settings lists via IStaffListService; DataTables helpers copied into DineBook.Common (step 1); AddDataTables registered; pages do not query the DB.
         Built: No (no .NET SDK). Verified: page scripts pass node --check; no DB access in staff page code except Tables and Dishes Add (in-memory filters).
 
-Task 28: staff list queries back in page handlers (Phoenix structure); API controller and list service removed; step-1 DataTables helpers and user upload fixes merged.
+Task 28: staff list queries back in page handlers; API controller and list service removed; step-1 DataTables helpers and user upload fixes merged.
         Built: No (no .NET SDK). Verified: script endpoints match handlers; page scripts pass node --check.
 
-Task 29: staff frontend moved to wwwroot/js/staff (Phoenix pattern); Tables list server-side; CSP-safe (no inline scripts); settings edit as jQuery.
+Task 29: staff frontend moved to wwwroot/js/staff; Tables list server-side; CSP-safe (no inline scripts); settings edit as jQuery.
         Built: No (no .NET SDK). Verified with node --check.
 
 Task 30: staff dashboard charts via AJAX handlers + jQuery page script (wwwroot/js/staff/dashboard.js); no inline scripts.

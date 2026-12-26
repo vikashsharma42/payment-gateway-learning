@@ -23,7 +23,7 @@ namespace DineBook.Web.Infrastructure
 
         protected long CurrentUserId { get; private set; }
 
-        // A save that succeeded, in the same form as Phoenix's pages
+        // A save that succeeded
         protected IActionResult Ok() => new OkResult();
 
         // The signed-in account's restaurant and the one active location it works at. Read straight from the DbContext.

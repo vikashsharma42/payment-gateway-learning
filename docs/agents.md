@@ -48,9 +48,9 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 - Do not use `foreach` in Razor to draw a list or a dropdown. Lists use DataTables with a JSON `IndexData` handler; dropdowns use `IEnumerable<SelectListItem>` built in the page model with `asp-items`.
 - Popups are Bootstrap modals that load a popup page with jQuery, as in `Pages/Staff/Menu`.
 
-## Database access and server-side lists (Phoenix pattern)
+## Database access and server-side lists
 
-- Staff and manager list pages query the database in the page model handler, as Phoenix does: `OnPostIndexDataAsync(IDataTablesRequest request, CancellationToken ct)` builds an `IQueryable<dynamic>` projection from the injected `ApplicationDbContext`, then calls `DataTablesPageAsync` (in `ManagerPageModel`, which applies `ApplySorting`, `ApplySearch` and `ApplyPaging`).
+- Staff and manager list pages query the database in the page model handler: `OnPostIndexDataAsync(IDataTablesRequest request, CancellationToken ct)` builds an `IQueryable<dynamic>` projection from the injected `ApplicationDbContext`, then calls `DataTablesPageAsync` (in `ManagerPageModel`, which applies `ApplySorting`, `ApplySearch` and `ApplyPaging`).
 - No API controllers and no list service for these pages. The page script posts to the page's own handler with the `RequestVerificationToken` header.
 - Row actions (status, delete, availability) and popup saves still go through `IRestaurantAdminService` in the page model, as the rest of the staff area does.
 
@@ -183,3 +183,14 @@ The code is what runs. Investigate, report the difference, and ask before changi
 - If the count is more than 5, package the full project as a zip for download (exclude `bin/` and `obj/`).
 - If the count is 5 or fewer, send each changed file in the chat, with the updated `.md` or `baseline.txt`.
 - Either way, update `baseline.txt` with the task's changes.
+
+## Naming and comments
+
+- Do not name another project, product, or reference codebase in code comments, Razor comments, or markdown documents. Describe the behaviour and the rule itself. For example, write "server-side DataTables with the query in the page handler", not "as the other project does".
+- This applies to the docs in `docs/` and to `baseline.txt`. Do not add such a reference when you update them.
+
+## Admin page structure
+
+- Before you build or change a manager, staff, or admin list page with a popup, read `docs/admin-page-structure.md` and follow it. If a user uploads reference code for a page, use the structure in that guide, and copy the structure, not the names.
+- The user may upload a reference project with a new page. Treat it as the structure to follow, without naming it anywhere in code or documents.
+

@@ -2,26 +2,34 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff pages: popup above the sidebar, no reference-project names (2026-12-26)
+
+- **Changed:** the menu and tables index pages move their popup to the body when the page loads. The backdrop now covers the sidebar, so a click outside the popup can no longer reach the sidebar's Logout form.
+- **Changed:** the `href="#"` on the Edit links is removed (the earlier fix), so htmx no longer treats them as navigation.
+- **Changed:** every code comment and markdown document no longer names another project. A rule for this is in `docs/agents.md`.
+- **Removed:** `archive/staff-js-external/`, the superseded staff scripts.
+- **Built:** No (no .NET SDK in the agent environment).
+
 ## Staff dashboard: AJAX charts with a jQuery page script (2026-12-26)
 
 - **Changed:** the dashboard's chart data moved out of `OnGet` into two POST handlers: `OnPostBookingsChartAsync` (bookings per day, last 7 days) and `OnPostOrdersChartAsync(period)` (orders per day, week, month or year). The counts stay in `OnGet`.
 - **Changed:** `Pages/Dashboard.cshtml` no longer embeds chart JSON (`data-chart`) or the shared `_OrderChartPanel`. The page root carries the AJAX URLs, and the period buttons are plain markup.
-- **Added:** `wwwroot/js/staff/dashboard.js`: jQuery `$.ajax` calls with the antiforgery token, and amCharts 5 drawing with period switching, in the Phoenix style.
+- **Added:** `wwwroot/js/staff/dashboard.js`: jQuery `$.ajax` calls with the antiforgery token, and amCharts 5 drawing with period switching, in style.
 - **Unchanged:** `wwwroot/js/admin-charts.js` (used by the admin pages). The dashboard no longer depends on it, because the dashboard has no `data-chart` elements.
 - **Built:** No (no .NET SDK in the agent environment). Verified: `dashboard.js` passes `node --check`; the dashboard has no inline scripts.
 
-## Staff frontend: Phoenix pattern in external files, CSP-safe (2026-12-26)
+## Staff frontend: pattern in external files, CSP-safe (2026-12-26)
 
-- **Changed:** every staff index page's jQuery moved from inline `@section Scripts` into `wwwroot/js/staff/*.js` (menus, categories, dishes, sizes, choices, options, times, tables, settings index), written in the Phoenix style. The production CSP (`script-src 'self'`) blocks inline scripts, so the inline blocks would not have run.
+- **Changed:** every staff index page's jQuery moved from inline `@section Scripts` into `wwwroot/js/staff/*.js` (menus, categories, dishes, sizes, choices, options, times, tables, settings index), written in style. The production CSP (`script-src 'self'`) blocks inline scripts, so the inline blocks would not have run.
 - **Changed:** Settings Edit's vanilla `booking-settings.js` is replaced by `wwwroot/js/staff/settings-edit.js` (jQuery, same markup and submit fields). The old file is archived at `archive/booking-settings-vanilla/`.
-- **Changed:** the Tables list is server-side DataTables; its query is built in `OnPostIndexDataAsync` from `_applicationDbContext`, as Phoenix does.
+- **Changed:** the Tables list is server-side DataTables; its query is built in `OnPostIndexDataAsync` from `_applicationDbContext`.
 - **Changed:** page roots carry the URLs as data attributes (`data-source`, `data-post-url`).
 - **Still service-based:** the Add/Edit popup saves, row actions and workspace lookup still call services in the page model. That is the open decision from before.
 - **Built:** No (no .NET SDK in the agent environment). Verified: every staff script passes `node --check`; no inline `<script>` left in `Pages/Staff`.
 
-## Staff lists query the database in the page, Phoenix structure (2026-12-25)
+## Staff lists query the database in the page, structure (2026-12-25)
 
-- **Changed:** the seven menu Index pages and the booking-settings page build their DataTables queries from `ApplicationDbContext` in the page handlers (`OnPostIndexDataAsync`, `OnPostRulesDataAsync`, `OnPostSizesDataAsync`), as Phoenix does.
+- **Changed:** the seven menu Index pages and the booking-settings page build their DataTables queries from `ApplicationDbContext` in the page handlers (`OnPostIndexDataAsync`, `OnPostRulesDataAsync`, `OnPostSizesDataAsync`).
 - **Added:** `ManagerPageModel.DataTablesPageAsync` applies sort, search and paging (`DineBook.Common`) and counts the rows.
 - **Removed:** the API controller (`Controllers/Staff`), the `IStaffListService` and its implementation, and their registrations.
 - **Kept:** row actions and popup saves still use `IRestaurantAdminService` in the page model. Workspace lookup still uses `IStaffLocationService`.
@@ -61,15 +69,15 @@
 
 - **Changed:** the seven menu Index pages (`Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}/Index.cshtml`) render an empty table. Rows load from `?handler=IndexData` (new JSON handler in each `Index.cshtml.cs`) into DataTables. The `foreach` loops are gone.
 - **Changed:** the popups are Bootstrap modals again (`#menu-modal`), loaded with `$.get`; they post with jQuery AJAX (`data-ajax-form`). Each popup's dropdowns use `asp-items` from code-behind (`CategoryOptions`, `DishOptions`, `GroupOptions`, `DayOptions`). `DayChoices.cs` builds the seven days.
-- **Changed:** the page scripts use jQuery and DataTables, as Phoenix does, and each lives in its own `Index.cshtml`.
-- **Added:** `wwwroot/lib/jquery/jquery.min.js` (jQuery 3.4.1, from npm: the Phoenix bundle interleaves its jQuery with other libraries, so it could not be cut out cleanly) and `wwwroot/lib/datatables/datatables.bundle.js` and `.css` (Phoenix's files). `_Layout.cshtml` loads them for the operations shell (`isOpsShell`).
+- **Changed:** the page scripts use jQuery and DataTables, and each lives in its own `Index.cshtml`.
+- **Added:** `wwwroot/lib/jquery/jquery.min.js` (jQuery 3.4.1, from npm: bundle interleaves its jQuery with other libraries, so it could not be cut out cleanly) and `wwwroot/lib/datatables/datatables.bundle.js` and `.css`. `_Layout.cshtml` loads them for the operations shell (`isOpsShell`).
 - **Removed:** the `CommonDrawer` offcanvas used during this change. The popup content is a modal again.
 - **Archived:** `archive/menu-drawer-before-datatables/` (the shared frame from before this change).
 - **Open:** the Tables, Settings and Dashboard pages still use `foreach` and the older popups. The `Tables` page uses its own vanilla JS; it is not changed. Built: No. The .NET SDK is not installed here. Verified: the seven page scripts pass `node --check`.
 
 ## Menu code only inside the Menu folder; popup script per page (2026-12-25)
 
-- **Changed:** the shared popup script `wwwroot/js/staff-popup.js` is removed. Each menu Index page (`Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}/Index.cshtml`) has its own script in `@section Scripts`, as Phoenix does. The script is scoped to the page root (`menus-page`, `categories-page`, ...) so boosted navigation does not leave listeners behind.
+- **Changed:** the shared popup script `wwwroot/js/staff-popup.js` is removed. Each menu Index page (`Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}/Index.cshtml`) has its own script in `@section Scripts`. The script is scoped to the page root (`menus-page`, `categories-page`, ...) so boosted navigation does not leave listeners behind.
 - **Changed:** the message frame `Pages/Shared/_StaffPopupFrame.cshtml` moved to `Pages/Staff/Menu/_PopupFrame.cshtml`; the pages reference it with `~/Pages/Staff/Menu/_PopupFrame.cshtml`. Each Index wraps its panel and frame in its page root.
 - **Changed:** `docs/designing.md`: menu pages keep their own script; the shared-script exception is removed.
 - **Archived:** the two shared files are at `archive/menu-shared-popup/`.
@@ -97,12 +105,12 @@
 
 ## Staff Tables and Settings in folders; Tables popups are pages; designing.md (2026-12-25)
 
-- **Changed:** `Pages/Staff/Tables.cshtml(.cs)` moved to `Pages/Staff/Tables/Index.cshtml(.cs)`. The route is unchanged. Its popups (Add table, Edit table) were Bootstrap modals with forms; they are now `Pages/Staff/Tables/Add.cshtml(.cs)` and `Edit.cshtml(.cs)`, with `Layout = null`. The index page fetches them into one modal, and posts them with script (`fetch`, JSON `{ ok, message }`), then refreshes the table in place. The availability switch and Remove button also post with script. The script is in the page's `@section Scripts` (Phoenix pattern).
+- **Changed:** `Pages/Staff/Tables.cshtml(.cs)` moved to `Pages/Staff/Tables/Index.cshtml(.cs)`. The route is unchanged. Its popups (Add table, Edit table) were Bootstrap modals with forms; they are now `Pages/Staff/Tables/Add.cshtml(.cs)` and `Edit.cshtml(.cs)`, with `Layout = null`. The index page fetches them into one modal, and posts them with script (`fetch`, JSON `{ ok, message }`), then refreshes the table in place. The availability switch and Remove button also post with script. The script is in the page's `@section Scripts`.
 - **Changed:** `Pages/Staff/BookingSettings.cshtml(.cs)` and `BookingSettingsEdit.cshtml(.cs)` moved to `Pages/Staff/Settings/Index.cshtml(.cs)` and `Settings/Edit.cshtml(.cs)`. Routes are unchanged. Namespace is `DineBook.Web.Pages.Staff.Settings`. Links to the pages changed (sidebar `_SidebarNav.cshtml`, the Edit page, the redirect after save). The sidebar marks the item active for any page in its folder.
 - **Added:** `Pages/Staff/ManagerPageModel.cs`: `RunJsonAsync` and `InvalidFormResult`, for handlers that a page script calls (a failed rule returns HTTP 400 with the message, not a redirect).
 - **Added:** `docs/designing.md`, the rules for staff and manager page design (folders, popup pages, page scripts, Bootstrap 5 styles). `docs/agents.md` reading table points to it.
 - **Changed:** `docs/api.md` rows for Tables and booking settings (routes, handlers, JSON). Its old Tables handler names (`Rename`, `Capacity`, `Private`) did not match the code and are corrected.
-- **Open:** `Pages/Staff/Menu.cshtml` still has about 12 modals and is not converted. The Phoenix Metronic CSS is not copied: Metronic is Bootstrap 4 and DineBook is Bootstrap 5, so this needs a decision before it is added. The Remove button uses `window.confirm`, not the shared confirm dialog. `auto-submit.js` is still used by Menu and is kept.
+- **Open:** `Pages/Staff/Menu.cshtml` still has about 12 modals and is not converted. The Metronic CSS is not copied: Metronic is Bootstrap 4 and DineBook is Bootstrap 5, so this needs a decision before it is added. The Remove button uses `window.confirm`, not the shared confirm dialog. `auto-submit.js` is still used by Menu and is kept.
 - **Built:** No. A build was required (it was 12:06 IST, before 19:00), but the .NET SDK is not installed here (`dotnet` not found), so it was not run. The inline page script passes `node --check`. Not run in a browser.
 
 ## Staff and manager sign-in goes to /dashboard (2026-12-24)

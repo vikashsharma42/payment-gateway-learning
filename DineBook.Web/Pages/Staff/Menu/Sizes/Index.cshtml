@@ -43,13 +43,36 @@
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
+        function esc(value) {
+            return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function editButton(data, type, row) {
+            return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Sizes/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
+        }
+
+        function onBegin(xhr, options) {
+            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+        }
+
+        function onComplete(xhr, status) {
+        }
+
+        function onSuccess(data, status, xhr) {
+            toastr.success($('#menu-modal form').data('success'));
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).hide();
+            $(document).trigger('menu.changed');
+        }
+
+        function onFailure(xhr, status, error) {
+            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        }
+
         $(document).ready(function () {
-            var esc = function (value) {
-                return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-            };
-            var editButton = function (data, type, row) {
-                return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Sizes/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
-            };
+            // The popup sits on the body, so its backdrop covers the whole screen (sidebar included).
+            $('body > .page-modal').remove();
+            $('#menu-modal').addClass('page-modal').appendTo('body');
 
             $('#sizesTable').dataTable({
                 ajax: {
@@ -72,7 +95,7 @@
                     { targets: 3, orderable: true, data: 'available', render: function (data, type, row) { return `<span class="text-dark">${row.available ? 'Available' : 'Unavailable'}</span>`; } },
                     { targets: 4, orderable: false, className: 'text-end', render: editButton }
                 ],
-                initComplete: function (settings, json) {
+                "initComplete": function (settings, json) {
                     $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
                 }
             });
@@ -83,51 +106,57 @@
                 $("#kt_subheader_total").html(`${table.page.info().recordsDisplay} Total`);
             });
 
-            // Add buttons and Edit links both open the popup. One handler only, and a closed popup clears its backdrop.
-            $(document).off("click.showModal").on("click.showModal", ".showModal", function (e) {
-                e.preventDefault();
-                $.get($(this).data('modal-url'), function (data) {
-                    // Only the popup form is shown. A response with a whole page is refused, not rendered in the dialog.
-                    var popup = $('<div>').html(data).find('.modal-content').first();
-                    if (!popup.length) { toastr.error('This form could not be opened.'); return; }
-                    $('#menu-modal-dialog').html(popup);
+            $(document).on("click", ".showModal", function () {
+                var url = $(this).data('modal-url');
+                $.get(url, function (data) {
+                    $('#menu-modal-dialog').html(data);
                     bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).show();
                 });
-            });
-            $('#menu-modal').off('hidden.bs.modal.clean').on('hidden.bs.modal.clean', function () {
-                $('.modal-backdrop').remove();
-                $('body').removeClass('modal-open').css('padding-right', '');
             });
 
             $(document).on("click", "button.js-post", function () {
                 var button = $(this);
                 if (button.data('confirm') && !window.confirm(button.data('confirm'))) { return; }
-                var data = { __RequestVerificationToken: $('@Html.AntiForgeryToken()').val() };
+                var data = {};
                 data[button.data('field')] = button.data('value');
-                $.post(button.data('url'), data, function (result) {
-                    toastr.success(button.data('success'));
-                    $(document).trigger('menu.changed');
-                }).fail(function (xhr) {
-                    toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+                $.ajax({
+                    url: button.data('url'),
+                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
+                    type: 'POST',
+                    data: data,
+                    success: function (result) {
+                        toastr.success(button.data('success'));
+                        $("#sizesTable").DataTable().ajax.reload(null, false);
+                    },
+                    error: function (xhr) {
+                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+                    }
                 });
             });
 
             $(document).on("change", "input.js-toggle", function () {
                 var box = $(this);
-                var data = { __RequestVerificationToken: $('@Html.AntiForgeryToken()').val() };
+                var data = {};
                 data[box.data('field')] = box.data('value');
                 data[box.data('name')] = box.is(':checked');
-                $.post(box.data('url'), data, function (result) {
-                    toastr.success(box.is(':checked') ? box.data('on') : box.data('off'));
-                    $(document).trigger('menu.changed');
-                }).fail(function (xhr) {
-                    toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
-                    $(document).trigger('menu.changed');
+                $.ajax({
+                    url: box.data('url'),
+                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
+                    type: 'POST',
+                    data: data,
+                    success: function (result) {
+                        toastr.success(box.is(':checked') ? box.data('on') : box.data('off'));
+                        $("#sizesTable").DataTable().ajax.reload(null, false);
+                    },
+                    error: function (xhr) {
+                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+                        $("#sizesTable").DataTable().ajax.reload(null, false);
+                    }
                 });
             });
 
             $(document).on('menu.changed', function () {
-                $('#sizesTable').DataTable().ajax.reload(null, false);
+                $("#sizesTable").DataTable().ajax.reload(null, false);
             });
         });
     </script>

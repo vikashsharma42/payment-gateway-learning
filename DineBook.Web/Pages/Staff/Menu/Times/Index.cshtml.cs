@@ -28,7 +28,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
             return Page();
         }
 
-        // Server-side DataTables, as Phoenix does it: the query is built here from the DbContext.
+        // Server-side DataTables: the query is built here from the DbContext.
         public async Task<IActionResult> OnPostIndexDataAsync(IDataTablesRequest request, CancellationToken ct)
         {
             if (request == null)

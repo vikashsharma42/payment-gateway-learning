@@ -1,6 +1,6 @@
 # Designing staff and manager pages
 
-Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, the manager pages and the sidebar workspace). They follow the Phoenix Contact admin project (`PhoenixContact.Web.Admin`), which uses the Metronic theme.
+Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, the manager pages and the sidebar workspace). They follow the admin page structure described below. The reference theme is not used (see the Look section).
 
 ## Layout and folders
 
@@ -8,7 +8,7 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 - Keep each `@page` route absolute (`/{slug}/{locationSlug}/Staff/...`), so a moved file keeps its address.
 - Full pages use `_Layout` (set by `Pages/_ViewStart.cshtml`). Do not repeat the header or sidebar in a page.
 
-## Popups are pages (Phoenix pattern)
+## Popups are pages
 
 - A popup is its own Razor page with `Layout = null`, for example `Tables/Add.cshtml`. It is a form and nothing else: no `<html>`, no shared header.
 - The index page opens it with a button that has `js-open-popup` and `data-modal-url="<Url.Page(...)>"`. The page script fetches the URL and puts the HTML in the modal (`#table-modal-dialog`), then shows it.
@@ -19,7 +19,7 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 
 ## Page scripts
 
-- Custom JavaScript goes in the page's own `@section Scripts { }`, the way Phoenix's `Customers/Index.cshtml` does. Shared scripts in `wwwroot/js` are for things used by many pages outside the Menu folder (`auto-submit.js`, `menu-cart.js`). Menu pages keep their own script in their `Index.cshtml`.
+- Custom JavaScript goes in the page's own `@section Scripts { }`, Shared scripts in `wwwroot/js` are for things used by many pages outside the Menu folder (`auto-submit.js`, `menu-cart.js`). Menu pages keep their own script in their `Index.cshtml`.
 - Wrap a page script in an IIFE. Find the page root by its id (for example `categories-page`) and attach listeners to that root, not to `document`. Boosted navigation (`shell-nav.js`) swaps the root, so the old listeners go with it.
 - Use event delegation on the page root (not on elements that a refresh replaces).
 - Call the server with `fetch` and the `__RequestVerificationToken` field. Do not add a second AJAX library to a page.
@@ -30,7 +30,7 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 - Use Bootstrap 5 classes only: `btn`, `btn-primary`, `btn-outline-secondary`, `form-control`, `form-select`, `form-check-input`, `form-switch`, `alert`, `card`, `modal`, `table`, and the utility classes (`mb-3`, `d-flex`, `gap-2`, `fw-bold`, `text-muted`).
 - Do not write custom CSS classes (`mgr-*`, `st-*`, `ops-*`, `dbk-*`). Their stylesheets were deleted, so those classes do nothing. Do not add a stylesheet for one page.
 - Do not write custom CSS for a page. If Bootstrap does not give a style that a page needs, ask first.
-- Phoenix pages use Metronic, which is built on Bootstrap 4.5.3. DineBook stays on Bootstrap 5 and does not load Metronic. Follow Phoenix's page structure, not its Bootstrap 4 class names. Use the Bootstrap 5 names: `ms-*` and `me-*` (not `ml-*` and `mr-*`), `btn-close` (not `close`), `fw-bold` (not `font-weight-bold`), and no `g-*` gutter classes on the Bootstrap 4 pages.
+- The reference theme is built on Bootstrap 4.5.3. DineBook stays on Bootstrap 5 and does not load that theme. Follow the page structure described in this document, not the Bootstrap 4 class names. Use the Bootstrap 5 names: `ms-*` and `me-*` (not `ml-*` and `mr-*`), `btn-close` (not `close`), `fw-bold` (not `font-weight-bold`), and no `g-*` gutter classes on the Bootstrap 4 pages.
 - Buttons: primary action `btn-primary`; secondary `btn-outline-secondary`; row actions `btn-sm btn-outline-primary` (edit) and `btn-outline-danger` (remove).
 - Toggles are switches (`form-switch`) that take effect at once; they post with script and refresh the row.
 - Forms in popups: label above input, `form-text` for hints, and a `alert-danger` line for an error from the server.
@@ -46,10 +46,10 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 
 ## Lists, popups and jQuery (menu pages)
 
-- Lists use DataTables (the Phoenix bundle, `wwwroot/lib/datatables/datatables.bundle.js`). The Razor page renders only the empty `<table>`; the page script loads rows from the page's `IndexData` JSON handler (`?handler=IndexData`).
+- Lists use DataTables (`wwwroot/lib/datatables/jquery.dataTables.min.js` with the Bootstrap 5 integration). The Razor page renders only the empty `<table>`; the page script loads rows from the page's `IndexData` JSON handler (`?handler=IndexData`).
 - Razor has no `foreach` for lists or dropdowns. Dropdown options are `IEnumerable<SelectListItem>` built in the page model and bound with `asp-items`.
 - Popups are Bootstrap modals (`#menu-modal`) that load a popup page with `$.get`. Popup forms post with jQuery `$.ajax` (`data-ajax-form`). On success the modal closes, the message shows, and the table reloads.
-- jQuery is `wwwroot/lib/jquery/jquery.min.js` (3.4.1, the version in Phoenix). It loads in `_Layout.cshtml` for the operations shell, not deferred, because the page scripts use it at once.
+- jQuery is `wwwroot/lib/jquery/jquery.min.js` (3.4.1). It loads in `_Layout.cshtml` for the operations shell, not deferred, because the page scripts use it at once.
 - Each page's script is in its own `Index.cshtml`, scoped to the page root (`<page>-page`).
 
 ## Server-side lists (menu and settings pages)
@@ -58,8 +58,8 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 - The handler builds the query from the DbContext: a projection whose property names are the DataTables column names (camelCase), then `DataTablesPageAsync(rows, request, "searchable,columns")`.
 - Edit URLs are built in the script from the table's `data-post-url` base and the row id.
 
-## Frontend structure for staff pages (Phoenix pattern, CSP-safe)
+## Frontend structure for staff pages (CSP-safe)
 
-- Each staff page's jQuery lives in its own file under `wwwroot/js/staff/` (`menus-index.js`, `tables-index.js`, `settings-index.js`, `settings-edit.js`, ...), written in the Phoenix style: `$(document).ready`, `dataTable` with `ajax`/`columnDefs`, `$(document).on` handlers namespaced to avoid duplicates after boosted navigation.
+- Each staff page's jQuery lives in its own file under `wwwroot/js/staff/` (`menus-index.js`, `tables-index.js`, `settings-index.js`, `settings-edit.js`, ...), written as page scripts: `$(document).ready`, `dataTable` with `ajax`/`columnDefs`, `$(document).on` handlers namespaced to avoid duplicates after boosted navigation.
 - Razor puts the values the script needs on the page root as data attributes (`data-source`, `data-post-url`). The antiforgery token comes from the page's own `__RequestVerificationToken` input.
 - No inline `<script>` blocks in staff pages. The production Content-Security-Policy is `script-src 'self'`, which blocks inline scripts.

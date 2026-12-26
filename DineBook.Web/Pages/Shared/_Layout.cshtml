@@ -51,7 +51,7 @@
     <link rel="stylesheet" href="~/css/chrome.css" asp-append-version="true" />
     @if (isOpsShell)
     {
-        <link rel="stylesheet" href="~/lib/datatables/dataTables.bootstrap5.min.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/lib/datatables/datatables.bundle.css" asp-append-version="true" />
         <link rel="stylesheet" href="~/lib/toastr/toastr.min.css" asp-append-version="true" />
     }
     @if (isAdminShell || isManagerShell)
@@ -262,7 +262,7 @@
         <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
         <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
     }
-    @* jQuery 3.4.1 and the Phoenix DataTables bundle for the operations pages. Not deferred: the page scripts below use them at once. *@
+    @* jQuery 3.4.1 and DataTables for the operations pages. Not deferred: the page scripts below use them at once. *@
     @if (isOpsShell)
     {
         <script src="~/lib/jquery/jquery.min.js" asp-append-version="true"></script>
