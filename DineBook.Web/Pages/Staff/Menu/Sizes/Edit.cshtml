@@ -31,7 +31,8 @@
     </div>
 </form>
 
-<script nonce="@Context.CspNonce()">
+<script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         function onBegin(xhr, options) {
             $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
         }

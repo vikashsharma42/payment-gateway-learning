@@ -136,7 +136,8 @@ else
 }
 
 @section Scripts {
-    <script nonce="@Context.CspNonce()">
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         // Staff dashboard (Phoenix pattern, jQuery). The charts load their data by AJAX from the page's handlers
         // and are drawn with amCharts 5 (lib/amcharts, loaded by the layout before this file runs).
         $(document).ready(function () {

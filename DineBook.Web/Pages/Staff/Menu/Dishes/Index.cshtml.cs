@@ -55,10 +55,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
 
         public async Task<IActionResult> OnPostAvailabilityAsync(long menuItemId, bool available, CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             await MenuChecks.EnsureOnMenuAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, menuItemId, ct);
             await _admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
             return Ok();

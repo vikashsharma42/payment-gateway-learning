@@ -49,10 +49,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Menus
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var menuId = Input.MenuId;
             var name = (Input.Name ?? string.Empty).Trim();
             await _admin.RenameMenuAsync(workspace.Restaurant.Id, workspace.Current.Id, menuId, name, ct);

@@ -61,10 +61,7 @@ namespace DineBook.Web.Pages.Staff.Tables
 
         public async Task<IActionResult> OnPostAvailabilityAsync(long tableId, bool available, CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             RequireTableAtAssignedLocation(workspace, tableId);
             await _admin.SetTableAvailabilityAsync(workspace.Restaurant.Id, tableId, available, ct);
             return Ok();
@@ -72,10 +69,7 @@ namespace DineBook.Web.Pages.Staff.Tables
 
         public async Task<IActionResult> OnPostRemoveAsync(long tableId, CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             RequireTableAtAssignedLocation(workspace, tableId);
             await _admin.RemoveTableAsync(workspace.Restaurant.Id, tableId, ct);
             return Ok();

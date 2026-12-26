@@ -2,11 +2,6 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Manager · Dishes";
-    var slug = ViewContext.RouteData.Values["slug"];
-    var locationSlug = ViewContext.RouteData.Values["locationSlug"];
-    var addUrl = Url.Page("/Staff/Menu/Dishes/Add", new { slug, locationSlug });
-    var postUrl = Url.Page("/Staff/Menu/Dishes/Index", new { slug, locationSlug });
-    var dataUrl = postUrl + "?handler=IndexData";
 }
 <header class="mb-4">
     <p class="text-uppercase text-muted small fw-semibold mb-1">Manager · Menu</p>
@@ -26,7 +21,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h5 mb-0">Dishes at @Model.Workspace.Current.Name</h2>
                 <div class="d-flex align-items-center gap-2"><input id="kt_subheader_search_input" type="search" class="form-control form-control-sm" placeholder="Search"><span id="kt_subheader_total" class="text-muted small"></span></div>
-                <button type="button" class="btn btn-primary showModal" data-modal-url="@addUrl"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add</button>
+                <button type="button" class="btn btn-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Dishes/Add")"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add</button>
             </div>
             <div class="table-responsive">
                 <table id="dishesTable" class="table align-middle mb-0 w-100">
@@ -42,18 +37,19 @@
 </div>
 
 @section Scripts {
-    <script nonce="@Context.CspNonce()">
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         $(document).ready(function () {
             var esc = function (value) {
                 return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             };
             var editButton = function (data, type, row) {
-                return `<a href="#" class="btn btn-sm btn-outline-primary showModal" data-modal-url="@postUrl/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
+                return `<a href="#" class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Dishes/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
             };
 
             $('#dishesTable').dataTable({
                 ajax: {
-                    url: "@dataUrl",
+                    url: "@Url.Page("/Staff/Menu/Dishes/Index", "IndexData")",
                     type: "POST",
                     headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
                 },
@@ -69,7 +65,7 @@
                     { targets: 0, orderable: true, data: 'name', render: function (data, type, row) { return `<span class="fw-bold text-dark">${esc(row.name)}</span>`; } },
                     { targets: 1, orderable: true, data: 'category', render: function (data, type, row) { return `<span class="text-dark">${esc(row.category)}</span>`; } },
                     { targets: 2, orderable: true, data: 'price', className: 'text-end', render: function (data, type, row) { return `<span class="text-dark">₹ ${Number(row.price).toFixed(2)}</span>`; } },
-                    { targets: 3, orderable: false, render: function (data, type, row) { return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@postUrl?handler=Availability" data-field="menuItemId" data-value="${row.id}" data-name="available" data-on="Dish is available." data-off="Dish marked unavailable." ${row.available ? 'checked' : ''}></div>`; } },
+                    { targets: 3, orderable: false, render: function (data, type, row) { return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@Url.Page("/Staff/Menu/Dishes/Index")?handler=Availability" data-field="menuItemId" data-value="${row.id}" data-name="available" data-on="Dish is available." data-off="Dish marked unavailable." ${row.available ? 'checked' : ''}></div>`; } },
                     { targets: 4, orderable: false, className: 'text-end', render: editButton }
                 ],
                 initComplete: function (settings, json) {

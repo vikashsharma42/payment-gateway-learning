@@ -59,10 +59,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             await MenuChecks.EnsureOnMenuAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, Input.MenuItemId, ct);
             await _admin.AddAvailabilityWindowAsync(workspace.Restaurant.Id, workspace.Current.Id, Input.MenuItemId, Input.Day, Input.StartTime, Input.EndTime, ct);
             return Ok();

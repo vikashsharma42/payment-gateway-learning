@@ -55,10 +55,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Choices
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var name = (Input.Name ?? string.Empty).Trim();
             await _admin.UpdateModifierGroupAsync(workspace.Restaurant.Id, workspace.Current.Id, Input.GroupId, name, Input.MinSelect, Input.MaxSelect, ct);
             return Ok();

@@ -48,10 +48,7 @@ namespace DineBook.Web.Pages.Staff.Tables
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var label = (Input.Label ?? string.Empty).Trim();
             if (Input.PrivateDining)
                 await _admin.AddPrivateDiningRoomAsync(workspace.Restaurant.Id, workspace.Current.Id, label, Input.Capacity, ct);

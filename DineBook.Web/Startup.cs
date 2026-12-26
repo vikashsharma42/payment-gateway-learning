@@ -75,6 +75,7 @@ namespace DineBook.Web
             {
                 // Convert unhandled DomainException on POST into a toast and redirect.
                 options.Filters.Add<DomainErrorPageFilter>();
+                options.Filters.Add<AjaxModelValidationFilter>();
             });
 
             // ProblemDetails for JSON requests, and the one place where unhandled exceptions are logged (see GlobalExceptionHandler)

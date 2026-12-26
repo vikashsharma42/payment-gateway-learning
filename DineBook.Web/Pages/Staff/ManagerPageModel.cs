@@ -47,14 +47,6 @@ namespace DineBook.Web.Pages.Staff
             return Workspace;
         }
 
-        // A form that fails validation, in the same shape a business rule uses (icon, title, text)
-        protected JsonResult InvalidFormResult()
-        {
-            var text = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault()
-                ?? "Check the form and try again.";
-            return new JsonResult(new { icon = "error", title = "Check the form", text }) { StatusCode = 400 };
-        }
-
         protected static void RequireAssignedLocation(StaffWorkspace ws, long locationId)
         {
             if (ws.Current.Id != locationId)

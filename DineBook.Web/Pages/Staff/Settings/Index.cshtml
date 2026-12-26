@@ -78,7 +78,8 @@ else
 }
 
 @section Scripts {
-    <script nonce="@Context.CspNonce()">
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         // Booking settings summary tables (Phoenix pattern). Moved out of the Razor page for the Content-Security-Policy.
                 $(document).ready(function () {
                     var esc = function (value) {

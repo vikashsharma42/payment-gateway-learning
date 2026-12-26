@@ -65,10 +65,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var name = (Input.Name ?? string.Empty).Trim();
             var description = (Input.Description ?? string.Empty).Trim();
             var imageUrl = (Input.ImageUrl ?? string.Empty).Trim();

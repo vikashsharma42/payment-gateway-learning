@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System;
+using System.Threading.Tasks;
+using System.Threading;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
@@ -19,6 +21,9 @@ namespace DineBook.Web.Infrastructure
         private const string ToastKey = "Toast";
 
         protected long CurrentUserId { get; private set; }
+
+        // A save that succeeded, in the same form as Phoenix's pages
+        protected IActionResult Ok() => new OkResult();
 
         // The signed-in account's restaurant and the one active location it works at. Read straight from the DbContext.
         // Null when the account has no restaurant, or its location is missing or not active.

@@ -40,10 +40,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-                return InvalidFormResult();
-
-        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var name = (Input.Name ?? string.Empty).Trim();
             await _admin.AddMenuCategoryAsync(workspace.Restaurant.Id, workspace.Current.Id, name, ct);
             return Ok();

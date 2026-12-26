@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 using DineBook.Infrastructure.Database;
 using DineBook.Application.Paging;
 using DineBook.Web.Models;

@@ -2,8 +2,6 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Manager · Menu";
-    var slug = ViewContext.RouteData.Values["slug"];
-    var locationSlug = ViewContext.RouteData.Values["locationSlug"];
 }
 <header class="mb-4">
     <p class="text-uppercase text-muted small fw-semibold mb-1">Manager · Menu</p>
@@ -22,13 +20,13 @@ else
 {
     <section class="card card-body mt-3">
         <div class="list-group">
-            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Menus/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Menus <span class="text-muted small">(lunch, dinner and so on)</span></a>
-            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Categories/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Categories</a>
-            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Dishes/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Dishes</a>
-            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Sizes/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Sizes</a>
-            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Choices/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Choices</a>
-            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Options/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Options</a>
-            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Times/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Ordering times</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Menus/Index">Menus <span class="text-muted small">(lunch, dinner and so on)</span></a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Categories/Index">Categories</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Dishes/Index">Dishes</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Sizes/Index">Sizes</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Choices/Index">Choices</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Options/Index">Options</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Times/Index">Ordering times</a>
         </div>
     </section>
 }
