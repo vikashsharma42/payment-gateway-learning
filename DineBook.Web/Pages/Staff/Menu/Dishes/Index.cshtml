@@ -69,7 +69,7 @@
                     { targets: 0, orderable: true, data: 'name', render: function (data, type, row) { return `<span class="fw-bold text-dark">${esc(row.name)}</span>`; } },
                     { targets: 1, orderable: true, data: 'category', render: function (data, type, row) { return `<span class="text-dark">${esc(row.category)}</span>`; } },
                     { targets: 2, orderable: true, data: 'price', className: 'text-end', render: function (data, type, row) { return `<span class="text-dark">₹ ${Number(row.price).toFixed(2)}</span>`; } },
-                    { targets: 3, orderable: false, render: function (data, type, row) { return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@postUrl?handler=Availability" data-field="menuItemId" data-value="${row.id}" data-name="available" ${row.available ? 'checked' : ''}></div>`; } },
+                    { targets: 3, orderable: false, render: function (data, type, row) { return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@postUrl?handler=Availability" data-field="menuItemId" data-value="${row.id}" data-name="available" data-on="Dish is available." data-off="Dish marked unavailable." ${row.available ? 'checked' : ''}></div>`; } },
                     { targets: 4, orderable: false, className: 'text-end', render: editButton }
                 ],
                 initComplete: function (settings, json) {
@@ -97,10 +97,10 @@
                 var data = { __RequestVerificationToken: $('@Html.AntiForgeryToken()').val() };
                 data[button.data('field')] = button.data('value');
                 $.post(button.data('url'), data, function (result) {
-                    toastr.success(result.message);
+                    toastr.success(button.data('success'));
                     $(document).trigger('menu.changed');
-                }, 'json').fail(function (xhr) {
-                    toastr.error(xhr.responseJSON ? xhr.responseJSON.message : 'Could not save. Try again.');
+                }).fail(function (xhr) {
+                    toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
                 });
             });
 
@@ -110,10 +110,10 @@
                 data[box.data('field')] = box.data('value');
                 data[box.data('name')] = box.is(':checked');
                 $.post(box.data('url'), data, function (result) {
-                    toastr.success(result.message);
+                    toastr.success(box.is(':checked') ? box.data('on') : box.data('off'));
                     $(document).trigger('menu.changed');
-                }, 'json').fail(function (xhr) {
-                    toastr.error(xhr.responseJSON ? xhr.responseJSON.message : 'Could not save. Try again.');
+                }).fail(function (xhr) {
+                    toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
                     $(document).trigger('menu.changed');
                 });
             });

@@ -57,22 +57,16 @@ namespace DineBook.Web.Pages.Staff.Tables
             return Page();
         }
 
-        public Task<IActionResult> OnPostAsync(CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            Input.LocationId = SignedInLocationId();
             if (!ModelState.IsValid)
-                return Task.FromResult<IActionResult>(InvalidFormResult());
+                return InvalidFormResult();
 
+        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var label = (Input.Label ?? string.Empty).Trim();
-            return RunJsonAsync(_applicationDbContext,
-                async ws =>
-                {
-                    RequireAssignedLocation(ws, Input.LocationId);
-                    RequireTableAtAssignedLocation(ws, Input.TableId);
-                    await _admin.UpdateTableAsync(ws.Restaurant.Id, Input.TableId, label, Input.Capacity, ct);
-                },
-                "Table saved.",
-                ct);
+            RequireTableAtAssignedLocation(workspace, Input.TableId);
+            await _admin.UpdateTableAsync(workspace.Restaurant.Id, Input.TableId, label, Input.Capacity, ct);
+            return Ok();
         }
     }
 }

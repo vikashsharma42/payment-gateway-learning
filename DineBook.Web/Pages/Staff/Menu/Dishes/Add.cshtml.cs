@@ -59,21 +59,16 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
             return Page();
         }
 
-        public Task<IActionResult> OnPostAsync(CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!ModelState.IsValid)
-                return Task.FromResult<IActionResult>(InvalidFormResult());
+                return InvalidFormResult();
 
-            var categoryId = Input.CategoryId;
+        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var name = (Input.Name ?? string.Empty).Trim();
             var description = (Input.Description ?? string.Empty).Trim();
-            var price = Input.Price;
-            return RunJsonAsync(_applicationDbContext, ws =>
-            {
-                var locationId = SignedInLocationId();
-                RequireAssignedLocation(ws, locationId);
-                return _admin.AddMenuItemToCategoryAsync(ws.Restaurant.Id, locationId, categoryId, name, description, price, ct);
-            }, "Dish added to this location's menu.", ct);
+            await _admin.AddMenuItemToCategoryAsync(workspace.Restaurant.Id, workspace.Current.Id, Input.CategoryId, name, description, Input.Price, ct);
+            return Ok();
         }
     }
 }

@@ -58,16 +58,27 @@ namespace DineBook.Web.Pages.Staff.Tables
         }
 
         // Takes a table out of service or puts it back. The service refuses while guests are seated at it.
-        public Task<IActionResult> OnPostAvailabilityAsync(long tableId, bool available, CancellationToken ct) =>
-            RunJsonAsync(_applicationDbContext,
-                ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.SetTableAvailabilityAsync(ws.Restaurant.Id, tableId, available, ct); },
-                available ? "Table is back in service." : "Table taken out of service.",
-                ct);
 
-        public Task<IActionResult> OnPostRemoveAsync(long tableId, CancellationToken ct) =>
-            RunJsonAsync(_applicationDbContext,
-                ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.RemoveTableAsync(ws.Restaurant.Id, tableId, ct); },
-                "Table removed. Past bookings keep it.",
-                ct);
+        public async Task<IActionResult> OnPostAvailabilityAsync(long tableId, bool available, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return InvalidFormResult();
+
+        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            RequireTableAtAssignedLocation(workspace, tableId);
+            await _admin.SetTableAvailabilityAsync(workspace.Restaurant.Id, tableId, available, ct);
+            return Ok();
+        }
+
+        public async Task<IActionResult> OnPostRemoveAsync(long tableId, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return InvalidFormResult();
+
+        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            RequireTableAtAssignedLocation(workspace, tableId);
+            await _admin.RemoveTableAsync(workspace.Restaurant.Id, tableId, ct);
+            return Ok();
+        }
     }
 }

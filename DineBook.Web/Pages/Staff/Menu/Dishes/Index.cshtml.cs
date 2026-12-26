@@ -53,15 +53,15 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
             return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
 
-        public Task<IActionResult> OnPostAvailabilityAsync(long menuItemId, bool available, CancellationToken ct) =>
-            RunJsonAsync(_applicationDbContext, async ws =>
-            {
-                var locationId = SignedInLocationId();
-                RequireAssignedLocation(ws, locationId);
-                await MenuChecks.EnsureOnMenuAsync(_admin, ws.Restaurant.Id, locationId, menuItemId, ct);
-                await _admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
-            },
-            available ? "Dish is available." : "Dish marked unavailable.",
-            ct);
+        public async Task<IActionResult> OnPostAvailabilityAsync(long menuItemId, bool available, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return InvalidFormResult();
+
+        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            await MenuChecks.EnsureOnMenuAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, menuItemId, ct);
+            await _admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
+            return Ok();
+        }
     }
 }

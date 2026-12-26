@@ -45,13 +45,13 @@
         }
 
         function onSuccess(data, status, xhr) {
-            toastr.success(data.message);
+            toastr.success("Dish added to this location's menu.");
             bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).hide();
             $(document).trigger('menu.changed');
         }
 
         function onFailure(xhr, status, error) {
-            toastr.error(xhr.responseJSON ? xhr.responseJSON.message : 'Could not save. Try again.');
+            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
             $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
         }
 </script>

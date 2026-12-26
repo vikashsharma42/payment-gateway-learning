@@ -35,6 +35,26 @@ namespace DineBook.Web.Pages.Staff
         protected virtual object ReturnRoute => null;
 
         // A manager or staff member works at one location. A change that names a location must name that one.
+        // The signed-in account's workspace, for a save. A business rule is thrown when the account has no
+        // assigned location, or when the location on its sign-in claim is not the one it works at.
+        protected async Task<StaffWorkspace> AssignedWorkspaceAsync(ApplicationDbContext db, CancellationToken ct)
+        {
+            await LoadWorkspaceAsync(db, ct);
+            if (Workspace is null)
+                throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
+
+            RequireAssignedLocation(Workspace, SignedInLocationId());
+            return Workspace;
+        }
+
+        // A form that fails validation, in the same shape a business rule uses (icon, title, text)
+        protected JsonResult InvalidFormResult()
+        {
+            var text = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault()
+                ?? "Check the form and try again.";
+            return new JsonResult(new { icon = "error", title = "Check the form", text }) { StatusCode = 400 };
+        }
+
         protected static void RequireAssignedLocation(StaffWorkspace ws, long locationId)
         {
             if (ws.Current.Id != locationId)
@@ -46,52 +66,6 @@ namespace DineBook.Web.Pages.Staff
         {
             if (!ws.Restaurant.Tables.Any(t => t.Id == tableId && t.LocationId == ws.Current.Id))
                 throw new DomainException("You can only change tables at the location you are assigned to.");
-        }
-
-        // Runs one change for the manager's restaurant. A rule that fails becomes a toast, then the page reloads.
-        protected async Task<IActionResult> RunAsync(ApplicationDbContext db, Func<StaffWorkspace, Task> action, string success, CancellationToken ct)
-        {
-            try
-            {
-                var workspace = await FindWorkspaceAsync(db, ct)
-                    ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
-
-                await action(workspace);
-                ToastSuccess(success);
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-            }
-
-            return RedirectToPage(ReturnRoute);
-        }
-
-        // Runs one change that a page script calls with fetch. It answers with JSON, not a redirect,
-        // so a rule that fails (DomainException) is shown in the popup or on the page. Used by the Tables pages.
-        protected async Task<IActionResult> RunJsonAsync(ApplicationDbContext db, Func<StaffWorkspace, Task> action, string success, CancellationToken ct)
-        {
-            try
-            {
-                var workspace = await FindWorkspaceAsync(db, ct)
-                    ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
-
-                await action(workspace);
-                return new JsonResult(new { ok = true, message = success });
-            }
-            catch (DomainException ex)
-            {
-                return new JsonResult(new { ok = false, message = ex.Message }) { StatusCode = 400 };
-            }
-        }
-
-
-        // The first field error of a popup form, as JSON, for the same script.
-        protected JsonResult InvalidFormResult()
-        {
-            var message = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault()
-                ?? "Check the form and try again.";
-            return new JsonResult(new { ok = false, message }) { StatusCode = 400 };
         }
     }
 }

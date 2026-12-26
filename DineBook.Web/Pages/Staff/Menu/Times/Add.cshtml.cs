@@ -57,22 +57,15 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
             return Page();
         }
 
-        public Task<IActionResult> OnPostAsync(CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (!ModelState.IsValid)
-                return Task.FromResult<IActionResult>(InvalidFormResult());
+                return InvalidFormResult();
 
-            var menuItemId = Input.MenuItemId;
-            var day = Input.Day;
-            var start = Input.StartTime;
-            var end = Input.EndTime;
-            return RunJsonAsync(_applicationDbContext, async ws =>
-            {
-                var locationId = SignedInLocationId();
-                RequireAssignedLocation(ws, locationId);
-                await MenuChecks.EnsureOnMenuAsync(_admin, ws.Restaurant.Id, locationId, menuItemId, ct);
-                await _admin.AddAvailabilityWindowAsync(ws.Restaurant.Id, locationId, menuItemId, day, start, end, ct);
-            }, "Time window added.", ct);
+        var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            await MenuChecks.EnsureOnMenuAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, Input.MenuItemId, ct);
+            await _admin.AddAvailabilityWindowAsync(workspace.Restaurant.Id, workspace.Current.Id, Input.MenuItemId, Input.Day, Input.StartTime, Input.EndTime, ct);
+            return Ok();
         }
     }
 }

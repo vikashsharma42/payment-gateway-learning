@@ -43,7 +43,9 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
             var restaurantId = Workspace.Restaurant.Id;
             var locationId = Workspace.Current.Id;
 
-            IQueryable<dynamic> query = _applicationDbContext.MenuCategories.AsNoTracking().Where(c => c.Location.RestaurantId == restaurantId && c.LocationId == locationId).Select(c => new { id = c.Id, name = c.Name, active = c.Status == DineBook.Domain.Enums.Status.Active });
+            IQueryable<dynamic> query = _applicationDbContext.MenuCategories.AsNoTracking()
+                .Where(c => c.Location.RestaurantId == restaurantId && c.LocationId == locationId)
+                .Select(c => new { id = c.Id, name = c.Name, active = c.Status == Domain.Enums.Status.Active });
 
             var totalRecords = await query.CountAsync(ct);
             query = query.ApplySorting(request).ApplySearch(request, "name");
@@ -53,27 +55,26 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
             return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
 
-        public Task<IActionResult> OnPostStatusAsync(long categoryId, bool active, CancellationToken ct) =>
-            RunJsonAsync(_applicationDbContext, async ws =>
-            {
-                var locationId = SignedInLocationId();
-                RequireAssignedLocation(ws, locationId);
-                await MenuChecks.EnsureCategoryAsync(_admin, ws.Restaurant.Id, locationId, categoryId, ct);
-                await _admin.SetMenuCategoryStatusAsync(ws.Restaurant.Id, categoryId,
-                    active ? DineBook.Domain.Enums.Status.Active : DineBook.Domain.Enums.Status.Inactive, ct);
-            },
-            active ? "Category is active." : "Category is inactive.",
-            ct);
+        public async Task<IActionResult> OnPostStatusAsync(long categoryId, bool active, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return InvalidFormResult();
 
-        public Task<IActionResult> OnPostDeleteAsync(long categoryId, CancellationToken ct) =>
-            RunJsonAsync(_applicationDbContext, async ws =>
-            {
-                var locationId = SignedInLocationId();
-                RequireAssignedLocation(ws, locationId);
-                await MenuChecks.EnsureCategoryAsync(_admin, ws.Restaurant.Id, locationId, categoryId, ct);
-                await _admin.DeleteMenuCategoryAsync(ws.Restaurant.Id, categoryId, ct);
-            },
-            "Category deleted.",
-            ct);
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            await MenuChecks.EnsureCategoryAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, categoryId, ct);
+            await _admin.SetMenuCategoryStatusAsync(workspace.Restaurant.Id, categoryId, active ? DineBook.Domain.Enums.Status.Active : DineBook.Domain.Enums.Status.Inactive, ct);
+            return Ok();
+        }
+
+        public async Task<IActionResult> OnPostDeleteAsync(long categoryId, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return InvalidFormResult();
+
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            await MenuChecks.EnsureCategoryAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, categoryId, ct);
+            await _admin.DeleteMenuCategoryAsync(workspace.Restaurant.Id, categoryId, ct);
+            return Ok();
+        }
     }
 }

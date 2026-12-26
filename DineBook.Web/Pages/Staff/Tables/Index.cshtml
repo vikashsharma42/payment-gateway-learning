@@ -73,8 +73,8 @@
                     { targets: 0, orderable: true, data: 'label', render: function (data, type, row) { return `<span class="fw-bold text-dark">${esc(row.label)}</span>`; } },
                     { targets: 1, orderable: true, data: 'seats', className: 'text-center', render: function (data, type, row) { return `<span class="text-dark">${row.seats}</span>`; } },
                     { targets: 2, orderable: true, data: 'type', render: function (data, type, row) { return `<span class="text-dark">${esc(row.type)}</span>`; } },
-                    { targets: 3, orderable: false, render: function (data, type, row) { return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@postUrl?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" ${row.inService ? 'checked' : ''}></div>`; } },
-                    { targets: 4, orderable: false, className: 'text-end', render: function (data, type, row) { return editButton(data, type, row) + ` <button type="button" class="btn btn-sm btn-outline-danger js-post" data-url="@postUrl?handler=Remove" data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?">Remove</button>`; } }
+                    { targets: 3, orderable: false, render: function (data, type, row) { return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@postUrl?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" data-on="Table is back in service." data-off="Table taken out of service." ${row.inService ? 'checked' : ''}></div>`; } },
+                    { targets: 4, orderable: false, className: 'text-end', render: function (data, type, row) { return editButton(data, type, row) + ` <button type="button" class="btn btn-sm btn-outline-danger js-post" data-url="@postUrl?handler=Remove" data-success="Table removed. Past bookings keep it." data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?">Remove</button>`; } }
                 ],
                 initComplete: function (settings, json) {
                     $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
@@ -101,10 +101,10 @@
                 var data = { __RequestVerificationToken: $('@Html.AntiForgeryToken()').val() };
                 data[button.data('field')] = button.data('value');
                 $.post(button.data('url'), data, function (result) {
-                    toastr.success(result.message);
+                    toastr.success(button.data('success'));
                     $(document).trigger('menu.changed');
-                }, 'json').fail(function (xhr) {
-                    toastr.error(xhr.responseJSON ? xhr.responseJSON.message : 'Could not save. Try again.');
+                }).fail(function (xhr) {
+                    toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
                 });
             });
 
@@ -114,10 +114,10 @@
                 data[box.data('field')] = box.data('value');
                 data[box.data('name')] = box.is(':checked');
                 $.post(box.data('url'), data, function (result) {
-                    toastr.success(result.message);
+                    toastr.success(box.is(':checked') ? box.data('on') : box.data('off'));
                     $(document).trigger('menu.changed');
-                }, 'json').fail(function (xhr) {
-                    toastr.error(xhr.responseJSON ? xhr.responseJSON.message : 'Could not save. Try again.');
+                }).fail(function (xhr) {
+                    toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
                     $(document).trigger('menu.changed');
                 });
             });
