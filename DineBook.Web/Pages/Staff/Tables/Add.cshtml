@@ -4,7 +4,7 @@
     // A popup page, not a full page: the Tables page loads it into its modal and posts it with script. No layout.
     Layout = null;
 }
-<form method="post" class="modal-content" asp-page="/Staff/Tables/Add" data-ajax="true" data-success="Table added." data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
+<form method="post" class="modal-content" asp-page="/Staff/Tables/Add" data-ajax="true" data-success="Table added." data-event="table.added" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
     <div class="modal-header">
         <h2 class="modal-title h5">Add a table to @Model.Workspace.Current.Name</h2>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>

@@ -44,6 +44,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/external/jquery.validate/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         function esc(value) {
@@ -54,22 +55,27 @@
             return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Tables/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit</a>`;
         }
 
+        // Add and Edit popups share these handlers. The form tells them its success text and the event to trigger.
         function onBegin(xhr, options) {
-            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+            $('#menu-modal [data-form-error]').addClass('d-none').text('');
+            $('#menu-modal button[type=submit]').addClass('spinner spinner-right spinner-white pr-15').prop('disabled', true);
         }
 
         function onComplete(xhr, status) {
         }
 
         function onSuccess(data, status, xhr) {
-            toastr.success($('#menu-modal form').data('success'));
-            $('#menu-modal').modal('hide');
-            $(document).trigger('menu.changed');
+            var form = $('#menu-modal form');
+            Swal.fire({ icon: 'success', title: form.data('success'), showConfirmButton: false, timer: 1500 }).then(function () {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).hide();
+                $(document).trigger(form.data('event'));
+            });
         }
 
         function onFailure(xhr, status, error) {
-            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
-            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+            var text = xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.';
+            $('#menu-modal [data-form-error]').removeClass('d-none').text(text);
+            $('#menu-modal button[type=submit]').removeClass('spinner spinner-right spinner-white pr-15').prop('disabled', false);
         }
 
         $(function () {
@@ -113,6 +119,7 @@
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
                     $('#menu-modal-dialog').html(data);
+            $.validator.unobtrusive.parse('#menu-modal-dialog form');
                     $('#menu-modal').modal('show');
                 });
             });
@@ -128,11 +135,11 @@
                     type: 'POST',
                     data: data,
                     success: function (result) {
-                        toastr.success(button.data('success'));
+                        Swal.fire({ icon: 'success', title: button.data('success'), showConfirmButton: false, timer: 1500 });
                         $("#tablesTable").DataTable().ajax.reload(null, false);
                     },
                     error: function (xhr) {
-                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+                        Swal.fire({ icon: 'error', title: 'Action failed', text: xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.' });
                     }
                 });
             });
@@ -148,17 +155,17 @@
                     type: 'POST',
                     data: data,
                     success: function (result) {
-                        toastr.success(box.is(':checked') ? box.data('on') : box.data('off'));
+                        Swal.fire({ icon: 'success', title: box.is(':checked') ? box.data('on') : box.data('off'), showConfirmButton: false, timer: 1500 });
                         $("#tablesTable").DataTable().ajax.reload(null, false);
                     },
                     error: function (xhr) {
-                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+                        Swal.fire({ icon: 'error', title: 'Action failed', text: xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.' });
                         $("#tablesTable").DataTable().ajax.reload(null, false);
                     }
                 });
             });
 
-            $(document).on('menu.changed', function () {
+            $(document).on('table.added table.edited', function () {
                 $("#tablesTable").DataTable().ajax.reload(null, false);
             });
         });
