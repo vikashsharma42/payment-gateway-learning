@@ -78,7 +78,7 @@
 
             $('#TablesTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Staff/Tables/Index", "IndexData")",
+                    url: "@Url.Page("/Staff/Tables/Index")?handler=IndexData",
                     type: "POST",
                     headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
                 },

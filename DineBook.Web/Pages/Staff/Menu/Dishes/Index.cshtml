@@ -68,7 +68,7 @@
 
             $('#dishesTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Staff/Menu/Dishes/Index", "IndexData")",
+                    url: "@Url.Page("/Staff/Menu/Dishes/Index")?handler=IndexData",
                     type: "POST",
                     headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
                 },
