@@ -109,9 +109,9 @@ else
                         <th scope="col">Restaurant</th>
                         <th scope="col">Order</th>
                         <th scope="col">Customer email</th>
-                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-right">Amount</th>
                         <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Action</th>
+                        <th scope="col" class="text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -126,19 +126,19 @@ else
                             <td>@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
                             <td><code class="dbk-code">@(payment.Order?.OrderNo ?? "Deposit")</code></td>
                             <td class="small">@payment.Order?.Reservation?.Customer?.Email ?? "—"</td>
-                            <td class="text-end text-nowrap">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
+                            <td class="text-right text-nowrap">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
                             <td>
                                 <span class="dbk-pill @pill">@payment.Status</span>
                                 @if (!string.IsNullOrEmpty(payment.RefundId))
                                 {
-                                    <span class="small text-muted ms-1">Refund @payment.RefundId</span>
+                                    <span class="small text-muted ml-1">Refund @payment.RefundId</span>
                                 }
                             </td>
-                            <td class="text-end">
+                            <td class="text-right">
                                 @if (PaymentsModel.CanRefund(payment))
                                 {
                                     <button type="button" class="btn btn-outline-danger btn-sm"
-                                            data-bs-toggle="modal" data-bs-target="#refund-modal"
+                                            data-toggle="modal" data-target="#refund-modal"
                                             data-order="@payment.GatewayOrderId"
                                             data-amount="@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)">
                                         @(string.IsNullOrEmpty(payment.RefundId) ? "Refund" : "Retry refund")
@@ -158,7 +158,7 @@ else
             <form method="post" asp-page-handler="Refund" class="modal-content" data-submit-once>
                 <div class="modal-header">
                     <h2 class="h5 modal-title" id="refund-title">Refund this payment?</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 </div>
                 <div class="modal-body">
                     <p class="mb-2">The full amount, <strong id="refund-amount"></strong>, will be returned to the customer through Cashfree. This action cannot be undone.</p>
@@ -168,7 +168,7 @@ else
                     <input type="hidden" name="pageSize" value="@Model.Payments.PageSize" />
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep payment</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Keep payment</button>
                     <button type="submit" class="btn btn-danger">Refund</button>
                 </div>
             </form>

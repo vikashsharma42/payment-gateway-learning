@@ -2,9 +2,9 @@
 (function () {
   "use strict";
 
-  if (!window.bootstrap) return;
+  if (!window.jQuery || !$.fn.modal) return;
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-open-on-load]"), function (el) {
-    window.bootstrap.Modal.getOrCreateInstance(el).show();
+    $(el).modal('show');
   });
 })();

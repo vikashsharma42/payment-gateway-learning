@@ -49,7 +49,7 @@
     function draw(el, waited) {
         waited = waited || 0;
         if (typeof am5 === "undefined" || typeof am5xy === "undefined" || typeof am5themes_Animated === "undefined") {
-            // The library script can still be loading after a boosted navigation; wait for it briefly
+            // The library script can still be loading when the page is drawn; wait for it briefly
             if (waited < MAX_LIBRARY_WAITS) {
                 setTimeout(function () { draw(el, waited + 1); }, 100);
                 return;
@@ -191,13 +191,10 @@
         draw(target);
     });
 
-    // Scripts run after the page is parsed (defer), so draw now; also redraw after boosted navigation
+    // Scripts run after the page is parsed (defer), so draw now
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", function () { drawAll(document); });
     } else {
         drawAll(document);
     }
-    document.addEventListener("htmx:afterSettle", function (evt) {
-        drawAll(evt.target);
-    });
 })();

@@ -82,6 +82,4 @@
         init(document);
     }
 
-    // Boosted navigation (shell-nav.js) swaps in new content and fires htmx:load on it
-    document.addEventListener('htmx:load', function (event) { init(event.target); });
 })();

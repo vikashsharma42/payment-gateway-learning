@@ -423,3 +423,19 @@ Task 29: staff frontend moved to wwwroot/js/staff; Tables list server-side; CSP-
 
 Task 30: staff dashboard charts via AJAX handlers + jQuery page script (wwwroot/js/staff/dashboard.js); no inline scripts.
         Built: No (no .NET SDK). Verified with node --check.
+
+Task 31: Bootstrap 4 theme from the copied theme bundle (wwwroot/lib/theme); Bootstrap 5 attributes, classes and modal and toast calls converted; utilities.css added; phone navigation as a popup; font Poppins; docs and changelog updated; reference names removed from comments and docs.
+        Built: No (no .NET SDK). Verified with node --check on changed scripts and grep checks for leftover Bootstrap 5 names.
+        Deleted (confirmed): wwwroot/lib/bootstrap, wwwroot/lib/jquery, wwwroot/lib/datatables/dataTables.bootstrap5.min.js.
+
+Task 32: htmx removed (full page loads); hx-* attributes and htmx listeners removed; whenReady guard removed; shell-nav.js unlinked; docs updated.
+        Built: No (no .NET SDK). Verified with node --check on changed scripts and grep checks.
+
+Task 33: Orders and Reservations lists on DataTables (IndexData handlers); action handlers answer Ok(); Index handlers throw DomainException instead of BadRequest(); htmx library, shell-nav.js and htmx CSS deleted (confirmed).
+        Built: No (no .NET SDK). Verified with node --check on inline scripts and grep checks.
+
+Task 34: Bootstrap 4 button, link and form colours set directly in site.css (no --bs-* variables); .form-select renamed .custom-select; table hover rules; inert --bs-* variables removed.
+        Built: No (no .NET SDK). Verified by grep checks for leftover Bootstrap 5 names.
+
+Task 35: deleted wwwroot/js/menu-tables.js, Pages/Shared/_LogoutModal.cshtml, Pages/Shared/_OrderChartPanel.cshtml and archive/ (confirmed).
+        Built: No (no .NET SDK). Verified by reference search before deletion.

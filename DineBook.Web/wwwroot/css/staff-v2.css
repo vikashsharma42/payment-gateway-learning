@@ -184,7 +184,7 @@
   .st-action { transition: none; }
 }
 
-/* Orders chart panel (shared _OrderChartPanel partial) */
+/* Orders chart panel */
 .oc-panel { background: #fff; border: 1px solid #f1e5dd; border-radius: 16px; box-shadow: 0 1px 2px rgba(120, 53, 15, 0.04), 0 6px 18px rgba(120, 53, 15, 0.05); margin: 0 0 1.25rem; overflow: hidden; }
 .oc-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid #f1e5dd; }
 .oc-title { margin: 0; font-size: 1rem; font-weight: 700; color: #1c1917; }

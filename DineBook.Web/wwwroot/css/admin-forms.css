@@ -29,7 +29,7 @@
 /* Form cards: focus glow on fields */
 .af-card { animation: af-rise 0.45s ease both; animation-delay: var(--delay, 0ms); }
 .af-card .form-control:focus,
-.af-card .form-select:focus {
+.af-card .custom-select:focus {
   box-shadow: var(--focus);
   border-color: var(--brand);
   transition: box-shadow 0.2s ease, border-color 0.2s ease;

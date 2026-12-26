@@ -29,7 +29,7 @@
             <p class="auth-lede small">Restaurant staff and managers sign in on their restaurant's own login page, not here.</p>
 
             <form method="post" data-submit-once>
-                <div class="visually-hidden" aria-hidden="true"><label>Leave this field blank<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                <div class="sr-only" aria-hidden="true"><label>Leave this field blank<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
                 <div asp-validation-summary="ModelOnly" class="auth-error mb-3" role="alert"></div>
                 <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
 

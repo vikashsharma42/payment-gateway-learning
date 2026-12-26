@@ -1,8 +1,7 @@
 @page "/{slug}/{locationSlug}/staff/tables"
 @model IndexModel
 @{
-    // The list loads its table script with the page. A boosted (in-shell) navigation would skip it, so the page loads in full.
-    ViewData["NoBoost"] = true;
+    // The list loads its table script with the page..
 }
 @{
     ViewData["Title"] = "Manager · Tables";
@@ -29,11 +28,11 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h5 mb-0">Tables at @Model.Workspace.Current.Name</h2>
                 <div class="d-flex align-items-center gap-2"><input id="kt_subheader_search_input" type="search" class="form-control form-control-sm" placeholder="Search"><span id="kt_subheader_total" class="text-muted small"></span></div>
-                <button type="button" class="btn btn-primary showModal" data-modal-url="@Url.Page("/Staff/Tables/Add")"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add table</button>
+                <button type="button" class="btn btn-primary showModal" data-modal-url="@Url.Page("/Staff/Tables/Add")"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Add table</button>
             </div>
             <div class="table-responsive">
                 <table id="tablesTable" class="table align-middle mb-0 w-100">
-                    <thead><tr><th scope="col">Table</th><th scope="col" class="text-center">Seats</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                    <thead><tr><th scope="col">Table</th><th scope="col" class="text-center">Seats</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-right">Actions</th></tr></thead>
                 </table>
             </div>
         </section>
@@ -52,10 +51,32 @@
         }
 
         function editButton(data, type, row) {
-            return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Tables/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
+            return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Tables/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit</a>`;
         }
 
-        $(document).ready(function () {
+        function onBegin(xhr, options) {
+            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+        }
+
+        function onComplete(xhr, status) {
+        }
+
+        function onSuccess(data, status, xhr) {
+            toastr.success($('#menu-modal form').data('success'));
+            $('#menu-modal').modal('hide');
+            $(document).trigger('menu.changed');
+        }
+
+        function onFailure(xhr, status, error) {
+            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        }
+
+        $(function () {
+            // The popup sits on the body, so its backdrop covers the whole screen (sidebar included).
+            $('body > .page-modal').remove();
+            $('#menu-modal').addClass('page-modal').appendTo('body');
+
             $('#tablesTable').dataTable({
                 ajax: {
                     url: "@Url.Page("/Staff/Tables/Index", "IndexData")",
@@ -75,7 +96,7 @@
                     { targets: 1, orderable: true, data: 'seats', className: 'text-center', render: function (data, type, row) { return `<span class="text-dark">${row.seats}</span>`; } },
                     { targets: 2, orderable: true, data: 'type', render: function (data, type, row) { return `<span class="text-dark">${esc(row.type)}</span>`; } },
                     { targets: 3, orderable: false, render: function (data, type, row) { return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@Url.Page("/Staff/Tables/Index")?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" data-on="Table is back in service." data-off="Table taken out of service." ${row.inService ? 'checked' : ''}></div>`; } },
-                    { targets: 4, orderable: false, className: 'text-end', render: function (data, type, row) { return editButton(data, type, row) + ` <button type="button" class="btn btn-sm btn-outline-danger js-post" data-url="@Url.Page("/Staff/Tables/Index")?handler=Remove" data-success="Table removed. Past bookings keep it." data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?">Remove</button>`; } }
+                    { targets: 4, orderable: false, className: 'text-right', render: function (data, type, row) { return editButton(data, type, row) + ` <button type="button" class="btn btn-sm btn-outline-danger js-post" data-url="@Url.Page("/Staff/Tables/Index")?handler=Remove" data-success="Table removed. Past bookings keep it." data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?">Remove</button>`; } }
                 ],
                 "initComplete": function (settings, json) {
                     $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
@@ -92,7 +113,7 @@
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
                     $('#menu-modal-dialog').html(data);
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).show();
+                    $('#menu-modal').modal('show');
                 });
             });
 

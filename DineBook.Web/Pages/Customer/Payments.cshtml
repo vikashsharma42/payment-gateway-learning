@@ -9,12 +9,12 @@
     // Customer words for each payment status (the enum names are for staff and the database)
     static (string Label, string Badge, string Dot) PaymentLabel(DineBook.Domain.Enums.PaymentStatus status) => status switch
     {
-        DineBook.Domain.Enums.PaymentStatus.Paid => ("Paid", "text-bg-success", "is-success"),
-        DineBook.Domain.Enums.PaymentStatus.Pending => ("Processing", "text-bg-warning", "is-warning"),
-        DineBook.Domain.Enums.PaymentStatus.Failed => ("Not paid", "text-bg-danger", "is-danger"),
-        DineBook.Domain.Enums.PaymentStatus.Refunded => ("Refunded", "text-bg-secondary", "is-muted"),
-        DineBook.Domain.Enums.PaymentStatus.RefundPending => ("Refund pending", "text-bg-warning", "is-warning"),
-        _ => (status.ToString(), "text-bg-light", "is-muted")
+        DineBook.Domain.Enums.PaymentStatus.Paid => ("Paid", "badge badge-success", "is-success"),
+        DineBook.Domain.Enums.PaymentStatus.Pending => ("Processing", "badge badge-warning", "is-warning"),
+        DineBook.Domain.Enums.PaymentStatus.Failed => ("Not paid", "badge badge-danger", "is-danger"),
+        DineBook.Domain.Enums.PaymentStatus.Refunded => ("Refunded", "badge badge-secondary", "is-muted"),
+        DineBook.Domain.Enums.PaymentStatus.RefundPending => ("Refund pending", "badge badge-warning", "is-warning"),
+        _ => (status.ToString(), "badge badge-light", "is-muted")
     };
 
     // Money in each bucket, for the summary bars. Refunds are counted in their own bucket.
@@ -84,7 +84,7 @@ else
                     <th scope="col">Date</th>
                     <th scope="col">Restaurant</th>
                     <th scope="col">Order</th>
-                    <th scope="col" class="text-end">Amount</th>
+                    <th scope="col" class="text-right">Amount</th>
                     <th scope="col">Status</th>
                 </tr>
             </thead>
@@ -97,7 +97,7 @@ else
                         <td data-label="Date">@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
                         <td data-label="Restaurant">@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
                         <td data-label="Order"><code>@(payment.Order?.OrderNo ?? "Deposit")</code></td>
-                        <td class="text-end" data-label="Amount">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
+                        <td class="text-right" data-label="Amount">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
                         <td data-label="Status">
                             <span class="pay-status-dot @statusDot" aria-hidden="true"></span>
                             <span class="badge @statusBadge">@statusLabel</span>

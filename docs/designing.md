@@ -12,27 +12,27 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 
 - A popup is its own Razor page with `Layout = null`, for example `Tables/Add.cshtml`. It is a form and nothing else: no `<html>`, no shared header.
 - The index page opens it with a button that has `js-open-popup` and `data-modal-url="<Url.Page(...)>"`. The page script fetches the URL and puts the HTML in the modal (`#table-modal-dialog`), then shows it.
-- The popup's `<form>` has `data-ajax-form` and `hx-boost="false"`, and posts with `asp-page`, so it carries the antiforgery token.
+- The popup's `<form>` has `data-ajax="true"` and posts with `asp-page`, so it carries the antiforgery token.
 - The page script posts the form with `fetch`, expects JSON `{ ok, message }`, closes the popup on success, shows the message, and refreshes the table in place (it fetches the current page and replaces `#tables-panel`).
 - Handlers that a script calls return JSON through `ManagerPageModel.RunJsonAsync` (or `InvalidFormResult` for a bad form). Do not let a business rule redirect a script call: `DomainErrorPageFilter` redirects on a `DomainException`, which a fetch cannot follow. The handler catches the exception and returns HTTP 400 with the message.
-- Do not use Bootstrap's `data-bs-toggle="modal"` with an inline `<div class="modal">` per row. One modal per page, filled on demand.
+- Do not use Bootstrap's `data-toggle="modal"` with an inline `<div class="modal">` per row. One modal per page, filled on demand.
 
 ## Page scripts
 
 - Custom JavaScript goes in the page's own `@section Scripts { }`, Shared scripts in `wwwroot/js` are for things used by many pages outside the Menu folder (`auto-submit.js`, `menu-cart.js`). Menu pages keep their own script in their `Index.cshtml`.
-- Wrap a page script in an IIFE. Find the page root by its id (for example `categories-page`) and attach listeners to that root, not to `document`. Boosted navigation (`shell-nav.js`) swaps the root, so the old listeners go with it.
+- Wrap a page script in an IIFE. Find the page root by its id (for example `categories-page`) and attach listeners to that root, not to `document`. Every page loads in full, so the listeners are set up on each visit.
 - Use event delegation on the page root (not on elements that a refresh replaces).
 - Call the server with `fetch` and the `__RequestVerificationToken` field. Do not add a second AJAX library to a page.
 - Check each script with `node --check` before the change is recorded.
 
 ## Look
 
-- Use Bootstrap 5 classes only: `btn`, `btn-primary`, `btn-outline-secondary`, `form-control`, `form-select`, `form-check-input`, `form-switch`, `alert`, `card`, `modal`, `table`, and the utility classes (`mb-3`, `d-flex`, `gap-2`, `fw-bold`, `text-muted`).
+- Use Bootstrap 4 classes only: `btn`, `btn-primary`, `btn-outline-secondary`, `form-control`, `custom-select`, `custom-control custom-switch`, `alert`, `card`, `modal`, `table`, and the utility classes (`mb-3`, `d-flex`, `gap-2`, `fw-bold`, `text-muted`).
 - Do not write custom CSS classes (`mgr-*`, `st-*`, `ops-*`, `dbk-*`). Their stylesheets were deleted, so those classes do nothing. Do not add a stylesheet for one page.
 - Do not write custom CSS for a page. If Bootstrap does not give a style that a page needs, ask first.
-- The reference theme is built on Bootstrap 4.5.3. DineBook stays on Bootstrap 5 and does not load that theme. Follow the page structure described in this document, not the Bootstrap 4 class names. Use the Bootstrap 5 names: `ms-*` and `me-*` (not `ml-*` and `mr-*`), `btn-close` (not `close`), `fw-bold` (not `font-weight-bold`), and no `g-*` gutter classes on the Bootstrap 4 pages.
+- DineBook uses Bootstrap 4.5.3 from the theme bundle in `wwwroot/lib/theme/`. Use the Bootstrap 4 names: `ml-*`, `mr-*`, `pl-*`, `pr-*` (not `ms-*` and `me-*`), `text-left` and `text-right`, `float-left` and `float-right`, `custom-select`, `sr-only`, `badge badge-*`, `close`, `data-toggle`, `data-target` and `data-dismiss`. The `gap-*`, `fw-*`, `g-*`, `row-cols-*` and `d-grid` classes come from `wwwroot/css/utilities.css`.
 - Buttons: primary action `btn-primary`; secondary `btn-outline-secondary`; row actions `btn-sm btn-outline-primary` (edit) and `btn-outline-danger` (remove).
-- Toggles are switches (`form-switch`) that take effect at once; they post with script and refresh the row.
+- Toggles are switches (`custom-control custom-switch`) that take effect at once; they post with script and refresh the row.
 - Forms in popups: label above input, `form-text` for hints, and a `alert-danger` line for an error from the server.
 - Destructive actions ask first (`window.confirm`, as the Tables page does now).
 
@@ -46,7 +46,7 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 
 ## Lists, popups and jQuery (menu pages)
 
-- Lists use DataTables (`wwwroot/lib/datatables/jquery.dataTables.min.js` with the Bootstrap 5 integration). The Razor page renders only the empty `<table>`; the page script loads rows from the page's `IndexData` JSON handler (`?handler=IndexData`).
+- Lists use DataTables (`wwwroot/lib/datatables/jquery.dataTables.min.js` styled by the site CSS). The Razor page renders only the empty `<table>`; the page script loads rows from the page's `IndexData` JSON handler (`?handler=IndexData`).
 - Razor has no `foreach` for lists or dropdowns. Dropdown options are `IEnumerable<SelectListItem>` built in the page model and bound with `asp-items`.
 - Popups are Bootstrap modals (`#menu-modal`) that load a popup page with `$.get`. Popup forms post with jQuery `$.ajax` (`data-ajax-form`). On success the modal closes, the message shows, and the table reloads.
 - jQuery is `wwwroot/lib/jquery/jquery.min.js` (3.4.1). It loads in `_Layout.cshtml` for the operations shell, not deferred, because the page scripts use it at once.
@@ -60,6 +60,6 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 
 ## Frontend structure for staff pages (CSP-safe)
 
-- Each staff page's jQuery lives in its own file under `wwwroot/js/staff/` (`menus-index.js`, `tables-index.js`, `settings-index.js`, `settings-edit.js`, ...), written as page scripts: `$(document).ready`, `dataTable` with `ajax`/`columnDefs`, `$(document).on` handlers namespaced to avoid duplicates after boosted navigation.
+- Each staff page's jQuery is an inline page script in its own `.cshtml` (inside `<script nonce="...">`), written as page scripts: `$(function () { ... })`, `dataTable` with `ajax`/`columnDefs`, and `$(document).on` handlers.
 - Razor puts the values the script needs on the page root as data attributes (`data-source`, `data-post-url`). The antiforgery token comes from the page's own `__RequestVerificationToken` input.
 - No inline `<script>` blocks in staff pages. The production Content-Security-Policy is `script-src 'self'`, which blocks inline scripts.

@@ -1,8 +1,7 @@
 @page "/{slug}/{locationSlug}/staff/settings"
 @model BookingSettingsModel
 @{
-    // The list loads its table script with the page. A boosted (in-shell) navigation would skip it, so the page loads in full.
-    ViewData["NoBoost"] = true;
+    // The list loads its table script with the page..
 }
 @using System.Linq
 @using DineBook.Domain.Enums
@@ -37,7 +36,7 @@ else
                 <h2 id="settings-title" class="h5 mb-0 mb-1">Booking settings at @Model.Workspace.Current.Name</h2>
                 <p class="text-muted mb-0">These limits apply to this location only.</p>
             </div>
-            <a class="btn btn-primary" asp-page="/Staff/Settings/Edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit settings</a>
+            <a class="btn btn-primary" asp-page="/Staff/Settings/Edit"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit settings</a>
         </div>
 
         @if (Model.CurrentPolicy is null)
@@ -81,7 +80,7 @@ else
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         // Booking settings summary tables. The script is inline, which the Content-Security-Policy allows through the nonce.
-                $(document).ready(function () {
+                $(function () {
                     var esc = function (value) {
                         return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                     };
@@ -98,9 +97,9 @@ else
                         columnDefs: [
                             { targets: 0, data: 'kind', orderable: false, render: function (data) { return esc(String(data).replace(/([a-z])([A-Z])/g, '$1 $2')); } },
                             { targets: 1, data: 'minGuests', orderable: false, render: function (data, type, row) { return row.minGuests + ' to ' + row.maxGuests; } },
-                            { targets: 2, data: 'baseAmount', orderable: false, className: 'text-end', render: money },
-                            { targets: 3, data: 'advancePercent', orderable: false, className: 'text-end', render: function (data) { return Number(data) + '%'; } },
-                            { targets: 4, data: 'cancellationPercent', orderable: false, className: 'text-end', render: function (data) { return Number(data) + '%'; } }
+                            { targets: 2, data: 'baseAmount', orderable: false, className: 'text-right', render: money },
+                            { targets: 3, data: 'advancePercent', orderable: false, className: 'text-right', render: function (data) { return Number(data) + '%'; } },
+                            { targets: 4, data: 'cancellationPercent', orderable: false, className: 'text-right', render: function (data) { return Number(data) + '%'; } }
                         ],
                         language: { emptyTable: 'No deposit rules. Bookings take no deposit until you add one.' }
                     });
@@ -115,7 +114,7 @@ else
                         paging: false, searching: false, info: false, ordering: false,
                         columnDefs: [
                             { targets: 0, data: 'seats', orderable: false, render: function (data) { return esc(data); } },
-                            { targets: 1, data: 'minimumFoodOrder', orderable: false, className: 'text-end', render: money }
+                            { targets: 1, data: 'minimumFoodOrder', orderable: false, className: 'text-right', render: money }
                         ],
                         language: { emptyTable: 'No table sizes yet. Add the seat counts your standard tables use, with their minimum food order.' }
                     });

@@ -1,3 +1,4 @@
+using DineBook.Domain.Exceptions;
 using DineBook.Application.Services.Interface;
 using DineBook.Common.DataTables.Core;
 using DineBook.Common.DataTables.Implementation;
@@ -40,7 +41,7 @@ namespace DineBook.Web.Pages.Staff.Settings
         public async Task<IActionResult> OnPostRulesDataAsync(IDataTablesRequest request, CancellationToken ct)
         {
             if (request == null)
-                return BadRequest();
+                throw new DomainException("The list request is missing.");
 
             await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
@@ -73,7 +74,7 @@ namespace DineBook.Web.Pages.Staff.Settings
         public async Task<IActionResult> OnPostSizesDataAsync(IDataTablesRequest request, CancellationToken ct)
         {
             if (request == null)
-                return BadRequest();
+                throw new DomainException("The list request is missing.");
 
             await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)

@@ -62,8 +62,6 @@
         }
     }
     markServerErrors();
-    // A boosted form post swaps the page without a reload, so mark the new messages as well
-    document.addEventListener('htmx:afterSettle', markServerErrors);
 
     // 3. Progress bar while the next page loads (links and forms on this site only)
     var bar = document.getElementById('nav-progress');
@@ -105,7 +103,7 @@
     });
     // 5. Destructive actions: a form with data-confirm-message asks first, in the page's own dialog
     //    (Pages/Shared/_ConfirmModal.cshtml) instead of the browser's pop-up. Runs in the capture phase,
-    //    so it also stops HTMX from sending the form until the user agrees.
+    //    so it also stops the form from sending until the user agrees.
     var confirmEl = null;
     var confirmForm = null;
     var confirmed = false;
@@ -125,7 +123,7 @@
 
         confirmForm = form;
         confirmed = false;
-        window.bootstrap.Modal.getOrCreateInstance(confirmEl).show();
+        $(confirmEl).modal('show');
     }
 
     document.addEventListener('submit', function (event) {
@@ -139,7 +137,7 @@
         }
 
         confirmEl = confirmEl || document.getElementById('confirm-modal');
-        if (!confirmEl || !window.bootstrap) {
+        if (!confirmEl || !window.jQuery || !$.fn.modal) {
             // No dialog on this page: fall back to the browser's own
             if (!window.confirm(form.dataset.confirmMessage)) {
                 event.preventDefault();
@@ -159,7 +157,7 @@
 
         var form = confirmForm;
         confirmed = true;
-        window.bootstrap.Modal.getOrCreateInstance(confirmEl).hide();
+        $(confirmEl).modal('hide');
         form.dataset.confirmed = '1';
         if (form.requestSubmit) form.requestSubmit(); else form.submit();
     });

@@ -22,16 +22,12 @@
     // The manager shell uses the same look as the admin shell (sidebar, top bar, dbk-* components).
     var isManagerShell = shellRole == UserRole.Manager;
 
-    // Shell navigation layer (HTMX + Alpine.js, wwwroot/js/shell-nav.js). Three shells use it: the customer shell
-    // (public and customer pages, not the /Admin sign-in), the Admin shell and the operations shell (Manager and Staff,
-    // signed-in pages only). Pages that opt out with ViewData["NoBoost"] always load in full (payment pages).
+    // Each page loads in full (no client-side navigation). The customer, Admin and operations shells use the same layout.
     // Permissions are still checked by the server on every request.
     var isAdminRoute = rumRoute.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase);
     var navShell = isCustomerShell ? (isAdminRoute ? null : "customer-shell")
         : (isAdminShell ? "admin-shell" : (isOpsShell ? "ops-shell" : null));
     var shellNav = navShell is not null;
-    var noBoost = ViewData["NoBoost"] is true;
-    var navOn = shellNav && !noBoost;
     // A page that fills the whole window on its own (the admin sign-in): no site header or footer around it
     var authFull = ViewData["AuthFull"] is true;
     // Workspace pages move focus to the main content after navigation, as the customer pages do
@@ -45,8 +41,10 @@
     <script src="~/js/boot.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
     <link rel="icon" href="~/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/theme/styles/plugins.bundle.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/theme/styles/style.bundle.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/utilities.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/chrome.css" asp-append-version="true" />
     @if (isOpsShell)
@@ -61,8 +59,7 @@
     <meta name="theme-color" content="#9a3412" />
 </head>
 <body class="@(isCustomerShell ? "customer-shell" : (isManagerShell ? "ops-shell admin-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null))))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
-    @* Page stylesheets sit in the body, not the head: boosted navigation (shell-nav.js) swaps only the body parts
-       listed in hx-select-oob, so a page's own CSS must travel with it. Browsers apply stylesheets linked from the body. *@
+    @* Page stylesheets sit in the body, not the head, as they did when pages were swapped in place. Kept as is. *@
     <div id="page-styles" hidden>
         @if (ViewData["AuthStyles"] is true)
         {
@@ -74,8 +71,8 @@
         }
         <link rel="stylesheet" href="~/css/type-calm.css" asp-append-version="true" />
     </div>
-    @* Shell navigation root (HTMX). Everything in the page sits inside it, except the toast host, scripts and sign-out dialog. *@
-    <div id="shell-root" hx-boost="@(navOn ? "true" : "false")" hx-target="#main" hx-select="#main" hx-select-oob="#customer-header,#location-picker-host,#app-sidebar,#page-styles,#page-scripts" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#main" hx-disabled-elt="find button[type='submit']" data-no-boost="@(shellNav && noBoost ? "true" : "false")">
+    @* Shell root. Everything in the page sits inside it, except the toast host, scripts and sign-out dialog. *@
+    <div id="shell-root">
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="nav-progress" class="nav-progress" aria-hidden="true"></div>
 
@@ -94,8 +91,8 @@
             <partial name="_SidebarNav" />
             <div class="app-content">
                 <header class="workspace-topbar">
-                    <button class="btn btn-menu d-lg-none" type="button" data-bs-toggle="offcanvas"
-                            data-bs-target="#app-sidebar" aria-controls="app-sidebar" aria-label="Open navigation">
+                    <button class="btn btn-menu d-lg-none" type="button" data-toggle="modal"
+                            data-target="#app-sidebar-modal" aria-controls="app-sidebar-modal" aria-label="Open navigation">
                         <span class="menu-icon" aria-hidden="true">☰</span>
                         <span>Menu</span>
                     </button>
@@ -201,7 +198,7 @@
                     }
                     @if (CurrentUser.IsSignedIn(User))
                     {
-                        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="btn btn-link customer-signout">Sign out</button></form>
+                        <form method="post" asp-page="/Logout" class="m-0 p-0" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="btn btn-link customer-signout">Sign out</button></form>
                     }
                 </nav>
                 }
@@ -242,7 +239,8 @@
     <div id="toast-host" class="toast-container position-fixed top-0 end-0 p-3" data-toast="@toastJson"></div>
     <partial name="_ConfirmModal" />
 
-    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true" defer></script>
+    <script src="~/lib/theme/scripts/plugins.bundle.js" asp-append-version="true"></script>
+    <script src="~/lib/theme/scripts/scripts.bundle.js" asp-append-version="true"></script>
     <script src="~/js/modal-open.js" asp-append-version="true" defer></script>
     <script src="~/js/app.js" asp-append-version="true" defer></script>
     <script src="~/js/form-validation.js" asp-append-version="true" defer></script>
@@ -254,7 +252,7 @@
     <script src="~/js/required-marks.js" asp-append-version="true" defer></script>
     <script src="~/js/sidebar-toggle.js" asp-append-version="true" defer></script>
     @* Charts for the Admin and operations shells. Loaded here, outside <main>, so they are not re-run on every
-       boosted navigation, and they are present on any page of the shell that is reached without a full load. *@
+       they are present on every page of the shell. *@
     @if (isAdminShell || isOpsShell)
     {
         <script src="~/lib/amcharts/index.js" asp-append-version="true" defer></script>
@@ -262,20 +260,16 @@
         <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
         <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
     }
-    @* jQuery 3.4.1 and DataTables for the operations pages. Not deferred: the page scripts below use them at once. *@
+    @* DataTables for the operations pages. Not deferred: the page scripts below use it at once. *@
     @if (isOpsShell)
     {
-        <script src="~/lib/jquery/jquery.min.js" asp-append-version="true"></script>
         <script src="~/lib/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
-        <script src="~/lib/datatables/dataTables.bootstrap5.min.js" asp-append-version="true"></script>
         <script src="~/lib/toastr/toastr.min.js" asp-append-version="true"></script>
         <script src="~/lib/jquery-unobtrusive/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
     }
     @if (shellNav)
     {
-        <script src="~/lib/htmx/htmx.min.js" asp-append-version="true" defer></script>
         <script src="~/lib/alpine/cdn.min.js" asp-append-version="true" defer></script>
-        <script src="~/js/shell-nav.js" asp-append-version="true" defer></script>
     }
     @if (rumOn)
     {

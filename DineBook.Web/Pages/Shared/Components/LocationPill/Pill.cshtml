@@ -1,6 +1,6 @@
 @model DineBook.Web.Models.RestaurantHeader
 @* Location button in the customer header. It opens the #location-picker popup (Picker.cshtml). *@
-<button type="button" class="location-pill" data-bs-toggle="modal" data-bs-target="#location-picker"
+<button type="button" class="location-pill" data-toggle="modal" data-target="#location-picker"
         aria-haspopup="dialog" aria-label="Change location, currently @Model.SelectedLocation.Name, @Model.SelectedLocation.Address.City">
     <span aria-hidden="true">📍</span>
     <span>@Model.SelectedLocation.Name · @Model.SelectedLocation.Address.City</span>

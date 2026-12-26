@@ -2,7 +2,7 @@
 // When a photo cannot load, img-fallback.js either shows the default dish image or swaps in a letter tile.
 // The placeholder ends in both cases. No inline scripts (CSP).
 //
-// This script is loaded once per full page, but the shell navigation (shell-nav.js) swaps <main> in place, so
+// This script is loaded once per full page, so
 // images that arrive later are watched too: a MutationObserver finds them as they are added.
 (function () {
     'use strict';

@@ -129,7 +129,7 @@ nav[aria-label="Pages"] { animation: chrome-rise 0.35s ease both; }
 
 /* ==========================================================================
    Admin sidebar (body.admin-shell): fixed height on a desktop with its own scroll,
-   and a button to hide it and show it again (sidebar-toggle.js). Phones keep the offcanvas menu.
+   and a button to hide it and show it again (sidebar-toggle.js). Phones keep the popup menu.
    ========================================================================== */
 .sidebar-collapse {
   flex: 0 0 28px;

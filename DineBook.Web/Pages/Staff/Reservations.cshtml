@@ -4,9 +4,9 @@
     ViewData["Title"] = "Staff · Bookings";
 }
 
-<header class="d-flex justify-content-between align-items-center mb-3">
+<header class="d-flex flex-wrap justify-content-between align-items-center mb-3">
     <div>
-        <p class="text-uppercase text-muted small fw-semibold mb-1">Staff</p>
+        <p class="text-uppercase text-muted small font-weight-bold mb-1">Staff</p>
         <h1 class="h3 mb-1">Bookings</h1>
         @if (Model.Workspace is not null)
         {
@@ -22,25 +22,21 @@
         <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
     </section>
 }
-else if (Model.Bookings.TotalCount == 0)
-{
-    <section class="text-center py-5">
-        <span class="d-block fs-1 mb-2" aria-hidden="true">📅</span>
-        <p class="text-muted mb-0">No bookings are scheduled for today or later at this location.</p>
-    </section>
-}
 else
 {
     <section class="row g-3" aria-label="Status summary">
-        @foreach (var group in Model.Bookings.Items.GroupBy(i => i.Status).OrderBy(g => g.Key.ToString()))
-        {
-            <article class="card card-body text-center"><div><p class="h3 mb-0">@group.Count()</p><p class="text-muted small">@group.Key</p></div></article>
-        }
+        <article class="col-sm-4"><div class="card card-body text-center"><p class="h3 mb-0">@Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.ReservationStatus.Confirmed)</p><p class="text-muted small mb-0">Confirmed</p></div></article>
+        <article class="col-sm-4"><div class="card card-body text-center"><p class="h3 mb-0">@Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.ReservationStatus.Seated)</p><p class="text-muted small mb-0">Seated</p></div></article>
+        <article class="col-sm-4"><div class="card card-body text-center"><p class="h3 mb-0">@Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.ReservationStatus.Completed)</p><p class="text-muted small mb-0">Completed</p></div></article>
     </section>
-    <p class="text-muted small">Counts for this page only.</p>
+    <p class="text-muted small mt-2">Counts for this location.</p>
 
     <div class="card card-body mt-3 table-responsive">
-        <table class="table align-middle mb-0">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+            <input id="kt_subheader_search_input" type="search" class="form-control" style="max-width: 16rem;" placeholder="Search" aria-label="Search bookings" />
+            <span id="kt_subheader_total" class="text-muted small"></span>
+        </div>
+        <table id="reservationsTable" class="table align-middle mb-0" data-manager="@(User.IsInRole("Manager") ? "true" : "false")">
             <thead>
                 <tr>
                     <th scope="col">When</th>
@@ -48,77 +44,118 @@ else
                     <th scope="col">Table</th>
                     <th scope="col">Party</th>
                     <th scope="col">Status</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
                 </tr>
             </thead>
-            <tbody>
-                @{ var staffRow = 0; }
-                @foreach (var booking in Model.Bookings.Items)
-                {
-                    <tr data-status="@booking.Status">
-                        <td data-label="When">
-                            <span class="d-block fw-semibold">@booking.StartsAt.ToString("ddd dd MMM")</span>
-                            <span class="d-block text-muted small">@booking.StartsAt.ToString("HH:mm")</span>
-                        </td>
-                        <td data-label="Guest">
-                            <span class="fw-semibold">@($"{booking.Customer.FirstName} {booking.Customer.LastName}".Trim())</span>
-                            <span class="text-muted">@PhoneDisplay.Show(booking.Customer?.CountryCode, booking.Customer?.Phone)</span>
-                            @if (!string.IsNullOrWhiteSpace(booking.SpecialRequests))
-                            {
-                                <span class="text-muted small">@booking.SpecialRequests</span>
-                            }
-                        </td>
-                        <td data-label="Table">@booking.Table?.Label</td>
-                        <td data-label="Party">@booking.Guests</td>
-                        <td data-label="Status"><span class="badge @StatusBadge.For(booking.Status)">@booking.Status</span></td>
-                        <td class="d-flex gap-2">
-                            <div class="d-flex gap-2 justify-content-end">
-                                @if (User.IsInRole("Manager") && booking.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation)
-                                {
-                                    <form method="post" asp-page-handler="ConfirmParty" data-submit-once>
-                                        <input type="hidden" name="reservationId" value="@booking.Id" />
-                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
-                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
-                                        <button class="btn btn-sm btn-primary">Confirm party</button>
-                                    </form>
-                                    <form method="post" asp-page-handler="DeclineParty" data-submit-once>
-                                        <input type="hidden" name="reservationId" value="@booking.Id" />
-                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
-                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
-                                        <button class="btn btn-sm btn-outline-danger">Decline</button>
-                                    </form>
-                                }
-                                @if (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed)
-                                {
-                                    <form method="post" asp-page-handler="Seat" data-submit-once>
-                                        <input type="hidden" name="reservationId" value="@booking.Id" />
-                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
-                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
-                                        <button class="btn btn-sm btn-primary">Seat</button>
-                                    </form>
-                                    <form method="post" asp-page-handler="NoShow" data-submit-once>
-                                        <input type="hidden" name="reservationId" value="@booking.Id" />
-                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
-                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
-                                        <button class="btn btn-sm btn-outline-danger">No-show</button>
-                                    </form>
-                                }
-                                @if (booking.Status == DineBook.Domain.Enums.ReservationStatus.Seated)
-                                {
-                                    <form method="post" asp-page-handler="Complete" data-submit-once>
-                                        <input type="hidden" name="reservationId" value="@booking.Id" />
-                                        <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
-                                        <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
-                                        <button class="btn btn-sm btn-outline-success">Complete</button>
-                                    </form>
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                    staffRow++;
-                }
-            </tbody>
         </table>
     </div>
-    <partial name="_Pager" model="Model.Bookings" />
+
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery and toastr are page globals from the layout.
+        function esc(value) {
+            return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        var isManager = $('#reservationsTable').attr('data-manager') === 'true';
+        var urls = {
+            seat: '@Url.Page("/Staff/Reservations", "Seat")',
+            complete: '@Url.Page("/Staff/Reservations", "Complete")',
+            noShow: '@Url.Page("/Staff/Reservations", "NoShow")',
+            confirmParty: '@Url.Page("/Staff/Reservations", "ConfirmParty")',
+            declineParty: '@Url.Page("/Staff/Reservations", "DeclineParty")'
+        };
+
+        function statusBadge(name) {
+            var cls = name === 'Confirmed' ? 'badge-info' : name === 'Seated' ? 'badge-primary' : name === 'Completed' ? 'badge-success' : name === 'AwaitingManagerConfirmation' ? 'badge-warning' : 'badge-secondary';
+            return '<span class="badge ' + cls + '">' + esc(name) + '</span>';
+        }
+
+        function postButton(cls, label, url, id, success, confirmText) {
+            var confirmAttr = confirmText ? ' data-confirm="' + esc(confirmText) + '"' : '';
+            return '<button type="button" class="btn btn-sm ' + cls + ' js-post mr-1" data-url="' + url + '" data-field="reservationId" data-value="' + id + '" data-success="' + esc(success) + '"' + confirmAttr + '>' + esc(label) + '</button>';
+        }
+
+        function actionButtons(row) {
+            var name = row.status;
+            var html = '';
+            if (name === 'AwaitingManagerConfirmation' && isManager) {
+                html += postButton('btn-primary', 'Confirm party', urls.confirmParty, row.id, 'Party confirmed. The guest has been emailed.');
+                html += postButton('btn-outline-danger', 'Decline', urls.declineParty, row.id, 'Party declined. Its tables are released.', 'Decline this party? Its tables will be released.');
+            }
+            if (name === 'Confirmed') {
+                html += postButton('btn-primary', 'Seat', urls.seat, row.id, 'Guests are seated.');
+                html += postButton('btn-outline-danger', 'No-show', urls.noShow, row.id, 'Marked as no-show.', 'Mark this booking as a no-show?');
+            }
+            if (name === 'Seated') {
+                html += postButton('btn-outline-success', 'Complete', urls.complete, row.id, 'Booking completed. The table is free.');
+            }
+            return html;
+        }
+
+        // startsAt arrives as "yyyy-MM-ddTHH:mm:ss" in the location's own time
+        function whenLabel(value) {
+            var p = value.split(/[-T:]/);
+            var day = new Date(+p[0], +p[1] - 1, +p[2]);
+            return day.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }) + ' · ' + value.slice(11, 16);
+        }
+
+        $(function () {
+            $('#reservationsTable').dataTable({
+                ajax: {
+                    url: "@Url.Page("/Staff/Reservations", "IndexData")",
+                    type: "POST",
+                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
+                },
+                serverSide: true,
+                order: [0, "asc"],
+                pageLength: 25,
+                language: {
+                    searchPlaceholder: "Search",
+                    emptyTable: "No bookings are scheduled for today or later at this location."
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columnDefs: [
+                    { targets: 0, orderable: true, data: 'startsAt', render: function (data, type, row) { return '<span class="font-weight-bold">' + esc(whenLabel(row.startsAt)) + '</span>'; } },
+                    { targets: 1, orderable: true, data: 'guest', render: function (data, type, row) {
+                        var phone = [row.countryCode, row.phone].filter(Boolean).join(' ');
+                        var requests = row.requests ? '<span class="d-block text-muted small">' + esc(row.requests) + '</span>' : '';
+                        return '<span class="font-weight-bold">' + esc((row.guest || '').trim()) + '</span><span class="d-block text-muted small">' + esc(phone) + '</span>' + requests;
+                    } },
+                    { targets: 2, orderable: true, data: 'table', render: function (data, type, row) { return esc(row.table); } },
+                    { targets: 3, orderable: true, data: 'guests', render: function (data, type, row) { return esc(row.guests); } },
+                    { targets: 4, orderable: false, render: function (data, type, row) { return statusBadge(row.status); } },
+                    { targets: 5, orderable: false, className: 'text-right', render: function (data, type, row) { return actionButtons(row); } }
+                ],
+                "initComplete": function (settings, json) {
+                    $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
+                }
+            });
+
+            $('#kt_subheader_search_input').on('keyup', function () {
+                var table = $('#reservationsTable').DataTable();
+                table.search($(this).val()).draw();
+                $("#kt_subheader_total").html(`${table.page.info().recordsDisplay} Total`);
+            });
+
+            $(document).on("click", "button.js-post", function () {
+                var button = $(this);
+                if (button.data('confirm') && !window.confirm(button.data('confirm'))) { return; }
+                var data = {};
+                data[button.data('field')] = button.data('value');
+                $.ajax({
+                    url: button.data('url'),
+                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
+                    type: 'POST',
+                    data: data,
+                    success: function () {
+                        toastr.success(button.data('success'));
+                        $("#reservationsTable").DataTable().ajax.reload(null, false);
+                    },
+                    error: function (xhr) {
+                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+                    }
+                });
+            });
+        });
+    </script>
 }

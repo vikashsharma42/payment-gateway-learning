@@ -231,9 +231,11 @@ body.admin-shell .workspace-main .dbk-kpi--sand .dbk-kpi-icon {
 
 /* ---------- Tables: light header row, peach hover, roomy rows ---------- */
 body.admin-shell .workspace-main .table {
-    --bs-table-bg: transparent;
-    --bs-table-hover-bg: #fdf4ef;
     color: var(--ink);
+}
+
+body.admin-shell .workspace-main .table-hover tbody tr:hover {
+    background-color: #fdf4ef;
 }
 
     body.admin-shell .workspace-main .table thead th {
@@ -953,7 +955,6 @@ body.admin-shell {
     --brand-hover: #a83014;
     --brand-soft: #fde8e1;
     --brand-ring: rgba(207, 63, 29, 0.2);
-    --bs-primary: #cf3f1d;
 }
 
 body.admin-shell .app-sidebar {

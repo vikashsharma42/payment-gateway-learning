@@ -42,7 +42,7 @@
                         <th scope="col">Score</th>
                         <th scope="col">Last seen</th>
                         <th scope="col">Risk</th>
-                        <th scope="col" class="text-end">Action</th>
+                        <th scope="col" class="text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -64,7 +64,7 @@
                             </td>
                             <td class="text-nowrap">@row.LastSeen.ToLocalTime().ToString("dd MMM HH:mm")</td>
                             <td><span class="dbk-pill @pill">@level</span></td>
-                            <td class="text-end">
+                            <td class="text-right">
                                 <form method="post" asp-page-handler="Unblock" data-submit-once data-confirm-message="Unblock @row.IpAddress?">
                                     <input type="hidden" name="ipAddress" value="@row.IpAddress" />
                                     <button class="btn btn-sm btn-outline-secondary">Unblock</button>

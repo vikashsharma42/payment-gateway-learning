@@ -1,8 +1,7 @@
 @page "/{slug}/{locationSlug}/staff/menu/options"
 @model IndexModel
 @{
-    // The list loads its table script with the page. A boosted (in-shell) navigation would skip it, so the page loads in full.
-    ViewData["NoBoost"] = true;
+    // The list loads its table script with the page..
 }
 @{
     ViewData["Title"] = "Manager · Options";
@@ -25,7 +24,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h5 mb-0">Options at @Model.Workspace.Current.Name</h2>
                 <div class="d-flex align-items-center gap-2"><input id="kt_subheader_search_input" type="search" class="form-control form-control-sm" placeholder="Search"><span id="kt_subheader_total" class="text-muted small"></span></div>
-                <button type="button" class="btn btn-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Options/Add")"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add</button>
+                <button type="button" class="btn btn-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Options/Add")"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Add</button>
             </div>
             <div class="table-responsive">
                 <table id="optionsTable" class="table align-middle mb-0 w-100">
@@ -48,7 +47,7 @@
         }
 
         function editButton(data, type, row) {
-            return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Options/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
+            return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Options/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit</a>`;
         }
 
         function onBegin(xhr, options) {
@@ -60,7 +59,7 @@
 
         function onSuccess(data, status, xhr) {
             toastr.success($('#menu-modal form').data('success'));
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).hide();
+            $('#menu-modal').modal('hide');
             $(document).trigger('menu.changed');
         }
 
@@ -69,7 +68,7 @@
             $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
         }
 
-        $(document).ready(function () {
+        $(function () {
             // The popup sits on the body, so its backdrop covers the whole screen (sidebar included).
             $('body > .page-modal').remove();
             $('#menu-modal').addClass('page-modal').appendTo('body');
@@ -92,8 +91,8 @@
                     { targets: 0, orderable: true, data: 'dish', render: function (data, type, row) { return `<span class="text-dark">${esc(row.dish)}</span>`; } },
                     { targets: 1, orderable: true, data: 'choice', render: function (data, type, row) { return `<span class="text-dark">${esc(row.choice)}</span>`; } },
                     { targets: 2, orderable: true, data: 'name', render: function (data, type, row) { return `<span class="text-dark">${esc(row.name)}</span>`; } },
-                    { targets: 3, orderable: true, data: 'extra', className: 'text-end', render: function (data, type, row) { return `<span class="text-dark">₹ ${Number(row.extra).toFixed(2)}</span>`; } },
-                    { targets: 4, orderable: false, className: 'text-end', render: editButton }
+                    { targets: 3, orderable: true, data: 'extra', className: 'text-right', render: function (data, type, row) { return `<span class="text-dark">₹ ${Number(row.extra).toFixed(2)}</span>`; } },
+                    { targets: 4, orderable: false, className: 'text-right', render: editButton }
                 ],
                 "initComplete": function (settings, json) {
                     $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
@@ -110,7 +109,7 @@
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
                     $('#menu-modal-dialog').html(data);
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).show();
+                    $('#menu-modal').modal('show');
                 });
             });
 

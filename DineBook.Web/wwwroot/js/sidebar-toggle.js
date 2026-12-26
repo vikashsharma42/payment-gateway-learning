@@ -1,5 +1,5 @@
 // Admin, manager and staff sidebar: hide it to give the page the full width on a desktop, and show it again. The choice is
-// remembered in this browser. On phones the sidebar is an offcanvas menu and this script does nothing there.
+// remembered in this browser. On phones the sidebar is a popup menu and this script does nothing there.
 // No inline script (CSP).
 (function () {
   "use strict";
@@ -53,8 +53,4 @@
     }
   });
 
-  // Navigation swaps the sidebar, so its button needs the current state again
-  document.addEventListener("htmx:afterSettle", function () {
-    apply(body.classList.contains("sidebar-collapsed"));
-  });
 })();

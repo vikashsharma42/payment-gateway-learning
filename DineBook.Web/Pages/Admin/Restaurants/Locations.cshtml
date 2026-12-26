@@ -23,8 +23,8 @@
 <partial name="_RestaurantTabs" />
 
 <div class="d-flex justify-content-end mb-3">
-    <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addLocationModal">
-        <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add location
+    <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addLocationModal">
+        <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add location
     </button>
 </div>
 
@@ -37,7 +37,7 @@
                     <th scope="col">Address</th>
                     <th scope="col">Contact</th>
                     <th scope="col">Status</th>
-                    <th scope="col" class="text-end">Action</th>
+                    <th scope="col" class="text-right">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -51,7 +51,7 @@
                         <td>
                             <span class="dbk-pill @(isOpen ? "dbk-pill--success" : "dbk-pill--danger")">@(isOpen ? "Open" : "Closed")</span>
                         </td>
-                        <td class="text-end">
+                        <td class="text-right">
                             <form method="post" asp-page-handler="SetActive" asp-route-id="@restaurant.Id" class="d-inline" data-submit-once>
                                 <input type="hidden" name="locationId" value="@location.Id" />
                                 <input type="hidden" name="active" value="@(isOpen ? "false" : "true")" />
@@ -59,11 +59,11 @@
                                         title="@(isOpen ? "Deactivate" : "Activate")" aria-label="@(isOpen ? "Deactivate" : "Activate") @location.Name">
                                     @if (isOpen)
                                     {
-                                        <i class="fa-solid fa-power-off me-1" aria-hidden="true"></i><span>Deactivate</span>
+                                        <i class="fa-solid fa-power-off mr-1" aria-hidden="true"></i><span>Deactivate</span>
                                     }
                                     else
                                     {
-                                        <i class="fa-solid fa-power-off me-1" aria-hidden="true"></i><span>Activate</span>
+                                        <i class="fa-solid fa-power-off mr-1" aria-hidden="true"></i><span>Activate</span>
                                     }
                                 </button>
                             </form>
@@ -86,7 +86,7 @@
             <form method="post" asp-page-handler="Add" asp-route-id="@restaurant.Id" data-submit-once>
                 <div class="modal-header">
                     <h2 class="modal-title h5" id="addLocationTitle">Add a location</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 </div>
                 <div class="modal-body">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
@@ -122,7 +122,7 @@
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Input.State" class="form-label" for="Input_State"></label>
-                            <select id="Input_State" name="Input.State" class="form-select" required data-address-state data-selected="@Model.Input.State">
+                            <select id="Input_State" name="Input.State" class="custom-select" required data-address-state data-selected="@Model.Input.State">
                                 <option value="">Select a state</option>
                                 @if (!string.IsNullOrEmpty(Model.Input.State))
                                 {
@@ -133,7 +133,7 @@
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Input.City" class="form-label" for="Input_City"></label>
-                            <select id="Input_City" name="Input.City" class="form-select" required data-address-city data-selected="@Model.Input.City">
+                            <select id="Input_City" name="Input.City" class="custom-select" required data-address-city data-selected="@Model.Input.City">
                                 <option value="">Select a state first</option>
                                 @if (!string.IsNullOrEmpty(Model.Input.City))
                                 {
@@ -151,8 +151,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save location</button>
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save location</button>
                 </div>
             </form>
         </div>

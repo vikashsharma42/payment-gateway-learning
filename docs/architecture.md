@@ -26,16 +26,12 @@ Service  -->  IEmailService (DineBook.Email)  -->  Brevo
 - Background work: one hosted service, `SecurityLogCleanupService`, deletes security events older than 30 days (see [security.md](security.md)). There is no payment reaper or other job, although a comment in `PaymentService.GetOrderStatusAsync` mentions one.
 - Sign-in addresses: `/admin/login` (administrators) and `/{slug}/{locationSlug}/login` (everyone else). See [security.md](security.md). `/{slug}/Login` is referenced by code but has no page (see [changelog.md](changelog.md)).
 
-## Shell navigation (HTMX)
+## Page loading
 
-- Customer pages (the customer shell, `body.customer-shell`) and signed-in Admin pages (`body.admin-shell`) are normal Razor Pages. The server still renders the whole page; no new endpoints or JSON were added.
-- `_Layout.cshtml` puts the navigation attributes on a wrapper `<div id="shell-root">` inside `<body>` (not on the body tag, which Razor does not allow C# in), with `hx-boost` set to `true` or `false`, with `hx-select="#main"` and `hx-select-oob="#customer-header,#page-scripts"`. A boosted link or form requests the page, and HTMX swaps the new `<main>`, header and page scripts. The header and footer stay in place.
-- `wwwroot/js/shell-nav.js` sets the rules: a response that is not in the same shell, or one marked `data-no-boost`, becomes a full load (`window.location.assign`). Toasts (`#toast-host` data) and celebration (`body[data-celebrate]`) are read from the response, because they sit outside `<main>`.
-- Real user monitoring (`rum.js`) times soft navigations as well: `shell-nav.js` calls `window.dineRumSoftNavigation`, which sends a sample with `navigation: "soft"` (stored as "other").
-- Pages that need a full load set `ViewData["NoBoost"] = true` (Cashfree pages: `Checkout`, `Reservations/Deposit`).
-- `_Layout.cshtml` loads htmx and Alpine on three shells (`navShell`): the customer shell, the Admin shell and the operations shell (Manager and Staff). The Admin sign-in page `/Admin/Login` is a full page.
-- The sidebar (`#app-sidebar`) is swapped with `<main>` on Admin, Manager and Staff pages, so the active link updates. The customer header (`#customer-header`) is swapped on customer pages.
-- Booking page: Show times is a partial update. Its form overrides the shell values (`hx-target="#booking-results"`, `hx-select-oob="#booking-days"`) and carries `data-partial`, so `shell-nav.js` does not scroll, move focus or record a navigation.
+- Every link and form loads a full page. There is no client-side navigation library, so each page's own scripts and styles run on each visit.
+- `_Layout.cshtml` loads the theme bundle, DataTables, jQuery-based helpers and the shell scripts. Alpine.js is still loaded on the three shells (customer, Admin and operations).
+- Pages that take card payments (Cashfree) open the payment widget from the current page (`pay-deposit.js`), so no navigation is needed for those.
+- Real user monitoring (`rum.js`) reports page loads only.
 
 ## Design patterns used
 

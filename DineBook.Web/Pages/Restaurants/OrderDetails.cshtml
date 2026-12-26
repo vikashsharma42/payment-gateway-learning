@@ -53,9 +53,9 @@
                     <thead>
                         <tr>
                             <th scope="col">Item</th>
-                            <th scope="col" class="text-end">Qty</th>
-                            <th scope="col" class="text-end">Unit price</th>
-                            <th scope="col" class="text-end">Subtotal</th>
+                            <th scope="col" class="text-right">Qty</th>
+                            <th scope="col" class="text-right">Unit price</th>
+                            <th scope="col" class="text-right">Subtotal</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -84,9 +84,9 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-end">@line.Quantity</td>
-                                <td class="text-end">@Money.Inr(line.UnitPrice.Amount)</td>
-                                <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
+                                <td class="text-right">@line.Quantity</td>
+                                <td class="text-right">@Money.Inr(line.UnitPrice.Amount)</td>
+                                <td class="text-right">@Money.Inr(line.LineTotal().Amount)</td>
                             </tr>
                         }
                     </tbody>
@@ -220,7 +220,7 @@
 
             @if (canPay)
             {
-                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
+                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-id="@order.PublicId" data-pay>
                     <button type="submit" class="btn btn-brand w-100 mt-4">Pay now · @Money.Inr(Model.Line.Due)</button>
                 </form>
             }

@@ -18,7 +18,7 @@
 
 <div class="d-flex align-items-center gap-2 mb-1">
     <h1 class="h3 mb-0">@restaurant.Name</h1>
-    <span class="badge @(restaurant.IsActive ? "text-bg-success" : "text-bg-secondary")">@(restaurant.IsActive ? "Active" : "Closed")</span>
+    <span class="badge @(restaurant.IsActive ? "badge badge-success" : "badge badge-secondary")">@(restaurant.IsActive ? "Active" : "Closed")</span>
 </div>
 <p class="dbk-muted mb-3">Manage this restaurant's menu by location.</p>
 
@@ -92,7 +92,7 @@ else
                     <tr>
                         <th scope="col">Name</th>
                         <th scope="col">Active</th>
-                        <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+                        <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -144,11 +144,11 @@ else
                                         <input type="hidden" name="categoryId" value="@category.Id" />
                                         <input type="hidden" name="value" value="@(category.Status == DineBook.Domain.Enums.Status.Active ? "false" : "true")" />
                                         <button class="btn btn-sm p-0 border-0" aria-pressed="@(category.Status == DineBook.Domain.Enums.Status.Active ? "true" : "false")" aria-label="Active for @category.Name">
-                                            <span class="badge @(category.Status == DineBook.Domain.Enums.Status.Active ? "text-bg-success" : "text-bg-secondary")">@(category.Status == DineBook.Domain.Enums.Status.Active ? "Active" : "Inactive")</span>
+                                            <span class="badge @(category.Status == DineBook.Domain.Enums.Status.Active ? "badge badge-success" : "badge badge-secondary")">@(category.Status == DineBook.Domain.Enums.Status.Active ? "Active" : "Inactive")</span>
                                         </button>
                                     </form>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-right">
                                     <a class="btn btn-sm btn-outline-secondary" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-editId="@category.Id" asp-route-filter="@Model.Filter" asp-route-q="@Model.Search">Edit</a>
                                     <form method="post" asp-page-handler="DeleteCategory" asp-route-id="@restaurant.Id" class="d-inline" data-submit-once data-confirm-message="Delete the category @category.Name? This cannot be undone.">
                                         <input type="hidden" name="locationId" value="@location.Id" />
@@ -166,8 +166,8 @@ else
     else if (isItems)
     {
         <div class="d-flex justify-content-end mb-3">
-            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addDishModal">
-                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add dish
+            <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addDishModal">
+                <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add dish
             </button>
         </div>
 
@@ -176,7 +176,7 @@ else
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 class="modal-title h5" id="addDishTitle">Add a dish to @location.Name</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     </div>
                     <div class="modal-body">
                         <form method="post" asp-page-handler="AddItem" asp-route-id="@restaurant.Id" data-submit-once>
@@ -187,7 +187,7 @@ else
                                 </div>
                                 <div class="mb-2">
                                     <label class="form-label" for="add-category">Category</label>
-                                    <select id="add-category" name="category" class="form-select">
+                                    <select id="add-category" name="category" class="custom-select">
                                         <option value="">No category (Other)</option>
                                         @foreach (var category in Model.Categories)
                                         {
@@ -203,7 +203,7 @@ else
                                     <label class="form-label" for="add-description">Description</label>
                                     <input id="add-description" name="description" class="form-control" maxlength="300" />
                                 </div>
-                                <button class="btn btn-brand w-100"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add dish</button>
+                                <button class="btn btn-brand w-100"><i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add dish</button>
                             </form>
                     </div>
                 </div>
@@ -217,9 +217,9 @@ else
                         <tr>
                             <th scope="col">Dish</th>
                             <th scope="col">Category</th>
-                            <th scope="col" class="text-end">Price</th>
+                            <th scope="col" class="text-right">Price</th>
                             <th scope="col">Available</th>
-                            <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+                            <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -232,7 +232,7 @@ else
                             <tr>
                                 <td>@item.Name</td>
                                 <td class="dbk-muted">@(item.MenuCategory?.Name ?? "Other")</td>
-                                <td class="text-end">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</td>
+                                <td class="text-right">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</td>
                                 <td>
                                     <form method="post" asp-page-handler="Availability" asp-route-id="@restaurant.Id" data-submit-once>
                                         <input type="hidden" name="locationId" value="@location.Id" />
@@ -245,9 +245,9 @@ else
                                         </div>
                                     </form>
                                 </td>
-                                <td class="text-end">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editDish-@item.Id">
-                                        <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit
+                                <td class="text-right">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editDish-@item.Id">
+                                        <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit
                                     </button>
                                 </td>
                             </tr>
@@ -265,7 +265,7 @@ else
                         <form method="post" asp-page-handler="UpdateItem" asp-route-id="@restaurant.Id" data-submit-once>
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="editDishTitle-@item.Id">Edit @item.Name</h2>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                             </div>
                             <div class="modal-body">
                                 <input type="hidden" name="locationId" value="@location.Id" />
@@ -288,8 +288,8 @@ else
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save changes</button>
+                                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                                <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save changes</button>
                             </div>
                         </form>
                     </div>
@@ -302,8 +302,8 @@ else
     @if (Model.View == "variants")
     {
         <div class="d-flex justify-content-end mb-3">
-            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addVariantModal">
-                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add size
+            <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addVariantModal">
+                <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add size
             </button>
         </div>
 
@@ -313,13 +313,13 @@ else
                     <form method="post" asp-page-handler="AddVariant" asp-route-id="@restaurant.Id" data-submit-once>
                         <div class="modal-header">
                             <h2 class="modal-title h5" id="addVariantModalTitle">Add a size</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">
                             <input type="hidden" name="locationId" value="@location.Id" />
                             <div class="mb-2">
                                 <label class="form-label" for="add-variant-dish">Dish</label>
-                                <select id="add-variant-dish" name="menuItemId" class="form-select" required>
+                                <select id="add-variant-dish" name="menuItemId" class="custom-select" required>
                                     <option value="" disabled selected>Choose a dish</option>
                                     @foreach (var dish in Model.Items)
                                     {
@@ -337,8 +337,8 @@ else
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add size</button>
+                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add size</button>
                         </div>
                     </form>
                 </div>
@@ -348,8 +348,8 @@ else
     @if (Model.View == "modifier-groups")
     {
         <div class="d-flex justify-content-end mb-3">
-            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addGroupModal">
-                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add choice
+            <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addGroupModal">
+                <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add choice
             </button>
         </div>
 
@@ -359,13 +359,13 @@ else
                     <form method="post" asp-page-handler="AddGroup" asp-route-id="@restaurant.Id" data-submit-once>
                         <div class="modal-header">
                             <h2 class="modal-title h5" id="addGroupModalTitle">Add a choice</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">
                             <input type="hidden" name="locationId" value="@location.Id" />
                             <div class="mb-2">
                                 <label class="form-label" for="add-group-dish">Dish</label>
-                                <select id="add-group-dish" name="menuItemId" class="form-select" required>
+                                <select id="add-group-dish" name="menuItemId" class="custom-select" required>
                                     <option value="" disabled selected>Choose a dish</option>
                                     @foreach (var dish in Model.Items)
                                     {
@@ -389,8 +389,8 @@ else
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add choice</button>
+                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add choice</button>
                         </div>
                     </form>
                 </div>
@@ -400,8 +400,8 @@ else
     @if (Model.View == "modifier-options")
     {
         <div class="d-flex justify-content-end mb-3">
-            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addOptionModal">
-                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add option
+            <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addOptionModal">
+                <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add option
             </button>
         </div>
 
@@ -411,13 +411,13 @@ else
                     <form method="post" asp-page-handler="AddOption" asp-route-id="@restaurant.Id" data-submit-once>
                         <div class="modal-header">
                             <h2 class="modal-title h5" id="addOptionModalTitle">Add an option</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">
                             <input type="hidden" name="locationId" value="@location.Id" />
                             <div class="mb-2">
                                 <label class="form-label" for="add-option-group">Choice</label>
-                                <select id="add-option-group" name="groupId" class="form-select" required>
+                                <select id="add-option-group" name="groupId" class="custom-select" required>
                                     <option value="" disabled selected>Choose a choice</option>
                                     @foreach (var g in Model.Tables.ModifierGroups)
                                     {
@@ -435,8 +435,8 @@ else
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add option</button>
+                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add option</button>
                         </div>
                     </form>
                 </div>
@@ -446,8 +446,8 @@ else
     @if (Model.View == "availability")
     {
         <div class="d-flex justify-content-end mb-3">
-            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addWindowModal">
-                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add time window
+            <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addWindowModal">
+                <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add time window
             </button>
         </div>
 
@@ -457,13 +457,13 @@ else
                     <form method="post" asp-page-handler="AddWindow" asp-route-id="@restaurant.Id" data-submit-once>
                         <div class="modal-header">
                             <h2 class="modal-title h5" id="addWindowModalTitle">Add a time window</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">
                             <input type="hidden" name="locationId" value="@location.Id" />
                             <div class="mb-2">
                                 <label class="form-label" for="add-window-dish">Dish</label>
-                                <select id="add-window-dish" name="menuItemId" class="form-select" required>
+                                <select id="add-window-dish" name="menuItemId" class="custom-select" required>
                                     <option value="" disabled selected>Choose a dish</option>
                                     @foreach (var dish in Model.Items)
                                     {
@@ -473,7 +473,7 @@ else
                             </div>
                             <div class="mb-2">
                                 <label class="form-label" for="add-window-day">Day</label>
-                                <select id="add-window-day" name="day" class="form-select">
+                                <select id="add-window-day" name="day" class="custom-select">
                                     @foreach (var day in Enum.GetValues<DayOfWeek>())
                                     {
                                         <option value="@((int)day)">@day</option>
@@ -492,8 +492,8 @@ else
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add time window</button>
+                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add time window</button>
                         </div>
                     </form>
                 </div>
@@ -503,8 +503,8 @@ else
     @if (Model.View == "menus")
     {
         <div class="d-flex justify-content-end mb-3">
-            <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addMenuModal">
-                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add menu
+            <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addMenuModal">
+                <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add menu
             </button>
         </div>
 
@@ -514,7 +514,7 @@ else
                     <form method="post" asp-page-handler="AddMenu" asp-route-id="@restaurant.Id" data-submit-once>
                         <div class="modal-header">
                             <h2 class="modal-title h5" id="addMenuModalTitle">Add a menu to @location.Name</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">
                             <input type="hidden" name="locationId" value="@location.Id" />
@@ -524,8 +524,8 @@ else
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add menu</button>
+                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add menu</button>
                         </div>
                     </form>
                 </div>
@@ -538,7 +538,7 @@ else
                 @if (Model.View == "menus")
                 {
                     <table data-paginate="10" class="table mb-0 align-middle">
-                        <thead><tr><th scope="col">Menu</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <thead><tr><th scope="col">Menu</th><th scope="col" class="text-right"><span class="sr-only">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.Menus.Count == 0)
                             {
@@ -548,9 +548,9 @@ else
                             {
                                 <tr>
                                     <td>@menu.Name</td>
-                                    <td class="text-end">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editMenu-@menu.Id">
-                                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit
+                                    <td class="text-right">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editMenu-@menu.Id">
+                                            <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit
                                         </button>
                                     </td>
                                 </tr>
@@ -566,7 +566,7 @@ else
                                     <form method="post" asp-page-handler="EditMenu" asp-route-id="@restaurant.Id" data-submit-once>
                                         <div class="modal-header">
                                             <h2 class="modal-title h5" id="editMenuTitle-@menu.Id">Edit menu</h2>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                         </div>
                                         <div class="modal-body">
                                             <input type="hidden" name="locationId" value="@location.Id" />
@@ -575,8 +575,8 @@ else
                                             <input id="menu-name-@menu.Id" name="name" class="form-control" value="@menu.Name" maxlength="50" required />
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save changes</button>
+                                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save changes</button>
                                         </div>
                                     </form>
                                 </div>
@@ -587,7 +587,7 @@ else
                 else if (Model.View == "variants")
                 {
                     <table data-paginate="10" class="table mb-0 align-middle">
-                        <thead><tr><th scope="col">Dish</th><th scope="col">Size</th><th scope="col" class="text-end">Price</th><th scope="col">Available</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <thead><tr><th scope="col">Dish</th><th scope="col">Size</th><th scope="col" class="text-right">Price</th><th scope="col">Available</th><th scope="col" class="text-right"><span class="sr-only">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.Variants.Count == 0)
                             {
@@ -598,11 +598,11 @@ else
                                 <tr>
                                     <td>@variant.MenuItem.Name</td>
                                     <td>@variant.Name</td>
-                                    <td class="text-end">@DineBook.Web.Helpers.Money.Inr(variant.Price.Amount)</td>
-                                    <td><span class="badge @(variant.IsAvailable ? "text-bg-success" : "text-bg-secondary")">@(variant.IsAvailable ? "Available" : "Unavailable")</span></td>
-                                    <td class="text-end">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editVariant-@variant.Id">
-                                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit
+                                    <td class="text-right">@DineBook.Web.Helpers.Money.Inr(variant.Price.Amount)</td>
+                                    <td><span class="badge @(variant.IsAvailable ? "badge badge-success" : "badge badge-secondary")">@(variant.IsAvailable ? "Available" : "Unavailable")</span></td>
+                                    <td class="text-right">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editVariant-@variant.Id">
+                                            <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit
                                         </button>
                                     </td>
                                 </tr>
@@ -618,7 +618,7 @@ else
                                     <form method="post" asp-page-handler="EditVariant" asp-route-id="@restaurant.Id" data-submit-once>
                                         <div class="modal-header">
                                             <h2 class="modal-title h5" id="editVariantTitle-@variant.Id">Edit size for @variant.MenuItem.Name</h2>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                         </div>
                                         <div class="modal-body">
                                             <input type="hidden" name="locationId" value="@location.Id" />
@@ -637,8 +637,8 @@ else
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save changes</button>
+                                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save changes</button>
                                         </div>
                                     </form>
                                 </div>
@@ -649,7 +649,7 @@ else
                 else if (Model.View == "modifier-groups")
                 {
                     <table data-paginate="10" class="table mb-0 align-middle">
-                        <thead><tr><th scope="col">Dish</th><th scope="col">Choice</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <thead><tr><th scope="col">Dish</th><th scope="col">Choice</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col" class="text-right"><span class="sr-only">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.ModifierGroups.Count == 0)
                             {
@@ -662,9 +662,9 @@ else
                                     <td>@group.Name</td>
                                     <td>@group.MinSelect</td>
                                     <td>@group.MaxSelect</td>
-                                    <td class="text-end">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editGroup-@group.Id">
-                                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit
+                                    <td class="text-right">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editGroup-@group.Id">
+                                            <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit
                                         </button>
                                     </td>
                                 </tr>
@@ -680,7 +680,7 @@ else
                                     <form method="post" asp-page-handler="EditGroup" asp-route-id="@restaurant.Id" data-submit-once>
                                         <div class="modal-header">
                                             <h2 class="modal-title h5" id="editGroupTitle-@group.Id">Edit choice for @group.MenuItem.Name</h2>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                         </div>
                                         <div class="modal-body">
                                             <input type="hidden" name="locationId" value="@location.Id" />
@@ -701,8 +701,8 @@ else
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save changes</button>
+                                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save changes</button>
                                         </div>
                                     </form>
                                 </div>
@@ -713,7 +713,7 @@ else
                 else if (Model.View == "modifier-options")
                 {
                     <table data-paginate="10" class="table mb-0 align-middle">
-                        <thead><tr><th scope="col">Choice</th><th scope="col">Option</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <thead><tr><th scope="col">Choice</th><th scope="col">Option</th><th scope="col" class="text-right">Price</th><th scope="col" class="text-right"><span class="sr-only">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.ModifierOptions.Count == 0)
                             {
@@ -724,10 +724,10 @@ else
                                 <tr>
                                     <td>@option.MenuModifierGroup.Name</td>
                                     <td>@option.Name</td>
-                                    <td class="text-end">@DineBook.Web.Helpers.Money.Inr(option.Price.Amount)</td>
-                                    <td class="text-end">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editOption-@option.Id">
-                                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit
+                                    <td class="text-right">@DineBook.Web.Helpers.Money.Inr(option.Price.Amount)</td>
+                                    <td class="text-right">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editOption-@option.Id">
+                                            <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit
                                         </button>
                                     </td>
                                 </tr>
@@ -743,7 +743,7 @@ else
                                     <form method="post" asp-page-handler="EditOption" asp-route-id="@restaurant.Id" data-submit-once>
                                         <div class="modal-header">
                                             <h2 class="modal-title h5" id="editOptionTitle-@option.Id">Edit option</h2>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                         </div>
                                         <div class="modal-body">
                                             <input type="hidden" name="locationId" value="@location.Id" />
@@ -758,8 +758,8 @@ else
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save changes</button>
+                                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save changes</button>
                                         </div>
                                     </form>
                                 </div>
@@ -770,7 +770,7 @@ else
                 else
                 {
                     <table data-paginate="10" class="table mb-0 align-middle">
-                        <thead><tr><th scope="col">Dish</th><th scope="col">Day</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <thead><tr><th scope="col">Dish</th><th scope="col">Day</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="text-right"><span class="sr-only">Actions</span></th></tr></thead>
                         <tbody>
                             @if (Model.Tables.Availability.Count == 0)
                             {
@@ -783,9 +783,9 @@ else
                                     <td>@window.Day</td>
                                     <td>@window.StartTime.ToString("HH:mm")</td>
                                     <td>@window.EndTime.ToString("HH:mm")</td>
-                                    <td class="text-end">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editWindow-@window.Id">
-                                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit
+                                    <td class="text-right">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editWindow-@window.Id">
+                                            <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit
                                         </button>
                                     </td>
                                 </tr>
@@ -801,14 +801,14 @@ else
                                     <form method="post" asp-page-handler="EditWindow" asp-route-id="@restaurant.Id" data-submit-once>
                                         <div class="modal-header">
                                             <h2 class="modal-title h5" id="editWindowTitle-@window.Id">Edit time window for @window.MenuItem.Name</h2>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                         </div>
                                         <div class="modal-body">
                                             <input type="hidden" name="locationId" value="@location.Id" />
                                             <input type="hidden" name="windowId" value="@window.Id" />
                                             <div class="mb-2">
                                                 <label class="form-label" for="window-day-@window.Id">Day</label>
-                                                <select id="window-day-@window.Id" name="day" class="form-select">
+                                                <select id="window-day-@window.Id" name="day" class="custom-select">
                                                     @foreach (var day in Enum.GetValues<DayOfWeek>())
                                                     {
                                                         <option value="@((int)day)" selected="@(day == window.Day)">@day</option>
@@ -827,8 +827,8 @@ else
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save changes</button>
+                                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save changes</button>
                                         </div>
                                     </form>
                                 </div>

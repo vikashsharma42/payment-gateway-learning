@@ -7,7 +7,7 @@
         // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         // Booking settings edit (jQuery). Rows come from data-rows; add and remove copy or delete a row
         // from the templates on the page; on submit the rows are written into the two text fields the server reads.
-        $(document).ready(function () {
+        $(function () {
             var form = $('#booking-settings-form');
             if (!form.length) { return; }
 
@@ -37,7 +37,7 @@
                 $('#' + bodyId).append($($('#' + templateId)[0].content.cloneNode(true)));
             }
 
-            // Document-level handlers, namespaced so a boosted page swap does not add a second copy
+            // Document-level handlers, namespaced so a repeated page load does not add a second copy
             $(document).off('.settingsEdit');
             $(document).on('click.settingsEdit', '[data-add-row]', function () {
                 addRow($(this).data('template'), $(this).data('body'));
@@ -82,7 +82,7 @@ else
         <p class="text-uppercase text-muted small fw-semibold mb-1">Manager · Setup</p>
         <h1 class="h3 mb-1">Edit booking settings at @Model.Workspace.Current.Name</h1>
         <p class="text-muted mb-0">These limits apply to this location only. Save to return to Booking settings.</p>
-        <p class="mt-2 mb-0"><a class="small" asp-page="/Staff/Settings/Index"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to booking settings</a></p>
+        <p class="mt-2 mb-0"><a class="small" asp-page="/Staff/Settings/Index"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>Back to booking settings</a></p>
     </header>
 
     <form method="post" asp-page-handler="Settings" id="booking-settings-form" data-submit-once>
@@ -137,7 +137,7 @@ else
                             <th scope="col">Base amount (₹)</th>
                             <th scope="col">Advance %</th>
                             <th scope="col">Cancellation %</th>
-                            <th scope="col"><span class="visually-hidden">Remove</span></th>
+                            <th scope="col"><span class="sr-only">Remove</span></th>
                         </tr>
                     </thead>
                     <tbody id="rule-rows" data-rows="@Model.DepositRulesJson">
@@ -150,7 +150,7 @@ else
                     </tbody>
                 </table>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="rule-template" data-body="rule-rows"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add deposit rule</button>
+            <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="rule-template" data-body="rule-rows"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Add deposit rule</button>
         </div>
 
         <div class="mt-4">
@@ -181,7 +181,7 @@ else
                         <tr>
                             <th scope="col">Seats</th>
                             <th scope="col">Minimum food order (₹)</th>
-                            <th scope="col"><span class="visually-hidden">Remove</span></th>
+                            <th scope="col"><span class="sr-only">Remove</span></th>
                         </tr>
                     </thead>
                     <tbody id="size-rows" data-rows="@Model.TableSizesJson">
@@ -194,7 +194,7 @@ else
                     </tbody>
                 </table>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="size-template" data-body="size-rows"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add table size</button>
+            <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="size-template" data-body="size-rows"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Add table size</button>
         </div>
 
         <div class="d-flex justify-content-end gap-2 mt-4">
@@ -205,7 +205,7 @@ else
     <template id="rule-template">
         <tr>
             <td>
-                <select class="form-select form-select-sm" data-field="kind" aria-label="Booking type">
+                <select class="custom-select custom-select-sm" data-field="kind" aria-label="Booking type">
                     <option value="Standard" selected>Standard</option>
                     <option value="FamilyParty">Family party</option>
                 </select>
@@ -215,7 +215,7 @@ else
             <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="base" aria-label="Base amount in rupees" required /></td>
             <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="advance" aria-label="Advance percent" required /></td>
             <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="cancel" aria-label="Cancellation percent" required /></td>
-            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
+            <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
         </tr>
     </template>
 
@@ -223,7 +223,7 @@ else
         <tr>
             <td><input type="number" min="1" class="form-control form-control-sm" data-field="seats" aria-label="Seats" required /></td>
             <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="minimum" aria-label="Minimum food order in rupees" required /></td>
-            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
+            <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
         </tr>
     </template>
 }

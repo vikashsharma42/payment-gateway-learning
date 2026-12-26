@@ -30,7 +30,7 @@
                     <th scope="col">Email</th>
                     <th scope="col">Phone</th>
                     <th scope="col">Status</th>
-                    <th scope="col" class="text-end">Action</th>
+                    <th scope="col" class="text-right">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -43,7 +43,7 @@
                         <td>
                             <span class="dbk-pill @(customer.IsActive ? "dbk-pill--success" : "dbk-pill--danger")">@(customer.IsActive ? "Active" : "Inactive")</span>
                         </td>
-                        <td class="text-end">
+                        <td class="text-right">
                             <form method="post" asp-page-handler="SetActive" asp-route-id="@restaurant.Id" class="d-inline">
                                 <input type="hidden" name="userId" value="@customer.Id" />
                                 <input type="hidden" name="active" value="@(!customer.IsActive ? "true" : "false")" />

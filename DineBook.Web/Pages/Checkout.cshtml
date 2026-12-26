@@ -5,7 +5,6 @@
     // Deposit and payment pages keep the location out of the header
     ViewData["HideLocationPill"] = true;
     // Cashfree payment pages load the Cashfree SDK and redirect. They always load as full pages (see _Layout.cshtml).
-    ViewData["NoBoost"] = true;
     ViewData["PageCss"] = "~/css/checkout-page.css";
 }
 
@@ -66,7 +65,7 @@
                 }
 
                 <form method="post" data-submit-once data-autopay="@(Model.AutoPay ? "1" : "")">
-                    <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                    <div class="sr-only" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
                     <input type="hidden" asp-for="Input.IdempotencyKey" />
@@ -91,8 +90,8 @@
                     <thead>
                         <tr>
                             <th scope="col">Item</th>
-                            <th scope="col" class="text-end">Qty</th>
-                            <th scope="col" class="text-end">Amount</th>
+                            <th scope="col" class="text-right">Qty</th>
+                            <th scope="col" class="text-right">Amount</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -103,8 +102,8 @@
                                     <span class="ck-item-name">@line.MenuItem.Name</span>
                                     <span class="ck-item-cat">@(line.MenuItem.MenuCategory?.Name ?? "Other") · @Money.Inr(line.UnitPrice.Amount) each</span>
                                 </td>
-                                <td class="text-end">@line.Quantity</td>
-                                <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
+                                <td class="text-right">@line.Quantity</td>
+                                <td class="text-right">@Money.Inr(line.LineTotal().Amount)</td>
                             </tr>
                         }
                     </tbody>

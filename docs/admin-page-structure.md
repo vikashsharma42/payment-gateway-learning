@@ -49,7 +49,7 @@ Read this before you build or change any page. It covers every layer, from the b
 
 ## 3. Razor page (`.cshtml`)
 
-- Header: `@page`, `@model`, and `ViewData["Title"]` only. No route variables, no CSS-class variables, no URL variables. A `ViewData` flag the layout needs is allowed (for example `NoBoost`), with a comment that says why.
+- Header: `@page`, `@model`, and `ViewData["Title"]` only. No route variables, no CSS-class variables, no URL variables. A `ViewData` flag the layout needs is allowed, with a comment that says why.
 - No `foreach` for rows, no service calls, no database access. Rows load through DataTables.
 - URLs are inline: `@Url.Page("/Staff/Menu/Categories/Add")`, `@Url.Page("/Staff/Menu/Categories/Index", "IndexData")` for the DataTables source, and `@Url.Page("/Staff/Menu/Categories/Index", "Status")` for actions.
 - Header bar: the title on the left; on the right, the search input `kt_subheader_search_input`, the total `kt_subheader_total`, and the add button.
@@ -60,9 +60,9 @@ Read this before you build or change any page. It covers every layer, from the b
 ## 4. Popup (add and edit)
 
 - A partial page with `Layout = null;`.
-- Form: `class="modal-content" data-ajax="true" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure" data-success="<the success message>" hx-boost="false"`. The form posts to its own page with `asp-page`, so the antiforgery token is added.
+- Form: `class="modal-content" data-ajax="true" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure" data-success="<the success message>"`. The form posts to its own page with `asp-page`, so the antiforgery token is added.
 - No `<script>` inside the popup. jQuery's `.html()` does not copy the nonce, so the browser blocks inline popup scripts. The callbacks live on the index page.
-- Parts: `modal-header` (title and `btn-close`), `modal-body` (fields and `data-form-error`), `modal-footer` (Cancel with `data-bs-dismiss="modal"`, and the submit button).
+- Parts: `modal-header` (title and a `close` button), `modal-body` (fields and `data-form-error`), `modal-footer` (Cancel with `data-dismiss="modal"`, and the submit button).
 - Fields use DataAnnotations on the `InputModel` class. Select lists come from `IEnumerable<SelectListItem>` built in `OnGetAsync` and bound with `asp-items`.
 
 ## 5. Frontend (scripts and styles)
@@ -89,9 +89,9 @@ Read this before you build or change any page. It covers every layer, from the b
 **Footer string** (`dom`): `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`
 
 **Layout and assets**:
-- Scripts for the operations shell (`isOpsShell` in `_Layout.cshtml`), in this order: jQuery 3.4.1, DataTables, Bootstrap 5 bundle (deferred), Toastr, unobtrusive AJAX.
-- Stylesheets: Bootstrap 5, Font Awesome, `site.css`, `chrome.css`, and for tables `lib/datatables/datatables.bundle.css`.
-- The font is Poppins, set on `:root` (`--font`) in `site.css`.
+- Scripts for the operations shell (`isOpsShell` in `_Layout.cshtml`), in this order: the theme scripts bundle (jQuery 3.4.1 and Bootstrap 4 modal and toast code, plus KTUtil and KTApp), DataTables, Toastr, unobtrusive AJAX.
+- Stylesheets: the theme bundle (`lib/theme/styles/plugins.bundle.css` and `style.bundle.css`, which holds Bootstrap 4.5.3), `utilities.css` (gap, font-weight, gutter and row-column classes that Bootstrap 4 lacks), Font Awesome, `site.css`, `chrome.css`, and for tables `lib/datatables/datatables.bundle.css`.
+- The font is set on `:root` (`--font`) in `site.css`.
 
 ## 6. Mail
 
@@ -130,7 +130,7 @@ Read this before you build or change any page. It covers every layer, from the b
 - `esc()` is used, so user data cannot inject markup.
 - The popup is moved to `body` on load, so its backdrop covers the sidebar.
 - Confirmations use `window.confirm`, because the app has no SweetAlert.
-- Bootstrap 5 is used, with its modal API (`bootstrap.Modal`).
+- Bootstrap 4 is used, with its jQuery modal and toast API (`$(el).modal(...)`, `$(el).toast(...)`).
 
 ## 11. Checklist before a page is finished
 
@@ -141,3 +141,4 @@ Read this before you build or change any page. It covers every layer, from the b
 - Every handler returns `Ok()` or throws `DomainException`; none returns a message, and none checks `ModelState`.
 - Every service call that writes checks the location first.
 - Every inline script passes a syntax check.
+- Bootstrap 4 only: no `data-bs-*`, `btn-close`, `form-select`, `text-bg-*`, `visually-hidden`, or `bootstrap.*` JavaScript.

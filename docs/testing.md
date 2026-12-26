@@ -216,7 +216,7 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 
 Sign in as a customer and open a restaurant. Each step should pass; note any failure.
 
-1. Click Home, My dining, Profile and a restaurant card. The content changes, the header stays, the address bar updates, and the Network panel shows an XHR request with an `HX-Request` header (no full reload).
+1. Click Home, My dining, Profile and a restaurant card. Each link loads a full page. The address bar updates, and the Network panel shows a document request for each page.
 2. Browser Back and Forward return to the previous pages. Scroll position is restored.
 3. The browser console shows no Content-Security-Policy violation.
 4. Start a deposit booking. The Deposit page loads as a full page and the Cashfree SDK loads. Pay with the Cashfree test card.
@@ -244,13 +244,13 @@ Sign in as a customer and open a restaurant. Each step should pass; note any fai
 
 Sign in as Admin. Each step should pass; note any failure.
 
-1. Click the sidebar links (Dashboard, Restaurants, Users, Payments, Monitoring, Performance). The content and the active sidebar link change, the address bar updates, and the Network panel shows an XHR request with `HX-Request` (no full reload).
+1. Click the sidebar links (Dashboard, Restaurants, Users, Payments, Monitoring, Performance). The page and the active sidebar link change, the address bar updates, and each click loads a full page.
 2. Back and Forward return to the previous Admin pages, with the right sidebar state.
 3. Open a refund on Payments (the confirmation dialog), confirm it. The dialog closes and the result toast appears once after the page changes.
 4. Open the Users page and its create-user dialog. Create a user; the page refreshes and the dialog closes.
 5. Open the mobile sidebar on a narrow window, then click a link. The sidebar closes.
 6. Sign out from the sidebar. The page changes to the public sign-in page as a full load.
-7. Manager and Staff sign-in and workspace pages look and behave as before (full loads, no HTMX requests).
+7. Manager and Staff sign-in and workspace pages look and behave as before (every link is a full page load).
 8. `/Admin/Login` still loads as a full page and signs in correctly.
 9. The console shows no Content-Security-Policy violation on Admin pages.
 
@@ -258,7 +258,7 @@ Sign in as Admin. Each step should pass; note any failure.
 
 Sign in as Manager, then as Staff. Each step should pass; note any failure.
 
-1. Click the sidebar links (Dashboard, Reservations, Orders, Menu, Tables, Locations, Restaurant). The content and the active sidebar link change, the address bar updates, and the Network panel shows XHR requests with `HX-Request` (no full reload).
+1. Click the sidebar links (Dashboard, Reservations, Orders, Menu, Tables, Locations, Restaurant). The page and the active sidebar link change, the address bar updates, and each click loads a full page.
 2. Back and Forward return to the previous pages with the right sidebar state.
 3. As Staff, open Orders and Reservations, and try a manager-only page by typing its address. The server still refuses it; the refusal loads in full.
 4. Change an order or reservation status. The result toast appears once after the page updates.
@@ -427,3 +427,16 @@ Not run: no build and no browser check were made for this change.
 | D5  | Customer account opens `/{restaurant-slug}/{location-slug}` | Shows the public location page, not the dashboard |
 | D6  | Sidebar Dashboard link, staff and manager | Opens the dashboard (through the redirect) |
 | D7  | Account with no restaurant | Page shows "You are not assigned to a restaurant yet." |
+
+## Bootstrap 4 theme and popups (manual, not yet run)
+
+| #   | Step | Expected |
+| --- | ---- | -------- |
+| T1  | Open a staff menu page (Menu, Categories, Dishes) and click Add | The form opens in a popup over the page, with the sidebar behind the backdrop |
+| T2  | Save an Add or an Edit with a missing field | The error shows inside the popup; the popup stays open |
+| T3  | Save a valid Add and an Edit | A toast shows the success message; the popup closes; the list refreshes |
+| T4  | Open the Tables page and add a table | Same popup behaviour as T1 to T3 |
+| T5  | Narrow the window below the large breakpoint and click Menu | The navigation opens as a full-height popup; links work and the popup closes after a link is chosen |
+| T6  | Look at buttons, badges, switches and form fields on each shell | Colours and spacing are reviewed; the site's brand colour is used for primary buttons |
+| T7  | Open the Dishes list from another staff page | The table is filled, with no CSP or console error |
+| T8  | Open a page with a confirm dialog (Logout or delete) | The confirm popup opens and closes |

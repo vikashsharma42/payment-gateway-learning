@@ -5,8 +5,8 @@
 
     // ---- Day, reservation type and number of guests (outside the slot form) ----
     // Nothing is sent to the server here. The guest picks a reservation type, and its range limits the +/- buttons.
-    // "Show times" loads the times for the date and guests on screen. HTMX replaces only #booking-results
-    // (see Book.cshtml), so everything bound to elements inside it is bound again after each swap.
+    // "Show times" submits the form for the date and guests on screen, and the page reloads with the new times
+    // (see Book.cshtml). The scripts here run again on every load.
     var checkStale = function () { };
     var filterForm = document.querySelector("[data-filter-form]");
     if (filterForm) {
@@ -384,24 +384,9 @@
         return;
     }
 
-    // A response without the results (session ended, error page) is opened as a full page instead
-    panel.addEventListener("htmx:beforeSwap", function (event) {
-        var detail = event.detail;
-        if (!detail.target || detail.target.id !== "booking-results") {
-            return;
-        }
-        var html = detail.xhr.responseText || "";
-        if (
-            detail.xhr.status !== 200 ||
-            html.indexOf('id="booking-results"') === -1
-        ) {
-            detail.shouldSwap = false;
-            window.location.assign(detail.xhr.responseURL);
-        }
-    });
 
     var boundForm = document.querySelector("[data-slot-form]");
-    panel.addEventListener("htmx:afterSettle", function () {
+function keepDateField() {
         // Keep the "Choose another date" field on the day whose times are shown (a chip click or Show times)
         var shown = document.querySelector("[data-results]");
         var dateField = document.querySelector('[data-filter-form] input[type="date"]');
@@ -414,5 +399,6 @@
             boundForm = current;
             initSlotForm();
         }
-    });
+    }
+    keepDateField();
 })();

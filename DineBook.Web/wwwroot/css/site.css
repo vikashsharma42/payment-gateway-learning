@@ -3,7 +3,7 @@
    One stylesheet. Tokens live in :root; components follow in order:
    base, buttons, forms, layout, cards and headings, tables and status,
    menu and booking, phone picker, motion, responsive.
-   Bootstrap 5 provides the grid and utilities; this file sets the look.
+   Bootstrap 4 provides the grid and base components; utilities.css fills the gaps; this file sets the look.
    ========================================================================== */
 
 /* ---------- Font: Poppins, loaded from Google Fonts in _Layout ---------- */
@@ -49,14 +49,6 @@
   /* Type */
   --font: Poppins, Helvetica, sans-serif;
 
-  /* Bootstrap's accent variables follow the brand */
-  --bs-primary: #b85b3f;
-  --bs-primary-rgb: 184, 91, 63;
-  --bs-link-color: #b85b3f;
-  --bs-link-color-rgb: 184, 91, 63;
-  --bs-link-hover-color: #91432f;
-  --bs-focus-ring-color: rgba(184, 91, 63, 0.25);
-  --bs-body-font-family: var(--font);
 }
 
 /* ---------- Base ---------- */
@@ -190,53 +182,74 @@ a:hover {
 
 .btn-brand,
 .btn-primary {
-  --bs-btn-color: #fff;
-  --bs-btn-bg: var(--brand);
-  --bs-btn-border-color: var(--brand);
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: var(--brand-hover);
-  --bs-btn-hover-border-color: var(--brand-hover);
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: var(--brand-hover);
-  --bs-btn-active-border-color: var(--brand-hover);
-  --bs-btn-disabled-color: #fff;
-  --bs-btn-disabled-bg: var(--brand);
-  --bs-btn-disabled-border-color: var(--brand);
-  --bs-btn-focus-shadow-rgb: 184, 91, 63;
+  color: #fff;
+  background-color: var(--brand);
+  border-color: var(--brand);
   box-shadow: none;
 }
 
-.btn-outline-primary {
-  --bs-btn-color: var(--brand);
-  --bs-btn-border-color: var(--brand);
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: var(--brand);
-  --bs-btn-hover-border-color: var(--brand);
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: var(--brand-hover);
-  --bs-btn-active-border-color: var(--brand-hover);
-  --bs-btn-focus-shadow-rgb: 184, 91, 63;
+.btn-brand:hover, .btn-brand:focus,
+.btn-primary:hover, .btn-primary:focus,
+.btn-brand:active, .btn-primary:active {
+  color: #fff;
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
 }
 
-.btn-check:checked + .btn-outline-primary,
-.btn-check:active + .btn-outline-primary {
+.btn-brand:disabled, .btn-primary:disabled {
+  color: #fff;
   background-color: var(--brand);
   border-color: var(--brand);
+}
+
+.btn-outline-primary {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.btn-outline-primary:hover, .btn-outline-primary:focus,
+.btn-outline-primary:active {
   color: #fff;
+  background-color: var(--brand);
+  border-color: var(--brand);
 }
 
 .btn-outline-secondary {
-  --bs-btn-color: var(--ink-2);
-  --bs-btn-border-color: var(--line-strong);
-  --bs-btn-hover-color: var(--ink);
-  --bs-btn-hover-bg: var(--subtle);
-  --bs-btn-hover-border-color: #a8a29e;
-  --bs-btn-focus-shadow-rgb: 120, 113, 108;
+  color: var(--ink-2);
+  border-color: var(--line-strong);
+}
+
+.btn-outline-secondary:hover, .btn-outline-secondary:focus,
+.btn-outline-secondary:active {
+  color: var(--ink);
+  background-color: var(--subtle);
+  border-color: #a8a29e;
 }
 
 .btn-link {
   font-weight: 600;
   text-decoration: none;
+}
+
+/* Bootstrap 4 components take the theme colour, so the brand colour is set here */
+.text-primary { color: var(--brand) !important; }
+.bg-primary { background-color: var(--brand) !important; }
+.badge-primary { color: #fff; background-color: var(--brand); }
+.progress-bar { background-color: var(--brand); }
+.page-link { color: var(--brand); }
+.page-item.active .page-link { color: #fff; background-color: var(--brand); border-color: var(--brand); }
+.custom-control-input:checked ~ .custom-control-label::before {
+  color: #fff;
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+.custom-control-input:focus ~ .custom-control-label::before {
+  box-shadow: 0 0 0 0.2rem var(--brand-ring);
+}
+.custom-select:focus,
+.form-control:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 0.2rem var(--brand-ring);
 }
 
 .btn:disabled,
@@ -267,7 +280,7 @@ a:hover {
 }
 
 .form-control,
-.form-select {
+.custom-select {
   min-height: 2.75rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
@@ -280,18 +293,18 @@ a:hover {
 }
 
 .form-control:focus,
-.form-select:focus {
+.custom-select:focus {
   border-color: #d28b75;
   box-shadow: 0 0 0 0.2rem var(--brand-ring);
 }
 
 .form-control.is-invalid,
-.form-select.is-invalid {
+.custom-select.is-invalid {
   border-color: #dc2626;
 }
 
 .form-control.is-invalid:focus,
-.form-select.is-invalid:focus {
+.custom-select.is-invalid:focus {
   box-shadow: 0 0 0 0.2rem rgba(220, 38, 38, 0.18);
 }
 
@@ -309,7 +322,7 @@ a:hover {
 /* Phones: 16px inputs stop iOS zooming in; touch targets are at least 44px */
 @media (max-width: 576px) {
   .form-control,
-  .form-select {
+  .custom-select {
     font-size: 16px;
   }
 }
@@ -317,7 +330,7 @@ a:hover {
 @media (pointer: coarse) {
   .btn,
   .form-control,
-  .form-select {
+  .custom-select {
     min-height: 44px;
   }
 }
@@ -329,7 +342,7 @@ a:hover {
 }
 
 .app-sidebar {
-  --bs-offcanvas-width: 260px;
+  --sidebar-width: 260px;
   flex: 0 0 260px;
   width: 260px;
   background: #292521;
@@ -713,9 +726,8 @@ a.card:hover {
   border-radius: var(--radius-lg);
 }
 
-.table {
-  --bs-table-bg: transparent;
-  --bs-table-hover-bg: #fffbf5;
+.table-hover tbody tr:hover {
+  background-color: #fffbf5;
 }
 
 .table thead th {
@@ -794,40 +806,6 @@ a.card:hover {
   height: 1.9rem;
 }
 
-/* Thin bar at the top that moves while a page or form is loading */
-.nav-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1100;
-  width: 0;
-  height: 3px;
-  background: var(--brand);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.nav-progress.is-running {
-  opacity: 1;
-  animation: nav-progress-grow 6s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
-}
-
-.nav-progress.is-done {
-  width: 100%;
-  opacity: 0;
-  transition:
-    opacity 0.3s ease,
-    width 0.2s ease;
-}
-
-@keyframes nav-progress-grow {
-  from {
-    width: 0;
-  }
-  to {
-    width: 85%;
-  }
-}
 
 /* ---------- Menu and booking ---------- */
 .dish {
@@ -885,9 +863,9 @@ a.card:hover {
 }
 
 .booking-card .btn:disabled {
-  --bs-btn-disabled-bg: #d6d3d1;
-  --bs-btn-disabled-border-color: #d6d3d1;
-  --bs-btn-disabled-color: #57534e;
+  color: #57534e;
+  background-color: #d6d3d1;
+  border-color: #d6d3d1;
   opacity: 1;
 }
 
@@ -1763,12 +1741,6 @@ main > * {
   .date-chip {
     animation: none;
     transition: none;
-  }
-
-  .nav-progress.is-running {
-    animation: none;
-    opacity: 1;
-    width: 60%;
   }
 
   .bubble-layer {
@@ -3033,7 +3005,7 @@ html {
   }
 
   .form-control,
-  .form-select {
+  .custom-select {
     min-height: 44px;
   }
 }
@@ -3135,8 +3107,8 @@ html {
    Layout fixes from review
    ========================================================================== */
 
-/* Bootstrap makes .offcanvas-lg transparent on desktop with !important, which hid the
-   dark sidebar and left light text on a light page. The inner panel keeps the colour. */
+/* The sidebar panel keeps its dark colour on desktop. Without this, the
+   light text would sit on a light page. */
 .app-sidebar .sidebar-panel {
   background: #292521;
 }
@@ -3196,12 +3168,6 @@ html {
 
 .booking-stale {
   border-style: dashed;
-}
-
-/* "Show times" is loading: only the old times dim */
-#booking-results.htmx-request {
-  opacity: 0.55;
-  pointer-events: none;
 }
 
 .fact-grid {
@@ -3728,12 +3694,6 @@ body.admin-shell {
   --text-lg: 1.125rem;
   --text-xl: 1.5rem;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --bs-primary: #a64b2a;
-  --bs-primary-rgb: 166, 75, 42;
-  --bs-link-color: #a64b2a;
-  --bs-link-color-rgb: 166, 75, 42;
-  --bs-link-hover-color: #873c21;
-  --bs-focus-ring-color: rgba(166, 75, 42, 0.25);
 }
 
 body.customer-shell h1,
@@ -4134,7 +4094,7 @@ body.customer-shell .location-card-title {
    ========================================================================== */
 body.ops-shell,
 body.admin-shell .app-sidebar {
-  --bs-offcanvas-width: 252px;
+  --sidebar-width: 252px;
   flex: 0 0 252px;
   width: 252px;
   background: #1f1a17;
@@ -4255,7 +4215,7 @@ body.admin-shell .workspace-main {
   body.ops-shell,
   body.admin-shell .app-sidebar {
     flex: none;
-    width: var(--bs-offcanvas-width);
+    width: var(--sidebar-width);
   }
 }
 
@@ -4811,13 +4771,9 @@ body.ops-shell .md-link-hint {
   }
 }
 
-/* Shell navigation (HTMX, wwwroot/js/shell-nav.js). Scoped to the customer, Admin and operations shells. */
+/* Shell layout. Scoped to the customer, Admin and operations shells. */
 body.customer-shell .customer-main {
   transition: opacity 0.18s ease;
-}
-body.customer-shell .customer-main.htmx-request {
-  opacity: 0.55;
-  pointer-events: none;
 }
 body.customer-shell .customer-main:focus {
   outline: none;
@@ -4825,11 +4781,6 @@ body.customer-shell .customer-main:focus {
 body.admin-shell .workspace-main,
 body.ops-shell .workspace-main {
   transition: opacity 0.18s ease;
-}
-body.admin-shell .workspace-main.htmx-request,
-body.ops-shell .workspace-main.htmx-request {
-  opacity: 0.55;
-  pointer-events: none;
 }
 body.admin-shell .workspace-main:focus,
 body.ops-shell .workspace-main:focus {
@@ -4841,39 +4792,7 @@ body.ops-shell .workspace-main:focus {
   body.ops-shell .workspace-main {
     transition: none;
   }
-}
-
-/* Skeleton screens while a page loads (shell navigation). The content is hidden and a shimmer block shows
-   in its place, after a short delay so quick navigations do not flicker. Scoped to the three shells. */
-body.customer-shell .customer-main.htmx-request,
-body.admin-shell .workspace-main.htmx-request,
-body.ops-shell .workspace-main.htmx-request {
-  position: relative;
-  min-height: 60vh;
-}
-body.customer-shell .customer-main.htmx-request > *,
-body.admin-shell .workspace-main.htmx-request > *,
-body.ops-shell .workspace-main.htmx-request > * {
-  visibility: hidden;
-}
-body.customer-shell .customer-main.htmx-request::after,
-body.admin-shell .workspace-main.htmx-request::after,
-body.ops-shell .workspace-main.htmx-request::after {
-  content: "";
-  position: absolute;
-  top: 1.5rem;
-  left: 1rem;
-  right: 1rem;
-  height: 16rem;
-  border-radius: 1rem;
-  background: linear-gradient(90deg, #f1e4dc 25%, #fbf4ef 37%, #f1e4dc 63%);
-  background-size: 400% 100%;
-  animation:
-    skeleton-in 0.15s ease 0.15s both,
-    skeleton-shimmer 1.4s ease-in-out 0.3s infinite;
-  pointer-events: none;
-}
-@keyframes skeleton-in {
+}@keyframes skeleton-in {
   from {
     opacity: 0;
   }
@@ -4889,14 +4808,7 @@ body.ops-shell .workspace-main.htmx-request::after {
     background-position: 0 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  body.customer-shell .customer-main.htmx-request::after,
-  body.admin-shell .workspace-main.htmx-request::after,
-  body.ops-shell .workspace-main.htmx-request::after {
-    animation: none;
-    background: #f1e4dc;
-  }
-}
+@media (prefers-reduced-motion: reduce) {}
 
 /* Venue page (Restaurants/Location): phone action bar. Hidden on wider screens. */
 body.customer-shell .venue-dock {

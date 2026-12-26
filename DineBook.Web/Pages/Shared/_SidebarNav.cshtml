@@ -1,120 +1,19 @@
-@{
-    // The sidebar for staff, managers and admins. Each role sees only its own links.
-    // Access itself is enforced by the folder policies in Startup and by each page.
-    var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
-    var name = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User);
-    var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
-    if (initials.Length == 0) { initials = "?"; }
-
-    // The page the visitor is on, for example "/Staff/Tables"
-    var current = (ViewContext.RouteData.Values["page"] as string) ?? string.Empty;
-
-    // Staff and manager pages are routed as /{slug}/{locationSlug}/..., so their links must carry both parts.
-    // Razor Pages does not carry them over to a different page, and a link built without them has no address.
-    var routeSlug = ViewContext.RouteData.Values["slug"] as string;
-    var routeLocation = ViewContext.RouteData.Values["locationSlug"] as string;
-
-    // An item is active on its own page, or on any page below its folder when `section` is given
-    bool IsActive(string page, string section = null) =>
-        string.Equals(current, page, StringComparison.OrdinalIgnoreCase)
-        || (section is not null && current.StartsWith(section, StringComparison.OrdinalIgnoreCase));
-
-    string Cls(bool active) => active ? "side-link is-active" : "side-link";
-    string Current(bool active) => active ? "page" : null;
-}
-
-<aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-label="Sidebar">
-    <div class="sidebar-panel">
-        <div class="sidebar-brand d-flex align-items-center justify-content-between">
-            <a class="brand" asp-page="@(role == DineBook.Domain.Enums.UserRole.Admin ? "/Admin/Dashboard" : "/Dashboard")" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">
-                <span class="brand-mark">@Icons.Svg(role == UserRole.Admin ? "cloche" : "utensils", role == UserRole.Admin ? 24 : 16)</span><span class="side-label">DineBook</span>
-            </a>
-            <button type="button" id="sidebar-collapse" class="sidebar-collapse d-none d-lg-inline-flex" aria-controls="app-sidebar"
-                        aria-expanded="true" aria-label="Hide sidebar" title="Hide sidebar">
-                    <span aria-hidden="true">&lsaquo;</span>
-                </button>
-            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close menu"></button>
-        </div>
-
-        <nav class="sidebar-scroll" aria-label="Main">
-            @switch (role)
-            {
-                case UserRole.Staff:
-                case UserRole.Manager:
-                    <div class="nav-group">
-                        <div class="nav-group-label">Service</div>
-                        <a class="@Cls(IsActive("/Dashboard"))" aria-current="@Current(IsActive("/Dashboard"))" asp-page="/Dashboard" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("dashboard")<span class="side-label">Dashboard</span></a>
-                        <a class="@Cls(IsActive("/Staff/Reservations"))" aria-current="@Current(IsActive("/Staff/Reservations"))" asp-page="/Staff/Reservations" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("calendar")<span class="side-label">Bookings</span></a>
-                        <a class="@Cls(IsActive("/Staff/Orders"))" aria-current="@Current(IsActive("/Staff/Orders"))" asp-page="/Staff/Orders" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
-                        <a class="@Cls(IsActive("/Staff/Details"))" aria-current="@Current(IsActive("/Staff/Details"))" asp-page="/Staff/Details" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("store")<span class="side-label">Details</span></a>
-                    </div>
-                    @if (role == UserRole.Manager)
-                    {
-                        <div class="nav-group">
-                            <div class="nav-group-label">Restaurant</div>
-                            <a class="@Cls(IsActive("/Staff/Tables/Index", "/Staff/Tables/"))" aria-current="@Current(IsActive("/Staff/Tables/Index", "/Staff/Tables/"))" asp-page="/Staff/Tables/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
-                            <a class="@Cls(IsActive("/Staff/Settings/Index", "/Staff/Settings/"))" aria-current="@Current(IsActive("/Staff/Settings/Index", "/Staff/Settings/"))" asp-page="/Staff/Settings/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("rupee")<span class="side-label">Booking settings</span></a>
-                            @{
-                                var menuOpen = IsActive("/Staff/Menu/Index", "/Staff/Menu/");
-                            }
-                            <details class="side-group"@(menuOpen ? " open" : "")>
-                                <summary class="@Cls(menuOpen)" aria-current="@Current(menuOpen)">@Icons.Svg("menu")<span class="side-label">Menu</span><span class="side-chevron" aria-hidden="true">&#9662;</span></summary>
-                                <div class="side-sub">
-                                    @{ var sub1 = IsActive("/Staff/Menu/Menus", "/Staff/Menu/Menus/"); }
-                                    <a class="side-sub-link@(sub1 ? " is-active" : "")" aria-current="@Current(sub1)" asp-page="/Staff/Menu/Menus/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Menus</a>
-                                    @{ var sub2 = IsActive("/Staff/Menu/Categories", "/Staff/Menu/Categories/"); }
-                                    <a class="side-sub-link@(sub2 ? " is-active" : "")" aria-current="@Current(sub2)" asp-page="/Staff/Menu/Categories/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Categories</a>
-                                    @{ var sub3 = IsActive("/Staff/Menu/Dishes", "/Staff/Menu/Dishes/"); }
-                                    <a class="side-sub-link@(sub3 ? " is-active" : "")" aria-current="@Current(sub3)" asp-page="/Staff/Menu/Dishes/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Dishes</a>
-                                    @{ var sub4 = IsActive("/Staff/Menu/Sizes", "/Staff/Menu/Sizes/"); }
-                                    <a class="side-sub-link@(sub4 ? " is-active" : "")" aria-current="@Current(sub4)" asp-page="/Staff/Menu/Sizes/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Sizes</a>
-                                    @{ var sub5 = IsActive("/Staff/Menu/Choices", "/Staff/Menu/Choices/"); }
-                                    <a class="side-sub-link@(sub5 ? " is-active" : "")" aria-current="@Current(sub5)" asp-page="/Staff/Menu/Choices/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Choices</a>
-                                    @{ var sub6 = IsActive("/Staff/Menu/Options", "/Staff/Menu/Options/"); }
-                                    <a class="side-sub-link@(sub6 ? " is-active" : "")" aria-current="@Current(sub6)" asp-page="/Staff/Menu/Options/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Options</a>
-                                    @{ var sub7 = IsActive("/Staff/Menu/Times", "/Staff/Menu/Times/"); }
-                                    <a class="side-sub-link@(sub7 ? " is-active" : "")" aria-current="@Current(sub7)" asp-page="/Staff/Menu/Times/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Ordering times</a>
-                                </div>
-                            </details>
-                        </div>
-                    }
-                    break;
-
-                case UserRole.Admin:
-                    <div class="nav-group">
-                        <a class="@Cls(IsActive("/Admin/Dashboard"))" aria-current="@Current(IsActive("/Admin/Dashboard"))" asp-page="/Admin/Dashboard">@Icons.Svg("home")<span class="side-label">Dashboard</span></a>
-                        <a class="@Cls(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" aria-current="@Current(IsActive("/Admin/Restaurants/Index", "/Admin/Restaurants"))" asp-page="/Admin/Restaurants/Index">@Icons.Svg("store")<span class="side-label">Restaurants</span></a>
-                        <a class="@Cls(IsActive("/Admin/Reservations"))" aria-current="@Current(IsActive("/Admin/Reservations"))" asp-page="/Admin/Reservations">@Icons.Svg("calendar")<span class="side-label">Reservations</span></a>
-                        <a class="@Cls(IsActive("/Admin/Orders"))" aria-current="@Current(IsActive("/Admin/Orders"))" asp-page="/Admin/Orders">@Icons.Svg("orders")<span class="side-label">Orders</span></a>
-                        <a class="@Cls(IsActive("/Admin/Payments"))" aria-current="@Current(IsActive("/Admin/Payments"))" asp-page="/Admin/Payments">@Icons.Svg("card")<span class="side-label">Payments</span></a>
-                        <a class="@Cls(IsActive("/Admin/Reports"))" aria-current="@Current(IsActive("/Admin/Reports"))" asp-page="/Admin/Reports">@Icons.Svg("bars")<span class="side-label">Reports</span></a>
-                        <a class="@Cls(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" aria-current="@Current(IsActive("/Admin/Performance/Index", "/Admin/Performance"))" asp-page="/Admin/Performance/Index">@Icons.Svg("clock")<span class="side-label">Performance</span></a>
-                        <a class="@Cls(IsActive("/Admin/Settings"))" aria-current="@Current(IsActive("/Admin/Settings"))" asp-page="/Admin/Settings">@Icons.Svg("menu")<span class="side-label">Settings</span></a>
-                        <a class="@Cls(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" aria-current="@Current(IsActive("/Admin/Monitoring/Index", "/Admin/Monitoring"))" asp-page="/Admin/Monitoring/Index">@Icons.Svg("shield")<span class="side-label">Security</span></a>
-                        <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="side-link side-logout" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button></form>
-                    </div>
-                    break;
-            }
-        </nav>
-
-        @* Admin signs out from the Logout link; the name is already in the top bar *@
-        @if (role != UserRole.Admin && role != UserRole.Manager)
-        {
-            <div class="sidebar-user">
-                <span class="avatar" aria-hidden="true">@initials</span>
-                <div class="min-w-0">
-                    <div class="sidebar-user-name">@name</div>
-                    <div class="sidebar-user-role">@role</div>
-                </div>
-                <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="sidebar-signout" aria-label="Sign out" title="Sign out">@Icons.Svg("logout")</button></form>
-            </div>
-        }
-        @if (role == UserRole.Staff || role == UserRole.Manager)
-        {
-            <div class="sidebar-footer">
-                <div class="nav-group-label">Account</div>
-                <form method="post" asp-page="/Logout" class="m-0 p-0" hx-boost="false" data-submit-once data-confirm-message="Are you sure you want to logout?"><button type="submit" class="side-link side-logout" title="Sign out">@Icons.Svg("logout")<span class="side-label">Logout</span></button></form>
-            </div>
-        }
-    </div>
+<aside class="app-sidebar d-none d-lg-flex" tabindex="-1" id="app-sidebar" aria-label="Sidebar">
+    <partial name="_SidebarNavBody" />
 </aside>
+
+@* Phones: the same navigation in a popup (Bootstrap modal), opened by the menu button in the top bar. *@
+<div class="modal fade" id="app-sidebar-modal" tabindex="-1" role="dialog" aria-labelledby="app-sidebar-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" role="document">
+        <div class="modal-content app-sidebar-popup">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="app-sidebar-modal-title">Menu</h2>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close menu"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body p-0">
+                @{ ViewData["SidebarInPopup"] = true; }
+                <partial name="_SidebarNavBody" />
+            </div>
+        </div>
+    </div>
+</div>

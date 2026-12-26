@@ -1,5 +1,5 @@
 /* Book a table. Loaded through ViewData["PageCss"]. Uses the site tokens from site.css.
-   Markup, data-* hooks, hidden states and HTMX targets are the ones booking-summary.js expects. */
+   Markup, data-* hooks and hidden states are the ones booking-summary.js expects. */
 
 .bk {
     display: block;

@@ -4,10 +4,10 @@
     // A popup page, not a full page: the Tables page loads it into its modal and posts it with script. No layout.
     Layout = null;
 }
-<form method="post" class="modal-content" asp-page="/Staff/Tables/Add" data-ajax="true" data-success="Table added." data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure" hx-boost="false">
+<form method="post" class="modal-content" asp-page="/Staff/Tables/Add" data-ajax="true" data-success="Table added." data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
     <div class="modal-header">
         <h2 class="modal-title h5">Add a table to @Model.Workspace.Current.Name</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
     </div>
     <div class="modal-body">
         <div class="alert alert-danger d-none" role="alert" data-form-error></div>
@@ -27,27 +27,7 @@
         <div class="form-text mt-2">A standard table must seat one of the table sizes in the booking settings.</div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
         <button type="submit" class="btn btn-primary">Save table</button>
     </div>
 </form>
-
-
-
-function onBegin(xhr, options) {
-$("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-}
-
-function onComplete(xhr, status) {
-}
-
-function onSuccess(data, status, xhr) {
-toastr.success($('#menu-modal form').data('success'));
-bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).hide();
-$(document).trigger('menu.changed');
-}
-
-function onFailure(xhr, status, error) {
-toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
-$("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-}

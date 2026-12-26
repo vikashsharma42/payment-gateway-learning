@@ -8,7 +8,7 @@
     host.setAttribute('aria-live', 'polite');
     host.setAttribute('aria-atomic', 'false');
 
-    // Metronic Keenicons classes (wwwroot/lib/keenicons). Check the names against the downloaded set.
+    // Icon classes for each toast type. Check the names against the icon set in wwwroot/lib.
     var ICONS = {
         success: 'ki-filled ki-check-circle',
         danger: 'ki-filled ki-cross-circle',
@@ -24,15 +24,14 @@
         var toasts = host.querySelectorAll('.toast');
         var excess = toasts.length - MAX_VISIBLE + 1;
         for (var i = 0; i < excess; i++) {
-            var instance = bootstrap.Toast.getInstance(toasts[i]);
-            if (instance) instance.hide();
+            if ($(toasts[i]).data('bs.toast')) $(toasts[i]).toast('hide');
             else toasts[i].remove();
         }
     }
 
     // Shows a toast. type: "success", "danger", "warning" or "info"
     window.showToast = function (type, message) {
-        if (!window.bootstrap || !message) return;
+        if (!window.jQuery || !$.fn.toast || !message) return;
         if (!ICONS[type]) type = 'info';
 
         // Skip an identical message that is already on screen
@@ -44,8 +43,8 @@
         trimOldest();
 
         var el = document.createElement('div');
-        el.className = 'toast align-items-center border-0 shadow';
-        el.classList.add(type === 'success' ? 'text-bg-success' : type === 'warning' ? 'text-bg-warning' : type === 'info' ? 'text-bg-info' : 'text-bg-danger');
+        el.className = 'toast align-items-center text-white border-0 shadow';
+        el.classList.add(type === 'success' ? 'bg-success' : type === 'warning' ? 'bg-warning' : type === 'info' ? 'bg-info' : 'bg-danger');
         el.setAttribute('role', type === 'danger' ? 'alert' : 'status');
         el.setAttribute('aria-live', type === 'danger' ? 'assertive' : 'polite');
         el.dataset.message = message;
@@ -54,11 +53,11 @@
         row.className = 'd-flex';
 
         var body = document.createElement('div');
-        body.className = 'toast-body d-flex align-items-start gap-2 fw-semibold';
+        body.className = 'toast-body d-flex align-items-start font-weight-bold';
 
         var icon = document.createElement('i');
         icon.setAttribute('aria-hidden', 'true');
-        icon.className = ICONS[type] + ' fs-3 flex-shrink-0';
+        icon.className = ICONS[type] + ' flex-shrink-0';
 
         var text = document.createElement('span');
         text.textContent = message;
@@ -68,8 +67,9 @@
 
         var close = document.createElement('button');
         close.type = 'button';
-        close.className = 'btn-close btn-close-white me-2 m-auto';
-        close.setAttribute('data-bs-dismiss', 'toast');
+        close.className = 'close text-white ml-2 mr-2 m-auto';
+        close.innerHTML = '<span aria-hidden="true">&times;</span>';
+        close.setAttribute('data-dismiss', 'toast');
         close.setAttribute('aria-label', 'Close');
 
         row.appendChild(body);
@@ -78,10 +78,9 @@
 
         host.appendChild(el);
 
-        el.addEventListener('hidden.bs.toast', function () { el.remove(); });
+        $(el).on('hidden.bs.toast', function () { el.remove(); });
 
-        var instance = new bootstrap.Toast(el, { delay: DELAYS[type] || 5000, autohide: true });
-        instance.show();
+        $(el).toast({ delay: DELAYS[type] || 5000, autohide: true }).toast('show');
     };
 
     // Toast set by the server in TempData (see AppPageModel)

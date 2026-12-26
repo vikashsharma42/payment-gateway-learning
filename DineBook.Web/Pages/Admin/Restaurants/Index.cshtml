@@ -11,7 +11,7 @@
         <h1 class="dbk-title">Restaurants</h1>
         <p class="dbk-muted">Manage restaurant locations and their payment setup.</p>
     </div>
-    <a asp-page="/Admin/Restaurants/Add" class="btn btn-brand"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add Restaurant</a>
+    <a asp-page="/Admin/Restaurants/Add" class="btn btn-brand"><i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add Restaurant</a>
 </div>
 
 <section class="dbk-kpis" aria-label="Restaurant figures">
@@ -28,7 +28,7 @@
     </label>
     <input type="hidden" name="Sort" value="@Model.Query.Sort" />
     <input type="hidden" name="Desc" value="@(Model.Query.Desc ? "true" : "false")" />
-    <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>Search</button>
+    <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-magnifying-glass mr-1" aria-hidden="true"></i>Search</button>
     @if (!string.IsNullOrWhiteSpace(Model.Query.Search))
     {
         <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-secondary">Clear</a>
@@ -79,7 +79,7 @@ else
                     </div>
                     <div class="rst-actions">
                         <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="rst-link rst-icon" title="View details" aria-label="View details of @restaurant.Name">@Icons.Svg("eye", 16)</a>
-                        <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Edit</a>
+                        <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name"><i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit</a>
                     </div>
                 </div>
             </article>

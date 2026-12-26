@@ -1,8 +1,7 @@
 @page "/{slug}/{locationSlug}/staff/menu/categories"
 @model IndexModel
 @{
-    // The list loads its table script with the page. A boosted (in-shell) navigation would skip it, so the page loads in full.
-    ViewData["NoBoost"] = true;
+    // The list loads its table script with the page..
 }
 @{
     ViewData["Title"] = "Manager · Categories";
@@ -25,7 +24,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h5 mb-0">Categories at @Model.Workspace.Current.Name</h2>
                 <div class="d-flex align-items-center gap-2"><input id="kt_subheader_search_input" type="search" class="form-control form-control-sm" placeholder="Search"><span id="kt_subheader_total" class="text-muted small"></span></div>
-                <button type="button" class="btn btn-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Categories/Add")"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add</button>
+                <button type="button" class="btn btn-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Categories/Add")"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Add</button>
             </div>
             <div class="table-responsive">
                 <table id="categoriesTable" class="table align-middle mb-0 w-100">
@@ -48,7 +47,7 @@
         }
 
         function editButton(data, type, row) {
-            return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Categories/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
+            return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Categories/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit</a>`;
         }
 
         function onBegin(xhr, options) {
@@ -60,7 +59,7 @@
 
         function onSuccess(data, status, xhr) {
             toastr.success($('#menu-modal form').data('success'));
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).hide();
+            $('#menu-modal').modal('hide');
             $(document).trigger('menu.changed');
         }
 
@@ -69,7 +68,7 @@
             $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
         }
 
-        $(document).ready(function () {
+        $(function () {
             // The popup sits on the body, so its backdrop covers the whole screen (sidebar included).
             $('body > .page-modal').remove();
             $('#menu-modal').addClass('page-modal').appendTo('body');
@@ -91,7 +90,7 @@
                 columnDefs: [
                     { targets: 0, orderable: true, data: 'name', render: function (data, type, row) { return `<span class="fw-bold text-dark">${esc(row.name)}</span>`; } },
                     { targets: 1, orderable: false, render: function (data, type, row) { return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@Url.Page("/Staff/Menu/Categories/Index")?handler=Status" data-field="categoryId" data-value="${row.id}" data-name="active" data-on="Category is active." data-off="Category is inactive." ${row.active ? 'checked' : ''}></div>`; } },
-                    { targets: 2, orderable: false, className: 'text-end', render: function (data, type, row) { return editButton(data, type, row) + ` <button type="button" class="btn btn-sm btn-outline-danger js-post" data-url="@Url.Page("/Staff/Menu/Categories/Index")?handler=Delete" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?">Delete</button>`; } }
+                    { targets: 2, orderable: false, className: 'text-right', render: function (data, type, row) { return editButton(data, type, row) + ` <button type="button" class="btn btn-sm btn-outline-danger js-post" data-url="@Url.Page("/Staff/Menu/Categories/Index")?handler=Delete" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?">Delete</button>`; } }
                 ],
                 "initComplete": function (settings, json) {
                     $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
@@ -108,7 +107,7 @@
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
                     $('#menu-modal-dialog').html(data);
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).show();
+                    $('#menu-modal').modal('show');
                 });
             });
 

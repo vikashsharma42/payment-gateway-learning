@@ -2,6 +2,59 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Markdown docs brought up to date (2026-12-26)
+
+- **Changed:** `docs/testing.md`, `docs/designing.md` and `docs/admin-page-structure.md` no longer describe htmx requests, boosted navigation, the `NoBoost` flag, `data-bs-*` attributes or the old `wwwroot/js/staff/` files. The manual tests describe full page loads.
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Unused files removed (2026-12-26)
+
+- **Deleted (confirmed by the developer):** `wwwroot/js/menu-tables.js`, `Pages/Shared/_LogoutModal.cshtml`, `Pages/Shared/_OrderChartPanel.cshtml`, and the `archive/` folder at the project root (six old snapshots). No page or script referenced them. Git history keeps them.
+- **Kept:** `wwwroot/css/booking-detail.css` is still in use: `booking-detail-v2.css` imports it.
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Bootstrap 4 colours and form controls in the stylesheets (2026-12-26)
+
+- **Changed:** the button rules in `site.css` set colours directly (`background-color`, `border-color`, hover, focus, active and disabled states) instead of the Bootstrap 5 `--bs-btn-*` variables, which Bootstrap 4 does not read. The brand colour is used for primary and outline-primary buttons.
+- **Changed:** the Bootstrap 4 components that take the theme colour now use the brand colour: `text-primary`, `bg-primary`, `badge-primary`, `progress-bar`, `page-link` (active and links), the switch and checkbox checked state, and the focus ring on `custom-select` and `form-control`.
+- **Changed:** `.form-select` rules are renamed `.custom-select` in `site.css` and `admin-forms.css`, the Bootstrap 4 name.
+- **Changed:** the table hover colour is a `.table-hover tbody tr:hover` rule, in `site.css` and in the admin theme.
+- **Removed:** the inert `--bs-*` variables in `site.css`, `admin-theme.css`, and the `dining.css` fallback.
+- **Open:** the colours are checked by code reading only. Check the buttons, switches, links and tables on each shell in a browser (`docs/testing.md`, T6).
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Staff lists on DataTables, htmx removed, handlers answer Ok() (2026-12-26)
+
+- **Changed:** `Pages/Staff/Orders` and `Pages/Staff/Reservations` render their rows through DataTables. Rows load from the `IndexData` POST handlers (server-side paging, sorting and search), as the other staff lists do. The status cards are counts from the page model.
+- **Changed:** the Orders and Reservations actions (Mark served, Cancel, Seat, Complete, No-show, Confirm party, Decline) are called by the page script and answer `Ok()`. The success message comes from the button's `data-success`, and the list reloads. Manager-only actions answer a `DomainException` for other roles instead of `Forbid()`.
+- **Changed:** the Index handlers throw `DomainException` for a missing list request instead of returning `BadRequest()`. Add and Edit POST handlers already answer `Ok()`; their `Page()` and `NotFound()` returns are on the GET handlers that render the popup.
+- **Changed:** htmx is removed. Every link and form loads a full page. The layout no longer loads htmx or `shell-nav.js`, the `hx-*` attributes are gone from the pages, the booking day chips are plain POST forms, and `ViewData["NoBoost"]` is removed.
+- **Changed:** the scripts that listened for htmx events now run once on page load (`ux.js`, `admin-charts.js`, `phone-field.js`, `table-pager.js`, `form-validation.js`, `required-marks.js`, `booking-summary.js`, `sidebar-toggle.js`). The `whenReady` guard added earlier is removed.
+- **Deleted (confirmed by the developer):** `wwwroot/lib/htmx/` and `wwwroot/js/shell-nav.js`, and the `.htmx-request` and `.nav-progress` rules in `site.css`.
+- **Open:** `Pages/Staff/Settings/Edit` still answers `RedirectToPage` on save. It is a full page, not a popup, so it is an exception to the `Ok()` rule.
+- **Open:** the phone number on the Reservations list shows the country code and number as stored, not the formatted display used elsewhere.
+- **Open:** nothing is built or run in a browser. Check the Orders and Reservations lists, the action buttons and the booking day chips by hand (`docs/testing.md`).
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Bootstrap 4 theme and staff popups with jQuery (2026-12-26)
+
+- **Changed:** the site moves from Bootstrap 5 to Bootstrap 4.5.3 from the theme bundle copied into `wwwroot/lib/theme/` (styles and scripts). The files were copied, not downloaded from npm.
+- **Changed:** `_Layout.cshtml` loads the theme styles and the theme scripts bundle (which provides jQuery 3.4.1 and the Bootstrap 4 modal and toast code). The Bootstrap 5 bundle and `dataTables.bootstrap5.min.js` are no longer loaded.
+- **Changed:** every `data-bs-*` attribute is now `data-*`, every `btn-close` is `close`, `form-select` is `custom-select`, `visually-hidden` is `sr-only`, `text-bg-*` is `badge badge-*`, and the directional classes (`ms-`, `me-`, `text-start`, `text-end`, `float-*`, `dropdown-menu-end`) use the Bootstrap 4 names. The same change applies to `Helpers/StatusBadge.cs`.
+- **Changed:** `ux.js`, `modal-open.js`, `shell-nav.js`, the Tables page and the seven Menu index pages open and close their popups with jQuery `.modal()`. `app.js` shows toasts with `.toast()`.
+- **Changed:** the phone navigation is a popup (`#app-sidebar-modal`). It and the desktop sidebar share one partial, `_SidebarNavBody.cshtml`.
+- **Added:** `wwwroot/css/utilities.css` gives the Bootstrap 4 theme the gap, font-weight, gutter, row-column, `d-grid`, `rounded-pill`, `vstack` and `hstack` classes it lacks.
+- **Changed:** `--bs-offcanvas-width` is renamed `--sidebar-width`. The layout no longer sets `hx-disabled-elt` on `shell-root`, and the popup sidebar is in the out-of-band swap list.
+- **Changed:** code comments and docs no longer name the reference project.
+- **Changed:** htmx is removed. Every link and form loads a full page. The layout no longer loads htmx or `shell-nav.js`; `hx-*` attributes are removed from the pages; the htmx event listeners in `ux.js`, `admin-charts.js`, `phone-field.js`, `table-pager.js`, `form-validation.js`, `required-marks.js`, `booking-summary.js` and `sidebar-toggle.js` now run once on page load. The booking day chips are plain POST forms that render the full page. The `whenReady` guard from the Dishes fix is removed, since the scripts start with the page. `ViewData["NoBoost"]` is removed.
+- **Fixed:** the empty Dishes table after navigation no longer applies, because no page is swapped in place any more.
+- **Deleted (confirmed by the developer):** `wwwroot/lib/bootstrap/` (Bootstrap 5 CSS, JS and license, 1.3 MB), `wwwroot/lib/jquery/` (old jQuery copy, 92 KB) and `wwwroot/lib/datatables/dataTables.bootstrap5.min.js` (4 KB). No page or script referenced them. Git history keeps the files.
+- **Open:** `Pages/Staff/Reservations` and `Pages/Staff/Orders` still render their rows with `foreach` and do not use DataTables. Several Add and Edit handlers return `Page()` on validation failure, and several Index handlers return `BadRequest()`. Both break the checklist in `docs/admin-page-structure.md` section 11 and need their own change.
+- **Open:** the `.htmx-request` and `.nav-progress` rules in `site.css` are no longer used by any element; they are harmless and can be removed.
+- **Open:** the `--bs-*` colour variables in `site.css`, `admin-theme.css` and `dining.css` no longer style Bootstrap components. Button and badge colours need a visual review.
+- **Open:** no visual check and no browser test was run. The manual tests are in `docs/testing.md`.
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
 ## Staff pages: popup above the sidebar, no reference-project names (2026-12-26)
 
 - **Changed:** the menu and tables index pages move their popup to the body when the page loads. The backdrop now covers the sidebar, so a click outside the popup can no longer reach the sidebar's Logout form.
@@ -110,7 +163,7 @@
 - **Added:** `Pages/Staff/ManagerPageModel.cs`: `RunJsonAsync` and `InvalidFormResult`, for handlers that a page script calls (a failed rule returns HTTP 400 with the message, not a redirect).
 - **Added:** `docs/designing.md`, the rules for staff and manager page design (folders, popup pages, page scripts, Bootstrap 5 styles). `docs/agents.md` reading table points to it.
 - **Changed:** `docs/api.md` rows for Tables and booking settings (routes, handlers, JSON). Its old Tables handler names (`Rename`, `Capacity`, `Private`) did not match the code and are corrected.
-- **Open:** `Pages/Staff/Menu.cshtml` still has about 12 modals and is not converted. The Metronic CSS is not copied: Metronic is Bootstrap 4 and DineBook is Bootstrap 5, so this needs a decision before it is added. The Remove button uses `window.confirm`, not the shared confirm dialog. `auto-submit.js` is still used by Menu and is kept.
+- **Open:** `Pages/Staff/Menu.cshtml` still has about 12 modals and is not converted. The theme CSS is not copied: the theme is Bootstrap 4 and DineBook used Bootstrap 5, so this needs a decision before it is added. The Remove button uses `window.confirm`, not the shared confirm dialog. `auto-submit.js` is still used by Menu and is kept.
 - **Built:** No. A build was required (it was 12:06 IST, before 19:00), but the .NET SDK is not installed here (`dotnet` not found), so it was not run. The inline page script passes `node --check`. Not run in a browser.
 
 ## Staff and manager sign-in goes to /dashboard (2026-12-24)
@@ -1446,7 +1499,7 @@
 - **Payment return:** the `/Payment/Result` page is deleted. Cashfree returns to `/Customer/Reservations?order_id=...` (My dining), which only redirects. A paid payment goes to the booking or My dining. An unpaid payment ends the Cashfree order and frees an unpaid deposit's booking, and the customer goes back to the booking page. Retry for deposits is removed.
 - **Root `/`:** `Pages/Directory.cshtml` and `.cshtml.cs` are deleted. `Startup.cs` maps `/` to `/Admin/Login`. This supersedes the entry below.
 - **Not found:** `RestaurantNotFound`, `LocationNotFound` and `TenantNotFound`, their partials and `TenantNotFoundResult` are removed. Callers use `NotFoundWithToast(message)`, which shows a toast and returns a plain 404.
-- **Toast icons:** use Keenicons classes (`ki-filled ki-check-circle` and so on). The icon files are not in `wwwroot/lib` yet, so the icon is blank until they are added.
+- **Toast icons:** use icon classes (`ki-filled ki-check-circle` and so on). The icon files are not in `wwwroot/lib` yet, so the icon is blank until they are added.
 
 ## Platform root URL and tenant not-found pages (2026-12-06)
 
