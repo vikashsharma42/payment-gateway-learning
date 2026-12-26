@@ -4,7 +4,7 @@
     // Popup content, loaded into the page's modal by the page script. No layout.
     Layout = null;
 }
-<form method="post" class="modal-content" asp-page="/Staff/Menu/Dishes/Add" data-ajax="true" data-success="Dish added to this location's menu." data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
+<form id="DishesAddForm" method="post" class="modal-content" asp-page="/Staff/Menu/Dishes/Add" data-ajax="true" data-success="Dish added to this location's menu." data-event="dishes.added" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
     <div class="modal-header">
         <h2 class="modal-title h5">Add dish</h2>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -35,3 +35,32 @@
         <button type="submit" class="btn btn-primary">Save dish</button>
     </div>
 </form>
+
+<script>
+    function onBegin(xhr, options) {
+        $("#DishesAddForm button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function onComplete(xhr, status) {
+    }
+
+    function onSuccess(data, status, xhr) {
+        toastr.success("Dishe Successfully Added!");
+                $('#menu-modal').modal('hide');
+                $(document).trigger('dishes.added');
+
+    }
+
+    function onFailure(xhr, status, error) {
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : "Could not save. Try again.", "Action failed");
+                $("#DishesAddForm button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+
+    }
+
+    $(document).ready(function () {
+        $("#DishesAddForm").bind("invalid-form.validate", function () {
+            $("#DishesAddForm button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        });
+        $.validator.unobtrusive.parse("#DishesAddForm");
+    });
+</script>

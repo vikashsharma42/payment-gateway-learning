@@ -40,32 +40,25 @@
 </div>
 
 @section Scripts {
+    <script src="~/external/jquery.validate/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
+        // Opens an Add or Edit page in the popup. The page's own script sets up its form.
+        $(document).on("click", ".showModal", function () {
+            var url = $(this).data('modal-url');
+            $.get(url, function (data) {
+                $('#menu-modal-dialog').html(data);
+                $('#menu-modal').modal('show');
+            });
+        });
+    </script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
         function esc(value) {
             return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function editButton(data, type, row) {
             return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Categories/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit</a>`;
-        }
-
-        function onBegin(xhr, options) {
-            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-        }
-
-        function onComplete(xhr, status) {
-        }
-
-        function onSuccess(data, status, xhr) {
-            toastr.success($('#menu-modal form').data('success'));
-            $('#menu-modal').modal('hide');
-            $(document).trigger('menu.changed');
-        }
-
-        function onFailure(xhr, status, error) {
-            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
-            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
         }
 
         $(function () {
@@ -103,31 +96,25 @@
                 $("#kt_subheader_total").html(`${table.page.info().recordsDisplay} Total`);
             });
 
-            $(document).on("click", ".showModal", function () {
-                var url = $(this).data('modal-url');
-                $.get(url, function (data) {
-                    $('#menu-modal-dialog').html(data);
-                    $('#menu-modal').modal('show');
-                });
-            });
-
             $(document).on("click", "button.js-post", function () {
                 var button = $(this);
-                if (button.data('confirm') && !window.confirm(button.data('confirm'))) { return; }
-                var data = {};
-                data[button.data('field')] = button.data('value');
-                $.ajax({
-                    url: button.data('url'),
-                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
-                    type: 'POST',
-                    data: data,
-                    success: function (result) {
-                        toastr.success(button.data('success'));
-                        $("#categoriesTable").DataTable().ajax.reload(null, false);
-                    },
-                    error: function (xhr) {
-                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
-                    }
+                Swal.fire({ icon: 'warning', title: button.data('confirm'), showCancelButton: true, confirmButtonText: 'Confirm', cancelButtonText: 'Cancel' }).then(function (result) {
+                    if (!result.isConfirmed) { return; }
+                    var data = {};
+                    data[button.data('field')] = button.data('value');
+                    $.ajax({
+                        url: button.data('url'),
+                        headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
+                        type: 'POST',
+                        data: data,
+                        success: function (result) {
+                            toastr.success(button.data('success'));
+                            $("#categoriesTable").DataTable().ajax.reload(null, false);
+                        },
+                        error: function (xhr) {
+                            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+                        }
+                    });
                 });
             });
 
@@ -146,13 +133,13 @@
                         $("#categoriesTable").DataTable().ajax.reload(null, false);
                     },
                     error: function (xhr) {
-                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
+                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
                         $("#categoriesTable").DataTable().ajax.reload(null, false);
                     }
                 });
             });
 
-            $(document).on('menu.changed', function () {
+            $(document).on('categories.added categories.edited', function () {
                 $("#categoriesTable").DataTable().ajax.reload(null, false);
             });
         });

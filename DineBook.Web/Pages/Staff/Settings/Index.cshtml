@@ -36,7 +36,7 @@ else
                 <h2 id="settings-title" class="h5 mb-0 mb-1">Booking settings at @Model.Workspace.Current.Name</h2>
                 <p class="text-muted mb-0">These limits apply to this location only.</p>
             </div>
-            <a class="btn btn-primary" asp-page="/Staff/Settings/Edit"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit settings</a>
+            <a class="btn btn-primary showModal" href="#" data-modal-url="@Url.Page("/Staff/Settings/Edit")"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit settings</a>
         </div>
 
         @if (Model.CurrentPolicy is null)
@@ -76,9 +76,27 @@ else
     </section>
 }
 
+<div class="modal fade" id="menu-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" id="menu-modal-dialog"></div>
+</div>
+
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
+        // Opens an Add or Edit page in the popup. The page's own script sets up its form.
+        $(document).on("click", ".showModal", function () {
+            var url = $(this).data('modal-url');
+            $.get(url, function (data) {
+                $('#menu-modal-dialog').html(data);
+                $('#menu-modal').modal('show');
+            });
+        });
+    </script>
+    <script src="~/external/jquery.validate/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        $(document).on('settings.edited', function () { window.location.reload(); });
+    </script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
         // Booking settings summary tables. The script is inline, which the Content-Security-Policy allows through the nonce.
                 $(function () {
                     var esc = function (value) {

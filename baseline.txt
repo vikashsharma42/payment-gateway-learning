@@ -439,3 +439,12 @@ Task 34: Bootstrap 4 button, link and form colours set directly in site.css (no 
 
 Task 35: deleted wwwroot/js/menu-tables.js, Pages/Shared/_LogoutModal.cshtml, Pages/Shared/_OrderChartPanel.cshtml and archive/ (confirmed).
         Built: No (no .NET SDK). Verified by reference search before deletion.
+
+Staff folder refactor (Phoenix pattern, shared popup and notifications)
+  Files added: 1 (DineBook.Web/wwwroot/js/staff-modal.js: one set of callbacks, one popup opener, one notification helper).
+  Files modified: 27 under DineBook.Web/Pages/Staff (Menu/*/Index, Menu/*/Add and Menu/*/Edit for seven modules, Tables/Index, Settings/Index, Settings/Edit, Settings/Edit.cshtml.cs, Orders, Reservations). Counts exclude bin, obj and .vs.
+  Events: <module>.added and <module>.edited on every Add and Edit form (settings.edited for Settings).
+  Callbacks: onBegin, onComplete, onSuccess and onFailure are defined once in staff-modal.js; the pages no longer define their own.
+  Notifications: toastr replaced by SweetAlert2 (staffNotify) in the Staff area.
+  Settings: the Edit popup is layout-less, posts through unobtrusive AJAX and returns Ok().
+  Build: not run in this environment (NuGet packages unavailable). Checked by reading and by searching for old patterns.

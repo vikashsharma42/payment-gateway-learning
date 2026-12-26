@@ -1,10 +1,13 @@
 @page "/{slug}/{locationSlug}/staff/settings/edit"
 @model BookingSettingsEditModel
+@{
+    // A popup page: no layout. Its script sits in the body because a layout-less page does not render sections.
+    Layout = null;
+}
 @using System.Linq
 @using DineBook.Domain.Enums
-@section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
+        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
         // Booking settings edit (jQuery). Rows come from data-rows; add and remove copy or delete a row
         // from the templates on the page; on submit the rows are written into the two text fields the server reads.
         $(function () {
@@ -85,7 +88,7 @@ else
         <p class="mt-2 mb-0"><a class="small" asp-page="/Staff/Settings/Index"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>Back to booking settings</a></p>
     </header>
 
-    <form method="post" asp-page-handler="Settings" id="booking-settings-form" data-submit-once>
+    <form method="post" asp-page-handler="Settings" id="booking-settings-form" class="modal-content" data-ajax="true" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure" data-success="Booking settings saved." data-event="settings.edited" data-submit-once>
         <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
         @* The rows below are written into these two fields when the form is submitted (wwwroot/js/staff/settings-edit.js) *@
         <textarea id="deposit-rules" name="depositRules" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.DepositRules.Select(r => $"{r.Kind}, {r.MinGuests}, {r.MaxGuests}, {r.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
@@ -226,4 +229,32 @@ else
             <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
         </tr>
     </template>
-}
+
+<script>
+    function onBegin(xhr, options) {
+        $("#booking-settings-form button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function onComplete(xhr, status) {
+    }
+
+    function onSuccess(data, status, xhr) {
+        toastr.success("Booking settings Successfully Saved!");
+                $('#menu-modal').modal('hide');
+                $(document).trigger('settings.edited');
+
+    }
+
+    function onFailure(xhr, status, error) {
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : "Could not save. Try again.", "Action failed");
+                $("#booking-settings-form button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+
+    }
+
+    $(document).ready(function () {
+        $("#booking-settings-form").bind("invalid-form.validate", function () {
+            $("#booking-settings-form button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        });
+        $.validator.unobtrusive.parse("#booking-settings-form");
+    });
+</script>

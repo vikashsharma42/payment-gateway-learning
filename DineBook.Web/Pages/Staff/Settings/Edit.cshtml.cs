@@ -94,8 +94,8 @@ namespace DineBook.Web.Pages.Staff.Settings
                     maxDepositRetries),
                 ct);
 
-            ToastSuccess("Booking settings saved.");
-            return RedirectToPage("/Staff/Settings/Index", new { slug, locationSlug });
+            // The popup closes and the Settings list reloads from the settings.edited event
+            return Ok();
         }
     }
 }

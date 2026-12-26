@@ -50,8 +50,8 @@ else
         </table>
     </div>
 
-    <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery and toastr are page globals from the layout.
+<script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
         function esc(value) {
             return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
@@ -139,21 +139,23 @@ else
 
             $(document).on("click", "button.js-post", function () {
                 var button = $(this);
-                if (button.data('confirm') && !window.confirm(button.data('confirm'))) { return; }
-                var data = {};
-                data[button.data('field')] = button.data('value');
-                $.ajax({
-                    url: button.data('url'),
-                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
-                    type: 'POST',
-                    data: data,
-                    success: function () {
-                        toastr.success(button.data('success'));
-                        $("#reservationsTable").DataTable().ajax.reload(null, false);
-                    },
-                    error: function (xhr) {
-                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.');
-                    }
+                Swal.fire({ icon: 'warning', title: button.data('confirm'), showCancelButton: true, confirmButtonText: 'Confirm', cancelButtonText: 'Cancel' }).then(function (result) {
+                    if (!result.isConfirmed) { return; }
+                    var data = {};
+                    data[button.data('field')] = button.data('value');
+                    $.ajax({
+                        url: button.data('url'),
+                        headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
+                        type: 'POST',
+                        data: data,
+                        success: function () {
+                            toastr.success(button.data('success'));
+                            $("#reservationsTable").DataTable().ajax.reload(null, false);
+                        },
+                        error: function (xhr) {
+                            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+                        }
+                    });
                 });
             });
         });

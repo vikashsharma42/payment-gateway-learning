@@ -4,7 +4,7 @@
     // Popup content, loaded into the page's modal by the page script. No layout.
     Layout = null;
 }
-<form method="post" class="modal-content" asp-page="/Staff/Menu/Categories/Add" data-ajax="true" data-success="Category added." data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
+<form id="CategoriesAddForm" method="post" class="modal-content" asp-page="/Staff/Menu/Categories/Add" data-ajax="true" data-success="Category added." data-event="categories.added" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
     <div class="modal-header">
         <h2 class="modal-title h5">Add category</h2>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -21,3 +21,32 @@
         <button type="submit" class="btn btn-primary">Save category</button>
     </div>
 </form>
+
+<script>
+    function onBegin(xhr, options) {
+        $("#CategoriesAddForm button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function onComplete(xhr, status) {
+    }
+
+    function onSuccess(data, status, xhr) {
+        toastr.success("Category Successfully Added!");
+                $('#menu-modal').modal('hide');
+                $(document).trigger('categories.added');
+
+    }
+
+    function onFailure(xhr, status, error) {
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : "Could not save. Try again.", "Action failed");
+                $("#CategoriesAddForm button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+
+    }
+
+    $(document).ready(function () {
+        $("#CategoriesAddForm").bind("invalid-form.validate", function () {
+            $("#CategoriesAddForm button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        });
+        $.validator.unobtrusive.parse("#CategoriesAddForm");
+    });
+</script>
