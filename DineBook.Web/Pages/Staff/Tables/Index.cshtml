@@ -91,7 +91,10 @@
             $(document).off("click.showModal").on("click.showModal", ".showModal", function (e) {
                 e.preventDefault();
                 $.get($(this).data('modal-url'), function (data) {
-                    $('#menu-modal-dialog').html(data);
+                    // Only the popup form is shown. A response with a whole page is refused, not rendered in the dialog.
+                    var popup = $('<div>').html(data).find('.modal-content').first();
+                    if (!popup.length) { toastr.error('This form could not be opened.'); return; }
+                    $('#menu-modal-dialog').html(popup);
                     bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).show();
                 });
             });

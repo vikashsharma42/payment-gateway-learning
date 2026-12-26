@@ -19,8 +19,8 @@ namespace DineBook.Web.Infrastructure
         private const string ContentSecurityPolicy =
             "default-src 'self'; " +
             "script-src 'self' https://sdk.cashfree.com; " +
-            "style-src 'self' 'unsafe-inline'; " +
-            "font-src 'self'; " +
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+            "font-src 'self' https://fonts.gstatic.com; " +
             "img-src 'self' https: data:; " +
             "connect-src 'self' https://*.cashfree.com https://countriesnow.space; " +
             "frame-src https://*.cashfree.com; " +

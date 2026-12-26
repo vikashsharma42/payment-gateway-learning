@@ -1,5 +1,5 @@
-using DineBook.Application.Services.Interface;
 using DineBook.Infrastructure.Database;
+using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
@@ -43,7 +43,7 @@ namespace DineBook.Web.Pages.Staff.Tables
                 return NotFound();
 
             Input.LocationId = Workspace.Current.Id;
-            return Ok();
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
