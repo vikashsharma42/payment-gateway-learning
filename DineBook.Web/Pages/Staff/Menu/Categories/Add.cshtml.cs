@@ -1,5 +1,5 @@
-using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
+using DineBook.Infrastructure.Database;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
@@ -35,7 +35,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
             if (Workspace is null)
                 return NotFound();
 
-            return Page();
+            return Ok();
         }
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)

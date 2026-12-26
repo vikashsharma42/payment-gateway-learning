@@ -87,12 +87,17 @@
                 $("#kt_subheader_total").html(`${table.page.info().recordsDisplay} Total`);
             });
 
-            $(document).on("click", "a.showModal", function (e) {
+            // Add buttons and Edit links both open the popup. One handler only, and a closed popup clears its backdrop.
+            $(document).off("click.showModal").on("click.showModal", ".showModal", function (e) {
                 e.preventDefault();
                 $.get($(this).data('modal-url'), function (data) {
                     $('#menu-modal-dialog').html(data);
                     bootstrap.Modal.getOrCreateInstance(document.getElementById('menu-modal')).show();
                 });
+            });
+            $('#menu-modal').off('hidden.bs.modal.clean').on('hidden.bs.modal.clean', function () {
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open').css('padding-right', '');
             });
 
             $(document).on("click", "button.js-post", function () {
