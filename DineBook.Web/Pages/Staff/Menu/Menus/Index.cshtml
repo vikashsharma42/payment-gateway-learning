@@ -40,8 +40,8 @@
 </div>
 
 @section Scripts {
-    <script src="~/external/jquery.validate/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
         // Opens an Add or Edit page in the popup. The page's own script sets up its form.
         $(document).on("click", ".showModal", function () {
             var url = $(this).data('modal-url');

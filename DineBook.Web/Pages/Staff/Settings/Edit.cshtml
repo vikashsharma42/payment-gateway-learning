@@ -67,7 +67,6 @@
             });
         });
     </script>
-}
 @{
     ViewData["Title"] = "Manager · Edit booking settings";
 }
@@ -229,8 +228,10 @@ else
             <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
         </tr>
     </template>
+}
 
 <script>
+        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
     function onBegin(xhr, options) {
         $("#booking-settings-form button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }

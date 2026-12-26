@@ -39,6 +39,7 @@
 </form>
 
 <script>
+        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
     function onBegin(xhr, options) {
         $("#ChoicesAddForm button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }

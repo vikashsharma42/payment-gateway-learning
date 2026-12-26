@@ -69,8 +69,8 @@
 </div>
 
 @section Scripts {
-    <script src="~/external/jquery.validate/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
         $(document).ready(function () {
             function esc(value) {
                 return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
