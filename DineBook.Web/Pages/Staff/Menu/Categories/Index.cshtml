@@ -48,7 +48,7 @@
                 return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             };
             var editButton = function (data, type, row) {
-                return `<a href="#" class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Categories/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
+                return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Categories/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>`;
             };
 
             $('#categoriesTable').dataTable({

@@ -1,7 +1,6 @@
 @page "/{slug}/{locationSlug}/staff/menu/categories/add"
 @model AddModel
 @{
-    // Popup content, loaded into the page's modal by the page script. No layout.
     Layout = null;
 }
 <form method="post" class="modal-content" asp-page="/Staff/Menu/Categories/Add" data-ajax="true" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure" hx-boost="false">

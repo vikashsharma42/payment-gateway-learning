@@ -27,10 +27,11 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 
 ## Look
 
-- Use Bootstrap 5 classes first (`btn`, `btn-brand`, `form-control`, `form-check-input`, `alert`, `modal`, `table`). Use the existing `mgr-*` classes in `mgr-v2.css` for page titles and panels.
-- Do not write new custom CSS for a page. If a page needs a style that Bootstrap does not give, ask first; a new class goes into the shared stylesheet, not into the page.
-- Metronic theme: the Phoenix project loads Metronic (`plugins.bundle.css`, `style.bundle.css`, layout CSS, Poppins). DineBook has not copied these yet. Metronic is Bootstrap 4 based, and DineBook is Bootstrap 5, so the two cannot be mixed on a page without checking every class. Until that is decided, use the DineBook Bootstrap 5 styles above. The open question is in `changelog.md`.
-- Buttons: primary action `btn-brand`; secondary `btn-outline-secondary`; row actions `btn-sm btn-outline-primary` (edit) and `btn-outline-danger` (remove).
+- Use Bootstrap 5 classes only: `btn`, `btn-primary`, `btn-outline-secondary`, `form-control`, `form-select`, `form-check-input`, `form-switch`, `alert`, `card`, `modal`, `table`, and the utility classes (`mb-3`, `d-flex`, `gap-2`, `fw-bold`, `text-muted`).
+- Do not write custom CSS classes (`mgr-*`, `st-*`, `ops-*`, `dbk-*`). Their stylesheets were deleted, so those classes do nothing. Do not add a stylesheet for one page.
+- Do not write custom CSS for a page. If Bootstrap does not give a style that a page needs, ask first.
+- Phoenix pages use Metronic, which is built on Bootstrap 4.5.3. DineBook stays on Bootstrap 5 and does not load Metronic. Follow Phoenix's page structure, not its Bootstrap 4 class names. Use the Bootstrap 5 names: `ms-*` and `me-*` (not `ml-*` and `mr-*`), `btn-close` (not `close`), `fw-bold` (not `font-weight-bold`), and no `g-*` gutter classes on the Bootstrap 4 pages.
+- Buttons: primary action `btn-primary`; secondary `btn-outline-secondary`; row actions `btn-sm btn-outline-primary` (edit) and `btn-outline-danger` (remove).
 - Toggles are switches (`form-switch`) that take effect at once; they post with script and refresh the row.
 - Forms in popups: label above input, `form-text` for hints, and a `alert-danger` line for an error from the server.
 - Destructive actions ask first (`window.confirm`, as the Tables page does now).
