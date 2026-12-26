@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -12,12 +14,12 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
     // Edit ordering time popup: day and hours
     public class EditModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public EditModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public EditModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -40,11 +42,11 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
-            var window = (await _admin.GetMenuTablesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct)).Availability.FirstOrDefault(w => w.Id == id);
+            var window = (await _applicationDbContext.MenuItemAvailabilities.AsNoTracking().Include(a => a.MenuItem).Where(a => a.MenuItem.Location.RestaurantId == Workspace.Restaurant.Id && a.MenuItem.LocationId == Workspace.Current.Id).OrderBy(a => a.MenuItem.Name).ThenBy(a => a.Day).ThenBy(a => a.StartTime).ToListAsync(ct)).FirstOrDefault(w => w.Id == id);
             if (window is null)
                 return NotFound();
 
@@ -61,7 +63,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
             var day = Input.Day;
             var start = Input.StartTime;
             var end = Input.EndTime;
-            return RunJsonAsync(_staffLocations, ws =>
+            return RunJsonAsync(_applicationDbContext, ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);

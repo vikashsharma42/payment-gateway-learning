@@ -417,3 +417,9 @@ Task 27: server-side DataTables for menu and settings lists via IStaffListServic
 
 Task 28: staff list queries back in page handlers (Phoenix structure); API controller and list service removed; step-1 DataTables helpers and user upload fixes merged.
         Built: No (no .NET SDK). Verified: script endpoints match handlers; page scripts pass node --check.
+
+Task 29: staff frontend moved to wwwroot/js/staff (Phoenix pattern); Tables list server-side; CSP-safe (no inline scripts); settings edit as jQuery.
+        Built: No (no .NET SDK). Verified with node --check.
+
+Task 30: staff dashboard charts via AJAX handlers + jQuery page script (wwwroot/js/staff/dashboard.js); no inline scripts.
+        Built: No (no .NET SDK). Verified with node --check.

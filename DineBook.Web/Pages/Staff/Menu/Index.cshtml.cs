@@ -1,3 +1,4 @@
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
@@ -8,16 +9,17 @@ namespace DineBook.Web.Pages.Staff.Menu
     // Overview of the menu: links to each table's own folder
     public class IndexModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public IndexModel(IStaffLocationService staffLocations)
+
+        public IndexModel(ApplicationDbContext applicationDbContext)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
         }
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             return Page();
         }
     }

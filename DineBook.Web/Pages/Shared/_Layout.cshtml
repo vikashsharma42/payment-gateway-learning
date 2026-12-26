@@ -52,6 +52,7 @@
     @if (isOpsShell)
     {
         <link rel="stylesheet" href="~/lib/datatables/datatables.bundle.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/lib/toastr/toastr.min.css" asp-append-version="true" />
     }
     @if (isAdminShell || isManagerShell)
     {
@@ -266,6 +267,8 @@
     {
         <script src="~/lib/jquery/jquery.min.js" asp-append-version="true"></script>
         <script src="~/lib/datatables/datatables.bundle.js" asp-append-version="true"></script>
+        <script src="~/lib/toastr/toastr.min.js" asp-append-version="true"></script>
+        <script src="~/lib/jquery-unobtrusive/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
     }
     @if (shellNav)
     {

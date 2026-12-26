@@ -2,72 +2,71 @@
 @model OrdersModel
 @{
     ViewData["Title"] = "Staff · Food orders";
-    ViewData["PageCss"] = "~/css/staff-v2.css";
 }
 
-<header class="st-page-head">
-    <p class="st-kicker">Staff</p>
-    <h1 class="st-title">Food orders</h1>
+<header class="mb-4">
+    <p class="text-uppercase text-muted small fw-semibold mb-1">Staff</p>
+    <h1 class="h3 mb-1">Food orders</h1>
     @if (Model.Workspace is not null)
     {
-        <p class="st-muted mb-0">@Model.Workspace.Current.Name · newest first</p>
+        <p class="text-muted mb-0">@Model.Workspace.Current.Name · newest first</p>
     }
 </header>
 
 @if (Model.Workspace is null)
 {
-    <section class="st-empty">
-        <span class="st-empty-icon" aria-hidden="true">🧭</span>
-        <p class="st-empty-title">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
+    <section class="text-center py-5">
+        <span class="d-block fs-1 mb-2" aria-hidden="true">🧭</span>
+        <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
     </section>
 }
 else if (Model.IncomingOrders.TotalCount == 0)
 {
-    <section class="st-empty">
-        <span class="st-empty-icon" aria-hidden="true">🧾</span>
-        <p class="st-empty-title">No food orders have been placed at this location yet.</p>
-        <p class="st-muted mb-0">They will appear here when guests place an order.</p>
+    <section class="text-center py-5">
+        <span class="d-block fs-1 mb-2" aria-hidden="true">🧾</span>
+        <p class="text-muted mb-0">No food orders have been placed at this location yet.</p>
+        <p class="text-muted mb-0">They will appear here when guests place an order.</p>
     </section>
 }
 else
 {
-    <section class="dbk-kpis" aria-label="Status summary">
-        <article class="dbk-kpi dbk-kpi--rose"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed)</p><p class="dbk-kpi-label">To serve</p></div></article>
-        <article class="dbk-kpi dbk-kpi--terracotta"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served)</p><p class="dbk-kpi-label">Served</p></div></article>
-        <article class="dbk-kpi dbk-kpi--sand"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled)</p><p class="dbk-kpi-label">Cancelled</p></div></article>
+    <section class="row g-3" aria-label="Status summary">
+        <article class="card card-body text-center"><div><p class="h3 mb-0">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed)</p><p class="text-muted small">To serve</p></div></article>
+        <article class="card card-body text-center"><div><p class="h3 mb-0">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served)</p><p class="text-muted small">Served</p></div></article>
+        <article class="card card-body text-center"><div><p class="h3 mb-0">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled)</p><p class="text-muted small">Cancelled</p></div></article>
     </section>
-    <p class="dbk-muted small">Counts for this page only.</p>
-    <div class="st-orders">
+    <p class="text-muted small">Counts for this page only.</p>
+    <div class="vstack gap-3">
         @{ var orderRow = 0; }
         @foreach (var order in Model.IncomingOrders.Items)
         {
-            <section class="st-order" data-status="@order.Status" aria-label="Order @order.OrderNo" style="--delay:@(Math.Min(orderRow, 12) * 60)ms">
-                <header class="st-order-head">
-                    <div class="st-order-id">
-                        <code class="st-order-no">@order.OrderNo</code>
-                        <span class="st-order-meta">Table @order.Reservation?.Table?.Label · @($"{order.Reservation?.Customer.FirstName} {order.Reservation?.Customer.LastName}".Trim())</span>
+            <section class="card card-body" data-status="@order.Status" aria-label="Order @order.OrderNo">
+                <header class="d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        <code class="fw-bold">@order.OrderNo</code>
+                        <span class="text-muted small">Table @order.Reservation?.Table?.Label · @($"{order.Reservation?.Customer.FirstName} {order.Reservation?.Customer.LastName}".Trim())</span>
                     </div>
-                    <div class="st-order-badges">
+                    <div class="d-flex gap-2">
                         <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>
-                        <span class="badge @(order.IsPaid ? "text-bg-success" : "text-bg-warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
+                        <span class="badge @(order.IsPaid ?"text-bg-success" : "text-bg-warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
                     </div>
                 </header>
 
-                <ul class="st-lines">
+                <ul class="list-unstyled mb-0">
                     @foreach (var line in order.Items)
                     {
-                        <li><span class="st-line-qty">@line.Quantity×</span> @line.MenuItem.Name</li>
+                        <li><span class="fw-semibold">@line.Quantity×</span> @line.MenuItem.Name</li>
                     }
                 </ul>
 
                 @if (order.Status == DineBook.Domain.Enums.OrderStatus.Placed)
                 {
-                    <div class="st-order-actions">
+                    <div class="d-flex gap-2">
                         <form method="post" asp-page-handler="Serve" data-submit-once>
                             <input type="hidden" name="orderId" value="@order.Id" />
                             <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
                             <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
-                            <button class="btn btn-brand">Mark served</button>
+                            <button class="btn btn-primary">Mark served</button>
                         </form>
                         <form method="post" asp-page-handler="Cancel" data-submit-once>
                             <input type="hidden" name="orderId" value="@order.Id" />

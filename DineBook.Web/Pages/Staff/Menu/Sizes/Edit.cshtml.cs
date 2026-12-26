@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -10,12 +12,12 @@ namespace DineBook.Web.Pages.Staff.Menu.Sizes
     // Edit size popup: name, price and whether it can be ordered
     public class EditModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public EditModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public EditModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -38,11 +40,11 @@ namespace DineBook.Web.Pages.Staff.Menu.Sizes
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
-            var variant = (await _admin.GetMenuTablesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct)).Variants.FirstOrDefault(v => v.Id == id);
+            var variant = (await _applicationDbContext.MenuItemVariants.AsNoTracking().Include(v => v.MenuItem).Where(v => v.MenuItem.Location.RestaurantId == Workspace.Restaurant.Id && v.MenuItem.LocationId == Workspace.Current.Id).OrderBy(v => v.MenuItem.Name).ThenBy(v => v.Name).ToListAsync(ct)).FirstOrDefault(v => v.Id == id);
             if (variant is null)
                 return NotFound();
 
@@ -59,7 +61,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Sizes
             var name = (Input.Name ?? string.Empty).Trim();
             var price = Input.Price;
             var isAvailable = Input.IsAvailable;
-            return RunJsonAsync(_staffLocations, ws =>
+            return RunJsonAsync(_applicationDbContext, ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);

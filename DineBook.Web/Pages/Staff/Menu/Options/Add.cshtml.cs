@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using System.Globalization;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
@@ -13,12 +15,12 @@ namespace DineBook.Web.Pages.Staff.Menu.Options
     // Add option popup: an option inside one choice of the signed-in location
     public class AddModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public AddModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public AddModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -42,11 +44,11 @@ namespace DineBook.Web.Pages.Staff.Menu.Options
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
-            GroupOptions = (await _admin.GetMenuTablesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct)).ModifierGroups
+            GroupOptions = (await _applicationDbContext.MenuModifierGroups.AsNoTracking().Include(g => g.MenuItem).Where(g => g.MenuItem.Location.RestaurantId == Workspace.Restaurant.Id && g.MenuItem.LocationId == Workspace.Current.Id).OrderBy(g => g.MenuItem.Name).ThenBy(g => g.Name).ToListAsync(ct))
                 .Select(g => new SelectListItem(g.Name, g.Id.ToString(CultureInfo.InvariantCulture)))
                 .ToList();
             return Page();
@@ -60,7 +62,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Options
             var groupId = Input.GroupId;
             var name = (Input.Name ?? string.Empty).Trim();
             var price = Input.Price;
-            return RunJsonAsync(_staffLocations, ws =>
+            return RunJsonAsync(_applicationDbContext, ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);

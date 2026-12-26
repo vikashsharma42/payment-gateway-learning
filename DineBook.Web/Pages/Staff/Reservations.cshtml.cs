@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Paging;
 using DineBook.Web.Models;
 using DineBook.Application.Services.Interface;
@@ -19,13 +21,13 @@ namespace DineBook.Web.Pages.Staff
     [Authorize(Roles = "Staff,Manager")]
     public class ReservationsModel : AppPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IStaffWorkService _work;
+        private readonly ApplicationDbContext _applicationDbContext;
         private readonly IReservationService _reservations;
 
-        public ReservationsModel(IStaffLocationService staffLocations, IStaffWorkService work, IReservationService reservations)
+        public ReservationsModel(ApplicationDbContext applicationDbContext, IStaffWorkService work, IReservationService reservations)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _work = work;
             _reservations = reservations;
         }
@@ -40,11 +42,17 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+            Workspace = await FindWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is not null)
             {
                 var today = _reservations.LocalNow().Date;
-                Bookings = await _work.GetReservationsPageAsync(Workspace.Restaurant.Id, Workspace.Current.Id, today, Query.Page, Query.PageSize, ct);
+                var tableIds = _applicationDbContext.Tables.IgnoreQueryFilters().Where(t => t.LocationId == Workspace.Current.Id).Select(t => t.Id);
+                Bookings = await _applicationDbContext.Reservations.AsNoTracking().IgnoreQueryFilters()
+                    .Include(r => r.Customer)
+                    .Include(r => r.Table)
+                    .Where(r => r.RestaurantId == Workspace.Restaurant.Id && tableIds.Contains(r.TableId) && r.StartsAt >= today)
+                    .OrderBy(r => r.StartsAt).ThenBy(r => r.Id)
+                    .ToPagedAsync(Query.Page, Query.PageSize, ct);
             }
 
             return Page();
@@ -69,7 +77,7 @@ namespace DineBook.Web.Pages.Staff
         // Checks the booking is at this location, runs the action, then shows the result
         private async Task<IActionResult> ActAsync(long reservationId, Func<long, Task> action, string success, CancellationToken ct)
         {
-            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
+            var workspace = await FindWorkspaceAsync(_applicationDbContext, ct)
                 ?? throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
 
             await _work.EnsureReservationAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, reservationId, ct);

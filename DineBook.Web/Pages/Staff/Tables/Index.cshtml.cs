@@ -1,4 +1,9 @@
 using DineBook.Application.Services.Interface;
+using DineBook.Common.DataTables.Core;
+using DineBook.Common.DataTables.Implementation;
+using DineBook.Common.Extensions;
+using DineBook.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Linq;
@@ -11,53 +16,56 @@ namespace DineBook.Web.Pages.Staff.Tables
     // Availability and Remove are called by the page script and answer with JSON.
     public class IndexModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public IndexModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public IndexModel(IRestaurantAdminService admin, ApplicationDbContext applicationDbContext)
         {
-            _staffLocations = staffLocations;
             _admin = admin;
+            _applicationDbContext = applicationDbContext;
         }
 
         // The page only checks the signed-in location. The rows load from IndexData, through DataTables.
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             return Page();
         }
 
-        // JSON rows for this page's DataTable
-        public async Task<IActionResult> OnGetIndexDataAsync(CancellationToken ct)
+        // Server-side DataTables, as Phoenix does it: the query is built here from the DbContext.
+        public async Task<IActionResult> OnPostIndexDataAsync(IDataTablesRequest request, CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
-            if (Workspace is null)
-                return new JsonResult(Array.Empty<object>());
+            if (request == null)
+                return BadRequest();
 
-            var rows = Workspace.Restaurant.Tables
-                .Where(t => t.LocationId == Workspace.Current.Id)
-                .OrderBy(t => t.Label)
-                .Select(t => new
-                {
-                    id = t.Id,
-                    label = t.Label,
-                    seats = t.Capacity,
-                    type = t.IsPrivateDining ? "Private dining" : "Standard",
-                    inService = t.IsActive,
-                    editUrl = Url.Page("/Staff/Tables/Edit", new { slug = RouteData.Values["slug"], locationSlug = RouteData.Values["locationSlug"], tableId = t.Id })
-                });
-            return new JsonResult(rows);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
+            if (Workspace is null)
+                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()), true);
+
+            var restaurantId = Workspace.Restaurant.Id;
+            var locationId = Workspace.Current.Id;
+
+            IQueryable<dynamic> query = _applicationDbContext.Tables.AsNoTracking()
+                .Where(t => t.RestaurantId == restaurantId && t.LocationId == locationId)
+                .Select(t => new { id = t.Id, label = t.Label, seats = t.Capacity, type = t.IsPrivateDining ? "Private dining" : "Standard", inService = t.IsActive });
+
+            var totalRecords = await query.CountAsync(ct);
+            query = query.ApplySorting(request).ApplySearch(request, "label,type");
+            var totalRecordsFiltered = await query.CountAsync(ct);
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
 
         // Takes a table out of service or puts it back. The service refuses while guests are seated at it.
         public Task<IActionResult> OnPostAvailabilityAsync(long tableId, bool available, CancellationToken ct) =>
-            RunJsonAsync(_staffLocations,
+            RunJsonAsync(_applicationDbContext,
                 ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.SetTableAvailabilityAsync(ws.Restaurant.Id, tableId, available, ct); },
                 available ? "Table is back in service." : "Table taken out of service.",
                 ct);
 
         public Task<IActionResult> OnPostRemoveAsync(long tableId, CancellationToken ct) =>
-            RunJsonAsync(_staffLocations,
+            RunJsonAsync(_applicationDbContext,
                 ws => { RequireTableAtAssignedLocation(ws, tableId); return _admin.RemoveTableAsync(ws.Restaurant.Id, tableId, ct); },
                 "Table removed. Past bookings keep it.",
                 ct);

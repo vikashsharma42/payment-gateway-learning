@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using System.Globalization;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
@@ -13,12 +15,12 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
     // Add dish popup. The dish is filed under an active category of the signed-in location.
     public class AddModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public AddModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public AddModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -46,11 +48,11 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
-            CategoryOptions = (await _admin.GetMenuCategoriesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct))
+            CategoryOptions = (await _applicationDbContext.MenuCategories.AsNoTracking().Where(c => c.Location.RestaurantId == Workspace.Restaurant.Id && c.LocationId == Workspace.Current.Id).OrderBy(c => c.Name).ToListAsync(ct))
                 .Where(c => c.Status == DineBook.Domain.Enums.Status.Active)
                 .Select(c => new SelectListItem(c.Name, c.Id.ToString(CultureInfo.InvariantCulture)))
                 .ToList();
@@ -66,7 +68,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
             var name = (Input.Name ?? string.Empty).Trim();
             var description = (Input.Description ?? string.Empty).Trim();
             var price = Input.Price;
-            return RunJsonAsync(_staffLocations, ws =>
+            return RunJsonAsync(_applicationDbContext, ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);

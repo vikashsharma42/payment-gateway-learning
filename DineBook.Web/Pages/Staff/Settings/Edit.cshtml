@@ -3,75 +3,133 @@
 @using System.Linq
 @using DineBook.Domain.Enums
 @section Scripts {
-    <script src="~/js/booking-settings.js" asp-append-version="true" defer></script>
+    <script nonce="@Context.CspNonce()">
+        // Booking settings edit (Phoenix pattern, jQuery). Rows come from data-rows; add and remove copy or delete a row
+        // from the templates on the page; on submit the rows are written into the two text fields the server reads.
+        $(document).ready(function () {
+            var form = $('#booking-settings-form');
+            if (!form.length) { return; }
+
+            function readRows(bodyId) {
+                try { return JSON.parse($('#' + bodyId).attr('data-rows') || '[]'); } catch (e) { return []; }
+            }
+
+            function fillRows(templateId, bodyId, keys) {
+                var body = $('#' + bodyId);
+                var items = readRows(bodyId);
+                if (!items.length) { return; }
+                body.find('[data-empty]').remove();
+                $.each(items, function (i, item) {
+                    var row = $($('#' + templateId)[0].content.cloneNode(true));
+                    $.each(keys, function (k, key) {
+                        row.find('[data-field="' + key + '"]').val(item[key]);
+                    });
+                    body.append(row);
+                });
+            }
+
+            fillRows('rule-template', 'rule-rows', ['kind', 'from', 'to', 'base', 'advance', 'cancel']);
+            fillRows('size-template', 'size-rows', ['seats', 'minimum']);
+
+            function addRow(templateId, bodyId) {
+                $('#' + bodyId).find('[data-empty]').remove();
+                $('#' + bodyId).append($($('#' + templateId)[0].content.cloneNode(true)));
+            }
+
+            // Document-level handlers, namespaced so a boosted page swap does not add a second copy
+            $(document).off('.settingsEdit');
+            $(document).on('click.settingsEdit', '[data-add-row]', function () {
+                addRow($(this).data('template'), $(this).data('body'));
+            });
+            $(document).on('click.settingsEdit', '[data-remove-row]', function () {
+                $(this).closest('tr').remove();
+            });
+
+            function field(row, name) {
+                return $.trim(row.find('[data-field="' + name + '"]').val() || '');
+            }
+
+            form.on('submit', function () {
+                var rules = $.map($('#rule-rows tr:not([data-empty])'), function (tr) {
+                    var row = $(tr);
+                    return [field(row, 'kind'), field(row, 'from'), field(row, 'to'), field(row, 'base'), field(row, 'advance'), field(row, 'cancel')].join(', ');
+                });
+                var sizes = $.map($('#size-rows tr:not([data-empty])'), function (tr) {
+                    var row = $(tr);
+                    return field(row, 'seats') + ': ' + field(row, 'minimum');
+                });
+                $('#deposit-rules').val(rules.join('\n'));
+                $('#table-sizes').val(sizes.join('\n'));
+            });
+        });
+    </script>
 }
 @{
     ViewData["Title"] = "Manager · Edit booking settings";
-    ViewData["PageCss"] = "~/css/mgr-v2.css";
     var routeSlug = ViewContext.RouteData.Values["slug"] as string;
     var routeLocation = ViewContext.RouteData.Values["locationSlug"] as string;
 }
 
 @if (Model.Workspace is null)
 {
-    <section class="mgr-empty">
-        <span class="mgr-empty-icon" aria-hidden="true">🧭</span>
-        <p class="mgr-empty-title">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
+    <section class="text-center py-5">
+        <span class="d-block fs-1 mb-2" aria-hidden="true">🧭</span>
+        <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
     </section>
 }
 else
 {
-    <header class="mgr-head">
-        <p class="mgr-kicker">Manager · Setup</p>
-        <h1 class="mgr-title">Edit booking settings at @Model.Workspace.Current.Name</h1>
-        <p class="mgr-sub">These limits apply to this location only. Save to return to Booking settings.</p>
+    <header class="mb-4">
+        <p class="text-uppercase text-muted small fw-semibold mb-1">Manager · Setup</p>
+        <h1 class="h3 mb-1">Edit booking settings at @Model.Workspace.Current.Name</h1>
+        <p class="text-muted mb-0">These limits apply to this location only. Save to return to Booking settings.</p>
         <p class="mt-2 mb-0"><a class="small" asp-page="/Staff/Settings/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to booking settings</a></p>
     </header>
 
     <form method="post" asp-page-handler="Settings" id="booking-settings-form" data-submit-once>
         <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
-        @* The rows below are written into these two fields when the form is submitted (booking-settings.js) *@
+        @* The rows below are written into these two fields when the form is submitted (wwwroot/js/staff/settings-edit.js) *@
         <textarea id="deposit-rules" name="depositRules" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.DepositRules.Select(r => $"{r.Kind}, {r.MinGuests}, {r.MaxGuests}, {r.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
         <textarea id="table-sizes" name="sizes" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.TableSizes.Select(s => $"{s.Seats}: {s.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
 
-        <div class="mgr-settings-group">
-            <p class="mgr-settings-group-title">Guests</p>
-            <div class="mgr-grid-form">
-                <div class="mgr-field">
+        <div class="mt-4">
+            <p class="h5 mb-2">Guests</p>
+            <div class="row g-3">
+                <div class="mb-3">
                     <label class="form-label" for="max-online">Guests booked straight away online</label>
                     <input id="max-online" name="maxGuestsPerBooking" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxGuestsPerBooking" required />
                 </div>
-                <div class="mgr-field">
+                <div class="mb-3">
                     <label class="form-label" for="family-min">Family party from (guests)</label>
                     <input id="family-min" name="familyPartyMinGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.FamilyPartyMinGuests" required />
                 </div>
-                <div class="mgr-field">
+                <div class="mb-3">
                     <label class="form-label" for="max-party">Largest party (guests)</label>
                     <input id="max-party" name="maxPartyGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxPartyGuests" required />
                 </div>
-                <div class="mgr-field">
+                <div class="mb-3">
                     <label class="form-label" for="cutoff-hours">Changes close (hours before booking)</label>
                     <input id="cutoff-hours" name="changeCutoffHours" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.ChangeCutoffHours" required />
                 </div>
             </div>
         </div>
 
-        <div class="mgr-settings-group">
-            <p class="mgr-settings-group-title">Deposits</p>
-            <div class="mgr-grid-form">
-                <div class="mgr-field">
+        <div class="mt-4">
+            <p class="h5 mb-2">Deposits</p>
+            <div class="row g-3">
+                <div class="mb-3">
                     <label class="form-label" for="deposit-window">Deposit window (minutes)</label>
                     <input id="deposit-window" name="depositWindowMinutes" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.DepositWindowMinutes" required />
                 </div>
-                <div class="mgr-field">
+                <div class="mb-3">
                     <label class="form-label" for="deposit-retries">Deposit retry attempts</label>
                     <input id="deposit-retries" name="maxDepositRetries" type="number" min="0" class="form-control" value="@Model.CurrentPolicy?.MaxDepositRetries" required />
                 </div>
             </div>
 
-            <p class="mgr-muted small mt-3 mb-2">Deposit = base amount × advance % ÷ 100. Cancellation fee = deposit × cancellation % ÷ 100. A booking type with no rule takes no deposit.</p>
+            <p class="text-muted small mt-3 mb-2">Deposit = base amount × advance % ÷ 100. Cancellation fee = deposit × cancellation % ÷ 100. A booking type with no rule takes no deposit.</p>
             <div class="table-responsive">
-                <table class="table mgr-rows-table align-middle mb-0">
+                <table class="table table-sm align-middle mb-0">
                     <thead>
                         <tr>
                             <th scope="col">Booking type</th>
@@ -96,30 +154,30 @@ else
             <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="rule-template" data-body="rule-rows"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add deposit rule</button>
         </div>
 
-        <div class="mgr-settings-group">
-            <p class="mgr-settings-group-title">Private dining and table sizes</p>
-            <div class="mgr-grid-form">
-                <div class="mgr-field">
+        <div class="mt-4">
+            <p class="h5 mb-2">Private dining and table sizes</p>
+            <div class="row g-3">
+                <div class="mb-3">
                     <label class="form-label" for="private-min">Private room: fewest seats</label>
                     <input id="private-min" name="privateDiningMinSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMinSeats" required />
                 </div>
-                <div class="mgr-field">
+                <div class="mb-3">
                     <label class="form-label" for="private-max">Private room: most seats</label>
                     <input id="private-max" name="privateDiningMaxSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMaxSeats" required />
                 </div>
-                <div class="mgr-field">
+                <div class="mb-3">
                     <label class="form-label" for="max-combined">Most tables a large party may combine</label>
                     <input id="max-combined" name="maxCombinedTables" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxCombinedTables" required />
                 </div>
-                <div class="mgr-field">
+                <div class="mb-3">
                     <label class="form-label" for="private-minimum">Private room minimum food order (₹)</label>
                     <input id="private-minimum" name="privateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.PrivateDiningMinimumFoodOrder ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
                 </div>
             </div>
 
-            <p class="mgr-muted small mt-3 mb-2">A standard table must seat one of these sizes. A family party (10 guests and up) needs a free private dining room, and tables are never combined for it.</p>
+            <p class="text-muted small mt-3 mb-2">A standard table must seat one of these sizes. A family party (10 guests and up) needs a free private dining room, and tables are never combined for it.</p>
             <div class="table-responsive">
-                <table class="table mgr-rows-table align-middle mb-0">
+                <table class="table table-sm align-middle mb-0">
                     <thead>
                         <tr>
                             <th scope="col">Seats</th>
@@ -140,9 +198,9 @@ else
             <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="size-template" data-body="size-rows"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add table size</button>
         </div>
 
-        <div class="mgr-savebar">
-            <p class="mgr-muted small mb-0">Changes apply to new bookings. Bookings already made keep their amounts.</p>
-            <button type="submit" class="btn btn-brand">Save booking settings</button>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <p class="text-muted small mb-0">Changes apply to new bookings. Bookings already made keep their amounts.</p>
+            <button type="submit" class="btn btn-primary">Save booking settings</button>
         </div>
     </form>
     <template id="rule-template">

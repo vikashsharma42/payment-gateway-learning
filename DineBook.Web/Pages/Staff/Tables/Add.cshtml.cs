@@ -1,3 +1,4 @@
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -9,12 +10,12 @@ namespace DineBook.Web.Pages.Staff.Tables
     // Add table popup. The Tables page loads it into its modal, and the form posts with fetch and gets JSON back.
     public class AddModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public AddModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public AddModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -37,7 +38,7 @@ namespace DineBook.Web.Pages.Staff.Tables
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
@@ -52,7 +53,7 @@ namespace DineBook.Web.Pages.Staff.Tables
                 return Task.FromResult<IActionResult>(InvalidFormResult());
 
             var label = (Input.Label ?? string.Empty).Trim();
-            return RunJsonAsync(_staffLocations,
+            return RunJsonAsync(_applicationDbContext,
                 ws =>
                 {
                     RequireAssignedLocation(ws, Input.LocationId);

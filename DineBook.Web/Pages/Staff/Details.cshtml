@@ -2,15 +2,14 @@
 @model DetailsModel
 @{
     ViewData["Title"] = "Restaurant details";
-    ViewData["PageCss"] = "~/css/staff-v2.css";
 }
 
 @if (Model.Workspace is null)
 {
-    <section class="st-empty">
-        <span class="st-empty-icon" aria-hidden="true">🧭</span>
-        <h1 class="st-empty-title">You are not assigned to a restaurant yet.</h1>
-        <p class="st-muted mb-0">Ask an admin to assign you to a restaurant.</p>
+    <section class="text-center py-5">
+        <span class="d-block fs-1 mb-2" aria-hidden="true">🧭</span>
+        <h1 class="text-muted mb-0">You are not assigned to a restaurant yet.</h1>
+        <p class="text-muted mb-0">Ask an admin to assign you to a restaurant.</p>
     </section>
 }
 else
@@ -19,10 +18,10 @@ else
     var location = Model.Workspace.Current;
     var address = location.Address;
 
-    <header class="st-head">
+    <header class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <p class="st-kicker">Restaurant details (read only)</p>
-            <h1 class="st-title">@restaurant.Name</h1>
+            <p class="text-uppercase text-muted small fw-semibold mb-1">Restaurant details (read only)</p>
+            <h1 class="h3 mb-1">@restaurant.Name</h1>
         </div>
     </header>
 

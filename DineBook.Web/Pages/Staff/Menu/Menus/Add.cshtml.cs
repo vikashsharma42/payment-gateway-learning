@@ -1,3 +1,4 @@
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -9,12 +10,12 @@ namespace DineBook.Web.Pages.Staff.Menu.Menus
     // Add menu popup. Saves into the signed-in location.
     public class AddModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public AddModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public AddModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -30,7 +31,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Menus
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
@@ -43,7 +44,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Menus
                 return Task.FromResult<IActionResult>(InvalidFormResult());
 
             var name = (Input.Name ?? string.Empty).Trim();
-            return RunJsonAsync(_staffLocations, ws =>
+            return RunJsonAsync(_applicationDbContext, ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);

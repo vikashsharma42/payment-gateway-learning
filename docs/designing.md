@@ -56,3 +56,9 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 - The table is `serverSide: true` and posts to the page's own handler (`IndexData`, `RulesData`, `SizesData`) with `RequestVerificationToken` in the headers.
 - The handler builds the query from the DbContext: a projection whose property names are the DataTables column names (camelCase), then `DataTablesPageAsync(rows, request, "searchable,columns")`.
 - Edit URLs are built in the script from the table's `data-post-url` base and the row id.
+
+## Frontend structure for staff pages (Phoenix pattern, CSP-safe)
+
+- Each staff page's jQuery lives in its own file under `wwwroot/js/staff/` (`menus-index.js`, `tables-index.js`, `settings-index.js`, `settings-edit.js`, ...), written in the Phoenix style: `$(document).ready`, `dataTable` with `ajax`/`columnDefs`, `$(document).on` handlers namespaced to avoid duplicates after boosted navigation.
+- Razor puts the values the script needs on the page root as data attributes (`data-source`, `data-post-url`). The antiforgery token comes from the page's own `__RequestVerificationToken` input.
+- No inline `<script>` blocks in staff pages. The production Content-Security-Policy is `script-src 'self'`, which blocks inline scripts.

@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -10,12 +12,12 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
     // Rename category popup
     public class EditModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public EditModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public EditModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -33,11 +35,11 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
-            var category = (await _admin.GetMenuCategoriesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct)).FirstOrDefault(c => c.Id == id);
+            var category = (await _applicationDbContext.MenuCategories.AsNoTracking().Where(c => c.Location.RestaurantId == Workspace.Restaurant.Id && c.LocationId == Workspace.Current.Id).OrderBy(c => c.Name).ToListAsync(ct)).FirstOrDefault(c => c.Id == id);
             if (category is null)
                 return NotFound();
 
@@ -52,7 +54,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
 
             var categoryId = Input.CategoryId;
             var name = (Input.Name ?? string.Empty).Trim();
-            return RunJsonAsync(_staffLocations, async ws =>
+            return RunJsonAsync(_applicationDbContext, async ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);

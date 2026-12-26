@@ -15,20 +15,18 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
     // Menu categories of this location. Table: MenuCategory.
     public class IndexModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
-        private readonly ApplicationDbContext _db;
+        private readonly ApplicationDbContext _applicationDbContext;
         private readonly IRestaurantAdminService _admin;
 
-        public IndexModel(IStaffLocationService staffLocations, ApplicationDbContext db, IRestaurantAdminService admin)
+        public IndexModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
-            _db = db;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             return Page();
         }
 
@@ -38,20 +36,25 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
             if (request == null)
                 return BadRequest();
 
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
-                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()));
+                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()), true);
 
             var restaurantId = Workspace.Restaurant.Id;
             var locationId = Workspace.Current.Id;
 
-            IQueryable<dynamic> rows = _db.MenuCategories.AsNoTracking().Where(c => c.Location.RestaurantId == restaurantId && c.LocationId == locationId).Select(c => new { id = c.Id, name = c.Name, active = c.Status == DineBook.Domain.Enums.Status.Active });
-            var response = await DataTablesPageAsync(rows, request, "name", ct);
-            return new DataTablesJsonResult(response);
+            IQueryable<dynamic> query = _applicationDbContext.MenuCategories.AsNoTracking().Where(c => c.Location.RestaurantId == restaurantId && c.LocationId == locationId).Select(c => new { id = c.Id, name = c.Name, active = c.Status == DineBook.Domain.Enums.Status.Active });
+
+            var totalRecords = await query.CountAsync(ct);
+            query = query.ApplySorting(request).ApplySearch(request, "name");
+            var totalRecordsFiltered = await query.CountAsync(ct);
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
 
         public Task<IActionResult> OnPostStatusAsync(long categoryId, bool active, CancellationToken ct) =>
-            RunJsonAsync(_staffLocations, async ws =>
+            RunJsonAsync(_applicationDbContext, async ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);
@@ -63,7 +66,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
             ct);
 
         public Task<IActionResult> OnPostDeleteAsync(long categoryId, CancellationToken ct) =>
-            RunJsonAsync(_staffLocations, async ws =>
+            RunJsonAsync(_applicationDbContext, async ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);

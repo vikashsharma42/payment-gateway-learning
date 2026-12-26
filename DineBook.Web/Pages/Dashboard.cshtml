@@ -12,16 +12,6 @@
     var bookingsPage = "/Staff/Reservations";
     var ordersPage = "/Staff/Orders";
 
-    // Line chart config for js/admin-charts.js: bookings per day, last 7 days (same chart as the admin revenue overview)
-    var bookingChart = System.Text.Json.JsonSerializer.Serialize(new
-    {
-        type = "line",
-        money = false,
-        labels = Model.BookingsLastWeek.Select(d => d.Day.ToString("dd MMM", CultureInfo.InvariantCulture)).ToArray(),
-        values = Model.BookingsLastWeek.Select(d => d.Count).ToArray(),
-        colors = new[] { "#b85b3f" }
-    });
-    var bookingTotal = Model.BookingsLastWeek.Sum(d => d.Count);
 }
 
 @if (Model.Workspace is null)
@@ -69,17 +59,20 @@ else
         }
     </section>
 
-    <div class="st-dash-grid">
+    <div class="st-dash-grid" id="dashboard-page"
+         data-bookings-url="@Url.Page("/Dashboard", "BookingsChart", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })"
+         data-orders-url="@Url.Page("/Dashboard", "OrdersChart", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })">
+        <div hidden>@Html.AntiForgeryToken()</div>
         <div class="st-dash-main">
         <section class="oc-panel" aria-labelledby="bookings-chart-heading">
             <header class="oc-head">
                 <div>
                     <h2 id="bookings-chart-heading" class="oc-title">Bookings per day</h2>
-                    <p class="oc-note">Bookings at @ws.Current.Name, last 7 days: @bookingTotal</p>
+                    <p class="oc-note">Bookings at @ws.Current.Name, last 7 days: <span id="bookings-total">0</span></p>
                 </div>
             </header>
             <div class="oc-body">
-                <div class="oc-chart" data-chart="@bookingChart" role="img" aria-label="Bookings per day for the last 7 days at @ws.Current.Name, total @bookingTotal"></div>
+                <div id="bookings-chart" class="oc-chart" role="img" aria-label="Bookings per day for the last 7 days"></div>
             </div>
         </section>
 
@@ -88,7 +81,13 @@ else
                 <h2 id="orders-chart-heading" class="st-card-title">Orders trend</h2>
                 <p class="st-muted st-note">Orders placed at @ws.Current.Name</p>
             </header>
-            @await Html.PartialAsync("_OrderChartPanel", new DineBook.Web.Infrastructure.OrderChartPanel(Model.Chart, "dashboard-orders-chart", "Orders placed at " + ws.Current.Name))
+            <div class="oc-period" role="group" aria-label="Chart period">
+                <button type="button" class="oc-period-btn is-active" data-period="day" aria-pressed="true">Day</button>
+                <button type="button" class="oc-period-btn" data-period="week" aria-pressed="false">Week</button>
+                <button type="button" class="oc-period-btn" data-period="month" aria-pressed="false">Month</button>
+                <button type="button" class="oc-period-btn" data-period="year" aria-pressed="false">Year</button>
+            </div>
+            <div id="orders-chart" class="oc-chart" role="img" aria-label="Number of orders placed per period"></div>
         </section>
         </div>
 
@@ -134,4 +133,100 @@ else
             </section>
         </aside>
     </div>
+}
+
+@section Scripts {
+    <script nonce="@Context.CspNonce()">
+        // Staff dashboard (Phoenix pattern, jQuery). The charts load their data by AJAX from the page's handlers
+        // and are drawn with amCharts 5 (lib/amcharts, loaded by the layout before this file runs).
+        $(document).ready(function () {
+            var root = $('#dashboard-page');
+            if (!root.length) { return; }
+
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+
+            // One amCharts root per chart element; a new drawing replaces the old one
+            function draw(el, drawChart) {
+                var previous = $(el).data('amRoot');
+                if (previous) { previous.dispose(); }
+                var chartRoot = am5.Root.new(el);
+                chartRoot.setThemes([am5themes_Animated.new(chartRoot)]);
+                drawChart(chartRoot);
+                $(el).data('amRoot', chartRoot);
+            }
+
+            function categoryAxes(chart, chartRoot, labels) {
+                var xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(chartRoot, {
+                    categoryField: 'label',
+                    renderer: am5xy.AxisRendererX.new(chartRoot, { minGridDistance: 30 })
+                }));
+                xAxis.data.setAll(labels.map(function (label) { return { label: label }; }));
+                var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(chartRoot, {
+                    renderer: am5xy.AxisRendererY.new(chartRoot, {}),
+                    min: 0
+                }));
+                return { xAxis: xAxis, yAxis: yAxis };
+            }
+
+            function series(chart, chartRoot, axes, Type, name, labels, values, color) {
+                var s = chart.series.push(Type.new(chartRoot, {
+                    name: name,
+                    xAxis: axes.xAxis,
+                    yAxis: axes.yAxis,
+                    valueYField: 'value',
+                    categoryXField: 'label',
+                    fill: am5.color(color),
+                    stroke: am5.color(color)
+                }));
+                s.data.setAll(labels.map(function (label, i) { return { label: label, value: values[i] }; }));
+            }
+
+            function drawLine(el, labels, values) {
+                draw(el, function (chartRoot) {
+                    var chart = chartRoot.container.children.push(am5xy.XYChart.new(chartRoot, { panX: false, panY: false, wheelX: 'none', wheelY: 'none' }));
+                    series(chart, chartRoot, categoryAxes(chart, chartRoot, labels), am5xy.LineSeries, 'Bookings', labels, values, '#b85b3f');
+                });
+            }
+
+            function drawColumns(el, labels, values) {
+                draw(el, function (chartRoot) {
+                    var chart = chartRoot.container.children.push(am5xy.XYChart.new(chartRoot, { panX: false, panY: false, wheelX: 'none', wheelY: 'none' }));
+                    series(chart, chartRoot, categoryAxes(chart, chartRoot, labels), am5xy.ColumnSeries, 'Orders', labels, values, '#b85b3f');
+                });
+            }
+
+            // Bookings per day, last 7 days
+            $.ajax({
+                url: root.data('bookings-url'),
+                method: 'POST',
+                headers: { RequestVerificationToken: token() },
+                dataType: 'json'
+            }).done(function (data) {
+                $('#bookings-total').text(data.total);
+                drawLine(document.getElementById('bookings-chart'), data.labels, data.values);
+            });
+
+            // Orders trend: one period at a time, chosen with the buttons
+            function loadOrders(period) {
+                $.ajax({
+                    url: root.data('orders-url'),
+                    method: 'POST',
+                    data: { period: period, __RequestVerificationToken: token() },
+                    dataType: 'json'
+                }).done(function (data) {
+                    drawColumns(document.getElementById('orders-chart'), data.labels, data.values);
+                });
+            }
+
+            $(document).off('.dashboard');
+            $(document).on('click.dashboard', '#dashboard-page .oc-period-btn', function () {
+                var button = $(this);
+                button.siblings('.oc-period-btn').removeClass('is-active').attr('aria-pressed', 'false');
+                button.addClass('is-active').attr('aria-pressed', 'true');
+                loadOrders(button.data('period'));
+            });
+
+            loadOrders('day');
+        });
+    </script>
 }

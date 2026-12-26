@@ -15,18 +15,16 @@ namespace DineBook.Web.Pages.Staff.Menu.Sizes
     // Sizes (for example Half and Full) with their own price for a dish. Table: MenuItemVariant.
     public class IndexModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
-        private readonly ApplicationDbContext _db;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public IndexModel(IStaffLocationService staffLocations, ApplicationDbContext db)
+        public IndexModel(ApplicationDbContext applicationDbContext)
         {
-            _staffLocations = staffLocations;
-            _db = db;
+            _applicationDbContext = applicationDbContext;
         }
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             return Page();
         }
 
@@ -36,16 +34,21 @@ namespace DineBook.Web.Pages.Staff.Menu.Sizes
             if (request == null)
                 return BadRequest();
 
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
-                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()));
+                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()), true);
 
             var restaurantId = Workspace.Restaurant.Id;
             var locationId = Workspace.Current.Id;
 
-            IQueryable<dynamic> rows = _db.MenuItemVariants.AsNoTracking().Where(v => v.MenuItem.LocationId == locationId && v.MenuItem.Location.RestaurantId == restaurantId).Select(v => new { id = v.Id, dish = v.MenuItem.Name, name = v.Name, price = v.Price.Amount, available = v.IsAvailable });
-            var response = await DataTablesPageAsync(rows, request, "dish,name", ct);
-            return new DataTablesJsonResult(response);
+            IQueryable<dynamic> query = _applicationDbContext.MenuItemVariants.AsNoTracking().Where(v => v.MenuItem.LocationId == locationId && v.MenuItem.Location.RestaurantId == restaurantId).Select(v => new { id = v.Id, dish = v.MenuItem.Name, name = v.Name, price = v.Price.Amount, available = v.IsAvailable });
+
+            var totalRecords = await query.CountAsync(ct);
+            query = query.ApplySorting(request).ApplySearch(request, "dish,name");
+            var totalRecordsFiltered = await query.CountAsync(ct);
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
     }
 }

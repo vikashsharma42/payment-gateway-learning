@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Paging;
 using DineBook.Web.Models;
 using DineBook.Application.Services.Interface;
@@ -18,13 +20,13 @@ namespace DineBook.Web.Pages.Staff
     [Authorize(Roles = "Staff,Manager")]
     public class OrdersModel : AppPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IStaffWorkService _work;
+        private readonly ApplicationDbContext _applicationDbContext;
         private readonly IFoodOrderService _orders;
 
-        public OrdersModel(IStaffLocationService staffLocations, IStaffWorkService work, IFoodOrderService orders)
+        public OrdersModel(ApplicationDbContext applicationDbContext, IStaffWorkService work, IFoodOrderService orders)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _work = work;
             _orders = orders;
         }
@@ -39,9 +41,19 @@ namespace DineBook.Web.Pages.Staff
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+            Workspace = await FindWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is not null)
-                IncomingOrders = await _work.GetOrdersPageAsync(Workspace.Restaurant.Id, Workspace.Current.Id, Query.Page, Query.PageSize, ct);
+            {
+                var tableIds = _applicationDbContext.Tables.IgnoreQueryFilters().Where(t => t.LocationId == Workspace.Current.Id).Select(t => t.Id);
+                IncomingOrders = await _applicationDbContext.Orders.AsNoTracking().IgnoreQueryFilters()
+                    .Include(o => o.Reservation)
+                    .ThenInclude(r => r.Table)
+                    .Include(o => o.Items).ThenInclude(i => i.MenuItem).ThenInclude(m => m.MenuCategory)
+                    .Where(o => o.RestaurantId == Workspace.Restaurant.Id && tableIds.Contains(o.Reservation.TableId))
+                    .OrderByDescending(o => o.CreatedDateTime).ThenByDescending(o => o.Id)
+                    .AsSplitQuery()
+                    .ToPagedAsync(Query.Page, Query.PageSize, ct);
+            }
 
             return Page();
         }
@@ -55,7 +67,7 @@ namespace DineBook.Web.Pages.Staff
         // Checks the order is at this location, runs the action, then shows the result
         private async Task<IActionResult> ActAsync(long orderId, Func<long, Task> action, string success, CancellationToken ct)
         {
-            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
+            var workspace = await FindWorkspaceAsync(_applicationDbContext, ct)
                 ?? throw new DomainException("You are not assigned to a restaurant. Ask an admin to assign you.");
 
             await _work.EnsureOrderAtLocationAsync(workspace.Restaurant.Id, workspace.Current.Id, orderId, ct);

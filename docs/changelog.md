@@ -2,6 +2,23 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff dashboard: AJAX charts with a jQuery page script (2026-12-26)
+
+- **Changed:** the dashboard's chart data moved out of `OnGet` into two POST handlers: `OnPostBookingsChartAsync` (bookings per day, last 7 days) and `OnPostOrdersChartAsync(period)` (orders per day, week, month or year). The counts stay in `OnGet`.
+- **Changed:** `Pages/Dashboard.cshtml` no longer embeds chart JSON (`data-chart`) or the shared `_OrderChartPanel`. The page root carries the AJAX URLs, and the period buttons are plain markup.
+- **Added:** `wwwroot/js/staff/dashboard.js`: jQuery `$.ajax` calls with the antiforgery token, and amCharts 5 drawing with period switching, in the Phoenix style.
+- **Unchanged:** `wwwroot/js/admin-charts.js` (used by the admin pages). The dashboard no longer depends on it, because the dashboard has no `data-chart` elements.
+- **Built:** No (no .NET SDK in the agent environment). Verified: `dashboard.js` passes `node --check`; the dashboard has no inline scripts.
+
+## Staff frontend: Phoenix pattern in external files, CSP-safe (2026-12-26)
+
+- **Changed:** every staff index page's jQuery moved from inline `@section Scripts` into `wwwroot/js/staff/*.js` (menus, categories, dishes, sizes, choices, options, times, tables, settings index), written in the Phoenix style. The production CSP (`script-src 'self'`) blocks inline scripts, so the inline blocks would not have run.
+- **Changed:** Settings Edit's vanilla `booking-settings.js` is replaced by `wwwroot/js/staff/settings-edit.js` (jQuery, same markup and submit fields). The old file is archived at `archive/booking-settings-vanilla/`.
+- **Changed:** the Tables list is server-side DataTables; its query is built in `OnPostIndexDataAsync` from `_applicationDbContext`, as Phoenix does.
+- **Changed:** page roots carry the URLs as data attributes (`data-source`, `data-post-url`).
+- **Still service-based:** the Add/Edit popup saves, row actions and workspace lookup still call services in the page model. That is the open decision from before.
+- **Built:** No (no .NET SDK in the agent environment). Verified: every staff script passes `node --check`; no inline `<script>` left in `Pages/Staff`.
+
 ## Staff lists query the database in the page, Phoenix structure (2026-12-25)
 
 - **Changed:** the seven menu Index pages and the booking-settings page build their DataTables queries from `ApplicationDbContext` in the page handlers (`OnPostIndexDataAsync`, `OnPostRulesDataAsync`, `OnPostSizesDataAsync`), as Phoenix does.

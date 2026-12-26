@@ -15,18 +15,16 @@ namespace DineBook.Web.Pages.Staff.Menu.Options
     // Options of each choice (for example Extra cheese), with the extra price. Table: MenuModifierOption.
     public class IndexModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
-        private readonly ApplicationDbContext _db;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public IndexModel(IStaffLocationService staffLocations, ApplicationDbContext db)
+        public IndexModel(ApplicationDbContext applicationDbContext)
         {
-            _staffLocations = staffLocations;
-            _db = db;
+            _applicationDbContext = applicationDbContext;
         }
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             return Page();
         }
 
@@ -36,16 +34,21 @@ namespace DineBook.Web.Pages.Staff.Menu.Options
             if (request == null)
                 return BadRequest();
 
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
-                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()));
+                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()), true);
 
             var restaurantId = Workspace.Restaurant.Id;
             var locationId = Workspace.Current.Id;
 
-            IQueryable<dynamic> rows = _db.MenuModifierOptions.AsNoTracking().Where(o => o.MenuModifierGroup.MenuItem.LocationId == locationId && o.MenuModifierGroup.MenuItem.Location.RestaurantId == restaurantId).Select(o => new { id = o.Id, dish = o.MenuModifierGroup.MenuItem.Name, choice = o.MenuModifierGroup.Name, name = o.Name, extra = o.Price.Amount });
-            var response = await DataTablesPageAsync(rows, request, "dish,choice,name", ct);
-            return new DataTablesJsonResult(response);
+            IQueryable<dynamic> query = _applicationDbContext.MenuModifierOptions.AsNoTracking().Where(o => o.MenuModifierGroup.MenuItem.LocationId == locationId && o.MenuModifierGroup.MenuItem.Location.RestaurantId == restaurantId).Select(o => new { id = o.Id, dish = o.MenuModifierGroup.MenuItem.Name, choice = o.MenuModifierGroup.Name, name = o.Name, extra = o.Price.Amount });
+
+            var totalRecords = await query.CountAsync(ct);
+            query = query.ApplySorting(request).ApplySearch(request, "dish,choice,name");
+            var totalRecordsFiltered = await query.CountAsync(ct);
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
     }
 }

@@ -1,4 +1,5 @@
 using DineBook.Application.Services.Interface;
+using DineBook.Infrastructure.Database;
 using DineBook.Common.DataTables.Core;
 using DineBook.Common.DataTables.Implementation;
 using DineBook.Common.Extensions;
@@ -23,8 +24,8 @@ namespace DineBook.Web.Pages.Staff
         public StaffWorkspace Workspace { get; protected set; }
 
         // The account's own location. Staff and managers work at one location, so no location is passed.
-        protected async Task LoadWorkspaceAsync(IStaffLocationService staffLocations, CancellationToken ct) =>
-            Workspace = await staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+        protected async Task LoadWorkspaceAsync(ApplicationDbContext db, CancellationToken ct) =>
+            Workspace = await FindWorkspaceAsync(db, ct);
 
         // The location on the sign-in claim. Every save uses this id as the foreign key, never a value the browser sent.
         protected long SignedInLocationId() =>
@@ -48,11 +49,11 @@ namespace DineBook.Web.Pages.Staff
         }
 
         // Runs one change for the manager's restaurant. A rule that fails becomes a toast, then the page reloads.
-        protected async Task<IActionResult> RunAsync(IStaffLocationService staffLocations, Func<StaffWorkspace, Task> action, string success, CancellationToken ct)
+        protected async Task<IActionResult> RunAsync(ApplicationDbContext db, Func<StaffWorkspace, Task> action, string success, CancellationToken ct)
         {
             try
             {
-                var workspace = await staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
+                var workspace = await FindWorkspaceAsync(db, ct)
                     ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
 
                 await action(workspace);
@@ -68,11 +69,11 @@ namespace DineBook.Web.Pages.Staff
 
         // Runs one change that a page script calls with fetch. It answers with JSON, not a redirect,
         // so a rule that fails (DomainException) is shown in the popup or on the page. Used by the Tables pages.
-        protected async Task<IActionResult> RunJsonAsync(IStaffLocationService staffLocations, Func<StaffWorkspace, Task> action, string success, CancellationToken ct)
+        protected async Task<IActionResult> RunJsonAsync(ApplicationDbContext db, Func<StaffWorkspace, Task> action, string success, CancellationToken ct)
         {
             try
             {
-                var workspace = await staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
+                var workspace = await FindWorkspaceAsync(db, ct)
                     ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
 
                 await action(workspace);
@@ -84,18 +85,6 @@ namespace DineBook.Web.Pages.Staff
             }
         }
 
-        // Phoenix's server-side steps for one DataTables request: sort, search, count, page.
-        // The page builds the query from its own DbContext; this only applies the DataTables request to it.
-        protected static async Task<DataTablesResponse> DataTablesPageAsync(IQueryable<dynamic> rows, IDataTablesRequest request, string searchableProperties, CancellationToken ct)
-        {
-            var totalRecords = await rows.CountAsync(ct);
-
-            var query = rows.ApplySorting(request).ApplySearch(request, searchableProperties);
-            var totalRecordsFiltered = await query.CountAsync(ct);
-
-            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
-            return new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords);
-        }
 
         // The first field error of a popup form, as JSON, for the same script.
         protected JsonResult InvalidFormResult()

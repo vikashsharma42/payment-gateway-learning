@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
@@ -5,6 +7,7 @@ using DineBook.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -17,21 +20,14 @@ namespace DineBook.Web.Pages
     public class DashboardModel : AppPageModel
     {
         public sealed record BookingDay(DateTime Day, int Count);
-
-        private readonly IStaffLocationService _staffLocations;
-        private readonly IStaffWorkService _work;
-        private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
         private readonly IReservationService _reservations;
 
         public DashboardModel(
-            IStaffLocationService staffLocations,
-            IStaffWorkService work,
-            IRestaurantAdminService admin,
+            ApplicationDbContext applicationDbContext,
             IReservationService reservations)
         {
-            _staffLocations = staffLocations;
-            _work = work;
-            _admin = admin;
+            _applicationDbContext = applicationDbContext;
             _reservations = reservations;
         }
 
@@ -49,17 +45,12 @@ namespace DineBook.Web.Pages
 
         public int DishCount { get; private set; }
 
-        // Bookings per day at this location, last 7 days, oldest first (Bookings per day chart)
-        public IReadOnlyList<BookingDay> BookingsLastWeek { get; private set; } = Array.Empty<BookingDay>();
-
-        public OrderChart Chart { get; private set; } = new(OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData);
-
         public async Task<IActionResult> OnGetAsync(string slug, string locationSlug, CancellationToken ct)
         {
             if (!User.IsInRole(nameof(UserRole.Staff)) && !User.IsInRole(nameof(UserRole.Manager)))
                 return RedirectToPage("/Restaurants/Location", new { slug, locationSlug });
 
-            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct);
+            Workspace = await FindWorkspaceAsync(_applicationDbContext, ct);
 
             // No restaurant or no open location assigned: the page explains that
             if (Workspace is null)
@@ -83,35 +74,79 @@ namespace DineBook.Web.Pages
             var locationId = Workspace.Current.Id;
             var today = _reservations.LocalNow().Date;
 
-            var bookings = await _work.GetReservationsAsync(restaurantId, locationId, today, ct);
-            TodayBookingCount = bookings.Count(b => b.StartsAt.Date == today);
+            var tableIds = _applicationDbContext.Tables.IgnoreQueryFilters().Where(t => t.LocationId == locationId).Select(t => t.Id);
 
-            var orders = await _work.GetOrdersAsync(restaurantId, locationId, ct);
-            PlacedOrderCount = orders.Count(o => o.Status == OrderStatus.Placed);
+            TodayBookingCount = await _applicationDbContext.Reservations.AsNoTracking().IgnoreQueryFilters()
+                .CountAsync(r => r.RestaurantId == restaurantId && tableIds.Contains(r.TableId) && r.StartsAt >= today && r.StartsAt < today.AddDays(1), ct);
+
+            PlacedOrderCount = await _applicationDbContext.Orders.AsNoTracking().IgnoreQueryFilters()
+                .CountAsync(o => o.RestaurantId == restaurantId && tableIds.Contains(o.Reservation.TableId) && o.Status == OrderStatus.Placed, ct);
 
             var tables = Workspace.Restaurant.Tables.Where(t => t.LocationId == locationId).ToList();
             TableCount = tables.Count;
             SeatCount = tables.Sum(t => t.Capacity);
 
             if (IsManager)
-                DishCount = (await _admin.GetMenuAsync(restaurantId, locationId, ct)).Count;
-
-            var now = _reservations.LocalNow();
-            var times = await _work.GetOrderTimesAsync(restaurantId, locationId, OrderChartBuilder.Since(now), ct);
-            Chart = OrderChartBuilder.Build(times, now);
-
-            var weekStart = today.AddDays(-6);
-            var starts = await _work.GetBookingStartTimesAsync(restaurantId, locationId, weekStart, today.AddDays(1), ct);
-            var countsByDay = starts.GroupBy(s => s.Date).ToDictionary(g => g.Key, g => g.Count());
-            BookingsLastWeek = Enumerable.Range(0, 7)
-                .Select(i =>
-                {
-                    var day = weekStart.AddDays(i);
-                    return new BookingDay(day, countsByDay.TryGetValue(day, out var count) ? count : 0);
-                })
-                .ToList();
+                DishCount = await _applicationDbContext.MenuItems.AsNoTracking().CountAsync(m => m.Location.RestaurantId == restaurantId && m.LocationId == locationId, ct);
 
             return Page();
+        }
+
+        // Charts (AJAX, called by wwwroot/js/staff/dashboard.js). Each returns JSON: labels and values.
+
+        // Bookings per day at this location, last 7 days, oldest first
+        public async Task<IActionResult> OnPostBookingsChartAsync(CancellationToken ct)
+        {
+            var workspace = await FindWorkspaceAsync(_applicationDbContext, ct);
+            if (workspace is null)
+                return new JsonResult(new { labels = Array.Empty<string>(), values = Array.Empty<int>(), total = 0 });
+
+            var today = _reservations.LocalNow().Date;
+            var weekStart = today.AddDays(-6);
+            var chartTableIds = _applicationDbContext.Tables.IgnoreQueryFilters().Where(t => t.LocationId == workspace.Current.Id).Select(t => t.Id);
+            var starts = await _applicationDbContext.Reservations.AsNoTracking().IgnoreQueryFilters()
+                .Where(r => r.RestaurantId == workspace.Restaurant.Id && chartTableIds.Contains(r.TableId)
+                    && r.StartsAt >= weekStart && r.StartsAt < today.AddDays(1)
+                    && r.Status != ReservationStatus.Cancelled && r.Status != ReservationStatus.PendingPayment)
+                .Select(r => r.StartsAt)
+                .ToListAsync(ct);
+            var countsByDay = starts.GroupBy(s => s.Date).ToDictionary(g => g.Key, g => g.Count());
+
+            var days = Enumerable.Range(0, 7).Select(i => weekStart.AddDays(i)).ToList();
+            var values = days.Select(day => countsByDay.TryGetValue(day, out var count) ? count : 0).ToArray();
+
+            return new JsonResult(new
+            {
+                labels = days.Select(day => day.ToString("dd MMM", CultureInfo.InvariantCulture)).ToArray(),
+                values,
+                total = values.Sum()
+            });
+        }
+
+        // Orders placed at this location for one period: day, week, month or year
+        public async Task<IActionResult> OnPostOrdersChartAsync(string period, CancellationToken ct)
+        {
+            var workspace = await FindWorkspaceAsync(_applicationDbContext, ct);
+            if (workspace is null)
+                return new JsonResult(new { labels = Array.Empty<string>(), values = Array.Empty<int>() });
+
+            var now = _reservations.LocalNow();
+            var since = OrderChartBuilder.Since(now);
+            var orderTableIds = _applicationDbContext.Tables.IgnoreQueryFilters().Where(t => t.LocationId == workspace.Current.Id).Select(t => t.Id);
+            var times = await _applicationDbContext.Orders.AsNoTracking().IgnoreQueryFilters()
+                .Where(o => o.RestaurantId == workspace.Restaurant.Id && o.CreatedDateTime >= since && orderTableIds.Contains(o.Reservation.TableId))
+                .Select(o => o.CreatedDateTime)
+                .ToListAsync(ct);
+            var chart = OrderChartBuilder.Build(times, now);
+
+            var series = period switch
+            {
+                "week" => chart.Week,
+                "month" => chart.Month,
+                "year" => chart.Year,
+                _ => chart.Day
+            };
+            return new JsonResult(new { labels = series.Labels, values = series.Values });
         }
     }
 }

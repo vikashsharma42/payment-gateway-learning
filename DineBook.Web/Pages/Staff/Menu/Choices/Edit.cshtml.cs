@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -10,12 +12,12 @@ namespace DineBook.Web.Pages.Staff.Menu.Choices
     // Edit choice popup: name and how many can be picked
     public class EditModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public EditModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public EditModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -39,11 +41,11 @@ namespace DineBook.Web.Pages.Staff.Menu.Choices
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
-            var group = (await _admin.GetMenuTablesAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct)).ModifierGroups.FirstOrDefault(g => g.Id == id);
+            var group = (await _applicationDbContext.MenuModifierGroups.AsNoTracking().Include(g => g.MenuItem).Where(g => g.MenuItem.Location.RestaurantId == Workspace.Restaurant.Id && g.MenuItem.LocationId == Workspace.Current.Id).OrderBy(g => g.MenuItem.Name).ThenBy(g => g.Name).ToListAsync(ct)).FirstOrDefault(g => g.Id == id);
             if (group is null)
                 return NotFound();
 
@@ -60,7 +62,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Choices
             var name = (Input.Name ?? string.Empty).Trim();
             var min = Input.MinSelect;
             var max = Input.MaxSelect;
-            return RunJsonAsync(_staffLocations, ws =>
+            return RunJsonAsync(_applicationDbContext, ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);

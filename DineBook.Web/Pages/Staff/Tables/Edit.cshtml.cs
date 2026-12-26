@@ -1,3 +1,4 @@
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -10,12 +11,12 @@ namespace DineBook.Web.Pages.Staff.Tables
     // Edit table popup. Saves the label and seats in one service call. Private dining is set on the Tables page.
     public class EditModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public EditModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public EditModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -38,7 +39,7 @@ namespace DineBook.Web.Pages.Staff.Tables
 
         public async Task<IActionResult> OnGetAsync(long tableId, CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
@@ -63,7 +64,7 @@ namespace DineBook.Web.Pages.Staff.Tables
                 return Task.FromResult<IActionResult>(InvalidFormResult());
 
             var label = (Input.Label ?? string.Empty).Trim();
-            return RunJsonAsync(_staffLocations,
+            return RunJsonAsync(_applicationDbContext,
                 async ws =>
                 {
                     RequireAssignedLocation(ws, Input.LocationId);

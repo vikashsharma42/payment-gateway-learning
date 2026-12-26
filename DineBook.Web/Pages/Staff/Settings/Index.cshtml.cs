@@ -18,20 +18,18 @@ namespace DineBook.Web.Pages.Staff.Settings
     // The two tables load through server-side DataTables, queried here from the DbContext.
     public class BookingSettingsModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
-        private readonly ApplicationDbContext _db;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public BookingSettingsModel(IStaffLocationService staffLocations, ApplicationDbContext db)
+        public BookingSettingsModel(ApplicationDbContext applicationDbContext)
         {
-            _staffLocations = staffLocations;
-            _db = db;
+            _applicationDbContext = applicationDbContext;
         }
 
         public LocationBookingPolicy CurrentPolicy { get; private set; }
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is not null)
                 CurrentPolicy = Workspace.Current.TryGetBookingPolicy();
 
@@ -44,14 +42,14 @@ namespace DineBook.Web.Pages.Staff.Settings
             if (request == null)
                 return BadRequest();
 
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
-                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()));
+                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()), true);
 
             var restaurantId = Workspace.Restaurant.Id;
             var locationId = Workspace.Current.Id;
 
-            IQueryable<dynamic> rows = _db.Set<LocationDepositRule>().AsNoTracking()
+            IQueryable<dynamic> query = _applicationDbContext.Set<LocationDepositRule>().AsNoTracking()
                 .Where(r => r.LocationSetting.Location.RestaurantId == restaurantId && r.LocationSetting.LocationId == locationId)
                 .Select(r => new
                 {
@@ -63,7 +61,12 @@ namespace DineBook.Web.Pages.Staff.Settings
                     advancePercent = r.AdvancePercent,
                     cancellationPercent = r.CancellationPercent
                 });
-            return new DataTablesJsonResult(await DataTablesPageAsync(rows, request, "", ct));
+
+            var totalRecords = await query.CountAsync(ct);
+            var totalRecordsFiltered = totalRecords;
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
 
         // Server-side DataTables rows: table sizes
@@ -72,14 +75,14 @@ namespace DineBook.Web.Pages.Staff.Settings
             if (request == null)
                 return BadRequest();
 
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
-                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()));
+                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()), true);
 
             var restaurantId = Workspace.Restaurant.Id;
             var locationId = Workspace.Current.Id;
 
-            IQueryable<dynamic> rows = _db.Set<LocationTableSize>().AsNoTracking()
+            IQueryable<dynamic> query = _applicationDbContext.Set<LocationTableSize>().AsNoTracking()
                 .Where(s => s.LocationSetting.Location.RestaurantId == restaurantId && s.LocationSetting.LocationId == locationId)
                 .Select(s => new
                 {
@@ -87,7 +90,12 @@ namespace DineBook.Web.Pages.Staff.Settings
                     seats = s.Seats,
                     minimumFoodOrder = s.MinimumFoodOrder
                 });
-            return new DataTablesJsonResult(await DataTablesPageAsync(rows, request, "", ct));
+
+            var totalRecords = await query.CountAsync(ct);
+            var totalRecordsFiltered = totalRecords;
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
     }
 }

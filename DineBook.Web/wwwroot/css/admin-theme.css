@@ -1147,7 +1147,7 @@ body.ops-shell.admin-shell > #shell-root {
 }
 
 /* ---------- Manager and staff pages (operations shell): one consistent, compact density ----------
-   Covers the page-level classes in mgr-v2, ops-v2, manager-dashboard-v2 and staff-v2. */
+   Covers the page-level classes of the manager and staff pages. */
 body.ops-shell .workspace-main {
     padding: 0.9rem clamp(0.75rem, 2vw, 1.25rem) 1.25rem;
 }

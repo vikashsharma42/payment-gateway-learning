@@ -1,3 +1,4 @@
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using System.Linq;
 using System.Text.Json;
@@ -12,12 +13,12 @@ namespace DineBook.Web.Pages.Staff.Settings
     // Edit form for one location's booking settings. A successful save returns to Booking settings.
     public class BookingSettingsEditModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public BookingSettingsEditModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public BookingSettingsEditModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -43,7 +44,7 @@ namespace DineBook.Web.Pages.Staff.Settings
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is not null)
                 CurrentPolicy = Workspace.Current.TryGetBookingPolicy();
 
@@ -71,7 +72,7 @@ namespace DineBook.Web.Pages.Staff.Settings
             CancellationToken ct)
         {
             locationId = SignedInLocationId();
-            var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
+            var workspace = await FindWorkspaceAsync(_applicationDbContext, ct)
                 ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
             RequireAssignedLocation(workspace, locationId);
 

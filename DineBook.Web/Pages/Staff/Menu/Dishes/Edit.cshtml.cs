@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -10,12 +12,12 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
     // Edit dish popup: name, description, price and photo
     public class EditModel : ManagerPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
         private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public EditModel(IStaffLocationService staffLocations, IRestaurantAdminService admin)
+        public EditModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
             _admin = admin;
         }
 
@@ -42,11 +44,11 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
-            await LoadWorkspaceAsync(_staffLocations, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
             if (Workspace is null)
                 return NotFound();
 
-            var item = (await _admin.GetMenuAsync(Workspace.Restaurant.Id, Workspace.Current.Id, ct)).FirstOrDefault(i => i.Id == id);
+            var item = (await _applicationDbContext.MenuItems.AsNoTracking().Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id).OrderBy(m => m.MenuCategoryId == null).ThenBy(m => m.MenuCategory.Name).ThenBy(m => m.Name).ToListAsync(ct)).FirstOrDefault(i => i.Id == id);
             if (item is null)
                 return NotFound();
 
@@ -71,7 +73,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
             var description = (Input.Description ?? string.Empty).Trim();
             var price = Input.Price;
             var imageUrl = (Input.ImageUrl ?? string.Empty).Trim();
-            return RunJsonAsync(_staffLocations, async ws =>
+            return RunJsonAsync(_applicationDbContext, async ws =>
             {
                 var locationId = SignedInLocationId();
                 RequireAssignedLocation(ws, locationId);
