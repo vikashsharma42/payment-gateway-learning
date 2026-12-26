@@ -49,6 +49,10 @@
     <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/chrome.css" asp-append-version="true" />
+    @if (isOpsShell)
+    {
+        <link rel="stylesheet" href="~/lib/datatables/datatables.bundle.css" asp-append-version="true" />
+    }
     @if (isAdminShell || isManagerShell)
     {
         <link rel="stylesheet" href="~/css/admin-theme.css" asp-append-version="true" />
@@ -256,6 +260,12 @@
         <script src="~/lib/amcharts/xy.js" asp-append-version="true" defer></script>
         <script src="~/lib/amcharts/animated.js" asp-append-version="true" defer></script>
         <script src="~/js/admin-charts.js" asp-append-version="true" defer></script>
+    }
+    @* jQuery 3.4.1 and the Phoenix DataTables bundle for the operations pages. Not deferred: the page scripts below use them at once. *@
+    @if (isOpsShell)
+    {
+        <script src="~/lib/jquery/jquery.min.js" asp-append-version="true"></script>
+        <script src="~/lib/datatables/datatables.bundle.js" asp-append-version="true"></script>
     }
     @if (shellNav)
     {

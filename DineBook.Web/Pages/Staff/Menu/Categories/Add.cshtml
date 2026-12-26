@@ -1,0 +1,23 @@
+@page "/{slug}/{locationSlug}/Staff/Menu/Categories/manage/categories/add"
+@model AddModel
+@{
+    // Popup content, loaded into the page's modal by the page script. No layout.
+    Layout = null;
+}
+<form method="post" class="modal-content" asp-page="/Staff/Menu/Categories/Add" data-ajax-form hx-boost="false">
+    <div class="modal-header">
+        <h2 class="modal-title h5">Add category</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <div class="alert alert-danger d-none" role="alert" data-form-error></div>
+        <div class="mb-3">
+            <label class="form-label" for="Input_Name">Name</label>
+            <input id="Input_Name" asp-for="Input.Name" class="form-control" placeholder="e.g. Starters" maxlength="50" required />
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-brand">Save category</button>
+    </div>
+</form>

@@ -1,3 +1,4 @@
+using DineBook.Common.DataTables.Implementation;
 using DineBook.Application.Configuration;
 using DineBook.Application.DependencyInjection;
 using DineBook.Application.Security;
@@ -54,6 +55,8 @@ namespace DineBook.Web
             services.AddHostedService<RefundRetryService>();
             services.AddHostedService<PaymentReconcileService>();
             services.AddHostedService<ReservationHoldExpiryService>();
+            services.AddDataTables();
+
             services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
@@ -154,14 +157,15 @@ namespace DineBook.Web
                         var current = long.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId)
                             ? await db.ApplicationUsers.AsNoTracking()
                                 .Where(u => u.Id == userId)
-                                .Select(u => new { IsActive = u.Status == DineBook.Domain.Enums.Status.Active, Role = u.Roles.Select(r => r.Role).FirstOrDefault(), u.RestaurantId })
+                                .Select(u => new { IsActive = u.Status == DineBook.Domain.Enums.Status.Active, Role = u.Roles.Select(r => r.Role).FirstOrDefault(), u.RestaurantId, LocationId = u.Roles.Select(r => r.LocationId).FirstOrDefault() })
                                 .FirstOrDefaultAsync(context.HttpContext.RequestAborted)
                             : null;
 
                         var stillValid = current is not null
                             && current.IsActive
                             && principal.FindFirstValue(ClaimTypes.Role) == current.Role.ToString()
-                            && principal.FindFirstValue(UserClaimsFactory.RestaurantIdClaim) == current.RestaurantId?.ToString(CultureInfo.InvariantCulture);
+                            && principal.FindFirstValue(UserClaimsFactory.RestaurantIdClaim) == current.RestaurantId?.ToString(CultureInfo.InvariantCulture)
+                            && principal.FindFirstValue(UserClaimsFactory.LocationIdClaim) == current.LocationId?.ToString(CultureInfo.InvariantCulture);
 
                         if (!stillValid)
                         {

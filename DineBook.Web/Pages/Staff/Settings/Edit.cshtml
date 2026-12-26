@@ -25,7 +25,7 @@ else
         <p class="mgr-kicker">Manager · Setup</p>
         <h1 class="mgr-title">Edit booking settings at @Model.Workspace.Current.Name</h1>
         <p class="mgr-sub">These limits apply to this location only. Save to return to Booking settings.</p>
-        <p class="mt-2 mb-0"><a class="small" asp-page="/Staff/BookingSettings" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to booking settings</a></p>
+        <p class="mt-2 mb-0"><a class="small" asp-page="/Staff/Settings/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to booking settings</a></p>
     </header>
 
     <form method="post" asp-page-handler="Settings" id="booking-settings-form" data-submit-once>
@@ -83,27 +83,7 @@ else
                             <th scope="col"><span class="visually-hidden">Remove</span></th>
                         </tr>
                     </thead>
-                    <tbody id="rule-rows">
-                        @if (Model.CurrentPolicy is not null)
-                        {
-                            foreach (var rule in Model.CurrentPolicy.DepositRules)
-                            {
-                                <tr>
-                                    <td>
-                                        <select class="form-select form-select-sm" data-field="kind" aria-label="Booking type">
-                                            <option value="Standard" selected="@(rule.Kind == ReservationKind.Standard)">Standard</option>
-                                            <option value="FamilyParty" selected="@(rule.Kind == ReservationKind.FamilyParty)">Family party</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" min="1" class="form-control form-control-sm" data-field="from" aria-label="From guests" value="@rule.MinGuests" required /></td>
-                                    <td><input type="number" min="1" class="form-control form-control-sm" data-field="to" aria-label="To guests" value="@rule.MaxGuests" required /></td>
-                                    <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="base" aria-label="Base amount in rupees" value="@rule.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)" required /></td>
-                                    <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="advance" aria-label="Advance percent" value="@rule.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)" required /></td>
-                                    <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="cancel" aria-label="Cancellation percent" value="@rule.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)" required /></td>
-                                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
-                                </tr>
-                            }
-                        }
+                    <tbody id="rule-rows" data-rows="@Model.DepositRulesJson">
                         @if (!(Model.CurrentPolicy?.DepositRules.Any() ?? false))
                         {
                             <tr data-empty>
@@ -147,18 +127,7 @@ else
                             <th scope="col"><span class="visually-hidden">Remove</span></th>
                         </tr>
                     </thead>
-                    <tbody id="size-rows">
-                        @if (Model.CurrentPolicy is not null)
-                        {
-                            foreach (var size in Model.CurrentPolicy.TableSizes)
-                            {
-                                <tr>
-                                    <td><input type="number" min="1" class="form-control form-control-sm" data-field="seats" aria-label="Seats" value="@size.Seats" required /></td>
-                                    <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="minimum" aria-label="Minimum food order in rupees" value="@size.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)" required /></td>
-                                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
-                                </tr>
-                            }
-                        }
+                    <tbody id="size-rows" data-rows="@Model.TableSizesJson">
                         @if (!(Model.CurrentPolicy?.TableSizes.Any() ?? false))
                         {
                             <tr data-empty>

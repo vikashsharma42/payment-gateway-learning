@@ -4,6 +4,32 @@
 (function () {
     "use strict";
 
+
+    // The saved rows come from the data-rows attribute (JSON written by the page), not from a loop in the markup.
+    function readRows(bodyId) {
+        var body = document.getElementById(bodyId);
+        try { return body ? JSON.parse(body.getAttribute("data-rows") || "[]") : []; } catch (e) { return []; }
+    }
+
+    function fillRows(templateId, bodyId, keys) {
+        var template = document.getElementById(templateId);
+        var body = document.getElementById(bodyId);
+        var items = readRows(bodyId);
+        if (!template || !body || !items.length) return;
+        Array.prototype.forEach.call(body.querySelectorAll("[data-empty]"), function (row) { row.remove(); });
+        for (var i = 0; i < items.length; i++) {
+            var row = template.content.cloneNode(true);
+            for (var k = 0; k < keys.length; k++) {
+                var el = row.querySelector('[data-field="' + keys[k] + '"]');
+                if (el) el.value = items[i][keys[k]];
+            }
+            body.appendChild(row);
+        }
+    }
+
+    fillRows("rule-template", "rule-rows", ["kind", "from", "to", "base", "advance", "cancel"]);
+    fillRows("size-template", "size-rows", ["seats", "minimum"]);
+
     var form = document.getElementById("booking-settings-form");
     if (!form) return;
 

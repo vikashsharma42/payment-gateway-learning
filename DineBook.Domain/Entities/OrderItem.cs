@@ -1,9 +1,9 @@
 using DineBook.Domain.Abstractions;
-using System.Collections.Generic;
-using System.Linq;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace DineBook.Domain.Entities
 {
@@ -71,8 +71,7 @@ namespace DineBook.Domain.Entities
         }
 
         // Records what the customer ordered, checking the dish, size and choices against the menu at this moment
-        public void TakeSnapshot(MenuItem menuItem, MenuItemVariant variant, IReadOnlyList<MenuModifierOption> options,
-            DateTime nowLocal, string specialInstructions)
+        public void TakeSnapshot(MenuItem menuItem, MenuItemVariant variant, IReadOnlyList<MenuModifierOption> options, DateTime nowLocal, string specialInstructions)
         {
             DomainValidation<MenuItem>.Ensure(menuItem).IsNotNull();
             DomainValidation<bool>.Ensure(!HasSnapshot).IsTrue("This order line already has its snapshot.");
@@ -86,13 +85,15 @@ namespace DineBook.Domain.Entities
             CategoryNameSnapshot = menuItem.MenuCategory?.Name;
             ImageUrlSnapshot = menuItem.ImageUrl;
             VariantNameSnapshot = variant?.Name;
-            UnitPrice = variant?.Price ?? menuItem.Price;
+            // A copy: the menu item's own Money instance must not be tracked a second time as this line's owned price
+            var price = variant?.Price ?? menuItem.Price;
+            UnitPrice = new Money(price.Amount, price.Currency);
             SpecialInstructions = note.Length == 0 ? null : note;
 
             _selectedOptions.Clear();
             foreach (var option in options ?? Array.Empty<MenuModifierOption>())
             {
-                _selectedOptions.Add(new OrderItemOption(option.Name, option.Price));
+                _selectedOptions.Add(new OrderItemOption(option.Name, new Money(option.Price.Amount, option.Price.Currency)));
             }
         }
 

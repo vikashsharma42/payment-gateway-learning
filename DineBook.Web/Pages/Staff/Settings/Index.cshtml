@@ -38,7 +38,7 @@ else
                 <h2 id="settings-title" class="mgr-panel-title mb-1">Booking settings at @Model.Workspace.Current.Name</h2>
                 <p class="mgr-muted mb-0">These limits apply to this location only.</p>
             </div>
-            <a class="btn btn-brand" asp-page="/Staff/BookingSettingsEdit" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit settings</a>
+            <a class="btn btn-brand" asp-page="/Staff/Settings/Edit" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit settings</a>
         </div>
 
         @if (Model.CurrentPolicy is null)
@@ -59,58 +59,55 @@ else
                 <div><span class="mgr-muted small">Private room minimum food order</span><strong>₹@Model.CurrentPolicy.PrivateDiningMinimumFoodOrder.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
             </div>
 
+            <div id="settings-token" hidden>@Html.AntiForgeryToken()</div>
+
             <h3 class="mgr-settings-group-title mt-4">Deposit rules</h3>
-            @if (Model.CurrentPolicy.DepositRules.Any())
-            {
-                <div class="table-responsive">
-                    <table class="table mgr-rows-table align-middle mb-0">
-                        <thead>
-                            <tr><th scope="col">Booking type</th><th scope="col">Guests</th><th scope="col">Base amount (₹)</th><th scope="col">Advance %</th><th scope="col">Cancellation %</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var rule in Model.CurrentPolicy.DepositRules)
-                            {
-                                <tr>
-                                    <td>@(rule.Kind == ReservationKind.FamilyParty ? "Family party" : "Standard")</td>
-                                    <td>@rule.MinGuests to @rule.MaxGuests</td>
-                                    <td>@rule.BaseAmount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</td>
-                                    <td>@rule.AdvancePercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</td>
-                                    <td>@rule.CancellationPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
-            else
-            {
-                <p class="mgr-muted mb-0">No deposit rules. Bookings take no deposit until you add one.</p>
-            }
+            <div class="table-responsive">
+                <table id="depositRulesTable" class="table mgr-rows-table align-middle mb-0 w-100" data-source="@(Url.Page("/Staff/Settings/Index", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] }) + "?handler=RulesData")">
+                    <thead><tr><th scope="col">Booking type</th><th scope="col">Guests</th><th scope="col">Base amount (₹)</th><th scope="col">Advance %</th><th scope="col">Cancellation %</th></tr></thead>
+                </table>
+            </div>
 
             <h3 class="mgr-settings-group-title mt-4">Table sizes</h3>
-            @if (Model.CurrentPolicy.TableSizes.Any())
-            {
-                <div class="table-responsive">
-                    <table class="table mgr-rows-table align-middle mb-0">
-                        <thead>
-                            <tr><th scope="col">Seats</th><th scope="col">Minimum food order (₹)</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var size in Model.CurrentPolicy.TableSizes)
-                            {
-                                <tr>
-                                    <td>@size.Seats</td>
-                                    <td>@size.MinimumFoodOrder.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
-            else
-            {
-                <p class="mgr-muted mb-0">No table sizes yet. Add the seat counts your standard tables use, with their minimum food order.</p>
-            }
+            <div class="table-responsive">
+                <table id="tableSizesTable" class="table mgr-rows-table align-middle mb-0 w-100" data-source="@(Url.Page("/Staff/Settings/Index", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] }) + "?handler=SizesData")">
+                    <thead><tr><th scope="col">Seats</th><th scope="col">Minimum food order (₹)</th></tr></thead>
+                </table>
+            </div>
         }
     </section>
+}
+
+@section Scripts {
+    <script>
+        // @ts-nocheck: jQuery is a page global from the layout.
+        // Booking settings summary: two read-only tables, server-side DataTables (sorted, searched and paged on the server).
+        (function ($) {
+            $('#depositRulesTable').dataTable({
+                serverSide: true,
+                processing: true,
+                ajax: { url: $('#depositRulesTable').data('source'), type: 'POST', headers: { RequestVerificationToken: $('#settings-token input').val() } },
+                columns: [
+                    { data: 'kind', orderable: false, render: function (d) { return String(d == null ? '' : d); } },
+                    { data: 'minGuests', orderable: false, render: function (d, t, row) { return row.minGuests + ' to ' + row.maxGuests; } },
+                    { data: 'baseAmount', orderable: false, className: 'text-end', render: function (d) { return '₹ ' + Number(d).toFixed(2); } },
+                    { data: 'advancePercent', orderable: false, className: 'text-end', render: function (d) { return Number(d) + '%'; } },
+                    { data: 'cancellationPercent', orderable: false, className: 'text-end', render: function (d) { return Number(d) + '%'; } }
+                ],
+                paging: false, searching: false, info: false, ordering: false,
+                language: { emptyTable: 'No deposit rules. Bookings take no deposit until you add one.' }
+            });
+            $('#tableSizesTable').dataTable({
+                serverSide: true,
+                processing: true,
+                ajax: { url: $('#tableSizesTable').data('source'), type: 'POST', headers: { RequestVerificationToken: $('#settings-token input').val() } },
+                columns: [
+                    { data: 'seats', orderable: false },
+                    { data: 'minimumFoodOrder', orderable: false, className: 'text-end', render: function (d) { return '₹ ' + Number(d).toFixed(2); } }
+                ],
+                paging: false, searching: false, info: false, ordering: false,
+                language: { emptyTable: 'No table sizes yet. Add the seat counts your standard tables use, with their minimum food order.' }
+            });
+        })(jQuery);
+    </script>
 }

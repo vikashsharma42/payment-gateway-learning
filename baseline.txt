@@ -390,3 +390,30 @@ Task 18: booking settings edit moved from a popup to a page (Pages/Staff/Booking
         Built: No (no .NET SDK in the agent environment; after 19:00 IST). Verified by code reading only.
 Task 19: staff and manager page addresses moved under the location: /{slug}/{locationSlug}/Staff/<Page>/... (seven Pages/Staff @page directives).
         Built: No (no .NET SDK in the agent environment; after 19:00 IST). Verified by code reading only.
+
+Task 20: Staff Tables and Settings moved into folders (Pages/Staff/Tables, Pages/Staff/Settings); Tables popups are Layout=null pages posted with script (JSON); docs/designing.md added. Menu not converted.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check of the Tables page script.
+
+Task 21: menu split into folders per table (Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}); sign-in location claim location_id used as the save foreign key; staff-popup.js shared script.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading and node --check.
+
+Task 22: menu code-behind uses constructor injection (no base-class services); MenuChecks static helpers; agents.md Dependency injection rule.
+        Built: No (no .NET SDK in the agent environment). Verified by code reading.
+
+Task 23: menu popup script moved into each menu Index page (Phoenix pattern); shared staff-popup.js and _StaffPopupFrame moved into Pages/Staff/Menu and archive.
+        Built: No (no .NET SDK in the agent environment). Verified with node --check.
+
+Task 24: menu lists on DataTables (Phoenix jQuery 3.4.1 and DataTables bundle), IndexData JSON handlers, modal popups with asp-items dropdowns, no foreach; agents.md Lists rule.
+        Built: No (no .NET SDK in the agent environment). Verified with node --check.
+
+Task 25: Tables index on DataTables; Settings summary on DataTables; Settings Edit rows from JSON via booking-settings.js; sidebar loop removed; toasts for menu and tables.
+        Built: No (no .NET SDK in the agent environment). Verified with node --check.
+
+Task 26: fixed Visual Studio build errors: CA1305 invariant culture, DayChoices array (CA1002), Settings JSON type (CS0173), SignedInLocationId method (CA1065), @ts-nocheck on page scripts.
+        Built: No (no .NET SDK in the agent environment). Fixed from the VS error list.
+
+Task 27: server-side DataTables for menu and settings lists via IStaffListService; DataTables helpers copied into DineBook.Common (step 1); AddDataTables registered; pages do not query the DB.
+        Built: No (no .NET SDK). Verified: page scripts pass node --check; no DB access in staff page code except Tables and Dishes Add (in-memory filters).
+
+Task 28: staff list queries back in page handlers (Phoenix structure); API controller and list service removed; step-1 DataTables helpers and user upload fixes merged.
+        Built: No (no .NET SDK). Verified: script endpoints match handlers; page scripts pass node --check.

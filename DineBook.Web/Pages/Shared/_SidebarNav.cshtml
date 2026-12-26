@@ -1,4 +1,4 @@
-﻿@{
+@{
     // The sidebar for staff, managers and admins. Each role sees only its own links.
     // Access itself is enforced by the folder policies in Startup and by each page.
     var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
@@ -52,21 +52,28 @@
                     {
                         <div class="nav-group">
                             <div class="nav-group-label">Restaurant</div>
-                            <a class="@Cls(IsActive("/Staff/Tables"))" aria-current="@Current(IsActive("/Staff/Tables"))" asp-page="/Staff/Tables" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
-                            <a class="@Cls(IsActive("/Staff/BookingSettings"))" aria-current="@Current(IsActive("/Staff/BookingSettings"))" asp-page="/Staff/BookingSettings" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("rupee")<span class="side-label">Booking settings</span></a>
+                            <a class="@Cls(IsActive("/Staff/Tables/Index", "/Staff/Tables/"))" aria-current="@Current(IsActive("/Staff/Tables/Index", "/Staff/Tables/"))" asp-page="/Staff/Tables/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("tables")<span class="side-label">Tables</span></a>
+                            <a class="@Cls(IsActive("/Staff/Settings/Index", "/Staff/Settings/"))" aria-current="@Current(IsActive("/Staff/Settings/Index", "/Staff/Settings/"))" asp-page="/Staff/Settings/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">@Icons.Svg("rupee")<span class="side-label">Booking settings</span></a>
                             @{
-                                var menuOpen = IsActive("/Staff/Menu");
-                                var menuView = ViewContext.HttpContext.Request.Query["view"].ToString();
-                                var subs = new (string View, string Label)[] { ("dishes", "Dishes"), ("categories", "Categories"), ("sizes", "Sizes"), ("choices", "Choices"), ("times", "Ordering times") };
+                                var menuOpen = IsActive("/Staff/Menu/Index", "/Staff/Menu/");
                             }
                             <details class="side-group"@(menuOpen ? " open" : "")>
                                 <summary class="@Cls(menuOpen)" aria-current="@Current(menuOpen)">@Icons.Svg("menu")<span class="side-label">Menu</span><span class="side-chevron" aria-hidden="true">&#9662;</span></summary>
                                 <div class="side-sub">
-                                    @foreach (var sub in subs)
-                                    {
-                                        var subActive = menuOpen && (string.IsNullOrEmpty(menuView) ? sub.View == "dishes" : menuView == sub.View);
-                                        <a class="side-sub-link@(subActive ? " is-active" : "")" aria-current="@Current(subActive)" asp-page="/Staff/Menu" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation" asp-route-view="@(sub.View == "dishes" ? null : sub.View)">@sub.Label</a>
-                                    }
+                                    @{ var sub1 = IsActive("/Staff/Menu/Menus", "/Staff/Menu/Menus/"); }
+                                    <a class="side-sub-link@(sub1 ? " is-active" : "")" aria-current="@Current(sub1)" asp-page="/Staff/Menu/Menus/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Menus</a>
+                                    @{ var sub2 = IsActive("/Staff/Menu/Categories", "/Staff/Menu/Categories/"); }
+                                    <a class="side-sub-link@(sub2 ? " is-active" : "")" aria-current="@Current(sub2)" asp-page="/Staff/Menu/Categories/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Categories</a>
+                                    @{ var sub3 = IsActive("/Staff/Menu/Dishes", "/Staff/Menu/Dishes/"); }
+                                    <a class="side-sub-link@(sub3 ? " is-active" : "")" aria-current="@Current(sub3)" asp-page="/Staff/Menu/Dishes/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Dishes</a>
+                                    @{ var sub4 = IsActive("/Staff/Menu/Sizes", "/Staff/Menu/Sizes/"); }
+                                    <a class="side-sub-link@(sub4 ? " is-active" : "")" aria-current="@Current(sub4)" asp-page="/Staff/Menu/Sizes/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Sizes</a>
+                                    @{ var sub5 = IsActive("/Staff/Menu/Choices", "/Staff/Menu/Choices/"); }
+                                    <a class="side-sub-link@(sub5 ? " is-active" : "")" aria-current="@Current(sub5)" asp-page="/Staff/Menu/Choices/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Choices</a>
+                                    @{ var sub6 = IsActive("/Staff/Menu/Options", "/Staff/Menu/Options/"); }
+                                    <a class="side-sub-link@(sub6 ? " is-active" : "")" aria-current="@Current(sub6)" asp-page="/Staff/Menu/Options/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Options</a>
+                                    @{ var sub7 = IsActive("/Staff/Menu/Times", "/Staff/Menu/Times/"); }
+                                    <a class="side-sub-link@(sub7 ? " is-active" : "")" aria-current="@Current(sub7)" asp-page="/Staff/Menu/Times/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Ordering times</a>
                                 </div>
                             </details>
                         </div>

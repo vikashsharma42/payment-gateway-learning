@@ -1,11 +1,13 @@
 using DineBook.Application.Services.Interface;
+using System.Linq;
+using System.Text.Json;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff
+namespace DineBook.Web.Pages.Staff.Settings
 {
     // Edit form for one location's booking settings. A successful save returns to Booking settings.
     public class BookingSettingsEditModel : ManagerPageModel
@@ -21,6 +23,23 @@ namespace DineBook.Web.Pages.Staff
 
         // The booking settings of the current location. Null until the manager saves them.
         public LocationBookingPolicy CurrentPolicy { get; private set; }
+
+        // The deposit rules and table sizes as JSON. The page script builds the editable rows from them.
+        public string DepositRulesJson => CurrentPolicy is null ? "[]" : JsonSerializer.Serialize(CurrentPolicy.DepositRules.Select(r => new
+        {
+            kind = r.Kind.ToString(),
+            from = r.MinGuests,
+            to = r.MaxGuests,
+            @base = r.BaseAmount,
+            advance = r.AdvancePercent,
+            cancel = r.CancellationPercent
+        }));
+
+        public string TableSizesJson => CurrentPolicy is null ? "[]" : JsonSerializer.Serialize(CurrentPolicy.TableSizes.Select(s => new
+        {
+            seats = s.Seats,
+            minimum = s.MinimumFoodOrder
+        }));
 
         public async Task<IActionResult> OnGetAsync(CancellationToken ct)
         {
@@ -51,6 +70,7 @@ namespace DineBook.Web.Pages.Staff
             int maxDepositRetries,
             CancellationToken ct)
         {
+            locationId = SignedInLocationId();
             var workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, null, ct)
                 ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
             RequireAssignedLocation(workspace, locationId);
@@ -74,7 +94,7 @@ namespace DineBook.Web.Pages.Staff
                 ct);
 
             ToastSuccess("Booking settings saved.");
-            return RedirectToPage("/Staff/BookingSettings", new { slug, locationSlug });
+            return RedirectToPage("/Staff/Settings/Index", new { slug, locationSlug });
         }
     }
 }

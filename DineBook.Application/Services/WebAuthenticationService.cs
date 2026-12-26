@@ -66,7 +66,7 @@ namespace DineBook.Application.Services
                 .FirstOrDefaultAsync(ct);
 
             // Generate user claims.
-            var claims = UserClaimsFactory.Create(user, data?.RestaurantSlug, data?.LocationSlug);
+            var claims = UserClaimsFactory.Create(user, data?.RestaurantSlug, data?.LocationSlug, locationId);
 
             // Create identity.
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

@@ -4,6 +4,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.Helpers;
 using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
@@ -17,7 +18,6 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services
 {
@@ -201,9 +201,11 @@ namespace DineBook.Application.Services
             var restaurant = await GetRestaurantForUpdateAsync(request.RestaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            var customer = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == request.CustomerId, ct)
-                ?? throw new DomainException("Account not found. Please sign in again.");
+            var customer = await _db.ApplicationUsers
+                .Include(u => u.Roles)
+                .FirstOrDefaultAsync(u => u.Id == request.CustomerId, ct)
 
+                ?? throw new DomainException("Account not found. Please sign in again.");
             // An account books only at the restaurant it was registered with
             if (customer.RestaurantId != restaurant.Id)
                 throw new DomainException("Sign in at this restaurant to book a table.");

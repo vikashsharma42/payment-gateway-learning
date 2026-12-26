@@ -1,0 +1,35 @@
+@page "/{slug}/{locationSlug}/Staff/Menu/manage/menu"
+@model IndexModel
+@{
+    ViewData["Title"] = "Manager · Menu";
+    ViewData["PageCss"] = "~/css/mgr-v2.css";
+    var slug = ViewContext.RouteData.Values["slug"];
+    var locationSlug = ViewContext.RouteData.Values["locationSlug"];
+}
+<header class="mgr-head">
+    <p class="mgr-kicker">Manager · Menu</p>
+    <h1 class="mgr-title">Menu</h1>
+    <p class="mgr-sub">Each part of the menu is kept in its own table. Pick one to manage it for this location.</p>
+</header>
+
+@if (Model.Workspace is null)
+{
+    <section class="mgr-empty">
+        <span class="mgr-empty-icon" aria-hidden="true">🧭</span>
+        <p class="mgr-empty-title">You are not assigned to a location yet. Ask an admin to assign you.</p>
+    </section>
+}
+else
+{
+    <section class="mgr-panel">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Menus/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Menus <span class="text-muted small">(lunch, dinner and so on)</span></a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Categories/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Categories</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Dishes/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Dishes</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Sizes/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Sizes</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Choices/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Choices</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Options/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Options</a>
+            <a class="list-group-item list-group-item-action" asp-page="/Staff/Menu/Times/Index" asp-route-slug="@slug" asp-route-locationSlug="@locationSlug">Ordering times</a>
+        </div>
+    </section>
+}

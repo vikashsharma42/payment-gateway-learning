@@ -26,6 +26,12 @@ namespace DineBook.Web.Infrastructure
         public static string RestaurantSlug(ClaimsPrincipal user) =>
             user.FindFirstValue(UserClaimsFactory.RestaurantSlugClaim);
 
+        // The location a staff member or manager works at, from the sign-in claims. Null for other accounts.
+        public static long? LocationId(ClaimsPrincipal user) =>
+            long.TryParse(user.FindFirstValue(UserClaimsFactory.LocationIdClaim), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
+                ? (long?)id
+                : null;
+
         // The restaurant id on the sign-in claims. Null for admins and anonymous visitors.
         public static long? RestaurantId(ClaimsPrincipal user) =>
             long.TryParse(user.FindFirstValue(UserClaimsFactory.RestaurantIdClaim), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)

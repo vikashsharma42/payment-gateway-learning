@@ -1,0 +1,58 @@
+# Designing staff and manager pages
+
+Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, the manager pages and the sidebar workspace). They follow the Phoenix Contact admin project (`PhoenixContact.Web.Admin`), which uses the Metronic theme.
+
+## Layout and folders
+
+- One folder per area, with an `Index` page and popup pages beside it: `Pages/Staff/Tables/` (Index, Add, Edit) and `Pages/Staff/Settings/` (Index, Edit). Index is the page the sidebar opens (`asp-page="/Staff/Tables/Index"`).
+- Keep each `@page` route absolute (`/{slug}/{locationSlug}/Staff/...`), so a moved file keeps its address.
+- Full pages use `_Layout` (set by `Pages/_ViewStart.cshtml`). Do not repeat the header or sidebar in a page.
+
+## Popups are pages (Phoenix pattern)
+
+- A popup is its own Razor page with `Layout = null`, for example `Tables/Add.cshtml`. It is a form and nothing else: no `<html>`, no shared header.
+- The index page opens it with a button that has `js-open-popup` and `data-modal-url="<Url.Page(...)>"`. The page script fetches the URL and puts the HTML in the modal (`#table-modal-dialog`), then shows it.
+- The popup's `<form>` has `data-ajax-form` and `hx-boost="false"`, and posts with `asp-page`, so it carries the antiforgery token.
+- The page script posts the form with `fetch`, expects JSON `{ ok, message }`, closes the popup on success, shows the message, and refreshes the table in place (it fetches the current page and replaces `#tables-panel`).
+- Handlers that a script calls return JSON through `ManagerPageModel.RunJsonAsync` (or `InvalidFormResult` for a bad form). Do not let a business rule redirect a script call: `DomainErrorPageFilter` redirects on a `DomainException`, which a fetch cannot follow. The handler catches the exception and returns HTTP 400 with the message.
+- Do not use Bootstrap's `data-bs-toggle="modal"` with an inline `<div class="modal">` per row. One modal per page, filled on demand.
+
+## Page scripts
+
+- Custom JavaScript goes in the page's own `@section Scripts { }`, the way Phoenix's `Customers/Index.cshtml` does. Shared scripts in `wwwroot/js` are for things used by many pages outside the Menu folder (`auto-submit.js`, `menu-cart.js`). Menu pages keep their own script in their `Index.cshtml`.
+- Wrap a page script in an IIFE. Find the page root by its id (for example `categories-page`) and attach listeners to that root, not to `document`. Boosted navigation (`shell-nav.js`) swaps the root, so the old listeners go with it.
+- Use event delegation on the page root (not on elements that a refresh replaces).
+- Call the server with `fetch` and the `__RequestVerificationToken` field. Do not add a second AJAX library to a page.
+- Check each script with `node --check` before the change is recorded.
+
+## Look
+
+- Use Bootstrap 5 classes first (`btn`, `btn-brand`, `form-control`, `form-check-input`, `alert`, `modal`, `table`). Use the existing `mgr-*` classes in `mgr-v2.css` for page titles and panels.
+- Do not write new custom CSS for a page. If a page needs a style that Bootstrap does not give, ask first; a new class goes into the shared stylesheet, not into the page.
+- Metronic theme: the Phoenix project loads Metronic (`plugins.bundle.css`, `style.bundle.css`, layout CSS, Poppins). DineBook has not copied these yet. Metronic is Bootstrap 4 based, and DineBook is Bootstrap 5, so the two cannot be mixed on a page without checking every class. Until that is decided, use the DineBook Bootstrap 5 styles above. The open question is in `changelog.md`.
+- Buttons: primary action `btn-brand`; secondary `btn-outline-secondary`; row actions `btn-sm btn-outline-primary` (edit) and `btn-outline-danger` (remove).
+- Toggles are switches (`form-switch`) that take effect at once; they post with script and refresh the row.
+- Forms in popups: label above input, `form-text` for hints, and a `alert-danger` line for an error from the server.
+- Destructive actions ask first (`window.confirm`, as the Tables page does now).
+
+## Saves use the sign-in location
+
+- A manager's location is on the sign-in claim `location_id`. Every save reads it through `ManagerPageModel.SignedInLocationId` and uses it as the foreign key. Do not take a `locationId` from the form.
+
+## Menu folders
+
+- `Pages/Staff/Menu/` holds everything for the menu: `Index` (overview), one subfolder per table (Menus, Categories, Dishes, Sizes, Choices, Options, Times) with `Index`, `Add` and `Edit`, the shared message frame `_PopupFrame.cshtml`, and `MenuChecks.cs` (static checks). Each Index page carries its own popup script.
+
+## Lists, popups and jQuery (menu pages)
+
+- Lists use DataTables (the Phoenix bundle, `wwwroot/lib/datatables/datatables.bundle.js`). The Razor page renders only the empty `<table>`; the page script loads rows from the page's `IndexData` JSON handler (`?handler=IndexData`).
+- Razor has no `foreach` for lists or dropdowns. Dropdown options are `IEnumerable<SelectListItem>` built in the page model and bound with `asp-items`.
+- Popups are Bootstrap modals (`#menu-modal`) that load a popup page with `$.get`. Popup forms post with jQuery `$.ajax` (`data-ajax-form`). On success the modal closes, the message shows, and the table reloads.
+- jQuery is `wwwroot/lib/jquery/jquery.min.js` (3.4.1, the version in Phoenix). It loads in `_Layout.cshtml` for the operations shell, not deferred, because the page scripts use it at once.
+- Each page's script is in its own `Index.cshtml`, scoped to the page root (`<page>-page`).
+
+## Server-side lists (menu and settings pages)
+
+- The table is `serverSide: true` and posts to the page's own handler (`IndexData`, `RulesData`, `SizesData`) with `RequestVerificationToken` in the headers.
+- The handler builds the query from the DbContext: a projection whose property names are the DataTables column names (camelCase), then `DataTablesPageAsync(rows, request, "searchable,columns")`.
+- Edit URLs are built in the script from the table's `data-post-url` base and the row id.

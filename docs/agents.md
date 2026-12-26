@@ -17,6 +17,7 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 | New feature or business rule | prd.md, architecture.md, projectstructure.md, codingrules.md |
 | Page, route, form, JSON, webhook | api.md, codingrules.md, security.md |
 | Booking page layout or styling | booking-page-ui.md, testing.md |
+| Page layout, popup, page script or styling on a staff or manager page | designing.md, codingrules.md |
 | Table, column, constraint, query | database.md, architecture.md |
 | Sign-in, roles, secrets, rate limits | security.md, api.md |
 | Payment, refund, booking money | architecture.md, security.md, api.md |
@@ -35,6 +36,24 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 - Application orchestrates use cases; Infrastructure implements interfaces.
 - Never bypass entity methods to modify domain state directly.
 - Keep EF Core configurations aligned with Domain constructors, properties, relationships, and invariants.
+
+## Dependency injection
+
+- Inject services through the constructor of the class that uses them, into `private readonly` fields. Example: `private readonly IRestaurantAdminService _admin;` set in `public AddModel(IRestaurantAdminService admin) { _admin = admin; }`.
+- Never pass services through a base class constructor (`public EditModel(...) : base(staffLocations, admin)`). Base classes such as `ManagerPageModel` take no services. Shared helpers take the service they need as a parameter (for example `MenuChecks.EnsureOnMenuAsync(admin, ...)`).
+- Do not use the service locator (`HttpContext.RequestServices`, `GetService`) in pages.
+
+## Lists and dropdowns in Razor
+
+- Do not use `foreach` in Razor to draw a list or a dropdown. Lists use DataTables with a JSON `IndexData` handler; dropdowns use `IEnumerable<SelectListItem>` built in the page model with `asp-items`.
+- Popups are Bootstrap modals that load a popup page with jQuery, as in `Pages/Staff/Menu`.
+
+## Database access and server-side lists (Phoenix pattern)
+
+- Staff and manager list pages query the database in the page model handler, as Phoenix does: `OnPostIndexDataAsync(IDataTablesRequest request, CancellationToken ct)` builds an `IQueryable<dynamic>` projection from the injected `ApplicationDbContext`, then calls `DataTablesPageAsync` (in `ManagerPageModel`, which applies `ApplySorting`, `ApplySearch` and `ApplyPaging`).
+- No API controllers and no list service for these pages. The page script posts to the page's own handler with the `RequestVerificationToken` header.
+- Row actions (status, delete, availability) and popup saves still go through `IRestaurantAdminService` in the page model, as the rest of the staff area does.
+
 
 ## Deletion and removal
 

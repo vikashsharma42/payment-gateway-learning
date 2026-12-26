@@ -1,0 +1,136 @@
+@page "/{slug}/{locationSlug}/Staff/Menu/Dishes/manage/dishes"
+@model IndexModel
+@{
+    ViewData["Title"] = "Manager · Dishes";
+    ViewData["PageCss"] = "~/css/mgr-v2.css";
+    var slug = ViewContext.RouteData.Values["slug"];
+    var locationSlug = ViewContext.RouteData.Values["locationSlug"];
+    var addUrl = Url.Page("/Staff/Menu/Dishes/Add", new { slug, locationSlug });
+    var postUrl = Url.Page("/Staff/Menu/Dishes/Index", new { slug, locationSlug });
+    var dataUrl = postUrl + "?handler=IndexData";
+}
+<header class="mgr-head">
+    <p class="mgr-kicker">Manager · Menu</p>
+    <h1 class="mgr-title">Dishes</h1>
+    <p class="mgr-sub">Dishes on this location's menu. Turn a dish off to hide it from guests until it is back.</p>
+</header>
+
+<div id="dishes-page">
+    <div id="menu-token" hidden>@Html.AntiForgeryToken()</div>
+
+    @if (Model.Workspace is null)
+    {
+        <section class="mgr-empty"><p class="mgr-empty-title">You are not assigned to a location yet. Ask an admin to assign you.</p></section>
+    }
+    else
+    {
+        <section class="mgr-panel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="mgr-panel-title mb-0">Dishes at @Model.Workspace.Current.Name</h2>
+                <button type="button" class="btn btn-brand showModal" data-modal-url="@addUrl"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add</button>
+            </div>
+            <div class="table-responsive">
+                <table id="dishesTable" class="table align-middle mb-0 w-100" data-source="@dataUrl" data-post-url="@postUrl">
+                    <thead><tr><th scope="col">Dish</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                </table>
+            </div>
+        </section>
+    }
+
+    <div class="modal fade" id="menu-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog" id="menu-modal-dialog"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // @ts-nocheck: jQuery, bootstrap and showToast are page globals from the layout.
+        // Dishes page: server-side DataTables (rows sorted, searched and paged on the server), popups and posts.
+        (function ($) {
+            var root = $('#dishes-page');
+            if (!root.length) { return; }
+            var table = root.find('#dishesTable');
+            var modalEl = root.find('#menu-modal')[0];
+
+            function esc(value) {
+                return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+            function money(d) { return '₹ ' + Number(d).toFixed(2); }
+            function yesNo(d) { return d ? 'Available' : 'Unavailable'; }
+            function token() { return root.find('#menu-token input').val(); }
+            function notify(kind, message) { window.showToast(kind, message); }
+            function reload() { table.DataTable().ajax.reload(null, false); }
+            function editUrl(row) { return table.data('post-url') + '/' + row.id + '/edit'; }
+            function editButton(d, t, row) {
+                return '<a href="#" class="btn btn-sm btn-outline-primary showModal" data-modal-url="' + esc(editUrl(row)) + '"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Edit</a>';
+            }
+            function openPopup(url) {
+                $.get(url).done(function (html) {
+                    root.find('#menu-modal-dialog').html(html);
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                }).fail(function () { notify('danger', 'Could not open this form. Try again.'); });
+            }
+            function send(url, data) {
+                data.__RequestVerificationToken = token();
+                return $.ajax({ url: url, method: 'POST', data: data, dataType: 'json' })
+                    .done(function (result) { notify('success', result.message); reload(); })
+                    .fail(function (xhr) {
+                        notify('danger', xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Could not save. Try again.');
+                    });
+            }
+
+            table.dataTable({
+                serverSide: true,
+                processing: true,
+                ajax: { url: table.data('source'), type: 'POST', headers: { RequestVerificationToken: token() } },
+                columns: [
+            { data: 'name', render: function (d) { return esc(d); } },
+            { data: 'category', render: function (d) { return esc(d); } },
+            { data: 'price', className: 'text-end', render: money },
+            { data: 'available', orderable: false, render: function (d, t, row) {
+                return '<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="' + esc(table.data('post-url')) + '?handler=Availability" data-field="menuItemId" data-value="' + row.id + '" data-name="available"' + (d ? ' checked' : '') + ' aria-label="Available: ' + esc(row.name) + '"></div>';
+            } },
+            { data: null, orderable: false, className: 'text-end', render: editButton }
+        ],
+                order: [[0, 'asc']],
+                pageLength: 25,
+                language: { emptyTable: 'Nothing here yet. Use Add to create the first one.' }
+            });
+
+            root.on('click', '.showModal', function (e) {
+                e.preventDefault();
+                openPopup($(this).data('modal-url'));
+            });
+            root.on('click', '.js-post', function () {
+                var button = $(this);
+                if (button.data('confirm') && !window.confirm(button.data('confirm'))) { return; }
+                var data = {};
+                data[button.data('field')] = button.data('value');
+                send(button.data('url'), data);
+            });
+            root.on('change', '.js-toggle', function () {
+                var box = $(this);
+                var data = {};
+                data[box.data('field')] = box.data('value');
+                data[box.data('name')] = box.is(':checked');
+                send(box.data('url'), data);
+            });
+            // The popup form posts with ajax: close the popup, show a toast, reload the table
+            root.on('submit', 'form[data-ajax-form]', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                var errorBox = form.find('[data-form-error]');
+                errorBox.addClass('d-none');
+                $.ajax({ url: form.attr('action'), method: 'POST', data: form.serialize(), dataType: 'json' })
+                    .done(function (result) {
+                        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                        notify('success', result.message);
+                        reload();
+                    })
+                    .fail(function (xhr) {
+                        errorBox.text(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Could not save. Try again.').removeClass('d-none');
+                    });
+            });
+        })(jQuery);
+    </script>
+}

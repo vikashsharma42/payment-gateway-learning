@@ -2,6 +2,92 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff lists query the database in the page, Phoenix structure (2026-12-25)
+
+- **Changed:** the seven menu Index pages and the booking-settings page build their DataTables queries from `ApplicationDbContext` in the page handlers (`OnPostIndexDataAsync`, `OnPostRulesDataAsync`, `OnPostSizesDataAsync`), as Phoenix does.
+- **Added:** `ManagerPageModel.DataTablesPageAsync` applies sort, search and paging (`DineBook.Common`) and counts the rows.
+- **Removed:** the API controller (`Controllers/Staff`), the `IStaffListService` and its implementation, and their registrations.
+- **Kept:** row actions and popup saves still use `IRestaurantAdminService` in the page model. Workspace lookup still uses `IStaffLocationService`.
+- **Taken from your upload:** Payments, Reservations, `OrderItem`, the Reservation EF mapping, the Cashfree credentials, and `StringExtensions`.
+- **Built:** No (no .NET SDK in the agent environment). The page scripts pass `node --check`.
+
+## Settings and menu lists are server-side DataTables; no DB access in pages (2026-12-25)
+
+- **Added:** `DineBook.Common` DataTables helpers (copied from the step-1 upload into the current tree), with `System.Linq.Dynamic.Core` 1.6.6 and the ASP.NET Core framework reference. `Startup.cs` calls `services.AddDataTables()`.
+- **Added:** `IStaffListService` / `StaffListService` (Application): one server-side query per list (menus, categories, dishes, sizes, choices, options, ordering times, deposit rules, table sizes). Each filters to one restaurant's location and calls `ApplySorting`, `ApplySearch`, `ApplyPaging`.
+- **Changed:** the staff menu and settings page models inject `IStaffListService` and return `DataTablesJsonResult` from POST handlers (`OnPostIndexDataAsync`, `OnPostRulesDataAsync`, `OnPostSizesDataAsync`). They no longer read the restaurant data themselves.
+- **Changed:** the page scripts use `serverSide: true`, POST with the antiforgery header, and build edit URLs from the table base.
+- **Open:** Tables still lists its rows on the client (its `IndexData` is a GET over loaded data). Reservations and Orders still use `foreach`. Built: No (no .NET SDK in the agent environment).
+
+## Build errors from Visual Studio fixed (2026-12-25)
+
+- **Changed:** culture-sensitive `ToString()` calls (CA1305) use `CultureInfo.InvariantCulture`: dropdown ids in `Pages/Staff/Menu/{Choices,Dishes,Options,Sizes,Times}/Add.cshtml.cs`, the day numbers in `Menu/DayChoices.cs`, and the times in `Menu/Times/Index.cshtml.cs`.
+- **Changed:** `Menu/DayChoices.Create()` returns an array (CA1002: no `List<T>` return).
+- **Changed:** `Settings/Index.cshtml.cs`: both branches of the JSON rows have the same type (CS0173).
+- **Changed:** `ManagerPageModel.SignedInLocationId` is now the method `SignedInLocationId()`; a property must not throw (CA1065). All callers updated.
+- **Changed:** page scripts on the menu, tables and settings pages start with `// @ts-nocheck`: the editor cannot see the `jQuery`, `bootstrap` and `showToast` globals from the layout. Runtime is unchanged.
+- **Not changed:** the Message-level items (CA1515, CA1062, IDE0290, IDE0005, IDE0305). They are suggestions, not build errors.
+- **Built:** No. The .NET SDK is not installed here. Errors were fixed from the Visual Studio list; the build was not run.
+
+## Tables, Settings and sidebar: DataTables, toasts, no foreach (2026-12-25)
+
+- **Changed:** `Pages/Staff/Tables/Index` uses DataTables with `IndexData`; its Add and Edit popups are modals (unchanged pages); availability and remove post with jQuery and show toasts. The page script lives in `Index.cshtml`.
+- **Changed:** `Pages/Staff/Settings/Index`: the deposit rules and table sizes are two read-only DataTables loaded from `?handler=RulesData` and `?handler=SizesData`.
+- **Changed:** `Pages/Staff/Settings/Edit`: the editable rule and size rows are built by `wwwroot/js/booking-settings.js` from `data-rows` (JSON written by `DepositRulesJson` and `TableSizesJson`). The Edit page stays a full-page form, because the domain saves the whole booking policy in one call.
+- **Changed:** `Pages/Shared/_SidebarNav.cshtml`: the Menu links are written out one by one, with no loop.
+- **Changed:** all menu and table pages show messages with `window.showToast` (the toast in `app.js`), not an inline alert.
+- **Dashboard:** `Pages/Dashboard.cshtml` had no `foreach` of its own; the only loop it used was in the sidebar, now removed. It has no popups.
+- **Open:** `Pages/Staff/Reservations.cshtml` and `Pages/Staff/Orders.cshtml` still use `foreach` (not converted in this pass). The Settings Edit page is still a page, not a popup.
+- **Built:** No. The .NET SDK is not installed here. Verified: the page scripts and `booking-settings.js` pass `node --check`.
+
+## Menu lists use DataTables and jQuery; popups are modals; no foreach (2026-12-25)
+
+- **Changed:** the seven menu Index pages (`Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}/Index.cshtml`) render an empty table. Rows load from `?handler=IndexData` (new JSON handler in each `Index.cshtml.cs`) into DataTables. The `foreach` loops are gone.
+- **Changed:** the popups are Bootstrap modals again (`#menu-modal`), loaded with `$.get`; they post with jQuery AJAX (`data-ajax-form`). Each popup's dropdowns use `asp-items` from code-behind (`CategoryOptions`, `DishOptions`, `GroupOptions`, `DayOptions`). `DayChoices.cs` builds the seven days.
+- **Changed:** the page scripts use jQuery and DataTables, as Phoenix does, and each lives in its own `Index.cshtml`.
+- **Added:** `wwwroot/lib/jquery/jquery.min.js` (jQuery 3.4.1, from npm: the Phoenix bundle interleaves its jQuery with other libraries, so it could not be cut out cleanly) and `wwwroot/lib/datatables/datatables.bundle.js` and `.css` (Phoenix's files). `_Layout.cshtml` loads them for the operations shell (`isOpsShell`).
+- **Removed:** the `CommonDrawer` offcanvas used during this change. The popup content is a modal again.
+- **Archived:** `archive/menu-drawer-before-datatables/` (the shared frame from before this change).
+- **Open:** the Tables, Settings and Dashboard pages still use `foreach` and the older popups. The `Tables` page uses its own vanilla JS; it is not changed. Built: No. The .NET SDK is not installed here. Verified: the seven page scripts pass `node --check`.
+
+## Menu code only inside the Menu folder; popup script per page (2026-12-25)
+
+- **Changed:** the shared popup script `wwwroot/js/staff-popup.js` is removed. Each menu Index page (`Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}/Index.cshtml`) has its own script in `@section Scripts`, as Phoenix does. The script is scoped to the page root (`menus-page`, `categories-page`, ...) so boosted navigation does not leave listeners behind.
+- **Changed:** the message frame `Pages/Shared/_StaffPopupFrame.cshtml` moved to `Pages/Staff/Menu/_PopupFrame.cshtml`; the pages reference it with `~/Pages/Staff/Menu/_PopupFrame.cshtml`. Each Index wraps its panel and frame in its page root.
+- **Changed:** `docs/designing.md`: menu pages keep their own script; the shared-script exception is removed.
+- **Archived:** the two shared files are at `archive/menu-shared-popup/`.
+- **Built:** No. The .NET SDK is not installed here. The seven page scripts pass `node --check`.
+
+## Menu pages inject their own services; base-class constructor removed (2026-12-25)
+
+- **Changed:** the 21 code-behind files in `Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}` inject `IStaffLocationService` and `IRestaurantAdminService` through their own constructor into `private readonly` fields. They no longer pass services to a base constructor.
+- **Changed:** the shared base `Pages/Staff/Menu/MenuPageModel.cs` is removed (archived at `archive/menu-base-with-injected-services/`). Its helpers are now `Pages/Staff/Menu/MenuChecks.cs`, static methods that take the admin service as a parameter (`EnsureOnMenuAsync`, `EnsureCategoryAsync`). Saves use `ManagerPageModel.RunJsonAsync` directly.
+- **Added:** `docs/agents.md` section "Dependency injection": constructor injection into fields, no services through base constructors, no service locator.
+- **Open:** no change to behaviour. Razor views are unchanged. Built: No.
+- **Built:** No. The .NET SDK is not installed here (`dotnet` not found). Verified by code reading and a search for base-constructor calls in the Menu folder (none found).
+
+## Menu split into folders per table; sign-in location claim for saves (2026-12-25)
+
+- **Changed:** the menu page is now a folder per table: `Pages/Staff/Menu/Menus`, `Categories`, `Dishes`, `Sizes`, `Choices`, `Options` and `Times`. Each has `Index`, `Add` and `Edit` (the popups are `Layout = null` pages). The old `Pages/Staff/Menu.cshtml(.cs)` (one page with about 12 modals and `?view=` sub-views) is archived at `archive/menu-page-before-split/`. `Pages/Staff/Menu/Index.cshtml` is the overview at the same address `/{slug}/{locationSlug}/Staff/Menu/manage/menu`.
+- **Added:** `Pages/Staff/Menu/MenuPageModel.cs`, the shared base for the seven folders (`SaveAsync`, `LoadTablesAsync`, `EnsureOnMenuAsync`, `EnsureCategoryAsync`).
+- **Added:** `wwwroot/js/staff-popup.js` (one script for the menu folders: popups, posts, panel refresh) and `Pages/Shared/_StaffPopupFrame.cshtml` (the message line, token and modal).
+- **Added:** sign-in claim `location_id` (`UserClaimsFactory.LocationIdClaim`), set from the manager's or staff member's location (`ApplicationUserRole.LocationId`). `CurrentUser.LocationId(User)` reads it. `Startup.cs` checks it on every request, against the account's location, and signs the session out if they differ. `ManagerPageModel.SignedInLocationId` returns it.
+- **Changed:** every menu, table and booking-settings save uses `SignedInLocationId` as the location foreign key. A `locationId` from the form is no longer used. No Domain entity or Domain rule changed.
+- **Changed:** `_SidebarNav.cshtml`: the Menu group links to the seven folder pages directly (the `?view=` links are gone).
+- **Changed:** `docs/api.md` menu rows and the location claim note; `docs/designing.md` (the shared popup script, the claim rule, the menu folder layout).
+- **Open:** people who signed in before this change have no `location_id` claim, so the next request signs them out once; they sign in again. The Remove and Delete buttons use `window.confirm`. Only the Tables and menu saves were moved to the claim; the Orders and Reservations pages are unchanged. Menus have no delete (the service has none).
+- **Built:** No. The .NET SDK is not installed here (`dotnet` not found), so nothing was compiled. The shared popup script passes `node --check`. Not run in a browser.
+
+## Staff Tables and Settings in folders; Tables popups are pages; designing.md (2026-12-25)
+
+- **Changed:** `Pages/Staff/Tables.cshtml(.cs)` moved to `Pages/Staff/Tables/Index.cshtml(.cs)`. The route is unchanged. Its popups (Add table, Edit table) were Bootstrap modals with forms; they are now `Pages/Staff/Tables/Add.cshtml(.cs)` and `Edit.cshtml(.cs)`, with `Layout = null`. The index page fetches them into one modal, and posts them with script (`fetch`, JSON `{ ok, message }`), then refreshes the table in place. The availability switch and Remove button also post with script. The script is in the page's `@section Scripts` (Phoenix pattern).
+- **Changed:** `Pages/Staff/BookingSettings.cshtml(.cs)` and `BookingSettingsEdit.cshtml(.cs)` moved to `Pages/Staff/Settings/Index.cshtml(.cs)` and `Settings/Edit.cshtml(.cs)`. Routes are unchanged. Namespace is `DineBook.Web.Pages.Staff.Settings`. Links to the pages changed (sidebar `_SidebarNav.cshtml`, the Edit page, the redirect after save). The sidebar marks the item active for any page in its folder.
+- **Added:** `Pages/Staff/ManagerPageModel.cs`: `RunJsonAsync` and `InvalidFormResult`, for handlers that a page script calls (a failed rule returns HTTP 400 with the message, not a redirect).
+- **Added:** `docs/designing.md`, the rules for staff and manager page design (folders, popup pages, page scripts, Bootstrap 5 styles). `docs/agents.md` reading table points to it.
+- **Changed:** `docs/api.md` rows for Tables and booking settings (routes, handlers, JSON). Its old Tables handler names (`Rename`, `Capacity`, `Private`) did not match the code and are corrected.
+- **Open:** `Pages/Staff/Menu.cshtml` still has about 12 modals and is not converted. The Phoenix Metronic CSS is not copied: Metronic is Bootstrap 4 and DineBook is Bootstrap 5, so this needs a decision before it is added. The Remove button uses `window.confirm`, not the shared confirm dialog. `auto-submit.js` is still used by Menu and is kept.
+- **Built:** No. A build was required (it was 12:06 IST, before 19:00), but the .NET SDK is not installed here (`dotnet` not found), so it was not run. The inline page script passes `node --check`. Not run in a browser.
+
 ## Staff and manager sign-in goes to /dashboard (2026-12-24)
 
 - **Changed:** `Infrastructure/DashboardAddress.cs` builds `/{slug}/{locationSlug}/dashboard`. Sign-in redirects for staff and managers use it: `AppPageModel.RedirectAfterSignIn` (location sign-in) and `Pages/Admin/Login.cshtml.cs` (root and admin login for a signed-in staff account). The old `/{slug}/{locationSlug}` address still opens the same page.

@@ -17,11 +17,14 @@ namespace DineBook.Application.Security
         public const string RestaurantSlugClaim = "restaurant_slug";
         public const string DefaultLocationSlugClaim = "location_slug";
 
+        // The location a staff member or manager works at (their one location). Absent for other accounts.
+        public const string LocationIdClaim = "location_id";
+
         // The role of the login. Its role row must be loaded.
         public static UserRole RoleOf(ApplicationUser user) =>
             user.Roles.FirstOrDefault()?.Role ?? throw new InvalidOperationException("This login has no role.");
 
-        public static IReadOnlyList<Claim> Create(ApplicationUser user, string restaurantSlug = null, string defaultLocationSlug = null)
+        public static IReadOnlyList<Claim> Create(ApplicationUser user, string restaurantSlug = null, string defaultLocationSlug = null, long? locationId = null)
         {
             var claims = new List<Claim>
             {
@@ -41,6 +44,9 @@ namespace DineBook.Application.Security
 
             if (!string.IsNullOrWhiteSpace(defaultLocationSlug))
                 claims.Add(new Claim(DefaultLocationSlugClaim, defaultLocationSlug));
+
+            if (locationId is { } signedInLocation)
+                claims.Add(new Claim(LocationIdClaim, signedInLocation.ToString(CultureInfo.InvariantCulture)));
 
             return claims;
         }

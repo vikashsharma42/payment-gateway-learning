@@ -1,0 +1,34 @@
+@page "/{slug}/{locationSlug}/Staff/Menu/Choices/manage/choices/{id:long}/edit"
+@model EditModel
+@{
+    // Popup content, loaded into the page's modal by the page script. No layout.
+    Layout = null;
+}
+<form method="post" class="modal-content" asp-page="/Staff/Menu/Choices/Edit" asp-route-id="@Model.Input.GroupId" data-ajax-form hx-boost="false">
+    <div class="modal-header">
+        <h2 class="modal-title h5">Edit choice</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <div class="alert alert-danger d-none" role="alert" data-form-error></div>
+        <input type="hidden" asp-for="Input.GroupId" />
+        <div class="mb-3">
+            <label class="form-label" for="Input_Name">Choice</label>
+            <input id="Input_Name" asp-for="Input.Name" class="form-control" maxlength="60" required />
+        </div>
+        <div class="row">
+            <div class="col-6 mb-3">
+                <label class="form-label" for="Input_MinSelect">Min to pick</label>
+                <input id="Input_MinSelect" asp-for="Input.MinSelect" type="number" min="0" class="form-control" required />
+            </div>
+            <div class="col-6 mb-3">
+                <label class="form-label" for="Input_MaxSelect">Max to pick</label>
+                <input id="Input_MaxSelect" asp-for="Input.MaxSelect" type="number" min="1" class="form-control" required />
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-brand">Save changes</button>
+    </div>
+</form>

@@ -13,6 +13,7 @@ using DineBook.Infrastructure.Database;
 using DineBook.Payments.Configuration;
 using DineBook.Payments.Gateway;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
@@ -39,15 +40,21 @@ namespace DineBook.Application.Services
         private readonly IEmailService _email;
         private readonly ILogger<PaymentService> _logger;
 
+        // The Cashfree mode for new payments, chosen once from the hosting environment: production only when the app runs as Production.
+        // Development and Staging use the sandbox account. Each restaurant's keys still come from the database.
+        private readonly string _activeEnvironment;
+
         public PaymentService(
             ApplicationDbContext db,
             IPaymentGateway gateway,
             IPaymentSecretProtector secrets,
             IEmailService email,
                                     IOptions<DiningOptions> options,
-            ILogger<PaymentService> logger)
+            ILogger<PaymentService> logger,
+            IHostEnvironment hostEnvironment)
         {
             ArgumentNullException.ThrowIfNull(options);
+            ArgumentNullException.ThrowIfNull(hostEnvironment);
 
             _db = db;
             _orderSessionLifetime = TimeSpan.FromMinutes(options.Value.PaymentSessionMinutes);
@@ -55,6 +62,7 @@ namespace DineBook.Application.Services
             _secrets = secrets;
             _email = email;
             _logger = logger;
+            _activeEnvironment = hostEnvironment.IsProduction() ? "production" : "sandbox";
         }
 
         // The customer's email, read through the relationship: payment -> order -> reservation -> customer
@@ -289,7 +297,7 @@ namespace DineBook.Application.Services
             var payment = new Payment(PaymentPurpose.ReservationDeposit, gatewayOrderId, string.Empty, key);
             payment.UpdateAmount(new Money(reservation.DepositAmount, Money.DefaultCurrency));
             reservation.AddPayment(payment);
-            payment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(reservation.RestaurantId, ct));
+            payment.RecordGatewayEnvironment(_activeEnvironment);
             _db.Payments.Add(payment);
             await _db.SaveChangesAsync(ct);
 
@@ -578,7 +586,7 @@ namespace DineBook.Application.Services
             payment.UpdateAmount(new Money(0m, Money.DefaultCurrency));
 
             order.AddPayment(payment);
-            payment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
+            payment.RecordGatewayEnvironment(_activeEnvironment);
             _db.Payments.Add(payment);
             payment.MarkAsPaid();
             payment.RecordGatewayDetails(null, "Booking advance");
@@ -747,8 +755,8 @@ namespace DineBook.Application.Services
             var reservationId = payment.ReservationId;
 
             var reservation = await _db.Reservations.AsNoTracking().IgnoreQueryFilters()
-                .Include(r => r.Table)
-                .Include(r => r.Restaurant).ThenInclude(x => x.Locations)
+                .Include(r => r.Table).ThenInclude(t => t.Location)
+                .Include(r => r.Restaurant)
                 .FirstOrDefaultAsync(r => r.Id == reservationId, ct);
 
             return reservation is null
@@ -784,8 +792,8 @@ namespace DineBook.Application.Services
             var order = await _db.Orders
                 .AsNoTracking()
                 .IgnoreQueryFilters()
-                .Include(o => o.Reservation).ThenInclude(x => x.Table)
-                .Include(o => o.Restaurant).ThenInclude(x => x.Locations)
+                .Include(o => o.Reservation).ThenInclude(x => x.Table).ThenInclude(t => t.Location)
+                .Include(o => o.Restaurant)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(o => o.Id == orderId, ct);
 
@@ -921,7 +929,7 @@ namespace DineBook.Application.Services
                 var duePayment = new Payment(PaymentPurpose.FoodOrderPayment, cashfreeOrderId, string.Empty, key, credit);
                 duePayment.UpdateAmount(due);
                 order.AddPayment(duePayment);
-                duePayment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
+                duePayment.RecordGatewayEnvironment(_activeEnvironment);
                 _db.Payments.Add(duePayment);
                 await _db.SaveChangesAsync(ct);
 
@@ -938,7 +946,7 @@ namespace DineBook.Application.Services
             var advancePayment = new Payment(PaymentPurpose.FoodOrderPayment, $"adv_{Guid.NewGuid():N}", "booking-advance", key, credit);
             advancePayment.UpdateAmount(due);
             order.AddPayment(advancePayment);
-            advancePayment.RecordGatewayEnvironment(await ActiveEnvironmentAsync(order.RestaurantId, ct));
+            advancePayment.RecordGatewayEnvironment(_activeEnvironment);
             _db.Payments.Add(advancePayment);
             await _db.SaveChangesAsync(ct);
 
@@ -982,10 +990,9 @@ namespace DineBook.Application.Services
                 payment.RecordGatewayOrder(remote.RawJson);
                 await _db.SaveChangesAsync(ct);
 
-                // Same rule as the webhook: PAID is not enough, the amount must be the one we asked for
-                if (remote.IsPaid && IsExpectedAmount(payment, remote.OrderAmount, remote.Currency, "status check"))
-                    await MarkPaidAsync(gatewayOrderId, ct);
-                else if (remote.IsCancelled)
+                // Only the signed success webhook marks a payment paid and confirms a booking. A paid status seen here
+                // is recorded above but not acted on, so the customer never sees success or gets a table without the webhook.
+                if (remote.IsCancelled)
                     await MarkCancelledAsync(payment, PaymentFailureReason.Cancelled, ct);
                 else if (remote.Status == CashfreeOrderStatus.Active)
                     await TerminateIfAbandonedAsync(payment, gatewayOrderId, ct);
@@ -1242,17 +1249,15 @@ namespace DineBook.Application.Services
             return null;
         }
 
-        public async Task<string> EnvironmentForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct = default) =>
-            (await CredentialsForGatewayOrderAsync(gatewayOrderId, ct)).Environment;
-
-        // Production when the restaurant holds a production key, otherwise sandbox
-        private async Task<string> ActiveEnvironmentAsync(long restaurantId, CancellationToken ct)
+        // One query on the payment row. No keys are read or decrypted: the mode is already stored on the row.
+        public async Task<string> EnvironmentForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct = default)
         {
-            var hasProduction = await _db.Restaurants.AsNoTracking()
-                .Where(r => r.Id == restaurantId)
-                .Select(r => r.ProductionSecretKeyEncrypted != null)
+            var fallback = _activeEnvironment;
+            var environment = await _db.Payments.AsNoTracking()
+                .Where(p => p.GatewayOrderId == gatewayOrderId)
+                .Select(p => p.GatewayEnvironment ?? fallback)
                 .FirstOrDefaultAsync(ct);
-            return hasProduction ? "production" : "sandbox";
+            return environment ?? throw new InvalidOperationException($"No payment row has gateway order {gatewayOrderId}.");
         }
 
         public Task<bool> MarkPaidAsync(string gatewayOrderId, CancellationToken ct = default) =>
@@ -1733,20 +1738,24 @@ namespace DineBook.Application.Services
         // The Cashfree account of the restaurant that owns a gateway order, or null when no payment row has that order id
         private async Task<CashfreeCredentials> FindCredentialsForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct)
         {
+            // One query: the payment row with its order's or booking's restaurant (a payment has one or the other)
             var owner = await _db.Payments.AsNoTracking()
                 .Where(p => p.GatewayOrderId == gatewayOrderId)
-                .Select(p => new { p.OrderId, p.ReservationId, p.GatewayEnvironment })
+                .Select(p => new
+                {
+                    p.GatewayEnvironment,
+                    OrderRestaurantId = (long?)p.Order.RestaurantId,
+                    ReservationRestaurantId = (long?)p.Reservation.RestaurantId
+                })
                 .FirstOrDefaultAsync(ct);
             if (owner is null)
                 return null;
 
-            var restaurantId = owner.OrderId is long orderId
-                ? await _db.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.RestaurantId).FirstOrDefaultAsync(ct)
-                : await _db.Reservations.AsNoTracking().Where(r => r.Id == owner.ReservationId).Select(r => r.RestaurantId).FirstOrDefaultAsync(ct);
-            if (restaurantId == 0)
+            var restaurantId = owner.OrderRestaurantId ?? owner.ReservationRestaurantId;
+            if (restaurantId is null)
                 return null;
 
-            return await CredentialsForRestaurantAsync(restaurantId, owner.GatewayEnvironment, ct);
+            return await CredentialsForRestaurantAsync(restaurantId.Value, owner.GatewayEnvironment, ct);
         }
 
         private async Task<CashfreeCredentials> CredentialsForGatewayOrderAsync(string gatewayOrderId, CancellationToken ct) =>
@@ -1756,13 +1765,21 @@ namespace DineBook.Application.Services
         // The secret is decrypted here, in memory, only for the call that needs it
         private async Task<CashfreeCredentials> CredentialsForRestaurantAsync(long restaurantId, string paymentEnvironment, CancellationToken ct)
         {
+            // Only the four key columns are read
             var account = await _db.Restaurants.AsNoTracking()
                 .Where(r => r.Id == restaurantId)
+                .Select(r => new
+                {
+                    r.SandboxAppId,
+                    r.SandboxSecretKeyEncrypted,
+                    r.ProductionAppId,
+                    r.ProductionSecretKeyEncrypted
+                })
                 .FirstOrDefaultAsync(ct)
                 ?? throw new DomainException("Restaurant not found.");
 
             // The environment the payment was made in. A booking-advance row has none and takes the active one.
-            var environment = paymentEnvironment ?? (account.ProductionSecretKeyEncrypted != null ? "production" : "sandbox");
+            var environment = paymentEnvironment ?? _activeEnvironment;
             var production = environment == "production";
             var appId = production ? account.ProductionAppId : account.SandboxAppId;
             var protectedSecret = production ? account.ProductionSecretKeyEncrypted : account.SandboxSecretKeyEncrypted;
