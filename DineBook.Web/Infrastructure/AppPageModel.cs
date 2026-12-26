@@ -1,18 +1,19 @@
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
-using DineBook.Infrastructure.Database;
-using Microsoft.EntityFrameworkCore;
 using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
+using DineBook.Infrastructure.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using System;
-using System.Threading.Tasks;
-using System.Threading;
 using System.Globalization;
+using System.Linq;
 using System.Security.Claims;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Infrastructure
 {

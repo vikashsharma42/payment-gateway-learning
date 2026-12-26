@@ -1,5 +1,9 @@
-@page "/{slug}/{locationSlug}/Staff/Menu/Choices/manage/choices"
+@page "/{slug}/{locationSlug}/staff/menu/choices"
 @model IndexModel
+@{
+    // The list loads its table script with the page. A boosted (in-shell) navigation would skip it, so the page loads in full.
+    ViewData["NoBoost"] = true;
+}
 @{
     ViewData["Title"] = "Manager · Choices";
 }
@@ -51,7 +55,7 @@
                 ajax: {
                     url: "@Url.Page("/Staff/Menu/Choices/Index", "IndexData")",
                     type: "POST",
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
                 },
                 serverSide: true,
                 order: [0, "asc"],

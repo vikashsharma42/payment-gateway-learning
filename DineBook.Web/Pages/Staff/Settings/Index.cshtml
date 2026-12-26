@@ -1,5 +1,9 @@
-﻿@page "/{slug}/{locationSlug}/Staff/BookingSettings/manage/settings"
+@page "/{slug}/{locationSlug}/staff/settings"
 @model BookingSettingsModel
+@{
+    // The list loads its table script with the page. A boosted (in-shell) navigation would skip it, so the page loads in full.
+    ViewData["NoBoost"] = true;
+}
 @using System.Linq
 @using DineBook.Domain.Enums
 @{
@@ -91,7 +95,7 @@ else
                         ajax: {
                             url: "@Url.Page("/Staff/Settings/Index", "RulesData", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })",
                             type: "POST",
-                            headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                            headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
                         },
                         serverSide: true,
                         paging: false, searching: false, info: false, ordering: false,
@@ -109,7 +113,7 @@ else
                         ajax: {
                             url: "@Url.Page("/Staff/Settings/Index", "SizesData", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })",
                             type: "POST",
-                            headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                            headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
                         },
                         serverSide: true,
                         paging: false, searching: false, info: false, ordering: false,

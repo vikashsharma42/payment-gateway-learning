@@ -200,7 +200,7 @@ else
             $.ajax({
                 url: root.data('bookings-url'),
                 method: 'POST',
-                headers: { RequestVerificationToken: token() },
+                headers: { 'X-CSRF-TOKEN': token() },
                 dataType: 'json'
             }).done(function (data) {
                 $('#bookings-total').text(data.total);
