@@ -2,6 +2,90 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Confirmed deletion: staff-layout.css (2026-12-27)
+
+- **Removed:** `DineBook.Web/wwwroot/css/staff-layout.css`, moved out of the project to `archive/staff-layout.css` on the developer's explicit confirmation ("yes delete"). Moved rather than deleted, per the repo rule.
+- **Checked:** no layout or page references it (search of the DineBook.Web folder before the move).
+- **Impact:** the Staff sidebar and headings use only the Metronic bundle and the new header CSS.
+- **Built:** No, the .NET SDK is not installed here.
+
+## ## Staff layout matches the reference structure (2026-12-27)
+
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml` now builds the body the same way as the reference project's application layout: a page loader, a mobile header, an aside, a wrapper with header, content and footer, and a scroll-to-top button. Each part is a partial: `_StaffPageLoader`, `_StaffHeaderMobile`, `_StaffAside`, `_StaffHeader`, `_StaffFooter`, `_StaffScrolltop`. The partials are named with a `_Staff` prefix so they do not clash with the shared partials that Manager and Admin use.
+- **Changed:** the body classes match the reference (`subheader-fixed`, `aside-fixed`, `aside-minimize-hoverable`, `page-loading`). The aside has a brand toggle and mobile burger.
+- **Added:** `wwwroot/lib/theme/layout/header/base/light.css` and `header/menu/light.css`, copied from the reference project's theme. Only the light header files are used, so the DineBook look stays. The reference's dark aside and dark brand files are not copied.
+- **Kept on purpose:** the DineBook colours and text (terracotta from the bundle, DineBook name and footer). The reference's green header, green brand and Quick-User panel are not copied.
+- **Open:** `wwwroot/css/staff-layout.css` is still in the project and unused. It needs your confirmation before it is moved to the archive.
+- **Open:** not built or tested in a browser. Check the aside toggle, the mobile burger, the Menu submenu and the Logout button.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Staff sidebar uses only the Metronic theme (2026-12-27)
+
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml`: the sidebar uses Metronic's own menu markup. The Menu group is now a Metronic submenu (`menu-item-submenu`, `menu-toggle`, `menu-submenu`, `menu-subnav`) in place of the `<details>` element.
+- **Fixed:** the sidebar markup had an extra `</li></ul>` after the menu, which pushed the "Menu" label outside the sidebar.
+- **Removed from the layout:** the link to `wwwroot/css/staff-layout.css`. The Staff colours and spacing now come only from the Metronic bundle, which is recoloured to the DineBook terracotta.
+- **Open:** `wwwroot/css/staff-layout.css` is no longer used and still sits in the project. It needs your confirmation before it is moved to the archive.
+- **Open:** the Menu toggle uses `href="#"` because the Content Security Policy blocks `javascript:` links. Check that clicking Menu opens the submenu and does not scroll the page.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Delete and action confirms use SweetAlert2 (2026-12-27)
+
+- **Changed:** the Staff confirms (delete on Tables and Categories; the post actions on Orders and Reservations) use `Swal.fire` with a Continue and Cancel choice, in place of `window.confirm`. The action runs only after Continue.
+- **No new library:** SweetAlert2 is already in the Metronic `plugins.bundle.js` and its CSS is in `style.bundle.css`, the same as the reference project. Nothing was copied from outside.
+- **Open:** not built or tested in a browser. Check that Cancel does nothing and Continue deletes.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Staff popups match the reference project's Projects popups (2026-12-27)
+
+- **Reverted:** the page block and unblock (`KTApp.blockPage` / `KTApp.unblockPage`) added in the entry above. the reference project's Projects Add and Edit popups do not block the page. That block came from the Assessment wizard page, which is not a popup.
+- **Matches the reference project now:** each Staff Index has the shared click handler on `a.showModal` and its reload listener (with the header count). Each Add and Edit popup has the same form attributes, the same callback names (`onBegin`, `onComplete`, `onSuccess`, `onFailure`), and triggers `<module>.added` or `<module>.edited`.
+- **Kept on purpose:** toastr instead of SweetAlert, and a modal instead of the drawer.
+- **Open:** not built or tested in a browser.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Popup callbacks block and unblock the page, as in the reference project (2026-12-27)
+
+- **Changed:** every Staff popup (Add and Edit partials, Settings Edit) calls `KTApp.blockPage` with "Saving..." in `onBegin`, and `KTApp.unblockPage` in `onSuccess` and `onFailure`. the reference project's Assessment Add page does the same.
+- **Kept on purpose:** messages stay on toastr (not SweetAlert) and popups stay modals (not full pages with a redirect), as you asked for DineBook.
+- **Open:** not built or tested in a browser. Check that the overlay clears after Save both on success and on a validation error.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Add triggers are anchors, as in the reference project (2026-12-27)
+
+- **Changed:** the Add buttons on the Staff list pages are now `<a class="... showModal">` elements, the same as the reference project's Add trigger. The popup loader listens on `a.showModal`, the same as the reference project.
+- **Open:** an anchor without `href` cannot be reached by keyboard Tab. the reference project works the same way; say if DineBook should add `tabindex="0"` and `role="button"`.
+- **Open:** not built or tested in a browser. Check that the Add buttons open their popups.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Staff reload listeners match the reference project (2026-12-27)
+
+- **Changed:** the reload listener on the eight Staff list pages (Tables, Menu, Categories, Choices, Dishes, Options, Sizes, Times) now reloads the table and updates the header "N Total" count, the same as the reference project's `project.added data.edited` listener.
+- **Kept on purpose:** the popup opens a modal (not the the reference project drawer), and the selector is `.showModal` instead of `a.showModal` because DineBook's Add buttons are `<button>` elements. Settings keeps its own listener because it has no table.
+- **Open:** not built or tested in a browser. Check that the count updates after Add and Edit.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Popup loader back in each Staff page, as in the reference project (2026-12-27)
+
+- **Changed:** the Add and Edit popup loader is in each Staff Index page again, as the reference project does (the reference project keeps its loader in `Projects/Index.cshtml` and `Projects/Details.cshtml`). The `#ShowModal` container and `#popup-nonce` div are on each page too.
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml` no longer holds the popup loader. This supersedes the "One popup loader for the whole Staff folder" entry above.
+- **Changed:** `Pages/Staff/Settings/Index.cshtml` runs `openRows()` inside its own loader, and the `afterPopupShown` hook is gone.
+- **Open:** not built or tested in a browser. Check that Add and Edit open on every Staff page.
+- **Built:** No, the .NET SDK is not installed here.
+
+## One popup loader for the whole Staff folder (2026-12-27)
+
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml`: the common popup loader (click on `.showModal`, load the popup into `#ShowModal`, rewrite popup scripts with the CSP nonce, show the modal), the `#ShowModal` container and the `#popup-nonce` div now live in the layout once. The container is moved to `<body>` on load. This follows the the reference project pattern (one shared click handler, one reload listener per module).
+- **Changed:** the nine Staff Index pages (Tables, Menu, Categories, Choices, Dishes, Options, Sizes, Times, Settings): their duplicate loader, container and nonce div are removed. Each page keeps its own reload listener (`<module>.added` / `<module>.edited`).
+- **Changed:** `Pages/Staff/Settings/Index.cshtml` runs its own refresh (`openRows`) after the popup opens, through `window.afterPopupShown`.
+- **Open:** not built or tested in a browser. Check that Add and Edit open on every Staff page, that Settings still opens its popup, and that the lists reload after save.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Tables Add popup stacking fix (2026-12-27)
+
+- **Changed:** `Pages/Staff/Tables/Index.cshtml`: the `#ShowModal` container is moved to `<body>` when the page script runs. In the screenshot the Add popup's form did not show, and the page's table header and footer sat above the dimmed backdrop, which points to the modal being trapped in a parent stacking context.
+- **Open:** not confirmed in a browser. If Add still does not show, check the response of `/spice-route/south/staff/tables/add` in the browser's Network tab and whether `#ShowModal .modal-dialog` exists.
+- **Built:** No, the .NET SDK is not installed here.
+
 ## Removed unused theme-brand.css (2026-12-27)
 
 - **Removed:** `DineBook.Web/wwwroot/css/theme-brand.css`, moved out of the project on the developer's explicit confirmation ("yes delete"). Moved rather than deleted, per the repo rule; the copy is kept outside the repo.

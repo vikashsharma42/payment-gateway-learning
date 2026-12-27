@@ -125,9 +125,10 @@
     </div>
 </div>
 
-<div id="ShowModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
 
 <div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
+<div id="ShowModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
+
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
@@ -225,7 +226,8 @@
                 ]
             });
 
-            $(document).on("click", ".showModal", function () {
+            // Add and Edit load into the modal. Their own script sets up the form.
+            $(document).on("click", "a.showModal", function () {
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
                     var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
@@ -234,6 +236,7 @@
                     openRows();
                 });
             });
+
 
             // Row add and remove, and keeping the hidden fields in step with the rows
             $(document).on("click", "#ShowModal [data-add-row]", function () {

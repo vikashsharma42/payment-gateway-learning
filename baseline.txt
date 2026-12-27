@@ -75,3 +75,21 @@ Task 39: Metronic theme recoloured to the DineBook terracotta in place in style.
         Built: No (no .NET SDK). Checked by searching the bundle for the old blue.
 Task 40: Staff Orders status badges use StatusBadge colours.
         Built: No (no .NET SDK in the agent environment). Verified by code reading only.
+Task 41: one popup loader for the Staff folder, in _StaffLayout.cshtml (2026-12-27). Changed: _StaffLayout.cshtml and nine Staff Index pages (Tables, Menu, Categories, Choices, Dishes, Options, Sizes, Times, Settings). Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.
+Task 42: popup loader moved back into each Staff Index page (as in the reference project); _StaffLayout.cshtml no longer holds it (2026-12-27). Changed: nine Staff Index pages and _StaffLayout.cshtml. Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.
+Task 43: Staff list reload listeners match the reference project (table reload plus header count) on eight Staff Index pages (2026-12-27). Changed: eight Staff Index pages. Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.
+Task 44: Staff Add triggers are anchors and the loader listens on a.showModal, as in the reference project (2026-12-27). Changed: nine Staff Index pages. Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.
+Task 45: Staff popup callbacks block and unblock the page (KTApp), as in the reference project's assessment form (2026-12-27). Changed: every Staff popup with onBegin. Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.
+Task 46: Staff popups match the reference project popups; the page block added in Task 45 is reverted (2026-12-27). Changed: Staff popup and Index partials. Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.
+Task 47: Staff delete and action confirms use SweetAlert2 (Swal.fire) from the Metronic bundle, not window.confirm (2026-12-27). Changed: Tables/Index, Menu/Categories/Index, Orders, Reservations. Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.
+Task 48: Staff sidebar uses only Metronic menu markup (submenu for Menu); stray tags fixed; staff-layout.css unlinked, file still present (2026-12-27). Changed: _StaffLayout.cshtml. Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.
+Task 49: Staff layout rebuilt in the reference structure (partials, body classes, light header CSS copied from the reference theme) (2026-12-27). Changed: _StaffLayout.cshtml and six _Staff partials; theme/layout header CSS added. Docs: changelog.md.
+        Built: No (no .NET SDK). Verified by code reading only.

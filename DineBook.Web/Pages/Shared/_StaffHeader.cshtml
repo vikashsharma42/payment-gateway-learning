@@ -1,0 +1,15 @@
+@{
+    var staffName = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User);
+}
+<div id="kt_header" class="header header-fixed d-flex align-items-stretch">
+    <div class="container-fluid d-flex align-items-stretch justify-content-between">
+        <div class="topbar ml-auto">
+            <div class="topbar-item d-flex align-items-center">
+                <span class="text-dark font-weight-bold mr-4 d-none d-sm-inline">@staffName</span>
+                <form method="post" asp-page="/Logout" class="m-0 p-0">
+                    <button type="submit" class="btn btn-light-primary btn-sm font-weight-bold">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
