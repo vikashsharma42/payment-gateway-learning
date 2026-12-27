@@ -1,10 +1,10 @@
-@page "/{slug}/{locationSlug}/staff/menu/menus/add"
+@page "/{slug}/{locationSlug}/staff/menu/add"
 @model AddModel
 @{
     // Popup content, loaded into the page's modal by the page script. No layout.
     Layout = null;
 }
-<form id="MenusAddForm" method="post" class="modal-content" asp-page="/Staff/Menu/Menus/Add" data-ajax="true" data-success="Menu added." data-event="menus.added" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
+<form id="MenusAddForm" method="post" class="modal-content" asp-page="/Staff/Menu/Add" data-ajax="true" data-success="Menu added." data-event="menus.added" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
     <div class="modal-header">
         <h2 class="modal-title h5">Add menu</h2>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>

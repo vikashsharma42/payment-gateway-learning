@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Menus
+namespace DineBook.Web.Pages.Staff.Menu
 {
     // Add menu popup. Saves into the signed-in location.
     public class AddModel : ManagerPageModel

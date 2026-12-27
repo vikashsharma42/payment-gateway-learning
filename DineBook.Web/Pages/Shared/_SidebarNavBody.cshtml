@@ -60,8 +60,8 @@
                             <details class="side-group"@(menuOpen ? " open" : "")>
                                 <summary class="@Cls(menuOpen)" aria-current="@Current(menuOpen)">@Icons.Svg("menu")<span class="side-label">Menu</span><span class="side-chevron" aria-hidden="true">&#9662;</span></summary>
                                 <div class="side-sub">
-                                    @{ var sub1 = IsActive("/Staff/Menu/Menus", "/Staff/Menu/Menus/"); }
-                                    <a class="side-sub-link@(sub1 ? " is-active" : "")" aria-current="@Current(sub1)" asp-page="/Staff/Menu/Menus/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Menus</a>
+                                    @{ var sub1 = IsActive("/Staff/Menu/Index"); }
+                                    <a class="side-sub-link@(sub1 ? " is-active" : "")" aria-current="@Current(sub1)" asp-page="/Staff/Menu/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Menus</a>
                                     @{ var sub2 = IsActive("/Staff/Menu/Categories", "/Staff/Menu/Categories/"); }
                                     <a class="side-sub-link@(sub2 ? " is-active" : "")" aria-current="@Current(sub2)" asp-page="/Staff/Menu/Categories/Index" asp-route-slug="@routeSlug" asp-route-locationSlug="@routeLocation">Categories</a>
                                     @{ var sub3 = IsActive("/Staff/Menu/Dishes", "/Staff/Menu/Dishes/"); }
