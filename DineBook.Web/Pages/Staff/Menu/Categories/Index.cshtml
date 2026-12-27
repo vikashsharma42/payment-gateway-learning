@@ -100,7 +100,7 @@
                         targets: 1,
                         orderable: false,
                         render: function (data, type, row) {
-                            return `<div class="form-check form-switch mb-0"><input class="form-check-input toggleCategoryStatus" type="checkbox" role="switch" data-url="@Url.Page("/Staff/Menu/__FOLDER__/Index")?handler=Status" data-field="categoryId" data-value="${row.id}" data-name="active" data-on="Category is active." data-off="Category is inactive." ${row.active ? 'checked' : ''}></div>`;
+                            return `<span class="label label-lg font-weight-bolder label-inline ${row.active ? 'label-light-primary' : 'label-light-danger'}">${row.active ? 'Active' : 'Inactive'}</span>`;
                         }
                     },
                     {
@@ -108,7 +108,7 @@
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
-                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Staff/Menu/Categories/Index")/${row.id}/edit"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="@Url.Page("/Staff/Menu/Categories/Index")?handler=Delete" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
+                            return `<div class="d-flex justify-content-end align-items-center"><div class="custom-control custom-switch mr-3" data-toggle="tooltip" data-theme="dark" title="Active"><input type="checkbox" class="custom-control-input toggleCategoryStatus" id="cat-status-${row.id}" data-url="@Url.Page("/Staff/Menu/Categories/Index")?handler=Status" data-field="categoryId" data-value="${row.id}" data-name="active" data-on="Category is active." data-off="Category is inactive." ${row.active ? 'checked' : ''}><label class="custom-control-label" for="cat-status-${row.id}"></label></div><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Staff/Menu/Categories/Index")/${row.id}/edit"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="@Url.Page("/Staff/Menu/Categories/Index")?handler=Delete" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
                         }
                     }
                 ],

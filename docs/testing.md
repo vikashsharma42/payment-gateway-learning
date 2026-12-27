@@ -437,6 +437,6 @@ Not run: no build and no browser check were made for this change.
 | T3  | Save a valid Add and an Edit | A toast shows the success message; the popup closes; the list refreshes |
 | T4  | Open the Tables page and add a table | Same popup behaviour as T1 to T3 |
 | T5  | Narrow the window below the large breakpoint and click Menu | The navigation opens as a full-height popup; links work and the popup closes after a link is chosen |
-| T6  | Look at buttons, badges, switches and form fields on each shell | Colours and spacing are reviewed; the site's brand colour is used for primary buttons |
+| T6  | Look at buttons, badges, switches, form fields and the subheader on each shell, including the Staff pages (Metronic) | Colours and spacing are reviewed; the terracotta brand colour is used for primary buttons, links and the Staff subheader (Metronic theme bundle) |
 | T7  | Open the Dishes list from another staff page | The table is filled, with no CSP or console error |
 | T8  | Open a page with a confirm dialog (Logout or delete) | The confirm popup opens and closes |

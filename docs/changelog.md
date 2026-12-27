@@ -2,6 +2,29 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Removed unused theme-brand.css (2026-12-27)
+
+- **Removed:** `DineBook.Web/wwwroot/css/theme-brand.css`, moved out of the project on the developer's explicit confirmation ("yes delete"). Moved rather than deleted, per the repo rule; the copy is kept outside the repo.
+- **Checked:** no page, layout or script references `theme-brand.css` (search of `.cshtml`, `.md` and `.txt` files before the move).
+- **Open:** the Staff theme is unchanged by this removal; check the Staff pages in a browser.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Status as a pill, switch in Actions, popup Edit and toggle URLs (2026-12-27)
+
+- **Changed:** `Pages/Staff/Menu/Categories/Index.cshtml` and `Menu/Dishes/Index.cshtml`: the status column shows a pill (Active or Inactive, Available or Unavailable). The switch that changes it moved into the Actions column, before Edit and Remove, in the same style as Tables.
+- **Fixed:** the toggle URLs in Categories and Dishes pointed at a placeholder page (`/Staff/Menu/__FOLDER__/Index`). They now point at their own pages.
+- **Checked:** every Staff Edit button opens its own Edit popup. Each Add and Edit popup has its own heading and submit label, and each Edit route matches its list. The reported Add-opens-for-Edit case is not reproduced by reading the code, so it is open until a screenshot or steps are confirmed.
+- **Changed:** `docs/designing.md`: the status pill and switch placement rule.
+- **Open:** the new layout is checked by reading only. Check the status column, the switch and the Edit popup in a browser.
+- **Built:** No, the .NET SDK is not installed here. Checked by the Staff verification script (no leftover placeholders, Swal or route expressions; every inline script parses).
+
+## Staff theme in the DineBook terracotta (2026-12-27)
+
+- **Changed:** `wwwroot/lib/theme/styles/style.bundle.css`: the Metronic primary blue (`#3699ff`, its light and alpha variants) is replaced with the DineBook brand `#b85b3f` in place. The body background (`#005980`) is now a warm light tint (`#faf6f3`), and the subheader (`#03759B`, border `#01678D`) is the brand colour (`#b85b3f`, border `#91432f`).
+- **Removed:** `wwwroot/css/theme-brand.css` (created earlier in this change, no longer linked). Moved out of the project to a folder outside the repo on the developer's confirmation (2026-12-27).
+- **Open:** the colours are checked by reading only. Check buttons, links, badges, the Menu group, switches and the subheader in a browser.
+- **Built:** No, the .NET SDK is not installed here. Checked by searching the bundles for the old blue (none left).
+
 ## Staff layout in Metronic: role links, collapsible Menu, readable labels (2026-12-27)
 
 - **Changed:** `Pages/Shared/_StaffLayout.cshtml`: Staff see Dashboard, Bookings, Orders and Details. Managers also see Restaurant (Tables, Booking settings) and Menu. Before, every user saw the manager links.

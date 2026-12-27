@@ -33,6 +33,7 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 - DineBook uses Bootstrap 4.5.3 from the theme bundle in `wwwroot/lib/theme/`. Use the Bootstrap 4 names: `ml-*`, `mr-*`, `pl-*`, `pr-*` (not `ms-*` and `me-*`), `text-left` and `text-right`, `float-left` and `float-right`, `custom-select`, `sr-only`, `badge badge-*`, `close`, `data-toggle`, `data-target` and `data-dismiss`. The `gap-*`, `fw-*`, `g-*`, `row-cols-*` and `d-grid` classes come from `wwwroot/css/utilities.css`.
 - Buttons: primary action `btn-primary`; secondary `btn-outline-secondary`; row actions `btn-sm btn-outline-primary` (edit) and `btn-outline-danger` (remove).
 - Toggles are switches (`custom-control custom-switch`) that take effect at once; they post with script and refresh the row.
+- A status is shown as a pill (`label label-inline`) in the status column. The switch that changes it sits in the Actions column, before Edit and Remove, not in the status column.
 - Forms in popups: label above input, `form-text` for hints, and a `alert-danger` line for an error from the server.
 - Destructive actions ask first (`window.confirm`, as the Tables page does now).
 
