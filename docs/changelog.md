@@ -2,6 +2,27 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff folder matched to the reference popups (2026-12-27)
+
+- **Changed:** `Pages/Staff/Menu/{Add,Edit}.cshtml` and `Menu/{Categories,Choices,Dishes,Options,Sizes,Times}/{Add,Edit}.cshtml`: each popup carries its own inline script (`onBegin`, `onComplete`, `onSuccess`, `onFailure`, validation parse), as the Tables popups do. Success and error messages are toastr. The form's `data-ajax-begin` and `data-ajax-complete` attributes are set on all of them (Categories Edit lacked them).
+- **Changed:** `Menu/Index`, `Menu/{Categories,Choices,Dishes,Options,Sizes,Times}/Index`: the shared popup callbacks are removed, because each popup defines its own. The list pages still listen for the module's `added` and `edited` events to reload the table.
+- **Changed:** `Pages/Staff/Tables/{Add,Edit,Index}.cshtml`: the popup script is inline again and the Index page keeps only the list code.
+- **Checked, no change needed:** `Pages/Staff/Settings/{Index,Edit}.cshtml` already use an inline popup script and the `settings.edited` event. `Orders` and `Reservations` are list pages with their own action scripts. No Swal, no `GetRouteValue`, no `BadRequest()` and no `RedirectToPage` remain in the Staff folder.
+- **Changed:** `docs/admin-page-structure.md`: the reload event is `<module>.added` and `<module>.edited`, and the popup's inline script is described in section 4.
+- **Open:** Not compiled or opened in a browser. The reference drawer and popup wording are checked by reading only.
+- **Built:** No, the .NET SDK is not installed here. Checked by grep for leftover Swal, route expressions and the old callbacks, `div` balance, and `node --check` on every inline script in the Staff folder.
+
+## Compile fixes, Swal replaced by toastr, Tables popups (2026-12-27)
+
+- **Changed:** `Pages/Staff/Menu/Edit.cshtml`, `Menu/Categories/Edit`, `Menu/Choices/Edit`, `Menu/Dishes/Edit`, `Menu/Options/Edit`, `Menu/Sizes/Edit`, `Menu/Times/Edit` and `Tables/Edit.cshtml`: the form's `asp-route-id` / `asp-route-tableId` expressions (`@Context.GetRouteValue(...)`) are removed. The route id is bound from the page route, so the form posts to the same record.
+- **Changed:** `Pages/Staff/Tables/Add.cshtml.cs`: removed the stray `workspace.Current.Id = ...` line in `OnGetAsync`.
+- **Changed:** `Pages/Staff/Reservations.cshtml`: the `else` block is closed before the closing `div` tags, and the script is inside `@section Scripts`.
+- **Changed:** `Tables/Index`, `Menu/Categories/Index`, `Orders` and `Reservations`: the Swal confirm dialogs are `window.confirm`.
+- **Changed:** `Tables/Add.cshtml` and `Tables/Edit.cshtml`: success and error messages are toastr. The inline callback script (`onBegin`, `onComplete`, `onSuccess`, `onFailure`, validation parse) is kept in the popup, as in the reference popups.
+- **Changed:** `docs/admin-page-structure.md`, `docs/security.md`, `docs/agents.md`: the antiforgery header is `RequestVerificationToken` (from `Startup.cs`). Popups carry their inline script. Agents update related docs in the same change.
+- **Open:** Only the Tables popups are matched to the reference so far. The other staff modules (Menu and Settings) still use their own popup scripts and are not yet matched line for line. `Pages/Staff/Settings/Edit` in this zip is still a full page with an inline script.
+- **Built:** No, the .NET SDK is not installed here. Checked by grep for leftover Swal and route expressions, `div` balance, and `node --check` on the inline scripts.
+
 ## Markdown docs brought up to date (2026-12-26)
 
 - **Changed:** `docs/testing.md`, `docs/designing.md` and `docs/admin-page-structure.md` no longer describe htmx requests, boosted navigation, the `NoBoost` flag, `data-bs-*` attributes or the old `wwwroot/js/staff/` files. The manual tests describe full page loads.

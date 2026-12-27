@@ -11,7 +11,7 @@
             <i class="flaticon2-cancel-music icon-xs"></i>
         </button>
     </div>
-    <form id="SizesEditForm" class="form" method="post" asp-page="/Staff/Menu/Sizes/Edit" asp-route-id="@Context.GetRouteValue('id')" data-ajax="true"
+    <form id="SizesEditForm" class="form" method="post" asp-page="/Staff/Menu/Sizes/Edit" data-ajax="true"
           data-ajax-success="onSuccess" data-ajax-failure="onFailure"
           data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
           data-success="Size saved." data-event="sizes.edited">
@@ -37,3 +37,27 @@
         </div>
     </form>
 </div>
+
+<script>
+    function onBegin(xhr, options) {
+        $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function onComplete(xhr, status) {
+    }
+
+    function onSuccess(data, status, xhr) {
+        toastr.success("Size saved.");
+        $('#ShowModal').modal('hide');
+        $(document).trigger("sizes.edited");
+    }
+
+    function onFailure(xhr, status, error) {
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
+        $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+    }
+
+    $(document).ready(function () {
+        $.validator.unobtrusive.parse("#SizesEditForm");
+    });
+</script>

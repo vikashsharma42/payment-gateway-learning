@@ -13,7 +13,7 @@
 - An admin can unblock an address. Its risk and sign-in counting then starts again from that moment.
 
 **Forms and requests**
-- Antiforgery cookie `DineBook.Antiforgery`; the header name is `X-CSRF-TOKEN`. A POST answered with 400 (missing or expired token) is logged as `CsrfRejected`. Only `/Payment/Webhook` has `[IgnoreAntiforgeryToken]`.
+- Antiforgery cookie `DineBook.Antiforgery`; the header name is `RequestVerificationToken`. A POST answered with 400 (missing or expired token) is logged as `CsrfRejected`. Only `/Payment/Webhook` has `[IgnoreAntiforgeryToken]`.
 - Other cookies (all HttpOnly, Secure, SameSite=Strict, 30 days): `DineBook.Location` (set by the Staff page picker; staff and managers are only given their assigned location, so this cookie does not grant access) and `DineBook.Restaurant` (the last restaurant opened, used by `SignInRedirect`).
 - Rate limit `checkout` on POSTs of the booking, booking-details, deposit, checkout and `/Customer/Reservations` pages: 30 per minute per signed-in user, or per address when signed out. The full page list is in [api.md](api.md) (Limits). `/{slug}/Bookings` cancel and `/{slug}/Profile` are not rate limited.
 - Honeypot: a hidden field `website_url` on the admin and location sign-in, registration, profile, checkout, deposit, booking and booking-details forms. `SecurityMiddleware` refuses any POST (400) in which that field is filled in, whatever the page.

@@ -28,3 +28,27 @@
         </div>
     </form>
 </div>
+
+<script>
+    function onBegin(xhr, options) {
+        $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function onComplete(xhr, status) {
+    }
+
+    function onSuccess(data, status, xhr) {
+        toastr.success("Category added.");
+        $('#ShowModal').modal('hide');
+        $(document).trigger("categories.added");
+    }
+
+    function onFailure(xhr, status, error) {
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
+        $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+    }
+
+    $(document).ready(function () {
+        $.validator.unobtrusive.parse("#CategoriesAddForm");
+    });
+</script>

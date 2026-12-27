@@ -161,23 +161,21 @@
 
             $(document).on("click", "button.removeTable", function () {
                 var button = $(this);
-                Swal.fire({ icon: 'warning', title: button.data('confirm'), showCancelButton: true, confirmButtonText: 'Confirm', cancelButtonText: 'Cancel' }).then(function (result) {
-                    if (!result.isConfirmed) { return; }
-                    var data = {};
-                    data[button.data('field')] = button.data('value');
-                    $.ajax({
-                        url: button.data('url'),
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
-                        type: 'POST',
-                        data: data,
-                        success: function (result) {
-                            toastr.success(button.data('success'));
-                            $("#TablesTable").DataTable().ajax.reload(null, false);
-                        },
-                        error: function (xhr) {
-                            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-                        }
-                    });
+                if (!window.confirm(button.data('confirm'))) { return; }
+                var data = {};
+                data[button.data('field')] = button.data('value');
+                $.ajax({
+                    url: button.data('url'),
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                    type: 'POST',
+                    data: data,
+                    success: function (result) {
+                        toastr.success(button.data('success'));
+                        $("#TablesTable").DataTable().ajax.reload(null, false);
+                    },
+                    error: function (xhr) {
+                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+                    }
                 });
             });
 

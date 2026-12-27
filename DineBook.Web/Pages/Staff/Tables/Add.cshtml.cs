@@ -41,7 +41,6 @@ namespace DineBook.Web.Pages.Staff.Tables
             if (Workspace is null)
                 return NotFound();
 
-            workspace.Current.Id = Workspace.Current.Id;
             return Page();
         }
 

@@ -55,30 +55,14 @@
     }
 
     function onSuccess(data, status, xhr) {
-        Swal.fire({
-            icon: "success",
-            title: "Table Added Successfully!",
-            text: "The table has been added.",
-            showConfirmButton: false,
-            timer: 1500
-        }).then(function () {
-            $('#ShowModal').modal('hide');
-            $(document).trigger('table.added');
-        });
+        toastr.success("The table has been added.");
+        $('#ShowModal').modal('hide');
+        $(document).trigger('table.added');
     }
 
     function onFailure(xhr, status, error) {
-        Swal.fire({
-            icon: xhr.responseJSON?.icon,
-            title: xhr.responseJSON?.title,
-            text: xhr.responseJSON?.text,
-            confirmButtonText: "Continue",
-            customClass: {
-                confirmButton: "btn btn-primary font-weight-bolder"
-            }
-        }).then(function () {
-            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-        });
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
+        $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
 
     $(document).ready(function () {

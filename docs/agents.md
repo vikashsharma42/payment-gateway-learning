@@ -69,6 +69,7 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 - If the change adds, removes or changes a page, route, handler, form field or JSON shape, update `api.md` in the same change: the row in its table, or a note under it. Do not leave `api.md` describing the old behaviour.
 - If the change adds or changes a business rule, update the doc that owns it (see the table above). Do not describe the same rule in two places; link to the owner.
 - Do not mark anything Built unless it was compiled or run. Say "No, the .NET SDK is not installed here" when that is the case.
+- Whenever a change is made, also update every related `.md` file in `docs/` that describes the changed page, script or rule, in the same change. `changelog.md` is not the only file to update.
 
 ## Data access rules
 

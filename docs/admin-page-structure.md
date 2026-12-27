@@ -61,7 +61,7 @@ Read this before you build or change any page. It covers every layer, from the b
 
 - A partial page with `Layout = null;`.
 - Form: `class="modal-content" data-ajax="true" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure" data-success="<the success message>"`. The form posts to its own page with `asp-page`, so the antiforgery token is added.
-- No `<script>` inside the popup. jQuery's `.html()` does not copy the nonce, so the browser blocks inline popup scripts. The callbacks live on the index page.
+- The popup carries its own inline `<script>` with `onBegin`, `onComplete`, `onSuccess`, `onFailure` and `$.validator.unobtrusive.parse`, as the reference popups do. The index page's `showModal` adds the page nonce to popup scripts before it inserts them, so the browser runs them. Messages use toastr; Swal is not used.
 - Parts: `modal-header` (title and a `close` button), `modal-body` (fields and `data-form-error`), `modal-footer` (Cancel with `data-dismiss="modal"`, and the submit button).
 - Fields use DataAnnotations on the `InputModel` class. Select lists come from `IEnumerable<SelectListItem>` built in `OnGetAsync` and bound with `asp-items`.
 
@@ -72,19 +72,15 @@ Read this before you build or change any page. It covers every layer, from the b
 1. Top-level helpers (not inside `ready`):
    - `esc(value)`: escapes `& < > " '`. Use it for any value written into HTML.
    - `editButton(data, type, row)`: an `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page(...)/${row.id}/edit">` with no `href`.
-2. Top-level callbacks for the popup form:
-   - `onBegin`: disable and spin the submit button.
-   - `onComplete`: empty.
-   - `onSuccess(data, status, xhr)`: toast `$('#menu-modal form').data('success')`, hide the modal, trigger `menu.changed`.
-   - `onFailure(xhr, status, error)`: error toast with `xhr.responseJSON.text`, re-enable the button.
+2. Popup callbacks are not defined here. Each popup's inline script defines them (section 4).
 3. `$(document).ready(function () { ... })`, in this order:
    - Move the popup to the body, so its backdrop covers the sidebar: `$('body > .page-modal').remove(); $('#menu-modal').addClass('page-modal').appendTo('body');`
-   - `$('#xxxTable').dataTable({ ajax: { url: "@Url.Page(..., "IndexData")", type: "POST", headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() } }, serverSide: true, order: [0, "asc"], pageLength: 25, language: { searchPlaceholder: "Search", emptyTable: "..." }, dom: <footer string>, columnDefs: [ ... ], "initComplete": function (settings, json) { $("#kt_subheader_total").html(...) } });`
+   - `$('#xxxTable').dataTable({ ajax: { url: "@Url.Page(..., "IndexData")", type: "POST", headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() } }, serverSide: true, order: [0, "asc"], pageLength: 25, language: { searchPlaceholder: "Search", emptyTable: "..." }, dom: <footer string>, columnDefs: [ ... ], "initComplete": function (settings, json) { $("#kt_subheader_total").html(...) } });`
    - Search: `$('#kt_subheader_search_input').on('keyup', ...)`: `table.search(value).draw()`, then the total from `table.page.info().recordsDisplay`.
    - Popup: `$(document).on("click", ".showModal", ...)`: `$.get(url)` puts the HTML in `#menu-modal-dialog` and shows the modal.
    - Actions: `$(document).on("click", "button.js-post", ...)`: `$.ajax` POST to `data-url` with `data-field` = `data-value`; confirm if `data-confirm`; toast `data-success`; reload.
    - Toggles: `$(document).on("change", "input.js-toggle", ...)`: `$.ajax` POST with `data-field`/`data-value` and `data-name` = checked; toast `data-on` or `data-off`; reload.
-   - Reload: `$(document).on('menu.changed', ...)`: `ajax.reload(null, false)`.
+   - Reload: `$(document).on('<module>.added <module>.edited', ...)`: `ajax.reload(null, false)`. The popup's `onSuccess` triggers the event named in its form's `data-event`.
 
 **Footer string** (`dom`): `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`
 
@@ -121,23 +117,24 @@ Read this before you build or change any page. It covers every layer, from the b
 
 - Hosted services in `DineBook.Web/Infrastructure/`: `ReservationHoldExpiryService`, `RefundRetryService`, `SecurityLogCleanupService`. Each runs on a timer and must not throw out of its loop.
 - Payments: `DineBook.Payments` (Cashfree) is called through `IPaymentService`. Secrets are protected with `PaymentSecretProtector`.
-- Security: the antiforgery cookie is `DineBook.Antiforgery`, the header is `X-CSRF-TOKEN`, and cookies are strict. Threat checks are in `ThreatDetector`.
+- Security: the antiforgery cookie is `DineBook.Antiforgery`, the header is `RequestVerificationToken`, and cookies are strict. Threat checks are in `ThreatDetector`.
 - Errors: `GlobalExceptionHandler` logs unexpected errors; `AdminAlerter` sends alerts to administrators.
 
 ## 10. Deliberate differences from the reference style
 
-- The antiforgery header is `X-CSRF-TOKEN` (the app's configured header).
+- The antiforgery header is `RequestVerificationToken` (set in `Startup.cs`).
 - `esc()` is used, so user data cannot inject markup.
 - The popup is moved to `body` on load, so its backdrop covers the sidebar.
 - Confirmations use `window.confirm`, because the app has no SweetAlert.
 - Bootstrap 4 is used, with its jQuery modal and toast API (`$(el).modal(...)`, `$(el).toast(...)`).
+- Success and error messages use toastr. Swal is not used.
 
 ## 11. Checklist before a page is finished
 
 - No reference-project name in any code, comment, or document.
 - Razor header has only the title (plus a documented layout flag).
 - The page script is inline with the nonce, and has no `href="#"` on any link.
-- The popup has no `<script>` and has `data-success`.
+- The popup has its inline callback script, and has `data-success`.
 - Every handler returns `Ok()` or throws `DomainException`; none returns a message, and none checks `ModelState`.
 - Every service call that writes checks the location first.
 - Every inline script passes a syntax check.

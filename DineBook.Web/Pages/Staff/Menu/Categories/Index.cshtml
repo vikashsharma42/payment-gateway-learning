@@ -67,26 +67,7 @@
 <div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-        function onBegin(xhr, options) {
-            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-        }
-
-        function onComplete(xhr, status) {
-        }
-
-        function onSuccess(data, status, xhr) {
-            var form = $('#ShowModal form');
-            toastr.success(form.data('success'));
-            $('#ShowModal').modal('hide');
-            $(document).trigger(form.data('event'));
-        }
-
-        function onFailure(xhr, status, error) {
-            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-        }
-
+        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         $(document).ready(function () {
             function esc(value) {
                 return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -154,23 +135,21 @@
 
             $(document).on("click", "button.deleteCategory", function () {
                 var button = $(this);
-                Swal.fire({ icon: 'warning', title: button.data('confirm'), showCancelButton: true, confirmButtonText: 'Confirm', cancelButtonText: 'Cancel' }).then(function (result) {
-                    if (!result.isConfirmed) { return; }
-                    var data = {};
-                    data[button.data('field')] = button.data('value');
-                    $.ajax({
-                        url: button.data('url'),
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
-                        type: 'POST',
-                        data: data,
-                        success: function (result) {
-                            toastr.success(button.data('success'));
-                            $("#CategoriesTable").DataTable().ajax.reload(null, false);
-                        },
-                        error: function (xhr) {
-                            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-                        }
-                    });
+                if (!window.confirm(button.data('confirm'))) { return; }
+                var data = {};
+                data[button.data('field')] = button.data('value');
+                $.ajax({
+                    url: button.data('url'),
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                    type: 'POST',
+                    data: data,
+                    success: function (result) {
+                        toastr.success(button.data('success'));
+                        $("#CategoriesTable").DataTable().ajax.reload(null, false);
+                    },
+                    error: function (xhr) {
+                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+                    }
                 });
             });
 

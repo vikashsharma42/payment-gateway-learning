@@ -12,7 +12,7 @@
                 <i class="flaticon2-cancel-music icon-xs"></i>
             </button>
         </div>
-        <form id="EditTable" class="form" method="post" asp-page="/Staff/Tables/Edit" asp-route-tableId="@Context.GetRouteValue('tableId')" data-ajax="true"
+        <form id="EditTable" class="form" method="post" asp-page="/Staff/Tables/Edit" data-ajax="true"
               data-ajax-success="onSuccess" data-ajax-failure="onFailure"
               data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
               data-success="Table saved." data-event="table.edited">
@@ -46,30 +46,14 @@
     }
 
     function onSuccess(data, status, xhr) {
-        Swal.fire({
-            icon: "success",
-            title: "Table Updated Successfully!",
-            text: "The table has been saved.",
-            showConfirmButton: false,
-            timer: 1500
-        }).then(function () {
-            $('#ShowModal').modal('hide');
-            $(document).trigger('table.edited');
-        });
+        toastr.success("The table has been saved.");
+        $('#ShowModal').modal('hide');
+        $(document).trigger('table.edited');
     }
 
     function onFailure(xhr, status, error) {
-        Swal.fire({
-            icon: xhr.responseJSON?.icon,
-            title: xhr.responseJSON?.title,
-            text: xhr.responseJSON?.text,
-            confirmButtonText: "Continue",
-            customClass: {
-                confirmButton: "btn btn-primary font-weight-bolder"
-            }
-        }).then(function () {
-            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-        });
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
+        $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
 
     $(document).ready(function () {

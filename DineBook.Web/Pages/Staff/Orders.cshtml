@@ -49,22 +49,23 @@
                             <table id="ordersTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
                                 <thead>
                                     <tr>
-                    <th scope="col">Order</th>
-                    <th scope="col">Table</th>
-                    <th scope="col">Guest</th>
-                    <th scope="col">Items</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Payment</th>
-                    <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
+                                     <th scope="col">Order</th>
+                                     <th scope="col">Table</th>
+                                     <th scope="col">Guest</th>
+                                     <th scope="col">Items</th>
+                                     <th scope="col">Status</th>
+                                     <th scope="col">Payment</th>
+                                     <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
                                     </tr>
                                 </thead>
                             </table>
                         </div>
                     </div>
                 </div>
-                </div>
-            </div>
+            }
         </div>
+    </div>
+</div>
 
 <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
@@ -124,23 +125,21 @@
 
             $(document).on("click", "button.js-post", function () {
                 var button = $(this);
-                Swal.fire({ icon: 'warning', title: button.data('confirm'), showCancelButton: true, confirmButtonText: 'Confirm', cancelButtonText: 'Cancel' }).then(function (result) {
-                    if (!result.isConfirmed) { return; }
-                    var data = {};
-                    data[button.data('field')] = button.data('value');
-                    $.ajax({
-                        url: button.data('url'),
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
-                        type: 'POST',
-                        data: data,
-                        success: function () {
-                            toastr.success(button.data('success'));
-                            $("#ordersTable").DataTable().ajax.reload(null, false);
-                        },
-                        error: function (xhr) {
-                            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-                        }
-                    });
+                if (!window.confirm(button.data('confirm'))) { return; }
+                var data = {};
+                data[button.data('field')] = button.data('value');
+                $.ajax({
+                    url: button.data('url'),
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                    type: 'POST',
+                    data: data,
+                    success: function () {
+                        toastr.success(button.data('success'));
+                        $("#ordersTable").DataTable().ajax.reload(null, false);
+                    },
+                    error: function (xhr) {
+                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+                    }
                 });
             });
         });

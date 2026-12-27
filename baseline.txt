@@ -448,3 +448,12 @@ Staff folder refactor (Phoenix pattern, shared popup and notifications)
   Notifications: toastr replaced by SweetAlert2 (staffNotify) in the Staff area.
   Settings: the Edit popup is layout-less, posts through unobtrusive AJAX and returns Ok().
   Build: not run in this environment (NuGet packages unavailable). Checked by reading and by searching for old patterns.
+
+Task 36: compile fixes, Swal replaced by toastr, Tables popups kept inline (2026-12-27).
+        Changed: Menu/Edit and Menu/*/Edit (six), Tables/Edit (route-value expressions removed); Tables/Add.cshtml.cs (stray line removed); Reservations.cshtml (else block closed, script in a section); Tables/Index, Menu/Categories/Index, Orders, Reservations (confirm dialogs use window.confirm); Tables/Add and Tables/Edit (toastr messages, inline callback script).
+        Docs: admin-page-structure.md, security.md, agents.md, changelog.md.
+        Built: No (no .NET SDK). Checked by grep, div balance and node --check on inline scripts.
+
+Task 37: Staff folder matched to the reference popups (2026-12-27).
+        Changed: Menu Add/Edit and Menu/{Categories,Choices,Dishes,Options,Sizes,Times} Add/Edit (inline popup callbacks, toastr, begin/complete attributes); Menu Index and the six module Index pages (shared callbacks removed); Docs: admin-page-structure.md, changelog.md.
+        Built: No (no .NET SDK). Checked by grep, div balance and node --check on every Staff inline script.

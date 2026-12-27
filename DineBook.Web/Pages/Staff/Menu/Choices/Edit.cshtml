@@ -11,7 +11,7 @@
             <i class="flaticon2-cancel-music icon-xs"></i>
         </button>
     </div>
-    <form id="ChoicesEditForm" class="form" method="post" asp-page="/Staff/Menu/Choices/Edit" asp-route-id="@Context.GetRouteValue('id')" data-ajax="true"
+    <form id="ChoicesEditForm" class="form" method="post" asp-page="/Staff/Menu/Choices/Edit" data-ajax="true"
           data-ajax-success="onSuccess" data-ajax-failure="onFailure"
           data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
           data-success="Choice saved." data-event="choices.edited">
@@ -38,3 +38,27 @@
         </div>
     </form>
 </div>
+
+<script>
+    function onBegin(xhr, options) {
+        $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function onComplete(xhr, status) {
+    }
+
+    function onSuccess(data, status, xhr) {
+        toastr.success("Choice saved.");
+        $('#ShowModal').modal('hide');
+        $(document).trigger("choices.edited");
+    }
+
+    function onFailure(xhr, status, error) {
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
+        $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+    }
+
+    $(document).ready(function () {
+        $.validator.unobtrusive.parse("#ChoicesEditForm");
+    });
+</script>
