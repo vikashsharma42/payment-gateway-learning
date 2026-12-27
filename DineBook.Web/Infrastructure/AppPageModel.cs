@@ -3,6 +3,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
 using DineBook.Infrastructure.Database;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -24,7 +25,10 @@ namespace DineBook.Web.Infrastructure
         protected long CurrentUserId { get; private set; }
 
         // A save that succeeded
-        protected IActionResult Ok() => new OkResult();
+        public StatusCodeResult Ok()
+        {
+            return StatusCode(StatusCodes.Status200OK);
+        }
 
         // The signed-in account's restaurant and the one active location it works at. Read straight from the DbContext.
         // Null when the account has no restaurant, or its location is missing or not active.

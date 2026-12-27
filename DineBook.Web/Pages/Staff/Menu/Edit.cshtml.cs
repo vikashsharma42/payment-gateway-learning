@@ -1,7 +1,7 @@
-using Microsoft.EntityFrameworkCore;
-using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
+using DineBook.Infrastructure.Database;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
@@ -22,12 +22,12 @@ namespace DineBook.Web.Pages.Staff.Menu
         }
 
         [BindProperty]
-        public InputModel Input { get; set; } = new();
+        public InputModel Input { get; set; }
+
+        public long MenuId { get; set; }
 
         public class InputModel
         {
-            public long MenuId { get; set; }
-
             [Required(ErrorMessage = "Enter a menu name.")]
             [StringLength(60, ErrorMessage = "The name can be at most 60 characters.")]
             public string Name { get; set; }
@@ -43,11 +43,12 @@ namespace DineBook.Web.Pages.Staff.Menu
             if (menu is null)
                 return NotFound();
 
-            Input = new InputModel { MenuId = menu.Id, Name = menu.Name };
+            Input = new InputModel { Name = menu.Name };
+            MenuId = menu.Id;
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync([FromRoute] long id, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, CancellationToken ct)
         {
             var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var menuId = id;
