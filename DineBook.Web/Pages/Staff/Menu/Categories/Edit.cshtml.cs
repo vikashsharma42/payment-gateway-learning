@@ -47,10 +47,10 @@ namespace DineBook.Web.Pages.Staff.Menu.Categories
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync([FromRoute] long id, CancellationToken ct)
         {
             var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
-            var categoryId = Input.CategoryId;
+            var categoryId = id;
             var name = (Input.Name ?? string.Empty).Trim();
             await MenuChecks.EnsureCategoryAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, categoryId, ct);
             await _admin.RenameMenuCategoryAsync(workspace.Restaurant.Id, categoryId, name, ct);

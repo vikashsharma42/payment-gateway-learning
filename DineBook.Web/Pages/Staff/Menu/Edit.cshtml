@@ -11,12 +11,11 @@
             <i class="flaticon2-cancel-music icon-xs"></i>
         </button>
     </div>
-    <form id="MenusEditForm" class="form" method="post" asp-page="/Staff/Menu/Edit" asp-route-id="@Model.Input.MenuId"  data-ajax="true"
+    <form id="MenusEditForm" class="form" method="post" asp-page="/Staff/Menu/Edit" asp-route-id="@Context.GetRouteValue('id')"  data-ajax="true"
           data-ajax-success="onSuccess" data-ajax-failure="onFailure"
           data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
           data-success="Menu saved." data-event="menus.edited">
         <div class="modal-body">
-            <input type="hidden" asp-for="Input.MenuId" />
             <div class="form-group">
                 <label class="form-control-label" for="Input_Name">Menu name</label>
                 <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="60" />

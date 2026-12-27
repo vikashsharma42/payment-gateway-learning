@@ -64,31 +64,12 @@
     </div>
 </div>
 
-<div class="modal fade" id="TableModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" id="TableModalDialog"></div>
-</div>
+<div id="ShowModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
 
+<div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-        function onBegin(xhr, options) {
-            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-        }
-
-        function onComplete(xhr, status) {
-        }
-
-        function onSuccess(data, status, xhr) {
-            var form = $('#TableModal form');
-            toastr.success(form.data('success'));
-            $('#TableModal').modal('hide');
-            $(document).trigger(form.data('event'));
-        }
-
-        function onFailure(xhr, status, error) {
-            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-        }
+       
 
         $(document).ready(function () {
             function esc(value) {
@@ -139,7 +120,9 @@
                         targets: 3,
                         orderable: false,
                         render: function (data, type, row) {
-                            return `<div class="form-check form-switch mb-0"><input class="form-check-input toggleTableAvailability" type="checkbox" role="switch" data-url="@Url.Page("/Staff/Tables/Index")?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" data-on="Table is back in service." data-off="Table taken out of service." ${row.inService ? 'checked' : ''}></div>`;
+                            return row.inService
+                                ? '<span class="label label-lg font-weight-bolder label-inline label-light-primary">In service</span>'
+                                : '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Out of service</span>';
                         }
                     },
                     {
@@ -147,7 +130,8 @@
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
-                            var html = '<div class="d-flex justify-content-end">';
+                            var html = '<div class="d-flex justify-content-end align-items-center">';
+                            html += `<div class="custom-control custom-switch mr-3" data-toggle="tooltip" data-theme="dark" title="In service"><input type="checkbox" class="custom-control-input toggleTableAvailability" id="avail-${row.id}" data-url="@Url.Page("/Staff/Tables/Index")?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" data-on="Table is back in service." data-off="Table taken out of service." ${row.inService ? 'checked' : ''}><label class="custom-control-label" for="avail-${row.id}"></label></div>`;
                             html += `<a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Staff/Tables/Index")/${row.id}/edit"><i class="fas fa-pen"></i></a>`;
                             html += `<button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger removeTable" data-toggle="tooltip" data-theme="dark" title="Remove" data-url="@Url.Page("/Staff/Tables/Index")?handler=Remove" data-success="Table removed. Past bookings keep it." data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?"><i class="flaticon2-delete"></i></button>`;
                             return html + '</div>';
@@ -169,8 +153,9 @@
             $(document).on("click", ".showModal", function () {
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
-                    $('#TableModalDialog').html(data);
-                    $('#TableModal').modal('show');
+                    var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
+                    $('#ShowModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
+                    $('#ShowModal').modal('show');
                 });
             });
 

@@ -4,41 +4,51 @@
     ViewData["Title"] = "Staff · Food orders";
 }
 
-<header class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-    <div>
-        <p class="text-uppercase text-muted small font-weight-bold mb-1">Staff</p>
-        <h1 class="h3 mb-1">Food orders</h1>
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-3">Food orders</h5>
+            @if (Model.Workspace is not null)
+            {
+                <div class="d-flex align-items-center" id="kt_subheader_search">
+                    <div class="input-group input-group-sm input-group-solid ml-5 mr-5" style="max-width: 175px">
+                        <input type="text" class="form-control" id="kt_subheader_search_input" placeholder="Search..." aria-label="Search orders" />
+                        <div class="input-group-append"><span class="input-group-text"><i class="flaticon2-search-1 icon-sm"></i></span></div>
+                    </div>
+                    <span class="text-dark font-weight-bold text-nowrap" id="kt_subheader_total"></span>
+                </div>
+            }
+        </div>
         @if (Model.Workspace is not null)
         {
-            <p class="text-muted mb-0">@Model.Workspace.Current.Name · newest first</p>
+            <div class="ml-auto">
+            <span class="label label-lg font-weight-bolder label-inline label-light-warning mr-2">Placed @Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Placed)</span>
+            <span class="label label-lg font-weight-bolder label-inline label-light-primary mr-2">Served @Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Served)</span>
+            <span class="label label-lg font-weight-bolder label-inline label-light-danger mr-2">Cancelled @Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Cancelled)</span>
+            </div>
         }
     </div>
-</header>
+</div>
 
-@if (Model.Workspace is null)
-{
-    <section class="text-center py-5">
-        <span class="d-block fs-1 mb-2" aria-hidden="true">🧭</span>
-        <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
-    </section>
-}
-else
-{
-    <section class="row g-3" aria-label="Status summary">
-        <article class="col-sm-4"><div class="card card-body text-center"><p class="h3 mb-0">@Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Placed)</p><p class="text-muted small mb-0">To serve</p></div></article>
-        <article class="col-sm-4"><div class="card card-body text-center"><p class="h3 mb-0">@Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Served)</p><p class="text-muted small mb-0">Served</p></div></article>
-        <article class="col-sm-4"><div class="card card-body text-center"><p class="h3 mb-0">@Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Cancelled)</p><p class="text-muted small mb-0">Cancelled</p></div></article>
-    </section>
-    <p class="text-muted small mt-2">Counts for this location.</p>
-
-    <div class="card card-body mt-3 table-responsive">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-            <input id="kt_subheader_search_input" type="search" class="form-control" style="max-width: 16rem;" placeholder="Search" aria-label="Search orders" />
-            <span id="kt_subheader_total" class="text-muted small"></span>
-        </div>
-        <table id="ordersTable" class="table align-middle mb-0">
-            <thead>
-                <tr>
+<div class="content d-flex flex-column" id="kt_content">
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            @if (Model.Workspace is null)
+            {
+                <div class="card card-custom">
+                    <div class="card-body text-center py-5">
+                        <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card card-custom">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="ordersTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
+                                <thead>
+                                    <tr>
                     <th scope="col">Order</th>
                     <th scope="col">Table</th>
                     <th scope="col">Guest</th>
@@ -46,10 +56,15 @@ else
                     <th scope="col">Status</th>
                     <th scope="col">Payment</th>
                     <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
-                </tr>
-            </thead>
-        </table>
-    </div>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
 
 <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
@@ -61,8 +76,8 @@ else
         var cancelUrl = '@Url.Page("/Staff/Orders", "Cancel")';
 
         function statusBadge(name) {
-            var cls = name === 'Placed' ? 'badge-warning' : name === 'Served' ? 'badge-success' : 'badge-secondary';
-            return '<span class="badge ' + cls + '">' + esc(name) + '</span>';
+            var cls = name === 'Placed' ? 'label-light-warning' : name === 'Served' ? 'label-light-success' : 'label-light-danger';
+            return '<span class="label label-lg font-weight-bolder label-inline ' + cls + '">' + esc(name) + '</span>';
         }
 
         function actionButtons(row) {
@@ -77,7 +92,7 @@ else
                 ajax: {
                     url: "@Url.Page("/Staff/Orders", "IndexData")",
                     type: "POST",
-                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
                 },
                 serverSide: true,
                 order: [0, "asc"],
@@ -93,7 +108,7 @@ else
                     { targets: 2, orderable: true, data: 'guest', render: function (data, type, row) { return esc((row.guest || '').trim()); } },
                     { targets: 3, orderable: false, render: function (data, type, row) { return '<ul class="list-unstyled mb-0">' + row.items.map(function (i) { return '<li><span class="font-weight-bold">' + i.quantity + '×</span> ' + esc(i.name) + '</li>'; }).join('') + '</ul>'; } },
                     { targets: 4, orderable: false, render: function (data, type, row) { return statusBadge(row.status); } },
-                    { targets: 5, orderable: false, render: function (data, type, row) { return row.paid ? '<span class="badge badge-success">Paid</span>' : '<span class="badge badge-warning">Unpaid</span>'; } },
+                    { targets: 5, orderable: false, render: function (data, type, row) { return row.paid ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Paid</span>' : '<span class="label label-lg font-weight-bolder label-inline label-light-warning">Unpaid</span>'; } },
                     { targets: 6, orderable: false, className: 'text-right', render: function (data, type, row) { return actionButtons(row); } }
                 ],
                 "initComplete": function (settings, json) {
@@ -115,7 +130,7 @@ else
                     data[button.data('field')] = button.data('value');
                     $.ajax({
                         url: button.data('url'),
-                        headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
+                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                         type: 'POST',
                         data: data,
                         success: function () {

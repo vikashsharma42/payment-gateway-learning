@@ -53,11 +53,11 @@ namespace DineBook.Web.Pages.Staff.Menu.Choices
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync([FromRoute] long id, CancellationToken ct)
         {
             var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var name = (Input.Name ?? string.Empty).Trim();
-            await _admin.UpdateModifierGroupAsync(workspace.Restaurant.Id, workspace.Current.Id, Input.GroupId, name, Input.MinSelect, Input.MaxSelect, ct);
+            await _admin.UpdateModifierGroupAsync(workspace.Restaurant.Id, workspace.Current.Id, id, name, Input.MinSelect, Input.MaxSelect, ct);
             return Ok();
         }
     }

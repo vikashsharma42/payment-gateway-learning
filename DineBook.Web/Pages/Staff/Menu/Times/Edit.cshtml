@@ -11,12 +11,11 @@
             <i class="flaticon2-cancel-music icon-xs"></i>
         </button>
     </div>
-    <form id="TimesEditForm" class="form" method="post" asp-page="/Staff/Menu/Times/Edit" asp-route-id="@Model.Input.WindowId" data-ajax="true"
+    <form id="TimesEditForm" class="form" method="post" asp-page="/Staff/Menu/Times/Edit" asp-route-id="@Context.GetRouteValue('id')" data-ajax="true"
           data-ajax-success="onSuccess" data-ajax-failure="onFailure"
           data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
           data-success="Time window saved." data-event="times.edited">
         <div class="modal-body">
-            <input type="hidden" asp-for="Input.WindowId" />
             <div class="form-group">
                 <label class="form-control-label" for="Input_Day">Day</label>
                 <select id="Input_Day" asp-for="Input.Day" asp-items="Model.DayOptions" class="form-control"></select>

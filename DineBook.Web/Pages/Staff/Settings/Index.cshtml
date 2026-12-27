@@ -125,10 +125,9 @@
     </div>
 </div>
 
-<div class="modal fade" id="menu-modal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" id="menu-modal-dialog"></div>
-</div>
+<div id="ShowModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
 
+<div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
@@ -140,9 +139,9 @@
         }
 
         function onSuccess(data, status, xhr) {
-            var form = $('#menu-modal form');
+            var form = $('#ShowModal form');
             toastr.success(form.data('success'));
-            $('#menu-modal').modal('hide');
+            $('#ShowModal').modal('hide');
             $(document).trigger(form.data('event'));
         }
 
@@ -229,24 +228,25 @@
             $(document).on("click", ".showModal", function () {
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
-                    $('#menu-modal-dialog').html(data);
-                    $('#menu-modal').modal('show');
+                    var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
+                    $('#ShowModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
+                    $('#ShowModal').modal('show');
                     openRows();
                 });
             });
 
             // Row add and remove, and keeping the hidden fields in step with the rows
-            $(document).on("click", "#menu-modal [data-add-row]", function () {
+            $(document).on("click", "#ShowModal [data-add-row]", function () {
                 var button = $(this);
                 $('#' + button.data('body')).find('[data-empty]').remove();
                 $('#' + button.data('body')).append($($('#' + button.data('template'))[0].content.cloneNode(true)));
                 syncRows();
             });
-            $(document).on("click", "#menu-modal [data-remove-row]", function () {
+            $(document).on("click", "#ShowModal [data-remove-row]", function () {
                 $(this).closest('tr').remove();
                 syncRows();
             });
-            $(document).on("change input", "#menu-modal #rule-rows, #menu-modal #size-rows", function () {
+            $(document).on("change input", "#ShowModal #rule-rows, #ShowModal #size-rows", function () {
                 syncRows();
             });
 

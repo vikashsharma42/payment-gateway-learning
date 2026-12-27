@@ -88,7 +88,6 @@ else
     </header>
 
     <form method="post" asp-page-handler="Settings" id="booking-settings-form" class="modal-content" data-ajax="true" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure" data-success="Booking settings saved." data-event="settings.edited" data-submit-once>
-        <input type="hidden" name="locationId" value="@Model.Workspace.Current.Id" />
         @* The rows below are written into these two fields when the form is submitted (wwwroot/js/staff/settings-edit.js) *@
         <textarea id="deposit-rules" name="depositRules" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.DepositRules.Select(r => $"{r.Kind}, {r.MinGuests}, {r.MaxGuests}, {r.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
         <textarea id="table-sizes" name="sizes" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.TableSizes.Select(s => $"{s.Seats}: {s.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
@@ -241,7 +240,7 @@ else
 
     function onSuccess(data, status, xhr) {
         toastr.success("Booking settings Successfully Saved!");
-                $('#menu-modal').modal('hide');
+                $('#ShowModal').modal('hide');
                 $(document).trigger('settings.edited');
 
     }

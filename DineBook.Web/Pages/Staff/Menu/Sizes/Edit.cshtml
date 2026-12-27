@@ -11,12 +11,11 @@
             <i class="flaticon2-cancel-music icon-xs"></i>
         </button>
     </div>
-    <form id="SizesEditForm" class="form" method="post" asp-page="/Staff/Menu/Sizes/Edit" asp-route-id="@Model.Input.VariantId" data-ajax="true"
+    <form id="SizesEditForm" class="form" method="post" asp-page="/Staff/Menu/Sizes/Edit" asp-route-id="@Context.GetRouteValue('id')" data-ajax="true"
           data-ajax-success="onSuccess" data-ajax-failure="onFailure"
           data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
           data-success="Size saved." data-event="sizes.edited">
         <div class="modal-body">
-            <input type="hidden" asp-for="Input.VariantId" />
             <div class="form-group">
                 <label class="form-control-label" for="Input_Name">Size</label>
                 <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="60" />

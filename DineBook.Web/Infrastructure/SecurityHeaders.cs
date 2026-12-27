@@ -22,8 +22,8 @@ namespace DineBook.Web.Infrastructure
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
             "font-src 'self' https://fonts.gstatic.com; " +
             "img-src 'self' https: data:; " +
-            "connect-src 'self' https://*.cashfree.com https://countriesnow.space; " +
-            "frame-src https://*.cashfree.com; " +
+            "connect-src 'self' https://api.cashfree.com https://sandbox.cashfree.com https://*.cashfree.com https://countriesnow.space; " +
+            "frame-src https://sdk.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://payments.cashfree.com https://payments-test.cashfree.com; " +
             "frame-ancestors 'none'; " +
             "base-uri 'self'; " +
             "object-src 'none'; " +

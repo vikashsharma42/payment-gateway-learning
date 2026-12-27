@@ -63,14 +63,14 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync([FromRoute] long id, CancellationToken ct)
         {
             var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var name = (Input.Name ?? string.Empty).Trim();
             var description = (Input.Description ?? string.Empty).Trim();
             var imageUrl = (Input.ImageUrl ?? string.Empty).Trim();
-            await MenuChecks.EnsureOnMenuAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, Input.MenuItemId, ct);
-            await _admin.UpdateMenuItemAsync(workspace.Restaurant.Id, Input.MenuItemId, name, description, Input.Price, imageUrl, ct);
+            await MenuChecks.EnsureOnMenuAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, id, ct);
+            await _admin.UpdateMenuItemAsync(workspace.Restaurant.Id, id, name, description, Input.Price, imageUrl, ct);
             return Ok();
         }
     }

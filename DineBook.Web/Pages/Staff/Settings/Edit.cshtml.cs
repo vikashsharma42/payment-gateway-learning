@@ -56,7 +56,6 @@ namespace DineBook.Web.Pages.Staff.Settings
         public async Task<IActionResult> OnPostSettingsAsync(
             string slug,
             string locationSlug,
-            long locationId,
             int maxGuestsPerBooking,
             int familyPartyMinGuests,
             int maxPartyGuests,
@@ -71,7 +70,7 @@ namespace DineBook.Web.Pages.Staff.Settings
             int maxDepositRetries,
             CancellationToken ct)
         {
-            locationId = SignedInLocationId();
+            var locationId = SignedInLocationId();
             var workspace = await FindWorkspaceAsync(_applicationDbContext, ct)
                 ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
             RequireAssignedLocation(workspace, locationId);

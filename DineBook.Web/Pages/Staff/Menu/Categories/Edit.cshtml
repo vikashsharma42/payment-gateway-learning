@@ -11,12 +11,11 @@
             <i class="flaticon2-cancel-music icon-xs"></i>
         </button>
     </div>
-    <form id="CategoriesEditForm" class="form" method="post" asp-page="/Staff/Menu/Categories/Edit" asp-route-id="@Model.Input.CategoryId" data-ajax="true"
+    <form id="CategoriesEditForm" class="form" method="post" asp-page="/Staff/Menu/Categories/Edit" asp-route-id="@Context.GetRouteValue('id')" data-ajax="true"
           data-ajax-success="onSuccess" data-ajax-failure="onFailure"
           data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
           data-success="Category saved." data-event="categories.edited">
         <div class="modal-body">
-            <input type="hidden" asp-for="Input.CategoryId" />
             <div class="form-group">
                 <label class="form-control-label" for="Input_Name">Category name</label>
                 <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="50" />

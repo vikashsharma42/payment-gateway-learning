@@ -25,9 +25,7 @@ namespace DineBook.Web.Pages.Staff.Tables
 
         public class InputModel
         {
-            public long TableId { get; set; }
 
-            public long LocationId { get; set; }
 
             [Required(ErrorMessage = "Enter a table label.")]
             [StringLength(20, ErrorMessage = "The label can be at most 20 characters.")]
@@ -49,20 +47,18 @@ namespace DineBook.Web.Pages.Staff.Tables
 
             Input = new InputModel
             {
-                TableId = table.Id,
-                LocationId = Workspace.Current.Id,
                 Label = table.Label,
                 Capacity = table.Capacity
             };
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync([FromRoute] long tableId, CancellationToken ct)
         {
             var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
             var label = (Input.Label ?? string.Empty).Trim();
-            RequireTableAtAssignedLocation(workspace, Input.TableId);
-            await _admin.UpdateTableAsync(workspace.Restaurant.Id, Input.TableId, label, Input.Capacity, ct);
+            RequireTableAtAssignedLocation(workspace, tableId);
+            await _admin.UpdateTableAsync(workspace.Restaurant.Id, tableId, label, Input.Capacity, ct);
             return Ok();
         }
     }

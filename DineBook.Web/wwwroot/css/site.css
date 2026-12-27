@@ -3515,7 +3515,7 @@ html {
   padding: 0.35rem 0.65rem;
 }
 
-/* Placeholder rows while the first page loads (user-search.js) */
+/* Placeholder rows while the first page loads */
 .suggest-skel {
   padding: 0.5rem 0.65rem;
 }

@@ -24,7 +24,6 @@ namespace DineBook.Web.Pages.Staff.Tables
 
         public class InputModel
         {
-            public long LocationId { get; set; }
 
             [Required(ErrorMessage = "Enter a table label.")]
             [StringLength(20, ErrorMessage = "The label can be at most 20 characters.")]
@@ -42,7 +41,7 @@ namespace DineBook.Web.Pages.Staff.Tables
             if (Workspace is null)
                 return NotFound();
 
-            Input.LocationId = Workspace.Current.Id;
+            workspace.Current.Id = Workspace.Current.Id;
             return Page();
         }
 

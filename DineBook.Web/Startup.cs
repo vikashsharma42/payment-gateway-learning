@@ -114,7 +114,7 @@ namespace DineBook.Web
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                options.HeaderName = "X-CSRF-TOKEN";
+                options.HeaderName = "RequestVerificationToken";
             });
 
             // Cookie Authentication for Razor Pages
