@@ -39,7 +39,7 @@
 
     function onSuccess(data, status, xhr) {
         toastr.success("Category added.");
-        $('#ShowModal').modal('hide');
+        $('#CommonModal').modal('hide');
         $(document).trigger("categories.added");
     }
 
@@ -48,7 +48,6 @@
         $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
 
-    $(document).ready(function () {
-        $.validator.unobtrusive.parse("#CategoriesAddForm");
-    });
+    // The popup is inserted after the page has loaded, so ready has already fired: parse the form now.
+    $.validator.unobtrusive.parse("#CategoriesAddForm");
 </script>

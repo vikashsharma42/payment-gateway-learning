@@ -2,6 +2,60 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff menu popups: links, layout nonce (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause 1:** the staff layout's Metronic settings script had no CSP nonce, so the browser blocked it and `KTAppSettings is not defined` followed.
+- **Cause 2:** the Add button's address came from `Url.Page("/Staff/Menu/Add")`, which rendered empty. The Edit address was relative (no leading slash) and gave a 404.
+- **Changed:** `DineBook.Web/Pages/Shared/_StaffLayout.cshtml`: the settings script has the nonce.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Index.cshtml`: Add and Edit addresses are built from `Url.Page("/Staff/Menu/Index")` plus `/add` and `/edit/{id}`, giving `/{slug}/{locationSlug}/staff/menu/add` and `/staff/menu/edit/{id}`.
+- **Not app code:** the "unload is not allowed" warning comes from Visual Studio's Browser Link tool in development. It does not come from the app.
+- **Schema:** none.
+
+## Staff menu add popup matches the edit popup (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Add.cshtml`: markup now follows the approved Edit popup (modal-dialog wrapper, card body, footer with primary Save). Title "Add menu", event `menus.added`.
+- **Edit:** kept as approved (`Edit.cshtml`, `Edit.cshtml.cs`).
+- **Schema:** none.
+
+## Staff menu edit popup matches the add popup (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Edit.cshtml`: markup and script now follow `Add.cshtml` (modal-content, modal-body, modal-footer, success button, `menus.edited` event). Title is "Edit menu".
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Edit.cshtml.cs`: follows `Add.cshtml.cs`. The name is trimmed and saved with `RenameMenuAsync`, then `Ok()`.
+- **Nonce:** the popup has no nonce attribute, by design. The menu page adds the nonce to popup scripts when it loads them. The page's own script keeps its nonce.
+- **Schema:** none.
+
+## Staff popups use one common modal; validation parsed directly (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** 25 files under `DineBook.Web/Pages/Staff/Menu`, `Pages/Staff/Tables` and `Pages/Staff/Settings`. Every popup now loads into `#CommonModal` (was `#ShowModal`), so the close after save works on every index page.
+- **Changed:** the 16 popup forms that wait for `$(document).ready` now parse validation directly, because the popup is inserted after ready has fired.
+- **Not changed:** the 17 popup save handlers (`.cshtml.cs`). An invalid AJAX save never reaches them: `AjaxModelValidationFilter` answers with a 400 JSON error first. The `Page()` returns are in the GET handlers only.
+- **Schema:** none.
+
+## Staff menu edit popup: layout and close fixes (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Edit.cshtml`: layout replaced with the agreed edit popup markup. The success handler closes `#CommonModal` (the modal the menu page uses) instead of `#ShowModal`. Validation is parsed directly, because the popup is inserted after `document.ready` has fired.
+- **Backend:** `EditModel` is unchanged (it already matches the version agreed).
+- **Schema:** none.
+
+## Staff menu Edit button: correct edit address (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the Edit button added `/{id}/edit` to the menu index address, which gives `/staff/menu/{id}/edit`. That route does not exist (404). The edit page's route is `/staff/menu/edit/{id}`.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Index.cshtml`: the Edit button builds its address from the edit page's own route.
+- **Schema:** none.
+
+## Staff menu popup: save works under the content security policy (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the menu page loaded its popups without adding the page's CSP nonce to their scripts, and it had a `debugger` statement. The browser blocked the popup's script, so jQuery unobtrusive ajax fell back to `eval` and the CSP refused it.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Index.cshtml`: restored the nonce on popup scripts (same as the sizes page), added the modal wrapper when the popup has none, and removed the `debugger` statement.
+- **Schema:** none.
+
 ## Confirmed deletion: staff-layout.css (2026-12-27)
 
 - **Removed:** `DineBook.Web/wwwroot/css/staff-layout.css`, moved out of the project to `archive/staff-layout.css` on the developer's explicit confirmation ("yes delete"). Moved rather than deleted, per the repo rule.

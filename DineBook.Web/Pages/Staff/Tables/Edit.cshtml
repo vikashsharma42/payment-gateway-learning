@@ -47,7 +47,7 @@
 
     function onSuccess(data, status, xhr) {
         toastr.success("The table has been saved.");
-        $('#ShowModal').modal('hide');
+        $('#CommonModal').modal('hide');
         $(document).trigger('table.edited');
     }
 
@@ -56,7 +56,6 @@
         $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
 
-    $(document).ready(function () {
-        $.validator.unobtrusive.parse("#EditTable");
-    });
+    // The popup is inserted after the page has loaded, so ready has already fired: parse the form now.
+    $.validator.unobtrusive.parse("#EditTable");
 </script>

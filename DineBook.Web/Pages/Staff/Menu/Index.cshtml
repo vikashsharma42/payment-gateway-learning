@@ -21,7 +21,7 @@
         <div class="ml-auto">
             @if (Model.Workspace is not null)
             {
-                <a class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Staff/Menu/Add")">
+                <a class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@(Url.Page("/Staff/Menu/Index"))/add">
                     <i class="fa fa-plus text-white mr-1"></i>Add menu
                 </a>
             }
@@ -61,11 +61,13 @@
     </div>
 </div>
 
-@* <div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
- *@
+<div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
 <div id="CommonModal" class="modal fade" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog"></div>
 
 @section Scripts {
+    @{
+        // Base of the edit route (/{slug}/{locationSlug}/staff/menu/edit); the row id is added in the script
+    }
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
         $(document).ready(function () {
@@ -101,7 +103,7 @@
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
-                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Staff/Menu/Index")/${row.id}/edit"><i class="fas fa-pen"></i></a></div>`;
+                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@(Url.Page("/Staff/Menu/Index"))/edit/${row.id}"><i class="fas fa-pen"></i></a></div>`;
                         }
                     }
                 ],
@@ -122,16 +124,17 @@
             //     var url = $(this).data('modal-url');
             //     $.get(url, function (data) {
             //         var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
-            //         $('#ShowModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
-            //         $('#ShowModal').modal('show');
+            //         $('#CommonModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
+            //         $('#CommonModal').modal('show');
             //     });
             // });
 
+            // Popup scripts need this page's CSP nonce, or the browser blocks them (the form then fails on save).
             $(document).on("click", "a.showModal", function () {
-                debugger
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
-                    $('#CommonModal').html(data);
+                    var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
+                    $('#CommonModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
                     $('#CommonModal').modal('show');
                 });
             });

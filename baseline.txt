@@ -93,3 +93,10 @@ Task 48: Staff sidebar uses only Metronic menu markup (submenu for Menu); stray 
         Built: No (no .NET SDK). Verified by code reading only.
 Task 49: Staff layout rebuilt in the reference structure (partials, body classes, light header CSS copied from the reference theme) (2026-12-27). Changed: _StaffLayout.cshtml and six _Staff partials; theme/layout header CSS added. Docs: changelog.md.
         Built: No (no .NET SDK). Verified by code reading only.
+Task 73: staff menu popup scripts get CSP nonce (Staff/Menu/Index.cshtml); removed debugger. Built: No (after 19:00 IST). Verified by code reading only.
+Task 74: staff menu Edit button uses the edit route (/staff/menu/edit/{id}); was /staff/menu/{id}/edit (404). Built: No (after 19:00 IST). Verified by code reading only.
+Task 75: staff menu edit popup markup, close target #CommonModal, direct validator parse. Built: No (after 19:00 IST). Verified by code reading only.
+Task 76: staff popups use #CommonModal across Menu, Tables, Settings; validator parsed directly on popup forms. Backend save handlers not changed (invalid AJAX saves are already answered with 400 by AjaxModelValidationFilter). Built: No (after 19:00 IST). Verified by code reading only.
+Task 77: staff menu edit popup and code-behind follow the add popup. Built: No (after 19:00 IST). Verified by code reading only.
+Task 78: staff menu add popup matched to approved edit popup; edit kept as approved. Built: No (after 19:00 IST). Verified by code reading only.
+Task 79: staff layout settings script nonce; menu Add/Edit popup links built from menu page address. Built: No (after 19:00 IST). Verified by code reading only.
