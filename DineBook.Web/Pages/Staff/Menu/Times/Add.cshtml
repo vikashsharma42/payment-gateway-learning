@@ -4,62 +4,65 @@
     Layout = null;
 }
 
-<div class="modal-content">
-    <div class="modal-header">
-        <h5 class="modal-title">Add ordering time</h5>
-        <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle" data-dismiss="modal" aria-label="Close">
-            <i class="flaticon2-cancel-music icon-xs"></i>
-        </button>
+<div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="SubjectFileModel">Add ordering time</h5>
+            <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle close" data-dismiss="modal" aria-label="Close">
+                <i class="flaticon2-cancel-music icon-xs"></i>
+            </button>
+        </div>
+        <form id="TimesAddForm" class="form" method="post" asp-page="/Staff/Menu/Times/Add" data-ajax="true"
+              data-ajax-success="menuTimesAddSuccess" data-ajax-failure="menuTimesAddFailure"
+              data-ajax-begin="menuTimesAddBegin" data-ajax-complete="menuTimesAddComplete" data-ajax-method="POST" data-event="times.added">
+            @Html.AntiForgeryToken()
+            <div class="card-body">
+
+                <div class="form-group">
+                    <label class="form-control-label" for="Input_MenuItemId">Dish</label>
+                    <select id="Input_MenuItemId" asp-for="Input.MenuItemId" asp-items="Model.DishOptions" class="form-control">
+                        <option value="">Choose</option>
+                    </select>
+                    <span asp-validation-for="Input.MenuItemId" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-control-label" for="Input_Day">Day</label>
+                    <select id="Input_Day" asp-for="Input.Day" asp-items="Model.DayOptions" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-control-label" for="Input_StartTime">Start</label>
+                    <input id="Input_StartTime" asp-for="Input.StartTime" type="time" class="form-control" />
+                    <span asp-validation-for="Input.StartTime" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-control-label" for="Input_EndTime">End</label>
+                    <input id="Input_EndTime" asp-for="Input.EndTime" type="time" class="form-control" />
+                    <span asp-validation-for="Input.EndTime" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-end">
+                <button type="button" class="btn btn-secondary font-weight-bolder" data-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary font-weight-bolder mr-2">Save</button>
+            </div>
+        </form>
     </div>
-    <form id="TimesAddForm" class="form" method="post" asp-page="/Staff/Menu/Times/Add"  data-ajax="true"
-          data-ajax-success="onSuccess" data-ajax-failure="onFailure"
-          data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
-          data-success="Time window added." data-event="times.added">
-        <div class="modal-body">
-            <div class="form-group">
-                <label class="form-control-label" for="Input_MenuItemId">Dish</label>
-                <select id="Input_MenuItemId" asp-for="Input.MenuItemId" asp-items="Model.DishOptions" class="form-control">
-                    <option value="">Choose</option>
-                </select>
-                <span asp-validation-for="Input.MenuItemId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label class="form-control-label" for="Input_Day">Day</label>
-                <select id="Input_Day" asp-for="Input.Day" asp-items="Model.DayOptions" class="form-control"></select>
-            </div>
-            <div class="form-group">
-                <label class="form-control-label" for="Input_StartTime">Start</label>
-                <input id="Input_StartTime" asp-for="Input.StartTime" type="time" class="form-control" />
-                <span asp-validation-for="Input.StartTime" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label class="form-control-label" for="Input_EndTime">End</label>
-                <input id="Input_EndTime" asp-for="Input.EndTime" type="time" class="form-control" />
-                <span asp-validation-for="Input.EndTime" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary font-weight-bolder" data-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success font-weight-bolder">Save</button>
-        </div>
-    </form>
 </div>
 
 <script>
-    function onBegin(xhr, options) {
+    function menuTimesAddBegin(xhr, options) {
         $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }
 
-    function onComplete(xhr, status) {
+    function menuTimesAddComplete(xhr, status) {
     }
 
-    function onSuccess(data, status, xhr) {
+    function menuTimesAddSuccess(data, status, xhr) {
         toastr.success("Time window added.");
         $('#CommonModal').modal('hide');
         $(document).trigger("times.added");
     }
 
-    function onFailure(xhr, status, error) {
+    function menuTimesAddFailure(xhr, status, error) {
         toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
         $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }

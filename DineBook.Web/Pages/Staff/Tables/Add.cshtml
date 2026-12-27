@@ -13,8 +13,8 @@
             </button>
         </div>
         <form id="AddTable" class="form" method="post" asp-page="/Staff/Tables/Add" data-ajax="true"
-              data-ajax-success="onSuccess" data-ajax-failure="onFailure"
-              data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
+              data-ajax-success="tablesAddSuccess" data-ajax-failure="tablesAddFailure"
+              data-ajax-begin="tablesAddBegin" data-ajax-complete="tablesAddComplete" data-ajax-method="POST"
               data-success="Table added." data-event="table.added">
             @Html.AntiForgeryToken()
             <div class="card-body">
@@ -47,20 +47,20 @@
 </div>
 
 <script>
-    function onBegin(xhr, options) {
+    function tablesAddBegin(xhr, options) {
         $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }
 
-    function onComplete(xhr, status) {
+    function tablesAddComplete(xhr, status) {
     }
 
-    function onSuccess(data, status, xhr) {
+    function tablesAddSuccess(data, status, xhr) {
         toastr.success("The table has been added.");
         $('#CommonModal').modal('hide');
         $(document).trigger('table.added');
     }
 
-    function onFailure(xhr, status, error) {
+    function tablesAddFailure(xhr, status, error) {
         toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
         $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }

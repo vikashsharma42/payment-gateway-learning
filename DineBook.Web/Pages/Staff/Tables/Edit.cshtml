@@ -13,8 +13,8 @@
             </button>
         </div>
         <form id="EditTable" class="form" method="post" asp-page="/Staff/Tables/Edit" data-ajax="true"
-              data-ajax-success="onSuccess" data-ajax-failure="onFailure"
-              data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
+              data-ajax-success="tablesEditSuccess" data-ajax-failure="tablesEditFailure"
+              data-ajax-begin="tablesEditBegin" data-ajax-complete="tablesEditComplete" data-ajax-method="POST"
               data-success="Table saved." data-event="table.edited">
             @Html.AntiForgeryToken()
             <div class="card-body">
@@ -38,20 +38,20 @@
 </div>
 
 <script>
-    function onBegin(xhr, options) {
+    function tablesEditBegin(xhr, options) {
         $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }
 
-    function onComplete(xhr, status) {
+    function tablesEditComplete(xhr, status) {
     }
 
-    function onSuccess(data, status, xhr) {
+    function tablesEditSuccess(data, status, xhr) {
         toastr.success("The table has been saved.");
         $('#CommonModal').modal('hide');
         $(document).trigger('table.edited');
     }
 
-    function onFailure(xhr, status, error) {
+    function tablesEditFailure(xhr, status, error) {
         toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
         $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }

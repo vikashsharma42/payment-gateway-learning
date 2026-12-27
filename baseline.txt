@@ -100,3 +100,5 @@ Task 76: staff popups use #CommonModal across Menu, Tables, Settings; validator 
 Task 77: staff menu edit popup and code-behind follow the add popup. Built: No (after 19:00 IST). Verified by code reading only.
 Task 78: staff menu add popup matched to approved edit popup; edit kept as approved. Built: No (after 19:00 IST). Verified by code reading only.
 Task 79: staff layout settings script nonce; menu Add/Edit popup links built from menu page address. Built: No (after 19:00 IST). Verified by code reading only.
+Task 80: staff popups have per-popup handler names (fixes shared global handlers); Add popups use Edit markup. Built: No (after 19:00 IST). Verified by code reading only.
+Task 81: removed global onBegin/onComplete/onSuccess/onFailure from Staff/Settings/Index.cshtml. Built: No (after 19:00 IST).

@@ -12,8 +12,8 @@
         </button>
     </div>
     <form id="DishesEditForm" class="form" method="post" asp-page="/Staff/Menu/Dishes/Edit" data-ajax="true"
-          data-ajax-success="onSuccess" data-ajax-failure="onFailure"
-          data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
+          data-ajax-success="menuDishesEditSuccess" data-ajax-failure="menuDishesEditFailure"
+          data-ajax-begin="menuDishesEditBegin" data-ajax-complete="menuDishesEditComplete" data-ajax-method="POST"
           data-success="Dish saved." data-event="dishes.edited">
         <div class="modal-body">
             <div class="form-group">
@@ -45,20 +45,20 @@
 </div>
 
 <script>
-    function onBegin(xhr, options) {
+    function menuDishesEditBegin(xhr, options) {
         $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }
 
-    function onComplete(xhr, status) {
+    function menuDishesEditComplete(xhr, status) {
     }
 
-    function onSuccess(data, status, xhr) {
+    function menuDishesEditSuccess(data, status, xhr) {
         toastr.success("Dish saved.");
         $('#CommonModal').modal('hide');
         $(document).trigger("dishes.edited");
     }
 
-    function onFailure(xhr, status, error) {
+    function menuDishesEditFailure(xhr, status, error) {
         toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
         $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }

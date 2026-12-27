@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff popups: own handler names; Add popups match Edit markup (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** every popup defined the same global `onBegin`, `onComplete`, `onSuccess` and `onFailure`. The form called whichever copy loaded last, so a save could run another popup's success handler. That is why Edit showed a success message without the expected result.
+- **Changed:** 18 popups under `DineBook.Web/Pages/Staff`: handlers are named per popup (for example `menuEditSuccess`, `menuCategoriesAddFailure`) and the form attributes point to those names.
+- **Changed:** Add popups in Menu (Categories, Choices, Dishes, Options, Sizes, Times) rebuilt with the Edit markup: modal-dialog wrapper, card body, footer with primary Save. Each keeps its own fields.
+- **Removed:** the global `onBegin`, `onComplete`, `onSuccess` and `onFailure` in `Pages/Staff/Settings/Index.cshtml`. The Settings Edit popup has its own handlers.
+- **Schema:** none.
+
 ## Staff menu popups: links, layout nonce (2026-12-27)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

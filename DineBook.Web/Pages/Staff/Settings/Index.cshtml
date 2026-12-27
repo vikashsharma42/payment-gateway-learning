@@ -132,25 +132,6 @@
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-        function onBegin(xhr, options) {
-            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-        }
-
-        function onComplete(xhr, status) {
-        }
-
-        function onSuccess(data, status, xhr) {
-            var form = $('#CommonModal form');
-            toastr.success(form.data('success'));
-            $('#CommonModal').modal('hide');
-            $(document).trigger(form.data('event'));
-        }
-
-        function onFailure(xhr, status, error) {
-            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-        }
-
         // The deposit rules and table sizes rows in the Edit popup. The rows come from data-rows; the hidden fields
         // the server reads are kept in step with the rows on every change.
         function readRows(bodyId) {
