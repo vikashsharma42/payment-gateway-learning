@@ -12,7 +12,7 @@
                 <i class="flaticon2-cancel-music icon-xs"></i>
             </button>
         </div>
-        <form id="MenusEditForm" class="form" method="post" asp-page="/Staff/Menu/Edit/@Model.MenuId" data-ajax="true"
+        <form id="MenusEditForm" class="form" method="post" asp-page="/Staff/Menu/Edit" asp-route-id="@Model.MenuId" data-ajax="true"
               data-ajax-success="menuEditSuccess" data-ajax-failure="menuEditFailure"
               data-ajax-begin="menuEditBegin" data-ajax-complete="menuEditComplete" data-ajax-method="POST" data-event="menus.edited">
             @Html.AntiForgeryToken()

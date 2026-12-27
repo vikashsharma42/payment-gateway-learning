@@ -1,11 +1,10 @@
-using Microsoft.EntityFrameworkCore;
-using DineBook.Infrastructure.Database;
-using System.Globalization;
 using DineBook.Application.Services.Interface;
+using DineBook.Infrastructure.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,7 +27,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Choices
         public InputModel Input { get; set; } = new();
 
         // The dishes of the location, for the Dish dropdown
-        public IEnumerable<SelectListItem> DishOptions { get; private set; } = new List<SelectListItem>();
+        public SelectList DishOption { get; private set; }
 
         public class InputModel
         {
@@ -46,15 +45,23 @@ namespace DineBook.Web.Pages.Staff.Menu.Choices
             public int MaxSelect { get; set; } = 1;
         }
 
-        public async Task<IActionResult> OnGetAsync(CancellationToken ct)
+        public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
         {
-            await LoadWorkspaceAsync(_applicationDbContext, ct);
+            await LoadWorkspaceAsync(_applicationDbContext, cancellationToken);
             if (Workspace is null)
                 return NotFound();
 
-            DishOptions = (await _applicationDbContext.MenuItems.AsNoTracking().Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id).OrderBy(m => m.MenuCategoryId == null).ThenBy(m => m.MenuCategory.Name).ThenBy(m => m.Name).ToListAsync(ct))
-                .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)))
-                .ToList();
+            var industryType = await _applicationDbContext.MenuItems.AsNoTracking()
+                .Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id)
+                .OrderBy(m => m.MenuCategoryId == null).ThenBy(m => m.MenuCategory.Name).ThenBy(m => m.Name)
+                .Select(x => new SelectListItem
+                {
+                    Value = x.Id.ToString(CultureInfo.InvariantCulture),
+                    Text = $"{x.Name}"
+                })
+             .ToListAsync(cancellationToken);
+            DishOption = new SelectList(industryType, "Value", "Text");
+
             return Page();
         }
 

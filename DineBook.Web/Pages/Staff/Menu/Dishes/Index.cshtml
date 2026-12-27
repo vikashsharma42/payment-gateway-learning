@@ -21,7 +21,7 @@
         <div class="ml-auto">
             @if (Model.Workspace is not null)
             {
-                <a class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Staff/Menu/Dishes/Add")">
+                <a class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@(Url.Page("/Staff/Menu/Dishes/Index"))/add">
                     <i class="fa fa-plus text-white mr-1"></i>Add dish
                 </a>
             }
@@ -127,7 +127,7 @@
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
-                            return `<div class="d-flex justify-content-end align-items-center"><div class="custom-control custom-switch mr-3" data-toggle="tooltip" data-theme="dark" title="Available"><input type="checkbox" class="custom-control-input toggleDishAvailability" id="dish-avail-${row.id}" data-url="@Url.Page("/Staff/Menu/Dishes/Index")?handler=Availability" data-field="menuItemId" data-value="${row.id}" data-name="available" data-on="Dish is available." data-off="Dish marked unavailable." ${row.available ? 'checked' : ''}><label class="custom-control-label" for="dish-avail-${row.id}"></label></div><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Staff/Menu/Dishes/Index")/${row.id}/edit"><i class="fas fa-pen"></i></a></div>`;
+                            return `<div class="d-flex justify-content-end align-items-center"><div class="custom-control custom-switch mr-3" data-toggle="tooltip" data-theme="dark" title="Available"><input type="checkbox" class="custom-control-input toggleDishAvailability" id="dish-avail-${row.id}" data-url="@Url.Page("/Staff/Menu/Dishes/Index")?handler=Availability" data-field="menuItemId" data-value="${row.id}" data-name="available" data-on="Dish is available." data-off="Dish marked unavailable." ${row.available ? 'checked' : ''}><label class="custom-control-label" for="dish-avail-${row.id}"></label></div><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@(Url.Page("/Staff/Menu/Dishes/Index"))/edit/${row.id}"><i class="fas fa-pen"></i></a></div>`;
                         }
                     }
                 ],

@@ -102,3 +102,4 @@ Task 78: staff menu add popup matched to approved edit popup; edit kept as appro
 Task 79: staff layout settings script nonce; menu Add/Edit popup links built from menu page address. Built: No (after 19:00 IST). Verified by code reading only.
 Task 80: staff popups have per-popup handler names (fixes shared global handlers); Add popups use Edit markup. Built: No (after 19:00 IST). Verified by code reading only.
 Task 81: removed global onBegin/onComplete/onSuccess/onFailure from Staff/Settings/Index.cshtml. Built: No (after 19:00 IST).
+Task 82: Staff popups use one URL pattern: Add = index/add, Edit = edit/{id} routes and links; Menu Edit form passes id as route value. Built: No (after 19:00 IST). Verified by code reading only.

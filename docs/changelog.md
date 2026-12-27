@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff popups: one Add/Edit URL pattern across the Staff folder (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** Edit routes were `{section}/{id}/edit` and the Add links were built from the Add page. The Menu Edit form posted to `/Staff/Menu/Edit/{id}`, which is not a page, so the save could not reach the handler.
+- **Changed:** every Staff index page with popups (Tables, Menu, Menu Sizes, Options, Choices, Times, Dishes, Categories) now builds its Add link as `Url.Page(index)/add` and its Edit link as `Url.Page(index)/edit/{id}`.
+- **Changed:** Edit page routes are now `{section}/edit/{id:long}` (Tables uses `tables/edit/{tableId:long}`). Handlers and page models are unchanged.
+- **Changed:** `Menu/Edit.cshtml` form posts to `asp-page="/Staff/Menu/Edit" asp-route-id="@Model.MenuId"`.
+- **Not changed:** `Settings/Edit` (no id) and the Settings popup handlers; the sidebar layout.
+- **Schema:** none.
+
 ## Staff popups: own handler names; Add popups match Edit markup (2026-12-27)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
