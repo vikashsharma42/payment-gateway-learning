@@ -28,7 +28,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
         public InputModel Input { get; set; } = new();
 
         // Active categories of the location, for the Category dropdown
-        public IEnumerable<SelectListItem> CategoryOptions { get; private set; } = new List<SelectListItem>();
+        public SelectList CategoryOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         public class InputModel
         {
@@ -52,10 +52,10 @@ namespace DineBook.Web.Pages.Staff.Menu.Dishes
             if (Workspace is null)
                 return NotFound();
 
-            CategoryOptions = (await _applicationDbContext.MenuCategories.AsNoTracking().Where(c => c.Location.RestaurantId == Workspace.Restaurant.Id && c.LocationId == Workspace.Current.Id).OrderBy(c => c.Name).ToListAsync(ct))
+            CategoryOptions = new SelectList((await _applicationDbContext.MenuCategories.AsNoTracking().Where(c => c.Location.RestaurantId == Workspace.Restaurant.Id && c.LocationId == Workspace.Current.Id).OrderBy(c => c.Name).ToListAsync(ct))
                 .Where(c => c.Status == DineBook.Domain.Enums.Status.Active)
                 .Select(c => new SelectListItem(c.Name, c.Id.ToString(CultureInfo.InvariantCulture)))
-                .ToList();
+                .ToList(), "Value", "Text");
             return Page();
         }
 

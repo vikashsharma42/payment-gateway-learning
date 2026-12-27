@@ -28,7 +28,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Options
         public InputModel Input { get; set; } = new();
 
         // The choices of the location, for the Choice dropdown
-        public IEnumerable<SelectListItem> GroupOptions { get; private set; } = new List<SelectListItem>();
+        public SelectList GroupOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         public class InputModel
         {
@@ -48,9 +48,9 @@ namespace DineBook.Web.Pages.Staff.Menu.Options
             if (Workspace is null)
                 return NotFound();
 
-            GroupOptions = (await _applicationDbContext.MenuModifierGroups.AsNoTracking().Include(g => g.MenuItem).Where(g => g.MenuItem.Location.RestaurantId == Workspace.Restaurant.Id && g.MenuItem.LocationId == Workspace.Current.Id).OrderBy(g => g.MenuItem.Name).ThenBy(g => g.Name).ToListAsync(ct))
+            GroupOptions = new SelectList((await _applicationDbContext.MenuModifierGroups.AsNoTracking().Include(g => g.MenuItem).Where(g => g.MenuItem.Location.RestaurantId == Workspace.Restaurant.Id && g.MenuItem.LocationId == Workspace.Current.Id).OrderBy(g => g.MenuItem.Name).ThenBy(g => g.Name).ToListAsync(ct))
                 .Select(g => new SelectListItem(g.Name, g.Id.ToString(CultureInfo.InvariantCulture)))
-                .ToList();
+                .ToList(), "Value", "Text");
             return Page();
         }
 

@@ -28,10 +28,10 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
         [BindProperty]
         public InputModel Input { get; set; } = new();
 
-        public IEnumerable<SelectListItem> DishOptions { get; private set; } = new List<SelectListItem>();
+        public SelectList DishOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         // Monday to Sunday, for the Day dropdown
-        public IEnumerable<SelectListItem> DayOptions { get; } = DayChoices.Create();
+        public SelectList DayOptions { get; } = new SelectList(DayChoices.Create(), "Value", "Text");
 
         public class InputModel
         {
@@ -51,9 +51,9 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
             if (Workspace is null)
                 return NotFound();
 
-            DishOptions = (await _applicationDbContext.MenuItems.AsNoTracking().Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id).OrderBy(m => m.MenuCategoryId == null).ThenBy(m => m.MenuCategory.Name).ThenBy(m => m.Name).ToListAsync(ct))
+            DishOptions = new SelectList((await _applicationDbContext.MenuItems.AsNoTracking().Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id).OrderBy(m => m.MenuCategoryId == null).ThenBy(m => m.MenuCategory.Name).ThenBy(m => m.Name).ToListAsync(ct))
                 .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)))
-                .ToList();
+                .ToList(), "Value", "Text");
             return Page();
         }
 

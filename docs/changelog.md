@@ -2,6 +2,38 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff dashboard uses the Manager full-width workspace (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the shared dashboard (`Pages/Dashboard.cshtml`) showed a gap on the right for Staff. Manager's `<body>` gets `admin-shell` with the full-width rules, but Staff's body had only `ops-shell`, so `site.css` kept the 1200px cap.
+- **Changed:** `Pages/Shared/_Layout.cshtml` gives Staff the same body classes as Manager (`ops-shell admin-shell`). Staff pages on the Metronic layout are not affected.
+- **Schema:** none.
+
+## Staff food orders: stray brace removed (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** `Pages/Staff/Orders.cshtml` lost its `@section Scripts {` opener, so its script ran in the body and the closing `}` printed on the page below the table.
+- **Changed:** the script is wrapped in `@section Scripts { ... }` with the CSP nonce, so it runs after jQuery loads and the stray `}` is gone.
+- **Schema:** none.
+
+## Booking settings edit is a page, not a popup (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Staff/Settings/Edit.cshtml` uses the Staff layout (no `Layout = null`). Its form is a normal POST, not AJAX, and its scripts sit in `@section Scripts` with the CSP nonce, so they run after jQuery loads.
+- **Changed:** Save redirects to Booking settings on success. A rule that fails (`DomainException`) is shown in a validation summary on the same page, and the saved values are reloaded.
+- **Changed:** the "Edit Booking Settings" link in `Settings/Index.cshtml` is a plain link. Its popup click handler is removed.
+- **Removed:** the settings popup AJAX handlers (`settingsEditBegin/Complete/Success/Failure`).
+- **Changed:** after a successful save, the toast "Booking settings Successfully Saved!" shows on Settings through `TempData["SettingsSaved"]`.
+- **Schema:** none.
+
+## Staff menu dropdowns use SelectList (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** dropdown lists in the Staff menu popups now use `SelectList` with `"Value", "Text"`, the same as Choices. Affected: Sizes/Add (dish), Options/Add (group), Dishes/Add (category), Times/Add (dish and day), Times/Edit (day).
+- **Changed:** those selects use the Choices markup: `form-control form-control-solid selectpicker` with `data-search="true"`.
+- **Unchanged:** Choices/Add, `DayChoices` helper, the Settings page (its row-level select is driven by script).
+- **Schema:** none.
+
 ## Staff popups: one Add/Edit URL pattern across the Staff folder (2026-12-27)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

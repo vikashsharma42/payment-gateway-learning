@@ -27,7 +27,7 @@
                 <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right">
                     <ul class="navi navi-hover py-5">
                         <li class="navi-item">
-                            <a class="navi-link cursor-pointer showModal" data-modal-url="@Url.Page("/Staff/Settings/Edit")">
+                            <a class="navi-link cursor-pointer" href="@Url.Page("/Staff/Settings/Edit")">
                                 <i class="fas fa-pen text-success mr-2"></i>
                                 Edit Booking Settings
                             </a>
@@ -130,6 +130,12 @@
 <div id="CommonModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
 
 @section Scripts {
+    @if (TempData["SettingsSaved"] is string savedMessage)
+    {
+        <script nonce="@ViewContext.HttpContext.CspNonce()">
+            toastr.success(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(savedMessage)));
+        </script>
+    }
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
         // The deposit rules and table sizes rows in the Edit popup. The rows come from data-rows; the hidden fields
@@ -206,18 +212,6 @@
                     { targets: 1, orderable: true, data: "minimumFoodOrder", className: "text-right", render: function (data) { return `<span class="text-dark">₹ ${Number(data).toFixed(2)}</span>`; } }
                 ]
             });
-
-            // Add and Edit load into the modal. Their own script sets up the form.
-            $(document).on("click", "a.showModal", function () {
-                var url = $(this).data('modal-url');
-                $.get(url, function (data) {
-                    var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
-                    $('#CommonModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
-                    $('#CommonModal').modal('show');
-                    openRows();
-                });
-            });
-
 
             // Row add and remove, and keeping the hidden fields in step with the rows
             $(document).on("click", "#CommonModal [data-add-row]", function () {

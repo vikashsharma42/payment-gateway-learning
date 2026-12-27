@@ -1,71 +1,6 @@
 @page "/{slug}/{locationSlug}/staff/settings/edit"
 @model BookingSettingsEditModel
-@{
-    // A popup page: no layout. Its script sits in the body because a layout-less page does not render sections.
-    Layout = null;
-}
 @using System.Linq
-    <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
-        // Booking settings edit (jQuery). Rows come from data-rows; add and remove copy or delete a row
-        // from the templates on the page; on submit the rows are written into the two text fields the server reads.
-        $(function () {
-            var form = $('#booking-settings-form');
-            if (!form.length) { return; }
-
-            function readRows(bodyId) {
-                try { return JSON.parse($('#' + bodyId).attr('data-rows') || '[]'); } catch (e) { return []; }
-            }
-
-            function fillRows(templateId, bodyId, keys) {
-                var body = $('#' + bodyId);
-                var items = readRows(bodyId);
-                if (!items.length) { return; }
-                body.find('[data-empty]').remove();
-                $.each(items, function (i, item) {
-                    var row = $($('#' + templateId)[0].content.cloneNode(true));
-                    $.each(keys, function (k, key) {
-                        row.find('[data-field="' + key + '"]').val(item[key]);
-                    });
-                    body.append(row);
-                });
-            }
-
-            fillRows('rule-template', 'rule-rows', ['kind', 'from', 'to', 'base', 'advance', 'cancel']);
-            fillRows('size-template', 'size-rows', ['seats', 'minimum']);
-
-            function addRow(templateId, bodyId) {
-                $('#' + bodyId).find('[data-empty]').remove();
-                $('#' + bodyId).append($($('#' + templateId)[0].content.cloneNode(true)));
-            }
-
-            // Document-level handlers, namespaced so a repeated page load does not add a second copy
-            $(document).off('.settingsEdit');
-            $(document).on('click.settingsEdit', '[data-add-row]', function () {
-                addRow($(this).data('template'), $(this).data('body'));
-            });
-            $(document).on('click.settingsEdit', '[data-remove-row]', function () {
-                $(this).closest('tr').remove();
-            });
-
-            function field(row, name) {
-                return $.trim(row.find('[data-field="' + name + '"]').val() || '');
-            }
-
-            form.on('submit', function () {
-                var rules = $.map($('#rule-rows tr:not([data-empty])'), function (tr) {
-                    var row = $(tr);
-                    return [field(row, 'kind'), field(row, 'from'), field(row, 'to'), field(row, 'base'), field(row, 'advance'), field(row, 'cancel')].join(', ');
-                });
-                var sizes = $.map($('#size-rows tr:not([data-empty])'), function (tr) {
-                    var row = $(tr);
-                    return field(row, 'seats') + ': ' + field(row, 'minimum');
-                });
-                $('#deposit-rules').val(rules.join('\n'));
-                $('#table-sizes').val(sizes.join('\n'));
-            });
-        });
-    </script>
 @{
     ViewData["Title"] = "Manager · Edit booking settings";
 }
@@ -86,7 +21,8 @@ else
         <p class="mt-2 mb-0"><a class="small" asp-page="/Staff/Settings/Index"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>Back to booking settings</a></p>
     </header>
 
-    <form method="post" asp-page-handler="Settings" id="booking-settings-form" class="modal-content" data-ajax="true" data-ajax-method="POST" data-ajax-begin="settingsEditBegin" data-ajax-complete="settingsEditComplete" data-ajax-success="settingsEditSuccess" data-ajax-failure="settingsEditFailure" data-success="Booking settings saved." data-event="settings.edited" data-submit-once>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4"></div>
+    <form method="post" asp-page-handler="Settings" id="booking-settings-form" class="card card-custom p-8" data-submit-once>
         @* The rows below are written into these two fields when the form is submitted (wwwroot/js/staff/settings-edit.js) *@
         <textarea id="deposit-rules" name="depositRules" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.DepositRules.Select(r => $"{r.Kind}, {r.MinGuests}, {r.MaxGuests}, {r.BaseAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.AdvancePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {r.CancellationPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
         <textarea id="table-sizes" name="sizes" hidden>@(Model.CurrentPolicy is null ? string.Empty : string.Join("\n", Model.CurrentPolicy.TableSizes.Select(s => $"{s.Seats}: {s.MinimumFoodOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)}")))</textarea>
@@ -228,28 +164,69 @@ else
     </template>
 }
 
-<script>
-        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-    function settingsEditBegin(xhr, options) {
-        $("#booking-settings-form button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-    }
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
+        // Booking settings edit (jQuery). Rows come from data-rows; add and remove copy or delete a row
+        // from the templates on the page; on submit the rows are written into the two text fields the server reads.
+        $(function () {
+            var form = $('#booking-settings-form');
+            if (!form.length) { return; }
 
-    function settingsEditComplete(xhr, status) {
-    }
+            function readRows(bodyId) {
+                try { return JSON.parse($('#' + bodyId).attr('data-rows') || '[]'); } catch (e) { return []; }
+            }
 
-    function settingsEditSuccess(data, status, xhr) {
-        toastr.success("Booking settings Successfully Saved!");
-                $('#CommonModal').modal('hide');
-                $(document).trigger('settings.edited');
+            function fillRows(templateId, bodyId, keys) {
+                var body = $('#' + bodyId);
+                var items = readRows(bodyId);
+                if (!items.length) { return; }
+                body.find('[data-empty]').remove();
+                $.each(items, function (i, item) {
+                    var row = $($('#' + templateId)[0].content.cloneNode(true));
+                    $.each(keys, function (k, key) {
+                        row.find('[data-field="' + key + '"]').val(item[key]);
+                    });
+                    body.append(row);
+                });
+            }
 
-    }
+            fillRows('rule-template', 'rule-rows', ['kind', 'from', 'to', 'base', 'advance', 'cancel']);
+            fillRows('size-template', 'size-rows', ['seats', 'minimum']);
 
-    function settingsEditFailure(xhr, status, error) {
-        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : "Could not save. Try again.", "Action failed");
-                $("#booking-settings-form button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+            function addRow(templateId, bodyId) {
+                $('#' + bodyId).find('[data-empty]').remove();
+                $('#' + bodyId).append($($('#' + templateId)[0].content.cloneNode(true)));
+            }
 
-    }
+            // Document-level handlers, namespaced so a repeated page load does not add a second copy
+            $(document).off('.settingsEdit');
+            $(document).on('click.settingsEdit', '[data-add-row]', function () {
+                addRow($(this).data('template'), $(this).data('body'));
+            });
+            $(document).on('click.settingsEdit', '[data-remove-row]', function () {
+                $(this).closest('tr').remove();
+            });
 
+            function field(row, name) {
+                return $.trim(row.find('[data-field="' + name + '"]').val() || '');
+            }
+
+            form.on('submit', function () {
+                var rules = $.map($('#rule-rows tr:not([data-empty])'), function (tr) {
+                    var row = $(tr);
+                    return [field(row, 'kind'), field(row, 'from'), field(row, 'to'), field(row, 'base'), field(row, 'advance'), field(row, 'cancel')].join(', ');
+                });
+                var sizes = $.map($('#size-rows tr:not([data-empty])'), function (tr) {
+                    var row = $(tr);
+                    return field(row, 'seats') + ': ' + field(row, 'minimum');
+                });
+                $('#deposit-rules').val(rules.join('\n'));
+                $('#table-sizes').val(sizes.join('\n'));
+            });
+        });
+    </script>
+<script nonce="@ViewContext.HttpContext.CspNonce()">
     $(document).ready(function () {
         $("#booking-settings-form").bind("invalid-form.validate", function () {
             $("#booking-settings-form button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
@@ -257,3 +234,4 @@ else
         $.validator.unobtrusive.parse("#booking-settings-form");
     });
 </script>
+}

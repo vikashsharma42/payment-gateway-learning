@@ -20,7 +20,7 @@
 
                 <div class="form-group">
                     <label class="form-control-label" for="Input_CategoryId">Category</label>
-                    <select id="Input_CategoryId" asp-for="Input.CategoryId" asp-items="Model.CategoryOptions" class="form-control">
+                    <select id="Input_CategoryId" asp-for="Input.CategoryId" asp-items="Model.CategoryOptions" class="form-control form-control-solid selectpicker" data-search="true">
                         <option value="">Choose</option>
                     </select>
                     <span asp-validation-for="Input.CategoryId" class="text-danger"></span>

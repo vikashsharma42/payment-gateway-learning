@@ -27,7 +27,7 @@ namespace DineBook.Web.Pages.Staff.Menu.Times
         public InputModel Input { get; set; } = new();
 
         // Monday to Sunday, for the Day dropdown
-        public IEnumerable<SelectListItem> DayOptions { get; } = DayChoices.Create();
+        public SelectList DayOptions { get; } = new SelectList(DayChoices.Create(), "Value", "Text");
 
         public class InputModel
         {

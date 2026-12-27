@@ -21,6 +21,7 @@
     var isAdminShell = shellRole == UserRole.Admin;
     // The manager shell uses the same look as the admin shell (sidebar, top bar, dbk-* components).
     var isManagerShell = shellRole == UserRole.Manager;
+    // Staff get the same full-width workspace classes as Manager (the shared dashboard looks the same for both).
 
     // Each page loads in full (no client-side navigation). The customer, Admin and operations shells use the same layout.
     // Permissions are still checked by the server on every request.
@@ -58,7 +59,7 @@
     }
     <meta name="theme-color" content="#9a3412" />
 </head>
-<body class="@(isCustomerShell ? "customer-shell" : (isManagerShell ? "ops-shell admin-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null))))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
+<body class="@(isCustomerShell ? "customer-shell" : ((isManagerShell || shellRole == UserRole.Staff) ? "ops-shell admin-shell" : (isOpsShell ? "ops-shell" : (isAdminShell ? "admin-shell" : null))))" data-celebrate="@celebrate.ToString().ToLowerInvariant()" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
     @* Page stylesheets sit in the body, not the head, as they did when pages were swapped in place. Kept as is. *@
     <div id="page-styles" hidden>
         @if (ViewData["AuthStyles"] is true)

@@ -67,7 +67,8 @@
     </div>
 </div>
 
-<script nonce="@ViewContext.HttpContext.CspNonce()">
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
         function esc(value) {
             return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

@@ -103,3 +103,8 @@ Task 79: staff layout settings script nonce; menu Add/Edit popup links built fro
 Task 80: staff popups have per-popup handler names (fixes shared global handlers); Add popups use Edit markup. Built: No (after 19:00 IST). Verified by code reading only.
 Task 81: removed global onBegin/onComplete/onSuccess/onFailure from Staff/Settings/Index.cshtml. Built: No (after 19:00 IST).
 Task 82: Staff popups use one URL pattern: Add = index/add, Edit = edit/{id} routes and links; Menu Edit form passes id as route value. Built: No (after 19:00 IST). Verified by code reading only.
+Task 83: Staff menu popup dropdowns (Sizes, Options, Dishes, Times) use SelectList like Choices. Built: No (after 19:00 IST). Verified by code reading only.
+Task 84: Booking settings edit is a full page (Staff layout, normal POST, redirect on save); Settings index link is a plain link. Built: No (after 19:00 IST). Verified by code reading only.
+Task 85: Booking settings save toast shown on Settings page after redirect (TempData). Built: No (after 19:00 IST). Verified by code reading only.
+Task 86: Staff Orders script moved into @section Scripts (stray brace removed). Built: No (after 19:00 IST). Verified by code reading only.
+Task 87: Staff dashboard uses the Manager full-width body classes (ops-shell admin-shell). Built: No (after 19:00 IST). Verified by code reading only.

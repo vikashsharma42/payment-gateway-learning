@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Staff.Settings
 {
-    // Edit form for one location's booking settings. A successful save returns to Booking settings.
+    // Booking settings page for one location. A successful save redirects to Booking settings.
     public class BookingSettingsEditModel : ManagerPageModel
     {
         private readonly IRestaurantAdminService _admin;
@@ -75,26 +75,40 @@ namespace DineBook.Web.Pages.Staff.Settings
                 ?? throw new DomainException("You are not assigned to a location. Ask an admin to assign you.");
             RequireAssignedLocation(workspace, locationId);
 
-            await _admin.SetLocationBookingPolicyAsync(
-                workspace.Restaurant.Id,
-                locationId,
-                LocationBookingPolicy.Create(
-                    maxGuestsPerBooking,
-                    familyPartyMinGuests,
-                    maxPartyGuests,
-                    privateDiningMinSeats,
-                    privateDiningMaxSeats,
-                    maxCombinedTables,
-                    privateDiningMinimumFoodOrder,
-                    DineBook.Web.Helpers.BookingPolicyText.ParseTableSizes(sizes),
-                    DineBook.Web.Helpers.BookingPolicyText.ParseDepositRules(depositRules),
-                    changeCutoffHours,
-                    depositWindowMinutes,
-                    maxDepositRetries),
-                ct);
+            try
+            {
+                await _admin.SetLocationBookingPolicyAsync(
+                    workspace.Restaurant.Id,
+                    locationId,
+                    LocationBookingPolicy.Create(
+                        maxGuestsPerBooking,
+                        familyPartyMinGuests,
+                        maxPartyGuests,
+                        privateDiningMinSeats,
+                        privateDiningMaxSeats,
+                        maxCombinedTables,
+                        privateDiningMinimumFoodOrder,
+                        DineBook.Web.Helpers.BookingPolicyText.ParseTableSizes(sizes),
+                        DineBook.Web.Helpers.BookingPolicyText.ParseDepositRules(depositRules),
+                        changeCutoffHours,
+                        depositWindowMinutes,
+                        maxDepositRetries),
+                    ct);
+            }
+            catch (DomainException ex)
+            {
+                // Show the rule on the form. The saved values are reloaded from the database.
+                ModelState.AddModelError(string.Empty, ex.Message);
+                await LoadWorkspaceAsync(_applicationDbContext, ct);
+                if (Workspace is not null)
+                    CurrentPolicy = Workspace.Current.TryGetBookingPolicy();
+                return Page();
+            }
 
-            // The popup closes and the Settings list reloads from the settings.edited event
-            return Ok();
+            // Shown as a toast on the Settings page after the redirect
+            TempData["SettingsSaved"] = "Booking settings Successfully Saved!";
+
+            return RedirectToPage("/Staff/Settings/Index", new { slug, locationSlug });
         }
     }
 }

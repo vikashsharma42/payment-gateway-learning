@@ -20,14 +20,14 @@
 
                 <div class="form-group">
                     <label class="form-control-label" for="Input_MenuItemId">Dish</label>
-                    <select id="Input_MenuItemId" asp-for="Input.MenuItemId" asp-items="Model.DishOptions" class="form-control">
+                    <select id="Input_MenuItemId" asp-for="Input.MenuItemId" asp-items="Model.DishOptions" class="form-control form-control-solid selectpicker" data-search="true">
                         <option value="">Choose</option>
                     </select>
                     <span asp-validation-for="Input.MenuItemId" class="text-danger"></span>
                 </div>
                 <div class="form-group">
                     <label class="form-control-label" for="Input_Day">Day</label>
-                    <select id="Input_Day" asp-for="Input.Day" asp-items="Model.DayOptions" class="form-control"></select>
+                    <select id="Input_Day" asp-for="Input.Day" asp-items="Model.DayOptions" class="form-control form-control-solid selectpicker" data-search="true"></select>
                 </div>
                 <div class="form-group">
                     <label class="form-control-label" for="Input_StartTime">Start</label>
