@@ -13,7 +13,7 @@
     </div>
     <form id="EditTable" class="form" method="post" asp-page="/Staff/Tables/Edit" asp-route-tableId="@Model.Input.TableId" data-ajax="true"
           data-ajax-success="onSuccess" data-ajax-failure="onFailure"
-          data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST">
+          data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST" data-success="Table saved." data-event="table.edited">
         <div class="modal-body">
             <input type="hidden" asp-for="Input.TableId" />
             <input type="hidden" asp-for="Input.LocationId" />
@@ -35,32 +35,3 @@
     </form>
 </div>
 
-<script>
-        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-    function onBegin(xhr, options) {
-        $("#EditTable button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-    }
-
-    function onComplete(xhr, status) {
-    }
-
-    function onSuccess(data, status, xhr) {
-        toastr.success("Table Successfully Updated!");
-                $('#TableModal').modal('hide');
-                $(document).trigger('table.edited');
-
-    }
-
-    function onFailure(xhr, status, error) {
-        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : "Could not save. Try again.", "Action failed");
-                $("#EditTable button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-
-    }
-
-    $(document).ready(function () {
-        $("#EditTable").bind("invalid-form.validate", function () {
-            $("#EditTable button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-        });
-        $.validator.unobtrusive.parse("#EditTable");
-    });
-</script>

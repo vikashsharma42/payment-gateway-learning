@@ -13,7 +13,7 @@
     </div>
     <form id="AddTable" class="form" method="post" asp-page="/Staff/Tables/Add" data-ajax="true"
           data-ajax-success="onSuccess" data-ajax-failure="onFailure"
-          data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST">
+          data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST" data-success="Table added." data-event="table.added">
         <div class="modal-body">
             <input type="hidden" asp-for="Input.LocationId" />
             <div class="form-group">
@@ -38,32 +38,3 @@
     </form>
 </div>
 
-<script>
-        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-    function onBegin(xhr, options) {
-        $("#AddTable button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-    }
-
-    function onComplete(xhr, status) {
-    }
-
-    function onSuccess(data, status, xhr) {
-        toastr.success("Table Successfully Added!");
-                $('#TableModal').modal('hide');
-                $(document).trigger('table.added');
-
-    }
-
-    function onFailure(xhr, status, error) {
-        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : "Could not save. Try again.", "Action failed");
-                $("#AddTable button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-
-    }
-
-    $(document).ready(function () {
-        $("#AddTable").bind("invalid-form.validate", function () {
-            $("#AddTable button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-        });
-        $.validator.unobtrusive.parse("#AddTable");
-    });
-</script>

@@ -71,6 +71,25 @@
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
+        function onBegin(xhr, options) {
+            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+        }
+
+        function onComplete(xhr, status) {
+        }
+
+        function onSuccess(data, status, xhr) {
+            var form = $('#TableModal form');
+            toastr.success(form.data('success'));
+            $('#TableModal').modal('hide');
+            $(document).trigger(form.data('event'));
+        }
+
+        function onFailure(xhr, status, error) {
+            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        }
+
         $(document).ready(function () {
             function esc(value) {
                 return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -120,7 +139,7 @@
                         targets: 3,
                         orderable: false,
                         render: function (data, type, row) {
-                            return `<div class="form-check form-switch mb-0"><input class="form-check-input js-toggle" type="checkbox" role="switch" data-url="@Url.Page("/Staff/Tables/Index")?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" data-on="Table is back in service." data-off="Table taken out of service." ${row.inService ? 'checked' : ''}></div>`;
+                            return `<div class="form-check form-switch mb-0"><input class="form-check-input toggleTableAvailability" type="checkbox" role="switch" data-url="@Url.Page("/Staff/Tables/Index")?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" data-on="Table is back in service." data-off="Table taken out of service." ${row.inService ? 'checked' : ''}></div>`;
                         }
                     },
                     {
@@ -130,7 +149,7 @@
                         render: function (data, type, row) {
                             var html = '<div class="d-flex justify-content-end">';
                             html += `<a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Staff/Tables/Index")/${row.id}/edit"><i class="fas fa-pen"></i></a>`;
-                            html += `<button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger js-post" data-toggle="tooltip" data-theme="dark" title="Remove" data-url="@Url.Page("/Staff/Tables/Index")?handler=Remove" data-success="Table removed. Past bookings keep it." data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?"><i class="flaticon2-delete"></i></button>`;
+                            html += `<button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger removeTable" data-toggle="tooltip" data-theme="dark" title="Remove" data-url="@Url.Page("/Staff/Tables/Index")?handler=Remove" data-success="Table removed. Past bookings keep it." data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?"><i class="flaticon2-delete"></i></button>`;
                             return html + '</div>';
                         }
                     }
@@ -155,7 +174,7 @@
                 });
             });
 
-            $(document).on("click", "button.js-post", function () {
+            $(document).on("click", "button.removeTable", function () {
                 var button = $(this);
                 Swal.fire({ icon: 'warning', title: button.data('confirm'), showCancelButton: true, confirmButtonText: 'Confirm', cancelButtonText: 'Cancel' }).then(function (result) {
                     if (!result.isConfirmed) { return; }
@@ -177,7 +196,7 @@
                 });
             });
 
-            $(document).on("change", "input.js-toggle", function () {
+            $(document).on("change", "input.toggleTableAvailability", function () {
                 var box = $(this);
                 var data = {};
                 data[box.data('field')] = box.data('value');

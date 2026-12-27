@@ -1,80 +1,129 @@
 @page "/{slug}/{locationSlug}/staff/settings"
 @model BookingSettingsModel
 @{
-    // The list loads its table script with the page..
-}
-@using System.Linq
-@using DineBook.Domain.Enums
-@{
-    ViewData["Title"] = "Manager · Booking settings";
+    ViewData["Title"] = "Booking settings";
 }
 
-<header class="mb-4">
-    <p class="text-uppercase text-muted small fw-semibold mb-1">Manager · Setup</p>
-    <h1 class="h3 mb-1">Booking settings</h1>
-    <p class="text-muted mb-0">Guest limits, deposits and table sizes for each location.</p>
-</header>
-
-@if (Model.Workspace is null)
-{
-    <section class="text-center py-5">
-        <span class="d-block fs-1 mb-2" aria-hidden="true">🧭</span>
-        <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
-    </section>
-}
-else
-{
-    <aside class="card card-body mt-3 text-muted small mb-4" aria-labelledby="rules-note-title">
-        <h2 id="rules-note-title" class="h5 mb-0">How these settings work</h2>
-        <p class="text-muted">Each location sets its own limits and table sizes. Bookings and tables here follow these numbers.</p>
-        <p class="text-muted mt-2">Changes to deposit rules apply only to bookings made after you save, so existing bookings keep their amounts.</p>
-    </aside>
-
-    <section class="card card-body mt-3" aria-labelledby="settings-title">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h2 id="settings-title" class="h5 mb-0 mb-1">Booking settings at @Model.Workspace.Current.Name</h2>
-                <p class="text-muted mb-0">These limits apply to this location only.</p>
-            </div>
-            <a class="btn btn-primary showModal" href="#" data-modal-url="@Url.Page("/Staff/Settings/Edit")"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit settings</a>
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-2">
+            <a href="@Url.Page("/Dashboard")" class="btn btn-icon btn-sm btn-light-success btn-circle mr-5"><i class="ki ki-long-arrow-back icon-md"></i></a>
+            <h3 class="card-label text-dark mr-5 mb-0">Booking Settings</h3>
+            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-5 bg-gray-200"></div>
         </div>
-
-        @if (Model.CurrentPolicy is null)
-        {
-            <p class="text-muted mb-0">No booking settings saved yet. Choose Edit settings to add them.</p>
-        }
-        else
-        {
-            <div class="row g-3">
-                <div><span class="text-muted small">Guests booked straight away online</span><strong>@Model.CurrentPolicy.MaxGuestsPerBooking</strong></div>
-                <div><span class="text-muted small">Family party from</span><strong>@Model.CurrentPolicy.FamilyPartyMinGuests guests</strong></div>
-                <div><span class="text-muted small">Largest party</span><strong>@Model.CurrentPolicy.MaxPartyGuests guests</strong></div>
-                <div><span class="text-muted small">Changes close</span><strong>@Model.CurrentPolicy.ChangeCutoffHours hours before</strong></div>
-                <div><span class="text-muted small">Deposit window</span><strong>@Model.CurrentPolicy.DepositWindowMinutes minutes</strong></div>
-                <div><span class="text-muted small">Deposit retry attempts</span><strong>@Model.CurrentPolicy.MaxDepositRetries</strong></div>
-                <div><span class="text-muted small">Private room seats</span><strong>@Model.CurrentPolicy.PrivateDiningMinSeats to @Model.CurrentPolicy.PrivateDiningMaxSeats</strong></div>
-                <div><span class="text-muted small">Most tables a large party may combine</span><strong>@Model.CurrentPolicy.MaxCombinedTables</strong></div>
-                <div><span class="text-muted small">Private room minimum food order</span><strong>₹@Model.CurrentPolicy.PrivateDiningMinimumFoodOrder.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
+        <div class="d-flex align-items-center flex-wrap mr-1">
+            <ul class="breadcrumb breadcrumb-transparent breadcrumb-dot font-weight-bold p-0 my-0 font-size-sm">
+                <li class="breadcrumb-item text-muted breadcrumb-first-before">
+                    <a href="@Url.Page("/Dashboard")" class="text-muted text-hover-primary">Dashboard</a>
+                </li>
+                <li class="breadcrumb-item text-dark">Booking Settings</li>
+            </ul>
+        </div>
+        <div class="ml-auto">
+            <div class="dropdown dropdown-inline">
+                <button type="button" class="btn btn-hover-light-success btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-ellipsis-v text-dark"></i>
+                </button>
+                <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right">
+                    <ul class="navi navi-hover py-5">
+                        <li class="navi-item">
+                            <a class="navi-link cursor-pointer showModal" data-modal-url="@Url.Page("/Staff/Settings/Edit")">
+                                <i class="fas fa-pen text-success mr-2"></i>
+                                Edit Booking Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
             </div>
+        </div>
+    </div>
+</div>
 
-            <div id="settings-token" hidden>@Html.AntiForgeryToken()</div>
+<div class="content d-flex flex-column" id="kt_content">
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            @if (Model.Workspace is null)
+            {
+                <div class="card card-custom">
+                    <div class="card-body text-center py-5">
+                        <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card card-custom gutter-b">
+                    <div class="card-header">
+                        <div class="card-title"><h3 class="card-label">Booking settings at @Model.Workspace.Current.Name</h3></div>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.CurrentPolicy is null)
+                        {
+                            <p class="text-muted mb-0">No booking settings saved yet. Use Edit Booking Settings to add them.</p>
+                        }
+                        else
+                        {
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="row mb-3"><div class="col-sm-6 text-dark-50">Guests booked straight away online</div><div class="col-sm-6 text-dark font-weight-bolder">@Model.CurrentPolicy.MaxGuestsPerBooking</div></div>
+                                    <div class="row mb-3"><div class="col-sm-6 text-dark-50">Family party from</div><div class="col-sm-6 text-dark font-weight-bolder">@Model.CurrentPolicy.FamilyPartyMinGuests guests</div></div>
+                                    <div class="row mb-3"><div class="col-sm-6 text-dark-50">Largest party</div><div class="col-sm-6 text-dark font-weight-bolder">@Model.CurrentPolicy.MaxPartyGuests guests</div></div>
+                                    <div class="row mb-3"><div class="col-sm-6 text-dark-50">Changes close</div><div class="col-sm-6 text-dark font-weight-bolder">@Model.CurrentPolicy.ChangeCutoffHours hours before</div></div>
+                                    <div class="row mb-0"><div class="col-sm-6 text-dark-50">Most tables a large party may combine</div><div class="col-sm-6 text-dark font-weight-bolder">@Model.CurrentPolicy.MaxCombinedTables</div></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row mb-3"><div class="col-sm-6 text-dark-50">Deposit window</div><div class="col-sm-6 text-dark font-weight-bolder">@Model.CurrentPolicy.DepositWindowMinutes minutes</div></div>
+                                    <div class="row mb-3"><div class="col-sm-6 text-dark-50">Deposit retry attempts</div><div class="col-sm-6 text-dark font-weight-bolder">@Model.CurrentPolicy.MaxDepositRetries</div></div>
+                                    <div class="row mb-3"><div class="col-sm-6 text-dark-50">Private room seats</div><div class="col-sm-6 text-dark font-weight-bolder">@Model.CurrentPolicy.PrivateDiningMinSeats to @Model.CurrentPolicy.PrivateDiningMaxSeats</div></div>
+                                    <div class="row mb-0"><div class="col-sm-6 text-dark-50">Private room minimum food order</div><div class="col-sm-6 text-dark font-weight-bolder">₹@Model.CurrentPolicy.PrivateDiningMinimumFoodOrder.ToString("0.00")</div></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
 
-            <h3 class="h5 mb-2 mt-4">Deposit rules</h3>
-            <div class="table-responsive">
-                <table id="depositRulesTable" class="table table-sm align-middle mb-0 w-100">
-                    <thead><tr><th scope="col">Booking type</th><th scope="col">Guests</th><th scope="col">Base amount (₹)</th><th scope="col">Advance %</th><th scope="col">Cancellation %</th></tr></thead>
-                </table>
-            </div>
+                <div class="card card-custom gutter-b">
+                    <div class="card-header">
+                        <div class="card-title"><h3 class="card-label">Deposit rules</h3></div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="depositRulesTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Booking type</th>
+                                        <th>Guests</th>
+                                        <th class="text-right">Base amount</th>
+                                        <th class="text-right">Advance %</th>
+                                        <th class="text-right">Cancellation %</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
 
-            <h3 class="h5 mb-2 mt-4">Table sizes</h3>
-            <div class="table-responsive">
-                <table id="tableSizesTable" class="table table-sm align-middle mb-0 w-100">
-                    <thead><tr><th scope="col">Seats</th><th scope="col">Minimum food order (₹)</th></tr></thead>
-                </table>
-            </div>
-        }
-    </section>
-}
+                <div class="card card-custom gutter-b">
+                    <div class="card-header">
+                        <div class="card-title"><h3 class="card-label">Table sizes</h3></div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="tableSizesTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Seats</th>
+                                        <th class="text-right">Minimum food order</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
 
 <div class="modal fade" id="menu-modal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" id="menu-modal-dialog"></div>
@@ -83,60 +132,127 @@ else
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-        // Opens an Add or Edit page in the popup. The page's own script sets up its form.
-        $(document).on("click", ".showModal", function () {
-            var url = $(this).data('modal-url');
-            $.get(url, function (data) {
-                $('#menu-modal-dialog').html(data);
-                $('#menu-modal').modal('show');
+        function onBegin(xhr, options) {
+            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+        }
+
+        function onComplete(xhr, status) {
+        }
+
+        function onSuccess(data, status, xhr) {
+            var form = $('#menu-modal form');
+            toastr.success(form.data('success'));
+            $('#menu-modal').modal('hide');
+            $(document).trigger(form.data('event'));
+        }
+
+        function onFailure(xhr, status, error) {
+            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        }
+
+        // The deposit rules and table sizes rows in the Edit popup. The rows come from data-rows; the hidden fields
+        // the server reads are kept in step with the rows on every change.
+        function readRows(bodyId) {
+            try { return JSON.parse($('#' + bodyId).attr('data-rows') || '[]'); } catch (e) { return []; }
+        }
+
+        function fillRows(templateId, bodyId, keys) {
+            var body = $('#' + bodyId);
+            var items = readRows(bodyId);
+            if (!items.length) { return; }
+            body.find('[data-empty]').remove();
+            $.each(items, function (i, item) {
+                var row = $($('#' + templateId)[0].content.cloneNode(true));
+                $.each(keys, function (k, key) { row.find('[data-field="' + key + '"]').val(item[key]); });
+                body.append(row);
+            });
+        }
+
+        function syncRows() {
+            var rules = $.map($('#rule-rows tr:not([data-empty])'), function (tr) {
+                var row = $(tr);
+                return ['kind', 'from', 'to', 'base', 'advance', 'cancel'].map(function (k) { return $.trim(row.find('[data-field="' + k + '"]').val() || ''); }).join(', ');
+            });
+            var sizes = $.map($('#size-rows tr:not([data-empty])'), function (tr) {
+                var row = $(tr);
+                return $.trim(row.find('[data-field="seats"]').val() || '') + ': ' + $.trim(row.find('[data-field="minimum"]').val() || '');
+            });
+            $('#deposit-rules').val(rules.join('\n'));
+            $('#table-sizes').val(sizes.join('\n'));
+        }
+
+        function openRows() {
+            fillRows('rule-template', 'rule-rows', ['kind', 'from', 'to', 'base', 'advance', 'cancel']);
+            fillRows('size-template', 'size-rows', ['seats', 'minimum']);
+            syncRows();
+        }
+
+        $(document).ready(function () {
+            $('#depositRulesTable').dataTable({
+                ajax: {
+                    url: "@Url.Page("/Staff/Settings/Index", "RulesData")",
+                    type: "POST",
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                },
+                serverSide: true,
+                order: [0, "asc"],
+                pageLength: 25,
+                language: { searchPlaceholder: "Booking type", emptyTable: "No deposit rules. Bookings take no deposit until you add one." },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columnDefs: [
+                    { targets: 0, orderable: true, data: "kind", render: function (data) { return `<span class="font-weight-bolder text-dark">${String(data).replace(/([a-z])([A-Z])/g, '$1 $2')}</span>`; } },
+                    { targets: 1, orderable: true, data: "minGuests", render: function (data, type, row) { return `<span class="text-dark">${row.minGuests} to ${row.maxGuests}</span>`; } },
+                    { targets: 2, orderable: true, data: "baseAmount", className: "text-right", render: function (data) { return `<span class="text-dark">₹ ${Number(data).toFixed(2)}</span>`; } },
+                    { targets: 3, orderable: true, data: "advancePercent", className: "text-right", render: function (data) { return `<span class="text-dark">${Number(data)}%</span>`; } },
+                    { targets: 4, orderable: true, data: "cancellationPercent", className: "text-right", render: function (data) { return `<span class="text-dark">${Number(data)}%</span>`; } }
+                ]
+            });
+
+            $('#tableSizesTable').dataTable({
+                ajax: {
+                    url: "@Url.Page("/Staff/Settings/Index", "SizesData")",
+                    type: "POST",
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                },
+                serverSide: true,
+                order: [0, "asc"],
+                pageLength: 25,
+                language: { searchPlaceholder: "Seats", emptyTable: "No table sizes yet. Add the seat counts your standard tables use, with their minimum food order." },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columnDefs: [
+                    { targets: 0, orderable: true, data: "seats", render: function (data) { return `<span class="font-weight-bolder text-dark">${Number(data)}</span>`; } },
+                    { targets: 1, orderable: true, data: "minimumFoodOrder", className: "text-right", render: function (data) { return `<span class="text-dark">₹ ${Number(data).toFixed(2)}</span>`; } }
+                ]
+            });
+
+            $(document).on("click", ".showModal", function () {
+                var url = $(this).data('modal-url');
+                $.get(url, function (data) {
+                    $('#menu-modal-dialog').html(data);
+                    $('#menu-modal').modal('show');
+                    openRows();
+                });
+            });
+
+            // Row add and remove, and keeping the hidden fields in step with the rows
+            $(document).on("click", "#menu-modal [data-add-row]", function () {
+                var button = $(this);
+                $('#' + button.data('body')).find('[data-empty]').remove();
+                $('#' + button.data('body')).append($($('#' + button.data('template'))[0].content.cloneNode(true)));
+                syncRows();
+            });
+            $(document).on("click", "#menu-modal [data-remove-row]", function () {
+                $(this).closest('tr').remove();
+                syncRows();
+            });
+            $(document).on("change input", "#menu-modal #rule-rows, #menu-modal #size-rows", function () {
+                syncRows();
+            });
+
+            $(document).on('settings.edited', function () {
+                window.location.reload();
             });
         });
-    </script>
-    <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-        $(document).on('settings.edited', function () { window.location.reload(); });
-    </script>
-    <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
-        // Booking settings summary tables. The script is inline, which the Content-Security-Policy allows through the nonce.
-                $(function () {
-                    var esc = function (value) {
-                        return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-                    };
-                    var money = function (data) { return '₹ ' + Number(data).toFixed(2); };
-
-                    $('#depositRulesTable').dataTable({
-                        ajax: {
-                            url: "@Url.Page("/Staff/Settings/Index", "RulesData", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })",
-                            type: "POST",
-                            headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
-                        },
-                        serverSide: true,
-                        paging: false, searching: false, info: false, ordering: false,
-                        columnDefs: [
-                            { targets: 0, data: 'kind', orderable: false, render: function (data) { return esc(String(data).replace(/([a-z])([A-Z])/g, '$1 $2')); } },
-                            { targets: 1, data: 'minGuests', orderable: false, render: function (data, type, row) { return row.minGuests + ' to ' + row.maxGuests; } },
-                            { targets: 2, data: 'baseAmount', orderable: false, className: 'text-right', render: money },
-                            { targets: 3, data: 'advancePercent', orderable: false, className: 'text-right', render: function (data) { return Number(data) + '%'; } },
-                            { targets: 4, data: 'cancellationPercent', orderable: false, className: 'text-right', render: function (data) { return Number(data) + '%'; } }
-                        ],
-                        language: { emptyTable: 'No deposit rules. Bookings take no deposit until you add one.' }
-                    });
-
-                    $('#tableSizesTable').dataTable({
-                        ajax: {
-                            url: "@Url.Page("/Staff/Settings/Index", "SizesData", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })",
-                            type: "POST",
-                            headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
-                        },
-                        serverSide: true,
-                        paging: false, searching: false, info: false, ordering: false,
-                        columnDefs: [
-                            { targets: 0, data: 'seats', orderable: false, render: function (data) { return esc(data); } },
-                            { targets: 1, data: 'minimumFoodOrder', orderable: false, className: 'text-right', render: money }
-                        ],
-                        language: { emptyTable: 'No table sizes yet. Add the seat counts your standard tables use, with their minimum food order.' }
-                    });
-                });
     </script>
 }

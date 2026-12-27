@@ -1,88 +1,128 @@
 @page "/{slug}/{locationSlug}/staff/menu"
 @model IndexModel
 @{
-    // The list loads its table script with the page..
-}
-@{
     ViewData["Title"] = "Manager · Menus";
 }
-<header class="mb-4">
-    <p class="text-uppercase text-muted small fw-semibold mb-1">Manager · Menu</p>
-    <h1 class="h3 mb-1">Menus</h1>
-    <p class="text-muted mb-0">Named menus of this location, such as Lunch and Dinner.</p>
-</header>
 
-<div id="menus-page">
-
-    @if (Model.Workspace is null)
-    {
-        <section class="text-center py-5"><p class="text-muted mb-0">You are not assigned to a location yet. Ask an admin to assign you.</p></section>
-    }
-    else
-    {
-        <section class="card card-body mt-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h5 mb-0">Menus at @Model.Workspace.Current.Name</h2>
-                <div class="d-flex align-items-center gap-2"><input id="kt_subheader_search_input" type="search" class="form-control form-control-sm" placeholder="Search"><span id="kt_subheader_total" class="text-muted small"></span></div>
-                <button type="button" class="btn btn-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Add")"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Add</button>
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-3">Menus</h5>
+            <div class="d-flex align-items-center" id="kt_subheader_search">
+                <div class="input-group input-group-sm input-group-solid ml-5 mr-5" style="max-width: 175px">
+                    <input type="text" class="form-control" id="kt_subheader_search_input" placeholder="Search...">
+                    <div class="input-group-append">
+                        <span class="input-group-text"><i class="flaticon2-search-1 icon-sm"></i></span>
+                    </div>
+                </div>
+                <span class="text-dark font-weight-bold text-nowrap" id="kt_subheader_total"></span>
             </div>
-            <div class="table-responsive">
-                <table id="menusTable" class="table align-middle mb-0 w-100">
-                    <thead><tr><th scope="col">Menu</th><th scope="col">Actions</th></tr></thead>
-                </table>
-            </div>
-        </section>
-    }
-
-    <div class="modal fade" id="menu-modal" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog" id="menu-modal-dialog"></div>
+        </div>
+        <div class="ml-auto">
+            @if (Model.Workspace is not null)
+            {
+                <button type="button" class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Staff/Menu/Add")">
+                    <i class="fa fa-plus text-white mr-1"></i>Add menu
+                </button>
+            }
+        </div>
     </div>
+</div>
+
+<div class="content d-flex flex-column" id="kt_content">
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            @if (Model.Workspace is null)
+            {
+                <div class="card card-custom">
+                    <div class="card-body text-center py-5">
+                        <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card card-custom">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="MenusTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Menu</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="menu-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" id="menu-modal-dialog"></div>
 </div>
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-        // Opens an Add or Edit page in the popup. The page's own script sets up its form.
-        $(document).on("click", ".showModal", function () {
-            var url = $(this).data('modal-url');
-            $.get(url, function (data) {
-                $('#menu-modal-dialog').html(data);
-                $('#menu-modal').modal('show');
-            });
-        });
-    </script>
-    <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
-        function esc(value) {
-            return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        function onBegin(xhr, options) {
+            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
         }
 
-        function editButton(data, type, row) {
-            return `<a class="btn btn-sm btn-outline-primary showModal" data-modal-url="@Url.Page("/Staff/Menu/Index")/${row.id}/edit"><i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>Edit</a>`;
+        function onComplete(xhr, status) {
         }
 
-        $(function () {
-            // The popup sits on the body, so its backdrop covers the whole screen (sidebar included).
-            $('body > .page-modal').remove();
-            $('#menu-modal').addClass('page-modal').appendTo('body');
+        function onSuccess(data, status, xhr) {
+            var form = $('#menu-modal form');
+            toastr.success(form.data('success'));
+            $('#menu-modal').modal('hide');
+            $(document).trigger(form.data('event'));
+        }
 
-            $('#menusTable').dataTable({
+        function onFailure(xhr, status, error) {
+            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        }
+
+        $(document).ready(function () {
+            function esc(value) {
+                return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            $('#MenusTable').dataTable({
                 ajax: {
                     url: "@Url.Page("/Staff/Menu/Index")?handler=IndexData",
                     type: "POST",
-                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
                 },
                 serverSide: true,
                 order: [0, "asc"],
                 pageLength: 25,
                 language: {
-                    searchPlaceholder: "Search",
-                    emptyTable: "No menus yet. Use Add to create the first one."
+                    searchPlaceholder: "Menu",
+                    emptyTable: "No menus yet. Use Add menu to create the first one."
                 },
                 dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
                 columnDefs: [
-                    { targets: 0, orderable: true, data: 'name', render: function (data, type, row) { return `<span class="fw-bold text-dark">${esc(row.name)}</span>`; } },
-                    { targets: 1, orderable: false, className: 'text-right', render: editButton }
+                    {
+                        targets: 0,
+                        orderable: true,
+                        data: "name",
+                        render: function (data, type, row) {
+                            return `<span class="font-weight-bolder text-dark font-size-lg">${esc(row.name)}</span>`;
+                        }
+                    },
+                    {
+                        targets: 1,
+                        orderable: false,
+                        className: "text-right",
+                        render: function (data, type, row) {
+                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Staff/Menu/Index")/${row.id}/edit"><i class="fas fa-pen"></i></a></div>`;
+                        }
+                    }
                 ],
                 "initComplete": function (settings, json) {
                     $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
@@ -90,56 +130,22 @@
             });
 
             $('#kt_subheader_search_input').on('keyup', function () {
-                var table = $('#menusTable').DataTable();
+                var table = $('#MenusTable').DataTable();
                 table.search($(this).val()).draw();
                 $("#kt_subheader_total").html(`${table.page.info().recordsDisplay} Total`);
             });
 
-            $(document).on("click", "button.js-post", function () {
-                var button = $(this);
-                Swal.fire({ icon: 'warning', title: button.data('confirm'), showCancelButton: true, confirmButtonText: 'Confirm', cancelButtonText: 'Cancel' }).then(function (result) {
-                    if (!result.isConfirmed) { return; }
-                    var data = {};
-                    data[button.data('field')] = button.data('value');
-                    $.ajax({
-                        url: button.data('url'),
-                        headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
-                        type: 'POST',
-                        data: data,
-                        success: function (result) {
-                            toastr.success(button.data('success'));
-                            $("#menusTable").DataTable().ajax.reload(null, false);
-                        },
-                        error: function (xhr) {
-                            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-                        }
-                    });
-                });
-            });
-
-            $(document).on("change", "input.js-toggle", function () {
-                var box = $(this);
-                var data = {};
-                data[box.data('field')] = box.data('value');
-                data[box.data('name')] = box.is(':checked');
-                $.ajax({
-                    url: box.data('url'),
-                    headers: { 'X-CSRF-TOKEN': $('@Html.AntiForgeryToken()').val() },
-                    type: 'POST',
-                    data: data,
-                    success: function (result) {
-                        toastr.success(box.is(':checked') ? box.data('on') : box.data('off'));
-                        $("#menusTable").DataTable().ajax.reload(null, false);
-                    },
-                    error: function (xhr) {
-                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-                        $("#menusTable").DataTable().ajax.reload(null, false);
-                    }
+            // Add and Edit load into the modal. Their own script sets up the form.
+            $(document).on("click", ".showModal", function () {
+                var url = $(this).data('modal-url');
+                $.get(url, function (data) {
+                    $('#menu-modal-dialog').html(data);
+                    $('#menu-modal').modal('show');
                 });
             });
 
             $(document).on('menus.added menus.edited', function () {
-                $("#menusTable").DataTable().ajax.reload(null, false);
+                $("#MenusTable").DataTable().ajax.reload(null, false);
             });
         });
     </script>

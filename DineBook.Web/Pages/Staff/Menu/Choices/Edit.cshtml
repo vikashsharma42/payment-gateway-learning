@@ -1,64 +1,41 @@
 @page "/{slug}/{locationSlug}/staff/menu/choices/{id:long}/edit"
 @model EditModel
 @{
-    // Popup content, loaded into the page's modal by the page script. No layout.
     Layout = null;
 }
-<form method="post" class="modal-content" asp-page="/Staff/Menu/Choices/Edit" asp-route-id="@Model.Input.GroupId" data-ajax="true" data-success="Choice saved." data-event="choices.edited" data-ajax-method="POST" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-success="onSuccess" data-ajax-failure="onFailure">
+
+<div class="modal-content">
     <div class="modal-header">
-        <h2 class="modal-title h5">Edit choice</h2>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h5 class="modal-title">Edit choice</h5>
+        <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle" data-dismiss="modal" aria-label="Close">
+            <i class="flaticon2-cancel-music icon-xs"></i>
+        </button>
     </div>
-    <div class="modal-body">
-        <div class="alert alert-danger d-none" role="alert" data-form-error></div>
-        <input type="hidden" asp-for="Input.GroupId" />
-        <div class="mb-3">
-            <label class="form-label" for="Input_Name">Choice</label>
-            <input id="Input_Name" asp-for="Input.Name" class="form-control" maxlength="60" required />
-        </div>
-        <div class="row">
-            <div class="col-6 mb-3">
-                <label class="form-label" for="Input_MinSelect">Min to pick</label>
-                <input id="Input_MinSelect" asp-for="Input.MinSelect" type="number" min="0" class="form-control" required />
+    <form id="ChoicesEditForm" class="form" method="post" asp-page="/Staff/Menu/Choices/Edit" asp-route-id="@Model.Input.GroupId" data-ajax="true"
+          data-ajax-success="onSuccess" data-ajax-failure="onFailure"
+          data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
+          data-success="Choice saved." data-event="choices.edited">
+        <div class="modal-body">
+            <input type="hidden" asp-for="Input.GroupId" />
+            <div class="form-group">
+                <label class="form-control-label" for="Input_Name">Choice</label>
+                <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="60" />
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
             </div>
-            <div class="col-6 mb-3">
-                <label class="form-label" for="Input_MaxSelect">Max to pick</label>
-                <input id="Input_MaxSelect" asp-for="Input.MaxSelect" type="number" min="1" class="form-control" required />
+            <div class="form-group">
+                <label class="form-control-label" for="Input_MinSelect">Min to pick</label>
+                <input id="Input_MinSelect" asp-for="Input.MinSelect" type="number" min="0" max="40" class="form-control" />
+                <span asp-validation-for="Input.MinSelect" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label class="form-control-label" for="Input_MaxSelect">Max to pick</label>
+                <input id="Input_MaxSelect" asp-for="Input.MaxSelect" type="number" min="1" max="40" class="form-control" />
+                <span asp-validation-for="Input.MaxSelect" class="text-danger"></span>
             </div>
         </div>
-    </div>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save changes</button>
-    </div>
-</form>
-
-<script>
-        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-    function onBegin(xhr, options) {
-        $("#@Model.Input.GroupId button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-    }
-
-    function onComplete(xhr, status) {
-    }
-
-    function onSuccess(data, status, xhr) {
-        toastr.success("Choice Successfully Updated!");
-                $('#menu-modal').modal('hide');
-                $(document).trigger('choices.edited');
-
-    }
-
-    function onFailure(xhr, status, error) {
-        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : "Could not save. Try again.", "Action failed");
-                $("#@Model.Input.GroupId button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-
-    }
-
-    $(document).ready(function () {
-        $("#@Model.Input.GroupId").bind("invalid-form.validate", function () {
-            $("#@Model.Input.GroupId button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
-        });
-        $.validator.unobtrusive.parse("#@Model.Input.GroupId");
-    });
-</script>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary font-weight-bolder" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success font-weight-bolder">Save</button>
+        </div>
+    </form>
+</div>
