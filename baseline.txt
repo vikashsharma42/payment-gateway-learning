@@ -457,3 +457,7 @@ Task 36: compile fixes, Swal replaced by toastr, Tables popups kept inline (2026
 Task 37: Staff folder matched to the reference popups (2026-12-27).
         Changed: Menu Add/Edit and Menu/{Categories,Choices,Dishes,Options,Sizes,Times} Add/Edit (inline popup callbacks, toastr, begin/complete attributes); Menu Index and the six module Index pages (shared callbacks removed); Docs: admin-page-structure.md, changelog.md.
         Built: No (no .NET SDK). Checked by grep, div balance and node --check on every Staff inline script.
+
+Task 38: Staff layout in Metronic: role-aware links, collapsible Menu group, readable section labels (2026-12-27).
+        Changed: Pages/Shared/_StaffLayout.cshtml; added wwwroot/css/staff-layout.css. Docs: changelog.md.
+        Built: No (no .NET SDK). Checked by reading and by the verification scripts.

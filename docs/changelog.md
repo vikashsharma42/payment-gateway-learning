@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Staff layout in Metronic: role links, collapsible Menu, readable labels (2026-12-27)
+
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml`: Staff see Dashboard, Bookings, Orders and Details. Managers also see Restaurant (Tables, Booking settings) and Menu. Before, every user saw the manager links.
+- **Changed:** the Menu group is a native `details` element, so its seven sub-links (Menus, Categories, Dishes, Sizes, Choices, Options, Ordering times) collapse and no longer spill out of the sidebar.
+- **Changed:** every sidebar link carries the location slug, as the DineBook sidebar does. The brand logo links to the Dashboard, because Tables is manager-only.
+- **Added:** `wwwroot/css/staff-layout.css`: readable section labels and the Menu group's styles, loaded by `_StaffLayout`.
+- **Open:** The colours and the collapsing menu are checked by reading only. Check them in a browser on the Bookings and Tables pages, for both a manager and a staff user.
+- **Built:** No, the .NET SDK is not installed here. Checked by `verify` (no leftover Swal, route expressions or old callbacks), `div` balance and `node --check` on the inline scripts.
+
 ## Staff folder matched to the reference popups (2026-12-27)
 
 - **Changed:** `Pages/Staff/Menu/{Add,Edit}.cshtml` and `Menu/{Categories,Choices,Dishes,Options,Sizes,Times}/{Add,Edit}.cshtml`: each popup carries its own inline script (`onBegin`, `onComplete`, `onSuccess`, `onFailure`, validation parse), as the Tables popups do. Success and error messages are toastr. The form's `data-ajax-begin` and `data-ajax-complete` attributes are set on all of them (Categories Edit lacked them).

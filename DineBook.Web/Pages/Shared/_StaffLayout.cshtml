@@ -1,6 +1,10 @@
+@using DineBook.Domain.Enums
 @{
     // The Staff workspace uses the Metronic theme only (lib/theme). DineBook's own stylesheets are not loaded here.
     var staffName = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User);
+    var role = DineBook.Web.Infrastructure.CurrentUser.RoleName(User);
+    // Staff and manager pages are routed as /{slug}/{locationSlug}/..., so every link carries both parts
+    var route = new { slug = ViewContext.RouteData.Values["slug"] as string, locationSlug = ViewContext.RouteData.Values["locationSlug"] as string };
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -14,30 +18,44 @@
     <link rel="stylesheet" href="~/lib/datatables/datatables.bundle.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/toastr/toastr.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/staff-layout.css" asp-append-version="true" />
 </head>
 <body id="kt_body" class="header-fixed header-mobile-fixed subheader-enabled aside-enabled aside-static page-loading">
 <div class="d-flex flex-column flex-root">
     <div class="d-flex flex-row flex-column-fluid page">
         <div class="aside aside-left aside-fixed d-flex flex-column flex-row-auto" id="kt_aside">
             <div class="brand flex-column-auto d-flex align-items-center justify-content-between px-8 py-5" id="kt_brand">
-                <a class="brand-logo font-weight-bold text-white" href="@Url.Page("/Staff/Tables/Index")">DineBook</a>
+                <a class="brand-logo font-weight-bold text-white" href="@Url.Page("/Dashboard", route)">DineBook</a>
             </div>
             <div class="aside-menu-wrapper flex-column-fluid" id="kt_aside_menu_wrapper">
                 <div id="kt_aside_menu" class="aside-menu my-4">
                     <ul class="menu-nav">
                         <li class="menu-section"><h4 class="menu-text">Service</h4></li>
-                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Dashboard")"><span class="menu-text">Dashboard</span></a></li>
-                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Reservations")"><span class="menu-text">Bookings</span></a></li>
-                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Orders")"><span class="menu-text">Orders</span></a></li>
-                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Details")"><span class="menu-text">Details</span></a></li>
-                        <li class="menu-section"><h4 class="menu-text">Restaurant</h4></li>
-                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Tables/Index")"><span class="menu-text">Tables</span></a></li>
-                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Settings/Index")"><span class="menu-text">Booking settings</span></a></li>
-                        <li class="menu-item menu-item-submenu"><a class="menu-link" href="@Url.Page("/Staff/Menu/Index")"><span class="menu-text">Menu</span></a>
-                            <ul class="menu-subnav">
-                                <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Categories/Index")"><span class="menu-text">Categories</span></a></li>
-                                <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Dishes/Index")"><span class="menu-text">Dishes</span></a></li>
-                            </ul>
+                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Dashboard", route)"><span class="menu-text">Dashboard</span></a></li>
+                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Reservations", route)"><span class="menu-text">Bookings</span></a></li>
+                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Orders", route)"><span class="menu-text">Orders</span></a></li>
+                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Details", route)"><span class="menu-text">Details</span></a></li>
+                        @if (role == UserRole.Manager)
+                        {
+                            <li class="menu-section"><h4 class="menu-text">Restaurant</h4></li>
+                            <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Tables/Index", route)"><span class="menu-text">Tables</span></a></li>
+                            <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Settings/Index", route)"><span class="menu-text">Booking settings</span></a></li>
+                            <li class="menu-item">
+                                <details class="menu-group">
+                                    <summary class="menu-link"><span class="menu-text">Menu</span></summary>
+                                    <ul class="menu-list-sub">
+                                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Index", route)"><span class="menu-text">Menus</span></a></li>
+                                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Categories/Index", route)"><span class="menu-text">Categories</span></a></li>
+                                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Dishes/Index", route)"><span class="menu-text">Dishes</span></a></li>
+                                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Sizes/Index", route)"><span class="menu-text">Sizes</span></a></li>
+                                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Choices/Index", route)"><span class="menu-text">Choices</span></a></li>
+                                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Options/Index", route)"><span class="menu-text">Options</span></a></li>
+                                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Times/Index", route)"><span class="menu-text">Ordering times</span></a></li>
+                                    </ul>
+                                </details>
+                            </li>
+                        }
+                    </ul>
                         </li>
                     </ul>
                 </div>
