@@ -1,0 +1,65 @@
+/* Calmer typography for every shell (customer, manager, staff, admin).
+   Less letter-spacing, fewer all-caps labels, lighter headings and buttons. Loaded after the page's own
+   stylesheet (see _Layout.cshtml, #page-styles), so these rules win over the older tracking rules. */
+
+body {
+  letter-spacing: 0;
+}
+
+/* Headings: one weight, slightly tighter */
+body h1,
+body h2,
+body h3,
+body .mgr-title,
+body .st-title,
+body .mgr-panel-title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+/* Kickers and small labels keep their caps, with much less tracking */
+body .mgr-kicker,
+body .st-kicker,
+body .nav-group-label,
+body .mgr-mini-label,
+body .mgr-settings-group-title {
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* Sidebar: normal case and a medium weight, easier to scan than all-caps tracked text */
+body .side-link,
+body .side-link .side-label,
+body .side-sub-link,
+body .sidebar-user-name {
+  text-transform: none;
+  letter-spacing: 0.005em;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* Table headers, buttons and badges */
+body th {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+
+body .btn {
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+body .badge {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+
+/* Page sub-headings: sentence case, muted, not tracked */
+body .mgr-sub {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.98rem;
+}

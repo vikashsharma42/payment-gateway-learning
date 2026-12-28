@@ -1,0 +1,178 @@
+@page "{id:long}"
+@model DineBook.Web.Pages.Admin.Restaurants.StaffModel;
+@{
+    ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Staff";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    ViewData["RestaurantId"] = Model.Restaurant.Id;
+    ViewData["ActiveTab"] = "staff";
+    var restaurant = Model.Restaurant;
+    string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">@restaurant.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Staff</li>
+    </ol>
+</nav>
+
+<h1 class="h2 mb-1">@restaurant.Name</h1>
+<p class="text-muted mb-3">Staff and managers who work at this restaurant, and the location each one works at.</p>
+
+<partial name="_RestaurantTabs" />
+
+<div class="d-flex justify-content-end mb-3">
+    <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addStaffModal">
+        <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add staff
+    </button>
+</div>
+
+<div class="card shadow-sm af-card">
+    <div class="table-responsive">
+        <table data-paginate="10" class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Location</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model.Staff)
+                {
+                    <tr>
+                        <td>@($"{member.FirstName} {member.LastName}".Trim())</td>
+                        <td>@member.Email</td>
+                        <td>@Text(member.Phone)</td>
+                        <td>@member.Role</td>
+                        <td>@Text(member.LocationName)</td>
+                        <td>
+                            <span class="dbk-pill @(member.IsActive ? "dbk-pill--success" : "dbk-pill--danger")">@(member.IsActive ? "Active" : "Inactive")</span>
+                        </td>
+                        <td class="text-right">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#edit-staff-@member.Id"
+                                    aria-label="Edit @member.Email">
+                                <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit
+                            </button>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Staff.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No staff or managers for this restaurant yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffTitle" aria-hidden="true" data-open-on-load="@(Model.ShowCreateModal ? "true" : null)">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Create" asp-route-id="@restaurant.Id" data-submit-once>
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="addStaffTitle">Add a staff member</h2>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                    <p class="text-muted small">They sign in with this email and the temporary password, at this restaurant.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Input.FirstName" class="form-label"></label>
+                            <input asp-for="Input.FirstName" class="form-control" maxlength="100" required />
+                            <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.LastName" class="form-label"></label>
+                            <input asp-for="Input.LastName" class="form-control" maxlength="100" required />
+                            <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Email" class="form-label"></label>
+                            <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" required />
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Password" class="form-label"></label>
+                            <input asp-for="Input.Password" type="password" class="form-control" minlength="12" maxlength="128" autocomplete="new-password" required />
+                            <div class="form-text">At least 12 characters.</div>
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Role" class="form-label"></label>
+                            <select asp-for="Input.Role" asp-items="Model.RoleOptions" class="custom-select"></select>
+                            <span asp-validation-for="Input.Role" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.LocationId" class="form-label"></label>
+                            <select asp-for="Input.LocationId" asp-items="Model.LocationOptions" class="custom-select" required>
+                                <option value="">Choose a location</option>
+                            </select>
+                            <span asp-validation-for="Input.LocationId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-brand"><i class="fa-solid fa-user-plus mr-2" aria-hidden="true"></i>Add staff</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@foreach (var member in Model.Staff)
+{
+    <div class="modal fade" id="edit-staff-@member.Id" tabindex="-1" aria-labelledby="edit-staff-title-@member.Id" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-page-handler="Edit" asp-route-id="@restaurant.Id" data-submit-once>
+                    <input type="hidden" name="userId" value="@member.Id" />
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="edit-staff-title-@member.Id">Edit staff member</h2>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="first-@member.Id">First name</label>
+                                <input id="first-@member.Id" name="firstName" class="form-control" value="@member.FirstName" maxlength="100" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="last-@member.Id">Last name</label>
+                                <input id="last-@member.Id" name="lastName" class="form-control" value="@member.LastName" maxlength="100" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="role-@member.Id">Role</label>
+                                <select id="role-@member.Id" name="role" class="custom-select">
+                                    <option value="Staff" selected="@(member.Role == UserRole.Staff)">Staff</option>
+                                    <option value="Manager" selected="@(member.Role == UserRole.Manager)">Manager</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="location-@member.Id">Location</label>
+                                <select id="location-@member.Id" name="locationId" class="custom-select" required>
+                                    @foreach (var option in Model.Locations)
+                                    {
+                                        <option value="@option.Id" selected="@(option.Id == member.LocationId)">@option.Name@(option.IsActive ? "" : " (closed)")</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <p class="form-text mb-0">The email address and restaurant cannot be changed here.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                        <button class="btn btn-brand">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

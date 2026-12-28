@@ -165,7 +165,7 @@ Older entries, newest first. See [changelog.md](changelog.md).
 
 ## Theme applied to all customer pages
 
-- Error page rewritten in the site theme: a status-specific explanation and a link back home. The old Metronic markup and its missing background image are removed.
+- Error page rewritten in the site theme: a status-specific explanation and a link back home. The old theme markup and its missing background image are removed.
 - Restaurant home, menu, administrator sign-in, payment status, my payments and my bookings use the site's `page-hero`, `card` and new `empty-state` / `status-banner` styles.
 - Payment status shows a banner for each state (paid, waiting, failed, refunded) with wording that matches the state. Waiting payments still offer Check again.
 - New classes are added at the end of `wwwroot/css/enhance.css`. No existing rules changed.

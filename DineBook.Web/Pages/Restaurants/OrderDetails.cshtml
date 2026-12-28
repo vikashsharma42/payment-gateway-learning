@@ -53,9 +53,9 @@
                     <thead>
                         <tr>
                             <th scope="col">Item</th>
-                            <th scope="col" class="text-end">Qty</th>
-                            <th scope="col" class="text-end">Unit price</th>
-                            <th scope="col" class="text-end">Subtotal</th>
+                            <th scope="col" class="text-right">Qty</th>
+                            <th scope="col" class="text-right">Unit price</th>
+                            <th scope="col" class="text-right">Subtotal</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -84,9 +84,9 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-end">@line.Quantity</td>
-                                <td class="text-end">@Money.Inr(line.UnitPrice.Amount)</td>
-                                <td class="text-end">@Money.Inr(line.LineTotal().Amount)</td>
+                                <td class="text-right">@line.Quantity</td>
+                                <td class="text-right">@Money.Inr(line.UnitPrice.Amount)</td>
+                                <td class="text-right">@Money.Inr(line.LineTotal().Amount)</td>
                             </tr>
                         }
                     </tbody>
@@ -204,11 +204,11 @@
         <section class="gp-card" aria-labelledby="bill-title">
             <h2 id="bill-title" class="gp-card-title">Bill summary</h2>
             <div class="bill-summary">
-                <div class="bill-row"><span>Subtotal</span><span>@Money.Inr(bill.Subtotal.Amount)</span></div>
-                <div class="bill-row"><span>@restaurant.TaxType (@restaurant.TaxPercent.ToString("0.##")%)</span><span>@Money.Inr(bill.Tax.Amount)</span></div>
-                @if (bill.AccessFee.Amount > 0m)
+                <div class="bill-row"><span>Subtotal</span><span>@Money.Inr(bill.subtotal.Amount)</span></div>
+                <div class="bill-row"><span>@restaurant.TaxType (@restaurant.TaxPercent.ToString("0.##")%)</span><span>@Money.Inr(bill.tax.Amount)</span></div>
+                @if (bill.accessFee.Amount > 0m)
                 {
-                    <div class="bill-row"><span>Other fees</span><span>@Money.Inr(bill.AccessFee.Amount)</span></div>
+                    <div class="bill-row"><span>Other fees</span><span>@Money.Inr(bill.accessFee.Amount)</span></div>
                 }
                 <div class="bill-row bill-total"><span>Total bill</span><span>@Money.Inr(bill.Total.Amount)</span></div>
                 @if (Model.Line is not null && Model.Line.AdvanceApplied > 0m)
@@ -220,7 +220,7 @@
 
             @if (canPay)
             {
-                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-id="@order.PublicId" hx-boost="false" data-pay>
+                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-id="@order.PublicId" data-pay>
                     <button type="submit" class="btn btn-brand w-100 mt-4">Pay now · @Money.Inr(Model.Line.Due)</button>
                 </form>
             }

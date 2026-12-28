@@ -1,4 +1,5 @@
-﻿
+
+using DineBook.Domain.Enums;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -37,8 +38,8 @@ namespace DineBook.Application.Services
             // The same email can belong to different restaurants, so a restaurant must be named.
             // Admins have no restaurant and are looked up platform-wide.
             var user = restaurantId is null
-                ? await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == null, ct)
-                : await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == restaurantId.Value, ct);
+                ? await _db.ApplicationUsers.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == null, ct)
+                : await _db.ApplicationUsers.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == restaurantId.Value, ct);
 
             if (user is null)
             {
@@ -49,21 +50,23 @@ namespace DineBook.Application.Services
 
             var passwordValid = _hasher.Verify(password, user.PasswordHash);
 
-            if (!passwordValid || !user.IsActive)
+            if (!passwordValid || user.Status != Status.Active)
                 return null;
 
             // The address of the account's own restaurant and, for staff, their one location, so the header can tell where this account belongs
+            var locationId = user.Roles.FirstOrDefault()?.LocationId;
+
             var data = await _db.Restaurants.AsNoTracking()
                 .Where(r => r.Id == user.RestaurantId)
                 .Select(r => new
                 {
                     RestaurantSlug = r.Slug,
-                    LocationSlug = r.Locations.Where(l => l.Id == user.LocationId).Select(l => l.Slug).FirstOrDefault()
+                    LocationSlug = r.Locations.Where(l => l.Id == locationId).Select(l => l.Slug).FirstOrDefault()
                 })
                 .FirstOrDefaultAsync(ct);
 
             // Generate user claims.
-            var claims = UserClaimsFactory.Create(user, data?.RestaurantSlug, data?.LocationSlug);
+            var claims = UserClaimsFactory.Create(user, data?.RestaurantSlug, data?.LocationSlug, locationId);
 
             // Create identity.
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

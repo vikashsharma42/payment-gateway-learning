@@ -92,8 +92,8 @@ body.admin-shell {
             font-weight: 700;
         }
 
-        body.admin-shell .app-sidebar .sidebar-signout,
-        body.admin-shell .app-sidebar .sidebar-collapse {
+        :is(body.admin-shell, body.ops-shell) .app-sidebar .sidebar-signout,
+        :is(body.admin-shell, body.ops-shell) .app-sidebar .sidebar-collapse {
             color: #fff;
         }
 
@@ -231,9 +231,11 @@ body.admin-shell .workspace-main .dbk-kpi--sand .dbk-kpi-icon {
 
 /* ---------- Tables: light header row, peach hover, roomy rows ---------- */
 body.admin-shell .workspace-main .table {
-    --bs-table-bg: transparent;
-    --bs-table-hover-bg: #fdf4ef;
     color: var(--ink);
+}
+
+body.admin-shell .workspace-main .table-hover tbody tr:hover {
+    background-color: #fdf4ef;
 }
 
     body.admin-shell .workspace-main .table thead th {
@@ -283,6 +285,62 @@ body.admin-shell .workspace-main .btn-outline-secondary,
 body.admin-shell .workspace-main .btn-outline-primary {
     border-radius: 10px;
     font-weight: 500;
+}
+
+/* Button polish: one shape for every button, no wrapping inside tables, clear keyboard focus */
+body.admin-shell .workspace-main .btn {
+    border-radius: 10px;
+    font-weight: 600;
+    line-height: 1.25;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+body.admin-shell .workspace-main .btn-sm {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.875rem;
+}
+
+body.admin-shell .workspace-main .btn-brand:hover {
+    box-shadow: 0 6px 16px rgba(184, 91, 63, 0.32);
+}
+
+body.admin-shell .workspace-main .btn-outline-danger,
+body.admin-shell .workspace-main .btn-outline-success {
+    border-width: 1.5px;
+}
+
+body.admin-shell .workspace-main .btn:focus-visible {
+    outline: 3px solid rgba(184, 91, 63, 0.35);
+    outline-offset: 2px;
+}
+
+body.admin-shell .workspace-main .btn:disabled,
+body.admin-shell .workspace-main .btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+body.admin-shell .workspace-main .table .btn,
+body.admin-shell .workspace-main .dbk-table .btn {
+    white-space: nowrap;
+}
+
+body.admin-shell .workspace-main .table .btn + .btn {
+    margin-left: 0.4rem;
+}
+
+body.admin-shell .workspace-main .btn-group > .btn {
+    border-radius: 0;
+}
+
+body.admin-shell .workspace-main .btn-group > .btn:first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
+
+body.admin-shell .workspace-main .btn-group > .btn:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
 }
 
 /* ---------- Tabs: underline style like Reports and Security ---------- */
@@ -897,7 +955,6 @@ body.admin-shell {
     --brand-hover: #a83014;
     --brand-soft: #fde8e1;
     --brand-ring: rgba(207, 63, 29, 0.2);
-    --bs-primary: #cf3f1d;
 }
 
 body.admin-shell .app-sidebar {
@@ -923,7 +980,7 @@ body.admin-shell .app-sidebar .sidebar-brand .brand-mark {
     height: auto;
 }
 
-body.admin-shell .app-sidebar .sidebar-collapse {
+:is(body.admin-shell, body.ops-shell) .app-sidebar .sidebar-collapse {
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
@@ -983,4 +1040,201 @@ body.admin-shell .workspace-main .dbk-overview .dbk-activity {
 @media (min-width: 992px) {
     body.admin-shell .workspace-main .dbk-hero-text { max-width: 58%; }
     body.admin-shell .workspace-main .dbk-hero-img { width: 48%; }
+}
+
+/* Icon-only details link on restaurant cards */
+body.admin-shell .workspace-main .rst-link.rst-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line-strong, #e7e5e4);
+    border-radius: 8px;
+    background: #fff;
+}
+
+/* ---------- Manager shell: tighter density (manager only; admin keeps its spacing) ---------- */
+body.ops-shell.admin-shell .workspace-topbar {
+    min-height: 52px;
+    padding: 0.45rem 1.25rem;
+}
+body.ops-shell.admin-shell .workspace-main {
+    width: 100%;
+    padding: 0.9rem clamp(0.75rem, 2vw, 1.25rem) 1.25rem;
+}
+body.ops-shell.admin-shell .workspace-main .page-stagger > * + * {
+    margin-top: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-page-top {
+    margin-bottom: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-page-top .dbk-title {
+    font-size: 1.3rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-muted {
+    margin-bottom: 0;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-kpis {
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-kpi {
+    padding: 0.6rem 0.75rem;
+    gap: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-kpi-value {
+    font-size: 1.15rem;
+    line-height: 1.2;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-kpi-label {
+    font-size: 0.78rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-table-card,
+body.ops-shell.admin-shell .workspace-main .dbk-panel,
+body.ops-shell.admin-shell .workspace-main .dbk-chart-panel {
+    margin-bottom: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-table th,
+body.ops-shell.admin-shell .workspace-main .dbk-table td {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+body.ops-shell.admin-shell .workspace-main .dbk-panel-head {
+    padding: 0.7rem 0.9rem;
+}
+body.ops-shell.admin-shell .workspace-main .mgr-panel,
+body.ops-shell.admin-shell .workspace-main .card {
+    padding: 0.85rem;
+    margin-bottom: 0.6rem;
+}
+body.ops-shell.admin-shell .workspace-main .site-footer,
+body.ops-shell.admin-shell .site-footer {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+/* Manager shell: the page body fills the window (it was capped at 1200px by the shared ops-shell rule) */
+body.ops-shell.admin-shell {
+    width: 100%;
+    max-width: none;
+}
+
+/* Manager shell: the shell wrapper and layout columns also fill the full window width */
+body.ops-shell.admin-shell > #shell-root,
+body.ops-shell.admin-shell #shell-root,
+body.ops-shell.admin-shell .app-layout,
+body.ops-shell.admin-shell .app-content,
+body.ops-shell.admin-shell .workspace-topbar,
+body.ops-shell.admin-shell .site-footer {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 auto;
+}
+
+/* Manager shell: full-width page and a background that scrolls with the page (fixed backgrounds stop at the viewport height) */
+body.ops-shell.admin-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    background-attachment: scroll !important;
+}
+html:has(body.ops-shell.admin-shell) {
+    background: #fdf7f3;
+}
+body.ops-shell.admin-shell > #shell-root {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* ---------- Manager and staff pages (operations shell): one consistent, compact density ----------
+   Covers the page-level classes of the manager and staff pages. */
+body.ops-shell .workspace-main {
+    padding: 0.9rem clamp(0.75rem, 2vw, 1.25rem) 1.25rem;
+}
+body.ops-shell .mg-head,
+body.ops-shell .st-head,
+body.ops-shell .st-page-head,
+body.ops-shell .ops-head,
+body.ops-shell .mgr-head {
+    margin-bottom: 0.75rem;
+}
+body.ops-shell .mg-title,
+body.ops-shell .st-title,
+body.ops-shell .ops-title,
+body.ops-shell .mgr-title {
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+body.ops-shell .mg-kicker,
+body.ops-shell .st-kicker,
+body.ops-shell .ops-kicker,
+body.ops-shell .mgr-kicker {
+    margin-bottom: 2px;
+}
+body.ops-shell .mg-stats,
+body.ops-shell .st-actions,
+body.ops-shell .ops-strip {
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+}
+body.ops-shell .mg-stat,
+body.ops-shell .st-action {
+    padding: 0.6rem 0.8rem;
+}
+body.ops-shell .mg-stat-value {
+    font-size: 1.3rem;
+}
+body.ops-shell .st-action-value {
+    font-size: 1.6rem;
+}
+body.ops-shell .st-grid,
+body.ops-shell .mgr-two {
+    gap: 0.75rem;
+}
+body.ops-shell .mgr-panel,
+body.ops-shell .mg-panel,
+body.ops-shell .st-panel {
+    padding: 0.85rem;
+    margin-bottom: 0.6rem;
+}
+body.ops-shell .mgr-panel-title,
+body.ops-shell .mg-panel-title {
+    margin-bottom: 0.5rem;
+}
+body.ops-shell .mgr-tabs {
+    gap: 6px;
+    margin-bottom: 0.6rem;
+}
+body.ops-shell .ops-empty,
+body.ops-shell .mg-empty,
+body.ops-shell .st-empty,
+body.ops-shell .mgr-empty {
+    padding: 1.25rem 1rem;
+}
+body.ops-shell .ops-table tbody td {
+    padding: 0.5rem 0.75rem;
+}
+body.ops-shell .ops-table thead th {
+    padding: 0.5rem 0.75rem;
+}
+body.ops-shell .ops-card,
+body.ops-shell .st-card {
+    margin-bottom: 0.6rem;
+}
+
+/* Booking settings: read-only summary */
+body.ops-shell .mgr-readonly-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.6rem;
+}
+body.ops-shell .mgr-readonly-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line, #e6dfd6);
+    border-radius: 12px;
+    background: var(--surface, #fffdf9);
 }

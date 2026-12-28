@@ -1,0 +1,233 @@
+@page "{slug}/{locationSlug}"
+@model DashboardModel
+@using System.Globalization
+@{
+    ViewData["Title"] = (Model.IsManager ? "Manager" : "Staff") + " · Dashboard";
+    ViewData["PageCss"] = "~/css/staff-v2.css";
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    var firstName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "there").Split(' ')[0];
+    var roleLabel = Model.IsManager ? "Manager" : "Staff";
+    var today = DateTime.Now.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture);
+    var bookingsPage = "/Staff/Reservations";
+    var ordersPage = "/Staff/Orders";
+
+}
+
+@if (Model.Workspace is null)
+{
+    <section class="st-empty">
+        <span class="st-empty-icon" aria-hidden="true">🧭</span>
+        <h1 class="st-empty-title">You are not assigned to a restaurant yet.</h1>
+        <p class="st-muted mb-0">Ask an admin to assign you to a restaurant.</p>
+    </section>
+}
+else
+{
+    var ws = Model.Workspace;
+
+    <section class="st-hero" aria-labelledby="dash-welcome">
+        <div class="st-hero-text">
+            <p class="st-kicker">@ws.Restaurant.Name · @ws.Current.Name</p>
+            <h1 id="dash-welcome" class="st-title">@greeting, @firstName</h1>
+            <p class="st-muted mb-0">
+                <span class="st-dash-role st-dash-role--@(Model.IsManager ? "manager" : "staff")">@roleLabel</span>
+                <span class="st-dash-date">@today</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="dbk-kpis" aria-label="Key figures for today">
+        <a class="dbk-kpi dbk-kpi--amber st-kpi-link" asp-page="@bookingsPage">
+            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+            <div><p class="dbk-kpi-value">@Model.TodayBookingCount</p><p class="dbk-kpi-label">Bookings today</p></div>
+        </a>
+        <a class="dbk-kpi dbk-kpi--rose st-kpi-link" asp-page="@ordersPage">
+            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+            <div><p class="dbk-kpi-value">@Model.PlacedOrderCount</p><p class="dbk-kpi-label">Orders to serve</p></div>
+        </a>
+        <article class="dbk-kpi dbk-kpi--sand">
+            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("tables", 22)</span>
+            <div><p class="dbk-kpi-value">@Model.TableCount</p><p class="dbk-kpi-label">Tables</p><p class="dbk-kpi-foot">@Model.SeatCount seats</p></div>
+        </article>
+        @if (Model.IsManager)
+        {
+            <article class="dbk-kpi dbk-kpi--sand">
+                <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("menu", 22)</span>
+                <div><p class="dbk-kpi-value">@Model.DishCount</p><p class="dbk-kpi-label">Dishes on the menu</p></div>
+            </article>
+        }
+    </section>
+
+    <div class="st-dash-grid" id="dashboard-page"
+         data-bookings-url="@Url.Page("/Dashboard", "BookingsChart", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })"
+         data-orders-url="@Url.Page("/Dashboard", "OrdersChart", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })">
+        <div hidden>@Html.AntiForgeryToken()</div>
+        <div class="st-dash-main">
+        <section class="oc-panel" aria-labelledby="bookings-chart-heading">
+            <header class="oc-head">
+                <div>
+                    <h2 id="bookings-chart-heading" class="oc-title">Bookings per day</h2>
+                    <p class="oc-note">Bookings at @ws.Current.Name, last 7 days: <span id="bookings-total">0</span></p>
+                </div>
+            </header>
+            <div class="oc-body">
+                <div id="bookings-chart" class="oc-chart" role="img" aria-label="Bookings per day for the last 7 days"></div>
+            </div>
+        </section>
+
+        <section class="st-panel st-panel--chart st-dash-chart" aria-labelledby="orders-chart-heading">
+            <header class="st-panel-head">
+                <h2 id="orders-chart-heading" class="st-card-title">Orders trend</h2>
+                <p class="st-muted st-note">Orders placed at @ws.Current.Name</p>
+            </header>
+            <div class="oc-period" role="group" aria-label="Chart period">
+                <button type="button" class="oc-period-btn is-active" data-period="day" aria-pressed="true">Day</button>
+                <button type="button" class="oc-period-btn" data-period="week" aria-pressed="false">Week</button>
+                <button type="button" class="oc-period-btn" data-period="month" aria-pressed="false">Month</button>
+                <button type="button" class="oc-period-btn" data-period="year" aria-pressed="false">Year</button>
+            </div>
+            <div id="orders-chart" class="oc-chart" role="img" aria-label="Number of orders placed per period"></div>
+        </section>
+        </div>
+
+        <aside class="st-dash-side" aria-label="Shortcuts and location">
+            <nav class="st-dash-actions" aria-labelledby="quick-heading">
+                <h2 id="quick-heading" class="st-card-title">Shortcuts</h2>
+                <a class="st-dash-action" asp-page="@bookingsPage">
+                    @Icons.Svg("calendar", 18)
+                    <span><strong>Bookings</strong><small>Seat, complete or mark no-show</small></span>
+                </a>
+                <a class="st-dash-action" asp-page="@ordersPage">
+                    @Icons.Svg("orders", 18)
+                    <span><strong>Orders and payments</strong><small>Serve or cancel food orders</small></span>
+                </a>
+                @if (Model.IsManager)
+                {
+                    <a class="st-dash-action" asp-page="/Staff/Tables">
+                        @Icons.Svg("tables", 18)
+                        <span><strong>Tables</strong><small>Seats, private rooms, booking rules</small></span>
+                    </a>
+                    <a class="st-dash-action" asp-page="/Staff/Menu">
+                        @Icons.Svg("menu", 18)
+                        <span><strong>Menu</strong><small>Dishes, sizes, choices, ordering times</small></span>
+                    </a>
+                }
+                <a class="st-dash-action" asp-page="/Staff/Details">
+                    @Icons.Svg("store", 18)
+                    <span><strong>Restaurant details</strong><small>Read only for @roleLabel.ToLowerInvariant()</small></span>
+                </a>
+            </nav>
+
+            <section class="st-card st-dash-location" aria-labelledby="address-heading">
+                <h2 id="address-heading" class="st-card-title">@ws.Current.Name</h2>
+                <address class="st-address">
+                    @ws.Current.Address.Street<br />
+                    @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
+                    @ws.Current.Address.Country
+                </address>
+                @if (!string.IsNullOrEmpty(ws.Current.Phone))
+                {
+                    <p class="st-phone">☎ @ws.Current.Phone</p>
+                }
+            </section>
+        </aside>
+    </div>
+}
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
+        // Staff dashboard (jQuery). The charts load their data by AJAX from the page's handlers
+        // and are drawn with amCharts 5 (lib/amcharts, loaded by the layout before this file runs).
+        $(function () {
+            var root = $('#dashboard-page');
+            if (!root.length) { return; }
+
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+
+            // One amCharts root per chart element; a new drawing replaces the old one
+            function draw(el, drawChart) {
+                var previous = $(el).data('amRoot');
+                if (previous) { previous.dispose(); }
+                var chartRoot = am5.Root.new(el);
+                chartRoot.setThemes([am5themes_Animated.new(chartRoot)]);
+                drawChart(chartRoot);
+                $(el).data('amRoot', chartRoot);
+            }
+
+            function categoryAxes(chart, chartRoot, labels) {
+                var xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(chartRoot, {
+                    categoryField: 'label',
+                    renderer: am5xy.AxisRendererX.new(chartRoot, { minGridDistance: 30 })
+                }));
+                xAxis.data.setAll(labels.map(function (label) { return { label: label }; }));
+                var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(chartRoot, {
+                    renderer: am5xy.AxisRendererY.new(chartRoot, {}),
+                    min: 0
+                }));
+                return { xAxis: xAxis, yAxis: yAxis };
+            }
+
+            function series(chart, chartRoot, axes, Type, name, labels, values, color) {
+                var s = chart.series.push(Type.new(chartRoot, {
+                    name: name,
+                    xAxis: axes.xAxis,
+                    yAxis: axes.yAxis,
+                    valueYField: 'value',
+                    categoryXField: 'label',
+                    fill: am5.color(color),
+                    stroke: am5.color(color)
+                }));
+                s.data.setAll(labels.map(function (label, i) { return { label: label, value: values[i] }; }));
+            }
+
+            function drawLine(el, labels, values) {
+                draw(el, function (chartRoot) {
+                    var chart = chartRoot.container.children.push(am5xy.XYChart.new(chartRoot, { panX: false, panY: false, wheelX: 'none', wheelY: 'none' }));
+                    series(chart, chartRoot, categoryAxes(chart, chartRoot, labels), am5xy.LineSeries, 'Bookings', labels, values, '#b85b3f');
+                });
+            }
+
+            function drawColumns(el, labels, values) {
+                draw(el, function (chartRoot) {
+                    var chart = chartRoot.container.children.push(am5xy.XYChart.new(chartRoot, { panX: false, panY: false, wheelX: 'none', wheelY: 'none' }));
+                    series(chart, chartRoot, categoryAxes(chart, chartRoot, labels), am5xy.ColumnSeries, 'Orders', labels, values, '#b85b3f');
+                });
+            }
+
+            // Bookings per day, last 7 days
+            $.ajax({
+                url: root.data('bookings-url'),
+                method: 'POST',
+                headers: { 'RequestVerificationToken': token() },
+                dataType: 'json'
+            }).done(function (data) {
+                $('#bookings-total').text(data.total);
+                drawLine(document.getElementById('bookings-chart'), data.labels, data.values);
+            });
+
+            // Orders trend: one period at a time, chosen with the buttons
+            function loadOrders(period) {
+                $.ajax({
+                    url: root.data('orders-url'),
+                    method: 'POST',
+                    data: { period: period, __RequestVerificationToken: token() },
+                    dataType: 'json'
+                }).done(function (data) {
+                    drawColumns(document.getElementById('orders-chart'), data.labels, data.values);
+                });
+            }
+
+            $(document).off('.dashboard');
+            $(document).on('click.dashboard', '#dashboard-page .oc-period-btn', function () {
+                var button = $(this);
+                button.siblings('.oc-period-btn').removeClass('is-active').attr('aria-pressed', 'false');
+                button.addClass('is-active').attr('aria-pressed', 'true');
+                loadOrders(button.data('period'));
+            });
+
+            loadOrders('day');
+        });
+    </script>
+}

@@ -61,9 +61,7 @@
             <div class="col-lg-6 bk-col bk-col-left">
                 <div class="bk-card bk-filters">
                     <h3 class="bk-card-title">Day</h3>
-                    <form id="booking-days" method="post" asp-page-handler="Day" class="bk-day-form"
-                          hx-post="@dayUrl" hx-target="#booking-results" hx-select="#booking-results" hx-select-oob="#booking-days,#booking-aside"
-                          hx-swap="outerHTML transition:false" hx-push-url="false" hx-indicator="#booking-results">
+                    <form id="booking-days" method="post" asp-page-handler="Day" class="bk-day-form">
                         <nav class="date-chips" aria-label="Choose a day">
                             @foreach (var day in days)
                             {
@@ -79,18 +77,15 @@
                         <input type="hidden" name="Input.Guests" value="@guests" />
                     </form>
 
-                    @* Show times replaces only #booking-results and the day chips (HTMX). The hx- attributes override the shell's
-               whole-page values (see _Layout.cshtml). Without JavaScript the form loads the page as usual. *@
-                    <form method="post" asp-page-handler="Day" class="bk-filter-form" data-filter-form data-partial
-                          hx-post="@dayUrl" hx-target="#booking-results" hx-select="#booking-results" hx-select-oob="#booking-days,#booking-aside"
-                          hx-swap="outerHTML transition:false" hx-push-url="false" hx-indicator="#booking-results"
-                          hx-disabled-elt="find button[type='submit']">
+                    @* Show times reloads the page for the chosen day.
+                   *@
+                    <form method="post" asp-page-handler="Day" class="bk-filter-form" data-filter-form>
                         <div class="bk-filter-grid">
                             <div class="bk-field">
                                 <label class="form-label" for="Date">Another date</label>
                                 <input id="Date" name="Input.Date" type="date" class="form-control"
                                        value="@selectedDay.ToString("yyyy-MM-dd")" min="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.LastBookableDay.ToString("yyyy-MM-dd")" />
-                                @* Your booking sits under the date, above Show times. It is swapped with the results (hx-select-oob). *@
+                                @* Your booking sits under the date, above Show times. It sits above the results. *@
                                 @if (Model.Input.Date is not null && slots.Count > 0)
                                 {
                                     <aside id="booking-aside" class="bk-aside card" aria-label="Your booking so far">
@@ -180,9 +175,7 @@
                             <div class="bk-card bk-empty" role="status">
                                 <p class="bk-card-title">No tables free for @guests on @selectedDay.ToString("ddd, dd MMM")</p>
                                 <p class="bk-muted">Try a smaller party, or another day.</p>
-                                <form method="post" asp-page-handler="Day" class="d-inline"
-                                      hx-post="@dayUrl" hx-target="#booking-results" hx-select="#booking-results" hx-select-oob="#booking-days,#booking-aside"
-                                      hx-swap="outerHTML transition:false" hx-push-url="false">
+                                <form method="post" asp-page-handler="Day" class="d-inline">
                                     <input type="hidden" name="Input.Date" value="@selectedDay.AddDays(1).ToString("yyyy-MM-dd")" />
                                     <input type="hidden" name="Input.Guests" value="@guests" />
                                     <button type="submit" class="btn btn-outline-primary btn-sm">
@@ -194,8 +187,8 @@
                         else
                         {
                             <div class="bk-layout">
-                                <form method="post" data-submit-once data-busy-skip data-slot-form data-confirm-url="@confirmUrl" hx-boost="@(confirmUrl is null ? null : "false")" class="bk-form card">
-                                    <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                                <form method="post" data-submit-once data-busy-skip data-slot-form data-confirm-url="@confirmUrl" class="bk-form card">
+                                    <div class="sr-only" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
 
                                     <input type="hidden" name="Input.Date" value="@selectedDay.ToString("yyyy-MM-dd")" />
                                     <input type="hidden" name="BookingAttemptId" value="@Model.BookingAttemptId" />
@@ -227,7 +220,7 @@
                                                       aria-describedby="requests-count"></textarea>
                                             <div class="bk-counter-row">
                                                 <span asp-validation-for="Input.SpecialRequests" class="text-danger"></span>
-                                                <span id="requests-count" class="bk-muted ms-auto" data-counter>0 / 200</span>
+                                                <span id="requests-count" class="bk-muted ml-auto" data-counter>0 / 200</span>
                                             </div>
                                         </div>
                                     </div>

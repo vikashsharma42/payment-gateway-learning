@@ -12,6 +12,9 @@ namespace DineBook.Infrastructure.Database
         // Identity and sessions
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
 
+        // The role and location of each login
+        public DbSet<ApplicationUserRole> ApplicationUserRoles { get; set; }
+
         // Restaurants, tables and reservations
         public DbSet<Restaurant> Restaurants { get; set; }
 
@@ -28,6 +31,18 @@ namespace DineBook.Infrastructure.Database
         public DbSet<MenuCategory> MenuCategories { get; set; }
 
         public DbSet<MenuItem> MenuItems { get; set; }
+
+        public DbSet<Menu> Menus { get; set; }
+
+        public DbSet<MenuItemVariant> MenuItemVariants { get; set; }
+
+        public DbSet<MenuModifierGroup> MenuModifierGroups { get; set; }
+
+        public DbSet<MenuModifierOption> MenuModifierOptions { get; set; }
+
+        public DbSet<MenuItemAvailability> MenuItemAvailabilities { get; set; }
+
+        public DbSet<OrderStatusHistory> OrderStatusHistories { get; set; }
 
         // Food ordering
         public DbSet<Orders> Orders { get; set; }

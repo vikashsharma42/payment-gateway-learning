@@ -1,13 +1,20 @@
 using DineBook.Application.Security;
+using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
+using DineBook.Infrastructure.Database;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Security.Claims;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DineBook.Web.Infrastructure
 {
@@ -16,6 +23,45 @@ namespace DineBook.Web.Infrastructure
         private const string ToastKey = "Toast";
 
         protected long CurrentUserId { get; private set; }
+
+        // A save that succeeded
+        public StatusCodeResult Ok()
+        {
+            return StatusCode(StatusCodes.Status200OK);
+        }
+
+        // The signed-in account's restaurant and the one active location it works at. Read straight from the DbContext.
+        // Null when the account has no restaurant, or its location is missing or not active.
+        protected async Task<StaffWorkspace> FindWorkspaceAsync(ApplicationDbContext db, CancellationToken ct)
+        {
+            var assignment = await db.ApplicationUsers.AsNoTracking()
+                .Where(u => u.Id == CurrentUserId)
+                .Select(u => new { u.RestaurantId, LocationId = u.Roles.Select(r => r.LocationId).FirstOrDefault() })
+                .FirstOrDefaultAsync(ct);
+
+            if (assignment?.RestaurantId is null)
+                return null;
+
+            var restaurant = await db.Restaurants.AsNoTracking()
+                .Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.TableSizes)
+                .Include(r => r.Locations).ThenInclude(l => l.LocationSettings).ThenInclude(s => s.DepositRules)
+                .Include(r => r.Tables)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(r => r.Id == assignment.RestaurantId.Value, ct);
+
+            if (restaurant is null)
+                return null;
+
+            // A staff member or manager works at one location only.
+            var activeLocations = restaurant.Locations
+                .Where(location => location.Status == DineBook.Domain.Enums.Status.Active && location.Id == assignment.LocationId)
+                .ToList();
+
+            if (activeLocations.Count == 0)
+                return null;
+
+            return new StaffWorkspace(restaurant, activeLocations, activeLocations[0]);
+        }
 
         protected long CurrentUserRestaurantId { get; private set; }
 
@@ -94,7 +140,11 @@ namespace DineBook.Web.Infrastructure
                     return RedirectToPage("/Admin/Dashboard");
                 case UserRole.Staff:
                 case UserRole.Manager:
-                    return RedirectToPage("/Staff/Dashboard");
+                    // The dashboard address needs both parts. Without them, return null so the caller shows its page.
+                    if (string.IsNullOrEmpty(restaurantSlug) || string.IsNullOrEmpty(locationSlug))
+                        return null;
+
+                    return LocalRedirect(DashboardAddress.For(restaurantSlug, locationSlug));
                 default:
                     if (string.IsNullOrEmpty(restaurantSlug))
                         return null;

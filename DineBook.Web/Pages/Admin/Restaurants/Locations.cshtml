@@ -1,0 +1,164 @@
+@page "{id:long}"
+@model LocationsModel
+@{
+    ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Locations";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    ViewData["RestaurantId"] = Model.Restaurant.Id;
+    ViewData["ActiveTab"] = "locations";
+    var restaurant = Model.Restaurant;
+    string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">@restaurant.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Locations</li>
+    </ol>
+</nav>
+
+<h1 class="h2 mb-1">@restaurant.Name</h1>
+<p class="text-muted mb-3">Every place this restaurant takes bookings or orders from.</p>
+
+<partial name="_RestaurantTabs" />
+
+<div class="d-flex justify-content-end mb-3">
+    <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addLocationModal">
+        <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add location
+    </button>
+</div>
+
+<div class="card shadow-sm af-card mb-4">
+    <div class="table-responsive">
+        <table data-paginate="10" class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Location</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Contact</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var location in restaurant.Locations.OrderBy(l => l.Id))
+                {
+                    var isOpen = location.Status == DineBook.Domain.Enums.Status.Active;
+                    <tr>
+                        <td>@location.Name@(location.IsDefault ? " (default)" : "")</td>
+                        <td>@(location.Address is null ? "—" : $"{location.Address.Street}, {location.Address.City}, {location.Address.State} {location.Address.ZipCode}")</td>
+                        <td>@Text(location.Phone)<br />@Text(location.Email)</td>
+                        <td>
+                            <span class="dbk-pill @(isOpen ? "dbk-pill--success" : "dbk-pill--danger")">@(isOpen ? "Open" : "Closed")</span>
+                        </td>
+                        <td class="text-right">
+                            <form method="post" asp-page-handler="SetActive" asp-route-id="@restaurant.Id" class="d-inline" data-submit-once>
+                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="active" value="@(isOpen ? "false" : "true")" />
+                                <button type="submit" class="btn btn-sm @(isOpen ? "btn-outline-danger" : "btn-outline-success")"
+                                        title="@(isOpen ? "Deactivate" : "Activate")" aria-label="@(isOpen ? "Deactivate" : "Activate") @location.Name">
+                                    @if (isOpen)
+                                    {
+                                        <i class="fa-solid fa-power-off mr-1" aria-hidden="true"></i><span>Deactivate</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="fa-solid fa-power-off mr-1" aria-hidden="true"></i><span>Activate</span>
+                                    }
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!restaurant.Locations.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">No locations yet. Add the first one above.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addLocationModal" tabindex="-1" aria-labelledby="addLocationTitle" aria-hidden="true"
+     data-open-on-load="@(ViewContext.ModelState.IsValid ? null : "true")">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Add" asp-route-id="@restaurant.Id" data-submit-once>
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="addLocationTitle">Add a location</h2>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                    <p class="text-muted small">New locations start without booking settings. Set them on the Tables page before the location takes bookings.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Input.Name" class="form-label"></label>
+                            <input asp-for="Input.Name" class="form-control" placeholder="e.g. Connaught Place" required />
+                            <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Email" class="form-label"></label>
+                            <input asp-for="Input.Email" type="email" class="form-control" required />
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Phone" class="form-label">Phone</label>
+                            <div class="input-group phone-field">
+                                @{ var locationPhone = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.PhoneCountry", Model.Input.PhoneCountry, "Input.Phone", Model.Input.Phone, false); }
+                                <partial name="_PhoneField" model="locationPhone" />
+                            </div>
+                            <span asp-validation-for="Input.Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Street" class="form-label"></label>
+                            <input asp-for="Input.Street" class="form-control" required />
+                            <span asp-validation-for="Input.Street" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Country" class="form-label"></label>
+                            <input asp-for="Input.Country" class="form-control" required />
+                            <span asp-validation-for="Input.Country" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.State" class="form-label" for="Input_State"></label>
+                            <select id="Input_State" name="Input.State" class="custom-select" required data-address-state data-selected="@Model.Input.State">
+                                <option value="">Select a state</option>
+                                @if (!string.IsNullOrEmpty(Model.Input.State))
+                                {
+                                    <option value="@Model.Input.State" selected>@Model.Input.State</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Input.State" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.City" class="form-label" for="Input_City"></label>
+                            <select id="Input_City" name="Input.City" class="custom-select" required data-address-city data-selected="@Model.Input.City">
+                                <option value="">Select a state first</option>
+                                @if (!string.IsNullOrEmpty(Model.Input.City))
+                                {
+                                    <option value="@Model.Input.City" selected>@Model.Input.City</option>
+                                }
+                            </select>
+                            <div class="form-text" data-address-status aria-live="polite"></div>
+                            <span asp-validation-for="Input.City" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.ZipCode" class="form-label">Zip / postal code</label>
+                            <input asp-for="Input.ZipCode" class="form-control" maxlength="20" required />
+                            <span asp-validation-for="Input.ZipCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save location</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/address-select.js" asp-append-version="true" defer></script>
+}

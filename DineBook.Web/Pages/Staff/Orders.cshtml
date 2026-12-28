@@ -1,85 +1,161 @@
-@page
+@page "/{slug}/{locationSlug}/Staff/Orders/orders"
 @model OrdersModel
 @{
     ViewData["Title"] = "Staff · Food orders";
-    ViewData["PageCss"] = "~/css/staff-v2.css";
 }
 
-<header class="st-page-head">
-    <p class="st-kicker">Staff</p>
-    <h1 class="st-title">Food orders</h1>
-    @if (Model.Workspace is not null)
-    {
-        <p class="st-muted mb-0">@Model.Workspace.Current.Name · newest first</p>
-    }
-</header>
-
-@if (Model.Workspace is null)
-{
-    <section class="st-empty">
-        <span class="st-empty-icon" aria-hidden="true">🧭</span>
-        <p class="st-empty-title">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
-    </section>
-}
-else if (Model.IncomingOrders.TotalCount == 0)
-{
-    <section class="st-empty">
-        <span class="st-empty-icon" aria-hidden="true">🧾</span>
-        <p class="st-empty-title">No food orders have been placed at this location yet.</p>
-        <p class="st-muted mb-0">They will appear here when guests place an order.</p>
-    </section>
-}
-else
-{
-    <section class="dbk-kpis" aria-label="Status summary">
-        <article class="dbk-kpi dbk-kpi--rose"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Placed)</p><p class="dbk-kpi-label">To serve</p></div></article>
-        <article class="dbk-kpi dbk-kpi--terracotta"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Served)</p><p class="dbk-kpi-label">Served</p></div></article>
-        <article class="dbk-kpi dbk-kpi--sand"><div><p class="dbk-kpi-value">@Model.IncomingOrders.Items.Count(o => o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled)</p><p class="dbk-kpi-label">Cancelled</p></div></article>
-    </section>
-    <p class="dbk-muted small">Counts for this page only.</p>
-    <div class="st-orders">
-        @{ var orderRow = 0; }
-        @foreach (var order in Model.IncomingOrders.Items)
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-3">Food orders</h5>
+            @if (Model.Workspace is not null)
+            {
+                <div class="d-flex align-items-center" id="kt_subheader_search">
+                    <div class="input-group input-group-sm input-group-solid ml-5 mr-5" style="max-width: 175px">
+                        <input type="text" class="form-control" id="kt_subheader_search_input" placeholder="Search..." aria-label="Search orders" />
+                        <div class="input-group-append"><span class="input-group-text"><i class="flaticon2-search-1 icon-sm"></i></span></div>
+                    </div>
+                    <span class="text-dark font-weight-bold text-nowrap" id="kt_subheader_total"></span>
+                </div>
+            }
+        </div>
+        @if (Model.Workspace is not null)
         {
-            <section class="st-order" data-status="@order.Status" aria-label="Order @order.OrderNo" style="--delay:@(Math.Min(orderRow, 12) * 60)ms">
-                <header class="st-order-head">
-                    <div class="st-order-id">
-                        <code class="st-order-no">@order.OrderNo</code>
-                        <span class="st-order-meta">Table @order.Reservation?.Table?.Label · @($"{order.Reservation?.Customer.FirstName} {order.Reservation?.Customer.LastName}".Trim())</span>
-                    </div>
-                    <div class="st-order-badges">
-                        <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>
-                        <span class="badge @(order.IsPaid ? "text-bg-success" : "text-bg-warning")">@(order.IsPaid ? "Paid" : "Unpaid")</span>
-                    </div>
-                </header>
-
-                <ul class="st-lines">
-                    @foreach (var line in order.Items)
-                    {
-                        <li><span class="st-line-qty">@line.Quantity×</span> @line.MenuItem.Name</li>
-                    }
-                </ul>
-
-                @if (order.Status == DineBook.Domain.Enums.OrderStatus.Placed)
-                {
-                    <div class="st-order-actions">
-                        <form method="post" asp-page-handler="Serve" data-submit-once>
-                            <input type="hidden" name="orderId" value="@order.Id" />
-                            <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
-                            <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
-                            <button class="btn btn-brand">Mark served</button>
-                        </form>
-                        <form method="post" asp-page-handler="Cancel" data-submit-once>
-                            <input type="hidden" name="orderId" value="@order.Id" />
-                            <input type="hidden" name="Query.Page" value="@Model.Query.Page" />
-                            <input type="hidden" name="Query.PageSize" value="@Model.Query.PageSize" />
-                            <button class="btn btn-outline-danger">Cancel order</button>
-                        </form>
-                    </div>
-                }
-            </section>
-            orderRow++;
+            <div class="ml-auto">
+            <span class="label label-lg font-weight-bolder label-inline label-light-warning mr-2">Placed @Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Placed)</span>
+            <span class="label label-lg font-weight-bolder label-inline label-light-primary mr-2">Served @Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Served)</span>
+            <span class="label label-lg font-weight-bolder label-inline label-light-danger mr-2">Cancelled @Model.Counts.GetValueOrDefault(DineBook.Domain.Enums.OrderStatus.Cancelled)</span>
+            </div>
         }
     </div>
-    <partial name="_Pager" model="Model.IncomingOrders" />
+</div>
+
+<div class="content d-flex flex-column" id="kt_content">
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            @if (Model.Workspace is null)
+            {
+                <div class="card card-custom">
+                    <div class="card-body text-center py-5">
+                        <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card card-custom">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="ordersTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
+                                <thead>
+                                    <tr>
+                                     <th scope="col">Order</th>
+                                     <th scope="col">Table</th>
+                                     <th scope="col">Guest</th>
+                                     <th scope="col">Items</th>
+                                     <th scope="col">Status</th>
+                                     <th scope="col">Payment</th>
+                                     <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery and bootstrap are page globals from the layout.
+        function esc(value) {
+            return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        var serveUrl = '@Url.Page("/Staff/Orders", "Serve")';
+        var cancelUrl = '@Url.Page("/Staff/Orders", "Cancel")';
+
+        function statusBadge(name) {
+            var cls = name === 'Placed' ? 'label-light-warning' : name === 'Served' ? 'label-light-success' : 'label-light-danger';
+            return '<span class="label label-lg font-weight-bolder label-inline ' + cls + '">' + esc(name) + '</span>';
+        }
+
+        function actionButtons(row) {
+            if (row.status !== 'Placed') return '';
+            var serve = '<button type="button" class="btn btn-sm btn-primary js-post mr-1" data-url="' + serveUrl + '" data-field="orderId" data-value="' + row.id + '" data-success="Order marked as served.">Mark served</button>';
+            var cancel = '<button type="button" class="btn btn-sm btn-outline-danger js-post" data-url="' + cancelUrl + '" data-field="orderId" data-value="' + row.id + '" data-success="Order cancelled." data-confirm="Cancel this order?">Cancel order</button>';
+            return serve + cancel;
+        }
+
+        $(function () {
+            $('#ordersTable').dataTable({
+                ajax: {
+                    url: "@Url.Page("/Staff/Orders", "IndexData")",
+                    type: "POST",
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                },
+                serverSide: true,
+                order: [0, "asc"],
+                pageLength: 25,
+                language: {
+                    searchPlaceholder: "Search",
+                    emptyTable: "No food orders have been placed at this location yet."
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columnDefs: [
+                    { targets: 0, orderable: true, data: 'orderNo', render: function (data, type, row) { return '<code class="font-weight-bold">' + esc(row.orderNo) + '</code>'; } },
+                    { targets: 1, orderable: true, data: 'table', render: function (data, type, row) { return esc(row.table); } },
+                    { targets: 2, orderable: true, data: 'guest', render: function (data, type, row) { return esc((row.guest || '').trim()); } },
+                    { targets: 3, orderable: false, render: function (data, type, row) { return '<ul class="list-unstyled mb-0">' + row.items.map(function (i) { return '<li><span class="font-weight-bold">' + i.quantity + '×</span> ' + esc(i.name) + '</li>'; }).join('') + '</ul>'; } },
+                    { targets: 4, orderable: false, render: function (data, type, row) { return statusBadge(row.status); } },
+                    { targets: 5, orderable: false, render: function (data, type, row) { return row.paid ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Paid</span>' : '<span class="label label-lg font-weight-bolder label-inline label-light-warning">Unpaid</span>'; } },
+                    { targets: 6, orderable: false, className: 'text-right', render: function (data, type, row) { return actionButtons(row); } }
+                ],
+                "initComplete": function (settings, json) {
+                    $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
+                }
+            });
+
+            $('#kt_subheader_search_input').on('keyup', function () {
+                var table = $('#ordersTable').DataTable();
+                table.search($(this).val()).draw();
+                $("#kt_subheader_total").html(`${table.page.info().recordsDisplay} Total`);
+            });
+
+            $(document).on("click", "button.js-post", function () {
+                var button = $(this);
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: button.data('confirm'),
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Continue',
+                    cancelButtonText: 'Cancel',
+                    customClass: {
+                        confirmButton: 'btn btn-danger font-weight-bolder',
+                        cancelButton: 'btn btn-secondary font-weight-bolder'
+                    }
+                }).then(function (result) {
+                    if (!result.isConfirmed) { return; }
+                    var data = {};
+                    data[button.data('field')] = button.data('value');
+                    $.ajax({
+                        url: button.data('url'),
+                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                        type: 'POST',
+                        data: data,
+                        success: function () {
+                            toastr.success(button.data('success'));
+                            $("#ordersTable").DataTable().ajax.reload(null, false);
+                        },
+                        error: function (xhr) {
+                            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
 }

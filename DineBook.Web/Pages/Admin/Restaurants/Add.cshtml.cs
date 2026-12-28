@@ -2,8 +2,8 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,6 +23,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         public InputModal Input { get; set; } = new();
 
         // The wizard's fields. They are the same names the view binds to, so the layout is unchanged.
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
         public class InputModal : RestaurantCreateDto
         {
         }
@@ -43,17 +44,22 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 var restaurant = await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
                     Input.Name, Input.OpensAt, Input.ClosesAt, Input.LocationName, Input.Street, Input.City,
                     Input.State, Input.Country, Input.ZipCode, phone, Input.Email, Input.LocationEmail,
-                    Input.Settings.ToPolicy(), Input.OwnerName, Input.Description, Input.TaxPercent,
-                    Input.SystemAccessFee, locationPhone, Slug: null, LocationSlug: null,
-                    Input.TaxType, IsOpen: Input.IsOpen, Helpers.BookingPolicyText.ParseTables(Input.TablesText),
-                    Helpers.BookingPolicyText.ParseMenu(Input.MenuText), Input.Cuisines,
-                    Input.Amenities,
-                    new PaymentAccountRequest(Input.CashfreeEnvironment,
+                    Input.OwnerName, Input.TaxType,
+                    TaxPercent: Input.TaxPercent,
+                    SystemAccessFee: Input.SystemAccessFee,
+                    LocationPolicy: Input.Settings.ToPolicy(),
+                    Description: Input.Description,
+                    LocationPhone: locationPhone,
+                    IsOpen: Input.IsOpen,
+                    Tables: Helpers.BookingPolicyText.ParseTables(Input.TablesText),
+                    Cuisines: Input.Cuisines,
+                    Amenities: Input.Amenities,
+                    PaymentAccount: new PaymentAccountRequest(Environment: null,
                         Input.CashfreeSandboxAppId, Input.CashfreeSandboxSecretKey,
                         Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
 
-                ToastSuccess("Restaurant created. Next, add its tables and menu.");
-                return RedirectToPage("/Admin/Restaurants/Edit", new { id = restaurant.Id });
+                ToastSuccess("Restaurant created. Next, add its tables.");
+                return RedirectToPage("/Admin/Restaurants/Index");
             }
             catch (DomainException ex)
             {

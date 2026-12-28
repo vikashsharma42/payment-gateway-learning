@@ -74,7 +74,7 @@
     </div>
     <div class="col-6 col-md-2">
         <label class="form-label small" for="perf-metric">Rank pages by</label>
-        <select id="perf-metric" class="form-select form-select-sm" name="Metric">
+        <select id="perf-metric" class="custom-select custom-select-sm" name="Metric">
             @foreach (var option in new[] { ("LCP", "LCP (ms)"), ("INP", "INP (ms)"), ("CLS", "CLS (score)"), ("FCP", "FCP (ms)"), ("TTFB", "TTFB (ms)"), ("NAV", "Page load (ms)") })
             {
                 <option value="@option.Item1" selected="@(option.Item1 == Model.Metric)">@option.Item2</option>

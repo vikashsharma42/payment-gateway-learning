@@ -2,29 +2,785 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
-## Agent rules, data-access rules and docs brought up to date (2026-12-18)
+## Staff dashboard uses the Manager full-width workspace (2026-12-27)
 
-- **Built:** No. **Tested:** No. The agent environment has no .NET SDK, so `dotnet build` could not run. The IST time was 08:57, so a build was required. Not run for this reason.
-- **Changed (docs):** `database.md` rewritten from the current entities, EF mappings and `ddd-domain-migration.sql`. Removed the columns and features that no longer exist (Cashfree columns on Restaurant, `Table.IsDeleted`, `MenuItem.DeletedAt`, `Payment.CustomerId`, `Payment.CustomerEmail`, `OrderItem.ItemName`, `OrderItem.CategoryName`). Added `ApplicationUser.LocationId`, `LocationTableSize`, `LocationDepositRule` and the current deposit fields.
-- **Changed (docs):** `architecture.md` (staff location, menu ownership, booking policy methods, domain events, deposit and cutoff rules), `api.md` (staff form, menu handlers, bookings handlers), `security.md` (location cookie, secret key columns), `codingrules.md` (example handler), `prd.md` (one location per staff member or manager), `testing.md` (manual checks for this change, and an open item on booking policy checks).
-- **Added:** `agents.md`: "Data access rules" (load with `Include`/`ThenInclude`, `AsSplitQuery()` for two or more collections, `Select` only the members used, filter and page in the database). Domain rules: no computed property or fallback value to hide a missing load, and no entity method added only to read a relation. `codingrules.md` points to these rules.
-- **Code changes from earlier in this session (not logged at the time):**
-  - Staff and managers have one location: `ApplicationUser.LocationId`, `AssignLocation`, a foreign key, and a workspace limited to that location.
-  - `Location.TryGetBookingPolicy()`, `Location.ApplyBookingPolicy`, `LocationSetting.ApplyBookingPolicy`, `Location.SetDefault`, and `Location.SetActive`/`ChangeSlug`/`UpdateContact`.
-  - `Table.SetPrivateDining` (one public method), `MenuItem.MoveTo`, `OrderItem.LineTotal()`.
-  - `Restaurant.DefaultLocation` (kept as a computed read of `IsDefault`; see open items).
-  - `RestaurantFeatures` in `ValueObjects`.
-  - Dish name, category and customer details are read from loaded relations, with the queries including `MenuItem`, `MenuCategory` and `Customer`. `OrderItem.ItemName`, `OrderItem.DisplayCategory`, and the `Reservation` customer properties were removed.
-  - Menu items are not deleted. `RemoveMenuItemAsync` and its page handler were removed.
-  - Admin Edit page: the five admin calls that were commented out (location contact, details, owner name, charges, web address) are live again.
-- **Schema:** `ddd-domain-migration.sql` (create-only): `ApplicationUser.LocationId` with a foreign key to Location and a check (staff and managers need one; customers and admins must not); `MenuCategory.RestaurantId` removed (not mapped); `MenuItem.MenuCategoryId` nullable; `Payment.CustomerId` removed. **Existing databases need an ALTER script, not yet written.** Fresh databases: run the create script.
-- **Code and documentation discrepancies (open):**
-  1. The Staff page still has a location picker that writes `DineBook.Location`. Access no longer uses it (`StaffLocationService` ignores it). Remove the picker or say why it stays.
-  2. Saving a location's booking policy does not check existing tables. The docs previously said it did. Not implemented.
-  3. `Restaurant.DefaultLocation` is a computed property. The data-access rule says not to use these to hide missing loads. Decide: keep it (it reads `IsDefault`, which is a stored flag) or replace it with a query.
-  4. About 50 `IDE0058` warnings ("Expression value is never used") have no file or line in the build output, so they are not yet located. Send the full build output to fix them.
-  5. Existing staff have no `LocationId` and there is no screen to assign one. They see no workspace until an admin sets it in the database.
-- **Verified by:** reading the code and checking each identifier in the docs against the source. Not built, not run.
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the shared dashboard (`Pages/Dashboard.cshtml`) showed a gap on the right for Staff. Manager's `<body>` gets `admin-shell` with the full-width rules, but Staff's body had only `ops-shell`, so `site.css` kept the 1200px cap.
+- **Changed:** `Pages/Shared/_Layout.cshtml` gives Staff the same body classes as Manager (`ops-shell admin-shell`). Staff pages on the Metronic layout are not affected.
+- **Schema:** none.
+
+## Staff food orders: stray brace removed (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** `Pages/Staff/Orders.cshtml` lost its `@section Scripts {` opener, so its script ran in the body and the closing `}` printed on the page below the table.
+- **Changed:** the script is wrapped in `@section Scripts { ... }` with the CSP nonce, so it runs after jQuery loads and the stray `}` is gone.
+- **Schema:** none.
+
+## Booking settings edit is a page, not a popup (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Staff/Settings/Edit.cshtml` uses the Staff layout (no `Layout = null`). Its form is a normal POST, not AJAX, and its scripts sit in `@section Scripts` with the CSP nonce, so they run after jQuery loads.
+- **Changed:** Save redirects to Booking settings on success. A rule that fails (`DomainException`) is shown in a validation summary on the same page, and the saved values are reloaded.
+- **Changed:** the "Edit Booking Settings" link in `Settings/Index.cshtml` is a plain link. Its popup click handler is removed.
+- **Removed:** the settings popup AJAX handlers (`settingsEditBegin/Complete/Success/Failure`).
+- **Changed:** after a successful save, the toast "Booking settings Successfully Saved!" shows on Settings through `TempData["SettingsSaved"]`.
+- **Schema:** none.
+
+## Staff menu dropdowns use SelectList (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** dropdown lists in the Staff menu popups now use `SelectList` with `"Value", "Text"`, the same as Choices. Affected: Sizes/Add (dish), Options/Add (group), Dishes/Add (category), Times/Add (dish and day), Times/Edit (day).
+- **Changed:** those selects use the Choices markup: `form-control form-control-solid selectpicker` with `data-search="true"`.
+- **Unchanged:** Choices/Add, `DayChoices` helper, the Settings page (its row-level select is driven by script).
+- **Schema:** none.
+
+## Staff popups: one Add/Edit URL pattern across the Staff folder (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** Edit routes were `{section}/{id}/edit` and the Add links were built from the Add page. The Menu Edit form posted to `/Staff/Menu/Edit/{id}`, which is not a page, so the save could not reach the handler.
+- **Changed:** every Staff index page with popups (Tables, Menu, Menu Sizes, Options, Choices, Times, Dishes, Categories) now builds its Add link as `Url.Page(index)/add` and its Edit link as `Url.Page(index)/edit/{id}`.
+- **Changed:** Edit page routes are now `{section}/edit/{id:long}` (Tables uses `tables/edit/{tableId:long}`). Handlers and page models are unchanged.
+- **Changed:** `Menu/Edit.cshtml` form posts to `asp-page="/Staff/Menu/Edit" asp-route-id="@Model.MenuId"`.
+- **Not changed:** `Settings/Edit` (no id) and the Settings popup handlers; the sidebar layout.
+- **Schema:** none.
+
+## Staff popups: own handler names; Add popups match Edit markup (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** every popup defined the same global `onBegin`, `onComplete`, `onSuccess` and `onFailure`. The form called whichever copy loaded last, so a save could run another popup's success handler. That is why Edit showed a success message without the expected result.
+- **Changed:** 18 popups under `DineBook.Web/Pages/Staff`: handlers are named per popup (for example `menuEditSuccess`, `menuCategoriesAddFailure`) and the form attributes point to those names.
+- **Changed:** Add popups in Menu (Categories, Choices, Dishes, Options, Sizes, Times) rebuilt with the Edit markup: modal-dialog wrapper, card body, footer with primary Save. Each keeps its own fields.
+- **Removed:** the global `onBegin`, `onComplete`, `onSuccess` and `onFailure` in `Pages/Staff/Settings/Index.cshtml`. The Settings Edit popup has its own handlers.
+- **Schema:** none.
+
+## Staff menu popups: links, layout nonce (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause 1:** the staff layout's Metronic settings script had no CSP nonce, so the browser blocked it and `KTAppSettings is not defined` followed.
+- **Cause 2:** the Add button's address came from `Url.Page("/Staff/Menu/Add")`, which rendered empty. The Edit address was relative (no leading slash) and gave a 404.
+- **Changed:** `DineBook.Web/Pages/Shared/_StaffLayout.cshtml`: the settings script has the nonce.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Index.cshtml`: Add and Edit addresses are built from `Url.Page("/Staff/Menu/Index")` plus `/add` and `/edit/{id}`, giving `/{slug}/{locationSlug}/staff/menu/add` and `/staff/menu/edit/{id}`.
+- **Not app code:** the "unload is not allowed" warning comes from Visual Studio's Browser Link tool in development. It does not come from the app.
+- **Schema:** none.
+
+## Staff menu add popup matches the edit popup (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Add.cshtml`: markup now follows the approved Edit popup (modal-dialog wrapper, card body, footer with primary Save). Title "Add menu", event `menus.added`.
+- **Edit:** kept as approved (`Edit.cshtml`, `Edit.cshtml.cs`).
+- **Schema:** none.
+
+## Staff menu edit popup matches the add popup (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Edit.cshtml`: markup and script now follow `Add.cshtml` (modal-content, modal-body, modal-footer, success button, `menus.edited` event). Title is "Edit menu".
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Edit.cshtml.cs`: follows `Add.cshtml.cs`. The name is trimmed and saved with `RenameMenuAsync`, then `Ok()`.
+- **Nonce:** the popup has no nonce attribute, by design. The menu page adds the nonce to popup scripts when it loads them. The page's own script keeps its nonce.
+- **Schema:** none.
+
+## Staff popups use one common modal; validation parsed directly (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** 25 files under `DineBook.Web/Pages/Staff/Menu`, `Pages/Staff/Tables` and `Pages/Staff/Settings`. Every popup now loads into `#CommonModal` (was `#ShowModal`), so the close after save works on every index page.
+- **Changed:** the 16 popup forms that wait for `$(document).ready` now parse validation directly, because the popup is inserted after ready has fired.
+- **Not changed:** the 17 popup save handlers (`.cshtml.cs`). An invalid AJAX save never reaches them: `AjaxModelValidationFilter` answers with a 400 JSON error first. The `Page()` returns are in the GET handlers only.
+- **Schema:** none.
+
+## Staff menu edit popup: layout and close fixes (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Edit.cshtml`: layout replaced with the agreed edit popup markup. The success handler closes `#CommonModal` (the modal the menu page uses) instead of `#ShowModal`. Validation is parsed directly, because the popup is inserted after `document.ready` has fired.
+- **Backend:** `EditModel` is unchanged (it already matches the version agreed).
+- **Schema:** none.
+
+## Staff menu Edit button: correct edit address (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the Edit button added `/{id}/edit` to the menu index address, which gives `/staff/menu/{id}/edit`. That route does not exist (404). The edit page's route is `/staff/menu/edit/{id}`.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Index.cshtml`: the Edit button builds its address from the edit page's own route.
+- **Schema:** none.
+
+## Staff menu popup: save works under the content security policy (2026-12-27)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the menu page loaded its popups without adding the page's CSP nonce to their scripts, and it had a `debugger` statement. The browser blocked the popup's script, so jQuery unobtrusive ajax fell back to `eval` and the CSP refused it.
+- **Changed:** `DineBook.Web/Pages/Staff/Menu/Index.cshtml`: restored the nonce on popup scripts (same as the sizes page), added the modal wrapper when the popup has none, and removed the `debugger` statement.
+- **Schema:** none.
+
+## Confirmed deletion: staff-layout.css (2026-12-27)
+
+- **Removed:** `DineBook.Web/wwwroot/css/staff-layout.css`, moved out of the project to `archive/staff-layout.css` on the developer's explicit confirmation ("yes delete"). Moved rather than deleted, per the repo rule.
+- **Checked:** no layout or page references it (search of the DineBook.Web folder before the move).
+- **Impact:** the Staff sidebar and headings use only the Metronic bundle and the new header CSS.
+- **Built:** No, the .NET SDK is not installed here.
+
+## ## Staff layout matches the reference structure (2026-12-27)
+
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml` now builds the body the same way as the reference project's application layout: a page loader, a mobile header, an aside, a wrapper with header, content and footer, and a scroll-to-top button. Each part is a partial: `_StaffPageLoader`, `_StaffHeaderMobile`, `_StaffAside`, `_StaffHeader`, `_StaffFooter`, `_StaffScrolltop`. The partials are named with a `_Staff` prefix so they do not clash with the shared partials that Manager and Admin use.
+- **Changed:** the body classes match the reference (`subheader-fixed`, `aside-fixed`, `aside-minimize-hoverable`, `page-loading`). The aside has a brand toggle and mobile burger.
+- **Added:** `wwwroot/lib/theme/layout/header/base/light.css` and `header/menu/light.css`, copied from the reference project's theme. Only the light header files are used, so the DineBook look stays. The reference's dark aside and dark brand files are not copied.
+- **Kept on purpose:** the DineBook colours and text (terracotta from the bundle, DineBook name and footer). The reference's green header, green brand and Quick-User panel are not copied.
+- **Open:** `wwwroot/css/staff-layout.css` is still in the project and unused. It needs your confirmation before it is moved to the archive.
+- **Open:** not built or tested in a browser. Check the aside toggle, the mobile burger, the Menu submenu and the Logout button.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Staff sidebar uses only the Metronic theme (2026-12-27)
+
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml`: the sidebar uses Metronic's own menu markup. The Menu group is now a Metronic submenu (`menu-item-submenu`, `menu-toggle`, `menu-submenu`, `menu-subnav`) in place of the `<details>` element.
+- **Fixed:** the sidebar markup had an extra `</li></ul>` after the menu, which pushed the "Menu" label outside the sidebar.
+- **Removed from the layout:** the link to `wwwroot/css/staff-layout.css`. The Staff colours and spacing now come only from the Metronic bundle, which is recoloured to the DineBook terracotta.
+- **Open:** `wwwroot/css/staff-layout.css` is no longer used and still sits in the project. It needs your confirmation before it is moved to the archive.
+- **Open:** the Menu toggle uses `href="#"` because the Content Security Policy blocks `javascript:` links. Check that clicking Menu opens the submenu and does not scroll the page.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Delete and action confirms use SweetAlert2 (2026-12-27)
+
+- **Changed:** the Staff confirms (delete on Tables and Categories; the post actions on Orders and Reservations) use `Swal.fire` with a Continue and Cancel choice, in place of `window.confirm`. The action runs only after Continue.
+- **No new library:** SweetAlert2 is already in the Metronic `plugins.bundle.js` and its CSS is in `style.bundle.css`, the same as the reference project. Nothing was copied from outside.
+- **Open:** not built or tested in a browser. Check that Cancel does nothing and Continue deletes.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Staff popups match the reference project's Projects popups (2026-12-27)
+
+- **Reverted:** the page block and unblock (`KTApp.blockPage` / `KTApp.unblockPage`) added in the entry above. the reference project's Projects Add and Edit popups do not block the page. That block came from the Assessment wizard page, which is not a popup.
+- **Matches the reference project now:** each Staff Index has the shared click handler on `a.showModal` and its reload listener (with the header count). Each Add and Edit popup has the same form attributes, the same callback names (`onBegin`, `onComplete`, `onSuccess`, `onFailure`), and triggers `<module>.added` or `<module>.edited`.
+- **Kept on purpose:** toastr instead of SweetAlert, and a modal instead of the drawer.
+- **Open:** not built or tested in a browser.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Popup callbacks block and unblock the page, as in the reference project (2026-12-27)
+
+- **Changed:** every Staff popup (Add and Edit partials, Settings Edit) calls `KTApp.blockPage` with "Saving..." in `onBegin`, and `KTApp.unblockPage` in `onSuccess` and `onFailure`. the reference project's Assessment Add page does the same.
+- **Kept on purpose:** messages stay on toastr (not SweetAlert) and popups stay modals (not full pages with a redirect), as you asked for DineBook.
+- **Open:** not built or tested in a browser. Check that the overlay clears after Save both on success and on a validation error.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Add triggers are anchors, as in the reference project (2026-12-27)
+
+- **Changed:** the Add buttons on the Staff list pages are now `<a class="... showModal">` elements, the same as the reference project's Add trigger. The popup loader listens on `a.showModal`, the same as the reference project.
+- **Open:** an anchor without `href` cannot be reached by keyboard Tab. the reference project works the same way; say if DineBook should add `tabindex="0"` and `role="button"`.
+- **Open:** not built or tested in a browser. Check that the Add buttons open their popups.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Staff reload listeners match the reference project (2026-12-27)
+
+- **Changed:** the reload listener on the eight Staff list pages (Tables, Menu, Categories, Choices, Dishes, Options, Sizes, Times) now reloads the table and updates the header "N Total" count, the same as the reference project's `project.added data.edited` listener.
+- **Kept on purpose:** the popup opens a modal (not the the reference project drawer), and the selector is `.showModal` instead of `a.showModal` because DineBook's Add buttons are `<button>` elements. Settings keeps its own listener because it has no table.
+- **Open:** not built or tested in a browser. Check that the count updates after Add and Edit.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Popup loader back in each Staff page, as in the reference project (2026-12-27)
+
+- **Changed:** the Add and Edit popup loader is in each Staff Index page again, as the reference project does (the reference project keeps its loader in `Projects/Index.cshtml` and `Projects/Details.cshtml`). The `#ShowModal` container and `#popup-nonce` div are on each page too.
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml` no longer holds the popup loader. This supersedes the "One popup loader for the whole Staff folder" entry above.
+- **Changed:** `Pages/Staff/Settings/Index.cshtml` runs `openRows()` inside its own loader, and the `afterPopupShown` hook is gone.
+- **Open:** not built or tested in a browser. Check that Add and Edit open on every Staff page.
+- **Built:** No, the .NET SDK is not installed here.
+
+## One popup loader for the whole Staff folder (2026-12-27)
+
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml`: the common popup loader (click on `.showModal`, load the popup into `#ShowModal`, rewrite popup scripts with the CSP nonce, show the modal), the `#ShowModal` container and the `#popup-nonce` div now live in the layout once. The container is moved to `<body>` on load. This follows the the reference project pattern (one shared click handler, one reload listener per module).
+- **Changed:** the nine Staff Index pages (Tables, Menu, Categories, Choices, Dishes, Options, Sizes, Times, Settings): their duplicate loader, container and nonce div are removed. Each page keeps its own reload listener (`<module>.added` / `<module>.edited`).
+- **Changed:** `Pages/Staff/Settings/Index.cshtml` runs its own refresh (`openRows`) after the popup opens, through `window.afterPopupShown`.
+- **Open:** not built or tested in a browser. Check that Add and Edit open on every Staff page, that Settings still opens its popup, and that the lists reload after save.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Tables Add popup stacking fix (2026-12-27)
+
+- **Changed:** `Pages/Staff/Tables/Index.cshtml`: the `#ShowModal` container is moved to `<body>` when the page script runs. In the screenshot the Add popup's form did not show, and the page's table header and footer sat above the dimmed backdrop, which points to the modal being trapped in a parent stacking context.
+- **Open:** not confirmed in a browser. If Add still does not show, check the response of `/spice-route/south/staff/tables/add` in the browser's Network tab and whether `#ShowModal .modal-dialog` exists.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Removed unused theme-brand.css (2026-12-27)
+
+- **Removed:** `DineBook.Web/wwwroot/css/theme-brand.css`, moved out of the project on the developer's explicit confirmation ("yes delete"). Moved rather than deleted, per the repo rule; the copy is kept outside the repo.
+- **Checked:** no page, layout or script references `theme-brand.css` (search of `.cshtml`, `.md` and `.txt` files before the move).
+- **Open:** the Staff theme is unchanged by this removal; check the Staff pages in a browser.
+- **Built:** No, the .NET SDK is not installed here.
+
+## Status as a pill, switch in Actions, popup Edit and toggle URLs (2026-12-27)
+
+- **Changed:** `Pages/Staff/Menu/Categories/Index.cshtml` and `Menu/Dishes/Index.cshtml`: the status column shows a pill (Active or Inactive, Available or Unavailable). The switch that changes it moved into the Actions column, before Edit and Remove, in the same style as Tables.
+- **Fixed:** the toggle URLs in Categories and Dishes pointed at a placeholder page (`/Staff/Menu/__FOLDER__/Index`). They now point at their own pages.
+- **Checked:** every Staff Edit button opens its own Edit popup. Each Add and Edit popup has its own heading and submit label, and each Edit route matches its list. The reported Add-opens-for-Edit case is not reproduced by reading the code, so it is open until a screenshot or steps are confirmed.
+- **Changed:** `docs/designing.md`: the status pill and switch placement rule.
+- **Open:** the new layout is checked by reading only. Check the status column, the switch and the Edit popup in a browser.
+- **Built:** No, the .NET SDK is not installed here. Checked by the Staff verification script (no leftover placeholders, Swal or route expressions; every inline script parses).
+
+## Staff theme in the DineBook terracotta (2026-12-27)
+
+- **Changed:** `wwwroot/lib/theme/styles/style.bundle.css`: the Metronic primary blue (`#3699ff`, its light and alpha variants) is replaced with the DineBook brand `#b85b3f` in place. The body background (`#005980`) is now a warm light tint (`#faf6f3`), and the subheader (`#03759B`, border `#01678D`) is the brand colour (`#b85b3f`, border `#91432f`).
+- **Removed:** `wwwroot/css/theme-brand.css` (created earlier in this change, no longer linked). Moved out of the project to a folder outside the repo on the developer's confirmation (2026-12-27).
+- **Open:** the colours are checked by reading only. Check buttons, links, badges, the Menu group, switches and the subheader in a browser.
+- **Built:** No, the .NET SDK is not installed here. Checked by searching the bundles for the old blue (none left).
+
+## Staff layout in Metronic: role links, collapsible Menu, readable labels (2026-12-27)
+
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml`: Staff see Dashboard, Bookings, Orders and Details. Managers also see Restaurant (Tables, Booking settings) and Menu. Before, every user saw the manager links.
+- **Changed:** the Menu group is a native `details` element, so its seven sub-links (Menus, Categories, Dishes, Sizes, Choices, Options, Ordering times) collapse and no longer spill out of the sidebar.
+- **Changed:** every sidebar link carries the location slug, as the DineBook sidebar does. The brand logo links to the Dashboard, because Tables is manager-only.
+- **Added:** `wwwroot/css/staff-layout.css`: readable section labels and the Menu group's styles, loaded by `_StaffLayout`.
+- **Open:** The colours and the collapsing menu are checked by reading only. Check them in a browser on the Bookings and Tables pages, for both a manager and a staff user.
+- **Built:** No, the .NET SDK is not installed here. Checked by `verify` (no leftover Swal, route expressions or old callbacks), `div` balance and `node --check` on the inline scripts.
+
+## Staff folder matched to the reference popups (2026-12-27)
+
+- **Changed:** `Pages/Staff/Menu/{Add,Edit}.cshtml` and `Menu/{Categories,Choices,Dishes,Options,Sizes,Times}/{Add,Edit}.cshtml`: each popup carries its own inline script (`onBegin`, `onComplete`, `onSuccess`, `onFailure`, validation parse), as the Tables popups do. Success and error messages are toastr. The form's `data-ajax-begin` and `data-ajax-complete` attributes are set on all of them (Categories Edit lacked them).
+- **Changed:** `Menu/Index`, `Menu/{Categories,Choices,Dishes,Options,Sizes,Times}/Index`: the shared popup callbacks are removed, because each popup defines its own. The list pages still listen for the module's `added` and `edited` events to reload the table.
+- **Changed:** `Pages/Staff/Tables/{Add,Edit,Index}.cshtml`: the popup script is inline again and the Index page keeps only the list code.
+- **Checked, no change needed:** `Pages/Staff/Settings/{Index,Edit}.cshtml` already use an inline popup script and the `settings.edited` event. `Orders` and `Reservations` are list pages with their own action scripts. No Swal, no `GetRouteValue`, no `BadRequest()` and no `RedirectToPage` remain in the Staff folder.
+- **Changed:** `docs/admin-page-structure.md`: the reload event is `<module>.added` and `<module>.edited`, and the popup's inline script is described in section 4.
+- **Open:** Not compiled or opened in a browser. The reference drawer and popup wording are checked by reading only.
+- **Built:** No, the .NET SDK is not installed here. Checked by grep for leftover Swal, route expressions and the old callbacks, `div` balance, and `node --check` on every inline script in the Staff folder.
+
+## Compile fixes, Swal replaced by toastr, Tables popups (2026-12-27)
+
+- **Changed:** `Pages/Staff/Menu/Edit.cshtml`, `Menu/Categories/Edit`, `Menu/Choices/Edit`, `Menu/Dishes/Edit`, `Menu/Options/Edit`, `Menu/Sizes/Edit`, `Menu/Times/Edit` and `Tables/Edit.cshtml`: the form's `asp-route-id` / `asp-route-tableId` expressions (`@Context.GetRouteValue(...)`) are removed. The route id is bound from the page route, so the form posts to the same record.
+- **Changed:** `Pages/Staff/Tables/Add.cshtml.cs`: removed the stray `workspace.Current.Id = ...` line in `OnGetAsync`.
+- **Changed:** `Pages/Staff/Reservations.cshtml`: the `else` block is closed before the closing `div` tags, and the script is inside `@section Scripts`.
+- **Changed:** `Tables/Index`, `Menu/Categories/Index`, `Orders` and `Reservations`: the Swal confirm dialogs are `window.confirm`.
+- **Changed:** `Tables/Add.cshtml` and `Tables/Edit.cshtml`: success and error messages are toastr. The inline callback script (`onBegin`, `onComplete`, `onSuccess`, `onFailure`, validation parse) is kept in the popup, as in the reference popups.
+- **Changed:** `docs/admin-page-structure.md`, `docs/security.md`, `docs/agents.md`: the antiforgery header is `RequestVerificationToken` (from `Startup.cs`). Popups carry their inline script. Agents update related docs in the same change.
+- **Open:** Only the Tables popups are matched to the reference so far. The other staff modules (Menu and Settings) still use their own popup scripts and are not yet matched line for line. `Pages/Staff/Settings/Edit` in this zip is still a full page with an inline script.
+- **Built:** No, the .NET SDK is not installed here. Checked by grep for leftover Swal and route expressions, `div` balance, and `node --check` on the inline scripts.
+
+## Markdown docs brought up to date (2026-12-26)
+
+- **Changed:** `docs/testing.md`, `docs/designing.md` and `docs/admin-page-structure.md` no longer describe htmx requests, boosted navigation, the `NoBoost` flag, `data-bs-*` attributes or the old `wwwroot/js/staff/` files. The manual tests describe full page loads.
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Unused files removed (2026-12-26)
+
+- **Deleted (confirmed by the developer):** `wwwroot/js/menu-tables.js`, `Pages/Shared/_LogoutModal.cshtml`, `Pages/Shared/_OrderChartPanel.cshtml`, and the `archive/` folder at the project root (six old snapshots). No page or script referenced them. Git history keeps them.
+- **Kept:** `wwwroot/css/booking-detail.css` is still in use: `booking-detail-v2.css` imports it.
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Bootstrap 4 colours and form controls in the stylesheets (2026-12-26)
+
+- **Changed:** the button rules in `site.css` set colours directly (`background-color`, `border-color`, hover, focus, active and disabled states) instead of the Bootstrap 5 `--bs-btn-*` variables, which Bootstrap 4 does not read. The brand colour is used for primary and outline-primary buttons.
+- **Changed:** the Bootstrap 4 components that take the theme colour now use the brand colour: `text-primary`, `bg-primary`, `badge-primary`, `progress-bar`, `page-link` (active and links), the switch and checkbox checked state, and the focus ring on `custom-select` and `form-control`.
+- **Changed:** `.form-select` rules are renamed `.custom-select` in `site.css` and `admin-forms.css`, the Bootstrap 4 name.
+- **Changed:** the table hover colour is a `.table-hover tbody tr:hover` rule, in `site.css` and in the admin theme.
+- **Removed:** the inert `--bs-*` variables in `site.css`, `admin-theme.css`, and the `dining.css` fallback.
+- **Open:** the colours are checked by code reading only. Check the buttons, switches, links and tables on each shell in a browser (`docs/testing.md`, T6).
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Staff lists on DataTables, htmx removed, handlers answer Ok() (2026-12-26)
+
+- **Changed:** `Pages/Staff/Orders` and `Pages/Staff/Reservations` render their rows through DataTables. Rows load from the `IndexData` POST handlers (server-side paging, sorting and search), as the other staff lists do. The status cards are counts from the page model.
+- **Changed:** the Orders and Reservations actions (Mark served, Cancel, Seat, Complete, No-show, Confirm party, Decline) are called by the page script and answer `Ok()`. The success message comes from the button's `data-success`, and the list reloads. Manager-only actions answer a `DomainException` for other roles instead of `Forbid()`.
+- **Changed:** the Index handlers throw `DomainException` for a missing list request instead of returning `BadRequest()`. Add and Edit POST handlers already answer `Ok()`; their `Page()` and `NotFound()` returns are on the GET handlers that render the popup.
+- **Changed:** htmx is removed. Every link and form loads a full page. The layout no longer loads htmx or `shell-nav.js`, the `hx-*` attributes are gone from the pages, the booking day chips are plain POST forms, and `ViewData["NoBoost"]` is removed.
+- **Changed:** the scripts that listened for htmx events now run once on page load (`ux.js`, `admin-charts.js`, `phone-field.js`, `table-pager.js`, `form-validation.js`, `required-marks.js`, `booking-summary.js`, `sidebar-toggle.js`). The `whenReady` guard added earlier is removed.
+- **Deleted (confirmed by the developer):** `wwwroot/lib/htmx/` and `wwwroot/js/shell-nav.js`, and the `.htmx-request` and `.nav-progress` rules in `site.css`.
+- **Open:** `Pages/Staff/Settings/Edit` still answers `RedirectToPage` on save. It is a full page, not a popup, so it is an exception to the `Ok()` rule.
+- **Open:** the phone number on the Reservations list shows the country code and number as stored, not the formatted display used elsewhere.
+- **Open:** nothing is built or run in a browser. Check the Orders and Reservations lists, the action buttons and the booking day chips by hand (`docs/testing.md`).
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Bootstrap 4 theme and staff popups with jQuery (2026-12-26)
+
+- **Changed:** the site moves from Bootstrap 5 to Bootstrap 4.5.3 from the theme bundle copied into `wwwroot/lib/theme/` (styles and scripts). The files were copied, not downloaded from npm.
+- **Changed:** `_Layout.cshtml` loads the theme styles and the theme scripts bundle (which provides jQuery 3.4.1 and the Bootstrap 4 modal and toast code). The Bootstrap 5 bundle and `dataTables.bootstrap5.min.js` are no longer loaded.
+- **Changed:** every `data-bs-*` attribute is now `data-*`, every `btn-close` is `close`, `form-select` is `custom-select`, `visually-hidden` is `sr-only`, `text-bg-*` is `badge badge-*`, and the directional classes (`ms-`, `me-`, `text-start`, `text-end`, `float-*`, `dropdown-menu-end`) use the Bootstrap 4 names. The same change applies to `Helpers/StatusBadge.cs`.
+- **Changed:** `ux.js`, `modal-open.js`, `shell-nav.js`, the Tables page and the seven Menu index pages open and close their popups with jQuery `.modal()`. `app.js` shows toasts with `.toast()`.
+- **Changed:** the phone navigation is a popup (`#app-sidebar-modal`). It and the desktop sidebar share one partial, `_SidebarNavBody.cshtml`.
+- **Added:** `wwwroot/css/utilities.css` gives the Bootstrap 4 theme the gap, font-weight, gutter, row-column, `d-grid`, `rounded-pill`, `vstack` and `hstack` classes it lacks.
+- **Changed:** `--bs-offcanvas-width` is renamed `--sidebar-width`. The layout no longer sets `hx-disabled-elt` on `shell-root`, and the popup sidebar is in the out-of-band swap list.
+- **Changed:** code comments and docs no longer name the reference project.
+- **Changed:** htmx is removed. Every link and form loads a full page. The layout no longer loads htmx or `shell-nav.js`; `hx-*` attributes are removed from the pages; the htmx event listeners in `ux.js`, `admin-charts.js`, `phone-field.js`, `table-pager.js`, `form-validation.js`, `required-marks.js`, `booking-summary.js` and `sidebar-toggle.js` now run once on page load. The booking day chips are plain POST forms that render the full page. The `whenReady` guard from the Dishes fix is removed, since the scripts start with the page. `ViewData["NoBoost"]` is removed.
+- **Fixed:** the empty Dishes table after navigation no longer applies, because no page is swapped in place any more.
+- **Deleted (confirmed by the developer):** `wwwroot/lib/bootstrap/` (Bootstrap 5 CSS, JS and license, 1.3 MB), `wwwroot/lib/jquery/` (old jQuery copy, 92 KB) and `wwwroot/lib/datatables/dataTables.bootstrap5.min.js` (4 KB). No page or script referenced them. Git history keeps the files.
+- **Open:** `Pages/Staff/Reservations` and `Pages/Staff/Orders` still render their rows with `foreach` and do not use DataTables. Several Add and Edit handlers return `Page()` on validation failure, and several Index handlers return `BadRequest()`. Both break the checklist in `docs/admin-page-structure.md` section 11 and need their own change.
+- **Open:** the `.htmx-request` and `.nav-progress` rules in `site.css` are no longer used by any element; they are harmless and can be removed.
+- **Open:** the `--bs-*` colour variables in `site.css`, `admin-theme.css` and `dining.css` no longer style Bootstrap components. Button and badge colours need a visual review.
+- **Open:** no visual check and no browser test was run. The manual tests are in `docs/testing.md`.
+- **Built:** No, the .NET SDK is not installed here, and the build is not run after 19:00 IST.
+
+## Staff pages: popup above the sidebar, no reference-project names (2026-12-26)
+
+- **Changed:** the menu and tables index pages move their popup to the body when the page loads. The backdrop now covers the sidebar, so a click outside the popup can no longer reach the sidebar's Logout form.
+- **Changed:** the `href="#"` on the Edit links is removed (the earlier fix), so htmx no longer treats them as navigation.
+- **Changed:** every code comment and markdown document no longer names another project. A rule for this is in `docs/agents.md`.
+- **Removed:** `archive/staff-js-external/`, the superseded staff scripts.
+- **Built:** No (no .NET SDK in the agent environment).
+
+## Staff dashboard: AJAX charts with a jQuery page script (2026-12-26)
+
+- **Changed:** the dashboard's chart data moved out of `OnGet` into two POST handlers: `OnPostBookingsChartAsync` (bookings per day, last 7 days) and `OnPostOrdersChartAsync(period)` (orders per day, week, month or year). The counts stay in `OnGet`.
+- **Changed:** `Pages/Dashboard.cshtml` no longer embeds chart JSON (`data-chart`) or the shared `_OrderChartPanel`. The page root carries the AJAX URLs, and the period buttons are plain markup.
+- **Added:** `wwwroot/js/staff/dashboard.js`: jQuery `$.ajax` calls with the antiforgery token, and amCharts 5 drawing with period switching, in style.
+- **Unchanged:** `wwwroot/js/admin-charts.js` (used by the admin pages). The dashboard no longer depends on it, because the dashboard has no `data-chart` elements.
+- **Built:** No (no .NET SDK in the agent environment). Verified: `dashboard.js` passes `node --check`; the dashboard has no inline scripts.
+
+## Staff frontend: pattern in external files, CSP-safe (2026-12-26)
+
+- **Changed:** every staff index page's jQuery moved from inline `@section Scripts` into `wwwroot/js/staff/*.js` (menus, categories, dishes, sizes, choices, options, times, tables, settings index), written in style. The production CSP (`script-src 'self'`) blocks inline scripts, so the inline blocks would not have run.
+- **Changed:** Settings Edit's vanilla `booking-settings.js` is replaced by `wwwroot/js/staff/settings-edit.js` (jQuery, same markup and submit fields). The old file is archived at `archive/booking-settings-vanilla/`.
+- **Changed:** the Tables list is server-side DataTables; its query is built in `OnPostIndexDataAsync` from `_applicationDbContext`.
+- **Changed:** page roots carry the URLs as data attributes (`data-source`, `data-post-url`).
+- **Still service-based:** the Add/Edit popup saves, row actions and workspace lookup still call services in the page model. That is the open decision from before.
+- **Built:** No (no .NET SDK in the agent environment). Verified: every staff script passes `node --check`; no inline `<script>` left in `Pages/Staff`.
+
+## Staff lists query the database in the page, structure (2026-12-25)
+
+- **Changed:** the seven menu Index pages and the booking-settings page build their DataTables queries from `ApplicationDbContext` in the page handlers (`OnPostIndexDataAsync`, `OnPostRulesDataAsync`, `OnPostSizesDataAsync`).
+- **Added:** `ManagerPageModel.DataTablesPageAsync` applies sort, search and paging (`DineBook.Common`) and counts the rows.
+- **Removed:** the API controller (`Controllers/Staff`), the `IStaffListService` and its implementation, and their registrations.
+- **Kept:** row actions and popup saves still use `IRestaurantAdminService` in the page model. Workspace lookup still uses `IStaffLocationService`.
+- **Taken from your upload:** Payments, Reservations, `OrderItem`, the Reservation EF mapping, the Cashfree credentials, and `StringExtensions`.
+- **Built:** No (no .NET SDK in the agent environment). The page scripts pass `node --check`.
+
+## Settings and menu lists are server-side DataTables; no DB access in pages (2026-12-25)
+
+- **Added:** `DineBook.Common` DataTables helpers (copied from the step-1 upload into the current tree), with `System.Linq.Dynamic.Core` 1.6.6 and the ASP.NET Core framework reference. `Startup.cs` calls `services.AddDataTables()`.
+- **Added:** `IStaffListService` / `StaffListService` (Application): one server-side query per list (menus, categories, dishes, sizes, choices, options, ordering times, deposit rules, table sizes). Each filters to one restaurant's location and calls `ApplySorting`, `ApplySearch`, `ApplyPaging`.
+- **Changed:** the staff menu and settings page models inject `IStaffListService` and return `DataTablesJsonResult` from POST handlers (`OnPostIndexDataAsync`, `OnPostRulesDataAsync`, `OnPostSizesDataAsync`). They no longer read the restaurant data themselves.
+- **Changed:** the page scripts use `serverSide: true`, POST with the antiforgery header, and build edit URLs from the table base.
+- **Open:** Tables still lists its rows on the client (its `IndexData` is a GET over loaded data). Reservations and Orders still use `foreach`. Built: No (no .NET SDK in the agent environment).
+
+## Build errors from Visual Studio fixed (2026-12-25)
+
+- **Changed:** culture-sensitive `ToString()` calls (CA1305) use `CultureInfo.InvariantCulture`: dropdown ids in `Pages/Staff/Menu/{Choices,Dishes,Options,Sizes,Times}/Add.cshtml.cs`, the day numbers in `Menu/DayChoices.cs`, and the times in `Menu/Times/Index.cshtml.cs`.
+- **Changed:** `Menu/DayChoices.Create()` returns an array (CA1002: no `List<T>` return).
+- **Changed:** `Settings/Index.cshtml.cs`: both branches of the JSON rows have the same type (CS0173).
+- **Changed:** `ManagerPageModel.SignedInLocationId` is now the method `SignedInLocationId()`; a property must not throw (CA1065). All callers updated.
+- **Changed:** page scripts on the menu, tables and settings pages start with `// @ts-nocheck`: the editor cannot see the `jQuery`, `bootstrap` and `showToast` globals from the layout. Runtime is unchanged.
+- **Not changed:** the Message-level items (CA1515, CA1062, IDE0290, IDE0005, IDE0305). They are suggestions, not build errors.
+- **Built:** No. The .NET SDK is not installed here. Errors were fixed from the Visual Studio list; the build was not run.
+
+## Tables, Settings and sidebar: DataTables, toasts, no foreach (2026-12-25)
+
+- **Changed:** `Pages/Staff/Tables/Index` uses DataTables with `IndexData`; its Add and Edit popups are modals (unchanged pages); availability and remove post with jQuery and show toasts. The page script lives in `Index.cshtml`.
+- **Changed:** `Pages/Staff/Settings/Index`: the deposit rules and table sizes are two read-only DataTables loaded from `?handler=RulesData` and `?handler=SizesData`.
+- **Changed:** `Pages/Staff/Settings/Edit`: the editable rule and size rows are built by `wwwroot/js/booking-settings.js` from `data-rows` (JSON written by `DepositRulesJson` and `TableSizesJson`). The Edit page stays a full-page form, because the domain saves the whole booking policy in one call.
+- **Changed:** `Pages/Shared/_SidebarNav.cshtml`: the Menu links are written out one by one, with no loop.
+- **Changed:** all menu and table pages show messages with `window.showToast` (the toast in `app.js`), not an inline alert.
+- **Dashboard:** `Pages/Dashboard.cshtml` had no `foreach` of its own; the only loop it used was in the sidebar, now removed. It has no popups.
+- **Open:** `Pages/Staff/Reservations.cshtml` and `Pages/Staff/Orders.cshtml` still use `foreach` (not converted in this pass). The Settings Edit page is still a page, not a popup.
+- **Built:** No. The .NET SDK is not installed here. Verified: the page scripts and `booking-settings.js` pass `node --check`.
+
+## Menu lists use DataTables and jQuery; popups are modals; no foreach (2026-12-25)
+
+- **Changed:** the seven menu Index pages (`Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}/Index.cshtml`) render an empty table. Rows load from `?handler=IndexData` (new JSON handler in each `Index.cshtml.cs`) into DataTables. The `foreach` loops are gone.
+- **Changed:** the popups are Bootstrap modals again (`#menu-modal`), loaded with `$.get`; they post with jQuery AJAX (`data-ajax-form`). Each popup's dropdowns use `asp-items` from code-behind (`CategoryOptions`, `DishOptions`, `GroupOptions`, `DayOptions`). `DayChoices.cs` builds the seven days.
+- **Changed:** the page scripts use jQuery and DataTables, and each lives in its own `Index.cshtml`.
+- **Added:** `wwwroot/lib/jquery/jquery.min.js` (jQuery 3.4.1, from npm: bundle interleaves its jQuery with other libraries, so it could not be cut out cleanly) and `wwwroot/lib/datatables/datatables.bundle.js` and `.css`. `_Layout.cshtml` loads them for the operations shell (`isOpsShell`).
+- **Removed:** the `CommonDrawer` offcanvas used during this change. The popup content is a modal again.
+- **Archived:** `archive/menu-drawer-before-datatables/` (the shared frame from before this change).
+- **Open:** the Tables, Settings and Dashboard pages still use `foreach` and the older popups. The `Tables` page uses its own vanilla JS; it is not changed. Built: No. The .NET SDK is not installed here. Verified: the seven page scripts pass `node --check`.
+
+## Menu code only inside the Menu folder; popup script per page (2026-12-25)
+
+- **Changed:** the shared popup script `wwwroot/js/staff-popup.js` is removed. Each menu Index page (`Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}/Index.cshtml`) has its own script in `@section Scripts`. The script is scoped to the page root (`menus-page`, `categories-page`, ...) so boosted navigation does not leave listeners behind.
+- **Changed:** the message frame `Pages/Shared/_StaffPopupFrame.cshtml` moved to `Pages/Staff/Menu/_PopupFrame.cshtml`; the pages reference it with `~/Pages/Staff/Menu/_PopupFrame.cshtml`. Each Index wraps its panel and frame in its page root.
+- **Changed:** `docs/designing.md`: menu pages keep their own script; the shared-script exception is removed.
+- **Archived:** the two shared files are at `archive/menu-shared-popup/`.
+- **Built:** No. The .NET SDK is not installed here. The seven page scripts pass `node --check`.
+
+## Menu pages inject their own services; base-class constructor removed (2026-12-25)
+
+- **Changed:** the 21 code-behind files in `Pages/Staff/Menu/{Menus,Categories,Dishes,Sizes,Choices,Options,Times}` inject `IStaffLocationService` and `IRestaurantAdminService` through their own constructor into `private readonly` fields. They no longer pass services to a base constructor.
+- **Changed:** the shared base `Pages/Staff/Menu/MenuPageModel.cs` is removed (archived at `archive/menu-base-with-injected-services/`). Its helpers are now `Pages/Staff/Menu/MenuChecks.cs`, static methods that take the admin service as a parameter (`EnsureOnMenuAsync`, `EnsureCategoryAsync`). Saves use `ManagerPageModel.RunJsonAsync` directly.
+- **Added:** `docs/agents.md` section "Dependency injection": constructor injection into fields, no services through base constructors, no service locator.
+- **Open:** no change to behaviour. Razor views are unchanged. Built: No.
+- **Built:** No. The .NET SDK is not installed here (`dotnet` not found). Verified by code reading and a search for base-constructor calls in the Menu folder (none found).
+
+## Menu split into folders per table; sign-in location claim for saves (2026-12-25)
+
+- **Changed:** the menu page is now a folder per table: `Pages/Staff/Menu/Menus`, `Categories`, `Dishes`, `Sizes`, `Choices`, `Options` and `Times`. Each has `Index`, `Add` and `Edit` (the popups are `Layout = null` pages). The old `Pages/Staff/Menu.cshtml(.cs)` (one page with about 12 modals and `?view=` sub-views) is archived at `archive/menu-page-before-split/`. `Pages/Staff/Menu/Index.cshtml` is the overview at the same address `/{slug}/{locationSlug}/Staff/Menu/manage/menu`.
+- **Added:** `Pages/Staff/Menu/MenuPageModel.cs`, the shared base for the seven folders (`SaveAsync`, `LoadTablesAsync`, `EnsureOnMenuAsync`, `EnsureCategoryAsync`).
+- **Added:** `wwwroot/js/staff-popup.js` (one script for the menu folders: popups, posts, panel refresh) and `Pages/Shared/_StaffPopupFrame.cshtml` (the message line, token and modal).
+- **Added:** sign-in claim `location_id` (`UserClaimsFactory.LocationIdClaim`), set from the manager's or staff member's location (`ApplicationUserRole.LocationId`). `CurrentUser.LocationId(User)` reads it. `Startup.cs` checks it on every request, against the account's location, and signs the session out if they differ. `ManagerPageModel.SignedInLocationId` returns it.
+- **Changed:** every menu, table and booking-settings save uses `SignedInLocationId` as the location foreign key. A `locationId` from the form is no longer used. No Domain entity or Domain rule changed.
+- **Changed:** `_SidebarNav.cshtml`: the Menu group links to the seven folder pages directly (the `?view=` links are gone).
+- **Changed:** `docs/api.md` menu rows and the location claim note; `docs/designing.md` (the shared popup script, the claim rule, the menu folder layout).
+- **Open:** people who signed in before this change have no `location_id` claim, so the next request signs them out once; they sign in again. The Remove and Delete buttons use `window.confirm`. Only the Tables and menu saves were moved to the claim; the Orders and Reservations pages are unchanged. Menus have no delete (the service has none).
+- **Built:** No. The .NET SDK is not installed here (`dotnet` not found), so nothing was compiled. The shared popup script passes `node --check`. Not run in a browser.
+
+## Staff Tables and Settings in folders; Tables popups are pages; designing.md (2026-12-25)
+
+- **Changed:** `Pages/Staff/Tables.cshtml(.cs)` moved to `Pages/Staff/Tables/Index.cshtml(.cs)`. The route is unchanged. Its popups (Add table, Edit table) were Bootstrap modals with forms; they are now `Pages/Staff/Tables/Add.cshtml(.cs)` and `Edit.cshtml(.cs)`, with `Layout = null`. The index page fetches them into one modal, and posts them with script (`fetch`, JSON `{ ok, message }`), then refreshes the table in place. The availability switch and Remove button also post with script. The script is in the page's `@section Scripts`.
+- **Changed:** `Pages/Staff/BookingSettings.cshtml(.cs)` and `BookingSettingsEdit.cshtml(.cs)` moved to `Pages/Staff/Settings/Index.cshtml(.cs)` and `Settings/Edit.cshtml(.cs)`. Routes are unchanged. Namespace is `DineBook.Web.Pages.Staff.Settings`. Links to the pages changed (sidebar `_SidebarNav.cshtml`, the Edit page, the redirect after save). The sidebar marks the item active for any page in its folder.
+- **Added:** `Pages/Staff/ManagerPageModel.cs`: `RunJsonAsync` and `InvalidFormResult`, for handlers that a page script calls (a failed rule returns HTTP 400 with the message, not a redirect).
+- **Added:** `docs/designing.md`, the rules for staff and manager page design (folders, popup pages, page scripts, Bootstrap 5 styles). `docs/agents.md` reading table points to it.
+- **Changed:** `docs/api.md` rows for Tables and booking settings (routes, handlers, JSON). Its old Tables handler names (`Rename`, `Capacity`, `Private`) did not match the code and are corrected.
+- **Open:** `Pages/Staff/Menu.cshtml` still has about 12 modals and is not converted. The theme CSS is not copied: the theme is Bootstrap 4 and DineBook used Bootstrap 5, so this needs a decision before it is added. The Remove button uses `window.confirm`, not the shared confirm dialog. `auto-submit.js` is still used by Menu and is kept.
+- **Built:** No. A build was required (it was 12:06 IST, before 19:00), but the .NET SDK is not installed here (`dotnet` not found), so it was not run. The inline page script passes `node --check`. Not run in a browser.
+
+## Staff and manager sign-in goes to /dashboard (2026-12-24)
+
+- **Changed:** `Infrastructure/DashboardAddress.cs` builds `/{slug}/{locationSlug}/dashboard`. Sign-in redirects for staff and managers use it: `AppPageModel.RedirectAfterSignIn` (location sign-in) and `Pages/Admin/Login.cshtml.cs` (root and admin login for a signed-in staff account). The old `/{slug}/{locationSlug}` address still opens the same page.
+- **Open:** the sidebar and dashboard "Dashboard" links still use `asp-page="/Dashboard"`, so they generate the short address. Not changed.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST. Not run in a browser.
+
+## Staff and manager pages sit under the location address (2026-12-24)
+
+- **Changed:** every staff and manager page now uses `/{slug}/{locationSlug}/Staff/<Page>/...`, for example `/spice-route/south/Staff/Reservations/bookings`. The `@page` directives changed in `Pages/Staff/Reservations.cshtml`, `Orders.cshtml`, `Details.cshtml`, `Menu.cshtml`, `Tables.cshtml`, `BookingSettings.cshtml` and `BookingSettingsEdit.cshtml`. They are absolute now, so the folder no longer puts `/Staff/<Page>` first.
+- **Unchanged:** the dashboard stays at `/{slug}/{locationSlug}`. Sidebar and dashboard links use `asp-page` with the same `slug` and `locationSlug` values, so they follow the new addresses. `IsActive` in `_SidebarNav.cshtml` matches on the page path, which did not change.
+- **Open:** old `/Staff/<Page>/{slug}/{locationSlug}/...` addresses no longer exist. Bookmarks to them will 404. `api.md` is updated.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made. Not run in a browser.
+
+## Edit booking settings is a page; staff dashboard shows bookings per day (2026-12-24)
+
+- **Changed:** the Edit booking settings popup is now a page, `Pages/Staff/BookingSettingsEdit.cshtml` and `.cshtml.cs`, at `/{slug}/{locationSlug}/manage/settings/edit`. Its heading reads "Edit booking settings at {location}". The Edit settings button on `Pages/Staff/BookingSettings.cshtml` is a link to it. The modal is removed, and so is the `Settings` save handler from `BookingSettings.cshtml.cs`, which now only loads the read-only summary.
+- **Changed:** saving on the edit page (`OnPostSettingsAsync` in `BookingSettingsEdit.cshtml.cs`) returns to `/manage/settings` with the "Booking settings saved." toast. A rule that fails (`DomainException`) shows a toast and the form reloads, as before. The location check (`RequireAssignedLocation`) is unchanged.
+- **Added:** the staff and manager dashboard (`Pages/Dashboard.cshtml`, `.cshtml.cs`) has a "Bookings per day" line chart for the last 7 days at the location, drawn with the same amCharts script as the admin Revenue overview (`js/admin-charts.js`). It sits above the Orders trend chart. Cancelled and unpaid (pending payment) bookings are not counted.
+- **Added:** `IStaffWorkService.GetBookingStartTimesAsync` and `StaffWorkService` implementation: start times of the location's bookings in a date range, read with a projection of `StartsAt` only.
+- **Changed:** `wwwroot/css/staff-v2.css` gets `.st-dash-main`, which stacks the two dashboard charts in the main column.
+- **Open:** the "Orders trend" chart is unchanged. The staff dashboard's Orders trend chart already used amCharts, because the ops shell loads it. If the bookings chart looks wrong in a browser, check the console for `[admin-charts]` warnings. The Edit page has no "Cancel" button, only the back link. The docs/api.md route for booking settings was out of date (it said `/Staff/BookingSettings/...`) and is now corrected.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST (21:36 IST), so no build was made. Not run in a browser. `booking-settings.js` passes `node --check`.
+
+## Staff dashboard at /{restaurant}/{location}; booking settings page; Add dish category dropdown (2026-12-24)
+
+- **Changed:** the staff and manager dashboard address is `/{slug}/{locationSlug}` (`Infrastructure/DashboardAddress.cs`, `Pages/Dashboard.cshtml`). The old `/dashboard` address still works (route added in `Startup.cs`). The public location page moved to `/{slug}/{locationSlug}/info` (`Pages/Restaurants/Location.cshtml`).
+- **Changed:** booking settings have their own page `Pages/Staff/BookingSettings.cshtml` and `.cshtml.cs`, with the Save handler moved there. The page shows a read-only summary, and Edit settings opens the form in a modal. The sidebar has a Booking settings link under Tables. `Pages/Staff/Tables.cshtml` no longer shows booking settings.
+- **Changed:** Tables edit popup saves the label and seats only, through `RestaurantAdminService.UpdateTableAsync` (one save). Private dining has its own action.
+- **Changed:** Add dish (`Pages/Staff/Menu.cshtml`): Category is a required dropdown of the location's active categories, handled by `AddMenuItemToCategoryAsync`. Description is a text area in the Add and Edit popups. The Admin Menu page still uses the free-text category.
+- **Changed:** `booking-settings.js` registers its click handler once, so Add deposit rule and Add table size add one row per click.
+- **Changed:** Font Awesome icons on the Add and Edit buttons of the manager and staff pages.
+- **Changed:** `docs/agents.md` now requires a changelog entry and an `api.md` update for every change.
+- **Open:** the running app returned 404 for `/spice-route/south` after a restart. The routes in this code match that address, so a 404 means the app that started is an older build. Rebuild (not just the Web project) and restart the app. Staff and manager dashboard links depend on `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs`, which are not in this copy; check they exist.
+- **Built:** No. The .NET SDK is not installed here. Not run in a browser.
+
+## Booking settings: empty states and a sticky save bar (2026-12-24)
+
+- **Changed:** manager booking settings (`Pages/Staff/Tables.cshtml`): an empty deposit-rules or table-sizes list says what that means, in its own row. Adding a row removes it. Save is in a bar at the bottom of the section (`.mgr-savebar` in `wwwroot/css/mgr-v2.css`), and it stays in view while scrolling. The bar notes that changes apply to new bookings.
+- **Changed:** `wwwroot/js/booking-settings.js` skips the empty-state row when it writes the rows back on submit.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made. Not run in a browser. `booking-settings.js` passes `node --check`.
+
+## Calmer type for every shell; booking settings as editable rows (2026-12-24)
+
+- **Changed:** `wwwroot/css/type-calm.css` is loaded last, inside `#page-styles` in `Pages/Shared/_Layout.cshtml`. It cuts the wide letter-spacing, sets sidebar items and table headers to sentence case, and lightens headings and buttons. Applies to customer, manager, staff and admin.
+- **Changed:** manager booking settings (`Pages/Staff/Tables.cshtml`): deposit rules and standard table sizes are editable rows with Add and Remove. `wwwroot/js/booking-settings.js` writes the rows into the same hidden `depositRules` and `sizes` fields on submit, so the server handler is unchanged.
+- **Open:** the admin and customer pages still use their own tracked labels in places. The type-calm rules only override what is listed.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made. Not run in a browser. `booking-settings.js` passes `node --check`.
+
+## Manager Tables and Menu: toggles replace the take-out and mark buttons (2026-12-24)
+
+- **Changed:** Manager Tables: the Status badge and the "Take out of service" button are one switch, "In service" / "Out of service". Turning it posts to the existing Availability handler (`Pages/Staff/Tables.cshtml`).
+- **Changed:** Manager Menu, Dishes and Categories views: the Available badge and the "Mark unavailable" button are one switch, "Available" / "Unavailable" (`Pages/Staff/Menu.cshtml`). It posts to the existing Availability handler.
+- **Changed:** both pages load `js/auto-submit.js`, so a switch submits when it changes. The switch is coloured with the brand colour (`.mgr-toggle` in `wwwroot/css/mgr-v2.css`).
+- **Open:** the Sizes, Choices and Ordering times sections, and the booking settings form, are still not data tables with popups.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made. Not run in a browser.
+
+## Plus Jakarta Sans for every shell; dashboard role pill restyled (2026-12-24)
+
+- **Changed:** the site font is now Plus Jakarta Sans, for the customer, manager, staff and admin shells. The change is in the `--font` variable and the `@font-face` in `wwwroot/css/site.css`. The file is self-hosted from `wwwroot/fonts/plus-jakarta-sans-latin-wght-normal.woff2` and `...latin-ext...woff2`, with its OFL licence in `PlusJakartaSans-LICENSE.txt`. The preload in `Pages/Shared/_Layout.cshtml` points to it.
+- **Changed:** the role pill on the dashboard (`.st-dash-role` in `wwwroot/css/staff-v2.css`) has a dot, a border, and a softer tint for manager and staff.
+- **Open:** the Inter files (`inter-latin*.woff2`) are unused and still in `wwwroot/fonts`. Delete them only after confirmation. Not run in a browser.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made.
+
+## Manager Tables and Menu: table view with Add and Edit popups (2026-12-24)
+
+- **Changed:** Manager Tables (`Pages/Staff/Tables.cshtml`) is a table with Label, Seats, Type, Status and Actions. Add table opens a popup. Edit opens a popup for label, seats and private room. Take out of service and Remove stay as row actions.
+- **Added:** `OnPostEditAsync` in `Pages/Staff/Tables.cshtml.cs`. It applies rename, seat and private-room changes through the existing admin service calls, and checks seats are 1 to 40 as the admin page does.
+- **Changed:** Manager Menu (`Pages/Staff/Menu.cshtml`), Dishes and Categories views: a table with Dish, Category, Price, Status and Actions. Add dish opens a popup, and Edit opens a popup for name, price, description and photo URL. Mark available or unavailable stays as a row action. The Sizes, Choices and Ordering times views keep their existing layout.
+- **Open:** the Remove, Take out of service and Mark available forms still submit straight away, with no popup. The Category of an existing dish cannot be changed here, as before. Not run in a browser.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made.
+
+## Staff and manager sidebar links open their pages again (2026-12-24)
+
+- **Fixed:** clicking Bookings, Orders, Details, Tables, Menu or the DineBook brand in the staff and manager sidebar did nothing and stayed on Dashboard. Those pages are routed as `/{slug}/{locationSlug}/...`, and the sidebar links did not pass those two route values, so the link had no address (`Pages/Shared/_SidebarNav.cshtml`). The links now take `slug` and `locationSlug` from the current route. The Admin sidebar is unchanged, because its pages have no such route values.
+- **Open:** the fix is from reading the code. It has not been run in a browser; check each link after a deploy.
+- **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST, so no build was made.
+
+## Staff and manager sidebar: pinned logout, hidden scrollbar (2026-12-24)
+
+- **Changed:** the Logout item for staff and managers is now in a footer at the bottom of the sidebar (`Pages/Shared/_SidebarNav.cshtml`, `.sidebar-footer`), outside the scrolling list. The Admin sidebar is unchanged.
+- **Changed:** the ops sidebar's list scrolls with its scrollbar hidden (`wwwroot/css/chrome.css`), so opening Menu no longer shows a scrollbar.
+- **Open:** the font for the staff and manager shells is still Inter, as on every shell. The font to use has not been chosen.
+- **Built:** No. The .NET SDK is not installed here, and nothing was run in a browser, so this is unverified.
+
+## Signed-in staff no longer hit a 500 on sign-in pages (2026-12-24)
+
+- **Fixed:** a signed-in staff member or manager who opened `/admin/login` or the booking page got `InvalidOperationException: No page named '/Dashboard' matches the supplied values`. `AppPageModel.RedirectAfterSignIn` built the `/Dashboard` address with a missing `locationSlug`. It now returns null when either part is missing, so the caller shows its own page.
+- **Changed:** `Pages/Admin/Login.cshtml.cs` now takes `IStaffLocationService`. A signed-in staff member or manager goes to their own dashboard address (`DashboardAddress.For`), and a safe `ReturnUrl` still wins.
+- **Open:** after a staff or manager signs in through `/admin/login` (POST), the sign-in form is shown again instead of the dashboard. Staff should sign in at their restaurant's address, which already redirects correctly.
+- **Built:** No. The .NET SDK is not installed here, so this is unverified.
+
+## Sidebar toggle for staff and managers (2026-12-24)
+
+- **Changed:** the hide and show sidebar control, which only Admin had, now works for managers and staff too. The collapse button is rendered for every role (`Pages/Shared/_SidebarNav.cshtml`), and the show button for the ops shell (`Pages/Shared/_Layout.cshtml`). `wwwroot/js/sidebar-toggle.js` runs on the ops shell as well as the admin shell. Collapsed view keeps icons only; expanded view shows labels, as on Admin.
+- **Changed (CSS):** the collapse rules in `wwwroot/css/chrome.css` and `wwwroot/css/admin-theme.css` now match `body.ops-shell` as well as `body.admin-shell`, using `:is()`. Admin styling is unchanged.
+- **Open:** the sidebar links on staff and manager pages still send the user to the Dashboard. The cause was not found by reading the code (the links, routes, layout, navigation script and sign-in redirects all looked correct). It needs reproducing in the browser (the link URL shown on hover, and the request in the network tab).
+- **Built:** No. The .NET SDK is not installed here, and the browser was not run, so this is unverified.
+
+## Manager page models use constructor injection (2026-12-24)
+
+- **Changed:** `Pages/Staff/ManagerPageModel.cs` no longer takes or declares services. Its shared helpers `LoadWorkspaceAsync` and `RunAsync` take `IStaffLocationService` as an argument. `MenuModel` and `TablesModel` inject `IStaffLocationService` and `IRestaurantAdminService` directly, as `Admin/Login` does, and pass their own fields to the helpers. Their behaviour is unchanged.
+- **Checked across the portal:** no other page model passes services through a base constructor. The other page models already inject through their own constructors, and the `GetRequiredService` calls left are in background services and startup code.
+- **Built:** No. The .NET SDK is not installed here, so this is unverified.
+- **Open:** the hidden `reservationId` input in `Pages/Staff/Reservations.cshtml` has not been changed. The approach is still to be decided.
+
+## Dead code removed (2026-12-24)
+
+- **Deleted (confirmed by the developer, 2026-12-24):** `DineBook.Web/Models/LocationSwitchDto.cs`, `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs`, `DineBook.Web/Pages/Staff/Index.cshtml` and `DineBook.Web/Pages/Staff/Index.cshtml.cs`. Nothing referenced them. The `/Staff` and `/Staff/Dashboard` addresses no longer have a page; `/Staff` is covered by the folder authorization rule in `Startup.cs`.
+- **Built:** No. The .NET SDK is not installed here, so the removal is unverified. Check with a build before shipping.
+- **Open:** the older entries above that say these files are "kept" are out of date.
+
+## Critical bug audit and hold expiry job (2026-12-24)
+
+- **Built:** No. The .NET SDK is not installed here (`dotnet` not found), and it is now before the 19:00 IST cut-off, so a build is still owed. **Tested:** No. Verified by reading the code only.
+- **Audit (Restaurant Reservation System checklist, the 10 "Recommended priority tests"):** already handled in code, not yet tested:
+  - two customers book the last table: restaurant lock, then table picked inside it (`ReservationService.CreateAsync`)
+  - payment succeeds, browser closed: webhook marks paid; `PaymentReconcileService` reconciles
+  - same webhook twice: conditional claim in `MarkPaidAsync`; a repeat only re-confirms the booking
+  - payment after the hold expires: `DecideDepositAsync` refunds when the table was given away
+  - double-click on Book: `ClientRequestId` returns the booking already made, under the restaurant lock
+  - advance deducted twice: advance is recalculated from the held deposit and applied once per order (`BuildBill`, `AllocateAdvance`)
+  - database fails after payment: webhook is rejected with an error, so Cashfree sends it again
+  - another customer's booking: lookups are limited to the signed-in customer's own bookings
+- **Gap fixed (bugs 26 and 62):** a pending booking whose deposit window closed was never released. Added `IReservationService.ReleaseExpiredDepositHoldsAsync` (implemented in `ReservationService`, with a private `ReleaseOneExpiredHoldAsync`): it takes the restaurant lock, checks the booking is still `PendingPayment` and its window closed, then calls `ReleaseUnpaid()`. Added `DineBook.Web/Infrastructure/ReservationHoldExpiryService.cs` (runs every minute) and registered it in `Startup.cs`. A deposit paid after release is refunded by `DecideDepositAsync`.
+- **Open (needs a business decision):** bug 35, excess advance (food bill lower than the advance). The leftover is calculated; no policy says whether it is refunded, kept as credit or forfeited.
+- **Open (not verified):** bug 36, refund amount on cancel after paying the advance. The cancel rules exist; the refund amount is not checked against the cancellation policy.
+- **Customer-facing note:** a customer whose window closes while the Cashfree page is open will still be able to pay; the payment is refunded. The booking page should say so. Not changed.
+- **Schema:** none.
+
+## Dashboard layout for staff and managers (2026-12-24)
+
+- **Built:** No. The .NET SDK is not installed in this environment (`dotnet` not found), so `dotnet build` could not run. Time was 08:58 IST, before the 19:00 cut-off, so a build is still owed. Tested: No. Verified by reading the Razor and CSS only.
+- **Changed:** `DineBook.Web/Pages/Dashboard.cshtml`: the header shows a role badge (Manager or Staff) and today's date. The four figures stay the same. A two-column layout puts the orders chart beside a Shortcuts panel and the location card. Shortcuts are grouped: Bookings, Orders and Restaurant details for everyone; Tables and Menu for managers only. Each shortcut has a one-line description.
+- **Changed:** `DineBook.Web/wwwroot/css/staff-v2.css`: new `st-dash-*` rules (role badge, grid, shortcut list). Collapses to one column at 1100px and below; reduced-motion respected.
+- **Not changed:** the page model and the data it loads. No new queries.
+- **Open:** the greeting and date use the server clock, not the restaurant's time zone. Checked on desktop and mobile widths: not yet.
+- **Schema:** none.
+
+## Staff and managers: one address per location, one folder (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only. Pages and routes below are not yet checked in a browser.
+- **Changed (addresses):** staff and managers work at `https://localhost:7080/{restaurant}/{location}`. That is the dashboard. Other pages sit under it: `/{restaurant}/{location}/bookings`, `/orders`, `/details`, `/manage/tables` and `/manage/menu` (the menu is `manage/menu` because `/{restaurant}/{location}/menu` is the customer menu). The old `/{restaurant}/{location}/dashboard` address still works.
+- **Changed (customers):** the public location page moved to `/{restaurant}/{location}/info`. Customers who open `/{restaurant}/{location}` are sent there. Links that were generated from the page name update on their own, but any address typed or bookmarked as `/{restaurant}/{location}` now lands on the sign-in or the info page.
+- **Changed (sign-in):** staff and managers land on `/{restaurant}/{location}` after sign-in (`AppPageModel.RedirectAfterSignIn` uses the dashboard page, which now has that address).
+- **Changed (roles):** the `Pages/Manager` folder is deleted. Its menu, tables and the shared base class moved to `Pages/Staff`. Managers and staff now use the same bookings and orders pages. Only managers see the party confirm and decline buttons (checked again in the handler, not just the page). The menu and tables pages are gated by the `Manager` role on their base class. The `ManagerOnly` policy is removed.
+- **Changed (location):** staff and managers see only their assigned location. The location switcher is removed: the `Switch` handler and form in `Pages/Staff/Index` and `Pages/Staff/Dashboard`, and the location cookie reads on the staff pages. The menu and tables pages no longer show a location list. `LocationSwitchDto` is no longer used (file kept; see open items).
+- **Changed (old addresses):** `/Staff` (the old location page) now redirects to the dashboard. `/Staff/Dashboard` and `/Manager/Dashboard` have no page. `/Manager/Reservations`, `/Manager/Orders`, `/Manager/Menu`, `/Manager/Tables` and `/Manager/Locations` no longer exist (`Locations` never had a page).
+- **Changed (docs):** `docs/api.md`, `docs/security.md`, `docs/testing.md`, `docs/projectstructure.md`, `docs/codingrules.md` use the new addresses.
+- **Open:** `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Staff/Index.cshtml` are not used by any route now (kept). `Models/LocationSwitchDto.cs` is unused (kept until confirmed). `docs/testing.md` still names the old "Manager > Locations" menu item in one row. Hard-coded links in views were not all checked; see the test list.
+- **Schema:** none.
+
+## Build fixes for the dashboard change (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause (build errors reported):** a second `@page` line in `Pages/Dashboard.cshtml` (Razor allows one); `DashboardPath` referenced through `DashboardModel`, which exists in three namespaces, so the compiler found the wrong one; the authorization used a literal role string instead of the `nameof` form.
+- **Changed:** new `DineBook.Web/Infrastructure/DashboardAddress.cs` (`DashboardAddress.For(workspace)` builds the address with escaped slugs). `Pages/Dashboard.cshtml`: one `@page`. `Pages/Dashboard.cshtml.cs`: `[Authorize(Roles = nameof(UserRole.Staff) + "," + nameof(UserRole.Manager))]`, and uses `DashboardAddress.For`.
+- **Changed:** new `Pages/NotAssigned.cshtml` and `.cshtml.cs`: the page for a staff member or manager with no restaurant or no web address. `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs` redirect there.
+- **Not changed:** the message "types can be made internal" is an analyzer suggestion (CA1515), not an error; the public page models stay public, because Razor needs them. Unused `using` lines were not removed, because the warning did not name the file or line. Send the file and line numbers and they will be removed.
+- **Schema:** none.
+
+## Fix: "No page named '/Dashboard' matches the supplied values" (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the redirects used `RedirectToPage("/Dashboard", new { slug, locationSlug })`. When a slug was null or blank, no route matched, and the framework threw the error. Not reproduced at runtime.
+- **Changed:** `Pages/Dashboard.cshtml`: a second `@page` with no route values, so `/Dashboard` is a valid page name. `Pages/Dashboard.cshtml.cs`: the address is built by `DashboardPath` (slugs escaped) and redirected with `LocalRedirect`; a location with a blank slug shows a toast and the page, without redirecting.
+- **Changed:** `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs`: use `DashboardPath`; with no assignment or a blank slug they go to `/Dashboard`, which shows the matching message (no loop).
+- **Open:** if the error still appears, the page name and the `DineBook.Web.Pages.Dashboard` route in the error message are needed, and whether a location has an empty slug in the database.
+- **Schema:** none.
+
+## Docs updated for the dashboard change; unused dashboard views deleted (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Docs only; no code changed in this entry.
+- **Docs changed:** `api.md` (page list, the Staff and Manager rows, the POST handler note for Switch); `testing.md` (sign-in redirect row 5, and new manual tests D1 to D7 for the dashboard); `projectstructure.md` (the new page and the two redirect files); `security.md` (the address check on the dashboard).
+- **Deleted (confirmed by the developer, 2026-12-23):** `DineBook.Web/Pages/Staff/Dashboard.cshtml` (154 lines) and `DineBook.Web/Pages/Manager/Dashboard.cshtml` (67 lines). They were unused: both old addresses redirect to `/{slug}/{locationSlug}/dashboard`. The two `.cshtml.cs` files stay (they hold the redirect and the staff location switch, which other pages read).
+- **Schema:** none.
+
+## One dashboard for staff and managers at /{restaurant}/{location}/dashboard (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** new `DineBook.Web/Pages/Dashboard.cshtml` and `.cshtml.cs`: one page for Staff and Manager at `/{slug}/{locationSlug}/dashboard`. Managers also see the dish count, the Tables and Menu links. Staff see Restaurant details. Each account works at one location (`StaffLocationService`), so the figures are for that location.
+- **Changed:** the URL is checked against the signed-in account's own restaurant and location. A different slug redirects to the right address; no other restaurant's data is loaded.
+- **Changed:** `Pages/Staff/Dashboard.cshtml.cs` and `Pages/Manager/Dashboard.cshtml.cs`: `OnGetAsync` now redirects to the new page. Their views are no longer shown. The staff location switch (`OnPostSwitchAsync`) and `LocationCookie` are kept, because other pages read the cookie.
+- **Unchanged:** sign-in still goes to `/Staff/Dashboard`, which redirects, so the sign-in pages are not edited. The sidebar links are unchanged and go through that redirect.
+- **Behaviour change:** the manager dashboard now counts bookings, orders and tables for the manager's own location. Before, it counted across the restaurant's locations (for a single-location account the result is the same).
+- **Not done:** the layout width (see the entry above). Old views `Pages/Staff/Dashboard.cshtml` and `Pages/Manager/Dashboard.cshtml` are still in the project but unused; delete them once the new page is checked.
+- **Schema:** none.
+
+## Manager and staff: workspace fills the window (2026-12-23) - NOT FIXED
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. **Not fixed:** a browser check (Manager dashboard, 1900px window, 2026-12-23 19:59 IST) showed the content still ends at about x=1485, leaving empty space on the right. The rules below did not change that; the element that sets the width is not yet identified.
+- **Cause:** `site.css` caps `body.ops-shell .workspace-main` at `width: min(100%, 1200px)` (admin shares this cap). The top bar and content stop at the same edge.
+- **Changed:** `DineBook.Web/wwwroot/css/chrome.css` (end of file): ops `.app-layout`, `.app-content` and `.workspace-main` take the full width, with no max-width.
+- **Open:** the 1200px cap also applies to admin; it is unchanged. The thin gap at the left edge of the sidebar in the screenshot is not explained by the code read and is not changed. Needs a browser check.
+- **Schema:** none.
+
+## Manager and staff shell: remove the framed box and extra space (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only; not checked in a browser.
+- **Cause:** `site.css` pads the whole `body` for the operations shell (`body.ops-shell`, padding around the top and sides). That padding framed the app in a box with empty space on the right and bottom, and pushed the sidebar in from the edges. The ops sidebar had no padding rule of its own, because the admin one only covers the admin shell.
+- **Changed:** `DineBook.Web/wwwroot/css/chrome.css`: `body.ops-shell` has no padding; the ops sidebar panel gets the padding the admin sidebar has.
+- **Open:** page-level spacing inside the workspace (card and section gaps) is not changed. Need a browser check at full width.
+- **Schema:** none.
+
+## Manager and staff sidebar: orange, as in admin (2026-12-23)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only; not checked in a browser.
+- **Cause:** `site.css` paints every `.app-sidebar .sidebar-panel` black (`#292521`). Only the admin shell cleared it (`admin-theme.css`), so the manager and staff sidebar showed black although its orange gradient was set in `chrome.css`.
+- **Changed:** `DineBook.Web/wwwroot/css/chrome.css`: `body.ops-shell .sidebar-panel` is transparent, and the ops sidebar uses admin's gradient (`#bd5a3c` to `#8c3d28`).
+- **Open:** the wide-screen layout of the manager Menu page and the Orders trend chart axis labels (overlapping dates, fractional ticks) are not changed. Need a browser check.
+- **Schema:** none.
+
+## Staff and manager sign-out: labelled Logout in the navigation (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the admin sidebar has a labelled Logout item in its navigation. Staff and managers had only a small icon in the user card at the bottom of the sidebar, which can sit below the visible area, so sign-out was hard to find and looked broken. Code reading found the sign-out page and the sign-out itself correct for staff and managers. Not reproduced at runtime.
+- **Changed:** `DineBook.Web/Pages/Shared/_SidebarNav.cshtml`: the Staff and Manager navigation each gain an Account group with a Logout item. It posts to the same `/Logout` page and uses the same confirm dialog as admin. The icon in the user card stays.
+- **Changed:** `DineBook.Web/wwwroot/css/chrome.css`: the operations shell gets the same `side-logout` layout as the admin shell (`admin-theme.css`).
+- **Open:** if sign-out still fails after this, the page it stops on and any message or trace ID shown are needed.
+- **Schema:** none.
+
+## Manager changes limited to the assigned location (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** a manager's workspace is one assigned location, but the Menu and Tables handlers checked only the restaurant. A manager could change the menu, tables or booking settings of another location in the same restaurant.
+- **Changed:** `DineBook.Web/Pages/Manager/ManagerPageModel.cs`: new `RequireAssignedLocation` and `RequireTableAtAssignedLocation`, run inside `RunAsync`, so a refusal shows as a toast.
+- **Changed:** `DineBook.Web/Pages/Manager/Menu.cshtml.cs`: Add, Update and Availability require the posted location to be the assigned one. Update and Availability also confirm the dish is on that location's menu.
+- **Changed:** `DineBook.Web/Pages/Manager/Tables.cshtml.cs`: Add and booking Settings require the assigned location. Rename, Seats, Private and Remove require the table to be at the assigned location.
+- **Not changed:** the restaurant ownership checks in `RestaurantAdminService`, and staff pages.
+- **Open:** the Orders trend chart on the staff and manager dashboards shows fractional ticks (0.5, 1.0) for whole-number counts and overlapping date labels in `wwwroot/js/admin-charts.js`. Not changed: needs a browser check.
+- **Schema:** none.
+
+## Admin login: wrong-password message and staff hint (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** `/admin/login` only accepts administrator accounts (no restaurant). A staff or manager who used it got "The email or password is incorrect for an administrator account", although the password was right, so it looked like a login fault. Code reading found no fault in the restaurant login path (`/{slug}/{location}/login`) or in the post-sign-in checks.
+- **Changed:** `DineBook.Web/Pages/Admin/Login.cshtml.cs`: the wrong-password toast is now "The email or password is incorrect." It stays the same for an unknown email and a wrong password, so it does not reveal which accounts exist.
+- **Changed:** `DineBook.Web/Pages/Admin/Login.cshtml`: a line under the heading says restaurant staff and managers sign in on their restaurant's own login page.
+- **Not changed:** who can sign in on the admin page (still administrators only), and the restaurant login.
+- **Open:** a real staff or manager sign-in failure at their restaurant's login page is not reproduced. If it still fails there, the address used and the message shown are needed.
+- **Schema:** none.
+
+## Restaurant details page: tab bar and mobile hero (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only. The CSS braces were checked by count; no browser check was run.
+- **Changed:** `DineBook.Web/wwwroot/css/restaurant-details.css` only. The tab bar on Admin > Restaurants > Details (Details, Locations, Tables, Customers, Staff, Menu) stays on one line and scrolls sideways on narrow screens instead of wrapping. Below 576px the hero is shorter and its title smaller.
+- **Scope:** the other five tab pages load `admin-forms.css`, not this file, so they are unchanged. The tab bar markup (`_RestaurantTabs.cshtml`) is unchanged.
+- **Not changed:** the login pages (`Admin/Login`, location login) were not part of this task.
+- **Open:** the same nowrap tab bar could be applied to the other tab pages by moving these rules to a shared stylesheet. Not done.
+- **Schema:** none.
+
+## Staff edit and add show changes at once (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** the admin shell boosts forms with HTMX and swaps only `#main`. After a save the page could keep the old name and role until a full reload (F5), although the change was saved.
+- **Changed:** `Pages/Admin/Restaurants/Staff.cshtml`: the Edit and Add staff forms have `hx-boost="false"`, so a save loads the page in full. This follows the Logout form.
+- **Open:** not reproduced in a running app. If the role still looks stale after this, check the browser console and the toast message.
+- **Schema:** none.
+
+## Add staff on the restaurant Staff tab (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Staff.cshtml`: "Add staff" button and popup (first name, last name, email, temporary password of 12+ characters, role Staff or Manager, location). Locations listed are the active ones of this restaurant.
+- **Changed:** `Pages/Admin/Restaurants/Staff.cshtml.cs`: new `OnPostCreateAsync` calls the existing `IRegistrationService.CreateStaffUserAsync` with this restaurant's id. Admin is not offered here. Domain errors (for example a duplicate email) show inside the popup, which reopens with the error (`data-open-on-load`). The restaurant loading moved to a shared `LoadAsync`.
+- **Schema:** none.
+- **Open:** `docs/api.md` and `docs/testing.md` are not updated.
+
+## Details page: two-column layout after Locations removed (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Details.cshtml`: the Cuisines and amenities card moved into the right-hand column, so the grid is no longer half empty since the Locations card was removed. Restaurant and Tax and fees stay in the left column. Mobile stacks as before.
+- **Schema:** none.
+
+## Staff edit: name, role and location (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Domain/Entities/ApplicationUserRole.cs`: new `ChangeRole(UserRole)`. Only a Staff or Manager login can change, and only to Staff or Manager.
+- **Changed:** `DineBook.Application/Services/Interface/IRestaurantAdminService.cs` and `RestaurantAdminService.cs`: new `UpdateStaffAsync`. It loads the user with their roles, requires the user to belong to the restaurant and to be Staff or Manager, and requires the location to belong to the restaurant. A closed location is refused unless the staff member already works there. Names go through the existing `ApplicationUser.Update`, the role through `ChangeRole`, and the location through `Location.AddStaff`.
+- **Changed:** `Pages/Admin/Restaurants/Staff.cshtml` and `.cshtml.cs`: an Edit button per row opens a modal with first name, last name, role and location. The new `OnPostEditAsync` calls `UpdateStaffAsync`. A DomainException is shown as a message. The model now loads every location of the restaurant; a closed one is listed as "(closed)".
+- **Not changed:** email and restaurant cannot be edited here. Changing an email needs a check that it is unique for the restaurant and a sign-in change, so it is left out.
+- **Schema:** none.
+- **Open:** `docs/api.md` and `docs/testing.md` are not updated.
+
+## Pagination on admin tables; button styles (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Customers.cshtml` and `.cshtml.cs`: the list was capped at 100 rows. It now pages with `ToPagedAsync` (20 per page) and the shared `_Pager`. The stray `<div><` in the Total customers card is fixed.
+- **Changed:** `Pages/Admin/Reservations.cshtml` and `.cshtml.cs`: same as Customers. The status filter tabs reset to page 1. The "Bookings on this page" figure counts the rows on the current page.
+- **Added:** `wwwroot/js/table-pager.js`: pages any `<table data-paginate="N">` in the browser, 10 rows per page, with Previous and Next. An edit row stays with its item. It re-runs after boosted navigation (`htmx:load`). Loaded for the admin shell from `Pages/Shared/_Layout.cshtml`.
+- **Changed:** `data-paginate="10"` on the tables of `Pages/Admin/Restaurants/Locations`, `Tables`, `Staff` and the seven tables in `Menu.cshtml`. These lists are small per restaurant, so they page in the browser.
+- **Changed:** `wwwroot/css/admin-theme.css`: buttons share one radius and weight, small buttons have one padding, buttons in tables do not wrap, button groups have matching corners, disabled buttons are dimmed, and keyboard focus is visible.
+- **Already paged, unchanged:** Restaurant list, restaurant customers, dashboard, orders, payments, reservations on manager and staff pages, users, monitoring, performance.
+- **Schema:** none.
+- **Open:** `Pages/Admin/Customers.cshtml`'s activate/deactivate form still redirects to page 1. Menu tables page in the browser, so a large menu would load in full. `docs/testing.md` is not updated.
+
+## Location activate/deactivate; Staff tab; Details without locations; Users removed from sidebar (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Locations.cshtml` and `.cshtml.cs`: new Action column with an Activate or Deactivate button per location (power icon, same style as the Customers page). The new `OnPostSetActiveAsync` calls the existing `IRestaurantAdminService.SetLocationActiveAsync`, which checks the location belongs to the restaurant. The service refuses to close the last open location; that `DomainException` is shown by the error filter.
+- **Changed:** `Pages/Admin/Restaurants/Details.cshtml`: the Locations card is removed. The page still shows the address from the default location.
+- **Changed:** `Pages/Admin/Restaurants/_RestaurantTabs.cshtml`: new Staff tab between Customers and Menu.
+- **Added:** `Pages/Admin/Restaurants/Staff.cshtml` and `.cshtml.cs`: read-only list of the restaurant's staff and managers (name, email, phone, role, location, status). Customers and admins are not listed. Queries `ApplicationDbContext` directly, as the Customers page does.
+- **Changed:** `Pages/Shared/_SidebarNav.cshtml`: the Users link is removed from the admin sidebar. The `/Admin/Users` page itself is unchanged and still reachable by its address.
+- **Not changed:** `DineBook.API`, `DineBook.Tests`. The "improve menu" and breadcrumb items from the request are not done yet (see Open).
+- **Schema:** none.
+- **Open:** "improve menu" was not specified and is not changed. The breadcrumb text "Admin · Spice Route · DineBook" linking to `/Admin/Restaurants/Details/1` was not added: its placement was unclear. `docs/api.md` (new Staff route) and `docs/testing.md` (manual tests) are not updated.
+
+## Location list pills and Add button; Cashfree removed from restaurant details; customer toggle icons and redirect fix (2026-12-22)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Details.cshtml`: removed the "Payment gateway (Cashfree)" section (sandbox and production app IDs). The page's Locations list still shows Tables counts.
+- **Changed:** `Pages/Admin/Restaurants/Locations.cshtml`: removed the Tables column; Open and Closed are `dbk-pill` pills (green and red); the "Add location" button sits above the table; the empty-state text says "above". The Add location modal is unchanged.
+- **Changed:** `Pages/Admin/Restaurants/Customers.cshtml` and `.cshtml.cs`: Activate and Deactivate are icon-only buttons (power icon, with title and aria-label). The handler redirected with `RedirectToPage(new { id, Page = PageNumber })`. "Page" is a reserved Razor Pages route value, so the redirect failed with "No page named ''". It now redirects to `Url.Page("/Admin/Restaurants/Customers", new { id })` with `?Page=` in the query string. The form sends the current page as a hidden `Page` field so paging is kept. The belongs-to-restaurant check is unchanged.
+- **Changed:** `Pages/Admin/Customers.cshtml`: Activate and Deactivate are icon-only buttons, the same as above. Its handler already redirected with `RedirectToPage()`, so it is unchanged.
+- **Changed:** `Helpers/Icons.cs` (shared helper, outside the Admin folder): added `power` and `power-off` icons. No other page outside Admin uses activate/deactivate or the Tables column for locations, so no change was made outside Admin.
+- **Changed:** `Pages/Admin/Customers.cshtml.cs` and `.cshtml`: the list now projects into a `CustomerRow` record (Id, names, email, phone, IsActive) in the query, so the password hash and other unused account fields are no longer read from the database. The counts (total and active) are unchanged; inactive is still total minus active. The view reads `IsActive` in place of `Status`.
+- **Not found:** no customer list exists outside the Admin folder (`Pages/Customer` is the signed-in customer's own area), so nothing outside Admin was changed for customers.
+- **Schema:** none.
+- **Open:** `Pages/Admin/Users/Index.cshtml.cs` redirects with `RedirectToPage(new { Search, Page, PageSize })`, which has the same reserved `Page` key. It was not changed because it was not in the request and has not been reproduced. `Pages/Staff/Details.cshtml` shows a location's status as plain text ("Open" / "Closed for staff and new bookings"); it was not changed. `Pages/Admin/Customers.cshtml` has a stray `<div><` line in the summary cards that was left as it is.
+
+## Restaurant customers: status and activate/deactivate; contact colours; icon details link (2026-12-21)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Admin/Restaurants/Customers.cshtml` and `.cshtml.cs`: Status pill (green Active, red Inactive), Activate/Deactivate per row, email shown in blue and phone in green with icons. The handler `OnPostSetActiveAsync` checks the account belongs to this restaurant before it calls `IRegistrationService.SetUserActiveAsync`, so the page cannot change another restaurant's customers.
+- **Changed:** `Pages/Admin/Restaurants/Index.cshtml`: "View Details →" is now an eye icon button (title and aria-label set).
+- **Changed:** `wwwroot/css/admin-theme.css`: style for the icon-only details button.
+- **Schema:** none.
+
+## Admin login spacing; customer activate/deactivate and status pills (2026-12-21)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `wwwroot/css/auth.css`: the login form fields are spaced evenly (grid gap) and field error lines sit closer to their field.
+- **Changed:** `Pages/Admin/Customers.cshtml`: new Action column with Activate or Deactivate buttons (POST, anti-forgery form per row). Status pills are green for Active and red for Inactive.
+- **Changed:** `Pages/Admin/Customers.cshtml.cs`: injects `IRegistrationService`; new `OnPostSetActiveAsync` calls `SetUserActiveAsync`, the same service the Users page uses.
+- **Schema:** none.
+- **Open:** the Customers page does not guard against deactivating the signed-in account. Customers are not administrators, so this cannot happen from this page.
+
+## Portal icons for add, edit, details and remove; Tables add form above the list (2026-12-21)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** restaurant list "View Details →" is now an eye icon button (with a title and aria-label). Edit, Add and Remove buttons on the admin and manager pages now carry icons from the `Icons` helper. Icons helper gained `edit`, `trash` and `more`.
+- **Changed:** Manager Tables: the "Add a table" block sits above the table list. The empty-state text says "above".
+- **Not found in this source:** the admin Locations tab in the screenshots (`/Admin/Restaurants/Locations/{id}`, with "+ Add location" below the table). This source has only a read-only location table in `Admin/Restaurants/Details.cshtml`. The running app seems to be built from newer files, so those changes need those files.
+- **Schema:** none.
+
+## Payment.SetAmount added to the Domain (2026-12-17)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `DineBook.Domain/Entities/Payment.cs`: new `SetAmount(Money amount)`. It rejects a null amount and allows the change only while the payment is Pending. This is the only Domain change in this entry. It was requested because the constructors do not take an amount.
+- **Schema:** none.
+- **Open:** the Payment constructors still do not take `ReservationId` or `CustomerId`, and no method sets them. The service layer must set them some other way, or the Domain needs the same kind of change.
+
+## Fresh-install schema aligned with the current Domain and EF mapping (2026-12-17)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Checked by reading the SQL against the Domain entities and the EF configurations.
+- **Changed:** `DB-Schema/ddd-domain-migration.sql`.
+  - Restaurant: `Cuisine` and `Amenity` (NVARCHAR(255), enum lists) replace `Cuisines` and `Amenities`. The Cashfree columns and their checks are replaced by `SandboxEnvironment`, `SandboxAppId`, `SandboxSecretKeyEncrypted`, `ProductionEnvironment`, `ProductionAppId` and `ProductionSecretKeyEncrypted`.
+  - Table: `Location`, `IsDeleted` and `DeletedAt` removed. Label is unique per location (no filter).
+  - MenuItem: `RestaurantId`, `Category` and `DeletedAt` removed. `MenuCategoryId` is required.
+  - OrderItem: `ItemName`, `CategoryName` and `ImageUrl` removed. The quantity check is now at least 1, because the Domain limit is `MaxQuantityPerItem` (30).
+  - Payment: `CustomerId` added (required, FK to ApplicationUser). `ReservationId` required. `CustomerEmail` removed. The target check is removed, since ReservationId is always set.
+  - Orders: `Pending` added to the status check (the Domain has it).
+  - LocationTableSize: `MinimumFoodOrder` moved before the table constraints. It was after them, which is a syntax error.
+  - Header notes and table count (19) updated.
+- **Changed:** `docs/database.md` to match the script.
+- **Schema:** fresh-install only. An existing database needs an upgrade script, which is not written yet. It must drop or migrate the removed columns and add a NOT NULL `CustomerId`. Check existing rows before adding constraints.
+- **Open:** the service layer still uses members the Domain removed (see below). `OutboxMessage` is kept, but no Domain entity or EF configuration maps it.
+
+**Code and documentation discrepancies**
+- Services and Web still use removed members: Cashfree properties (`RestaurantAdminService`, `PaymentService`, Restaurant admin pages), `MenuItem.DeletedAt` and `Category`, `Payment.CustomerEmail`, `OrderItem` name fields. About 27 references in Application, Infrastructure and Web.
+- `Restaurant.Update` parameter `pandboxSecretKeyEncrypted` is misspelled in the Domain. It compiles, and the Domain was not changed in this task.
+- EF `LocationConfiguration` cascades Location from Restaurant. The SQL does not.
+- `MenuCategory` keeps `RestaurantId` in SQL, because the Domain has a `Restaurant` navigation. EF maps it through that navigation.
+- `docs/database.md` said "11 tables" and listed Cashfree columns on Restaurant, both out of date before this change.
 
 ## Admin theme matched to the Super Admin showcase (2026-12-14)
 
@@ -985,7 +1741,7 @@
 - **Payment return:** the `/Payment/Result` page is deleted. Cashfree returns to `/Customer/Reservations?order_id=...` (My dining), which only redirects. A paid payment goes to the booking or My dining. An unpaid payment ends the Cashfree order and frees an unpaid deposit's booking, and the customer goes back to the booking page. Retry for deposits is removed.
 - **Root `/`:** `Pages/Directory.cshtml` and `.cshtml.cs` are deleted. `Startup.cs` maps `/` to `/Admin/Login`. This supersedes the entry below.
 - **Not found:** `RestaurantNotFound`, `LocationNotFound` and `TenantNotFound`, their partials and `TenantNotFoundResult` are removed. Callers use `NotFoundWithToast(message)`, which shows a toast and returns a plain 404.
-- **Toast icons:** use Keenicons classes (`ki-filled ki-check-circle` and so on). The icon files are not in `wwwroot/lib` yet, so the icon is blank until they are added.
+- **Toast icons:** use icon classes (`ki-filled ki-check-circle` and so on). The icon files are not in `wwwroot/lib` yet, so the icon is blank until they are added.
 
 ## Platform root URL and tenant not-found pages (2026-12-06)
 

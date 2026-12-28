@@ -1,4 +1,4 @@
-﻿using DineBook.Domain.Abstractions;
+using DineBook.Domain.Abstractions;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using DineBook.Domain.ValueObjects;
@@ -13,15 +13,17 @@ namespace DineBook.Domain.Entities
         }
 
         public Payment(
+            PaymentPurpose purpose,
             string gatewayOrderId,
             string paymentSessionId,
             string idempotencyKey,
             decimal advanceApplied = 0m)
         {
+            DomainValidation<PaymentPurpose>.Ensure(purpose).IsDefinedEnum();
             DomainValidation<decimal>.Ensure(advanceApplied).IsGreaterThanOrEqualTo(0m, "Advance cannot be negative.");
             DomainValidation<string>.Ensure(gatewayOrderId).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(idempotencyKey).IsNotNullOrWhiteSpace();
-
+            Purpose = purpose;
             PublicId = Guid.NewGuid();
             AdvanceApplied = advanceApplied;
             GatewayOrderId = gatewayOrderId.Trim();
@@ -31,13 +33,16 @@ namespace DineBook.Domain.Entities
         }
 
         public Payment(
+            PaymentPurpose purpose,
             string gatewayOrderId,
             string paymentSessionId,
             string idempotencyKey)
         {
+            DomainValidation<PaymentPurpose>.Ensure(purpose).IsDefinedEnum();
             DomainValidation<string>.Ensure(gatewayOrderId).IsNotNullOrWhiteSpace();
             DomainValidation<string>.Ensure(idempotencyKey).IsNotNullOrWhiteSpace();
 
+            Purpose = purpose;
             PublicId = Guid.NewGuid();
             GatewayOrderId = gatewayOrderId.Trim();
             PaymentSessionId = (paymentSessionId ?? string.Empty).Trim();
@@ -46,6 +51,8 @@ namespace DineBook.Domain.Entities
         }
 
         public long? OrderId { get; private set; }
+
+        public PaymentPurpose Purpose { get; private set; }
 
         public long ReservationId { get; private set; }
 
@@ -100,6 +107,10 @@ namespace DineBook.Domain.Entities
         public virtual Orders Order { get; private set; }
 
         public virtual Reservation Reservation { get; private set; }
+
+
+        // Set once the payment is attached to its order or its reservation
+        private bool _attached;
 
         public void RecordGatewayOrder(string orderJson)
         {
@@ -193,6 +204,21 @@ namespace DineBook.Domain.Entities
             DomainValidation<bool>.Ensure(GatewayEnvironment is null).IsTrue("This payment already has its gateway environment.");
 
             GatewayEnvironment = environment;
+        }
+
+        // A payment belongs to one order (food) or one reservation (deposit), never both and never neither
+        public void AttachToOrder()
+        {
+            DomainValidation<bool>.Ensure(Purpose == PaymentPurpose.FoodOrderPayment).IsTrue("Only a food-order payment can belong to an order.");
+            DomainValidation<bool>.Ensure(!_attached).IsTrue("A payment can belong to one order or one reservation only.");
+            _attached = true;
+        }
+
+        public void AttachToReservation()
+        {
+            DomainValidation<bool>.Ensure(Purpose == PaymentPurpose.ReservationDeposit).IsTrue("Only a reservation deposit can belong to a reservation.");
+            DomainValidation<bool>.Ensure(!_attached).IsTrue("A payment can belong to one order or one reservation only.");
+            _attached = true;
         }
 
         public bool MarkAsPaid()

@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Paging;
+using DineBook.Application.Paging;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -45,15 +45,20 @@ namespace DineBook.Application.Services
             if (await _db.ApplicationUsers.AnyAsync(u => u.RestaurantId == request.RestaurantId && u.Phone == phone, ct))
                 throw new DomainException("An account already exists for this phone number at this restaurant.");
 
+            var restaurant = await _db.Restaurants.FirstOrDefaultAsync(r => r.Id == request.RestaurantId, ct)
+                ?? throw new DomainException("Restaurant not found.");
+
             var user = new ApplicationUser(
                 email,
                 _hasher.Hash(request.Password),
                 request.FirstName,
                 request.LastName,
-                UserRole.Customer,
                 request.CountryCode,
-                phone,
-                request.RestaurantId);
+                phone);
+
+            // The restaurant sets the login's restaurant; the login sets its role (and checks the phone)
+            restaurant.AddUser(user);
+            user.AddRole(new ApplicationUserRole(UserRole.Customer));
 
             _db.ApplicationUsers.Add(user);
             await SaveAsync(ct);
@@ -95,13 +100,21 @@ namespace DineBook.Application.Services
                 _hasher.Hash(request.Password),
                 request.FirstName,
                 request.LastName,
-                request.Role,
                 countryCode: CountryRules.Default,
-                phone: null,
-                restaurantId);
+                phone: null);
+
+            // The restaurant sets the login's restaurant (none for an admin), the login sets its role,
+            // and the location sets the staff member's location
+            if (restaurantId is { } staffRestaurantId)
+            {
+                var staffRestaurant = await _db.Restaurants.FirstAsync(r => r.Id == staffRestaurantId, ct);
+                staffRestaurant.AddUser(user);
+            }
+
+            user.AddRole(new ApplicationUserRole(request.Role));
 
             if (location is not null)
-                user.AssignLocation(location);
+                location.AddStaff(user);
 
             _db.ApplicationUsers.Add(user);
             await SaveAsync(ct);
@@ -113,7 +126,7 @@ namespace DineBook.Application.Services
         {
             var term = (search ?? string.Empty).Trim();
 
-            var query = _db.ApplicationUsers.AsNoTracking().AsQueryable();
+            var query = _db.ApplicationUsers.Include(u => u.Roles).AsNoTracking().AsQueryable();
             if (term.Length > 0)
             {
                 query = query.Where(u =>
@@ -125,7 +138,7 @@ namespace DineBook.Application.Services
 
             // Stable order so that paging never repeats or skips a user
             return query
-                .OrderBy(u => u.Role)
+                .OrderBy(u => u.Roles.Select(r => r.Role).FirstOrDefault())
                 .ThenBy(u => u.FirstName)
                 .ThenBy(u => u.Id)
                 .ToPagedAsync(page, pageSize, ct);
@@ -145,10 +158,7 @@ namespace DineBook.Application.Services
             var user = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == userId, ct)
                 ?? throw new DomainException("User not found.");
 
-            if (isActive)
-                user.Activate();
-            else
-                user.Deactivate();
+            user.SetStatus(isActive ? Status.Active : Status.Inactive);
 
             await _db.SaveChangesAsync(ct);
         }

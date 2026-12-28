@@ -11,7 +11,7 @@ namespace DineBook.Web.Infrastructure
     // Order counts for the four period views: day, week, month and year
     public sealed record OrderChart(OrderSeries Day, OrderSeries Week, OrderSeries Month, OrderSeries Year);
 
-    // A chart panel to render with the _OrderChartPanel partial
+    // Chart data for the order panel
     public sealed record OrderChartPanel(OrderChart Chart, string ChartId, string Subtitle);
 
     public static class OrderChartBuilder

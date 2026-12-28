@@ -1,17 +1,26 @@
-@page
+@page "/{slug}/{locationSlug}/staff/details"
+@using DineBook.Common.Extensions
 @model DetailsModel
 @{
     ViewData["Title"] = "Restaurant details";
-    ViewData["PageCss"] = "~/css/staff-v2.css";
 }
 
 @if (Model.Workspace is null)
 {
-    <section class="st-empty">
-        <span class="st-empty-icon" aria-hidden="true">🧭</span>
-        <h1 class="st-empty-title">You are not assigned to a restaurant yet.</h1>
-        <p class="st-muted mb-0">Ask an admin to assign you to a restaurant.</p>
-    </section>
+    <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+        <div class="container-fluid d-flex align-items-center flex-wrap">
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-3">Restaurant details</h5>
+        </div>
+    </div>
+    <div class="content d-flex flex-column" id="kt_content">
+        <div class="container-fluid">
+            <div class="card card-custom">
+                <div class="card-body text-center py-5">
+                    <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you to a restaurant.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 }
 else
 {
@@ -19,78 +28,117 @@ else
     var location = Model.Workspace.Current;
     var address = location.Address;
 
-    <header class="st-head">
-        <div>
-            <p class="st-kicker">Restaurant details (read only)</p>
-            <h1 class="st-title">@restaurant.Name</h1>
-        </div>
-    </header>
-
-    <div class="row g-3">
-        <div class="col-lg-6">
-            <section class="card shadow-sm h-100" aria-labelledby="restaurant-heading">
-                <div class="card-body">
-                    <h2 id="restaurant-heading" class="h6 mb-3">Restaurant</h2>
-                    <dl class="row mb-0 small">
-                        <dt class="col-sm-4">Status</dt>
-                        <dd class="col-sm-8">@(restaurant.IsActive ? "Open for bookings" : "Closed for bookings")</dd>
-
-                        <dt class="col-sm-4">Hours</dt>
-                        <dd class="col-sm-8">@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</dd>
-
-                        <dt class="col-sm-4">Owner</dt>
-                        <dd class="col-sm-8">@restaurant.OwnerName</dd>
-
-                        <dt class="col-sm-4">Phone</dt>
-                        <dd class="col-sm-8">@restaurant.Phone</dd>
-
-                        <dt class="col-sm-4">Email</dt>
-                        <dd class="col-sm-8">@restaurant.Email</dd>
-
-                        <dt class="col-sm-4">About</dt>
-                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(restaurant.Description) ? "—" : restaurant.Description)</dd>
-
-                        <dt class="col-sm-4">Cuisines</dt>
-                        <dd class="col-sm-8">@(restaurant.Cuisine.Count == 0 ? "—" : string.Join(", ", restaurant.Cuisine))</dd>
-
-                        <dt class="col-sm-4">Amenities</dt>
-                        <dd class="col-sm-8">@(restaurant.Amenity.Count == 0 ? "—" : string.Join(", ", restaurant.Amenity))</dd>
-
-                    </dl>
+    <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+        <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+            <div class="d-flex align-items-center flex-wrap mr-2">
+                <a href="@Url.Page("/Dashboard")" class="btn btn-icon btn-sm btn-light-success btn-circle mr-5"><i class="ki ki-long-arrow-back icon-md"></i></a>
+                <h3 class="card-label text-dark mr-5 mb-0">Restaurant Details</h3>
+                <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-5 bg-gray-200"></div>
+            </div>
+            <div class="d-flex align-items-center flex-wrap mr-1">
+                <ul class="breadcrumb breadcrumb-transparent breadcrumb-dot font-weight-bold p-0 my-0 font-size-sm">
+                    <li class="breadcrumb-item text-muted breadcrumb-first-before">
+                        <a href="@Url.Page("/Dashboard")" class="text-muted text-hover-primary">Dashboard</a>
+                    </li>
+                    <li class="breadcrumb-item text-dark">Restaurant Details</li>
+                </ul>
+            </div>
+            <div class="ml-auto">
+                <div class="dropdown dropdown-inline">
+                    <button type="button" class="btn btn-hover-light-success btn-sm btn-icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v text-dark"></i>
+                    </button>
+                    <div class="dropdown-menu p-0 m-0 dropdown-menu-md dropdown-menu-right">
+                        <ul class="navi navi-hover py-5">
+                            <li class="navi-item">
+                                <a class="navi-link cursor-pointer" href="@Url.Page("/Staff/Settings/Index")">
+                                    <i class="fas fa-cog text-success mr-2"></i>
+                                    Booking settings
+                                </a>
+                            </li>
+                            <li class="navi-item">
+                                <a class="navi-link cursor-pointer" href="@Url.Page("/Staff/Tables/Index")">
+                                    <i class="fas fa-chair text-success mr-2"></i>
+                                    Tables
+                                </a>
+                            </li>
+                            <li class="navi-item">
+                                <a class="navi-link cursor-pointer" href="@Url.Page("/Staff/Menu/Index")">
+                                    <i class="fas fa-book-open text-success mr-2"></i>
+                                    Menu
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-            </section>
+            </div>
         </div>
+    </div>
 
-        <div class="col-lg-6">
-            <section class="card shadow-sm h-100" aria-labelledby="location-heading">
-                <div class="card-body">
-                    <h2 id="location-heading" class="h6 mb-3">Your location</h2>
-                    <dl class="row mb-0 small">
-                        <dt class="col-sm-4">Location</dt>
-                        <dd class="col-sm-8">
-                            @location.Name
-                            @if (location.IsDefault)
-                            {
-                                <span class="badge text-bg-light border ms-1">Default</span>
-                            }
-                        </dd>
-
-                        <dt class="col-sm-4">Status</dt>
-                        <dd class="col-sm-8">@(location.IsActive ? "Open" : "Closed for staff and new bookings")</dd>
-
-                        <dt class="col-sm-4">Address</dt>
-                        <dd class="col-sm-8">
-                            @address.Street, @address.City, @address.State, @address.Country @address.ZipCode
-                        </dd>
-
-                        <dt class="col-sm-4">Phone</dt>
-                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(location.Phone) ? "—" : location.Phone)</dd>
-
-                        <dt class="col-sm-4">Email</dt>
-                        <dd class="col-sm-8">@location.Email</dd>
-                    </dl>
+    <div class="content d-flex flex-column" id="kt_content">
+        <div class="d-flex flex-column-fluid">
+            <div class="container-fluid">
+                <div class="card card-custom gutter-b">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0 mr-7">
+                                <div class="symbol symbol-50 symbol-lg-120">
+                                    <div class="symbol symbol-light-success symbol-45 symbol-square">
+                                        <span class="symbol-label font-size-h1">@restaurant.Name.GetInitials()</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between flex-wrap mt-1">
+                                    <div class="d-flex mr-3">
+                                        <a class="text-dark-75 font-size-h4 font-weight-bold mr-3">@restaurant.Name</a>
+                                        <span class="label label-lg font-weight-bolder label-inline @(restaurant.IsActive ? "label-light-primary" : "label-light-danger")">@(restaurant.IsActive ? "Open for bookings" : "Closed for bookings")</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap justify-content-between mt-1">
+                                    <div class="d-flex flex-column flex-grow-1 pr-8">
+                                        <div class="d-flex flex-wrap font-weight-bold mb-4">
+                                            <span class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2"><i class="flaticon2-new-email mr-2 font-size-lg"></i>@restaurant.Email</span>
+                                            <span class="text-dark-50 font-weight-bold"><i class="flaticon2-phone mr-2 font-size-lg"></i>@restaurant.Phone</span>
+                                        </div>
+                                        <span class="font-weight-bold text-dark-50">@(string.IsNullOrWhiteSpace(restaurant.Description) ? "—" : restaurant.Description)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </section>
+
+                <div class="row">
+                    <div class="col-xl-6">
+                        <div class="card card-custom gutter-b">
+                            <div class="card-header">
+                                <div class="card-title"><h3 class="card-label">Restaurant</h3></div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Hours</div><div class="col-sm-8 text-dark">@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</div></div>
+                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Owner</div><div class="col-sm-8 text-dark">@restaurant.OwnerName</div></div>
+                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Cuisines</div><div class="col-sm-8 text-dark">@(restaurant.Cuisine.Count == 0 ? "—" : string.Join(", ", restaurant.Cuisine))</div></div>
+                                <div class="row mb-0"><div class="col-sm-4 text-dark-50">Amenities</div><div class="col-sm-8 text-dark">@(restaurant.Amenity.Count == 0 ? "—" : string.Join(", ", restaurant.Amenity))</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6">
+                        <div class="card card-custom gutter-b">
+                            <div class="card-header">
+                                <div class="card-title"><h3 class="card-label">Your location</h3></div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Location</div><div class="col-sm-8 text-dark">@location.Name @(location.IsDefault ? "(default)" : "")</div></div>
+                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Status</div><div class="col-sm-8 text-dark">@(location.Status == DineBook.Domain.Enums.Status.Active ? "Open" : "Closed for staff and new bookings")</div></div>
+                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Address</div><div class="col-sm-8 text-dark">@address.Street, @address.City, @address.State, @address.Country @address.ZipCode</div></div>
+                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Phone</div><div class="col-sm-8 text-dark">@(string.IsNullOrWhiteSpace(location.Phone) ? "—" : location.Phone)</div></div>
+                                <div class="row mb-0"><div class="col-sm-4 text-dark-50">Email</div><div class="col-sm-8 text-dark">@location.Email</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 }

@@ -1,3 +1,4 @@
+using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
@@ -12,20 +13,20 @@ namespace DineBook.Web.Pages.Staff
     [Authorize(Roles = nameof(UserRole.Manager) + "," + nameof(UserRole.Staff))]
     public class DetailsModel : AppPageModel
     {
-        private readonly IStaffLocationService _staffLocations;
+        private readonly ApplicationDbContext _applicationDbContext;
 
-        public DetailsModel(IStaffLocationService staffLocations)
+
+        public DetailsModel(ApplicationDbContext applicationDbContext)
         {
-            _staffLocations = staffLocations;
+            _applicationDbContext = applicationDbContext;
         }
 
-        // The restaurant and the assigned location (the one chosen on the dashboard). Null when not assigned.
+        // The restaurant and the assigned location. Null when not assigned.
         public StaffWorkspace Workspace { get; private set; }
 
         public async Task OnGetAsync(CancellationToken ct)
         {
-            long? locationId = long.TryParse(Request.Cookies[DashboardModel.LocationCookie], out var id) ? id : null;
-            Workspace = await _staffLocations.GetWorkspaceAsync(CurrentUserId, locationId, ct);
+            Workspace = await FindWorkspaceAsync(_applicationDbContext, ct);
         }
     }
 }

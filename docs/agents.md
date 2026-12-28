@@ -17,6 +17,7 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 | New feature or business rule | prd.md, architecture.md, projectstructure.md, codingrules.md |
 | Page, route, form, JSON, webhook | api.md, codingrules.md, security.md |
 | Booking page layout or styling | booking-page-ui.md, testing.md |
+| Page layout, popup, page script or styling on a staff or manager page | designing.md, codingrules.md |
 | Table, column, constraint, query | database.md, architecture.md |
 | Sign-in, roles, secrets, rate limits | security.md, api.md |
 | Payment, refund, booking money | architecture.md, security.md, api.md |
@@ -36,6 +37,24 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 - Never bypass entity methods to modify domain state directly.
 - Keep EF Core configurations aligned with Domain constructors, properties, relationships, and invariants.
 
+## Dependency injection
+
+- Inject services through the constructor of the class that uses them, into `private readonly` fields. Example: `private readonly IRestaurantAdminService _admin;` set in `public AddModel(IRestaurantAdminService admin) { _admin = admin; }`.
+- Never pass services through a base class constructor (`public EditModel(...) : base(staffLocations, admin)`). Base classes such as `ManagerPageModel` take no services. Shared helpers take the service they need as a parameter (for example `MenuChecks.EnsureOnMenuAsync(admin, ...)`).
+- Do not use the service locator (`HttpContext.RequestServices`, `GetService`) in pages.
+
+## Lists and dropdowns in Razor
+
+- Do not use `foreach` in Razor to draw a list or a dropdown. Lists use DataTables with a JSON `IndexData` handler; dropdowns use `IEnumerable<SelectListItem>` built in the page model with `asp-items`.
+- Popups are Bootstrap modals that load a popup page with jQuery, as in `Pages/Staff/Menu`.
+
+## Database access and server-side lists
+
+- Staff and manager list pages query the database in the page model handler: `OnPostIndexDataAsync(IDataTablesRequest request, CancellationToken ct)` builds an `IQueryable<dynamic>` projection from the injected `ApplicationDbContext`, then calls `DataTablesPageAsync` (in `ManagerPageModel`, which applies `ApplySorting`, `ApplySearch` and `ApplyPaging`).
+- No API controllers and no list service for these pages. The page script posts to the page's own handler with the `RequestVerificationToken` header.
+- Row actions (status, delete, availability) and popup saves still go through `IRestaurantAdminService` in the page model, as the rest of the staff area does.
+
+
 ## Deletion and removal
 
 - When the developer asks to delete, remove, or clear any file, folder, image, or data, first state exactly what will be removed and the impact.
@@ -43,6 +62,14 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 - Delete only after the developer replies with an explicit confirmation such as "ok" or "yes, delete". A question, a general instruction, or silence is not confirmation.
 - Prefer moving files to an archive folder (for example `wwwroot/img-archive/`) when the developer has not asked for permanent removal.
 - Record each confirmed deletion in `changelog.md`.
+
+## Changelog and API docs (required for every change)
+
+- After every code, script, style or docs change, add an entry at the top of `changelog.md` (newest first). Each entry has a date, a **Changed** list naming the files, an **Open** line for anything left undone, and a **Built** line saying whether it was compiled or run.
+- If the change adds, removes or changes a page, route, handler, form field or JSON shape, update `api.md` in the same change: the row in its table, or a note under it. Do not leave `api.md` describing the old behaviour.
+- If the change adds or changes a business rule, update the doc that owns it (see the table above). Do not describe the same rule in two places; link to the owner.
+- Do not mark anything Built unless it was compiled or run. Say "No, the .NET SDK is not installed here" when that is the case.
+- Whenever a change is made, also update every related `.md` file in `docs/` that describes the changed page, script or rule, in the same change. `changelog.md` is not the only file to update.
 
 ## Data access rules
 
@@ -157,3 +184,14 @@ The code is what runs. Investigate, report the difference, and ask before changi
 - If the count is more than 5, package the full project as a zip for download (exclude `bin/` and `obj/`).
 - If the count is 5 or fewer, send each changed file in the chat, with the updated `.md` or `baseline.txt`.
 - Either way, update `baseline.txt` with the task's changes.
+
+## Naming and comments
+
+- Do not name another project, product, or reference codebase in code comments, Razor comments, or markdown documents. Describe the behaviour and the rule itself. For example, write "server-side DataTables with the query in the page handler", not "as the other project does".
+- This applies to the docs in `docs/` and to `baseline.txt`. Do not add such a reference when you update them.
+
+## Admin page structure
+
+- Before you build or change a manager, staff, or admin list page with a popup, read `docs/admin-page-structure.md` and follow it. If a user uploads reference code for a page, use the structure in that guide, and copy the structure, not the names.
+- The user may upload a reference project with a new page. Treat it as the structure to follow, without naming it anywhere in code or documents.
+

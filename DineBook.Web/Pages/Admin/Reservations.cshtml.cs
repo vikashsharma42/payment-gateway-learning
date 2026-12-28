@@ -1,3 +1,4 @@
+using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
@@ -15,8 +16,6 @@ namespace DineBook.Web.Pages.Admin
     // Every booking across the platform, newest visit first. Filter by status with ?status=Confirmed (or any status name).
     public class ReservationsModel : AppPageModel
     {
-        private const int Rows = 100;
-
         private readonly ApplicationDbContext _db;
 
         public ReservationsModel(ApplicationDbContext db)
@@ -24,7 +23,10 @@ namespace DineBook.Web.Pages.Admin
             _db = db;
         }
 
-        public IReadOnlyList<Reservation> Items { get; private set; } = Array.Empty<Reservation>();
+        public PagedResult<Reservation> Bookings { get; private set; }
+
+        [BindProperty(SupportsGet = true, Name = "Page")]
+        public int PageNumber { get; set; } = 1;
 
         public ReservationStatus? Filter { get; private set; }
 
@@ -41,7 +43,8 @@ namespace DineBook.Web.Pages.Admin
                 query = query.Where(r => r.Status == parsed);
             }
 
-            Items = await query.OrderByDescending(r => r.StartsAt).Take(Rows).ToListAsync(ct);
+            Bookings = await query.OrderByDescending(r => r.StartsAt).ThenBy(r => r.Id)
+                .ToPagedAsync(PageNumber, PagingExtensions.DefaultPageSize, ct);
         }
     }
 }

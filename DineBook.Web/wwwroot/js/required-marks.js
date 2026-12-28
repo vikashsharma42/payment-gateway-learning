@@ -1,7 +1,7 @@
 // Required-field marks: adds a red * to the label of every form field the form requires.
 // A field counts as required when it has the required attribute, aria-required="true", or the
 // data-val-required rule that the server writes for a [Required] property. Runs on page load and after
-// each shell navigation (htmx). No inline script (CSP).
+// No inline script (CSP).
 (function () {
   "use strict";
 
@@ -60,5 +60,4 @@
   } else {
     mark(document);
   }
-  document.addEventListener("htmx:afterSettle", function () { mark(document); });
 })();

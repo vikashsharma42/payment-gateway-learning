@@ -1,0 +1,60 @@
+using DineBook.Application.Services.Interface;
+using DineBook.Infrastructure.Database;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace DineBook.Web.Pages.Staff.Menu
+{
+    // Rename menu popup
+    public class EditModel : ManagerPageModel
+    {
+        private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
+
+        public EditModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
+        {
+            _applicationDbContext = applicationDbContext;
+            _admin = admin;
+        }
+
+        [BindProperty]
+        public InputModel Input { get; set; }
+
+        public long MenuId { get; set; }
+
+        public class InputModel
+        {
+            [Required(ErrorMessage = "Enter a menu name.")]
+            [StringLength(60, ErrorMessage = "The name can be at most 60 characters.")]
+            public string Name { get; set; }
+        }
+
+        public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
+        {
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
+            if (Workspace is null)
+                return NotFound();
+
+            var menu = (await _applicationDbContext.Menus.AsNoTracking().Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id).OrderBy(m => m.Name).ToListAsync(ct)).FirstOrDefault(m => m.Id == id);
+            if (menu is null)
+                return NotFound();
+
+            Input = new InputModel { Name = menu.Name };
+            MenuId = menu.Id;
+            return Page();
+        }
+
+        public async Task<IActionResult> OnPostAsync(long id, CancellationToken ct)
+        {
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var menuId = id;
+            var name = (Input.Name ?? string.Empty).Trim();
+            await _admin.RenameMenuAsync(workspace.Restaurant.Id, workspace.Current.Id, menuId, name, ct);
+            return Ok();
+        }
+    }
+}

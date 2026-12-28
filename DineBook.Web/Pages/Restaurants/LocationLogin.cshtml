@@ -25,7 +25,7 @@
             <p class="auth-lede">Sign in to book a table, pre-order dishes and pay your bill.</p>
 
             <form method="post" data-submit-once>
-                <div class="visually-hidden" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                <div class="sr-only" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
                 <div asp-validation-summary="ModelOnly" class="auth-error mb-3" role="alert"></div>
                 <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
 

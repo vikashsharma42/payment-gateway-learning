@@ -1,6 +1,7 @@
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
 using System.Collections.Generic;
@@ -22,18 +23,26 @@ namespace DineBook.Infrastructure.Database.Configurations
             .HasMaxLength(255)
             .HasConversion(
                 v => string.Join(',', v.Select(x => x.ToString())),
-                v => ParseStored<Cuisine>(v));
+                v => ParseStored<Cuisine>(v))
+            .Metadata.SetValueComparer(ListComparer<Cuisine>());
             builder.Property(e => e.Amenity)
             .HasColumnName("Amenity")
             .HasMaxLength(255)
             .HasConversion(
                 v => string.Join(',', v.Select(x => x.ToString())),
-                v => ParseStored<Amenity>(v));
+                v => ParseStored<Amenity>(v))
+            .Metadata.SetValueComparer(ListComparer<Amenity>());
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
             // Restaurant web address is unique
             builder.HasIndex(x => x.Slug).IsUnique();
         }
+
+        // Compares list values by their elements, so EF notices when a cuisine or amenity is added or removed
+        private static ValueComparer<IList<T>> ListComparer<T>() => new(
+            (a, b) => a.SequenceEqual(b),
+            v => v.Aggregate(0, (hash, x) => HashCode.Combine(hash, x.GetHashCode())),
+            v => v.ToList());
 
         // A stored value that is no longer a known enum name is skipped, so one bad value does not stop the restaurant loading
         private static List<T> ParseStored<T>(string stored) where T : struct, Enum =>

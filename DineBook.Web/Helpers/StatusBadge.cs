@@ -6,11 +6,11 @@ namespace DineBook.Web.Helpers
     {
         public static string For(object status) => status?.ToString() switch
         {
-            "Confirmed" or "Paid" or "Served" or "Completed" => "text-bg-success",
-            "Seated" => "text-bg-primary",
-            "Pending" or "PendingPayment" or "AwaitingManagerConfirmation" or "Placed" or "Unpaid" => "text-bg-warning",
-            "Cancelled" or "Failed" or "NoShow" => "text-bg-danger",
-            _ => "text-bg-light"
+            "Confirmed" or "Paid" or "Served" or "Completed" => "badge badge-success",
+            "Seated" => "badge badge-primary",
+            "Pending" or "PendingPayment" or "AwaitingManagerConfirmation" or "Placed" or "Unpaid" => "badge badge-warning",
+            "Cancelled" or "Failed" or "NoShow" => "badge badge-danger",
+            _ => "badge badge-light"
         };
     }
 }

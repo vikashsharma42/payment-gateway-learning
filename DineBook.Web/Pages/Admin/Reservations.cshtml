@@ -4,7 +4,7 @@
     ViewData["Title"] = "Admin · Reservations";
     ViewData["PageCss"] = "~/css/admin-dashboard.css";
     var statuses = System.Enum.GetValues<DineBook.Domain.Enums.ReservationStatus>();
-    var items = Model.Items;
+    var items = Model.Bookings.Items;
     int CountOf(DineBook.Domain.Enums.ReservationStatus s) => items.Count(r => r.Status == s);
 }
 
@@ -70,3 +70,5 @@
         </div>
     }
 </section>
+
+<partial name="_Pager" model="Model.Bookings" />

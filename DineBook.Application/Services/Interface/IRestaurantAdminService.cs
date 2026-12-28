@@ -1,10 +1,10 @@
-﻿using DineBook.Application.Paging;
+using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services.Interface
 {
@@ -21,6 +21,12 @@ namespace DineBook.Application.Services.Interface
 
         Task UpdateHoursAsync(long restaurantId, TimeOnly opensAt, TimeOnly closesAt, CancellationToken ct = default);
 
+        /// <summary>Saves the restaurant's own details. The payment keys are not changed here.</summary>
+        Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default);
+
+        /// <summary>Saves one location's name, phone, email and address.</summary>
+        Task UpdateLocationDetailsAsync(long restaurantId, long locationId, string name, string phone, string email, string street, string city, string state, string country, string zipCode, CancellationToken ct = default);
+
         /// <summary>Creates the restaurant and its first location (the address is stored on the location).</summary>
         Task<Restaurant> CreateRestaurantAsync(CreateRestaurantRequest request, CancellationToken ct = default);
 
@@ -32,20 +38,11 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Closes or reopens a location for staff. The last open location cannot be closed.</summary>
         Task SetLocationActiveAsync(long restaurantId, long locationId, bool active, CancellationToken ct = default);
 
+        /// <summary>Changes a staff member's first and last name. The email and restaurant are not changed here.</summary>
+        Task UpdateStaffAsync(long restaurantId, long userId, string firstName, string lastName, long locationId, CancellationToken ct = default);
+
         /// <summary>Makes a location the default one. The restaurant's web address opens its default location.</summary>
         Task SetDefaultLocationAsync(long restaurantId, long locationId, CancellationToken ct = default);
-
-        /// <summary>Saves the restaurant's own details (name, hours, owner, contact, cuisines, amenities, open flag, Cashfree account).</summary>
-        Task UpdateRestaurantAsync(long restaurantId, UpdateRestaurantRequest request, CancellationToken ct = default);
-
-        /// <summary>Saves the name, address and contact of one location.</summary>
-        Task UpdateLocationDetailsAsync(long restaurantId, long locationId, string name, string street, string city, string state, string country, string zipCode, string phone, string email, CancellationToken ct = default);
-
-        /// <summary>
-        /// Saves the restaurant's sandbox and production Cashfree keys and chooses which one takes payments.
-        /// A blank secret keeps the saved one. Secrets are encrypted before they are stored and are never returned.
-        /// </summary>
-        Task SetPaymentAccountAsync(long restaurantId, PaymentAccountRequest account, CancellationToken ct = default);
 
         Task<Table> AddTableAsync(long restaurantId, long locationId, string label, int capacity, CancellationToken ct = default);
 
@@ -63,8 +60,13 @@ namespace DineBook.Application.Services.Interface
         /// <summary>Changes how many guests a table seats. A standard table must keep one of its location's sizes.</summary>
         Task ChangeTableCapacityAsync(long restaurantId, long tableId, int capacity, CancellationToken ct = default);
 
+        // Label and seats in one save. Used by the staff table edit form. Private dining is changed by SetTablePrivateDiningAsync.
+        Task UpdateTableAsync(long restaurantId, long tableId, string label, int capacity, CancellationToken ct = default);
+
         /// <summary>Soft-deletes a table. Past bookings keep it; new bookings no longer use it.</summary>
         Task RemoveTableAsync(long restaurantId, long tableId, CancellationToken ct = default);
+
+        Task SetTableAvailabilityAsync(long restaurantId, long tableId, bool available, CancellationToken ct = default);
 
         /// <summary>The categories of one location's menu, by name.</summary>
         Task<IReadOnlyList<MenuCategory>> GetMenuCategoriesAsync(long restaurantId, long locationId, CancellationToken ct = default);
@@ -86,11 +88,46 @@ namespace DineBook.Application.Services.Interface
             long restaurantId, long locationId, string name, string description, string category, decimal price,
             CancellationToken ct = default);
 
+        /// <summary>Adds a dish to a category of one location. The category is required and must belong to that location.</summary>
+        Task<MenuItem> AddMenuItemToCategoryAsync(
+            long restaurantId, long locationId, long categoryId, string name, string description, decimal price,
+            CancellationToken ct = default);
+
         Task SetMenuItemAvailabilityAsync(long menuItemId, bool available, CancellationToken ct = default);
 
-        Task UpdateLocationContactAsync(long restaurantId, long locationId, string phone, string email, CancellationToken ct = default);
+        Task UpdateVariantAsync(long restaurantId, long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct = default);
 
-        Task ChangeLocationSlugAsync(long restaurantId, long locationId, string slug, CancellationToken ct = default);
+        Task UpdateModifierGroupAsync(long restaurantId, long locationId, long groupId, string name, int minSelect, int maxSelect, CancellationToken ct = default);
+
+        Task UpdateModifierOptionAsync(long restaurantId, long locationId, long optionId, string name, decimal price, CancellationToken ct = default);
+
+        Task UpdateAvailabilityWindowAsync(long restaurantId, long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct = default);
+
+        /// <summary>Adds a named menu (such as Lunch) to one location.</summary>
+        Task AddMenuAsync(long restaurantId, long locationId, string name, CancellationToken ct = default);
+
+        Task RenameMenuAsync(long restaurantId, long locationId, long menuId, string name, CancellationToken ct = default);
+
+        /// <summary>Adds a size (such as Half or Full) with its own price to a dish of this location.</summary>
+        Task AddVariantAsync(long restaurantId, long locationId, long menuItemId, string name, decimal price, CancellationToken ct = default);
+
+        /// <summary>Adds a choice (such as Toppings) to a dish of this location.</summary>
+        Task AddModifierGroupAsync(long restaurantId, long locationId, long menuItemId, string name, int minSelect, int maxSelect, CancellationToken ct = default);
+
+        /// <summary>Adds an option (such as Extra cheese) to a choice of this location.</summary>
+        Task AddModifierOptionAsync(long restaurantId, long locationId, long groupId, string name, decimal price, CancellationToken ct = default);
+
+        /// <summary>Adds a day and time window in which a dish of this location is served.</summary>
+        Task AddAvailabilityWindowAsync(long restaurantId, long locationId, long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct = default);
+
+        /// <summary>Menus, variants, modifier groups and options, and availability windows of one location (read only).</summary>
+        Task<MenuTables> GetMenuTablesAsync(long restaurantId, long locationId, CancellationToken ct = default);
+
+        /// <summary>Makes a category active or inactive.</summary>
+        Task SetMenuCategoryStatusAsync(long restaurantId, long categoryId, DineBook.Domain.Enums.Status status, CancellationToken ct = default);
+
+        /// <summary>Deletes a category. Refused while it still has dishes.</summary>
+        Task DeleteMenuCategoryAsync(long restaurantId, long categoryId, CancellationToken ct = default);
 
         Task SetOwnerNameAsync(long restaurantId, string ownerName, CancellationToken ct = default);
 
@@ -113,22 +150,20 @@ namespace DineBook.Application.Services.Interface
         string Country,
         string ZipCode,
         string Phone,
-        string Email = null,
-        string LocationEmail = null,
-        LocationBookingPolicy LocationPolicy = null,
-        string OwnerName = null,
-        string Description = null,
+        string Email,
+        string LocationEmail,
+        string OwnerName,
+        string TaxType,
         decimal? TaxPercent = null,
         decimal? SystemAccessFee = null,
+        LocationBookingPolicy LocationPolicy = null,
+        string Description = null,
         string LocationPhone = null,
-        string Slug = null,
-        string LocationSlug = null,
-        string TaxType = null,
         bool IsOpen = true,
-        System.Collections.Generic.IReadOnlyList<NewTableRequest> Tables = null,
-        System.Collections.Generic.IReadOnlyList<NewMenuDishRequest> Menu = null,
-        System.Collections.Generic.IReadOnlyList<string> Cuisines = null,
-        System.Collections.Generic.IReadOnlyList<string> Amenities = null,
+        IReadOnlyList<NewTableRequest> Tables = null,
+        IReadOnlyList<NewMenuDishRequest> Menu = null,
+        IReadOnlyList<string> Cuisines = null,
+        IReadOnlyList<string> Amenities = null,
         PaymentAccountRequest PaymentAccount = null);
 
     // Environment is the one that takes new payments: "sandbox" or "production"
@@ -144,6 +179,14 @@ namespace DineBook.Application.Services.Interface
 
     // A dish of the first location's menu. An empty category lists it under "Other".
     public sealed record NewMenuDishRequest(string Category, string Name, decimal Price, string Description);
+
+    // The menu tables of one location, read together for the admin Menu tabs
+    public sealed record MenuTables(
+        IReadOnlyList<Menu> Menus,
+        IReadOnlyList<MenuItemVariant> Variants,
+        IReadOnlyList<MenuModifierGroup> ModifierGroups,
+        IReadOnlyList<MenuModifierOption> ModifierOptions,
+        IReadOnlyList<MenuItemAvailability> Availability);
 
     public sealed record AddLocationRequest(
         string Name,

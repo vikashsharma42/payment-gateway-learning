@@ -36,19 +36,11 @@ namespace DineBook.Domain.Entities
             decimal systemAccessFee,
             IList<Cuisine> cuisines,
             IList<Amenity> amenities,
-            bool isOpen,
-            string sandboxEnvironment,
-            string sandboxAppId,
-            string sandboxSecretKeyEncrypted,
-            string productionEnvironment,
-            string productionAppId,
-            string productionSecretKeyEncrypted)
+            bool isOpen)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             UseSlug(RestaurantSlug.FromName(name.Trim()));
-            Update(name, opensAt, closesAt, ownerName, phone, description, email, taxType, taxPercent, systemAccessFee,
-                cuisines, amenities, isOpen, sandboxEnvironment, sandboxAppId, sandboxSecretKeyEncrypted,
-                productionEnvironment, productionAppId, productionSecretKeyEncrypted);
+            Update(name, opensAt, closesAt, ownerName, phone, description, email, taxType, taxPercent, systemAccessFee, cuisines, amenities, isOpen);
         }
 
         public string Name { get; private set; }
@@ -134,13 +126,7 @@ namespace DineBook.Domain.Entities
             decimal systemAccessFee,
             IList<Cuisine> cuisines,
             IList<Amenity> amenities,
-            bool isOpen,
-            string sandboxEnvironment,
-            string sandboxAppId,
-            string sandboxSecretKeyEncrypted,
-            string productionEnvironment,
-            string productionAppId,
-            string productionSecretKeyEncrypted)
+            bool isOpen)
         {
             DomainValidation<string>.Ensure(name).IsNotNullOrWhiteSpace().HasMaxLength(100);
             DomainValidation<bool>.Ensure(closesAt != opensAt).IsTrue("Opening and closing times cannot be the same.");
@@ -152,12 +138,6 @@ namespace DineBook.Domain.Entities
             DomainValidation<decimal>.Ensure(systemAccessFee).IsBetween(0m, MaxSystemAccessFee);
             DomainValidation<IList<Cuisine>>.Ensure(cuisines, nameof(cuisines)).IsNotNull();
             DomainValidation<IList<Amenity>>.Ensure(amenities, nameof(amenities)).IsNotNull();
-            DomainValidation<string>.Ensure(sandboxEnvironment).IsNotNullOrWhiteSpace().HasMaxLength(100);
-            DomainValidation<string>.Ensure(sandboxAppId).IsNotNullOrWhiteSpace().HasMaxLength(100);
-            DomainValidation<string>.Ensure(sandboxSecretKeyEncrypted).IsNotNullOrWhiteSpace().HasMaxLength(500);
-            DomainValidation<string>.Ensure(productionEnvironment).IsNotNullOrWhiteSpace().HasMaxLength(100);
-            DomainValidation<string>.Ensure(productionAppId).IsNotNullOrWhiteSpace().HasMaxLength(100);
-            DomainValidation<string>.Ensure(productionSecretKeyEncrypted).IsNotNullOrWhiteSpace().HasMaxLength(500);
 
             Name = name.Trim();
             OpensAt = opensAt;
@@ -172,6 +152,18 @@ namespace DineBook.Domain.Entities
             SystemAccessFee = decimal.Round(systemAccessFee, 2, MidpointRounding.AwayFromZero);
             Cuisine = cuisines;
             Amenity = amenities;
+        }
+
+        public void SetPaymentGatewaySecrets(string sandboxEnvironment, string sandboxSecretKeyEncrypted, string sandboxAppId, string productionEnvironment, string productionAppId, string productionSecretKeyEncrypted)
+        {
+
+            DomainValidation<string>.Ensure(sandboxEnvironment).IsNotNullOrWhiteSpace().HasMaxLength(100);
+            DomainValidation<string>.Ensure(sandboxAppId).IsNotNullOrWhiteSpace().HasMaxLength(100);
+            DomainValidation<string>.Ensure(sandboxSecretKeyEncrypted).IsNotNullOrWhiteSpace().HasMaxLength(500);
+            DomainValidation<string>.Ensure(productionEnvironment).IsNotNullOrWhiteSpace().HasMaxLength(100);
+            DomainValidation<string>.Ensure(productionAppId).IsNotNullOrWhiteSpace().HasMaxLength(100);
+            DomainValidation<string>.Ensure(productionSecretKeyEncrypted).IsNotNullOrWhiteSpace().HasMaxLength(500);
+
             SandboxEnvironment = sandboxEnvironment.Trim();
             SandboxAppId = sandboxAppId.Trim();
             SandboxSecretKeyEncrypted = sandboxSecretKeyEncrypted.Trim();
@@ -188,7 +180,8 @@ namespace DineBook.Domain.Entities
             ClosesAt = closesAt;
         }
 
-        private void UseSlug(string slug)
+        // The web address is generated from the name; the application makes it unique across restaurants
+        public void UseSlug(string slug)
         {
             DomainValidation<bool>.Ensure(RestaurantSlug.IsValid(slug)).IsTrue("The restaurant URL is not valid.");
 
@@ -235,6 +228,13 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<Orders>.Ensure(order).IsNotNull();
             _orders.Add(order);
+        }
+
+        // Sets the restaurant of a login. The login must not already belong to one.
+        public void AddUser(ApplicationUser user)
+        {
+            DomainValidation<ApplicationUser>.Ensure(user).IsNotNull();
+            user.AssignRestaurant(Id);
         }
 
         public void AddReservation(Reservation reservation)

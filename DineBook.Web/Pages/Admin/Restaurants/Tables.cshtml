@@ -1,0 +1,176 @@
+@page "{id:long}"
+@model TablesModel
+@using DineBook.Domain.Enums
+@{
+    ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Tables";
+    ViewData["PageCss"] = "~/css/admin-forms.css";
+    ViewData["RestaurantId"] = Model.Restaurant.Id;
+    ViewData["ActiveTab"] = "tables";
+    var restaurant = Model.Restaurant;
+    var location = Model.Location;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Index">Restaurants</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id">@restaurant.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Tables</li>
+    </ol>
+</nav>
+
+<h1 class="h2 mb-1">@restaurant.Name</h1>
+<p class="text-muted mb-3">Tables guests can book, by location.</p>
+
+<partial name="_RestaurantTabs" />
+
+@if (location is null)
+{
+    <div class="card shadow-sm af-card">
+        <div class="card-body text-center text-muted py-4">
+            This restaurant has no location yet. <a asp-page="/Admin/Restaurants/Locations" asp-route-id="@restaurant.Id">Add a location</a> first.
+        </div>
+    </div>
+}
+else
+{
+    <ul class="nav nav-pills mb-3 flex-wrap">
+        @foreach (var item in restaurant.Locations.OrderBy(l => l.Id))
+        {
+            <li class="nav-item">
+                <a class="nav-link @(item.Id == location.Id ? "active" : "")" aria-current="@(item.Id == location.Id ? "page" : null)"
+                   asp-page="/Admin/Restaurants/Tables" asp-route-id="@restaurant.Id" asp-route-locationId="@item.Id">@item.Name@(item.IsDefault ? " (default)" : "")</a>
+            </li>
+        }
+    </ul>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 mb-0">Tables at @location.Name</h2>
+        <button type="button" class="btn btn-brand" data-toggle="modal" data-target="#addTableModal">
+            <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add table
+        </button>
+    </div>
+
+    <div class="card shadow-sm af-card mb-4">
+        <div class="table-responsive">
+            <table data-paginate="10" class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Table</th>
+                        <th scope="col" class="text-center">Seats</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var table in location.Tables.OrderBy(t => t.Label))
+                    {
+                        <tr>
+                            <td>@table.Label</td>
+                            <td class="text-center">@table.Capacity</td>
+                            <td>@(table.IsPrivateDining ? "Private dining" : "Standard")</td>
+                            <td>
+                                <form method="post" asp-page-handler="ToggleAvailability" asp-route-id="@restaurant.Id" data-submit-once>
+                                    <input type="hidden" name="locationId" value="@location.Id" />
+                                    <input type="hidden" name="tableId" value="@table.Id" />
+                                    <input type="hidden" name="available" value="@(table.Status == TableStatus.OutOfService ? "true" : "false")" />
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="table-@table.Id"
+                                               checked="@(table.Status != TableStatus.OutOfService)" data-auto-submit
+                                               aria-label="In service for table @table.Label" />
+                                        <label class="form-check-label small" for="table-@table.Id">@(table.Status switch { TableStatus.Available => "Available", TableStatus.Occupied => "Occupied", _ => "Out of service" })</label>
+                                    </div>
+                                </form>
+                            </td>
+                            <td class="text-right">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editTable-@table.Id">
+                                    <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!location.Tables.Any())
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-4">No tables at @location.Name yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @foreach (var table in location.Tables.OrderBy(t => t.Label))
+    {
+        <div class="modal fade" id="editTable-@table.Id" tabindex="-1" aria-labelledby="editTableTitle-@table.Id" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" asp-page-handler="EditTable" asp-route-id="@restaurant.Id" data-submit-once>
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" id="editTableTitle-@table.Id">Edit table @table.Label</h2>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="locationId" value="@location.Id" />
+                            <input type="hidden" name="tableId" value="@table.Id" />
+                            <div class="mb-3">
+                                <label class="form-label" for="edit-label-@table.Id">Table label</label>
+                                <input id="edit-label-@table.Id" name="label" class="form-control" value="@table.Label" maxlength="20" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="edit-capacity-@table.Id">Seats</label>
+                                <input id="edit-capacity-@table.Id" name="capacity" type="number" min="1" max="40" class="form-control" value="@table.Capacity" required />
+                            </div>
+                            <div class="form-check">
+                                <input id="edit-private-@table.Id" name="isPrivateDining" value="true" type="checkbox" class="form-check-input" checked="@table.IsPrivateDining" />
+                                <label class="form-check-label" for="edit-private-@table.Id">Private dining room</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="modal fade" id="addTableModal" tabindex="-1" aria-labelledby="addTableTitle" aria-hidden="true"
+         data-open-on-load="@(ViewContext.ModelState.IsValid ? null : "true")">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-page-handler="Add" asp-route-id="@restaurant.Id" data-submit-once>
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="addTableTitle">Add a table to @location.Name</h2>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                        <input type="hidden" asp-for="Input.LocationId" />
+                        <div class="mb-3">
+                            <label asp-for="Input.Label" class="form-label">Table label</label>
+                            <input asp-for="Input.Label" class="form-control" placeholder="e.g. T5" maxlength="20" required />
+                            <span asp-validation-for="Input.Label" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Input.Capacity" class="form-label">Seats</label>
+                            <input asp-for="Input.Capacity" type="number" min="1" max="40" class="form-control" required />
+                            <span asp-validation-for="Input.Capacity" class="text-danger small"></span>
+                        </div>
+                        <div class="form-check">
+                            <input asp-for="Input.IsPrivateDining" class="form-check-input" />
+                            <label asp-for="Input.IsPrivateDining" class="form-check-label">Private dining room</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                        <button class="btn btn-brand"><i class="fa-solid fa-floppy-disk mr-2" aria-hidden="true"></i>Save table</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/auto-submit.js" asp-append-version="true"></script>
+}

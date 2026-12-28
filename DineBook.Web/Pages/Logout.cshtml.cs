@@ -56,10 +56,6 @@ namespace DineBook.Web.Pages
                 case UserRole.Admin:
                     CancelPage = "/Admin/Dashboard";
                     break;
-                case UserRole.Staff:
-                case UserRole.Manager:
-                    CancelPage = "/Staff/Dashboard";
-                    break;
             }
         }
 
@@ -72,8 +68,8 @@ namespace DineBook.Web.Pages
 
             await _authentication.LogoutAsync(ct);
 
-            // The chosen staff location belongs to the session that is ending
-            Response.Cookies.Delete(Staff.IndexModel.LocationCookie);
+            // Clears the location cookie older builds set for staff. Staff now work at their assigned location only.
+            Response.Cookies.Delete("DineBook.Location");
 
             ToastSuccess("You have signed out.");
 
@@ -84,9 +80,9 @@ namespace DineBook.Web.Pages
             // Staff and managers sign in at their restaurant's default location, administrators at /admin/login
             if (!wasAdmin && restaurant is not null)
             {
-                var location = restaurant.DefaultLocation is { IsActive: true } d
+                var location = restaurant.DefaultLocation is { Status: DineBook.Domain.Enums.Status.Active } d
                     ? d
-                    : restaurant.Locations.Where(l => l.IsActive).FirstOrDefault();
+                    : restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault();
 
                 if (location is not null)
                     return RedirectToPage("/Restaurants/LocationLogin", new { slug = restaurant.Slug, locationSlug = location.Slug });

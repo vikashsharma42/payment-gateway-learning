@@ -120,7 +120,7 @@
   }
 
 
-  // On window in the capture phase: runs before HTMX, the confirm dialog and the double-submit guard
+  // On window in the capture phase: runs before the confirm dialog and the double-submit guard
   window.addEventListener("submit", function (event) {
     var form = event.target;
     if (!isPostForm(form) || (event.submitter && event.submitter.formNoValidate)) return;
@@ -152,7 +152,4 @@
   };
 
   prepare();
-  document.addEventListener("htmx:load", prepare);
-  document.addEventListener("htmx:afterSettle", prepare);
-  document.addEventListener("htmx:historyRestore", prepare);
 })();

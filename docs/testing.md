@@ -25,6 +25,8 @@ Scripts are in `DineBook.Infrastructure/Database/DB-Schema/`:
 1. Create an empty database named `DineBook` yourself (`CREATE DATABASE DineBook;`). `database-creation.sql` is fully commented out.
 2. Run `ddd-domain-migration.sql`. It creates all tables and refuses to run if any of them exist.
 
+There are no ALTER scripts. When the schema changes, drop the development database (`drop-schema.sql`) and run `ddd-domain-migration.sql` again.
+
 The database is created new, so there are no migration scripts for older databases (removed by the owner). `drop-schema.sql` removes every table (development only). The project does not use EF migrations.
 In the Development environment, `DiningSeeder` adds sample restaurants at startup.
 
@@ -131,7 +133,7 @@ Not run: the agent that wrote this change had no .NET SDK. Run after your build.
 | 2   | Sign in at `/Admin/Login`, then open `/`                                                                                                              | 302 to `/Admin/Dashboard`                                                                                                                         |
 | 3   | Signed out, open `/Admin/Dashboard`                                                                                                                   | Still sent to `/Admin/Login` (policy `AdminOnly` unchanged)                                                                                       |
 | 4   | Signed in as a customer, open `/`                                                                                                                     | 302 to that customer's own restaurant (`/{slug}`, then its default location)                                                                      |
-| 5   | Signed in as staff or a manager, open `/`                                                                                                             | 302 to `/Staff/Dashboard`                                                                                                                         |
+| 5   | Signed in as staff or a manager, open `/`                                                                                                             | 302 to `/{restaurant}/{location}`                                                                                                                         |
 | 6   | Open `/{slug}` and `/{slug}/{locationSlug}`                                                                                                           | Restaurant redirects to a location; the location page loads                                                                                       |
 | 7   | Open `/nope`, `/nope/{locationSlug}`, `/nope/{locationSlug}/menu`, `/nope/{locationSlug}/book`, `/nope/{locationSlug}/login`, `/nope/Registration`    | Each: status 404, page "We couldn't find a restaurant at this address", no header links                                                           |
 | 8   | Open `/{slug}/nope`, `/{slug}/nope/menu`, `/{slug}/nope/book`, `/{slug}/nope/login`                                                                   | Each: status 404, page "We couldn't find that location at {restaurant name}" with a button to the restaurant. Not the restaurant page from step 7 |
@@ -149,6 +151,9 @@ Not run: the agent that wrote this change had no .NET SDK. Run after your build.
 4. Open `/Admin/Restaurants`: open and closed restaurants are listed. Search, each sortable header, the pager, Add restaurant, Details and Edit work.
 5. On Edit, save production keys and switch to Production: the saved sandbox keys remain. Switch back without retyping secrets.
 6. Pay in sandbox, switch the restaurant to Production, then open My dining: the sandbox payment is still confirmed (`Payment.GatewayEnvironment` is `sandbox`).
+7. Open `/Admin/Restaurants/Details/{id}`: there is no "Payment gateway (Cashfree)" section; the other sections are unchanged.
+8. Open `/Admin/Restaurants/Locations/{id}`: no Tables column; Open and Closed show as green and red pills; the "Add location" button is above the table. Add a location: it saves and appears in the list.
+9. Open `/Admin/Restaurants/Customers/{id}` (and `/Admin/Customers`): each row shows a power icon (Activate) or power-off icon (Deactivate) with a tooltip. Click one: the toast shows, the status pill changes, and the page stays on the same page number of the list. Repeat on page 2 of a long list.
 
 ## New restaurant wizard layout (manual, not run)
 
@@ -182,8 +187,8 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 | Register and sign in          | `/{slug}/Registration`, then `/{slug}/{locationSlug}/login`                                                                                                                                                                                                                                                                                                                       | Customer lands on the location                                                                                                                                                                                                                            |
 | Admin sign-in                 | `/admin/login`                                                                                                                                                                                                                                                                                                                                                                    | Admin enters; a customer is refused                                                                                                                                                                                                                       |
 | Booking                       | `/{slug}/{locationSlug}/book`: date, guests, time                                                                                                                                                                                                                                                                                                                                 | Booking code, then deposit page                                                                                                                                                                                                                           |
-| Family party                  | Book 10 guests on a day with a free private room (mark a 20-seat table as a private room on `/Manager/Tables` first) | Booking is Confirmed at once; no manager message; `/Manager/Reservations` shows a "Family party" badge |
-| Booking settings per location | `/Manager/Tables` at Location A: online 9, family from 10, largest 40, private rooms 20-40, sizes `2, 3, 4, 6, 8, 10`. At Location B: online 9, family from 12, largest 30, private rooms 20-30, sizes `2, 3, 5, 8`. Save each. Then try 25 guests at B | At A, seats 3 and 8 are accepted. At B, seats 3 is accepted and a 9-guest party is Standard. Saving a size that strands an existing table is refused |
+| Family party                  | Book 10 guests on a day with a free private room (mark a 20-seat table as a private room on `/{restaurant-slug}/{location-slug}/manage/tables` first) | Booking is Confirmed at once; no manager message; `/{restaurant-slug}/{location-slug}/bookings` shows a "Family party" badge |
+| Booking settings per location | `/{restaurant-slug}/{location-slug}/manage/tables` at Location A: online 9, family from 10, largest 40, private rooms 20-40, sizes `2, 3, 4, 6, 8, 10`. At Location B: online 9, family from 12, largest 30, private rooms 20-30, sizes `2, 3, 5, 8`. Save each. Then try 25 guests at B | At A, seats 3 and 8 are accepted. At B, seats 3 is accepted and a 9-guest party is Standard. Saving a size that strands an existing table is refused |
 | Upgrade script                | Run `DB-Schema/upgrade-party-sizes.sql` once on a copy of an existing database | Preflight passes or stops with a message and no change. After the run: `LocationSetting` shows 9 and 10 (largest party unchanged), each location has 3, 8 and 10 seat rows, Standard deposit band ends at 9. Re-running changes nothing |
 | Overlap                       | Book the same time twice                                                                                                                                                                                                                                                                                                                                                          | Second is refused                                                                                                                                                                                                                                         |
 | Deposit                       | Pay with the test card                                                                                                                                                                                                                                                                                                                                                            | Result page shows paid; the booking becomes Confirmed and the confirmation email is sent                                                                                                                                                                  |
@@ -198,8 +203,8 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 | Admin dashboard               | Sign in as an admin, open `/Admin/Dashboard`                                                                                                                                                                                                                                                                                                                                      | Counts (restaurants, active, users, customers, bookings today, placed orders) match the database; each recent list shows up to 10 rows, newest first                                                                                                      |
 | Admin user search             | Admin Users page: type two or more letters, then pick a result                                                                                                                                                                                                                                                                                                                    | Three grey placeholder rows show while loading, then the results; with the server failing, the panel shows "Suggestions are unavailable right now." and no rows; a newer search ignores an older reply                                                    |
 | Ownership                     | Open another customer's booking or checkout address                                                                                                                                                                                                                                                                                                                               | Not found                                                                                                                                                                                                                                                 |
-| Staff                         | `/Staff`: choose location, seat, serve, complete                                                                                                                                                                                                                                                                                                                                  | Statuses change                                                                                                                                                                                                                                           |
-| Manager                       | `/Manager/Menu`, `/Manager/Tables`, `/Manager/Locations`                                                                                                                                                                                                                                                                                                                          | Changes apply to that restaurant only                                                                                                                                                                                                                     |
+| Staff                         | `/{restaurant-slug}/{location-slug}/bookings`: seat, serve, complete                                                                                                                                                                                                                                                                                                                                  | Statuses change                                                                                                                                                                                                                                           |
+| Manager                       | `/{restaurant-slug}/{location-slug}/manage/menu`, `/{restaurant-slug}/{location-slug}/manage/tables`                                                                                                                                                                                                                                                                                                                          | Changes apply to that restaurant only                                                                                                                                                                                                                     |
 | Admin refund                  | `/Admin/Payments`, Refund                                                                                                                                                                                                                                                                                                                                                         | Payment becomes refunded                                                                                                                                                                                                                                  |
 | Brute force                   | 5 wrong passwords for one account                                                                                                                                                                                                                                                                                                                                                 | Account paused for 15 minutes                                                                                                                                                                                                                             |
 | My dining bills               | Sign in as a customer with two or more bookings (some with food orders, one with a paid deposit), open `/Customer/Reservations`                                                                                                                                                                                                                                                   | Every booking shows the same advance, paid, remaining and due amounts as before the 2026-12-05 change                                                                                                                                                     |
@@ -211,7 +216,7 @@ Test card (Cashfree sandbox): `4111 1111 1111 1111`, any future expiry, CVV `123
 
 Sign in as a customer and open a restaurant. Each step should pass; note any failure.
 
-1. Click Home, My dining, Profile and a restaurant card. The content changes, the header stays, the address bar updates, and the Network panel shows an XHR request with an `HX-Request` header (no full reload).
+1. Click Home, My dining, Profile and a restaurant card. Each link loads a full page. The address bar updates, and the Network panel shows a document request for each page.
 2. Browser Back and Forward return to the previous pages. Scroll position is restored.
 3. The browser console shows no Content-Security-Policy violation.
 4. Start a deposit booking. The Deposit page loads as a full page and the Cashfree SDK loads. Pay with the Cashfree test card.
@@ -239,13 +244,13 @@ Sign in as a customer and open a restaurant. Each step should pass; note any fai
 
 Sign in as Admin. Each step should pass; note any failure.
 
-1. Click the sidebar links (Dashboard, Restaurants, Users, Payments, Monitoring, Performance). The content and the active sidebar link change, the address bar updates, and the Network panel shows an XHR request with `HX-Request` (no full reload).
+1. Click the sidebar links (Dashboard, Restaurants, Users, Payments, Monitoring, Performance). The page and the active sidebar link change, the address bar updates, and each click loads a full page.
 2. Back and Forward return to the previous Admin pages, with the right sidebar state.
 3. Open a refund on Payments (the confirmation dialog), confirm it. The dialog closes and the result toast appears once after the page changes.
 4. Open the Users page and its create-user dialog. Create a user; the page refreshes and the dialog closes.
 5. Open the mobile sidebar on a narrow window, then click a link. The sidebar closes.
 6. Sign out from the sidebar. The page changes to the public sign-in page as a full load.
-7. Manager and Staff sign-in and workspace pages look and behave as before (full loads, no HTMX requests).
+7. Manager and Staff sign-in and workspace pages look and behave as before (every link is a full page load).
 8. `/Admin/Login` still loads as a full page and signs in correctly.
 9. The console shows no Content-Security-Policy violation on Admin pages.
 
@@ -253,7 +258,7 @@ Sign in as Admin. Each step should pass; note any failure.
 
 Sign in as Manager, then as Staff. Each step should pass; note any failure.
 
-1. Click the sidebar links (Dashboard, Reservations, Orders, Menu, Tables, Locations, Restaurant). The content and the active sidebar link change, the address bar updates, and the Network panel shows XHR requests with `HX-Request` (no full reload).
+1. Click the sidebar links (Dashboard, Reservations, Orders, Menu, Tables, Locations, Restaurant). The page and the active sidebar link change, the address bar updates, and each click loads a full page.
 2. Back and Forward return to the previous pages with the right sidebar state.
 3. As Staff, open Orders and Reservations, and try a manager-only page by typing its address. The server still refuses it; the refusal loads in full.
 4. Change an order or reservation status. The result toast appears once after the page updates.
@@ -316,12 +321,12 @@ Run on your local dev machine after running `DB-Schema/upgrade-party-sizes.sql` 
 | Group, 5 guests: 6-seat table | Book 5 guests | Label "Group". The 6-seat table is held |
 | Group, 7 guests: 8-seat table | Book 7 guests | Label "Group". The 8-seat table is held |
 | Group, 9 guests: 10-seat table | Book 9 guests (still Standard) | Label "Group". The 10-seat table is held. `GetAvailableSlotsAsync` for 9 guests lists only times with a 10-seat table free |
-| Family, 10 guests, room free: confirmed now | Mark a 20-seat table as a private room on `/Manager/Tables`. Book 10 guests | Label "Family". Booking is Confirmed at once. No "awaiting" message |
+| Family, 10 guests, room free: confirmed now | Mark a 20-seat table as a private room on `/{restaurant-slug}/{location-slug}/manage/tables`. Book 10 guests | Label "Family". Booking is Confirmed at once. No "awaiting" message |
 | Family, 10 guests, room busy: refused, nothing held | Book 10 guests at a time when the only private room is held. Then book 10 guests again at the same time, or a second family booking after the first | Second booking refused with "no private dining room is free". No new reservation row. The first booking keeps its room |
 | Family never uses a shared table | With the private room busy, keep a 12-seat shared table free. Book 10 guests | Refused. The 12-seat table is not held. `GetAvailableSlotsAsync` for 10 guests shows no time for that slot |
 | Family slots appear only when a room is free | `GetAvailableSlotsAsync` for 10 guests on a day, with and without a free private room | Times appear only while a private room is free |
-| Deposit for Standard and Family, fixed on the booking | Set a deposit rule for Standard and for FamilyParty on `/Manager/Tables`. Book one of each. Then change the rule and check the booking | Each booking shows its deposit on the booking page. After the rule changes, `Reservation.DepositAmount` and `CancellationCharge` on the existing bookings are unchanged. The Family rule must exist first, see the changelog |
-| Existing AwaitingManagerConfirmation rows | Use a row that already has status `AwaitingManagerConfirmation` (created before this change, or insert one on a copy). Open `/Manager/Reservations`, then Confirm it. Make another and Cancel it as the customer | The row loads on both pages. Confirm makes it Confirmed. Customer cancel makes it Cancelled. Neither creates a new booking |
+| Deposit for Standard and Family, fixed on the booking | Set a deposit rule for Standard and for FamilyParty on `/{restaurant-slug}/{location-slug}/manage/tables`. Book one of each. Then change the rule and check the booking | Each booking shows its deposit on the booking page. After the rule changes, `Reservation.DepositAmount` and `CancellationCharge` on the existing bookings are unchanged. The Family rule must exist first, see the changelog |
+| Existing AwaitingManagerConfirmation rows | Use a row that already has status `AwaitingManagerConfirmation` (created before this change, or insert one on a copy). Open `/{restaurant-slug}/{location-slug}/bookings`, then Confirm it. Make another and Cancel it as the customer | The row loads on both pages. Confirm makes it Confirmed. Customer cancel makes it Cancelled. Neither creates a new booking |
 
 The deposit formula is the existing one (base amount x advance %). The booking page also shows the deposit per guest; check it on a Family booking.
 
@@ -346,7 +351,7 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 7. Existing database: run `restaurant-features-upgrade.sql` once after a backup, then run it again and check it reports no error (idempotent).
 8. New restaurant: leave the Cashfree secret key empty and save; the message is shown and the secret is not in the page. Enter a key, save, and open the restaurant's Manage page: it shows "Configured" with the app id and environment, and no secret.
 9. Existing database: run `restaurant-payment-account-upgrade.sql`, then enter each restaurant's account on Manage, then run `restaurant-payment-account-notnull.sql`. Run that script while one restaurant has no account and check it stops with the message and changes nothing.
-10. Manager login: Details (sidebar) shows the restaurant and only the assigned location, read only, with no payment key or account id anywhere on the page. No Charges link is shown and /Manager/Restaurant is not found.
+10. Manager login: Details (sidebar) shows the restaurant and only the assigned location, read only, with no payment key or account id anywhere on the page. No Charges link is shown and the old `/Manager/Restaurant` address is not found.
 11. Admin login: Admin > Restaurants > Manage shows the Restaurant details form; saving it changes the phone and description on the restaurant.
 12. Sandbox payment for a restaurant: enter its Cashfree sandbox account on Manage, book a table with a deposit, pay in the Cashfree sandbox page, and check the booking is confirmed. Check the Pay button opens the sandbox SDK mode.
 13. A second restaurant with a different account: pay a deposit there and check the payment uses that restaurant's account (the order appears under its Cashfree account).
@@ -380,3 +385,58 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 1. With a paid deposit, add dishes: Booking deposit and To pay now show, and To pay now equals the amount on Cashfree.
 2. Order a second time after the deposit is used up: the note says no unused amount is left.
 3. With an order total below the deposit, To pay now is ₹0.00.
+
+## Restaurant details tab bar (manual, not run)
+
+1. Sign in as an administrator and open Admin > Restaurants > Details for a restaurant.
+2. At a desktop width, the six tabs (Details, Locations, Tables, Customers, Staff, Menu) sit on one line with the active tab underlined in terracotta.
+3. At a phone width (under 576px), the tab bar does not wrap; swipe it sideways to reach Menu. The hero is shorter and the restaurant name is smaller.
+4. Open each tab from the bar. Each page still opens with the tab bar as before.
+
+## Admin login hint and message (manual, not run)
+
+1. Open `/admin/login`: under "Administrator sign in" the line about restaurant staff and managers shows.
+2. Enter a staff or manager email with the correct password: the toast reads "The email or password is incorrect." and no "administrator account" wording appears.
+3. Enter an administrator email with the correct password: sign-in succeeds and opens the admin dashboard.
+
+## Manager location limits (manual, not run)
+
+1. Sign in as a manager assigned to location A, with a second location B in the same restaurant.
+2. On Menu and Tables for location A: add a dish or table, rename a table, change seats, and mark a table private. Each succeeds.
+3. Using a form for location B (for example a copied `locationId` or `tableId` from location B), try the same changes: a toast says the change is only for the assigned location, and nothing changes.
+4. Booking settings for location B are refused the same way.
+
+## Staff and manager sign-out (manual, not run)
+
+1. Sign in as a staff member, then as a manager, at the restaurant's location login.
+2. In the sidebar, under Account, click Logout. The confirm dialog appears; choose Log out.
+3. Expected: a "You have signed out." toast, then the restaurant's location sign-in page. Opening the staff dashboard address again shows the sign-in page.
+4. The icon at the bottom of the sidebar also signs out.
+
+
+## Dashboard (staff and manager), added 2026-12-23
+
+Not run: no build and no browser check were made for this change.
+
+| #   | Step | Expected |
+|-----|------|----------|
+| D1  | Sign in as a staff member at their restaurant's sign-in page | Lands on `/{restaurant-slug}/{location-slug}` with the restaurant and location name in the header |
+| D2  | Sign in as a manager | Same address as D1; the dashboard shows the dish count and the Tables and Menu links |
+| D3  | Open `/{restaurant-slug}/{other-slug}` for a location the account is not assigned to | Redirect to the account's own dashboard address; no other location's figures are shown |
+| D4  | Open the old `/{restaurant-slug}/{location-slug}/dashboard` address | Same dashboard as D1 |
+| D5  | Customer account opens `/{restaurant-slug}/{location-slug}` | Shows the public location page, not the dashboard |
+| D6  | Sidebar Dashboard link, staff and manager | Opens the dashboard (through the redirect) |
+| D7  | Account with no restaurant | Page shows "You are not assigned to a restaurant yet." |
+
+## Bootstrap 4 theme and popups (manual, not yet run)
+
+| #   | Step | Expected |
+| --- | ---- | -------- |
+| T1  | Open a staff menu page (Menu, Categories, Dishes) and click Add | The form opens in a popup over the page, with the sidebar behind the backdrop |
+| T2  | Save an Add or an Edit with a missing field | The error shows inside the popup; the popup stays open |
+| T3  | Save a valid Add and an Edit | A toast shows the success message; the popup closes; the list refreshes |
+| T4  | Open the Tables page and add a table | Same popup behaviour as T1 to T3 |
+| T5  | Narrow the window below the large breakpoint and click Menu | The navigation opens as a full-height popup; links work and the popup closes after a link is chosen |
+| T6  | Look at buttons, badges, switches, form fields and the subheader on each shell, including the Staff pages (Metronic) | Colours and spacing are reviewed; the terracotta brand colour is used for primary buttons, links and the Staff subheader (Metronic theme bundle) |
+| T7  | Open the Dishes list from another staff page | The table is filled, with no CSP or console error |
+| T8  | Open a page with a confirm dialog (Logout or delete) | The confirm popup opens and closes |

@@ -1,3 +1,4 @@
+using DineBook.Common.DataTables.Implementation;
 using DineBook.Application.Configuration;
 using DineBook.Application.DependencyInjection;
 using DineBook.Application.Security;
@@ -53,6 +54,9 @@ namespace DineBook.Web
             services.AddHostedService<SecurityLogCleanupService>();
             services.AddHostedService<RefundRetryService>();
             services.AddHostedService<PaymentReconcileService>();
+            services.AddHostedService<ReservationHoldExpiryService>();
+            services.AddDataTables();
+
             services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
@@ -64,11 +68,14 @@ namespace DineBook.Web
                 // Each dashboard is limited to its own role. Restaurant scope is checked on each page.
                 options.Conventions.AuthorizeFolder("/Customer", "CustomerOnly");
                 options.Conventions.AuthorizeFolder("/Staff", "StaffArea");
-                options.Conventions.AuthorizeFolder("/Manager", "ManagerOnly");
+
+                // Staff and managers: /{restaurant}/{location} is the dashboard; the old dashboard address still works
+                options.Conventions.AddPageRoute("/Dashboard", "{slug}/{locationSlug}/dashboard");
             }).AddMvcOptions(options =>
             {
                 // Convert unhandled DomainException on POST into a toast and redirect.
                 options.Filters.Add<DomainErrorPageFilter>();
+                options.Filters.Add<AjaxModelValidationFilter>();
             });
 
             // ProblemDetails for JSON requests, and the one place where unhandled exceptions are logged (see GlobalExceptionHandler)
@@ -107,7 +114,7 @@ namespace DineBook.Web
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                options.HeaderName = "X-CSRF-TOKEN";
+                options.HeaderName = "RequestVerificationToken";
             });
 
             // Cookie Authentication for Razor Pages
@@ -151,14 +158,15 @@ namespace DineBook.Web
                         var current = long.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId)
                             ? await db.ApplicationUsers.AsNoTracking()
                                 .Where(u => u.Id == userId)
-                                .Select(u => new { u.IsActive, u.Role, u.RestaurantId })
+                                .Select(u => new { IsActive = u.Status == DineBook.Domain.Enums.Status.Active, Role = u.Roles.Select(r => r.Role).FirstOrDefault(), u.RestaurantId, LocationId = u.Roles.Select(r => r.LocationId).FirstOrDefault() })
                                 .FirstOrDefaultAsync(context.HttpContext.RequestAborted)
                             : null;
 
                         var stillValid = current is not null
                             && current.IsActive
                             && principal.FindFirstValue(ClaimTypes.Role) == current.Role.ToString()
-                            && principal.FindFirstValue(UserClaimsFactory.RestaurantIdClaim) == current.RestaurantId?.ToString(CultureInfo.InvariantCulture);
+                            && principal.FindFirstValue(UserClaimsFactory.RestaurantIdClaim) == current.RestaurantId?.ToString(CultureInfo.InvariantCulture)
+                            && principal.FindFirstValue(UserClaimsFactory.LocationIdClaim) == current.LocationId?.ToString(CultureInfo.InvariantCulture);
 
                         if (!stillValid)
                         {
@@ -176,7 +184,6 @@ namespace DineBook.Web
 
                 // Staff work the floor and managers can do the same, so both may open the staff pages
                 options.AddPolicy("StaffArea", policy => policy.RequireRole(nameof(UserRole.Staff), nameof(UserRole.Manager)));
-                options.AddPolicy("ManagerOnly", policy => policy.RequireRole(nameof(UserRole.Manager)));
             });
 
             // Rate limits. Only POST requests are counted; reads are never limited.
@@ -446,6 +453,9 @@ namespace DineBook.Web
                     ?? new SeedCashfreeKeys("SAMPLE-APP-ID", protector.Protect("sample-secret-replace-me"));
 
                 await DiningSeeder.SeedAsync(db, sandbox, production);
+
+                // Sample menus go on the sample locations, so this runs after them (development only)
+                await scope.ServiceProvider.GetRequiredService<AdminAccountSeeder>().SeedSampleMenusAsync();
             }
         }
 

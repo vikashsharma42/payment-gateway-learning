@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Configuration;
+using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
@@ -151,7 +151,8 @@ namespace DineBook.Application.Services
                     throw new DomainException("An order can have at most 30 different items.");
 
                 var orderItem = new OrderItem(request.Quantity);
-                orderItem.UpdatePrice(item.Price);
+                // The dish is copied as it is now; later menu changes do not change this line
+                orderItem.TakeSnapshot(item, null, Array.Empty<MenuModifierOption>(), now, null);
                 item.AddOrderItem(orderItem);
                 order.AddOrderItem(orderItem);
             }

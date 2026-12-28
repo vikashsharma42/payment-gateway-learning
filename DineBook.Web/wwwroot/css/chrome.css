@@ -129,7 +129,7 @@ nav[aria-label="Pages"] { animation: chrome-rise 0.35s ease both; }
 
 /* ==========================================================================
    Admin sidebar (body.admin-shell): fixed height on a desktop with its own scroll,
-   and a button to hide it and show it again (sidebar-toggle.js). Phones keep the offcanvas menu.
+   and a button to hide it and show it again (sidebar-toggle.js). Phones keep the popup menu.
    ========================================================================== */
 .sidebar-collapse {
   flex: 0 0 28px;
@@ -151,12 +151,12 @@ nav[aria-label="Pages"] { animation: chrome-rise 0.35s ease both; }
   background: rgba(255, 255, 255, 0.08);
 }
 
-body.admin-shell .sidebar-open {
+:is(body.admin-shell, body.ops-shell) .sidebar-open {
   display: none;
 }
 
 @media (min-width: 992px) {
-  body.admin-shell .app-sidebar {
+  :is(body.admin-shell, body.ops-shell) .app-sidebar {
     position: sticky !important;
     top: 0;
     align-self: flex-start;
@@ -165,50 +165,50 @@ body.admin-shell .sidebar-open {
     transition: width 0.2s ease, flex-basis 0.2s ease;
   }
 
-  body.admin-shell .sidebar-panel {
+  :is(body.admin-shell, body.ops-shell) .sidebar-panel {
     height: 100%;
     min-height: 0;
   }
 
-  body.admin-shell .sidebar-brand,
-  body.admin-shell .sidebar-user {
+  :is(body.admin-shell, body.ops-shell) .sidebar-brand,
+  :is(body.admin-shell, body.ops-shell) .sidebar-user {
     flex: 0 0 auto;
   }
 
-  body.admin-shell .sidebar-scroll {
+  :is(body.admin-shell, body.ops-shell) .sidebar-scroll {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
   /* Icon-only rail: the sidebar stays as a narrow strip with the icons, as in the reference design */
-  body.admin-shell.sidebar-collapsed .app-sidebar {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .app-sidebar {
     flex: 0 0 76px;
     width: 76px;
   }
 
-  body.admin-shell.sidebar-collapsed .side-label,
-  body.admin-shell.sidebar-collapsed .nav-group-label,
-  body.admin-shell.sidebar-collapsed .sidebar-user-name,
-  body.admin-shell.sidebar-collapsed .sidebar-user-role,
-  body.admin-shell.sidebar-collapsed .sidebar-brand .brand .side-label {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .side-label,
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .nav-group-label,
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-user-name,
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-user-role,
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-brand .brand .side-label {
     display: none;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-scroll .side-link {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-scroll .side-link {
     justify-content: center;
     padding: 10px 0;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-user {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-user {
     justify-content: center;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-user .min-w-0 {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-user .min-w-0 {
     display: none;
   }
 
-  body.admin-shell.sidebar-collapsed .sidebar-open {
+  :is(body.admin-shell, body.ops-shell).sidebar-collapsed .sidebar-open {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -218,8 +218,17 @@ body.admin-shell .sidebar-open {
 
 /* ---------- Admin sidebar, terracotta style (matches the admin reference design) ---------- */
 body.ops-shell .app-sidebar {
-  background: linear-gradient(180deg, #b5452c 0%, #92341f 100%);
+  background: linear-gradient(180deg, #bd5a3c 0%, #a24a31 55%, #8c3d28 100%);
   color: #fdf1ec;
+}
+/* site.css paints .app-sidebar .sidebar-panel black; the admin shell clears it, so the ops shell must too */
+body.ops-shell .app-sidebar .sidebar-panel {
+  background: transparent;
+  padding: var(--space-5) var(--space-3) var(--space-4);
+}
+/* site.css pads the whole body (the framed box around the shell); the ops shell fills the window instead */
+body.ops-shell {
+  padding: 0;
 }
 body.ops-shell .sidebar-brand .brand { color: #ffffff; }
 body.ops-shell .sidebar-scroll .side-link {
@@ -240,6 +249,17 @@ body.ops-shell .nav-group-label { color: rgba(253, 241, 236, 0.7); }
 body.ops-shell .sidebar-user { border-top: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; }
 body.ops-shell .sidebar-user-role { color: rgba(253, 241, 236, 0.75); }
 body.ops-shell .sidebar-signout { color: #ffffff; }
+/* Logout in the navigation: same look as the admin Logout item (admin-theme.css) */
+body.ops-shell .app-sidebar .side-logout {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: calc(100% - 16px);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
 
 
 /* ---------- Admin top bar: signed-in user on the right (matches the admin reference design) ---------- */
@@ -467,3 +487,81 @@ body.ops-shell .workspace-main .badge {
 
 /* ---------- Data tables: rows-per-page picker (admin) ---------- */
 .dbk-size-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+
+/* Sidebar: expandable group (Manager > Menu) */
+.app-sidebar .side-group { margin: 0; }
+.app-sidebar .side-group > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.app-sidebar .side-group > summary::-webkit-details-marker { display: none; }
+.app-sidebar .side-group > summary .side-chevron {
+  margin-left: auto;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  transition: transform 0.15s ease;
+}
+.app-sidebar .side-group[open] > summary .side-chevron { transform: rotate(180deg); }
+.app-sidebar .side-sub {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0 6px 34px;
+}
+.app-sidebar .side-sub-link {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.8;
+}
+.app-sidebar .side-sub-link:hover { opacity: 1; background: rgba(255,255,255,0.06); }
+.app-sidebar .side-sub-link.is-active { opacity: 1; font-weight: 600; background: rgba(255,255,255,0.10); }
+.sidebar-collapsed .app-sidebar .side-sub { display: none; }
+
+/* Manager and staff: the workspace fills the window, not a 1200px column left of centre.
+   site.css caps .workspace-main at 1200px (admin keeps that cap; ops does not). */
+body.ops-shell .app-layout {
+  width: 100%;
+  max-width: none;
+}
+body.ops-shell .app-content {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+}
+body.ops-shell .workspace-main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* Staff and manager sidebar: Logout stays pinned at the bottom; the list scrolls with its scrollbar hidden */
+body.ops-shell .sidebar-scroll {
+  scrollbar-width: none;
+}
+body.ops-shell .sidebar-scroll::-webkit-scrollbar {
+  display: none;
+}
+body.ops-shell .sidebar-footer {
+  flex: 0 0 auto;
+  padding: 0.5rem 0 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+body.ops-shell .sidebar-footer .nav-group-label {
+  color: rgba(253, 241, 236, 0.7);
+}
+body.ops-shell .sidebar-footer .side-logout {
+  width: 100%;
+  color: #fdf1ec;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+body.ops-shell .sidebar-footer .side-logout:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}

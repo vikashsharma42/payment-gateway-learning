@@ -152,6 +152,12 @@
   margin: 0 0 1.75rem;
 }
 
+/* Even spacing between each field, its error line and the submit button */
+.auth-stack {
+  display: grid;
+  gap: 1.25rem;
+}
+
 .auth-stack > * {
   opacity: 0;
   transform: translateY(8px);
@@ -171,6 +177,11 @@
 
 .auth-input-wrap {
   position: relative;
+}
+
+.auth-stack .text-danger {
+  display: block;
+  margin-top: 0.35rem;
 }
 
 .auth-input-wrap .form-control {

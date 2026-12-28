@@ -25,6 +25,12 @@ namespace DineBook.Infrastructure.Database.Configurations
             builder.Property(x => x.MinimumFoodOrder).HasPrecision(18, 2).IsRequired();
             builder.HasIndex(x => new { x.RestaurantId, x.StartsAt });
 
+            // HeldTables is backed by _reservationTables. EF cannot find that field by convention, so without this it
+            // reads the read-only getter and Include fails with "Collection is read-only".
+            builder.Navigation(nameof(Reservation.HeldTables))
+                .HasField("_reservationTables")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+
             // One customer's bookings (CustomerService, used by My dining)
             builder.HasIndex(x => x.ApplicationUserId);
 

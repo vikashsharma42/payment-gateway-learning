@@ -33,7 +33,10 @@ namespace DineBook.Web.Pages.Payments
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             if (Request.ContentLength is > MaxBodyBytes)
+            {
+                _logger.LogWarning("Webhook rejected: body of {Length} bytes is over the {Max} byte limit", Request.ContentLength, MaxBodyBytes);
                 return StatusCode(StatusCodes.Status413PayloadTooLarge);
+            }
 
             // Read in chunks and stop at the cap, so a request without Content-Length cannot fill memory first
             using var buffer = new MemoryStream();
@@ -42,7 +45,10 @@ namespace DineBook.Web.Pages.Payments
             while ((read = await Request.Body.ReadAsync(chunk.AsMemory(0, chunk.Length), ct)) > 0)
             {
                 if (buffer.Length + read > MaxBodyBytes)
+                {
+                    _logger.LogWarning("Webhook rejected: body is over the {Max} byte limit", MaxBodyBytes);
                     return StatusCode(StatusCodes.Status413PayloadTooLarge);
+                }
 
                 await buffer.WriteAsync(chunk.AsMemory(0, read), ct);
             }
@@ -56,7 +62,12 @@ namespace DineBook.Web.Pages.Payments
             {
                 // Returns false when the signature does not match. Payments are only marked paid after the amount is checked.
                 var accepted = await _payments.HandleWebhookAsync(body, timestamp, signature, ct);
-                return accepted ? StatusCode(StatusCodes.Status200OK) : StatusCode(StatusCodes.Status401Unauthorized);
+                if (accepted)
+                    return StatusCode(StatusCodes.Status200OK);
+
+                // Not signed by Cashfree (or stale, or for an unknown payment). Logged so repeated failures are visible.
+                _logger.LogWarning("Webhook rejected: signature, timestamp or payment check failed");
+                return StatusCode(StatusCodes.Status401Unauthorized);
             }
             catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
             {

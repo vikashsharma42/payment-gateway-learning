@@ -1,4 +1,5 @@
 using DineBook.Domain.Abstractions;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Validation;
 using System;
 using System.Collections.Generic;
@@ -11,11 +12,21 @@ namespace DineBook.Domain.Entities
         {
             DomainValidation<string>.Ensure(name, "Category").IsNotNullOrWhiteSpace().HasMaxLength(50);
             Name = name.Trim();
+            Status = Status.Active;
         }
 
         public long LocationId { get; private set; }
 
+        public long? MenuId { get; private set; }
+
         public string Name { get; private set; }
+
+        public Status Status { get; private set; }
+
+        public void SetStatus(Status status)
+        {
+            Status = status;
+        }
 
         public DateTimeOffset CreatedDateTime { get; set; }
 
@@ -26,6 +37,8 @@ namespace DineBook.Domain.Entities
         public string UpdatedBy { get; set; }
 
         public virtual Location Location { get; private set; }
+
+        public virtual Menu Menu { get; private set; }
 
         private readonly List<MenuItem> _menuItems = [];
         public virtual IReadOnlyCollection<MenuItem> MenuItems => _menuItems.AsReadOnly();

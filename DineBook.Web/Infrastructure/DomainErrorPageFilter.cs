@@ -34,7 +34,19 @@ namespace DineBook.Web.Infrastructure
             if (context.ExceptionHandled || context.Exception is not DomainException domain)
                 return;
 
-            if (!HttpMethods.IsPost(context.HttpContext.Request.Method) || context.HandlerInstance is not AppPageModel page)
+            if (!HttpMethods.IsPost(context.HttpContext.Request.Method))
+                return;
+
+            // A popup or script post: answer JSON (icon, title, text) for the page's onFailure callback
+            if (context.HttpContext.Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                _logger.LogInformation("Business rule refused an ajax post to {Path}", context.HttpContext.Request.Path.Value);
+                context.Result = new JsonResult(new { icon = "error", title = "Could not save", text = domain.Message }) { StatusCode = 400 };
+                context.ExceptionHandled = true;
+                return;
+            }
+
+            if (context.HandlerInstance is not AppPageModel page)
                 return;
 
             page.ReportBusinessRule(domain.Message);

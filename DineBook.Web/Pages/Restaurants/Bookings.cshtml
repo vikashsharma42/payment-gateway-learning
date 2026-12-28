@@ -31,7 +31,7 @@ else
                     <th scope="col">Table</th>
                     <th scope="col">Guests</th>
                     <th scope="col">Status</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -57,7 +57,7 @@ else
                             @if (Model.CanCancel(booking))
                             {
                                 <button type="button" class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal" data-bs-target="#cancel-modal-@booking.Id">Cancel</button>
+                                        data-toggle="modal" data-target="#cancel-modal-@booking.Id">Cancel</button>
                             }
                         </td>
                     </tr>
@@ -77,14 +77,14 @@ else
                     <input type="hidden" name="code" value="@booking.Code" />
                     <div class="modal-header">
                         <h2 class="h5 modal-title" id="cancel-title-@booking.Id">Cancel this booking?</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     </div>
                     <div class="modal-body">
                         <p class="mb-1"><strong>@booking.StartsAt.ToString("ddd, dd MMM yyyy HH:mm")</strong> · @booking.Guests guest(s)</p>
                         <p class="text-muted small mb-0">Cancelling can't be undone. Any deposit is refunded less the cancellation fee.</p>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep booking</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Keep booking</button>
                         <button type="submit" class="btn btn-danger">Cancel booking</button>
                     </div>
                 </form>

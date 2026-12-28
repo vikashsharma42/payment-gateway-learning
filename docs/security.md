@@ -13,7 +13,7 @@
 - An admin can unblock an address. Its risk and sign-in counting then starts again from that moment.
 
 **Forms and requests**
-- Antiforgery cookie `DineBook.Antiforgery`; the header name is `X-CSRF-TOKEN`. A POST answered with 400 (missing or expired token) is logged as `CsrfRejected`. Only `/Payment/Webhook` has `[IgnoreAntiforgeryToken]`.
+- Antiforgery cookie `DineBook.Antiforgery`; the header name is `RequestVerificationToken`. A POST answered with 400 (missing or expired token) is logged as `CsrfRejected`. Only `/Payment/Webhook` has `[IgnoreAntiforgeryToken]`.
 - Other cookies (all HttpOnly, Secure, SameSite=Strict, 30 days): `DineBook.Location` (set by the Staff page picker; staff and managers are only given their assigned location, so this cookie does not grant access) and `DineBook.Restaurant` (the last restaurant opened, used by `SignInRedirect`).
 - Rate limit `checkout` on POSTs of the booking, booking-details, deposit, checkout and `/Customer/Reservations` pages: 30 per minute per signed-in user, or per address when signed out. The full page list is in [api.md](api.md) (Limits). `/{slug}/Bookings` cancel and `/{slug}/Profile` are not rate limited.
 - Honeypot: a hidden field `website_url` on the admin and location sign-in, registration, profile, checkout, deposit, booking and booking-details forms. `SecurityMiddleware` refuses any POST (400) in which that field is filled in, whatever the page.
@@ -64,15 +64,15 @@
 
 ## Authorization and permissions
 
-- Manager pages take the restaurant from the signed-in account. The staff location is checked on every request.
+- Staff and manager pages take the restaurant and location from the signed-in account. The location is checked on every request.
+- The dashboard at `/{slug}/{locationSlug}` loads only the signed-in account's own restaurant and location. A different slug in the address redirects to the account's own address; no other location's data is loaded.
 - `AdminAccountSeeder` creates the first admin when none exists and never changes an existing one. It does nothing (only a log warning) when `Admin:Email` or `Admin:Password` is blank, or when `Admin:Email` already belongs to a non-admin account.
 - Admin refunds store the refund id first, so a retry is safe. The order status is not changed.
 
 | Area | Who | Enforced by |
 |------|-----|-------------|
 | `/Admin/...` (except login, logout) | Admin | Folder policy `AdminOnly` |
-| `/Manager/...` | Manager | Folder policy `ManagerOnly`, `ManagerPageModel` |
-| `/Staff/...` | Staff, Manager | Folder policy `StaffArea`, plus `[Authorize(Roles = "Staff,Manager")]` on each staff page |
+| `/Staff/...` (pages moved here from `/Manager/...`; the manager pages use `ManagerPageModel`) | Staff, Manager | Folder policy `StaffArea`, plus `[Authorize(Roles = "Staff,Manager")]` on each page; manager-only pages also require `Manager` | 
 | `/Customer/...` | Customer | Folder policy `CustomerOnly` |
 | `/{slug}/...` customer pages | Customer of that restaurant | Checks inside the page (`IsCustomerOf`, ownership) |
 | `/{slug}/{locationSlug}/Checkout/{id}` | Signed-in user who owns the booking | `[Authorize]` on the page, then an ownership check (another account's order is 404) |

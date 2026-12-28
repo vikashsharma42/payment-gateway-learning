@@ -1,0 +1,47 @@
+/* ==========================================================================
+   Utilities that the Bootstrap 4 theme does not provide.
+   Bootstrap 4 has no gap-*, fw-*, g-* gutters, row-cols-*, d-grid,
+   rounded-pill, vstack or hstack. Those classes are defined here.
+   Load this file before site.css so the site's own rules win.
+   ========================================================================== */
+
+/* Flex and grid gaps */
+.gap-0 { gap: 0 !important; }
+.gap-1 { gap: 0.25rem !important; }
+.gap-2 { gap: 0.5rem !important; }
+.gap-3 { gap: 1rem !important; }
+.gap-4 { gap: 1.5rem !important; }
+.gap-5 { gap: 3rem !important; }
+
+.vstack { display: flex; flex-direction: column; align-self: stretch; }
+.hstack { display: flex; flex-direction: row; align-items: center; align-self: stretch; }
+
+/* Font weights (Bootstrap 4 has only font-weight-*) */
+.fw-normal { font-weight: 400 !important; }
+.fw-medium { font-weight: 500 !important; }
+.fw-semibold { font-weight: 600 !important; }
+.fw-bold { font-weight: 700 !important; }
+
+.d-grid { display: grid !important; }
+.rounded-pill { border-radius: 50rem !important; }
+
+/* Row gutters: g-N sets the horizontal gap between columns and the vertical gap below each */
+.row.g-0 { margin-left: 0; margin-right: 0; }
+.row.g-0 > [class*="col"] { padding-left: 0; padding-right: 0; }
+.row.g-2 { margin-left: -0.25rem; margin-right: -0.25rem; }
+.row.g-2 > [class*="col"] { padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0.5rem; }
+.row.g-3 { margin-left: -0.5rem; margin-right: -0.5rem; }
+.row.g-3 > [class*="col"] { padding-left: 0.5rem; padding-right: 0.5rem; margin-bottom: 1rem; }
+.row.g-4 { margin-left: -0.75rem; margin-right: -0.75rem; }
+.row.g-4 > [class*="col"] { padding-left: 0.75rem; padding-right: 0.75rem; margin-bottom: 1.5rem; }
+
+/* Fixed column counts per row (used by checkbox groups) */
+.row-cols-2 > * { flex: 0 0 50%; max-width: 50%; }
+@media (min-width: 768px) {
+  .row-cols-md-3 > * { flex: 0 0 33.3333%; max-width: 33.3333%; }
+}
+
+/* Popup menu for phones (the desktop sidebar is hidden below the lg breakpoint) */
+#app-sidebar-modal .modal-dialog { margin: 0; max-width: 320px; height: 100%; }
+#app-sidebar-modal .modal-content { min-height: 100vh; border: 0; border-radius: 0; }
+#app-sidebar-modal .modal-body { padding: 0; }

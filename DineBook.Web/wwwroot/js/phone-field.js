@@ -34,7 +34,7 @@
     function flagImage(base, option) {
         var img = document.createElement('img');
         img.className = 'phone-flag';
-        img.src = (base || '/img/flags/') + option.getAttribute('data-flag') + '.svg';
+        img.src = (base || '/img/flags/') + option.getAttribute('data-flag') + '.webp';
         img.alt = '';
         img.width = 20;
         img.height = 15;
@@ -273,14 +273,4 @@
     }
 
     init();
-    // Admin pages open without a full load, so set up the fields of the new page too
-    document.addEventListener('htmx:afterSettle', init);
-    // Back and Forward restore the markup without its listeners: build the pickers again
-    document.addEventListener('htmx:historyRestore', function () {
-        document.querySelectorAll('.phone-picker').forEach(function (picker) {
-            picker.parentElement.classList.remove('is-enhanced');
-            picker.remove();
-        });
-        init();
-    });
 })();

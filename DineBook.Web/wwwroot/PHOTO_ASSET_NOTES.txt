@@ -1,0 +1,13 @@
+DineBook image asset update
+
+Replaced illustrated WebP artwork in img/dishes, img/auth, and img/restaurant with
+neutral warm-toned fallback surfaces. Replaced the admin hero SVG illustration with
+a neutral gradient surface. Country flags and their LICENSE.txt were preserved.
+
+IMPORTANT: These are non-cartoon neutral fallbacks, NOT authentic restaurant photographs.
+External photo downloads were unavailable in the editing environment. No Unsplash,
+Pexels, or Pixabay URLs were fabricated. Authentic licensed photos still need to be
+downloaded and substituted for these fallback assets.
+
+Suggested UI behavior: object-fit: cover; reserve width/height or aspect-ratio to avoid
+layout shift; loading="lazy" below the fold; provide meaningful dish/scene alt text.

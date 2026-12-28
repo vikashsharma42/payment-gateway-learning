@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Services.Interface;
+using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
@@ -31,13 +31,13 @@ namespace DineBook.Application.Services
         public async Task<ApplicationUser> GetProfileAsync(long customerId, CancellationToken ct = default)
         {
             return await _db.ApplicationUsers.AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Id == customerId && u.Role == UserRole.Customer, ct)
+                .FirstOrDefaultAsync(u => u.Id == customerId && u.Roles.Any(r => r.Role == UserRole.Customer), ct)
                 ?? throw new DomainException("Account not found. Please sign in again.");
         }
 
         public async Task UpdateProfileAsync(long customerId, string firstName, string lastName, Country countryCode, string phone, CancellationToken ct = default)
         {
-            var user = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == customerId && u.Role == UserRole.Customer, ct)
+            var user = await _db.ApplicationUsers.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Id == customerId && u.Roles.Any(r => r.Role == UserRole.Customer), ct)
                 ?? throw new DomainException("Account not found. Please sign in again.");
 
             // The domain validates and normalizes the name and phone

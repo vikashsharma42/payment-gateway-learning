@@ -286,7 +286,7 @@
     }
   }, FLUSH_MS);
 
-  // Soft navigation (HTMX shell navigation, shell-nav.js). The page view is sampled once, at load, so a soft
+  // Soft navigation (no longer used: every page loads in full). The page view is sampled once, at load, so a soft
   // navigation is recorded only when this page view was sampled. It is sent as navigation "soft", which the
   // server stores as "other"; NavigationMs is the time from the click to the new content, not a page load.
   window.dineRumSoftNavigation = function (route, durationMs) {

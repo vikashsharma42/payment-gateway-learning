@@ -1,11 +1,15 @@
-@page "{id:long}"
+@page
 @model EditModel
 @{
-    ViewData["Title"] = $"Admin · Edit {Model.Restaurant.Name}";
+    ViewData["Title"] = "Admin · Edit restaurant";
     ViewData["PageCss"] = "~/css/admin-wizard.css";
-    // Setup steps: each is done once it has at least one of its items
-    var setupDone = (Model.Restaurant.Locations.Count > 0 ? 1 : 0) + (Model.SelectedTables.Count > 0 ? 1 : 0) + (Model.Menu.Count > 0 ? 1 : 0);
-    var setupPct = setupDone * 100 / 3;
+    var settingsFields = new DineBook.Web.Models.LocationSettingsFields("Input.Settings", Model.Input.Settings);
+    var cuisineGroup = new DineBook.Web.Models.CheckGroup("Cuisines", "Input.Cuisines",
+        "Tick every cuisine the restaurant serves. Guests can filter by them. Choose at least one.",
+        DineBook.Domain.ValueObjects.RestaurantFeatures.Cuisines, Model.Input.Cuisines);
+    var amenityGroup = new DineBook.Web.Models.CheckGroup("Amenities", "Input.Amenities",
+        "Tick what the place offers. Optional.",
+        DineBook.Domain.ValueObjects.RestaurantFeatures.Amenities, Model.Input.Amenities);
 }
 
 <div class="wz-page">
@@ -16,35 +20,21 @@
     </ol>
 </nav>
 
-<h1 class="h2 wz-heading">Edit @Model.Restaurant.Name</h1>
-<p class="wz-lead">Change the details, locations, tables and menu. Each section saves on its own.</p>
+<h1 class="h2 wz-heading">Edit Restaurant</h1>
+<p class="wz-lead">Change the restaurant and its first location. Payment keys and tables are not changed here.</p>
 
 <ol class="wz-steps" aria-label="Steps">
     <li class="wz-step is-current" data-step-indicator="1" aria-current="step"><span class="wz-step-num">1</span><span class="wz-step-label">Restaurant</span></li>
     <li class="wz-step" data-step-indicator="2"><span class="wz-step-num">2</span><span class="wz-step-label">First location</span></li>
     <li class="wz-step" data-step-indicator="3"><span class="wz-step-num">3</span><span class="wz-step-label">Booking settings</span></li>
-    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span class="wz-step-label">Tables and menu</span></li>
-    <li class="wz-step" data-step-indicator="5"><span class="wz-step-num">5</span><span class="wz-step-label">Review and save</span></li>
+    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span class="wz-step-label">Review and save</span></li>
 </ol>
-<p class="text-muted mb-2">Open @Model.Restaurant.OpensAt.ToString("HH:mm") to @Model.Restaurant.ClosesAt.ToString("HH:mm") · @Model.Restaurant.Locations.Count location(s)</p>
-@if (string.IsNullOrWhiteSpace(Model.Restaurant.OwnerName))
-{
-    <div class="alert alert-warning py-2 mb-3" role="alert">This restaurant has no owner name yet. Add it below.</div>
-}
-@{
-    var settingsFields = new DineBook.Web.Models.LocationSettingsFields("Input.Settings", Model.Input.Settings);
-    var cuisineGroup = new DineBook.Web.Models.CheckGroup("Cuisines", "Input.Cuisines",
-        "Tick every cuisine the restaurant serves. Guests can filter by them. Choose at least one.",
-        DineBook.Domain.ValueObjects.RestaurantFeatures.Cuisines, Model.Input.Cuisines);
-    var amenityGroup = new DineBook.Web.Models.CheckGroup("Amenities", "Input.Amenities",
-        "Tick what the place offers. Optional.",
-        DineBook.Domain.ValueObjects.RestaurantFeatures.Amenities, Model.Input.Amenities);
-}
 
 <div class="card wz-card">
     <div class="card-body">
-        <form method="post" asp-page-handler="SaveRestaurant" class="wz" data-wizard data-submit-once>
+        <form method="post" class="wz" data-wizard data-submit-once>
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+            <input type="hidden" asp-for="Input.LocationId" />
 
             <section class="wz-panel" data-wizard-step="1" aria-labelledby="wz-h1">
                 <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("store", 40)</span><strong>Bring Your Restaurant Online</strong><span>Let guests discover, book and enjoy your restaurant.</span></aside>
@@ -61,12 +51,12 @@
                 <div class="wz-grid">
                     <div class="wz-span-2">
                         <label asp-for="Input.Name" class="form-label">Restaurant Name</label>
-                        <input asp-for="Input.Name" class="form-control" placeholder="e.g. The Garden Bistro" required />
+                        <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" required />
                         <span asp-validation-for="Input.Name" class="text-danger small"></span>
                     </div>
                     <div>
                         <label asp-for="Input.TaxType" class="form-label">Tax Type</label>
-                        <select asp-for="Input.TaxType" class="form-select" required>
+                        <select asp-for="Input.TaxType" class="custom-select" required>
                             <option value="">Select tax type</option>
                             <option value="GST">GST</option>
                             <option value="VAT">VAT</option>
@@ -113,45 +103,6 @@
 
                 <div id="wz-cuisines" class="wz-anchor"><partial name="_CheckGroup" model="cuisineGroup" /></div>
                 <div id="wz-amenities" class="wz-anchor"><partial name="_CheckGroup" model="amenityGroup" /></div>
-
-                <fieldset class="mb-3">
-                    <legend class="form-label fs-6 mb-1">Cashfree payment account</legend>
-                    <div class="form-text mb-2">This restaurant's own Cashfree keys. Sandbox is for testing, production takes real money. The keys of the one you use are required; the other can be added later. Secret keys are encrypted and never shown again.</div>
-                    <div class="row g-3">
-                        <div class="col-sm-6">
-                            <label asp-for="Input.CashfreeEnvironment" class="form-label" for="Input_CashfreeEnvironment"></label>
-                            <select id="Input_CashfreeEnvironment" name="Input.CashfreeEnvironment" class="form-select" required>
-                                <option value="sandbox" selected="@(Model.Input.CashfreeEnvironment == "sandbox" ? "selected" : null)">Sandbox (testing)</option>
-                                <option value="production" selected="@(Model.Input.CashfreeEnvironment == "production" ? "selected" : null)">Production (real money)</option>
-                            </select>
-                            <span asp-validation-for="Input.CashfreeEnvironment" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="row g-3 mt-0">
-                        <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeSandboxAppId">Sandbox app ID</label>
-                            <input id="Input_CashfreeSandboxAppId" name="Input.CashfreeSandboxAppId" class="form-control" value="@Model.Input.CashfreeSandboxAppId" maxlength="100" data-cashfree="sandbox" />
-                            <span asp-validation-for="Input.CashfreeSandboxAppId" class="text-danger small"></span>
-                        </div>
-                        <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeSandboxSecretKey">Sandbox secret key</label>
-                            <input id="Input_CashfreeSandboxSecretKey" name="Input.CashfreeSandboxSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" data-keep-stored="1" />
-                            <span asp-validation-for="Input.CashfreeSandboxSecretKey" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="row g-3 mt-0">
-                        <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeProductionAppId">Production app ID</label>
-                            <input id="Input_CashfreeProductionAppId" name="Input.CashfreeProductionAppId" class="form-control" value="@Model.Input.CashfreeProductionAppId" maxlength="100" data-cashfree="production" />
-                            <span asp-validation-for="Input.CashfreeProductionAppId" class="text-danger small"></span>
-                        </div>
-                        <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeProductionSecretKey">Production secret key</label>
-                            <input id="Input_CashfreeProductionSecretKey" name="Input.CashfreeProductionSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" data-keep-stored="1" />
-                            <span asp-validation-for="Input.CashfreeProductionSecretKey" class="text-danger small"></span>
-                        </div>
-                    </div>
-                </fieldset>
 
                 <div class="row g-3">
                     <div class="col-sm-6">
@@ -238,7 +189,7 @@
                 <div class="row g-3 mb-3">
                     <div class="col-sm-6">
                         <label asp-for="Input.State" class="form-label" for="Input_State"></label>
-                        <select id="Input_State" name="Input.State" class="form-select" required data-address-state data-selected="@Model.Input.State">
+                        <select id="Input_State" name="Input.State" class="custom-select" required data-address-state data-selected="@Model.Input.State">
                             <option value="">Select a state</option>
                             @if (!string.IsNullOrEmpty(Model.Input.State))
                             {
@@ -249,7 +200,7 @@
                     </div>
                     <div class="col-sm-6">
                         <label asp-for="Input.City" class="form-label" for="Input_City"></label>
-                        <select id="Input_City" name="Input.City" class="form-select" required data-address-city data-selected="@Model.Input.City">
+                        <select id="Input_City" name="Input.City" class="custom-select" required data-address-city data-selected="@Model.Input.City">
                             <option value="">Select a state first</option>
                             @if (!string.IsNullOrEmpty(Model.Input.City))
                             {
@@ -286,40 +237,29 @@
                 </header>
                 <partial name="_LocationSettingsFields" model="settingsFields" />
             </section>
-            <section class="wz-panel" data-wizard-step="4" aria-labelledby="wz-h4" hidden>
-                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("menu", 40)</span><strong>Set tables and menu</strong><span>Add table types and menu categories.</span></aside>
-                <header class="wz-head">
-                    <span class="wz-head-icon">@Icons.Svg("menu", 30)</span>
-                    <div>
-                        <h2 id="wz-h4" class="wz-title">Tables and menu</h2>
-                        <p class="wz-help">Tables and menu are changed in their own sections below. Nothing to change here.</p>
-                    </div>
-                </header>
-            </section>
 
-            <section class="wz-panel" data-wizard-step="5" aria-labelledby="wz-h5" hidden>
-                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("check", 40)</span><strong>Review details</strong><span>Check everything before saving the restaurant.</span></aside>
+            <section class="wz-panel" data-wizard-step="4" aria-labelledby="wz-h5" hidden>
+                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("check", 40)</span><strong>Review details</strong><span>Check everything before saving.</span></aside>
                 <header class="wz-head">
                     <span class="wz-head-icon">@Icons.Svg("check", 30)</span>
                     <div>
                         <h2 id="wz-h5" class="wz-title">Review and save</h2>
-                        <p class="wz-help">Review the details. Saving updates the restaurant and its first location.</p>
+                        <p class="wz-help">Review the details, then save the changes.</p>
                     </div>
                 </header>
                 <dl class="wz-review" data-review></dl>
             </section>
 
             <div class="wz-nav">
-                <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-secondary">Cancel</a>
+                <a asp-page="/Admin/Restaurants/Details" asp-route-id="@Model.RestaurantId" class="btn btn-outline-secondary">Cancel</a>
                 <span class="wz-spacer"></span>
-                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden>Back</button>
-                <button type="button" class="btn btn-brand" data-wizard-next>Next</button>
-                <button type="submit" class="btn btn-brand" data-wizard-save hidden>Save changes</button>
+                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>Back</button>
+                <button type="button" class="btn btn-brand" data-wizard-next>Next<i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-brand" data-wizard-save hidden><i class="fa-solid fa-floppy-disk mr-1" aria-hidden="true"></i>Save changes</button>
             </div>
         </form>
     </div>
 </div>
-
 </div>
 
 @section Scripts {

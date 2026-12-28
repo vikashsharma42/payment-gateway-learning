@@ -86,7 +86,7 @@ else
                         <h3 id="booking-@booking.Code" class="dn-name">@booking.Restaurant.Name</h3>
                         @if (!isUpcoming && booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed)
                         {
-                            <span class="badge text-bg-light border">Past</span>
+                            <span class="badge badge badge-light border">Past</span>
                         }
                         else
                         {
@@ -94,20 +94,20 @@ else
                         }
                         @if (needsDeposit)
                         {
-                            <span class="badge text-bg-warning">Deposit due</span>
+                            <span class="badge badge badge-warning">Deposit due</span>
                         }
                         else if (stay.AdvanceStatus == "Paid" || stay.AdvanceStatus == "Refunded")
                         {
-                            <span class="badge text-bg-light border">Deposit @stay.AdvanceStatus.ToLowerInvariant()</span>
+                            <span class="badge badge badge-light border">Deposit @stay.AdvanceStatus.ToLowerInvariant()</span>
                         }
                         else if (stay.AdvanceStatus == "Failed")
                         {
-                            <span class="badge text-bg-danger-subtle border">Deposit not paid: @DineBook.Web.Pages.Customer.ReservationsModel.DepositFailureLabel(stay.Bill.DepositFailure)</span>
+                            <span class="badge badge badge-danger-subtle border">Deposit not paid: @DineBook.Web.Pages.Customer.ReservationsModel.DepositFailureLabel(stay.Bill.DepositFailure)</span>
                         }
                     </div>
 
                     <p class="dn-when">
-                        <span class="visually-hidden">@booking.StartsAt.ToString("dddd, dd MMMM yyyy") at </span>
+                        <span class="sr-only">@booking.StartsAt.ToString("dddd, dd MMMM yyyy") at </span>
                         <strong>@booking.StartsAt.ToString("h:mm tt")</strong>
                         <span class="dn-dot" aria-hidden="true">·</span> @booking.Guests guest@(booking.Guests == 1 ? "" : "s")
                         <span class="dn-dot" aria-hidden="true">·</span> Table @(booking.Table?.Label ?? "Not yet assigned")
@@ -125,7 +125,7 @@ else
                 <div class="dn-actions">
                     @if (needsDeposit || canRetryDeposit)
                     {
-                        <form method="post" asp-page-handler="PayDeposit" class="d-inline" hx-boost="false" data-pay>
+                        <form method="post" asp-page-handler="PayDeposit" class="d-inline" data-pay>
                             <input type="hidden" name="code" value="@booking.Code" />
                             <button type="submit" class="btn btn-brand btn-sm">@(canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + DineBook.Web.Helpers.Money.Inr(stay.BookingAdvance) + " deposit")</button>
                         </form>
@@ -137,7 +137,7 @@ else
                     <a class="btn btn-outline-secondary btn-sm" asp-page="/Reservations/Details" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-code="@booking.Code">@(canAddFood ? "Add food" : "View details")</a>
                     @if (cancellable)
                     {
-                        <button type="button" class="btn btn-link btn-sm link-danger" data-bs-toggle="modal" data-bs-target="#cancel-@booking.Code">Cancel booking</button>
+                        <button type="button" class="btn btn-link btn-sm link-danger" data-toggle="modal" data-target="#cancel-@booking.Code">Cancel booking</button>
                     }
                 </div>
             </div>
@@ -152,11 +152,11 @@ else
                                 <tr>
                                     <th scope="col">Order</th>
                                     <th scope="col">Ordered</th>
-                                    <th scope="col" class="text-end">Items</th>
-                                    <th scope="col" class="text-end">Total</th>
+                                    <th scope="col" class="text-right">Items</th>
+                                    <th scope="col" class="text-right">Total</th>
                                     <th scope="col">Order status</th>
                                     <th scope="col">Payment</th>
-                                    <th scope="col" class="text-end"><span class="visually-hidden">Action</span></th>
+                                    <th scope="col" class="text-right"><span class="sr-only">Action</span></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -172,23 +172,23 @@ else
                                     <tr>
                                         <td><code>@order.OrderNo</code></td>
                                         <td>@order.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</td>
-                                        <td class="text-end">@order.Items.Sum(i => i.Quantity)</td>
-                                        <td class="text-end">@DineBook.Web.Helpers.Money.Inr(line?.Total ?? 0m)</td>
+                                        <td class="text-right">@order.Items.Sum(i => i.Quantity)</td>
+                                        <td class="text-right">@DineBook.Web.Helpers.Money.Inr(line?.Total ?? 0m)</td>
                                         <td><span class="badge @StatusBadge.For(order.Status)">@order.Status</span></td>
                                         <td><span class="badge @StatusBadge.For(label)">@label</span></td>
-                                        <td class="text-end text-nowrap">
-                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="false" aria-controls="@collapseId">View details</button>
+                                        <td class="text-right text-nowrap">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="collapse" data-target="#@collapseId" aria-expanded="false" aria-controls="@collapseId">View details</button>
                                             @if (payable)
                                             {
-                                                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-id="@order.PublicId" class="d-inline" hx-boost="false" data-pay>
-                                                    <button type="submit" class="btn btn-sm btn-brand ms-1">Pay now @DineBook.Web.Helpers.Money.Inr(line.Due)</button>
+                                                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@booking.Restaurant.Slug" asp-route-locationSlug="@locationSlug" asp-route-id="@order.PublicId" class="d-inline" data-pay>
+                                                    <button type="submit" class="btn btn-sm btn-brand ml-1">Pay now @DineBook.Web.Helpers.Money.Inr(line.Due)</button>
                                                 </form>
                                             }
                                             else if (coveredByAdvance)
                                             {
                                                 <form method="post" asp-page-handler="SettleAdvance" class="d-inline" data-submit-once>
                                                     <input type="hidden" name="orderId" value="@order.PublicId" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-success ms-1">Covered by advance</button>
+                                                    <button type="submit" class="btn btn-sm btn-outline-success ml-1">Covered by advance</button>
                                                 </form>
                                             }
                                         </td>
@@ -201,9 +201,9 @@ else
                                                         <thead>
                                                             <tr>
                                                                 <th scope="col">Item</th>
-                                                                <th scope="col" class="text-end">Qty</th>
-                                                                <th scope="col" class="text-end">Unit price</th>
-                                                                <th scope="col" class="text-end">Subtotal</th>
+                                                                <th scope="col" class="text-right">Qty</th>
+                                                                <th scope="col" class="text-right">Unit price</th>
+                                                                <th scope="col" class="text-right">Subtotal</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -230,9 +230,9 @@ else
                                                                             </div>
                                                                         </div>
                                                                     </td>
-                                                                    <td class="text-end">@item.Quantity</td>
-                                                                    <td class="text-end">@DineBook.Web.Helpers.Money.Inr(item.UnitPrice.Amount)</td>
-                                                                    <td class="text-end">@DineBook.Web.Helpers.Money.Inr(item.LineTotal().Amount)</td>
+                                                                    <td class="text-right">@item.Quantity</td>
+                                                                    <td class="text-right">@DineBook.Web.Helpers.Money.Inr(item.UnitPrice.Amount)</td>
+                                                                    <td class="text-right">@DineBook.Web.Helpers.Money.Inr(item.LineTotal().Amount)</td>
                                                                 </tr>
                                                             }
                                                         </tbody>
@@ -267,7 +267,7 @@ else
                         <div class="dn-bill-actions">
                             @if (bill.Orders.Any())
                             {
-                                <a class="btn btn-outline-secondary btn-sm" asp-page-handler="Bill" asp-route-code="@booking.Code" download hx-boost="false">Download bill (PDF)</a>
+                                <a class="btn btn-outline-secondary btn-sm" asp-page-handler="Bill" asp-route-code="@booking.Code" download>Download bill (PDF)</a>
                             }
                             @if (bill.Total > 0m && bill.Orders.All(o => o.IsPaid))
                             {
@@ -287,7 +287,7 @@ else
                         <input type="hidden" name="code" value="@booking.Code" />
                         <div class="modal-header">
                             <h2 class="h5 modal-title" id="cancel-title-@booking.Code">Cancel this booking?</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">
                             <p class="mb-2">
@@ -296,7 +296,7 @@ else
                             <p class="text-muted small mb-0">Cancelling can't be undone. Your table will be released for other guests.</p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep booking</button>
+                            <button type="button" class="btn btn-light" data-dismiss="modal">Keep booking</button>
                             <button type="submit" class="btn btn-danger">Yes, cancel booking</button>
                         </div>
                     </form>

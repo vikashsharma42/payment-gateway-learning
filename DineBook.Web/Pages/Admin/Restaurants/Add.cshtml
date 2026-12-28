@@ -27,7 +27,7 @@
     <li class="wz-step is-current" data-step-indicator="1" aria-current="step"><span class="wz-step-num">1</span><span class="wz-step-label">Restaurant</span></li>
     <li class="wz-step" data-step-indicator="2"><span class="wz-step-num">2</span><span class="wz-step-label">First location</span></li>
     <li class="wz-step" data-step-indicator="3"><span class="wz-step-num">3</span><span class="wz-step-label">Booking settings</span></li>
-    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span class="wz-step-label">Tables and menu</span></li>
+    <li class="wz-step" data-step-indicator="4"><span class="wz-step-num">4</span><span class="wz-step-label">Tables</span></li>
     <li class="wz-step" data-step-indicator="5"><span class="wz-step-num">5</span><span class="wz-step-label">Review and save</span></li>
 </ol>
 
@@ -51,12 +51,12 @@
                 <div class="wz-grid">
                     <div class="wz-span-2">
                         <label asp-for="Input.Name" class="form-label">Restaurant Name</label>
-                        <input asp-for="Input.Name" class="form-control" placeholder="e.g. The Garden Bistro" required />
+                        <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" required />
                         <span asp-validation-for="Input.Name" class="text-danger small"></span>
                     </div>
                     <div>
                         <label asp-for="Input.TaxType" class="form-label">Tax Type</label>
-                        <select asp-for="Input.TaxType" class="form-select" required>
+                        <select asp-for="Input.TaxType" class="custom-select" required>
                             <option value="">Select tax type</option>
                             <option value="GST">GST</option>
                             <option value="VAT">VAT</option>
@@ -106,38 +106,28 @@
 
                 <fieldset class="mb-3">
                     <legend class="form-label fs-6 mb-1">Cashfree payment account</legend>
-                    <div class="form-text mb-2">This restaurant's own Cashfree keys. Sandbox is for testing, production takes real money. The keys of the one you use are required; the other can be added later. Secret keys are encrypted and never shown again.</div>
+                    <div class="form-text mb-2">This restaurant's own Cashfree keys. Enter both: sandbox is for testing, production takes real money. Payments use the production keys from the moment the restaurant is saved. Secret keys are encrypted and never shown again.</div>
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label asp-for="Input.CashfreeEnvironment" class="form-label" for="Input_CashfreeEnvironment"></label>
-                            <select id="Input_CashfreeEnvironment" name="Input.CashfreeEnvironment" class="form-select" required>
-                                <option value="sandbox" selected="@(Model.Input.CashfreeEnvironment == "sandbox" ? "selected" : null)">Sandbox (testing)</option>
-                                <option value="production" selected="@(Model.Input.CashfreeEnvironment == "production" ? "selected" : null)">Production (real money)</option>
-                            </select>
-                            <span asp-validation-for="Input.CashfreeEnvironment" class="text-danger small"></span>
-                        </div>
-                    </div>
-                    <div class="row g-3 mt-0">
-                        <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeSandboxAppId">Sandbox app ID</label>
-                            <input id="Input_CashfreeSandboxAppId" name="Input.CashfreeSandboxAppId" class="form-control" value="@Model.Input.CashfreeSandboxAppId" maxlength="100" data-cashfree="sandbox" />
+                            <label class="form-label" for="Input_CashfreeSandboxAppId">Sandbox app ID <span class="text-danger">*</span></label>
+                            <input id="Input_CashfreeSandboxAppId" name="Input.CashfreeSandboxAppId" class="form-control" value="@Model.Input.CashfreeSandboxAppId" maxlength="100" required data-cashfree="sandbox" />
                             <span asp-validation-for="Input.CashfreeSandboxAppId" class="text-danger small"></span>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeSandboxSecretKey">Sandbox secret key</label>
-                            <input id="Input_CashfreeSandboxSecretKey" name="Input.CashfreeSandboxSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" data-cashfree="sandbox" />
+                            <label class="form-label" for="Input_CashfreeSandboxSecretKey">Sandbox secret key <span class="text-danger">*</span></label>
+                            <input id="Input_CashfreeSandboxSecretKey" name="Input.CashfreeSandboxSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" required data-cashfree="sandbox" />
                             <span asp-validation-for="Input.CashfreeSandboxSecretKey" class="text-danger small"></span>
                         </div>
                     </div>
                     <div class="row g-3 mt-0">
                         <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeProductionAppId">Production app ID</label>
-                            <input id="Input_CashfreeProductionAppId" name="Input.CashfreeProductionAppId" class="form-control" value="@Model.Input.CashfreeProductionAppId" maxlength="100" data-cashfree="production" />
+                            <label class="form-label" for="Input_CashfreeProductionAppId">Production app ID <span class="text-danger">*</span></label>
+                            <input id="Input_CashfreeProductionAppId" name="Input.CashfreeProductionAppId" class="form-control" value="@Model.Input.CashfreeProductionAppId" maxlength="100" required data-cashfree="production" />
                             <span asp-validation-for="Input.CashfreeProductionAppId" class="text-danger small"></span>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label" for="Input_CashfreeProductionSecretKey">Production secret key</label>
-                            <input id="Input_CashfreeProductionSecretKey" name="Input.CashfreeProductionSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" data-cashfree="production" />
+                            <label class="form-label" for="Input_CashfreeProductionSecretKey">Production secret key <span class="text-danger">*</span></label>
+                            <input id="Input_CashfreeProductionSecretKey" name="Input.CashfreeProductionSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" required data-cashfree="production" />
                             <span asp-validation-for="Input.CashfreeProductionSecretKey" class="text-danger small"></span>
                         </div>
                     </div>
@@ -228,7 +218,7 @@
                 <div class="row g-3 mb-3">
                     <div class="col-sm-6">
                         <label asp-for="Input.State" class="form-label" for="Input_State"></label>
-                        <select id="Input_State" name="Input.State" class="form-select" required data-address-state data-selected="@Model.Input.State">
+                        <select id="Input_State" name="Input.State" class="custom-select" required data-address-state data-selected="@Model.Input.State">
                             <option value="">Select a state</option>
                             @if (!string.IsNullOrEmpty(Model.Input.State))
                             {
@@ -239,7 +229,7 @@
                     </div>
                     <div class="col-sm-6">
                         <label asp-for="Input.City" class="form-label" for="Input_City"></label>
-                        <select id="Input_City" name="Input.City" class="form-select" required data-address-city data-selected="@Model.Input.City">
+                        <select id="Input_City" name="Input.City" class="custom-select" required data-address-city data-selected="@Model.Input.City">
                             <option value="">Select a state first</option>
                             @if (!string.IsNullOrEmpty(Model.Input.City))
                             {
@@ -278,27 +268,20 @@
             </section>
 
             <section class="wz-panel" data-wizard-step="4" aria-labelledby="wz-h4" hidden>
-                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("menu", 40)</span><strong>Set tables and menu</strong><span>Add table types and menu categories.</span></aside>
+                <aside class="wz-side" aria-hidden="true"><span class="wz-side-icon">@Icons.Svg("tables", 40)</span><strong>Set up your tables</strong><span>Add the tables guests can book at this location.</span></aside>
                 <header class="wz-head">
                     <span class="wz-head-icon">@Icons.Svg("tables", 30)</span>
                     <div>
-                        <h2 id="wz-h4" class="wz-title">Tables and menu</h2>
-                        <p class="wz-help">The tables guests book, and the dishes they can order at this location. Tables are checked against the booking settings.</p>
+                        <h2 id="wz-h4" class="wz-title">Tables</h2>
+                        <p class="wz-help">The tables guests book at this location. Tables are checked against the booking settings.</p>
                     </div>
                 </header>
 
-                <div class="mb-3">
+                <div class="mb-0">
                     <label asp-for="Input.TablesText" class="form-label"></label>
                     <textarea asp-for="Input.TablesText" class="form-control font-monospace" rows="5" maxlength="2000" required></textarea>
                     <div class="form-text">One table per line: label, seats, and optionally "private" for a private dining room. Example: T1, 2 or PR1, 12, private.</div>
                     <span asp-validation-for="Input.TablesText" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-0">
-                    <label asp-for="Input.MenuText" class="form-label"></label>
-                    <textarea asp-for="Input.MenuText" class="form-control font-monospace" rows="6" maxlength="4000"></textarea>
-                    <div class="form-text">One dish per line: category | dish | price | description (optional). Leave the category empty to list the dish under Other. The menu is optional.</div>
-                    <span asp-validation-for="Input.MenuText" class="text-danger small"></span>
                 </div>
             </section>
 
@@ -317,9 +300,9 @@
             <div class="wz-nav">
                 <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-secondary">Cancel</a>
                 <span class="wz-spacer"></span>
-                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden>Back</button>
-                <button type="button" class="btn btn-brand" data-wizard-next>Next</button>
-                <button type="submit" class="btn btn-brand" data-wizard-save hidden>Save Restaurant and Location</button>
+                <button type="button" class="btn btn-outline-secondary" data-wizard-back hidden><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>Back</button>
+                <button type="button" class="btn btn-brand" data-wizard-next>Next<i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-brand" data-wizard-save hidden><i class="fa-solid fa-floppy-disk mr-1" aria-hidden="true"></i>Save Restaurant and Location</button>
             </div>
         </form>
     </div>

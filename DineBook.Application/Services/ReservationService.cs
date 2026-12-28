@@ -4,6 +4,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.Helpers;
 using DineBook.Email;
 using DineBook.Email.EmailModels;
 using DineBook.Infrastructure.Database;
@@ -17,7 +18,6 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
-using DineBook.Domain.Helpers;
 
 namespace DineBook.Application.Services
 {
@@ -79,7 +79,7 @@ namespace DineBook.Application.Services
 
             // The public directory lists only restaurants with an open location. The admin list shows all of them.
             if (openOnly)
-                query = query.Where(r => r.Status == RestaurantStatus.Active && r.Locations.Any(l => l.IsActive));
+                query = query.Where(r => r.Status == RestaurantStatus.Active && r.Locations.Any(l => l.Status == Status.Active));
 
             return query
                 .OrderBy(r => r.Name)
@@ -131,7 +131,7 @@ namespace DineBook.Application.Services
             var id = locationId ?? restaurant.Locations.FirstOrDefault(l => l.IsDefault)?.Id
                 ?? throw new DomainException("Choose a location for your booking.");
 
-            return restaurant.Locations.Where(l => l.IsActive).FirstOrDefault(l => l.Id == id)
+            return restaurant.Locations.Where(l => l.Status == Status.Active).FirstOrDefault(l => l.Id == id)
                 ?? throw new DomainException("This location is not open for bookings.");
         }
 
@@ -201,9 +201,11 @@ namespace DineBook.Application.Services
             var restaurant = await GetRestaurantForUpdateAsync(request.RestaurantId, ct)
                 ?? throw new DomainException("Restaurant not found.");
 
-            var customer = await _db.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == request.CustomerId, ct)
-                ?? throw new DomainException("Account not found. Please sign in again.");
+            var customer = await _db.ApplicationUsers
+                .Include(u => u.Roles)
+                .FirstOrDefaultAsync(u => u.Id == request.CustomerId, ct)
 
+                ?? throw new DomainException("Account not found. Please sign in again.");
             // An account books only at the restaurant it was registered with
             if (customer.RestaurantId != restaurant.Id)
                 throw new DomainException("Sign in at this restaurant to book a table.");
@@ -413,6 +415,55 @@ namespace DineBook.Application.Services
                     await transaction.CommitAsync(ct);
 
                 return cancelled;
+            });
+        }
+
+        // Releases bookings whose deposit window has closed without a payment. Each release takes the restaurant lock and
+        // checks the status again, so a deposit confirmed in the meantime is never released. A payment that arrives after
+        // a release is refunded by the deposit decision (see PaymentService.DecideDepositAsync).
+        public async Task<int> ReleaseExpiredDepositHoldsAsync(CancellationToken ct = default)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var waiting = await _db.Reservations.AsNoTracking()
+                .Where(r => r.Status == ReservationStatus.PendingPayment)
+                .Select(r => new { r.Id, r.RestaurantId, r.CreatedDateTime, r.DepositWindowMinutes })
+                .ToListAsync(ct);
+
+            var released = 0;
+            foreach (var booking in waiting.Where(b => !ReservationRules.IsDepositWindowOpen(b.CreatedDateTime, now, b.DepositWindowMinutes)))
+            {
+                if (await ReleaseOneExpiredHoldAsync(booking.RestaurantId, booking.Id, ct))
+                    released++;
+            }
+
+            return released;
+        }
+
+        private async Task<bool> ReleaseOneExpiredHoldAsync(long restaurantId, long reservationId, CancellationToken ct)
+        {
+            var strategy = _db.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = _db.Database.IsRelational()
+                    ? await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct)
+                    : null;
+
+                // The same restaurant lock the deposit decisions take, so the two cannot run at once
+                await BookingRowLock.LockRestaurantAsync(_db, restaurantId, ct);
+
+                var reservation = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == reservationId, ct);
+                if (reservation is null
+                    || reservation.Status != ReservationStatus.PendingPayment
+                    || ReservationRules.HoldsTable(reservation, DateTimeOffset.UtcNow))
+                    return false;
+
+                reservation.ReleaseUnpaid();
+                await _db.SaveChangesAsync(ct);
+
+                if (transaction is not null)
+                    await transaction.CommitAsync(ct);
+
+                return true;
             });
         }
 

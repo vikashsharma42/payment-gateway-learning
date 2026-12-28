@@ -45,6 +45,9 @@ namespace DineBook.Domain.Entities
         private readonly List<OrderItem> _items = [];
         public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
 
+        private readonly List<OrderStatusHistory> _statusHistory = [];
+        public virtual IReadOnlyCollection<OrderStatusHistory> StatusHistory => _statusHistory.AsReadOnly();
+
         public Money Total() =>
             _items.Aggregate(new Money(0m, Money.DefaultCurrency), (sum, item) => sum.Add(item.UnitPrice.Multiply(item.Quantity)));
 
@@ -64,25 +67,38 @@ namespace DineBook.Domain.Entities
 
         public void MarkServed()
         {
-            DomainValidation<OrderStatus>.Ensure(Status).IsEqualTo(OrderStatus.Placed);
-            Status = OrderStatus.Served;
+            AddOrderHistory(OrderStatus.Served);
         }
 
         public void MarkPlaced()
         {
-            DomainValidation<OrderStatus>.Ensure(Status).IsEqualTo(OrderStatus.Pending);
-            Status = OrderStatus.Placed;
+            AddOrderHistory(OrderStatus.Placed);
         }
+
         public void Cancel()
         {
             DomainValidation<bool>.Ensure(IsPaid).IsFalse("A paid order cannot be cancelled.");
-            DomainValidation<OrderStatus>.Ensure(Status).IsNotEqualTo(OrderStatus.Served);
-            Status = OrderStatus.Cancelled;
+            AddOrderHistory(OrderStatus.Cancelled);
+        }
+
+        // The allowed moves: Pending to Placed or Cancelled, and Placed to Served or Cancelled
+        private static bool IsAllowedMove(OrderStatus from, OrderStatus to) =>
+            (from, to) is (OrderStatus.Pending, OrderStatus.Placed)
+                or (OrderStatus.Pending, OrderStatus.Cancelled)
+                or (OrderStatus.Placed, OrderStatus.Served)
+                or (OrderStatus.Placed, OrderStatus.Cancelled);
+
+        private void AddOrderHistory(OrderStatus status)
+        {
+            DomainValidation<bool>.Ensure(IsAllowedMove(Status, status)).IsTrue($"An order cannot move from {Status} to {status}.");
+            Status = status;
+            _statusHistory.Add(new OrderStatusHistory(status));
         }
 
         public void AddPayment(Payment payment)
         {
             DomainValidation<Payment>.Ensure(payment).IsNotNull();
+            payment.AttachToOrder();
             _payments.Add(payment);
         }
 

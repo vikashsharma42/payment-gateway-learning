@@ -1,10 +1,10 @@
 // Every "Pay" button: forms with data-pay. The server answers JSON and Cashfree's checkout opens from the current
-// page, with no page in between. These forms also carry hx-boost="false", so HTMX never submits them as well.
+// page, with no page in between. 
 //  - { sessionId, mode }   open checkout
 //  - { next, fallback }    the food order is placed: post to next to start its payment
 //  - { redirect }          nothing to pay
 //  - { error }             show the message and stay on the page
-// Listens on the document, so it also works after HTMX navigation. No inline script (CSP).
+// Listens on the document. No inline script (CSP).
 (function () {
   "use strict";
 

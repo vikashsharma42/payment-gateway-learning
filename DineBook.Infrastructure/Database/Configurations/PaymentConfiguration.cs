@@ -10,6 +10,7 @@ namespace DineBook.Infrastructure.Database.Configurations
         {
             builder.ToTable(nameof(Payment));
             builder.Property<byte[]>("RowVersion").IsRowVersion();
+            builder.Property(x => x.Purpose).HasConversion<string>().HasMaxLength(30).IsRequired();
             builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
             builder.Property(x => x.FailureReason).HasConversion<string>().HasMaxLength(20);
 

@@ -35,8 +35,7 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 | Real user monitoring: performance dashboard | `DineBook.Web/Pages/Admin/Performance` |
 | Real user monitoring: browser test (Node) | `DineBook.Web/tools/test-rum.js` |
 | Errors: global handler, page filter for business rules | `DineBook.Web/Infrastructure/GlobalExceptionHandler.cs`, `DomainErrorPageFilter.cs` |
-| Shell navigation (HTMX, customer and Admin shells) | `DineBook.Web/wwwroot/js/shell-nav.js` |
-| Vendored front-end libraries | `DineBook.Web/wwwroot/lib/htmx` (htmx 2.0.4), `wwwroot/lib/alpine` (Alpine.js 3.14.9 CSP build) |
+| Vendored front-end libraries | `DineBook.Web/wwwroot/lib/alpine` (Alpine.js 3.14.9 CSP build). |
 | Picture files (WebP): dishes, restaurants, sign-in pictures | `DineBook.Web/wwwroot/img/dishes`, `img/restaurant`, `img/auth` |
 | Picture generator (placeholders, dish list) | `DineBook.Web/tools/make-images.py`, `tools/dish-list.json` |
 | Picture path update for existing databases | `DineBook.Infrastructure/Database/DB-Schema/image-update.sql` |
@@ -46,7 +45,7 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 | SQL scripts | `DineBook.Infrastructure/Database/DB-Schema` |
 | Cashfree | `DineBook.Payments/Cashfree`, `Gateway` |
 | Email sender and templates | `DineBook.Email`, `Views/Emails` |
-| Pages and handlers | `DineBook.Web/Pages/{Admin,Manager,Staff,Customer,Restaurants,Reservations,Payments,Shared}`, plus `Checkout`, `Logout`, `Error` at the top of `Pages/`. The root `/` is a route mapped in `Startup.cs`, not a page. Every page is a `.cshtml` and `.cshtml.cs` pair |
+| Pages and handlers | `DineBook.Web/Pages/{Admin,Staff,Customer,Restaurants,Reservations,Payments,Shared}`, plus `Checkout`, `Logout`, `Error` at the top of `Pages/`. The root `/` is a route mapped in `Startup.cs`, not a page. Every page is a `.cshtml` and `.cshtml.cs` pair |
 | Form input classes | `DineBook.Web/Dtos` |
 | Middleware, headers, sign-in redirect, cookies, base page, security log cleanup job | `DineBook.Web/Infrastructure` |
 | View helpers and models | `DineBook.Web/Helpers`, `Models` |
@@ -60,4 +59,10 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 ## Adding a feature
 1. Rule in Domain. 2. Method on a service interface and service. 3. Register a new service in `Application/DependencyInjection`. 4. Mapping and SQL script if data changes. 5. Page and DTO in Web. 6. Update docs.
 
-Example, a new manager action: rule on the entity in `Domain/Entities`; method on `IRestaurantAdminService` and `RestaurantAdminService`; a handler `OnPostXxxAsync(..., CancellationToken ct)` in `Pages/Manager/*.cshtml.cs` calling `RunAsync(...)`; a form button in the matching `.cshtml`; a row in the POST handlers table of [api.md](api.md); a line in [changelog.md](changelog.md).
+Example, a new manager action: rule on the entity in `Domain/Entities`; method on `IRestaurantAdminService` and `RestaurantAdminService`; a handler `OnPostXxxAsync(..., CancellationToken ct)` in `Pages/Staff/*.cshtml.cs` calling `RunAsync(...)`; a form button in the matching `.cshtml`; a row in the POST handlers table of [api.md](api.md); a line in [changelog.md](changelog.md).
+
+
+## Dashboard pages (added 2026-12-23)
+
+- `DineBook.Web/Pages/Dashboard.cshtml` and `.cshtml.cs`: the one dashboard for staff and managers, at `/{slug}/{locationSlug}`. Role decides the links and the dish count.
+- `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs`: old address helper, now redirects. Its `.cshtml` view is unused (see [changelog.md](changelog.md) for the removal status).
