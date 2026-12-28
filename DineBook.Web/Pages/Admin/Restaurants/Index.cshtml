@@ -2,7 +2,7 @@
 @model IndexModel
 @{
     // Restaurant list on the Metronic admin layout. The table loads from IndexData (DataTables, server side).
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Restaurants";
     var detailsUrl = Url.Page("/Admin/Restaurants/Details", new { id = "__ID__" });
     var editUrl = Url.Page("/Admin/Restaurants/Edit", new { id = "__ID__" });
@@ -99,7 +99,7 @@
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery, DataTables and toastr are loaded by _AppLayout.
+        // jQuery, DataTables and toastr are loaded by _ApplicationLayout.
         $(function () {
             var root = $('#admin-restaurants-page');
             if (!root.length) { return; }

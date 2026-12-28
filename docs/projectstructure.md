@@ -49,7 +49,7 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 | Form input classes | `DineBook.Web/Dtos` |
 | Middleware, headers, sign-in redirect, cookies, base page, security log cleanup job | `DineBook.Web/Infrastructure` |
 | View helpers and models | `DineBook.Web/Helpers`, `Models` |
-| Styles, scripts, images | `DineBook.Web/wwwroot/{js/rum.js,img,fonts}` (Metronic, Bootstrap 4.5.3, DataTables, toastr and the other vendor files are in `wwwroot/lib`; there is no custom CSS) |
+| Styles, scripts, images | `DineBook.Web/wwwroot/{js/rum.js,img,fonts}` (follows the reference layout: Metronic theme CSS and JS in `wwwroot/theme`, custom CSS in `wwwroot/styles`, scripts in `wwwroot/scripts` (including `amCharts`), DataTables, intl-tel-input, libphonenumber and jQuery validation in `wwwroot/external`; toastr, Alpine.js and Font Awesome are in `wwwroot/lib`) |
 | Image conversion script | `DineBook.Web/tools/optimize-images.sh` (needs ImageMagick) |
 | Email models and templates | `DineBook.Email/EmailModels`, `Views/Emails/<Name>/Html.cshtml`, `Views/Shared/_EmailLayout.cshtml` |
 | Startup, pipeline, DI | `DineBook.Web/Startup.cs`, `Program.cs` |

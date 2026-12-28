@@ -3,7 +3,7 @@
 @using DineBook.Domain.Enums
 @using System.Linq
 @{
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Order " + Model.Order.OrderNo + " · " + Model.Order.Restaurant.Name;
     var order = Model.Order;
     var restaurant = order.Restaurant;
@@ -254,7 +254,7 @@
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery and DataTables are loaded by _AppLayout. The items come from data-items.
+        // jQuery and DataTables are loaded by _ApplicationLayout. The items come from data-items.
         $(function () {
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
             var attr = function (value) { return esc(value).replace(/"/g, '&quot;'); };

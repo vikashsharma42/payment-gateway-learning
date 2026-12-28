@@ -1,7 +1,7 @@
 @page "/{slug}/{locationSlug}/menu"
 @model MenuModel
 @{
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = Model.Restaurant.Name + " · Menu";
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "menu");
     // Staff, managers and admins do not book or order as guests (same rule as the venue page)

@@ -2,7 +2,7 @@
 @model DashboardModel
 @{
     // Platform admin dashboard on the Metronic admin layout (same shell as the Staff pages)
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Dashboard";
     var greetName = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin";
     // Line chart data for the revenue chart (paid money per day, last 7 days)
@@ -118,11 +118,11 @@
 </div>
 
 @section Scripts {
-    <script src="~/lib/amcharts/index.js" asp-append-version="true"></script>
-    <script src="~/lib/amcharts/xy.js" asp-append-version="true"></script>
-    <script src="~/lib/amcharts/animated.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/index.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/xy.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/animated.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery, DataTables and toastr are loaded by _AppLayout. amCharts 5 is loaded just above this block.
+        // jQuery, DataTables and toastr are loaded by _ApplicationLayout. amCharts 5 is loaded just above this block.
         $(function () {
             var root = $('#admin-dashboard-page');
             if (!root.length) { return; }

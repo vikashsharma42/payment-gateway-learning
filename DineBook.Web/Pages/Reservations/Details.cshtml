@@ -2,7 +2,7 @@
 @model DetailsModel
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Your booking";
     var isConfirmed = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed;
     var awaitingRestaurant = Model.Reservation.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation;

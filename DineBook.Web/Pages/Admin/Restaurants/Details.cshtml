@@ -2,7 +2,7 @@
 @model DetailsModel
 @{
     // Read-only restaurant view on the Metronic admin layout. Changes are made on Edit.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name}";
     var restaurant = Model.Restaurant;
     string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;

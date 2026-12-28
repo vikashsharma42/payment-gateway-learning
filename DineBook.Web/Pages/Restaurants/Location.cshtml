@@ -3,7 +3,7 @@
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = Model.Restaurant.Name + " · " + Model.SelectedLocation.Name;
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
     var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));

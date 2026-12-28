@@ -2,7 +2,7 @@
 @model BookingsModel
 @{
     // The signed-in customer's table bookings at this restaurant. The table loads by AJAX (BookingsData) into DataTables.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "My bookings · " + Model.Restaurant.Name;
 }
 
@@ -57,7 +57,7 @@
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery and DataTables are loaded by _AppLayout.
+        // jQuery and DataTables are loaded by _ApplicationLayout.
         $(function () {
             var root = $('#bookings-page');
             if (!root.length) { return; }

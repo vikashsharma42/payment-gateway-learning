@@ -2,6 +2,73 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Unused wwwroot files deleted (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by a grep for each deleted name (no references left) and a check that every local `src` and `href` in `Pages` still resolves.
+- **Deleted, on the developer's explicit confirmation ("yes delete"):**
+  - `wwwroot/lib-archive/` (the old `lib` copies: theme, datatables, intl-tel-input, jquery-validate, jquery-unobtrusive, libphonenumber, amcharts)
+  - `wwwroot/lib/alpine/` (`cdn.min.js`)
+  - `wwwroot/scripts/amCharts/radar.js`
+  - `wwwroot/external/libphonenumber/` (`libphonenumber-max.js`; the folder is now gone)
+  - `wwwroot/fonts/` (Inter and Plus Jakarta Sans fonts and their licence texts; the folder is now gone)
+  - `wwwroot/img/flags/` (country flag SVG and WebP files)
+  - `wwwroot/img/auth/` (empty folder)
+  - `wwwroot/PHOTO_ASSET_NOTES.txt`
+- **Kept:** `wwwroot/favicon.ico` (browsers request it by default), `wwwroot/lib/toastr`, `wwwroot/lib/fontawesome`.
+- **Impact:** restoring any of these needs the project zip sent earlier or git history.
+- **Open:** `validate-options.js` mentions libphonenumber, but no page loads the library now. Check that phone validation still behaves as intended.
+- **Schema:** none.
+
+## Shared layout follows the reference layout; amCharts and bundle CSS from the reference (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by file comparison, a check that every local `src` and `href` in `Pages` resolves, and a grep for `_AppLayout` (none left in code).
+- **Changed:** `Pages/Shared/_AppLayout.cshtml` renamed to `_ApplicationLayout.cshtml`. All 36 pages with `Layout = "_ApplicationLayout"` and the comments that name it are updated.
+- **Added:** `Pages/Shared/_Header-Mobile.cshtml` (reference markup), rendered in the Metronic shells when the side menu shows. `Pages/Shared/_Scrolltop.cshtml` now uses the reference markup.
+- **Changed:** `wwwroot/scripts/amCharts/` (index, xy, animated, radar) and `wwwroot/theme/styles/plugins.bundle.css` and `style.bundle.css` are now the reference copies, replacing DineBook's versions. The rebranded bundle CSS from `lib/theme` is no longer loaded.
+- **Kept:** toastr (`wwwroot/lib/toastr`) and the toast script in the layout. The role-based side menu, public customer shell, location pill and real-user monitoring stay in the code.
+- **Open:**
+  - The reference `_Page-Loader` shows `~/images/Loader.gif`, which the reference upload does not include. DineBook keeps its spinner.
+  - The reference `_ValidationScriptsPartial` points at `~/lib/jquery-validation*` paths that do not exist. DineBook keeps the `external/jquery.validate` paths.
+  - The footer, header role labels and aside menu items keep DineBook's text and role logic.
+  - The `_ApplicationLayout` header and body markup are not yet matched line by line to the reference (`_Header` and `_Aside` still differ in code).
+- **Schema:** none.
+
+## wwwroot folders follow the reference layout (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by byte comparison with the reference files, a check that every local `src` and `href` in `Pages` resolves to a file under `wwwroot`, and a grep for old `lib/` paths (none left in `Pages`).
+- **Changed:** vendor files moved from `wwwroot/lib` to the reference layout, and the references in `Pages` repointed:
+  - `lib/theme` to `wwwroot/theme` (the layouts load `/theme/...`). Its two bundle CSS files stay as DineBook's own versions, because they carry the staff rebrand and differ from the reference copies. Its other files were identical.
+  - `lib/datatables` to `wwwroot/external/datatables` (added `jquery.dataTables.min.js`).
+  - `lib/intl-tel-input` to `wwwroot/external/intlTelInput` (all files identical). Pages and the Restaurants forms use `/external/intlTelInput/...`. The layout link used the lower-case `intltelinput` path and is now `intlTelInput`.
+  - `lib/libphonenumber` to `wwwroot/external/libphonenumber`.
+  - `lib/jquery-validate` and `lib/jquery-unobtrusive` to `wwwroot/external/jquery.validate` (added `validate-options.js`, not referenced by any page).
+  - `lib/amcharts` to `wwwroot/scripts/amCharts`. These files differ from the reference copies, so DineBook's versions are kept.
+  - `_ValidationScriptsPartial.cshtml` loads `/external/jquery.validate/jquery.validate.js` and `jquery.validate.unobtrusive.js` in place of the two missing `lib/jquery-validation*` paths.
+- **Kept in `wwwroot/lib`:** `toastr` (for toast messages; the reference layout has no toast library), `alpine` and `fontawesome`. None of these has a reference-layout equivalent.
+- **Archived, not deleted:** the old folders are in `wwwroot/lib-archive/` (`theme`, `datatables`, `intl-tel-input`, `jquery-validate`, `jquery-unobtrusive`, `libphonenumber`, `amcharts`).
+- **Changed:** `Pages/Shared/_AppLayout.cshtml`, `Pages/Shared/_ValidationScriptsPartial.cshtml`, `Pages/Admin/Login.cshtml` (comment), the amCharts pages (`Dashboard`, `Admin/Dashboard`, `Admin/Orders`, `Admin/Payments`, `Admin/Reports`), the intl-tel-input pages (`Admin/Restaurants/Add`, `Edit`, `Locations`, `Restaurants/Profile`, `Registration`), `docs/projectstructure.md`, `baseline.txt`.
+- **Open:**
+  - The reference layout's `styles/app.css`, `account.css` and `wizard-4.css` are in `wwwroot/styles`, and its `scripts/validate-options.js` is in `wwwroot/scripts`. Those files were not changed.
+  - `wwwroot/fonts`, `images`, `img` and `js` stay as they are. The reference layout uses `Fonts`, `assets` and `scripts`, and the case differs.
+  - The reference layout's other `amCharts` file (`radar.js`) and its unused vendor libraries are not copied, because no page loads them.
+  - The Task 119 and Task 120 script files described in earlier entries are still missing from the upload and git history.
+- **Schema:** none.
+
+## Missing theme, style and vendor files restored (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by byte comparison with the supplied reference upload, a `node --check` of `validate-options.js`, and a scan of the layout references only.
+- **Cause:** `_AppLayout.cshtml` and `_AccountLayout.cshtml` link `/theme/...`, `/styles/...`, `/scripts/validate-options.js` and `/external/...`, but those folders were not in the upload, so the admin and account shells loaded no theme CSS.
+- **Added:** `wwwroot/theme/` (the whole theme folder from the reference upload: layout header, aside and brand CSS, the two bundle CSS and bundle JS, and the fonts they use), `wwwroot/styles/` (`app.css`, `account.css`, `wizard-4.css`), `wwwroot/scripts/validate-options.js`, `wwwroot/external/cropper/cropper.bundle.css`, `wwwroot/external/datatables/datatables.bundle.css`, `wwwroot/external/fullcalendar/fullcalendar.bundle.css`, `wwwroot/external/jquery.validate/jquery.validate.js` and `jquery.validate.unobtrusive.js`, and `wwwroot/external/intlTelInput/` (`intlTelInput.css`, `flags.png`, `flags@2x.png`).
+- **Not copied:** the reference upload's `assets/` folder (customer images and project documents, not referenced by DineBook), and its risk-assessment and chart scripts, which DineBook does not load. Existing `wwwroot/external/jquery.validate/jquery.unobtrusive-ajax.js` was kept.
+- **Changed:** `docs/projectstructure.md` (styles and scripts row), `baseline.txt`.
+- **Open:**
+  - `/theme/styles/style.bundle.css` and `plugins.bundle.css` from the reference upload differ from `wwwroot/lib/theme/styles/` (the staff rebrand). The layouts now load the reference versions. Decide whether to point them at `~/lib/theme/styles/`.
+  - `_AppLayout.cshtml` links `~/external/intltelinput/intltelinput.css` (lower case). The folder is `intlTelInput`, so this resolves on Windows only. Change the link to `intlTelInput` for Linux hosts.
+  - `_AppLayout.cshtml` and `_AccountLayout.cshtml` still reference `~/lib/jquery-validation/dist/jquery.validate.min.js` and `~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js`. Neither path exists (`lib/jquery-validate/` holds the non-minified files). Not changed.
+  - The "Task 122" entry said the aside and brand CSS were copied to `wwwroot/lib/theme/layout`. They were not in the upload. They are now under `wwwroot/theme/layout`, where the existing links point.
+  - The "Task 119" and "Task 120" entries name `wwwroot/scripts/staff-orders.js`, `kt-app-settings.js`, `toast-host.js` and `public-shell.js`. None of these files exist in the upload or in git history, and no page links them.
+- **Schema:** none.
+
 ## Environment logos for the side menu (2026-12-28)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

@@ -3,7 +3,7 @@
 @using System.Linq
 @{
     // Edit a restaurant on the Metronic admin layout. A four-step form, the same as Add without payment keys and tables (wizard script inline).
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Edit restaurant";
     var settingsFields = new DineBook.Web.Models.LocationSettingsFields("Input.Settings", Model.Input.Settings);
     var cuisineGroup = new DineBook.Web.Models.CheckGroup("Cuisines", "Input.Cuisines",
@@ -222,8 +222,8 @@
 <partial name="_WizardScript" />
 
 @section Scripts {
-    <link rel="stylesheet" href="~/lib/intl-tel-input/intlTelInput.css" asp-append-version="true" />
-    <script src="~/lib/intl-tel-input/intlTelInput-jquery.min.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="/external/intlTelInput/intlTelInput.css" asp-append-version="true" />
+    <script src="/external/intlTelInput/intlTelInput-jquery.min.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery and intlTelInput are page globals from the layout and the plugin.
         $(function () {
@@ -231,7 +231,7 @@
             $('#Input_Phone, #Input_LocationPhone').intlTelInput({
                 initialCountry: 'in',
                 separateDialCode: true,
-                utilsScript: '/lib/intl-tel-input/utils.js'
+                utilsScript: '/external/intlTelInput/utils.js'
             });
 
             $('form').has('#Input_Phone, #Input_LocationPhone').on('submit', function () {

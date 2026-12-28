@@ -3,7 +3,7 @@
 @using System.Linq
 @{
     // Locations of one restaurant on the Metronic admin layout. The list and the open/close toggle are AJAX calls.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Locations";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "locations";
@@ -128,8 +128,8 @@
 <partial name="_AddressSelectScript" />
 
 @section Scripts {
-    <link rel="stylesheet" href="~/lib/intl-tel-input/intlTelInput.css" asp-append-version="true" />
-    <script src="~/lib/intl-tel-input/intlTelInput-jquery.min.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="/external/intlTelInput/intlTelInput.css" asp-append-version="true" />
+    <script src="/external/intlTelInput/intlTelInput-jquery.min.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery and intlTelInput are page globals from the layout and the plugin.
         $(function () {
@@ -137,7 +137,7 @@
             $('#Input_Phone, #Input_LocationPhone').intlTelInput({
                 initialCountry: 'in',
                 separateDialCode: true,
-                utilsScript: '/lib/intl-tel-input/utils.js'
+                utilsScript: '/external/intlTelInput/utils.js'
             });
 
             $('form').has('#Input_Phone, #Input_LocationPhone').on('submit', function () {

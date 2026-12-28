@@ -183,6 +183,6 @@ namespace DineBook.Web.Infrastructure
         }
     }
 
-    // Read by _AppLayout.cshtml and shown by its toast script
+    // Read by _ApplicationLayout.cshtml and shown by its toast script
     public sealed record ToastMessage(string Type, string Message);
 }

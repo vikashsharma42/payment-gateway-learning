@@ -3,7 +3,7 @@
 @using System.Globalization
 @{
     // Staff and manager dashboard. Uses the Metronic staff layout, like the other Staff pages.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Shell"] = "staff";
     ViewData["Title"] = (Model.IsManager ? "Manager" : "Staff") + " · Dashboard";
     var hour = DateTime.Now.Hour;
@@ -189,11 +189,11 @@ else
 }
 
 @section Scripts {
-    <script src="~/lib/amcharts/index.js" asp-append-version="true"></script>
-    <script src="~/lib/amcharts/xy.js" asp-append-version="true"></script>
-    <script src="~/lib/amcharts/animated.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/index.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/xy.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/animated.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery and the Metronic scripts are loaded by _AppLayout. amCharts 5 is loaded just above this block.
+        // jQuery and the Metronic scripts are loaded by _ApplicationLayout. amCharts 5 is loaded just above this block.
         // The charts load their data by AJAX from this page's handlers and are drawn with amCharts 5.
         $(function () {
             var root = $('#dashboard-page');

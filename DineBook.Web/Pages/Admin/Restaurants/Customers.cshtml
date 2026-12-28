@@ -2,7 +2,7 @@
 @model CustomersModel
 @{
     // Customer accounts of one restaurant, on the Metronic admin layout. Table and on/off are AJAX calls.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Customers";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "customers";
@@ -44,7 +44,7 @@
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery, DataTables and toastr are loaded by _AppLayout.
+        // jQuery, DataTables and toastr are loaded by _ApplicationLayout.
         $(function () {
             var root = $('#admin-customers-page');
             if (!root.length) { return; }

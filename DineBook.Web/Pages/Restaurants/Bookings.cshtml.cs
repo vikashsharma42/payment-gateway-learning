@@ -64,7 +64,7 @@ namespace DineBook.Web.Pages.Restaurants
             var rows = Bookings.Select(b => new
             {
                 code = b.Code,
-                when = b.StartsAt.ToString("ddd, dd MMM yyyy HH:mm"),
+                when = b.StartsAt,
                 table = b.Table?.Label ?? "-",
                 guests = b.Guests,
                 status = b.Status.ToString(),

@@ -1,0 +1,333 @@
+@inject Microsoft.Extensions.Options.IOptions<DineBook.Application.Configuration.MonitoringOptions> RumOptions
+@using DineBook.Domain.Enums
+@using DineBook.Web.Infrastructure
+@{
+    // The one layout for every area. The shell comes from the page's ViewData["Shell"]:
+    //   "public" customer and public pages (header, location pill, footer). Set by Pages/_ViewStart.cshtml.
+    //   "staff"  staff and manager pages (Metronic side menu, chosen by role in _AppAside). Set by Pages/Staff/_ViewStart.cshtml.
+    //   "admin"  platform admin pages (Metronic side menu, the admin menu for the Admin role). Set by Pages/Admin/_ViewStart.cshtml.
+    //   "login"  sign-in pages (a centred card, no menu). Set by the sign-in page itself.
+    // A page with no restaurant or location to link to sets ViewData["NoStaffNav"] = true, which hides the side menu.
+    var shell = ViewData["Shell"] as string ?? "public";
+    var isMetronic = shell == "staff" || shell == "admin";
+    var showSideMenu = isMetronic && ViewData["NoStaffNav"] is not true;
+
+    // A message set by the server before this page (AppPageModel sets TempData["Toast"] as { Type, Message })
+    var toastJson = TempData["Toast"] as string;
+
+    var role = CurrentUser.RoleName(User);
+    var signedIn = CurrentUser.IsSignedIn(User);
+    var isCustomer = signedIn && role == UserRole.Customer;
+    var restaurantSlug = ViewContext.RouteData.Values["slug"] as string
+        ?? ViewData["RestaurantSlug"] as string
+        ?? RestaurantCookie.Recall(Context.Request);
+    var locationSlug = ViewContext.RouteData.Values["locationSlug"] as string;
+    var hideNav = ViewData["HideHeaderNav"] is true;
+    var hidePill = ViewData["HideLocationPill"] is true;
+    // Real user monitoring (wwwroot/js/rum.js). Public pages only. Off when monitoring is disabled or sampling is zero.
+    var rumOn = shell == "public" && RumOptions.Value.Enabled && RumOptions.Value.SampleRate > 0;
+    var rumRate = rumOn ? RumOptions.Value.SampleRate.ToString(System.Globalization.CultureInfo.InvariantCulture) : "0";
+    var rumRoute = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+
+    var bodyClass = shell == "public" || shell == "login"
+        ? "bg-white"
+        : showSideMenu
+            ? "header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading"
+            : "header-fixed header-mobile-fixed subheader-enabled subheader-fixed page-loading";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="utf-8" />
+    <meta name="description" content="Login" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    @*Disable crawling by search engines*@
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>@ViewData["Title"] | DineBook</title>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+
+    <link href="/theme/styles/plugins.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/theme/styles/style.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+
+    <link href="/theme/layout/header/base/light.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/theme/layout/header/menu/light.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/theme/layout/brand/dark.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/theme/layout/aside/dark.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+
+    <link href="/external/datatables/datatables.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/external/cropper/cropper.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/external/fullcalendar/fullcalendar.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/external/intlTelInput/intlTelInput.css" rel="stylesheet" asp-append-version="true" />
+    <link href="/styles/wizard-4.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/styles/app.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+</head>
+<body id="kt_body" class="@bodyClass" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
+@if (isMetronic)
+{
+    <partial name="_Page-Loader" />
+    @if (showSideMenu)
+    {
+        <partial name="_Header-Mobile" />
+    }
+    <div class="d-flex flex-column flex-root">
+        <div class="d-flex flex-row flex-column-fluid page">
+            @if (showSideMenu)
+            {
+                <partial name="_Aside" />
+            }
+            <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+                <partial name="_Header" />
+                <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+                    <div class="d-flex flex-column-fluid">
+                        <div class="container-fluid">
+                            <main id="main" tabindex="-1">
+                                @RenderBody()
+                            </main>
+                        </div>
+                    </div>
+                </div>
+                <partial name="_Footer" />
+            </div>
+        </div>
+    </div>
+    
+        <partial name="_Quick-User" />
+        <partial name="_Scrolltop" />
+}
+else if (shell == "login")
+{
+    <div class="d-flex flex-column flex-root">
+        <main id="main" tabindex="-1" class="d-flex flex-column flex-center min-vh-100 p-5">
+            @RenderBody()
+        </main>
+    </div>
+}
+else
+{
+    <a class="sr-only sr-only-focusable" href="#main">Skip to content</a>
+
+    <header class="bg-white shadow-sm d-print-none" id="customer-header">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between py-3">
+            @if (restaurantSlug is not null)
+            {
+                <a class="h4 font-weight-bolder text-dark mb-0 text-decoration-none" asp-page="/Restaurants/Index" asp-route-slug="@restaurantSlug">DineBook</a>
+            }
+            else if (isCustomer)
+            {
+                <a class="h4 font-weight-bolder text-dark mb-0 text-decoration-none" asp-page="/Customer/Reservations">DineBook</a>
+            }
+            else
+            {
+                <a class="h4 font-weight-bolder text-dark mb-0 text-decoration-none" asp-page="/Admin/Login">DineBook</a>
+            }
+
+            @if (restaurantSlug is not null && !hidePill)
+            {
+                <div class="my-2">@await Component.InvokeAsync("LocationPill", new { slug = restaurantSlug, locationSlug })</div>
+            }
+
+            @if (!hideNav)
+            {
+                <nav class="d-flex flex-wrap align-items-center" aria-label="Main navigation">
+                    @if (restaurantSlug is not null)
+                    {
+                        <a class="btn btn-link" asp-page="/Restaurants/Index" asp-route-slug="@restaurantSlug">Home</a>
+                        @if (isCustomer)
+                        {
+                            <a class="btn btn-link" asp-page="/Customer/Reservations">My dining</a>
+                            <a class="btn btn-link" asp-page="/Restaurants/Profile" asp-route-slug="@restaurantSlug">Profile</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-link" asp-page="/Restaurants/LocationLogin" asp-route-slug="@restaurantSlug" asp-route-locationSlug="@locationSlug">Sign in</a>
+                        }
+                    }
+                    else if (isCustomer)
+                    {
+                        <a class="btn btn-link" asp-page="/Customer/Reservations">My dining</a>
+                    }
+                    else if (!signedIn)
+                    {
+                        <a class="btn btn-link" asp-page="/Admin/Login">Admin sign in</a>
+                    }
+
+                    @if (signedIn)
+                    {
+                        <form method="post" asp-page="/Logout" class="m-0 p-0 d-inline" data-confirm-message="Are you sure you want to logout?" data-submit-once>
+                            <button type="submit" class="btn btn-link text-danger">Sign out</button>
+                        </form>
+                    }
+                </nav>
+            }
+        </div>
+        @if (restaurantSlug is not null && !hidePill)
+        {
+            <div id="location-picker-host">@await Component.InvokeAsync("LocationPill", new { slug = restaurantSlug, locationSlug, picker = true })</div>
+        }
+    </header>
+
+    <main id="main" class="container py-6" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-white border-top py-5 mt-6 d-print-none">
+        <div class="container d-flex flex-wrap justify-content-between">
+            <span class="font-weight-bold">DineBook</span>
+            <span class="text-muted">© @DateTime.UtcNow.Year DineBook · Table reservations</span>
+        </div>
+    </footer>
+}
+
+    <div id="toast-host" hidden data-toast="@toastJson"></div>
+
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        var KTAppSettings = {
+            "breakpoints": {
+                "sm": 576,
+                "md": 768,
+                "lg": 992,
+                "xl": 1200,
+                "xxl": 1400
+            },
+            "colors": {
+                "theme": {
+                    "base": {
+                        "white": "#ffffff",
+                        "primary": "#3699FF",
+                        "secondary": "#E5EAEE",
+                        "success": "#1BC5BD",
+                        "info": "#8950FC",
+                        "warning": "#FFA800",
+                        "danger": "#F64E60",
+                        "light": "#E4E6EF",
+                        "dark": "#181C32"
+                    },
+                    "light": {
+                        "white": "#ffffff",
+                        "primary": "#E1F0FF",
+                        "secondary": "#EBEDF3",
+                        "success": "#C9F7F5",
+                        "info": "#EEE5FF",
+                        "warning": "#FFF4DE",
+                        "danger": "#FFE2E5",
+                        "light": "#F3F6F9",
+                        "dark": "#D6D6E0"
+                    },
+                    "inverse": {
+                        "white": "#ffffff",
+                        "primary": "#ffffff",
+                        "secondary": "#3F4254",
+                        "success": "#ffffff",
+                        "info": "#ffffff",
+                        "warning": "#ffffff",
+                        "danger": "#ffffff",
+                        "light": "#464E5F",
+                        "dark": "#ffffff"
+                    }
+                },
+                "gray": {
+                    "gray-100": "#F3F6F9",
+                    "gray-200": "#EBEDF3",
+                    "gray-300": "#E4E6EF",
+                    "gray-400": "#D1D3E0",
+                    "gray-500": "#B5B5C3",
+                    "gray-600": "#7E8299",
+                    "gray-700": "#5E6278",
+                    "gray-800": "#3F4254",
+                    "gray-900": "#181C32"
+                }
+            },
+            "font-family": "Poppins"
+        };
+    </script>
+    <script src="/theme/scripts/plugins.bundle.js" asp-append-version="true"></script>
+    <script src="/theme/scripts/scripts.bundle.js" asp-append-version="true"></script>
+    <script src="/external/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/lib/toastr/toastr.min.js" asp-append-version="true"></script>
+    @if (isMetronic)
+    {
+        <script src="/external/jquery.validate/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
+    }
+    @if (rumOn)
+    {
+        <script src="~/js/rum.js" asp-append-version="true" defer></script>
+    }
+
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // Shows the server message once per page load, with toastr (loaded above)
+        $(function () {
+            var raw = $('#toast-host').attr('data-toast');
+            if (!raw || !window.toastr) { return; }
+            try {
+                var toast = JSON.parse(raw);
+                var levels = { success: 'success', danger: 'error', warning: 'warning', info: 'info' };
+                toastr[levels[toast.Type] || 'info'](toast.Message);
+            } catch (e) { /* ignore malformed data */ }
+        });
+    </script>
+
+@if (shell == "public")
+{
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // Shared behaviour for every public and customer page:
+        //  - a form with data-confirm-message asks first, with SweetAlert2
+        //  - a form with data-submit-once cannot be sent twice
+        //  - the location picker rows, from data-locations on #location-picker-rows (see Picker.cshtml)
+        $(function () {
+            var list = $('#location-picker-rows');
+            if (list.length) {
+                var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+                var rows = list.data('locations') || [];
+                list.html(rows.length ? rows.map(function (row) {
+                    var inner = '<span class="mr-3" aria-hidden="true">📍</span><span class="flex-grow-1">'
+                        + '<span class="font-weight-bold d-block">' + esc(row.name) + '</span>'
+                        + '<span class="text-muted small d-block">' + esc(row.address) + '</span>'
+                        + (row.open ? '<span class="badge badge-success mt-1">Open</span>' : '<span class="badge badge-danger mt-1">Closed</span>')
+                        + (row.selected ? ' <span class="badge badge-light border mt-1">Viewing</span>' : '')
+                        + '</span>';
+                    return row.open
+                        ? '<a class="list-group-item list-group-item-action d-flex align-items-center" href="' + esc(row.href) + '"' + (row.selected ? ' aria-current="true"' : '') + '>' + inner + '</a>'
+                        : '<div class="list-group-item d-flex align-items-center text-muted" aria-disabled="true">' + inner + '</div>';
+                }).join('') : '<div class="list-group-item text-muted">No locations yet.</div>');
+            }
+
+            $(document).on('submit', 'form[data-confirm-message]', function (event) {
+                var form = this;
+                if (form.dataset.confirmed === 'yes') { return; }
+                event.preventDefault();
+                Swal.fire({
+                    title: $(form).attr('data-confirm-message'),
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'Cancel'
+                }).then(function (result) {
+                    if (!result.isConfirmed) { return; }
+                    form.dataset.confirmed = 'yes';
+                    form.submit();
+                });
+            });
+
+            $(document).on('submit', 'form[data-submit-once]', function (event) {
+                var form = this;
+                if (form.dataset.sent === 'yes' || event.isDefaultPrevented()) { return; }
+                form.dataset.sent = 'yes';
+                $(form).find('button[type="submit"]').prop('disabled', true);
+            });
+        });
+    </script>
+
+    <partial name="_ImgFallbackScript" />
+    <partial name="_PayDepositScript" />
+    <partial name="_CelebrateScript" />
+}
+
+    <partial name="_ValidationScriptsPartial" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

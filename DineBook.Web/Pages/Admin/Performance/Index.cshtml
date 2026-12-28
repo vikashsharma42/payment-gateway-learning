@@ -2,7 +2,7 @@
 @model DineBook.Web.Pages.Admin.Performance.IndexModel
 @{
     // Real user monitoring on the Metronic admin layout. The overview cards load with the page; each list loads by AJAX (ListData).
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Performance";
     var pages = Model.Overview.Pages;
     var lcp = Model.Rated("LCP", pages.Lcp);
@@ -185,7 +185,7 @@
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery and DataTables are loaded by _AppLayout. The filters are read from the form above each request.
+        // jQuery and DataTables are loaded by _ApplicationLayout. The filters are read from the form above each request.
         $(function () {
             var root = $('#admin-performance-page');
             if (!root.length) { return; }

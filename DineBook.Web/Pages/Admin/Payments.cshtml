@@ -3,7 +3,7 @@
 @{
     // Payments and refunds on the Metronic admin layout. The table and the recent list load by AJAX (PaymentsData, RecentData).
     // Refund is a POST by AJAX after a SweetAlert confirm, so no modal and no custom JS file.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Payments";
 
     // Paid money per day for the last 7 days across ALL payments (days with no payments show 0)
@@ -143,11 +143,11 @@
 </div>
 
 @section Scripts {
-    <script src="~/lib/amcharts/index.js" asp-append-version="true"></script>
-    <script src="~/lib/amcharts/xy.js" asp-append-version="true"></script>
-    <script src="~/lib/amcharts/animated.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/index.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/xy.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/animated.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery, DataTables, toastr and SweetAlert2 are loaded by _AppLayout.
+        // jQuery, DataTables, toastr and SweetAlert2 are loaded by _ApplicationLayout.
         $(function () {
             var root = $('#admin-payments-page');
             if (!root.length) { return; }

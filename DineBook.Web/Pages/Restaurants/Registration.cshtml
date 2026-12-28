@@ -112,8 +112,8 @@
 </div>
 
 @section Scripts {
-    <link rel="stylesheet" href="~/lib/intl-tel-input/intlTelInput.css" asp-append-version="true" />
-    <script src="~/lib/intl-tel-input/intlTelInput-jquery.min.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="/external/intlTelInput/intlTelInput.css" asp-append-version="true" />
+    <script src="/external/intlTelInput/intlTelInput-jquery.min.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery and intlTelInput are page globals from the layout and the plugin.
         $(function () {
@@ -126,7 +126,7 @@
                 $(f.input).intlTelInput({
                     initialCountry: current,
                     separateDialCode: true,
-                    utilsScript: '/lib/intl-tel-input/utils.js'
+                    utilsScript: '/external/intlTelInput/utils.js'
                 });
                 $(f.input).on('countrychange', function () {
                     $(f.country).val($(f.input).intlTelInput('getSelectedCountryData').iso2.toUpperCase());

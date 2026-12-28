@@ -2,7 +2,7 @@
 @model ReportsModel
 @{
     // Platform reports on the Metronic admin layout. The bookings-by-status table is DataTables, loaded from BookingsData.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Reports";
 
     var dailyChart = System.Text.Json.JsonSerializer.Serialize(new
@@ -98,11 +98,11 @@
 </div>
 
 @section Scripts {
-    <script src="~/lib/amcharts/index.js" asp-append-version="true"></script>
-    <script src="~/lib/amcharts/xy.js" asp-append-version="true"></script>
-    <script src="~/lib/amcharts/animated.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/index.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/xy.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/animated.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery and DataTables are loaded by _AppLayout. amCharts 5 is loaded just above this block.
+        // jQuery and DataTables are loaded by _ApplicationLayout. amCharts 5 is loaded just above this block.
         $(function () {
             var root = $('#admin-reports-page');
             if (!root.length) { return; }
