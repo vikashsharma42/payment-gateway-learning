@@ -2,6 +2,49 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Environment logos for the side menu (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Added:** `wwwroot/images/logo.png` (production), `stagingLogin.png` (STAGING badge) and `devLogin.png` (DEV badge). Generated for DineBook with the Poppins Bold font from Phoenix.
+- **Changed:** `Pages/Shared/_Aside.cshtml` brand uses `<environment>` tags for Production, Staging and Development, as Phoenix does.
+- **Open:** any other environment name shows no logo. Tell me if you use other names (for example "Test").
+- **Schema:** none.
+
+## Side menu uses Phoenix's dark aside and brand CSS (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Cause:** `_AppLayout.cshtml` loaded only the header theme CSS, so the aside kept the default light colours. Phoenix gets its dark aside from `theme/layout/aside/dark.css` and `theme/layout/brand/dark.css`.
+- **Changed:** copied those two files from Phoenix into `wwwroot/lib/theme/layout/aside` and `wwwroot/lib/theme/layout/brand`, and linked them in `_AppLayout.cshtml` after the header CSS.
+- **Changed:** `_Aside.cshtml` brand block uses Phoenix's markup (`brand flex-column-auto bg-success`, the Metronic toggle). The wordmark is text, because DineBook has no logo image like Phoenix's `/images/logo.png`.
+- **Schema:** none.
+
+## Side menu matches Phoenix (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Shared/_Aside.cshtml` uses Phoenix's aside markup: the Metronic brand toggle icon, `menu-nav`, `menu-item` and `menu-link` with a Font Awesome icon on every item, and a submenu with bullet items.
+- **Unchanged:** the role logic (Admin, Staff and Manager), every link and its route values, the section headings (Platform, Service, Restaurant).
+- **Open:** the custom side-menu CSS in `admin-theme.css` and `site.css` still styles this menu. It is removed in the CSS cleanup phase. The active-item highlight is still DineBook's.
+- **Schema:** none.
+
+## Shared app layout: inline scripts moved to files (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Shared/_AppLayout.cshtml` has no inline nonce scripts. Three files in `wwwroot/scripts`, loaded with `<script src asp-append-version>` as Phoenix does:
+  - `kt-app-settings.js` (the Metronic `KTAppSettings` object)
+  - `toast-host.js` (shows the server message through toastr)
+  - `public-shell.js` (public shell only: confirm forms, submit-once forms, location picker rows)
+- **Unchanged:** the load order and the `shell == "public"` condition.
+- **Open:** `Pages/Shared/_AccountLayout.cshtml` has the same `KTAppSettings` pattern and is next.
+- **Schema:** none.
+
+## Staff orders: inline script moved to a file, Phoenix pattern (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.
+- **Changed:** `Pages/Staff/Orders.cshtml` no longer has an inline `<script nonce>`. Its script is `wwwroot/scripts/staff-orders.js`, loaded with `<script src asp-append-version>` as Phoenix does.
+- **Changed:** Razor values (index, serve and cancel URLs, and the anti-forgery token) are data attributes on `#kt_content`. The JS reads them from there.
+- **Pattern:** the remaining 46 inline-script pages follow this. Google Fonts stays, because Phoenix loads Poppins from Google Fonts too.
+- **Schema:** none.
+
 ## Shared folder named and grouped like the reference project (2026-12-28)
 
 - **Renamed:** Staff partials to the reference names: `_StaffHeader` to `_Header`, `_StaffFooter` to `_Footer`, `_StaffHeaderMobile` to `_Header-Mobile`, `_StaffPageLoader` to `_Page-Loader`, `_StaffScrolltop` to `_Scrolltop`. `_AppAside` is now `_Aside`.

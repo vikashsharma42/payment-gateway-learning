@@ -139,3 +139,8 @@ Task 115: Deleted placeholder images (developer confirmed "yes, delete"): 43 fil
 Task 116: Booking page (Restaurants/Book.cshtml, markup only): short checklist hidden on phones, Step 1 of 2 label added, Show times full width on phones. Script, fields and payment path unchanged. Built: No. Tested: No.
 Task 117: Customer menu page shows sizes (with prices), choice groups with rules and option prices, diet and gluten-free labels. Read-only lookups through ApplicationDbContext in Restaurants/Menu.cshtml.cs; _MenuGrid and the card script updated. Application services unchanged. Built: No. Tested: No.
 Task 118: Customer menu cards list each dish's ordering windows (Served Mon 12:00 PM to 3:00 PM, Monday first) or Served all day. Read through ApplicationDbContext in Restaurants/Menu.cshtml.cs; _MenuGrid and card script updated. Built: No. Tested: No.
+Task 119: Staff orders inline script moved to wwwroot/scripts/staff-orders.js (Phoenix pattern). Built: No (after 19:00 IST). Verified by code reading only.
+Task 120: Shared app layout inline scripts moved to wwwroot/scripts (kt-app-settings, toast-host, public-shell). Built: No (after 19:00 IST). Verified by code reading only.
+Task 121: Side menu (_Aside) markup follows Phoenix (icons, brand toggle, menu-nav); role logic unchanged. Built: No (after 19:00 IST). Verified by code reading only.
+Task 122: Side menu uses Phoenix dark aside and brand CSS (copied to lib/theme/layout, linked in _AppLayout). Built: No (after 19:00 IST). Verified by code reading only.
+Task 123: Environment logos (logo, stagingLogin, devLogin) added to wwwroot/images; side menu brand uses environment tags. Built: No (after 19:00 IST). Verified by code reading only.
