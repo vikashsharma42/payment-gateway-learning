@@ -1,3 +1,4 @@
+using PhoneNumbers;
 using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
@@ -23,6 +24,20 @@ namespace DineBook.Web.Pages.Staff
 
         // The restaurant and the assigned location. Null when not assigned.
         public StaffWorkspace Workspace { get; private set; }
+
+        // The restaurant's and the location's phone, formatted by the phone number library for display
+        public string RestaurantPhone => FormatForDisplay(Workspace?.Restaurant.Phone);
+
+        public string LocationPhone => FormatForDisplay(Workspace?.Current.Phone);
+
+        private static string FormatForDisplay(string stored)
+        {
+            if (string.IsNullOrWhiteSpace(stored))
+                return string.Empty;
+
+            var phoneNumberUtil = PhoneNumberUtil.GetInstance();
+            return phoneNumberUtil.Format(phoneNumberUtil.Parse(stored, "IN"), PhoneNumberFormat.INTERNATIONAL);
+        }
 
         public async Task OnGetAsync(CancellationToken ct)
         {

@@ -1,28 +1,31 @@
 @page
 @model LogoutModel
 @{
+    Layout = "_AppLayout";
     ViewData["Title"] = "Sign out";
 }
 
-<section class="utility-panel" aria-labelledby="logout-title">
-    @if (Model.IsSignedIn)
-    {
-        <h1 id="logout-title" class="utility-title">Sign out of DineBook?</h1>
-        <p class="utility-text">You'll need to sign in again to book a table, order food or manage your account.</p>
-        <form method="post" asp-page="/Logout" asp-route-slug="@Model.Slug" class="utility-actions utility-actions--stack">
-            <button type="submit" class="btn btn-brand">Sign out</button>
-            @if (Model.CancelPage is not null)
-            {
-                <a class="btn btn-outline-secondary" asp-page="@Model.CancelPage" asp-route-slug="@Model.CancelSlug">Stay signed in</a>
-            }
-        </form>
-    }
-    else
-    {
-        <h1 id="logout-title" class="utility-title">You are not signed in</h1>
-        <p class="utility-text">You're already signed out, so there's nothing to do here.</p>
-        <div class="utility-actions">
-            <a class="btn btn-brand" asp-page="/Admin/Login">Administrator sign in</a>
-        </div>
-    }
-</section>
+<div class="card card-custom" aria-labelledby="logout-title">
+    <div class="card-body text-center py-8">
+        @if (Model.IsSignedIn)
+        {
+            <h1 id="logout-title" class="font-size-h2 font-weight-bolder">Sign out of DineBook?</h1>
+            <p class="text-muted mb-6">You'll need to sign in again to book a table, order food or manage your account.</p>
+            <form method="post" asp-page="/Logout" asp-route-slug="@Model.Slug" class="d-flex flex-column flex-sm-row justify-content-center">
+                <button type="submit" class="btn btn-primary mb-2 mb-sm-0 mr-sm-3">Sign out</button>
+                @if (Model.CancelPage is not null)
+                {
+                    <a class="btn btn-outline-secondary" asp-page="@Model.CancelPage" asp-route-slug="@Model.CancelSlug">Stay signed in</a>
+                }
+            </form>
+        }
+        else
+        {
+            <h1 id="logout-title" class="font-size-h2 font-weight-bolder">You are not signed in</h1>
+            <p class="text-muted mb-6">You're already signed out, so there's nothing to do here.</p>
+            <div>
+                <a class="btn btn-primary" asp-page="/Admin/Login">Administrator sign in</a>
+            </div>
+        }
+    </div>
+</div>

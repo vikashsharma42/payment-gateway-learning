@@ -1,12 +1,13 @@
 # Designing staff and manager pages
 
-Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, the manager pages and the sidebar workspace). They follow the admin page structure described below. The reference theme is not used (see the Look section).
+Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, the manager pages and the sidebar workspace). They follow the admin page structure described below. Every page uses one layout, `Pages/Shared/_AppLayout.cshtml`, which loads the Metronic theme only (`lib/theme`) with jQuery, DataTables and toastr. The page's shell comes from `ViewData["Shell"]`: `public`, `staff`, `admin` or `login`. The side menu for staff and admin is chosen by role in `_AppAside.cshtml`.
 
 ## Layout and folders
 
 - One folder per area, with an `Index` page and popup pages beside it: `Pages/Staff/Tables/` (Index, Add, Edit) and `Pages/Staff/Settings/` (Index, Edit). Index is the page the sidebar opens (`asp-page="/Staff/Tables/Index"`).
 - Keep each `@page` route absolute (`/{slug}/{locationSlug}/Staff/...`), so a moved file keeps its address.
-- Full pages use `_Layout` (set by `Pages/_ViewStart.cshtml`). Do not repeat the header or sidebar in a page.
+- The shell is set by folder: `Pages/_ViewStart.cshtml` sets `public`, `Pages/Staff/_ViewStart.cshtml` sets `staff`, `Pages/Admin/_ViewStart.cshtml` sets `admin`. `Pages/Admin/Login.cshtml` sets `login`. Do not repeat the header or footer in a page.
+- The layout shows the server message in `TempData["Toast"]` through toastr. A page with no restaurant or location to link to sets `ViewData["NoStaffNav"] = true`, which hides the side menu.
 
 ## Popups are pages
 
@@ -19,7 +20,7 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 
 ## Page scripts
 
-- Custom JavaScript goes in the page's own `@section Scripts { }`, Shared scripts in `wwwroot/js` are for things used by many pages outside the Menu folder (`auto-submit.js`, `menu-cart.js`). Menu pages keep their own script in their `Index.cshtml`.
+- Custom JavaScript goes in the page's own `@section Scripts { }`, Shared scripts in `wwwroot/js` are for things used by many pages outside the Menu folder (there are none now: every page script is inline with the CSP nonce). Menu pages keep their own script in their `Index.cshtml`.
 - Wrap a page script in an IIFE. Find the page root by its id (for example `categories-page`) and attach listeners to that root, not to `document`. Every page loads in full, so the listeners are set up on each visit.
 - Use event delegation on the page root (not on elements that a refresh replaces).
 - Call the server with `fetch` and the `__RequestVerificationToken` field. Do not add a second AJAX library to a page.
@@ -50,7 +51,7 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 - Lists use DataTables (`wwwroot/lib/datatables/jquery.dataTables.min.js` styled by the site CSS). The Razor page renders only the empty `<table>`; the page script loads rows from the page's `IndexData` JSON handler (`?handler=IndexData`).
 - Razor has no `foreach` for lists or dropdowns. Dropdown options are `IEnumerable<SelectListItem>` built in the page model and bound with `asp-items`.
 - Popups are Bootstrap modals (`#menu-modal`) that load a popup page with `$.get`. Popup forms post with jQuery `$.ajax` (`data-ajax-form`). On success the modal closes, the message shows, and the table reloads.
-- jQuery is `wwwroot/lib/jquery/jquery.min.js` (3.4.1). It loads in `_Layout.cshtml` for the operations shell, not deferred, because the page scripts use it at once.
+- jQuery is `wwwroot/lib/jquery/jquery.min.js` (3.4.1). It loads in `_AppLayout.cshtml`, not deferred, because the page scripts use it at once.
 - Each page's script is in its own `Index.cshtml`, scoped to the page root (`<page>-page`).
 
 ## Server-side lists (menu and settings pages)

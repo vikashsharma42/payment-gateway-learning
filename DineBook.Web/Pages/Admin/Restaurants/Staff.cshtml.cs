@@ -176,20 +176,41 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             return true;
         }
 
-        // Saves name, role and location of one staff member. Failed checks (for example a closed location) are shown as a message.
+        // Staff rows for the table (AJAX). Small list, so it loads in one go.
+        public async Task<IActionResult> OnPostStaffDataAsync(long id, CancellationToken ct)
+        {
+            if (!await LoadAsync(id, ct))
+                return NotFound();
+
+            var rows = Staff.Select(member => new
+            {
+                id = member.Id,
+                firstName = member.FirstName,
+                lastName = member.LastName,
+                name = $"{member.FirstName} {member.LastName}".Trim(),
+                email = member.Email,
+                phone = string.IsNullOrWhiteSpace(member.Phone) ? "—" : member.Phone,
+                role = member.Role.ToString(),
+                location = string.IsNullOrWhiteSpace(member.LocationName) ? "—" : member.LocationName,
+                locationId = member.LocationId,
+                isActive = member.IsActive
+            }).ToArray();
+
+            return new JsonResult(new { data = rows });
+        }
+
+        // Saves name and location of one staff member (the role select is not saved; see the changelog). Returns JSON for a toastr message.
         public async Task<IActionResult> OnPostEditAsync(long id, long userId, string firstName, string lastName, long locationId, CancellationToken ct)
         {
             try
             {
                 await _admin.UpdateStaffAsync(id, userId, firstName, lastName, locationId, ct);
-                ToastSuccess("Staff member saved.");
+                return new JsonResult(new { ok = true, type = "success", message = "Staff member saved." });
             }
             catch (DomainException ex)
             {
-                ToastError(ex.Message);
+                return new JsonResult(new { ok = false, type = "error", message = ex.Message }) { StatusCode = 400 };
             }
-
-            return RedirectToPage("/Admin/Restaurants/Staff", new { id });
         }
     }
 }

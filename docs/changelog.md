@@ -2,6 +2,249 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Phone numbers as in the reference project (2026-12-28)
+
+- **Changed:** phone numbers are stored as the full international number with the plus sign (+919876543210). The browser posts it from the phone input and the server validates it with the `[PhoneNumber]` attribute (libphonenumber, as in the reference project). The server does no custom reshaping.
+- **Removed:** the custom phone code: `PhoneNumbers` (domain value object), its uses in the page models, the country and dial-code rules in `CountryRules`, `PhoneDisplay`, and the domain check `PhoneNumbers.EnsureStored`. The customer's country (`CountryCode`) stays on the account.
+- **Added:** `DB-Schema/phone-e164-conversion.sql`. It adds the plus sign to the stored phones of existing rows. Run it once, after this change is deployed.
+- **Built:** No (no .NET SDK in the agent environment).
+
+## Removed unused page (2026-12-28)
+
+- **Removed:** `DineBook.Web/Pages/NotAssigned.cshtml` and its code-behind. No link, redirect or route refers to it.
+- **Built:** No (no .NET SDK in the agent environment).
+
+## Phone fields on every page use the phone input (2026-12-28)
+
+- **Changed:** Restaurant Add, Edit and Locations, Profile and Registration use one `tel` input per phone with `intl-tel-input`, and post the full number and the country code. The server validates with the library (see the entry above).
+- **Removed:** the phone partial `_PhoneField.cshtml`, its model `PhoneFieldModel.cs`, and `wwwroot/js/phone-field.js`.
+- **Changed:** the wizard's phone step shows the posted number and no longer checks digit counts itself.
+- **Built:** No (no .NET SDK in the agent environment).
+
+## Phone numbers: libphonenumber on the server, intl-tel-input in the browser (2026-12-28)
+
+- **Changed:** `DineBook.Domain` validates phone numbers with `libphonenumber-csharp` (9.0.7, the same package and version as the reference project). `PhoneNumbers.Resolve`, `EnsureStored`, `National` and `Format` use the library. The stored format is unchanged: dial code plus national digits.
+- **Changed:** the Add restaurant page uses one `tel` input per phone with the `intl-tel-input` plugin, and posts the full number and the country code.
+- **Built:** No (no .NET SDK in the agent environment).
+
+## Menu page: sizes, choices and diet shown to customers (2026-12-28)
+
+- **Built:** No (no .NET SDK here). **Tested:** No. Checked by reading the code, `node --check` and tag balance.
+- **Problem:** the customer menu grouped dishes by category, but each card showed only the name, description and price. Sizes, topping groups (choices and their options), and diet or gluten-free labels were stored but never shown.
+- **Changed:**
+  - `Restaurants/Menu.cshtml.cs`: reads the available sizes and the choice groups with their options for the dishes on the page, through `ApplicationDbContext` (read only). The Application services are unchanged.
+  - `Shared/_MenuGrid.cshtml`: adds sizes, choice groups (with the rule, for example "Choose up to 3") and options (with extra price) to each dish. A dish with sizes shows "From" the lowest size price. Diet and gluten-free labels sit above the description.
+  - `Restaurants/Menu.cshtml`: passes the sizes and choices to the grid through `ViewData`, and the card script draws them as text (no raw HTML).
+- **Served times:** each dish card lists its ordering windows from `MenuItemAvailability` ("Mon 12:00 PM to 3:00 PM", Monday first), or "Served all day" when it has none. The page shows the times only; it does not block ordering outside them, and the ordering rules still apply on order.
+- **Not changed:** ordering, prices charged, the Application services, and the staff menu pages.
+
+## Booking page: clearer steps on phones (2026-12-28)
+
+- **Built:** No (no .NET SDK here). **Tested:** No. Checked by reading the markup and by a tag-balance check.
+- **Changed (`Restaurants/Book.cshtml`, markup only):**
+  - The short checklist in the header card is hidden on phones (`d-none d-md-block`), so the date and time choices start sooner.
+  - Step 1 now says "Step 1 of 2. Pick a time, then continue to review." (the review step already said "Step 2 of 2").
+  - Show times is full width on phones and inline from the medium breakpoint up.
+- **Not changed:** the script, the form fields and names, the Cashfree confirm and pay path, and amounts. The server still checks every rule on confirm.
+- **Not yet done:** the venue page (`Location.cshtml`) and the checkout page (`Checkout.cshtml`), both part of the booking flow. These are the next candidates.
+
+## Project cleanup: inline styles, stale references and docs (2026-12-28)
+
+- **Built:** No (no .NET SDK here). **Tested:** No. Checked by search, `node --check` and tag balance.
+- **Inline styles:** static sizes moved to theme classes: chart heights (`h-300px`, was 280px, a 20px change), filter widths (`w-175px`, `w-200px`), and the payment progress bar (`h-10px`, and `progress-sm` in the cart script). Left as inline styles on purpose: the widths JavaScript sets (strength meter, progress bars, Monitoring, reservation totals) and two layout caps (the sign-in card at 440px and the payment result list at 480px).
+- **Stale comments:** comments that named deleted files (`pay-deposit.js`, `img-fallback.js`, `menu-cart.js`, `booking-summary.js`, `form-validation.js`, `staff/dashboard.js`) now name the inline script or the page. Header comments such as "Moved from wwwroot/js/... " remain as history.
+- **Docs (current behaviour):** `designing.md`, `projectstructure.md`, `architecture.md`, `codingrules.md`, `booking-page-ui.md` and `admin-page-structure.md` describe `_AppLayout`, the shell by folder, `_AppAside`, and the deleted files. `css-js-inventory.md` is marked historical. `changelog-archive.md` is unchanged.
+- **Decision recorded:** on public pages everyone sees the public header, including staff and admin. The shell follows the folder, not the role.
+- **Not changed:** services, routes and payment logic in `.cs`.
+
+## Placeholder images removed (2026-12-28)
+
+- **Deleted (by the developer's "yes, delete"):** 43 placeholder files in `wwwroot/img/dishes` (all except `default.webp`), `wwwroot/img/auth` (`signin.webp`, `register.webp`, `admin-login.webp`), and `wwwroot/img/restaurant` (`admin-hero.svg`, `admin-hero.webp`, `wizard-dining.webp`).
+- **Kept:** `img/dishes/default.webp` and `img/restaurant/hero.webp` (fallbacks used by pages), the flags with their licence file, and the favicon.
+- **Impact:** dishes without a photo fall back to `default.webp`, then to a letter tile. The sign-in pages show no picture until the Pexels script adds `signin.webp`, `register.webp` and `admin-login.webp`. The 11 dish photos and 2 venue backgrounds from Wikimedia (`Helpers/RealPhotos.cs`) are unaffected.
+- **Next:** run `tools/image-sourcing/Get-DineBookImages.ps1` on Windows, then remove the Wikimedia links in `RealPhotos.cs`.
+
+## Bootstrap 4 classes only in the views (2026-12-28)
+
+- **Built:** No (no .NET SDK here). **Tested:** No. Verified by a search of every view for Bootstrap 5 class names and by a tag-balance check of the edited files.
+- **Changed:** the bundled CSS is Bootstrap 4.5.3 (`lib/theme`). Bootstrap 5 classes were replaced with Bootstrap 4 or Metronic classes that the bundle defines:
+  - `form-label` and `form-control-label` (labels, 64 uses) to `font-weight-bold`.
+  - `row g-3` (no gutter class in Bootstrap 4) to `row`.
+  - `fw-semibold` to `font-weight-bold`, and `fs-1` to `font-size-h1`.
+  - `Pages/Staff/Settings/Edit.cshtml`: `gap-2` replaced with `align-items-center` and `mr-2` on the note.
+- **Left as they are:** `text-decoration-none`, `form-check` and `form-check-input` (defined in the bundle). Hook classes such as `phone-field`, `js-*` and `show-icon`, which have no CSS and are not Bootstrap classes. Leftover names `breadcrumb-first-before` and `symbol-square` in `Staff/Details.cshtml` and `Staff/Settings/Index.cshtml` (not defined anywhere, so they do nothing).
+- **Not changed:** services, routes and payment logic.
+
+## One layout for every area, shell by folder and side menu by role (2026-12-28)
+
+- **Built:** No (no .NET SDK here). **Tested:** No. Verified by reading, `node --check` on the inline scripts, and a tag-balance check of `_AppLayout.cshtml` and `_AppAside.cshtml`.
+- **Changed:** every page now uses `Pages/Shared/_AppLayout.cshtml`. The layout reads `ViewData["Shell"]`:
+  - `public` (set in `Pages/_ViewStart.cshtml`): the customer header, location pill and footer. Shared customer scripts (confirm, submit-once, location picker) and the pay, celebrate and image-fallback partials load only here.
+  - `staff` (set in `Pages/Staff/_ViewStart.cshtml`, and in `Dashboard` and `NotAssigned`): the Metronic staff shell. It hides the side menu when `NoStaffNav` is set.
+  - `admin` (new `Pages/Admin/_ViewStart.cshtml`): the Metronic admin shell.
+  - `login` (`Pages/Admin/Login.cshtml` sets it): a centred card, no menu.
+- **Side menu by role:** `Pages/Shared/_AppAside.cshtml` replaces `_AdminAside` and `_StaffAside`. The Admin role gets the platform menu. Staff and Manager get the service menu, and Manager also gets the restaurant block.
+- **Behaviour change to check:** the staff and admin shells are chosen by folder, not by role. A signed-in admin on a public page gets the public header, as before. A staff member on a public page gets the public header too (the open item from phase 4 stays open).
+- **Deleted (by the developer's "yes, delete", after the list was shown):** `Pages/Shared/_Layout.cshtml`, `_CustomerLayout.cshtml`, `_AdminLayout.cshtml`, `_AdminLoginLayout.cshtml`, `_StaffLayout.cshtml`, `_SidebarNav.cshtml`, `_SidebarNavBody.cshtml`, `_ConfirmModal.cshtml`, `_StaffAside.cshtml`, `_AdminAside.cshtml`; `wwwroot/css/` (all six files: `admin-theme.css`, `auth.css`, `chrome.css`, `site.css`, `type-calm.css`, `utilities.css`) and the 13 JS files `admin-charts.js`, `app.js`, `boot.js`, `celebrate.js`, `form-validation.js`, `media-reveal.js`, `modal-open.js`, `pay-deposit.js`, `phone-field.js`, `required-marks.js`, `sidebar-toggle.js`, `table-pager.js`, `ux.js`. Only `wwwroot/js/rum.js` remains (kept). `wwwroot/css/` is empty and removed.
+- **Layouts not used now:** none. The old list above is deleted.
+ `_Layout.cshtml`, `_CustomerLayout.cshtml`, `_AdminLayout.cshtml`, `_AdminLoginLayout.cshtml`, `_StaffLayout.cshtml`, `_SidebarNav.cshtml`, `_SidebarNavBody.cshtml`, `_ConfirmModal.cshtml`, `_StaffAside.cshtml`, `_AdminAside.cshtml`, and the 19 custom CSS and JS files only `_Layout` loaded.
+- **Not changed:** services, routes, and payment logic in `.cs`.
+
+## Customer, restaurant and payment pages on the Metronic customer layout, phase 4 (2026-12-28)
+
+- **Built:** No (the .NET SDK is not installed in this environment, so `dotnet build` could not run). **Tested:** No. Verified by reading the code, `node --check` on every inline script in these views and partials, a tag-balance check, and a check that every `data-*` attribute and element id that a script uses exists in the page. The C# has not been compiled.
+- **Changed:** the customer, restaurant and payment pages now set `Layout = "_CustomerLayout"`, a new Metronic shell (`Pages/Shared/_CustomerLayout.cshtml`). It loads only the theme (`lib/theme`), jQuery, DataTables, toastr and the Cashfree SDK where a page needs it. It replaces `_Layout` for these pages.
+  - Pages: `Checkout`, `Customer/Index`, `Customer/Reservations`, `Customer/Payments`, `Payments/Result`, `Reservations/Details`, `Restaurants/Index`, `Restaurants/Menu`, `Restaurants/Book`, `Restaurants/Location`, `Restaurants/LocationLogin`, `Restaurants/Registration`, `Restaurants/Profile`, `Restaurants/Bookings`, `Restaurants/OrderDetails`, `Logout`, `Error`.
+  - `Restaurants/Orders` is still a redirect to `/Customer/Reservations`, and `Payments/Webhook`, `Telemetry/Collect` are endpoints. None of them renders a page.
+  - `Restaurants/Bookings` and `.cs`: the table is DataTables fed by the new `BookingsData` handler (GET). One shared cancel dialog replaces the per-row dialogs. The `Cancel` POST and its refund are unchanged.
+  - `Restaurants/OrderDetails`: items in a DataTable from a JSON list in the page (`data-items`). Print is a button script, not `print.js`. The header and footer are hidden when printing (`d-print-none`), which replaces the print rule that was in `site.css`. The badge markup no longer repeats the `badge` class (`StatusBadge.For` already returns it).
+  - `Restaurants/Profile`: Metronic form, same fields, same honeypot, same phone partial.
+  - `Shared/_PhoneField`: the country select is built from `SelectListItem` in C# (no loop). The flag picker that `phone-field.js` provided is not loaded, so the page shows a plain country select and number box. The server still validates the number.
+  - Partials ported from the custom JS files, with the same behaviour: `_PayDepositScript` (from `pay-deposit.js`), `_CelebrateScript` (from `celebrate.js`), `_ImgFallbackScript` (from `img-fallback.js`), and inline page scripts for checkout (`checkout.js`), cart and menu chips (`menu-cart.js`, `menu-chips.js`), booking steps (`booking-summary.js`), and registration (`email-availability.js`, `password-strength.js`, `password-toggle.js`).
+  - `Shared/Components/LocationPill`: a Metronic button; the picker rows are built by the layout script from `data-locations`.
+- **Not changed:** services in `DineBook.Application`, routes, payment logic in `.cs` (Cashfree return, webhook, checkout amounts, deposit rules), and everything under `_archive`.
+- **Deleted (by the developer's "Delete 1", after the list was shown):** `wwwroot/css/book-page.css`, `booking-detail-v2.css`, `checkout-page.css`, `customer-home.css`, `dining.css`, `guest-pages.css`, `location.css`, `payment-result.css`, `payments.css`, `profile.css`, `restaurant-pages.css`; `wwwroot/js/booking-summary.js`, `checkout.js`, `email-availability.js`, `img-fallback.js`, `menu-cart.js`, `menu-chips.js`, `password-strength.js`, `password-toggle.js`, `print.js`. Nothing referenced them by path after the pages above moved (a few comments still name them, in `Book.cshtml`, `_ImgFallbackScript.cshtml` and the other partials, and are harmless).
+- **Schema:** none.
+- **Open:**
+  - Staff or manager viewing a customer page now sees the customer header (the `_CustomerLayout` header), not the staff header. Say if staff should keep their own header on these pages.
+  - `wwwroot/js/rum.js` is kept. `_CustomerLayout` loads it when real user monitoring is on (`Monitoring.Enabled` and `SampleRate`, which default to on and 1.0 in `appsettings.json`).
+  - Client-side form checks (`form-validation.js`, `required-marks.js`) are no longer loaded on these pages. The server still validates every form.
+  - The phone field's flag picker is gone on Profile and Registration (see above).
+  - Confirm the Cashfree sandbox checks in `docs/testing.md` (section "Customer pages on the Metronic customer layout, phase 4") before this ships. The payment code is unchanged, but the Result page, the checkout page and the deposit buttons all changed their markup.
+  - Everything in this entry needs a build, a browser run and the checks in `docs/testing.md`.
+
+## Admin area fully on Metronic, no custom CSS or JS (phase 3 complete, 2026-12-28)
+
+- **Built:** No (the .NET SDK is not installed in this environment, so `dotnet build` could not run). **Tested:** No. Verified by reading the code, `node --check` on each inline script, and a tag-balance check of each view. The C# has not been compiled.
+- **Changed:** every page under `Pages/Admin` now uses Metronic (`_AdminLayout`, or the new `_AdminLoginLayout` for sign-in), DataTables, jQuery, toastr and SweetAlert2 from the theme bundles. No admin page loads a custom CSS or JS file, and no admin view uses `foreach`, `PageCss` or the `dbk-*`, `wz-*`, `rst-*` or `af-card` classes.
+  - `Pages/Admin/Index` (`/Admin`): now redirects to `/Admin/Restaurants`, which holds the same list. The page used to duplicate it.
+  - `Pages/Admin/Restaurants/Index`: summary cards and a server-side DataTable (`IndexData`) replace the card grid and the server pager.
+  - `Pages/Admin/Login` and new `Pages/Shared/_AdminLoginLayout.cshtml`: a Metronic sign-in card without the side menu or header. Password show/hide and the double-submit guard are an inline page script.
+  - `Pages/Admin/Performance/Index` and `.cs`: KPI cards, and seven lists loaded by one handler, `ListData`, which takes the filters from the form. Recent page views are paged on the server. The Core Web Vitals band graphic (custom CSS) is replaced by a rating badge.
+  - `Pages/Admin/Restaurants/Details`: Metronic cards. The chip lists are comma-separated text.
+  - `Pages/Admin/Restaurants/Customers` and `.cs`: DataTable (`CustomersData`), and on/off by AJAX (`SetActive` returns JSON).
+  - `Pages/Admin/Restaurants/Locations` and `.cs`: DataTable (`LocationsData`), open/close by AJAX (`SetActive` returns JSON), and the add form stays a POST in a modal.
+  - `Pages/Admin/Restaurants/Staff` and `.cs`: DataTable (`StaffData`), one shared edit modal filled from the clicked row, and `Edit` returns JSON. The add form stays a POST.
+  - `Pages/Admin/Restaurants/Tables` and `.cs`: location dropdown (GET form), DataTable (`TablesData`), in-or-out-of-service switch and edit modal by AJAX (`ToggleAvailability` and `EditTable` return JSON).
+  - `Pages/Admin/Restaurants/Add` and `Edit`: the five-step (Add) and four-step (Edit) wizard on Metronic form classes. The wizard, address and checkbox partials (`_WizardScript`, `_AddressSelectScript`, `_CheckGroup`, `_LocationSettingsFields`) are now Bootstrap 4 classes, and the wizard and address scripts are inline partials with the CSP nonce. Same code, same field names.
+  - `Pages/Admin/Restaurants/Menu` and `.cs` (converted by a delegated agent, reviewed by the author): DataTables per tab (`List` handler), one shared edit modal per kind of edit, and the row actions return JSON. Plain add forms still POST and redirect with a toast. See the handler list in `docs/api.md`.
+- **Deleted (by the developer's instruction, after the list was shown):** `wwwroot/css/admin-dashboard.css`, `admin-forms.css`, `admin-ops.css`, `admin-wizard.css`, `performance.css`, `restaurant-details.css`; `wwwroot/js/address-select.js`, `admin-refund.js`, `auto-submit.js`, `wizard.js`. Nothing in the project referenced them after the pages above moved.
+- **Not changed:** services in `DineBook.Application`, routes, the refund rules, and every file under `_archive`. The shared files `_Layout` loads for the customer pages (`admin-theme.css`, `admin-charts.js`, `rum.js` and others) are not admin-only and stay until phase 4.
+- **Schema:** none.
+- **Open:**
+  - The admin home `/Admin` is now a redirect to `/Admin/Restaurants`. Say if it should show something else.
+  - The Restaurants list lost its photo cards (a decorative image). The wizard lost its side panel and photo.
+  - The phone field's flag picker (`phone-field.js`) is not loaded on admin pages. The country select and number box still work as plain fields.
+  - Staff edit: the role select is posted but the `Edit` handler does not save the role. This was already so before this change. Fix in the service or handler, then test.
+  - Menu: several "Add" forms still POST and redirect. Each `List` call reloads categories, items and menu tables, so it runs several queries. A narrower query is a follow-up.
+  - Performance recent views are paged on the server. The other six lists load in one go, which is fine for their sizes.
+  - Everything in this entry needs a build, a run in the browser and the checks in `docs/testing.md` (section "Admin area on Metronic, phase 3 complete").
+
+## Admin reservations, reports, settings, monitoring and payments on the Metronic admin layout, phase 3 (2026-12-27)
+
+- **Built:** No (the .NET SDK is not installed in this environment, so `dotnet build` could not run). **Tested:** No. Verified by reading the code, `node --check` on each inline script, and a tag-balance check of each view. The C# has not been compiled.
+- **Changed:** five admin pages now use `_AdminLayout`, Metronic markup and DataTables, with no `foreach`, no `dbk-*` classes and no custom CSS or JS file:
+  - `Pages/Admin/Reservations.cshtml` and `.cs`: a status dropdown (GET form, `asp-items`) and a DataTable from `IndexData`. `StatusOptions` and the summary counts are new.
+  - `Pages/Admin/Reports.cshtml` and `.cs`: KPI cards, the revenue line chart (amCharts, in the page) and a DataTable from `BookingsData`.  - `Pages/Admin/Settings.cshtml`: a Metronic card with the monitoring settings. The `.cs` is unchanged.
+  - `Pages/Admin/Monitoring/Index.cshtml` and `.cs`: risky addresses (`RiskData`) and recent events (`EventsData`) are DataTables. `Unblock` now returns JSON `{ ok, message }` (400 when the address is invalid) and the page confirms with SweetAlert and reloads both tables. It no longer redirects with a toast.
+  - `Pages/Admin/Payments.cshtml` and `.cs`: the table is server side (`PaymentsData`), the recent list loads from `RecentData`, and the trend chart is in the page. The refund is a SweetAlert confirm and an AJAX POST to `Refund`, which now returns JSON `{ ok, type, message }` (the page shows a toastr message of that type). The refund modal and `admin-refund.js` are no longer used. `CanRefund` is one rule, used by the handler's table rows.
+- **Changed:** `docs/api.md` (the new handlers and the Refund response), `docs/testing.md` (manual checks R1 to R3, S1, M1 to M3, P1 to P5).
+- **Not changed:** services in `DineBook.Application`, routes, the refund rules, and every CSS and JS file. Nothing was deleted.
+- **Schema:** none.
+- **Open:**
+  - Payments summary cards now count **all** payments, not only the rows on one page (the page is no longer paged by the server). The labels say "all payments".
+  - Payments: the refund response is now JSON, not a redirect. A direct form post to `Refund` no longer returns to the page. Only the AJAX call from the page uses it.
+  - Monitoring: a leftover line binds `#kt_subheader_search_input` (not on this page; harmless). Remove it when the page is next edited.
+  - Reports: the `.cs` has an unused `using` (`DineBook.Common.DataTables.Implementation`). It does no harm.
+  - `asp-items` on a `<select name=...>` without `asp-for` (Reservations, Orders): confirm the options render.
+
+## Admin orders on the Metronic admin layout, phase 3 (2026-12-27)
+
+- **Built:** No (the .NET SDK is not installed in this environment, so `dotnet build` could not run). **Tested:** No. Verified by reading the code, `node --check` on the page script, and a tag-balance check of the view. The C# has not been compiled.
+- **Changed:** `Pages/Admin/Orders.cshtml` uses `_AdminLayout` and Metronic markup in place of the `dbk-*` classes and `admin-dashboard.css`. The order table is DataTables, filled by `IndexData` (no `foreach`, no server pager). The status tabs (a `foreach`) are now a dropdown built with `asp-items`, submitted as a GET form. The orders trend chart script is in the page (amCharts 5, Day, Week, Month and Year).
+- **Changed:** `Pages/Admin/Orders.cshtml.cs`: `OnGetAsync` takes the optional `status`, builds the dropdown options and the summary counts (including a new total of all orders), and keeps the chart. `OnPostIndexDataAsync` is new and returns DataTables JSON. `IsPaid` is read from the `Payments` navigation in the query, because the computed `IsPaid` property cannot be translated to SQL.
+- **Changed:** `docs/api.md` (the `IndexData` handler and the dropdown), `docs/testing.md` (manual checks O1 to O5).
+- **Not changed:** services, routes, the order statuses, and other admin pages. Nothing was deleted.
+- **Schema:** none.
+- **Open:**
+  - The Placed column is shown in the viewer's browser time zone (JavaScript), not the server's stored offset. Check that this is acceptable.
+  - The summary card that said "Orders on this page" now shows all orders. The page no longer knows the number of rows on a page.
+  - `asp-items` on a `<select>` with only `name` (no `asp-for`): confirm it renders the options in the browser.
+  - `_Pager` is still used by other admin pages.
+
+## Unused custom CSS and JS moved to an archive (2026-12-27)
+
+- **Built:** No (the .NET SDK is not installed in this environment). **Tested:** No. Verified by the inventory script: no page, layout or code file references the three files.
+- **Moved (not permanently deleted), by request:**
+  - `DineBook.Web/wwwroot/css/staff-v2.css` to `DineBook.Web/_archive/wwwroot/css/` (no page loaded it after the dashboard and NotAssigned moved to the Metronic layouts).
+  - `DineBook.Web/wwwroot/css/booking-detail.css` to `DineBook.Web/_archive/wwwroot/css/` (never loaded by any page, so nothing that rendered is changed).
+  - `DineBook.Web/wwwroot/external/jquery.validate/jquery.unobtrusive-ajax.js` was moved to the archive and then restored to its place at the developer's request (kept, not loaded by any page; the layouts use the `lib/` copy).
+- **Archive location:** `DineBook.Web/_archive/` is outside `wwwroot`, so it is not served. A note is in `_archive/README.txt`. Restore by moving a file back.
+- **Not deleted:** the other 50 custom CSS and JS files are still loaded by `_Layout.cshtml` pages (the admin, customer, restaurant and auth pages). They can move when those pages move to a Metronic layout (phases 3 and 4). Removing them now would break those pages.
+- **Schema:** none.
+- **Open:** `wwwroot/external/jquery.validate/jquery.unobtrusive-ajax.js` stays. Decide with the developer in phase 5 whether to keep the copy.
+
+## Phase 3 start: admin dashboard on the Metronic admin layout (2026-12-27)
+
+- **Built:** No (the .NET SDK is not installed in this environment, so `dotnet build` could not run). **Tested:** No. Verified by reading the code, by `node --check` on each inline script, and by a tag-balance check of the view.
+- **Changed:** `Pages/Shared/_AdminLayout.cshtml` (new): a copy of `_StaffLayout` with the admin side menu. The Staff header, mobile header, footer, scroll-to-top and page loader partials are shared.
+- **Changed:** `Pages/Shared/_AdminAside.cshtml` (new): the admin side menu (Dashboard, Restaurants, Reservations, Orders, Payments, Reports, Performance, Monitoring, Settings). Links carry no route values.
+- **Changed:** `Pages/Admin/Dashboard.cshtml` uses `_AdminLayout` and Metronic markup in place of the `dbk-*` classes. The recent activity list (a `foreach` in the view) is now a DataTables table filled by `ActivityData`. The revenue chart script is in the page; `admin-charts.js` and `admin-dashboard.css` are no longer used by this page.
+- **Changed:** `Pages/Admin/Dashboard.cshtml.cs`: `OnGetAsync` loads only the stats and the revenue. The merge of bookings, orders and payments moved to `OnPostActivityDataAsync`, which returns JSON. The merge logic is the same as the view had.
+- **Changed:** `docs/api.md` (the new `ActivityData` handler), `docs/projectstructure.md` (admin layout), `docs/testing.md` (manual checks A1 to A4).
+- **Not changed:** services in `DineBook.Application`, routes, the other admin pages, `_Layout.cshtml`, and every CSS and JS file. Nothing was deleted.
+- **Schema:** none.
+- **Open:**
+  - The other admin pages still use `_Layout` with `foreach` tables. They are next.
+  - The new recent activity table has no icons (the view had one per kind). Kind badges replace them. Check that this is acceptable.
+  - The revenue chart tooltip and label formatting is basic (the old `admin-charts.js` formatted money). Check in the browser.
+  - Deleting the unused custom CSS and JS waits for an explicit "yes, delete" (see the deletion list in the reply).
+
+## Phase 2: staff and operations pages on the Metronic layout (2026-12-27)
+
+- **Built:** No (the .NET SDK is not installed in this environment, so `dotnet build` could not run). It is due before 19:00 IST and was not possible here. **Tested:** No. Verified by reading the code, by `node --check` on each inline script, and by a tag-balance check of each Razor file.
+- **Changed:** `Pages/Shared/_StaffLayout.cshtml` shows the server message in `TempData["Toast"]` with toastr (a `#toast-host` and a nonce-protected script after the jQuery and toastr scripts). Before this, messages set on a Staff page were not shown, because the staff layout had no toast host. The side menu is drawn only when the page does not set `ViewData["NoStaffNav"] = true`.
+- **Changed:** `Pages/Dashboard.cshtml` (phase 2, first page) no longer has its own toast code; the layout shows the message now.
+- **Changed:** `Pages/NotAssigned.cshtml` uses `_StaffLayout` with Metronic markup and `NoStaffNav`. It no longer uses `staff-v2.css`.
+- **Changed:** `docs/designing.md` (the layout line that said the reference theme was not used, which is now corrected; plus the staff toast and `NoStaffNav` rule), `docs/testing.md` (manual checks D11 and D12).
+- **Audit:** every page under `Pages/Staff/**` already inherits `_StaffLayout` (through `Pages/Staff/_ViewStart.cshtml`). None of them uses a custom class or loads a custom CSS or JS file. Popups set `Layout = null`. Nothing needed changing there.
+- **Not changed:** `.cs` files, services, routes, handlers, DataTables columns, popups and the sign-in flows. Nothing was deleted.
+- **Schema:** none.
+- **Open:**
+  - `_StaffHeaderMobile` still draws the menu button on `NotAssigned`, where the side menu is hidden, so that button does nothing there. Hide it too, or leave it, in a later change.
+  - `css/staff-v2.css` is no longer loaded by any page, and no class defined only in it is used by a page. It is a deletion candidate (see the deletion request below).
+  - `css/booking-detail.css` is not loaded anywhere, but `Pages/Reservations/Details.cshtml` still uses its classes (`cart-footer`, `preorder`, and others). Those classes have no style today. Decide during phase 4 (customer pages).
+  - `external/jquery.validate/jquery.unobtrusive-ajax.js` is not loaded anywhere. Deletion candidate.
+  - Phase 2 step 5 (deleting the unused files) waits for an explicit "yes, delete". The files to be removed are listed in the reply that accompanies this entry.
+  - Phase 3 (admin pages) waits for review.
+
+## Dashboard on the Metronic staff layout, phase 2 (first page) (2026-12-27)
+
+- **Built:** No (the .NET SDK is not installed in this environment, so `dotnet build` could not run). It is due before 19:00 IST and was not possible here. **Tested:** No. Verified by reading the code, by a `node --check` on the page script, and by a tag-balance check of the Razor file.
+- **Changed:** `DineBook.Web/Pages/Dashboard.cshtml` sets `Layout = "_StaffLayout"` and uses Metronic markup (subheader, `card card-custom`, `row` and `col-*`, `list-group`, `btn-group`) in place of the `st-*`, `dbk-*` and `oc-*` classes. Ids, data attributes, the AJAX handlers and the amCharts code are unchanged.
+- **Changed:** the amCharts scripts load in the page's own `@section Scripts`. `_StaffLayout` does not load them, and `_Layout` (unchanged) still loads them for the other pages that use them.
+- **Changed:** the period buttons use `btn-primary` and `btn-light` (class `js-period`) instead of the custom `is-active` class.
+- **Changed:** the server toast (`TempData["Toast"]`) is shown by the page script with toastr. `_StaffLayout` has no toast host, so without this the dashboard message (for example the missing web address one) would not be shown.
+- **Changed:** `docs/projectstructure.md` (the dashboard layout note) and `docs/testing.md` (manual checks D8 to D10).
+- **Not changed:** `Pages/Dashboard.cshtml.cs` (its handlers and routes are the same), `_Layout.cshtml`, `_StaffLayout.cshtml`, and every CSS and JS file. Nothing was deleted.
+- **Schema:** none.
+- **Open:**
+  - `staff-v2.css` is still used by `Pages/NotAssigned.cshtml`, so it stays until that page moves.
+  - The comment in `Pages/Dashboard.cshtml.cs` names `wwwroot/js/staff/dashboard.js`, which does not exist. Fix when the .cs file is next touched.
+  - `_StaffLayout` has no toast host. Other staff pages that rely on the `TempData["Toast"]` message may not show it. Not checked for each page yet; to check in phase 2.
+  - Phase 2 is not finished. The other Manager and Staff pages already use `_StaffLayout`, and the shared styles they still use are checked in the next step.
+
+## CSS and JS inventory, phase 1 of the Metronic move (2026-12-27)
+
+- **Built:** No (the .NET SDK is not installed in this environment, so `dotnet build` could not run. No `.cs` or `.cshtml` file changed). **Tested:** No. Verified by reading code and by a script that matched references in the pages and in the custom JS.
+- **Changed:** `docs/css-js-inventory.md` (new). It lists the 25 custom CSS files and 27 custom JS files (plus one unused vendor copy under `wwwroot/external`), where each loads, the custom CSS classes used by pages, and the custom JS functions and their references.
+- **Found:** `css/booking-detail.css` and `external/jquery.validate/jquery.unobtrusive-ajax.js` are not loaded anywhere. `js/rum.js` loads only when monitoring is enabled.
+- **Found:** the brief's names that do not match the repo: `DineBook.API` and `DineBook.Tests` do not exist; `BaseUserPageModel` does not exist (the base classes are `AppPageModel` and `ManagerPageModel`). `Pages/Dashboard.cshtml` uses the shared `_Layout`, not `_StaffLayout`.
+- **Found:** `docs/designing.md` says the reference theme is not used. That contradicts `_StaffLayout`, which uses the Metronic theme. To fix in phase 2.
+- **Deleted:** nothing. The inventory is the input to phase 2, which waits for review.
+- **Schema:** none.
+- **Open:** phase 2 (staff and operations pages) waits for review. Name matching in the inventory is a text match: rows marked as shared names need a manual check before any deletion.
+
 ## Staff dashboard uses the Manager full-width workspace (2026-12-27)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

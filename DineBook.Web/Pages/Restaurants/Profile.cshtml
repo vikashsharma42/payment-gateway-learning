@@ -1,60 +1,94 @@
 @page "/{slug}/Profile"
 @model ProfileModel
+@using System.Linq
 @{
-    ViewData["PageCss"] = "~/css/profile.css";
+    Layout = "_AppLayout";
     ViewData["Title"] = "My profile · " + Model.Restaurant.Name;
 }
 
-<header class="pf-head">
-    <p class="pf-eyebrow">Your account</p>
-    <h1 class="pf-title">My profile</h1>
-    <p class="pf-sub">Your details are used for your bookings and food orders at <strong>@Model.Restaurant.Name</strong>.</p>
-</header>
+<div class="mb-6">
+    <p class="text-uppercase text-muted font-weight-bold small mb-1">Your account</p>
+    <h1 class="font-weight-bolder mb-2">My profile</h1>
+    <p class="text-muted mb-0">Your details are used for your bookings and food orders at <strong>@Model.Restaurant.Name</strong>.</p>
+</div>
 
-<div class="pf-card">
+<div class="card card-custom">
     <form method="post" data-submit-once>
-        <div class="sr-only" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-        <div asp-validation-summary="ModelOnly" class="pf-alert" role="alert"></div>
+        <div class="card-body">
+            <div class="sr-only" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-        <section class="pf-section" aria-labelledby="profile-account">
-            <h2 id="profile-account" class="pf-section-title">Account</h2>
-            <div class="pf-field">
-                <label class="form-label" for="email">Email</label>
-                <input id="email" class="form-control" value="@Model.Email" disabled />
-                <div class="form-text">This is the email you sign in with. It cannot be changed here.</div>
-            </div>
-        </section>
-
-        <section class="pf-section" aria-labelledby="profile-personal">
-            <h2 id="profile-personal" class="pf-section-title">Personal details</h2>
-            <div class="pf-grid">
-                <div class="pf-field">
-                    <label asp-for="Input.FirstName" class="form-label"></label>
-                    <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
-                    <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+            <section aria-labelledby="profile-account" class="mb-6">
+                <h2 id="profile-account" class="font-size-h5 font-weight-bolder mb-4">Account</h2>
+                <div class="form-group">
+                    <label class="font-weight-bold" for="email">Email</label>
+                    <input id="email" class="form-control" value="@Model.Email" disabled />
+                    <span class="form-text text-muted">This is the email you sign in with. It cannot be changed here.</span>
                 </div>
-                <div class="pf-field">
-                    <label asp-for="Input.LastName" class="form-label"></label>
-                    <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
-                    <span asp-validation-for="Input.LastName" class="text-danger small"></span>
-                </div>
-            </div>
-        </section>
+            </section>
 
-        <section class="pf-section" aria-labelledby="profile-contact">
-            <h2 id="profile-contact" class="pf-section-title">Contact</h2>
-            <div class="pf-field">
-                <label asp-for="Input.Phone" class="form-label"></label>
-                <div class="input-group phone-field">
-                    @{ var phoneField = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                    <partial name="_PhoneField" model="phoneField" />
+            <section aria-labelledby="profile-personal" class="mb-6">
+                <h2 id="profile-personal" class="font-size-h5 font-weight-bolder mb-4">Personal details</h2>
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Input.FirstName" class="font-weight-bold"></label>
+                        <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                        <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Input.LastName" class="font-weight-bold"></label>
+                        <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                        <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                    </div>
                 </div>
-                <div class="form-text">We use this number to confirm your bookings and food orders.</div>
-            </div>
-        </section>
+            </section>
 
-        <div class="pf-actions">
-            <button type="submit" class="btn btn-brand btn-lg">Save changes</button>
+            <section aria-labelledby="profile-contact">
+                <h2 id="profile-contact" class="font-size-h5 font-weight-bolder mb-4">Contact</h2>
+                <div class="form-group">
+                    <label asp-for="Input.Phone" class="font-weight-bold"></label>
+                    <div class="input-group">
+                        <input id="Input_Phone" asp-for="Input.Phone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" required />
+                            <input type="hidden" id="Input_CountryCode" asp-for="Input.CountryCode" />
+                            <span asp-validation-for="Input.Phone" class="text-danger small w-100 mt-1"></span>
+                    </div>
+                    <span class="form-text text-muted">We use this number to confirm your bookings and food orders.</span>
+                </div>
+            </section>
+        </div>
+        <div class="card-footer d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary">Save changes</button>
         </div>
     </form>
 </div>
+
+@section Scripts {
+    <link rel="stylesheet" href="~/lib/intl-tel-input/intlTelInput.css" asp-append-version="true" />
+    <script src="~/lib/intl-tel-input/intlTelInput-jquery.min.js" asp-append-version="true"></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery and intlTelInput are page globals from the layout and the plugin.
+        $(function () {
+            var fields = [
+                { input: '#Input_Phone', country: '#Input_CountryCode' }
+            ];
+
+            $.each(fields, function (i, f) {
+                var current = ($(f.country).val() || 'IN').toLowerCase();
+                $(f.input).intlTelInput({
+                    initialCountry: current,
+                    separateDialCode: true,
+                    utilsScript: '/lib/intl-tel-input/utils.js'
+                });
+                $(f.input).on('countrychange', function () {
+                    $(f.country).val($(f.input).intlTelInput('getSelectedCountryData').iso2.toUpperCase());
+                });
+                // Post the full number (+ dial code and national digits) and the country it belongs to
+                $(f.input).closest('form').on('submit', function () {
+                    var data = $(f.input).intlTelInput('getSelectedCountryData');
+                    $(f.country).val(data.iso2.toUpperCase());
+                    $(f.input).val($(f.input).intlTelInput('getNumber'));
+                });
+            });
+        });
+    </script>
+}

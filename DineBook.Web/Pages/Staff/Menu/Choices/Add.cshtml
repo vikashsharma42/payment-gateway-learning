@@ -18,23 +18,23 @@
             @Html.AntiForgeryToken()
             <div class="card-body">
                 <div class="form-group col-lg-12">
-                    <label class="form-control-label" asp-for="Input.MenuItemId"></label>
+                    <label class="font-weight-bold" asp-for="Input.MenuItemId"></label>
                     <select asp-for="Input.MenuItemId" class="form-control form-control-solid selectpicker" data-search="true" asp-items="Model.DishOption">
                         <option selected="selected" value="">Select Industry Type</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-control-label" for="Input_Name">Choice</label>
+                    <label class="font-weight-bold" for="Input_Name">Choice</label>
                     <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="60" />
                     <span asp-validation-for="Input.Name" class="text-danger"></span>
                 </div>
                 <div class="form-group">
-                    <label class="form-control-label" for="Input_MinSelect">Min to pick</label>
+                    <label class="font-weight-bold" for="Input_MinSelect">Min to pick</label>
                     <input id="Input_MinSelect" asp-for="Input.MinSelect" type="number" min="0" max="40" class="form-control" />
                     <span asp-validation-for="Input.MinSelect" class="text-danger"></span>
                 </div>
                 <div class="form-group">
-                    <label class="form-control-label" for="Input_MaxSelect">Max to pick</label>
+                    <label class="font-weight-bold" for="Input_MaxSelect">Max to pick</label>
                     <input id="Input_MaxSelect" asp-for="Input.MaxSelect" type="number" min="1" max="40" class="form-control" />
                     <span asp-validation-for="Input.MaxSelect" class="text-danger"></span>
                 </div>

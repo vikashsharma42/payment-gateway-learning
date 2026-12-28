@@ -19,7 +19,7 @@ Settings come from `.editorconfig` and `DineBook.Web.csproj`; the rest are conve
 | Page handlers | `On{Verb}{Name}Async` | `OnPostRefundAsync` |
 | Input classes | `...Dto`, `...Query` | `BookingDto` |
 | Slugs | lowercase, digits, single hyphens, max 60 | `spice-garden` |
-| Scripts | kebab-case | `menu-cart.js` |
+| Scripts | kebab-case | `booking-steps.js` (only when a script is shared; page scripts are inline) |
 
 ## Code rules
 - Entities: validate in the constructor with `DomainValidation<T>.Ensure(...)`, private setters, throw `DomainException` through it. Add children through the parent.
@@ -30,7 +30,7 @@ Settings come from `.editorconfig` and `DineBook.Web.csproj`; the rest are conve
 - Do not catch exceptions just to log them: `GlobalExceptionHandler` logs every unhandled exception once. Catch only where the code can recover, must roll back a transaction, retry, clean up, or translate an exception into a domain message (for example a unique-key violation).
 - Pages inherit `AppPageModel` (manager pages in `Pages/Staff/` use `ManagerPageModel`). Exceptions today: `Payments/Webhook`, `Admin/Logout` and `Error` derive from `PageModel`.
 - Read-only queries use `AsNoTracking()`. Load relations with `Include`/`ThenInclude`, add `AsSplitQuery()` when there are two or more collections, and project with `Select` what the page uses (see agents.md, Data access rules).
-- No inline scripts (CSP). Put JavaScript in `wwwroot/js`. Styles go in `wwwroot/css/site.css`.
+- Inline scripts must carry the CSP nonce: `<script nonce="@ViewContext.HttpContext.CspNonce()">`. There is no custom CSS or JS folder now (only `wwwroot/js/rum.js`). Style with the Metronic and Bootstrap 4 classes in `wwwroot/lib/theme`.
 - No raw SQL built from input, no `Html.Raw`, no secrets in the repository.
 - Existing block-style namespaces: match the file you edit.
 - Form-bound classes: input classes are `...Dto` in `DineBook.Web/Dtos`; the sign-in pages use a nested `InputModal` class.

@@ -1,116 +1,269 @@
 @page "/{slug}/Registration"
 @model DineBook.Web.Pages.Restaurants.RegistrationModel
+@using System.Linq
 @{
+    Layout = "_AccountLayout";
     ViewData["Title"] = "Create account · " + Model.Restaurant.Name;
-    ViewData["AuthStyles"] = true;
 }
 
-<div class="auth-screen">
-    <section class="auth-scene" aria-hidden="true">
-        <div class="auth-brand"><span class="auth-brand-dot"></span>@Model.Restaurant.Name</div>
-        <div class="auth-tagline">
-            <h2>One account, every table.</h2>
-            <p>Book a table and pre-order food at any @Model.Restaurant.Name location.</p>
+<div class="row">
+    <div class="col-lg-5 mb-5">
+        <div class="card card-custom bg-light-primary h-100">
+            <div class="card-body p-8">
+                <p class="text-uppercase font-weight-bold small mb-2">@Model.Restaurant.Name</p>
+                <h2 class="h3 mb-3">One account, every table.</h2>
+                <p class="mb-0">Book a table and pre-order food at any @Model.Restaurant.Name location.</p>
+            </div>
         </div>
-        <div class="auth-table">
-            <span class="plate"></span><span class="plate"></span><span class="plate"></span>
-            <span class="surface"></span>
-        </div>
-    </section>
+    </div>
 
-    <div class="auth-form-side" tabindex="-1">
-        <div class="auth-panel auth-panel--wide">
-            <p class="auth-kicker">@Model.Restaurant.Name</p>
-            <h1 class="auth-heading">Create your account</h1>
-            <p class="auth-lede">It takes under a minute.</p>
+    <div class="col-lg-7 mb-5">
+        <div class="card card-custom">
+            <div class="card-body p-8">
+                <p class="text-uppercase text-muted font-weight-bold small mb-2">@Model.Restaurant.Name</p>
+                <h1 class="h3 mb-1">Create your account</h1>
+                <p class="text-muted mb-6">It takes under a minute.</p>
 
-            <form method="post" data-submit-once>
-                <div class="sr-only" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-                <div asp-validation-summary="ModelOnly" class="auth-error mb-3" role="alert"></div>
+                <form method="post" data-submit-once>
+                    <div class="sr-only" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-4" role="alert"></div>
 
-                <div class="auth-stack">
-                    <div class="auth-grid">
-                        <div>
-                            <label asp-for="Input.FirstName" class="auth-label"></label>
-                            <div class="auth-input-wrap">
-                                <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("user", 18)</span>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="Input.FirstName"></label>
+                            <div class="input-group">
+                                <div class="input-group-prepend"><span class="input-group-text">@DineBook.Web.Helpers.Icons.Svg("user", 18)</span></div>
                                 <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
                             </div>
                             <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
                         </div>
-                        <div>
-                            <label asp-for="Input.LastName" class="auth-label"></label>
-                            <div class="auth-input-wrap">
-                                <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("user", 18)</span>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Input.LastName"></label>
+                            <div class="input-group">
+                                <div class="input-group-prepend"><span class="input-group-text">@DineBook.Web.Helpers.Icons.Svg("user", 18)</span></div>
                                 <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
                             </div>
                             <span asp-validation-for="Input.LastName" class="text-danger small"></span>
                         </div>
                     </div>
 
-                    <div>
-                        <label asp-for="Input.Email" class="auth-label"></label>
-                        <div class="auth-input-wrap">
-                            <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("mail", 18)</span>
+                    <div class="form-group">
+                        <label asp-for="Input.Email"></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend"><span class="input-group-text">@DineBook.Web.Helpers.Icons.Svg("mail", 18)</span></div>
                             <input asp-for="Input.Email" type="email" class="form-control" autocomplete="email" autocapitalize="none" spellcheck="false" data-check-url="@Url.Page("/Restaurants/Registration", "IsEmailAvailable", new { slug = Model.Restaurant.Slug })" />
                         </div>
                         <span asp-validation-for="Input.Email" class="text-danger small"></span>
                     </div>
 
-                    <div>
-                        <label asp-for="Input.Phone" class="auth-label"></label>
-                        <div class="input-group phone-field">
-                            @{ var phoneField = new DineBook.Web.Models.PhoneFieldModel("Input_Phone", "Input.CountryCode", Model.Input.CountryCode, "Input.Phone", Model.Input.Phone, true); }
-                            <partial name="_PhoneField" model="phoneField" />
+                    <div class="form-group">
+                        <label asp-for="Input.Phone"></label>
+                        <div class="input-group">
+                            <input id="Input_Phone" asp-for="Input.Phone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" required />
+                            <input type="hidden" id="Input_CountryCode" asp-for="Input.CountryCode" />
+                            <span asp-validation-for="Input.Phone" class="text-danger small w-100 mt-1"></span>
                         </div>
-                        <div class="auth-hint">Used to confirm bookings and food orders.</div>
+                        <div class="form-text text-muted">Used to confirm bookings and food orders.</div>
                     </div>
 
-                    <div class="auth-grid">
-                        <div>
-                            <label asp-for="Input.Password" class="auth-label"></label>
-                            <div class="auth-input-wrap has-toggle">
-                                <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="Input.Password"></label>
+                            <div class="input-group">
+                                <div class="input-group-prepend"><span class="input-group-text">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span></div>
                                 <input asp-for="Input.Password" class="form-control" autocomplete="new-password" data-strength-for />
-                                <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
-                                    <span class="auth-eye" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span>
-                                    <span class="auth-eye-off" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
-                                </button>
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                        <span data-eye>@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span><span data-eye-off class="d-none">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="auth-strength" data-strength-meter data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                            <div class="auth-strength-label" data-strength-label>At least 12 characters.</div>
+                            <div class="progress mt-2">
+                                <div class="progress-bar bg-secondary" role="progressbar" style="width: 0%" aria-hidden="true" data-strength-meter data-level="0"></div>
+                            </div>
+                            <div class="form-text text-muted" data-strength-label>At least 12 characters.</div>
                             <span asp-validation-for="Input.Password" class="text-danger small"></span>
                         </div>
-                        <div>
-                            <label asp-for="Input.ConfirmPassword" class="auth-label"></label>
-                            <div class="auth-input-wrap has-toggle">
-                                <span class="auth-icon" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Input.ConfirmPassword"></label>
+                            <div class="input-group">
+                                <div class="input-group-prepend"><span class="input-group-text">@DineBook.Web.Helpers.Icons.Svg("lock", 18)</span></div>
                                 <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
-                                <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
-                                    <span class="auth-eye" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span>
-                                    <span class="auth-eye-off" aria-hidden="true">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
-                                </button>
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                        <span data-eye>@DineBook.Web.Helpers.Icons.Svg("eye", 18)</span><span data-eye-off class="d-none">@DineBook.Web.Helpers.Icons.Svg("eye-off", 18)</span>
+                                    </button>
+                                </div>
                             </div>
                             <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
                         </div>
                     </div>
 
-                    <div>
-                        <button type="submit" class="auth-submit">Create account</button>
-                    </div>
-                </div>
-            </form>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block mt-2">Create account</button>
+                </form>
 
-            <div class="auth-foot">
-                <p class="mb-2">Already have an account? <a asp-page="/Restaurants/LocationLogin" asp-route-slug="@Model.Restaurant.Slug">Sign in</a></p>
-                <p class="mb-0"><a asp-page="/Restaurants/Index" asp-route-slug="@Model.Restaurant.Slug">Skip to the menu</a></p>
+                <div class="mt-6 small">
+                    <p class="mb-2">Already have an account? <a asp-page="/Restaurants/LocationLogin" asp-route-slug="@Model.Restaurant.Slug">Sign in</a></p>
+                    <p class="mb-0"><a asp-page="/Restaurants/Index" asp-route-slug="@Model.Restaurant.Slug">Skip to the menu</a></p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script src="~/js/email-availability.js" asp-append-version="true" defer></script>
-    <script src="~/js/password-toggle.js" asp-append-version="true" defer></script>
-    <script src="~/js/password-strength.js" asp-append-version="true" defer></script>
+    <link rel="stylesheet" href="~/lib/intl-tel-input/intlTelInput.css" asp-append-version="true" />
+    <script src="~/lib/intl-tel-input/intlTelInput-jquery.min.js" asp-append-version="true"></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery and intlTelInput are page globals from the layout and the plugin.
+        $(function () {
+            var fields = [
+                { input: '#Input_Phone', country: '#Input_CountryCode' }
+            ];
+
+            $.each(fields, function (i, f) {
+                var current = ($(f.country).val() || 'IN').toLowerCase();
+                $(f.input).intlTelInput({
+                    initialCountry: current,
+                    separateDialCode: true,
+                    utilsScript: '/lib/intl-tel-input/utils.js'
+                });
+                $(f.input).on('countrychange', function () {
+                    $(f.country).val($(f.input).intlTelInput('getSelectedCountryData').iso2.toUpperCase());
+                });
+                // Post the full number (+ dial code and national digits) and the country it belongs to
+                $(f.input).closest('form').on('submit', function () {
+                    var data = $(f.input).intlTelInput('getSelectedCountryData');
+                    $(f.country).val(data.iso2.toUpperCase());
+                    $(f.input).val($(f.input).intlTelInput('getNumber'));
+                });
+            });
+        });
+    </script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+    (function ($) {
+        'use strict';
+
+        // Email check (ported from email-availability.js).
+        // An input with data-check-url is marked taken when an account already uses the address.
+        // Each request is sent once per page: a finished answer is kept, and a request still in flight is shared.
+        // The server still checks on submit.
+        var answers = {};   // url -> true when the email is free
+        var inFlight = {};  // url -> promise of the answer
+
+        // The feedback sits after the input group, not inside it
+        function anchorFor(input) {
+            var group = input.closest('.input-group');
+            return group.length ? group : input;
+        }
+
+        function clearFeedback(input) {
+            input.removeClass('is-invalid');
+            anchorFor(input).next('[data-email-feedback]').remove();
+        }
+
+        function showTaken(input) {
+            input.addClass('is-invalid');
+            anchorFor(input).after($('<div class="invalid-feedback d-block" data-email-feedback>')
+                .text('An account with this email already exists.'));
+        }
+
+        // Resolves to true (free), false (taken), or null (no answer). Never sends the same address twice.
+        function lookup(url) {
+            if (Object.prototype.hasOwnProperty.call(answers, url)) {
+                return Promise.resolve(answers[url]);
+            }
+            if (inFlight[url]) {
+                return inFlight[url];
+            }
+
+            var request = fetch(url, {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' }
+            })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                    delete inFlight[url];
+                    if (!data) return null;
+                    answers[url] = !!data.available;
+                    return answers[url];
+                }, function () {
+                    delete inFlight[url];
+                    return null; // the server checks again on submit
+                });
+
+            inFlight[url] = request;
+            return request;
+        }
+
+        function check(input) {
+            var value = input.val().trim();
+            clearFeedback(input);
+            if (!value || input[0].validity.typeMismatch) return;
+
+            var scopeSelector = input.attr('data-check-scope');
+            var scope = scopeSelector ? $(scopeSelector) : $();
+            var url = input.attr('data-check-url') + '&email=' + encodeURIComponent(value)
+                + (scope.length ? '&restaurantId=' + encodeURIComponent(scope.val()) : '');
+
+            lookup(url).then(function (available) {
+                // Ignore a reply for an email the user has already changed
+                if (available === false && input.val().trim() === value) {
+                    showTaken(input);
+                }
+            });
+        }
+
+        $('input[data-check-url]').each(function () {
+            var input = $(this);
+            input.on('blur', function () { check(input); });
+            input.on('input', function () { clearFeedback(input); });
+
+            // Changing the restaurant changes which accounts count as taken, so check again
+            var scopeSelector = input.attr('data-check-scope');
+            if (scopeSelector) {
+                $(scopeSelector).on('change', function () { check(input); });
+            }
+        });
+
+        // Show/hide for the password fields (ported from password-toggle.js).
+        // The button shares an input group with its field; the eye icons are swapped with d-none.
+        $('[data-password-toggle]').on('click', function () {
+            var button = $(this);
+            var input = button.closest('.input-group').find('input').first();
+            var reveal = input.attr('type') === 'password';
+            input.attr('type', reveal ? 'text' : 'password');
+            button.attr('aria-pressed', reveal ? 'true' : 'false');
+            button.attr('aria-label', reveal ? 'Hide password' : 'Show password');
+            button.find('[data-eye]').toggleClass('d-none', reveal);
+            button.find('[data-eye-off]').toggleClass('d-none', !reveal);
+            input[0].focus();
+        });
+
+        // Live password strength meter (ported from password-strength.js). Display only; the server sets the real rules.
+        var passwordInput = $('[data-strength-for]');
+        var meter = $('[data-strength-meter]');
+        var label = $('[data-strength-label]');
+        if (passwordInput.length && meter.length && label.length) {
+            var words = ['At least 12 characters.', 'Weak', 'Fair', 'Good', 'Strong'];
+            var tones = ['bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
+
+            passwordInput.on('input', function () {
+                var v = passwordInput.val();
+                var score = 0;
+                if (v.length >= 12) score++;
+                if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;
+                if (/\d/.test(v)) score++;
+                if (/[^A-Za-z0-9]/.test(v)) score++;
+                if (v.length === 0) score = 0;
+
+                meter.attr('data-level', String(score));
+                meter.css('width', (score * 25) + '%');
+                meter.removeClass('bg-secondary bg-danger bg-warning bg-info bg-success')
+                    .addClass(score > 0 ? tones[score - 1] : 'bg-secondary');
+                label.text(v.length === 0 ? words[0] : words[score] || words[1]);
+            });
+        }
+    })(jQuery);
+    </script>
 }

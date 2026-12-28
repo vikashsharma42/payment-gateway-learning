@@ -49,7 +49,7 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 | Form input classes | `DineBook.Web/Dtos` |
 | Middleware, headers, sign-in redirect, cookies, base page, security log cleanup job | `DineBook.Web/Infrastructure` |
 | View helpers and models | `DineBook.Web/Helpers`, `Models` |
-| Styles, scripts, images | `DineBook.Web/wwwroot/{css/site.css,js,img,fonts}` (Bootstrap is in `wwwroot/lib`) |
+| Styles, scripts, images | `DineBook.Web/wwwroot/{js/rum.js,img,fonts}` (Metronic, Bootstrap 4.5.3, DataTables, toastr and the other vendor files are in `wwwroot/lib`; there is no custom CSS) |
 | Image conversion script | `DineBook.Web/tools/optimize-images.sh` (needs ImageMagick) |
 | Email models and templates | `DineBook.Email/EmailModels`, `Views/Emails/<Name>/Html.cshtml`, `Views/Shared/_EmailLayout.cshtml` |
 | Startup, pipeline, DI | `DineBook.Web/Startup.cs`, `Program.cs` |
@@ -64,5 +64,13 @@ Example, a new manager action: rule on the entity in `Domain/Entities`; method o
 
 ## Dashboard pages (added 2026-12-23)
 
-- `DineBook.Web/Pages/Dashboard.cshtml` and `.cshtml.cs`: the one dashboard for staff and managers, at `/{slug}/{locationSlug}`. Role decides the links and the dish count.
+- `DineBook.Web/Pages/Dashboard.cshtml` and `.cshtml.cs`: the one dashboard for staff and managers, at `/{slug}/{locationSlug}`. Role decides the links and the dish count. The page sets `Layout = "_AppLayout"` with `ViewData["Shell"] = "staff"` (the same shell the Staff pages use), loads the amCharts scripts in its own `@section Scripts`, and shows the server toast from `TempData["Toast"]` through the layout's toast host.
 - `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs`: old address helper, now redirects. Its `.cshtml` view is unused (see [changelog.md](changelog.md) for the removal status).
+
+## Admin layout (added 2026-12-27)
+
+- `DineBook.Web/Pages/Shared/_AppLayout.cshtml`: the one layout for every page. It reads `ViewData["Shell"]` (`public`, `staff`, `admin` or `login`) and draws the matching shell: the public header with location pill and footer (header and footer are `d-print-none`), the Metronic staff or admin shell with its header, footer and side menu, or the centred sign-in card. It holds the toast host and loads jQuery, DataTables and toastr. The public shell also loads the shared confirm and submit-once script and the pay, celebrate and image-fallback partials (`_PayDepositScript`, `_CelebrateScript`, `_ImgFallbackScript`).
+- `DineBook.Web/Pages/Shared/_AppAside.cshtml`: the side menu for the staff and admin shells, chosen by role. Admin gets the platform menu. Staff and Manager get the service menu, and Manager also gets the restaurant block (tables, settings, menu).
+- `DineBook.Web/Pages/Shared/Components/LocationPill/`: the location pill and its picker modal. The picker rows are built by the layout script from `data-locations`, not by a loop.
+- The Staff header, mobile header, footer, scroll-to-top and page loader partials (`_StaffHeader`, `_StaffHeaderMobile`, `_StaffFooter`, `_StaffScrolltop`, `_StaffPageLoader`) are used by the Metronic shells in `_AppLayout`.
+- `Pages/Admin/Dashboard.cshtml` uses `_AppLayout` with the admin shell (set by `Pages/Admin/_ViewStart.cshtml`). Its recent activity table is a DataTables table fed by the page's `ActivityData` handler; the revenue chart is drawn by the page script with amCharts 5.

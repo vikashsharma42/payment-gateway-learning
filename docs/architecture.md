@@ -29,8 +29,8 @@ Service  -->  IEmailService (DineBook.Email)  -->  Brevo
 ## Page loading
 
 - Every link and form loads a full page. There is no client-side navigation library, so each page's own scripts and styles run on each visit.
-- `_Layout.cshtml` loads the theme bundle, DataTables, jQuery-based helpers and the shell scripts. Alpine.js is still loaded on the three shells (customer, Admin and operations).
-- Pages that take card payments (Cashfree) open the payment widget from the current page (`pay-deposit.js`), so no navigation is needed for those.
+- `_AppLayout.cshtml` is the one layout. It loads the Metronic theme bundle, jQuery, DataTables and toastr. The shell (public, staff, admin or login) is set by folder. Alpine.js is no longer loaded.
+- Pages that take card payments (Cashfree) open the payment widget from the current page (`_PayDepositScript`, inline in the public shell), so no navigation is needed for those.
 - Real user monitoring (`rum.js`) reports page loads only.
 
 ## Design patterns used

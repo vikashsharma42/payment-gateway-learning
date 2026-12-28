@@ -1,3 +1,4 @@
+using DineBook.Web.Validation;
 using System;
 using DineBook.Domain.Enums;
 using System.Collections.ObjectModel;
@@ -31,9 +32,9 @@ namespace DineBook.Web.Models
         public string OwnerName { get; set; }
 
         [Display(Name = "Phone")]
+        [PhoneNumber]
         public string Phone { get; set; }
 
-        public Country PhoneCountry { get; set; } = CountryRules.Default;
 
         [Required(ErrorMessage = "Email is required.")]
         [StringLength(254)]
@@ -71,9 +72,9 @@ namespace DineBook.Web.Models
         [Display(Name = "Location name")]
         public string LocationName { get; set; }
 
+        [PhoneNumber]
         public string LocationPhone { get; set; }
 
-        public Country LocationPhoneCountry { get; set; } = CountryRules.Default;
 
         [Required(ErrorMessage = "Location email is required.")]
         [StringLength(254)]

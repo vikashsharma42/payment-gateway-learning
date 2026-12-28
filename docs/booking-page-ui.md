@@ -24,16 +24,16 @@ styled by `DineBook.Web/wwwroot/css/booking-detail.css`. Read this before changi
 
 ## Rules when changing this page
 
-- **Don't reuse these class names.** `site.css` already defines different components with them:
+- **Don't reuse these class names.** the old `site.css` (deleted 2026-12-28) defined different components with them:
   - `.booking-hero` (venue hero with dark photo background). This is why the next-step card is `.next-step`.
   - `.preorder-head` (top border and margin). This is why the pre-order header is `.preorder-intro`.
-  - `.booking-kicker` and `.booking-title` are also global in `site.css`. They are used here on purpose.
+  - `.booking-kicker` and `.booking-title` were also global in the deleted `site.css`. They are used here on purpose.
   - Check with `grep -n "\.your-class" wwwroot/css/*.css` before adding a class.
-- **Keep the scripts’ hooks.** `menu-cart.js` and `menu-chips.js` find elements by `data-*` attributes and class names. Do not rename or remove:
+- **Keep the scripts’ hooks.** the cart and category chip scripts (now inline in `Reservations/Details.cshtml` and `Restaurants/Menu.cshtml`) find elements by `data-*` attributes and class names. Do not rename or remove:
   - Form and cart: `data-menu-order`, `data-item`, `data-id`, `data-name`, `data-price`, `data-add`, `data-stepper`, `data-dec`, `data-inc`, `data-qty`, `data-qty-input`, `data-place-order`, `data-cart-count`, `data-cart-list`, `data-cart-empty`, `data-subtotal`, `data-tax`, `data-fee`, `data-total`, `data-minimum-status`, `data-cart-hint`, `data-mobile-bar`, `data-mobile-count`, `data-mobile-total`, `data-mobile-link`, `data-section`.
   - Attributes on `#cart`: `data-max-qty`, `data-tax-percent`, `data-access-fee`, `data-minimum-food-order`, `data-default-image`.
   - Chips: `.menu-chip`, `.menu-chip-list`, `.menu-chips`, `.menu-section`, and the `#menu-section-{n}` ids.
-  - Cart rows are created by `menu-cart.js`, which uses `.cart-item`, `.cart-thumb`, `.cart-item-info`, `.cart-item-name`, `.cart-item-unit`, `.cart-item-controls`, `.cart-item-line`, `.cart-remove`. Their grid areas are in the stylesheet, so keep those names.
+  - Cart rows are created by the cart script (inline in `Reservations/Details.cshtml`), which uses `.cart-item`, `.cart-thumb`, `.cart-item-info`, `.cart-item-name`, `.cart-item-unit`, `.cart-item-controls`, `.cart-item-line`, `.cart-remove`. Their grid areas are in the stylesheet, so keep those names.
 - **Form fields keep their names**: `Code`, `qty_{menuItemId}`, `Change.Guests`, `Change.SpecialRequests`, and the hidden honeypot `website_url`.
 - **Page handlers are unchanged**: `Update`, `Cancel`, `RetryRefund`, `Order`, `PayDeposit`. Changing their names needs a matching change in the code-behind.
 - **Styles are scoped.** New rules go under `.booking-page` or `.menu-order`. The top of `booking-detail.css` (`.flow-panel`, `.pay-amount`, `.fact-grid`, …) is shared with `Payments/Result.cshtml`. Don't remove it.

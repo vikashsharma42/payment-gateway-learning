@@ -55,8 +55,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             if (!ModelState.IsValid)
                 return Page();
 
-            var phone = ResolvePhone(Input.PhoneCountry, Input.Phone, "Input.Phone");
-            var locationPhone = ResolvePhone(Input.LocationPhoneCountry, Input.LocationPhone, "Input.LocationPhone");
+            var phone = Input.Phone;
+            var locationPhone = Input.LocationPhone;
             if (!ModelState.IsValid)
                 return Page();
 
@@ -84,8 +84,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         // Fills the form from the saved restaurant and its first location
         private static InputModal ToInput(Restaurant restaurant, Location location)
         {
-            var (phoneCountry, phone) = SplitPhone(restaurant.Phone);
-            var (locationCountry, locationPhone) = SplitPhone(location.Phone);
+            var phone = restaurant.Phone;
+            var locationPhone = location.Phone;
             var policy = location.TryGetBookingPolicy();
 
             return new InputModal
@@ -96,7 +96,6 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 IsOpen = restaurant.IsActive,
                 OwnerName = restaurant.OwnerName,
                 Phone = phone,
-                PhoneCountry = phoneCountry,
                 Email = restaurant.Email,
                 Description = restaurant.Description,
                 OpensAt = restaurant.OpensAt,
@@ -107,7 +106,6 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 Amenities = new Collection<string>(restaurant.Amenity.Select(a => a.ToString()).ToList()),
                 LocationName = location.Name,
                 LocationPhone = locationPhone,
-                LocationPhoneCountry = locationCountry,
                 LocationEmail = location.Email,
                 Street = location.Address?.Street,
                 City = location.Address?.City,
@@ -137,31 +135,6 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 $"{d.AdvancePercent.ToString(CultureInfo.InvariantCulture)}, {d.CancellationPercent.ToString(CultureInfo.InvariantCulture)}")),
         };
 
-        // A stored number is "+" and the dial code, then the national number. The country is the one whose dial code it starts with.
-        private static (Country Country, string National) SplitPhone(string stored)
-        {
-            var digits = new string((stored ?? string.Empty).Where(char.IsDigit).ToArray());
-            foreach (var country in CountryRules.All)
-            {
-                if (digits.StartsWith(country.Rules().Dial, System.StringComparison.Ordinal))
-                    return (country, PhoneNumbers.National(country, digits));
-            }
 
-            return (CountryRules.Default, digits);
-        }
-
-        // A wrong number is shown under its own field, so the wizard opens that step
-        private string ResolvePhone(Country country, string typed, string field)
-        {
-            try
-            {
-                return "+" + PhoneNumbers.Resolve(country, typed);
-            }
-            catch (DomainException ex)
-            {
-                ModelState.AddModelError(field, ex.Message);
-                return null;
-            }
-        }
     }
 }

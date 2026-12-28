@@ -8,14 +8,14 @@
 @if (Model.Workspace is null)
 {
     <section class="text-center py-5">
-        <span class="d-block fs-1 mb-2" aria-hidden="true">🧭</span>
+        <span class="d-block font-size-h1 mb-2" aria-hidden="true">🧭</span>
         <p class="text-muted mb-0">You are not assigned to a restaurant yet. Ask an admin to assign you.</p>
     </section>
 }
 else
 {
     <header class="mb-4">
-        <p class="text-uppercase text-muted small fw-semibold mb-1">Manager · Setup</p>
+        <p class="text-uppercase text-muted small font-weight-bold mb-1">Manager · Setup</p>
         <h1 class="h3 mb-1">Edit booking settings at @Model.Workspace.Current.Name</h1>
         <p class="text-muted mb-0">These limits apply to this location only. Save to return to Booking settings.</p>
         <p class="mt-2 mb-0"><a class="small" asp-page="/Staff/Settings/Index"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>Back to booking settings</a></p>
@@ -29,21 +29,21 @@ else
 
         <div class="mt-4">
             <p class="h5 mb-2">Guests</p>
-            <div class="row g-3">
+            <div class="row">
                 <div class="mb-3">
-                    <label class="form-label" for="max-online">Guests booked straight away online</label>
+                    <label class="font-weight-bold" for="max-online">Guests booked straight away online</label>
                     <input id="max-online" name="maxGuestsPerBooking" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxGuestsPerBooking" required />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="family-min">Family party from (guests)</label>
+                    <label class="font-weight-bold" for="family-min">Family party from (guests)</label>
                     <input id="family-min" name="familyPartyMinGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.FamilyPartyMinGuests" required />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="max-party">Largest party (guests)</label>
+                    <label class="font-weight-bold" for="max-party">Largest party (guests)</label>
                     <input id="max-party" name="maxPartyGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxPartyGuests" required />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="cutoff-hours">Changes close (hours before booking)</label>
+                    <label class="font-weight-bold" for="cutoff-hours">Changes close (hours before booking)</label>
                     <input id="cutoff-hours" name="changeCutoffHours" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.ChangeCutoffHours" required />
                 </div>
             </div>
@@ -51,13 +51,13 @@ else
 
         <div class="mt-4">
             <p class="h5 mb-2">Deposits</p>
-            <div class="row g-3">
+            <div class="row">
                 <div class="mb-3">
-                    <label class="form-label" for="deposit-window">Deposit window (minutes)</label>
+                    <label class="font-weight-bold" for="deposit-window">Deposit window (minutes)</label>
                     <input id="deposit-window" name="depositWindowMinutes" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.DepositWindowMinutes" required />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="deposit-retries">Deposit retry attempts</label>
+                    <label class="font-weight-bold" for="deposit-retries">Deposit retry attempts</label>
                     <input id="deposit-retries" name="maxDepositRetries" type="number" min="0" class="form-control" value="@Model.CurrentPolicy?.MaxDepositRetries" required />
                 </div>
             </div>
@@ -91,21 +91,21 @@ else
 
         <div class="mt-4">
             <p class="h5 mb-2">Private dining and table sizes</p>
-            <div class="row g-3">
+            <div class="row">
                 <div class="mb-3">
-                    <label class="form-label" for="private-min">Private room: fewest seats</label>
+                    <label class="font-weight-bold" for="private-min">Private room: fewest seats</label>
                     <input id="private-min" name="privateDiningMinSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMinSeats" required />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="private-max">Private room: most seats</label>
+                    <label class="font-weight-bold" for="private-max">Private room: most seats</label>
                     <input id="private-max" name="privateDiningMaxSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMaxSeats" required />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="max-combined">Most tables a large party may combine</label>
+                    <label class="font-weight-bold" for="max-combined">Most tables a large party may combine</label>
                     <input id="max-combined" name="maxCombinedTables" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxCombinedTables" required />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="private-minimum">Private room minimum food order (₹)</label>
+                    <label class="font-weight-bold" for="private-minimum">Private room minimum food order (₹)</label>
                     <input id="private-minimum" name="privateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.PrivateDiningMinimumFoodOrder ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
                 </div>
             </div>
@@ -133,8 +133,8 @@ else
             <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-add-row data-template="size-template" data-body="size-rows"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>Add table size</button>
         </div>
 
-        <div class="d-flex justify-content-end gap-2 mt-4">
-            <p class="text-muted small mb-0">Changes apply to new bookings. Bookings already made keep their amounts.</p>
+        <div class="d-flex justify-content-end align-items-center mt-4">
+            <p class="text-muted small mb-0 mr-2">Changes apply to new bookings. Bookings already made keep their amounts.</p>
             <button type="submit" class="btn btn-primary">Save booking settings</button>
         </div>
     </form>

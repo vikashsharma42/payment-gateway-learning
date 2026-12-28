@@ -92,7 +92,7 @@ namespace DineBook.Web.Pages
             return Page();
         }
 
-        // Charts (AJAX, called by wwwroot/js/staff/dashboard.js). Each returns JSON: labels and values.
+        // Charts (AJAX, called by the page script). Each returns JSON: labels and values.
 
         // Bookings per day at this location, last 7 days, oldest first
         public async Task<IActionResult> OnPostBookingsChartAsync(CancellationToken ct)

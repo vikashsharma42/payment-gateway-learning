@@ -18,7 +18,7 @@
             @Html.AntiForgeryToken()
             <div class="card-body">
                 <div class="form-group col-lg-12">
-                    <label class="form-control-label" for="Input_Name">Menu name</label>
+                    <label class="font-weight-bold" for="Input_Name">Menu name</label>
                     <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="60" />
                     <span asp-validation-for="Input.Name" class="text-danger"></span>
                 </div>

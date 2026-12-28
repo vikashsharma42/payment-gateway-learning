@@ -1,66 +1,41 @@
 @model DineBook.Web.Models.RestaurantHeader
 @{
-    // Location switcher keeps the same tab open, so switching while on the menu stays on the menu
+    // Location switcher keeps the same tab open, so switching while on the menu stays on the menu.
+    // The rows are built by the layout script from data-locations (no loop in this view).
     var switchPage = Model.ActiveTab switch
     {
         "menu" => "/Restaurants/Menu",
         "book" => "/Restaurants/Book",
         _ => "/Restaurants/Location"
     };
-    var locations = Model.Restaurant.Locations.OrderBy(l => l.Name).ToList();
+    var rows = Model.Restaurant.Locations.OrderBy(l => l.Name).Select(location => new
+    {
+        name = location.Name,
+        address = $"{location.Address.Street}, {location.Address.City}, {location.Address.State} {location.Address.ZipCode}",
+        open = location.Status == DineBook.Domain.Enums.Status.Active,
+        selected = location.Id == Model.SelectedLocation.Id,
+        href = location.Status == DineBook.Domain.Enums.Status.Active
+            ? Url.Page(switchPage, new { slug = Model.Restaurant.Slug, locationSlug = location.Slug })
+            : null
+    }).ToList();
+    var count = rows.Count;
+    var rowsJson = System.Text.Json.JsonSerializer.Serialize(rows);
 }
 <div class="modal fade" id="location-picker" tabindex="-1" aria-labelledby="location-picker-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
-        <div class="modal-content location-picker">
+        <div class="modal-content">
             <div class="modal-header border-0 pb-0">
                 <h2 class="modal-title h5" id="location-picker-title">Select restaurant location</h2>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body pt-2">
                 <h3 class="h4 mb-0">@Model.Restaurant.Name</h3>
-                <p class="text-muted mb-1">@locations.Count location@(locations.Count == 1 ? "" : "s")</p>
+                <p class="text-muted mb-1">@count location@(count == 1 ? "" : "s")</p>
                 @if (!string.IsNullOrWhiteSpace(Model.Restaurant.Phone))
                 {
                     <a class="small" href="tel:@Model.Restaurant.Phone">📞 @Model.Restaurant.Phone</a>
                 }
-
-                <div class="location-list mt-3">
-                    @foreach (var location in locations)
-                    {
-                        var isSelected = location.Id == Model.SelectedLocation.Id;
-                        var isOpen = location.Status == DineBook.Domain.Enums.Status.Active;
-                        var address = $"{location.Address.Street}, {location.Address.City}, {location.Address.State} {location.Address.ZipCode}";
-
-                        if (isOpen)
-                        {
-                            <a class="location-row" href="@Url.Page(switchPage, new { slug = Model.Restaurant.Slug, locationSlug = location.Slug })"
-                               aria-current="@(isSelected ? "true" : null)">
-                                <span class="location-icon" aria-hidden="true">📍</span>
-                                <span class="flex-grow-1">
-                                    <span class="location-name d-block">@location.Name</span>
-                                    <span class="location-address d-block small">@address</span>
-                                    <span class="badge badge badge-success mt-1">Open</span>
-                                    @if (isSelected)
-                                    {
-                                        <span class="badge badge badge-light border ml-1">Viewing</span>
-                                    }
-                                </span>
-                                <span class="location-chevron" aria-hidden="true">›</span>
-                            </a>
-                        }
-                        else
-                        {
-                            <div class="location-row is-closed" aria-disabled="true">
-                                <span class="location-icon" aria-hidden="true">📍</span>
-                                <span class="flex-grow-1">
-                                    <span class="location-name d-block">@location.Name</span>
-                                    <span class="location-address d-block small">@address</span>
-                                    <span class="badge badge badge-danger mt-1">Closed</span>
-                                </span>
-                            </div>
-                        }
-                    }
-                </div>
+                <div class="list-group mt-3" id="location-picker-rows" data-locations="@rowsJson"></div>
             </div>
         </div>
     </div>

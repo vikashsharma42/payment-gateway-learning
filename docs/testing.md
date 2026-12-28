@@ -416,7 +416,7 @@ Run after changing `Pages/Reservations/Details.cshtml` or `booking-detail.css`. 
 
 ## Dashboard (staff and manager), added 2026-12-23
 
-Not run: no build and no browser check were made for this change.
+Not run: no build and no browser check were made for the 2026-12-27 change to the Metronic layout (D8 to D12).
 
 | #   | Step | Expected |
 |-----|------|----------|
@@ -427,6 +427,68 @@ Not run: no build and no browser check were made for this change.
 | D5  | Customer account opens `/{restaurant-slug}/{location-slug}` | Shows the public location page, not the dashboard |
 | D6  | Sidebar Dashboard link, staff and manager | Opens the dashboard (through the redirect) |
 | D7  | Account with no restaurant | Page shows "You are not assigned to a restaurant yet." |
+| D8  | Dashboard on the Metronic staff layout: open it as staff and as a manager | Sidebar and header are the Staff ones (as on Tables and Menu); KPI cards, both charts and the shortcut list render |
+| D9  | Charts: the Bookings chart loads; click Week, Month and Year on the Orders chart | Each click redraws the chart for that period and the active button shows the primary colour |
+| D10 | Open a location with no web address (set by an admin), signed in as staff | A red toast says "This location has no web address yet. Ask an admin to set one." |
+| D11 | Staff page that shows a server message (for example a rule that fails on save and redirects) | The message shows once as a toastr toast; reloading the page does not show it again |
+| D12 | Signed in as staff with no restaurant or location | The staff pages show the "not assigned" card (no restaurant, or no location); the side menu is not drawn; the header and sign-out still work |
+
+## Admin dashboard on the Metronic admin layout (manual, not yet run, 2026-12-27)
+
+Not run: no build and no browser check were made.
+
+| #   | Step | Expected |
+| --- | ---- | -------- |
+| A1  | Sign in as admin, open `/Admin/Dashboard` | Metronic admin shell: side menu with Platform links, subheader with the welcome line, four KPI cards |
+| A2  | Recent activity table | Rows load from `ActivityData` (up to five, newest first), each with a kind badge, details and a "min ago" or "d ago" value; empty platform shows the empty message |
+| A3  | Revenue chart | Line chart of paid money for the last 7 days renders; the caption shows the same total as the Revenue card |
+| A4  | Side menu links on the Metronic admin shell (Restaurants, Reservations, Orders, Payments, Reports, Performance, Monitoring, Settings) | Each opens its page; Sign out in the header still works |
+
+## Admin orders on the Metronic admin layout (manual, not yet run, 2026-12-27)
+
+Not run: no build and no browser check were made.
+
+| #   | Step | Expected |
+| --- | ---- | -------- |
+| O1  | Open `/Admin/Orders` as admin | Metronic admin shell; four summary cards; the orders trend chart; the order table loads from `IndexData` |
+| O2  | Choose a status in the dropdown and click Filter | The page reloads with `?status=`; cards, chart and table all show that status only |
+| O3  | Click Day, Week, Month and Year on the trend chart | The chart redraws for that period; the active button shows the primary colour |
+| O4  | Search box and column sort on the table | Rows filter by order number or restaurant; Placed sorts newest first by default |
+| O5  | Payment column for an order with a paid payment | Shows Paid; an unpaid order shows Unpaid |
+
+## Admin reservations, reports, settings, monitoring and payments on the Metronic admin layout (manual, not yet run, 2026-12-27)
+
+| #   | Steps | Expected |
+| --- | --- | --- |
+| R1  | Open `/Admin/Reservations` as admin, change the status dropdown | Metronic admin shell; four summary cards; the table reloads for the chosen status (`IndexData`) |
+| R2  | Open `/Admin/Reservations` with no filter | All reservations are listed; the Customer column shows first and last name |
+| R3  | Open `/Admin/Reports` | Four KPI cards; the revenue line chart draws; the bookings table loads (`BookingsData`) |
+| S1  | Open `/Admin/Settings` | Metronic card with the monitoring settings; no custom CSS or JS is loaded by the page |
+| M1  | Open `/Admin/Monitoring` | Three KPI cards; the risky addresses table and the recent events table load |
+| M2  | Click Unblock on a risky address, then Cancel | Nothing happens; the address stays in the table |
+| M3  | Click Unblock, then confirm | One success toast; both tables reload; the address is no longer blocked |
+| P1  | Open `/Admin/Payments` | Four KPI cards (all payments); the trend chart draws; recent transactions list loads; the table loads (`PaymentsData`) |
+| P2  | On a paid payment without a refund, click Refund, then Keep payment | Nothing is refunded; the row is unchanged |
+| P3  | Click Refund, then confirm on a payment that can be refunded | A success or warning toast appears (message matches the gateway result); the table and recent list reload |
+| P4  | Click Refund on a payment that is already refunded or is a booking advance | No Refund button shows on that row |
+| P5  | Simulate a gateway error (for example, a wrong secret) and confirm a refund | An error toast appears with the message; the row keeps its status; the page does not redirect |
+
+## Admin area on Metronic, phase 3 complete (manual, not yet run, 2026-12-28)
+
+| #   | Steps | Expected |
+| --- | --- | --- |
+| Z1  | Open `/Admin` | Redirects to `/Admin/Restaurants`; the list is a table with search and paging |
+| Z2  | Open `/admin/login` with a wrong password | Metronic sign-in card, no side menu; one error toast; the password show/hide button works |
+| Z3  | Open `/Admin/Performance`, change the dates and the metric, press Apply | Overview cards and all seven lists reload for the new filters; recent views page on the server |
+| Z4  | Open a restaurant's Customers tab and switch one customer off, then on | One toast each time; the table reloads; the customer cannot sign in while off |
+| Z5  | Open Locations, close a location, then try to close the last open one | The last one shows the refusal message; the first succeeds |
+| Z6  | Open Staff, click Edit on a member, change the name and location, save | Toast; the table shows the new name; the role select is not saved (see the changelog) |
+| Z7  | Open Tables, pick another location, switch a table out of service, then edit its seats | Each action shows a toast and the table reloads |
+| Z8  | Open Add restaurant, go through all five steps, leave a required field empty on step 1 | Next does not move on; the address dropdowns fill from the country API after a state is chosen; Save creates the restaurant |
+| Z9  | Open Edit restaurant, change the hours, save | The four-step wizard works; the Cashfree keys are not asked for |
+| Z10 | Open Menu for a restaurant, use each tab and filter, edit a category and a dish, delete a category | Each tab lists its rows; edits and toggles show a toast; delete asks for confirmation |
+| Z11 | Open every admin page with the browser's developer tools (Network) | No request for any `/css/admin-*`, `/js/wizard.js`, `/js/auto-submit.js`, `/js/address-select.js` or `/js/admin-refund.js` (all deleted) |
+| Z12 | Check the Console on every admin page | No content security policy errors (every inline script has the nonce) |
 
 ## Bootstrap 4 theme and popups (manual, not yet run)
 
@@ -440,3 +502,33 @@ Not run: no build and no browser check were made for this change.
 | T6  | Look at buttons, badges, switches, form fields and the subheader on each shell, including the Staff pages (Metronic) | Colours and spacing are reviewed; the terracotta brand colour is used for primary buttons, links and the Staff subheader (Metronic theme bundle) |
 | T7  | Open the Dishes list from another staff page | The table is filled, with no CSP or console error |
 | T8  | Open a page with a confirm dialog (Logout or delete) | The confirm popup opens and closes |
+
+## Customer pages on the Metronic customer layout, phase 4 (manual, not yet run, 2026-12-28)
+
+Run these on the Cashfree sandbox first. The payment code (`.cs`) did not change, but the markup and scripts of the pages it touches did.
+
+- **C1 Cashfree return (sandbox, first):** pay a deposit and a food order with a test card. Result page shows success, the booking or order moves to paid, and the amount matches the bill. Repeat with a failed payment and with a payment left pending. Each shows the right message and no double charge.
+- **C2 Webhook (sandbox, first):** send the sandbox webhook for a paid order. The payment is recorded once. Sending it twice changes nothing.
+- **C3 Checkout:** the Pay button opens Cashfree once, and a second click does nothing. From the cart's "Place order and pay", checkout opens without another click, and Back does not open the gateway again. The details form disables its submit button while it runs.
+- **C4 Deposit buttons:** on My dining, "Pay deposit" and "Try deposit again" open the Cashfree session. After a failure, the retry count matches the server.
+- **C5 Bookings (`/{slug}/Bookings`):** the table loads and sorts. "Open" goes to the booking. "Cancel" opens one shared dialog with the right booking's date and guests. Confirming cancels and shows the refund message. A booking inside the cut-off has no Cancel button. A non-customer of the restaurant gets 403 from `?handler=BookingsData`.
+- **C6 Order details (`/{slug}/Orders/{id}`):** items show with the dish photo, or a letter tile when the photo is missing. "Print receipt" opens the print dialog, and the print preview has no header, footer or buttons.
+- **C7 Profile:** save with a changed name and phone. A bad phone number shows the server error. The country select keeps the chosen country after a failed save.
+- **C8 Registration:** the email check shows "already exists" for a used email. The show/hide buttons change the password type and label. The strength meter moves as the password changes. The server still rejects a weak password.
+- **C9 Booking (`/{slug}/{locationSlug}/book`):** the steps, guest count, slot choice and summary work. The "stale" notice appears when the time is taken.
+- **C10 Menu and cart (`Reservations/Details` and `Menu`):** add, change quantity, remove and place order. The cart count, totals and the phone-only action bar agree with the server totals.
+- **C11 Location pill:** the picker lists this restaurant's locations with the open status. Choosing one changes the page.
+- **C12 Staff or manager on a customer page:** they see the customer header. Confirm this is wanted (see the open items in the changelog).
+- **C13 Error and logout:** `/Error/404` and `/Error/500` show the Metronic message with no broken layout. Sign-out asks to confirm and then signs out.
+- **C14 Print and layout:** check the customer pages at phone width (about 375 px). The header collapses and the tables scroll or stack.
+
+## Customer menu shows sizes and choices (2026-12-28)
+
+Manual checks, not yet run. Needs a dish with sizes, a choice group with options and a gluten-free dish.
+
+- M1. Open the venue's Menu tab as a guest. Each dish with sizes shows "From" the lowest size price, and a Sizes list with each price.
+- M2. A choice group shows its name, its rule ("Choose 1", "Choose up to 3", "Choose 1 to 2") and each option. Options with a price show "+ ₹…", and free options show the name only.
+- M3. A gluten-free dish shows "Gluten free". Vegetarian, Vegan and Eggetarian dishes show their label, and the rest show "Non-vegetarian".
+- M4. A dish with no sizes or choices looks as before (name, description, price).
+- M5. Ordering still charges the size price and option prices (unchanged logic; check one order end to end in the sandbox).
+- M6. A dish with ordering windows lists each one as "Day h:mm AM to h:mm PM", Monday first. A dish with no windows shows "Served all day".

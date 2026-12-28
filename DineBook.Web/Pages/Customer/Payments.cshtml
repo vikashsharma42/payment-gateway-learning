@@ -1,115 +1,145 @@
 @page
 @model PaymentsModel
 @{
+    Layout = "_AppLayout";
     ViewData["Title"] = "My payments";
     // Deposit and payment pages keep the location out of the header
     ViewData["HideLocationPill"] = true;
-    ViewData["PageCss"] = "~/css/payments.css";
 
     // Customer words for each payment status (the enum names are for staff and the database)
-    static (string Label, string Badge, string Dot) PaymentLabel(DineBook.Domain.Enums.PaymentStatus status) => status switch
+    static (string Label, string Badge) PaymentLabel(DineBook.Domain.Enums.PaymentStatus status) => status switch
     {
-        DineBook.Domain.Enums.PaymentStatus.Paid => ("Paid", "badge badge-success", "is-success"),
-        DineBook.Domain.Enums.PaymentStatus.Pending => ("Processing", "badge badge-warning", "is-warning"),
-        DineBook.Domain.Enums.PaymentStatus.Failed => ("Not paid", "badge badge-danger", "is-danger"),
-        DineBook.Domain.Enums.PaymentStatus.Refunded => ("Refunded", "badge badge-secondary", "is-muted"),
-        DineBook.Domain.Enums.PaymentStatus.RefundPending => ("Refund pending", "badge badge-warning", "is-warning"),
-        _ => (status.ToString(), "badge badge-light", "is-muted")
+        DineBook.Domain.Enums.PaymentStatus.Paid => ("Paid", "badge badge-success"),
+        DineBook.Domain.Enums.PaymentStatus.Pending => ("Processing", "badge badge-warning"),
+        DineBook.Domain.Enums.PaymentStatus.Failed => ("Not paid", "badge badge-danger"),
+        DineBook.Domain.Enums.PaymentStatus.Refunded => ("Refunded", "badge badge-secondary"),
+        DineBook.Domain.Enums.PaymentStatus.RefundPending => ("Refund pending", "badge badge-warning"),
+        _ => (status.ToString(), "badge badge-light")
     };
 
-    // Money in each bucket, for the summary bars. Refunds are counted in their own bucket.
+    string Inr(decimal amount) => DineBook.Web.Helpers.Money.Inr(amount);
+
+    // Money in each bucket, for the breakdown bars. Refunds are counted in their own bucket.
     var paidTotal = Model.Payments.Where(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Paid).Sum(p => p.Amount.Amount);
     var refundedTotal = Model.Payments.Where(p => p.Status is DineBook.Domain.Enums.PaymentStatus.Refunded or DineBook.Domain.Enums.PaymentStatus.RefundPending).Sum(p => p.Amount.Amount);
     var processingTotal = Model.Payments.Where(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Pending).Sum(p => p.Amount.Amount);
     var failedTotal = Model.Payments.Where(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Failed).Sum(p => p.Amount.Amount);
     var largest = new[] { paidTotal, refundedTotal, processingTotal, failedTotal }.DefaultIfEmpty(0m).Max();
     decimal Pct(decimal v) => largest <= 0m ? 0m : Math.Round(v / largest * 100m, 1);
-    var bars = new[]
+
+    // The table rows are drawn by the script below from data-rows (no server loop)
+    var paymentRows = Model.Payments.Select(payment =>
     {
-        (Label: "Paid", Value: paidTotal, Tone: "is-success"),
-        (Label: "Refunded", Value: refundedTotal, Tone: "is-muted"),
-        (Label: "Processing", Value: processingTotal, Tone: "is-warning"),
-        (Label: "Not paid", Value: failedTotal, Tone: "is-danger")
-    };
+        var (statusLabel, statusBadge) = PaymentLabel(payment.Status);
+        return new
+        {
+            date = payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm"),
+            restaurant = payment.Order?.Restaurant.Name ?? "Booking deposit",
+            order = payment.Order?.OrderNo ?? "Deposit",
+            amount = Inr(payment.Amount.Amount),
+            status = statusLabel,
+            badge = statusBadge,
+            refundId = string.IsNullOrEmpty(payment.RefundId) ? null : payment.RefundId
+        };
+    }).ToList();
+    var paymentsJson = System.Text.Json.JsonSerializer.Serialize(paymentRows);
+
+    // One bar of the breakdown, its width relative to the largest bucket
+    void BreakdownRow(string label, decimal value, string tone)
+    {
+        var width = Pct(value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        <div class="d-flex align-items-center mb-3">
+            <span class="font-weight-bold" style="min-width: 7rem;">@label</span>
+            <div class="progress flex-grow-1 mx-3 h-10px" aria-hidden="true">
+                <div class="progress-bar bg-@tone" style="width: @(width)%;"></div>
+            </div>
+            <span class="text-nowrap">@Inr(value)</span>
+        </div>
+    }
 }
 
-<header class="pay-head">
-    <p class="pay-eyebrow">Your account</p>
-    <h1 class="pay-title">Payments and refunds</h1>
-    <p class="pay-sub">Food orders and booking deposits, with any refunds.</p>
-</header>
+<div class="mb-6">
+    <p class="text-uppercase text-muted font-weight-bold small mb-1">Your account</p>
+    <h1 class="font-weight-bolder mb-2">Payments and refunds</h1>
+    <p class="text-muted mb-0">Food orders and booking deposits, with any refunds.</p>
+</div>
 
 @if (Model.Payments.Count == 0)
 {
-    <section class="pay-empty">
-        <span class="pay-empty-icon" aria-hidden="true">💳</span>
-        <h2 class="pay-empty-title">No payments have been made yet</h2>
-        <p class="pay-sub mb-0">Payments for food orders and booking deposits appear here. A refund shows here once the restaurant or Cashfree has processed it.</p>
-    </section>
+    <div class="card card-custom">
+        <div class="card-body text-center py-10">
+            <div class="font-size-h1 mb-3" aria-hidden="true">💳</div>
+            <h2 class="font-size-h4 font-weight-bolder">No payments have been made yet</h2>
+            <p class="text-muted mb-0">Payments for food orders and booking deposits appear here. A refund shows here once the restaurant or Cashfree has processed it.</p>
+        </div>
+    </div>
 }
 else
 {
-    <section class="pay-summary" aria-label="Payment summary">
-        <div class="pay-card">
-            <h2 class="pay-card-title">Total paid</h2>
-            <p class="pay-total">@DineBook.Web.Helpers.Money.Inr(paidTotal)</p>
-            <p class="pay-total-note">
-                Across @Model.Payments.Count payment@(Model.Payments.Count == 1 ? "" : "s"). Refunded so far: @DineBook.Web.Helpers.Money.Inr(refundedTotal)
-            </p>
-        </div>
-        <div class="pay-card">
-            <h2 class="pay-card-title">Payment breakdown</h2>
-            <div class="pay-bars" role="list">
-                @{ var i = 0; }
-                @foreach (var bar in bars)
-                {
-                    var width = Pct(bar.Value);
-                    <div class="pay-bar-row" role="listitem">
-                        <span class="pay-bar-label">@bar.Label</span>
-                        <div class="pay-bar-track" aria-hidden="true">
-                            <div class="pay-bar-fill @bar.Tone" style="--w:@(width.ToString(System.Globalization.CultureInfo.InvariantCulture))%; --delay:@(i * 120)ms"></div>
-                        </div>
-                        <span class="pay-bar-value">@DineBook.Web.Helpers.Money.Inr(bar.Value)</span>
-                    </div>
-                    i++;
-                }
+    <div class="row mb-6" aria-label="Payment summary">
+        <div class="col-lg-6 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <h2 class="font-size-h5 font-weight-bolder text-muted text-uppercase mb-3">Total paid</h2>
+                    <div class="font-size-h1 font-weight-bolder mb-2">@Inr(paidTotal)</div>
+                    <p class="text-muted mb-0">
+                        Across @Model.Payments.Count payment@(Model.Payments.Count == 1 ? "" : "s"). Refunded so far: @Inr(refundedTotal)
+                    </p>
+                </div>
             </div>
         </div>
-    </section>
-
-    <div class="pay-table-wrap table-responsive">
-        <table class="table pay-table align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Restaurant</th>
-                    <th scope="col">Order</th>
-                    <th scope="col" class="text-right">Amount</th>
-                    <th scope="col">Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @{ var row = 0; }
-                @foreach (var payment in Model.Payments)
-                {
-                    var (statusLabel, statusBadge, statusDot) = PaymentLabel(payment.Status);
-                    <tr style="--delay:@(Math.Min(row, 12) * 50)ms">
-                        <td data-label="Date">@payment.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
-                        <td data-label="Restaurant">@(payment.Order?.Restaurant.Name ?? "Booking deposit")</td>
-                        <td data-label="Order"><code>@(payment.Order?.OrderNo ?? "Deposit")</code></td>
-                        <td class="text-right" data-label="Amount">@DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)</td>
-                        <td data-label="Status">
-                            <span class="pay-status-dot @statusDot" aria-hidden="true"></span>
-                            <span class="badge @statusBadge">@statusLabel</span>
-                            @if (!string.IsNullOrEmpty(payment.RefundId))
-                            {
-                                <span class="pay-ref">Refund reference <code>@payment.RefundId</code></span>
-                            }
-                        </td>
-                    </tr>
-                    row++;
-                }
-            </tbody>
-        </table>
+        <div class="col-lg-6 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <h2 class="font-size-h5 font-weight-bolder text-muted text-uppercase mb-3">Payment breakdown</h2>
+                    @BreakdownRow("Paid", paidTotal, "success")
+                    @BreakdownRow("Refunded", refundedTotal, "secondary")
+                    @BreakdownRow("Processing", processingTotal, "warning")
+                    @BreakdownRow("Not paid", failedTotal, "danger")
+                </div>
+            </div>
+        </div>
     </div>
+
+    <div class="card card-custom">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Restaurant</th>
+                            <th scope="col">Order</th>
+                            <th scope="col" class="text-right">Amount</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payments-rows" data-rows="@paymentsJson"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        $(function () {
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+            var attr = function (value) { return esc(value).replace(/"/g, '&quot;'); };
+
+            var body = $('#payments-rows');
+            var rows = body.data('rows') || [];
+            body.html(rows.map(function (p) {
+                return '<tr>'
+                    + '<td>' + esc(p.date) + '</td>'
+                    + '<td>' + esc(p.restaurant) + '</td>'
+                    + '<td><code>' + esc(p.order) + '</code></td>'
+                    + '<td class="text-right">' + esc(p.amount) + '</td>'
+                    + '<td><span class="' + attr(p.badge) + '">' + esc(p.status) + '</span>'
+                    + (p.refundId ? '<div class="small text-muted mt-1">Refund reference <code>' + esc(p.refundId) + '</code></div>' : '')
+                    + '</td>'
+                    + '</tr>';
+            }).join(''));
+        });
+    </script>
 }

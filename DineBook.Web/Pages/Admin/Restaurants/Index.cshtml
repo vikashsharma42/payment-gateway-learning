@@ -1,89 +1,159 @@
 @page "/Admin/Restaurants"
 @model IndexModel
 @{
+    // Restaurant list on the Metronic admin layout. The table loads from IndexData (DataTables, server side).
+    Layout = "_AppLayout";
     ViewData["Title"] = "Admin · Restaurants";
-    ViewData["PageCss"] = "~/css/admin-forms.css";
-    var items = Model.Restaurants.Items;
+    var detailsUrl = Url.Page("/Admin/Restaurants/Details", new { id = "__ID__" });
+    var editUrl = Url.Page("/Admin/Restaurants/Edit", new { id = "__ID__" });
 }
 
-<div class="dbk-page-top">
-    <div>
-        <h1 class="dbk-title">Restaurants</h1>
-        <p class="dbk-muted">Manage restaurant locations and their payment setup.</p>
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Restaurants</h1>
+            <span class="text-muted">Manage restaurant locations and their payment setup.</span>
+        </div>
+        <div class="d-flex align-items-center">
+            <a asp-page="/Admin/Restaurants/Add" class="btn btn-primary font-weight-bolder btn-sm">Add restaurant</a>
+        </div>
     </div>
-    <a asp-page="/Admin/Restaurants/Add" class="btn btn-brand"><i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>Add Restaurant</a>
 </div>
 
-<section class="dbk-kpis" aria-label="Restaurant figures">
-    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("store", 22)</span><div><p class="dbk-kpi-value">@items.Count</p><p class="dbk-kpi-label">Restaurants on this page</p></div></article>
-    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => r.IsActive)</p><p class="dbk-kpi-label">Open</p></div></article>
-    <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => !r.IsActive)</p><p class="dbk-kpi-label">Closed</p></div></article>
-    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("card", 22)</span><div><p class="dbk-kpi-value">@items.Count(r => string.IsNullOrWhiteSpace(r.SandboxAppId) && string.IsNullOrWhiteSpace(r.ProductionAppId))</p><p class="dbk-kpi-label">Payments not set</p></div></article>
-</section>
+<div id="admin-restaurants-page" data-table-url="@Url.Page("/Admin/Restaurants/Index", "IndexData")" data-details-url="@detailsUrl" data-edit-url="@editUrl">
+    <div hidden>@Html.AntiForgeryToken()</div>
 
-<form method="get" class="dbk-toolbar" role="search">
-    <label class="dbk-search">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input name="Search" value="@Model.Query.Search" maxlength="100" placeholder="Search by name, owner, email or phone" aria-label="Search restaurants" />
-    </label>
-    <input type="hidden" name="Sort" value="@Model.Query.Sort" />
-    <input type="hidden" name="Desc" value="@(Model.Query.Desc ? "true" : "false")" />
-    <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-magnifying-glass mr-1" aria-hidden="true"></i>Search</button>
-    @if (!string.IsNullOrWhiteSpace(Model.Query.Search))
-    {
-        <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-secondary">Clear</a>
-    }
-</form>
-
-@if (items.Count == 0)
-{
-    <div class="card p-4 text-center text-muted">
-        @(string.IsNullOrWhiteSpace(Model.Query.Search) ? "No restaurants yet. Add the first restaurant to get started." : "No restaurants match this search.")
-    </div>
-}
-else
-{
-    <div class="rst-grid">
-        @foreach (var restaurant in items)
-        {
-            var locationCount = restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).Count();
-            <article class="rst-card">
-                <div class="rst-photo">
-                    <img src="~/img/restaurant/wizard-dining.webp" alt="" loading="lazy" />
-                    <span class="rst-tag @(restaurant.IsActive ? "rst-tag--open" : "rst-tag--closed")">@(restaurant.IsActive ? "Active" : "Closed")</span>
-                </div>
-                <div class="rst-body">
-                    <h2 class="rst-name">@restaurant.Name</h2>
-                    <p class="rst-sub">/@restaurant.Slug · @restaurant.OwnerName</p>
-                    <div class="rst-facts">
-                        <span>@Icons.Svg("pin", 14) @locationCount @(locationCount == 1 ? "Location" : "Locations")</span>
-                        <span>@Icons.Svg("clock", 14) @restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</span>
-                    </div>
-                    <div class="rst-badges">
-                        @if (string.IsNullOrWhiteSpace(restaurant.SandboxAppId))
-                        {
-                            <span class="dbk-pill dbk-pill--danger">Sandbox not set</span>
-                        }
-                        else
-                        {
-                            <span class="dbk-pill dbk-pill--success">Sandbox saved</span>
-                        }
-                        @if (string.IsNullOrWhiteSpace(restaurant.ProductionAppId))
-                        {
-                            <span class="dbk-pill dbk-pill--danger">Production not set</span>
-                        }
-                        else
-                        {
-                            <span class="dbk-pill dbk-pill--success">Production saved</span>
-                        }
-                    </div>
-                    <div class="rst-actions">
-                        <a asp-page="/Admin/Restaurants/Details" asp-route-id="@restaurant.Id" class="rst-link rst-icon" title="View details" aria-label="View details of @restaurant.Name">@Icons.Svg("eye", 16)</a>
-                        <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-sm btn-outline-primary" aria-label="Edit @restaurant.Name"><i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>Edit</a>
+    <div class="row">
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("store", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.TotalCount</div>
+                        <div class="text-muted">Restaurants</div>
                     </div>
                 </div>
-            </article>
-        }
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("check", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.ActiveCount</div>
+                        <div class="text-muted">Active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("clock", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.ClosedCount</div>
+                        <div class="text-muted">Closed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("card", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.PaymentsNotSetCount</div>
+                        <div class="text-muted">Payments not set</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <partial name="_Pager" model="Model.Restaurants" />
+
+    <div class="card card-custom" aria-labelledby="restaurants-heading">
+        <div class="card-header">
+            <div class="card-title">
+                <h2 id="restaurants-heading" class="card-label h5 mb-0">All restaurants</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="restaurantsTable" class="table table-head-custom table-vertical-center table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Owner</th>
+                            <th>Locations</th>
+                            <th>Hours</th>
+                            <th class="text-center">Tables</th>
+                            <th>Status</th>
+                            <th>Payments</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery, DataTables and toastr are loaded by _AppLayout.
+        $(function () {
+            var root = $('#admin-restaurants-page');
+            if (!root.length) { return; }
+
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+            var link = function (template, id) { return template.replace('__ID__', encodeURIComponent(id)); };
+
+            $('#restaurantsTable').DataTable({
+                ajax: {
+                    url: root.data('table-url'),
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token() }
+                },
+                serverSide: true,
+                order: [[0, 'asc']],
+                pageLength: 20,
+                language: {
+                    searchPlaceholder: 'Search by name, owner, email or phone',
+                    emptyTable: 'No restaurants yet. Add the first restaurant to get started.'
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columns: [
+                    { data: 'name', render: function (data, type, row) {
+                        return '<div class="font-weight-bold">' + esc(data) + '</div><div class="text-muted small">/' + esc(row.slug) + '</div>';
+                    } },
+                    { data: 'ownerName', render: function (data) { return esc(data); } },
+                    { data: 'locations', orderable: false, render: function (data) {
+                        var list = data || [];
+                        return list.length ? esc(list.join(', ')) : '<span class="text-muted">None</span>';
+                    } },
+                    { data: 'hours', className: 'text-nowrap', render: function (data) { return esc(data); } },
+                    { data: 'tableCount', className: 'text-center', render: function (data) { return esc(data); } },
+                    { data: 'isActive', render: function (data) {
+                        return data
+                            ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Active</span>'
+                            : '<span class="label label-lg font-weight-bolder label-inline label-light-dark">Closed</span>';
+                    } },
+                    { data: 'sandboxSet', orderable: false, render: function (data, type, row) {
+                        var sandbox = data
+                            ? '<span class="label label-inline label-light-success mr-1">Sandbox saved</span>'
+                            : '<span class="label label-inline label-light-danger mr-1">Sandbox not set</span>';
+                        var production = row.productionSet
+                            ? '<span class="label label-inline label-light-success">Production saved</span>'
+                            : '<span class="label label-inline label-light-danger">Production not set</span>';
+                        return sandbox + production;
+                    } },
+                    { data: 'id', orderable: false, className: 'text-right text-nowrap', render: function (data, type, row) {
+                        return '<a class="btn btn-sm btn-clean btn-icon mr-1" title="View details" aria-label="View details of ' + esc(row.name) + '" href="' + link(root.data('details-url'), data) + '">'
+                            + '<i class="far fa-eye" aria-hidden="true"></i></a>'
+                            + '<a class="btn btn-sm btn-outline-primary" aria-label="Edit ' + esc(row.name) + '" href="' + link(root.data('edit-url'), data) + '">Edit</a>';
+                    } }
+                ]
+            });
+        });
+    </script>
 }

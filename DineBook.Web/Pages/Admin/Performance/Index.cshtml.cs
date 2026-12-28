@@ -4,6 +4,7 @@ using DineBook.Domain.Entities;
 using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -45,45 +46,180 @@ namespace DineBook.Web.Pages.Admin.Performance
 
         public PerformanceOverview Overview { get; private set; }
 
-        public IReadOnlyList<PageSummary> SlowestPages { get; private set; } = Array.Empty<PageSummary>();
+        // Metric choices for the ranking dropdown (value, text)
+        public IReadOnlyList<SelectListItem> MetricOptions { get; } = new List<SelectListItem>
+        {
+            new("LCP (ms)", "LCP"),
+            new("INP (ms)", "INP"),
+            new("CLS (score)", "CLS"),
+            new("FCP (ms)", "FCP"),
+            new("TTFB (ms)", "TTFB"),
+            new("Page load (ms)", "NAV")
+        };
 
-        public IReadOnlyList<PageSummary> FastestPages { get; private set; } = Array.Empty<PageSummary>();
-
-        public IReadOnlyList<ApiSummary> SlowestApis { get; private set; } = Array.Empty<ApiSummary>();
-
-        public IReadOnlyList<DayTrend> Trend { get; private set; } = Array.Empty<DayTrend>();
-
-        public IReadOnlyList<PageSummary> PageRows { get; private set; } = Array.Empty<PageSummary>();
-
-        public PagedResult<PageViewMetric> RecentViews { get; private set; }
-
-        public IReadOnlyList<ClientScriptError> RecentErrors { get; private set; } = Array.Empty<ClientScriptError>();
-
+        // The overview cards load with the page. Every list loads by AJAX from ListData, with the same filters.
         public async Task OnGetAsync(CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
             NormalizeQuery();
 
             var filter = new PerformanceFilter(FromDay, ToDay.AddDays(1), NormalizeRoute(Query.Route));
-
-            // Keep these sequential when the service shares one scoped EF Core DbContext.
-            // EF Core does not support concurrent operations on the same DbContext.
             Overview = await _performance.GetOverviewAsync(filter, ct);
+        }
 
-            PageRows = await _performance.GetPageSummariesAsync(filter, ct) ?? Array.Empty<PageSummary>();
+        // One table of the page, as DataTables JSON. table is trend, slowestPages, fastestPages, pageRows, apis, views or errors.
+        // views is paged on the server (start and length); the others are short lists and load in one go.
+        public async Task<IActionResult> OnPostListDataAsync(string table, string from, string to, string route, string metric,
+            int draw, int start, int length, CancellationToken ct)
+        {
+            Query.From = from;
+            Query.To = to;
+            Query.Route = route;
+            Query.Metric = metric;
+            Query.PageSize = length <= 0 ? 20 : length;
+            Query.Page = start / Query.PageSize + 1;
+            NormalizeQuery();
 
-            BuildPageRankings();
+            var filter = new PerformanceFilter(FromDay, ToDay.AddDays(1), NormalizeRoute(Query.Route));
+            object[] rows;
+            var total = 0;
 
-            var apis = await _performance.GetApiSummariesAsync(filter, ct);
+            switch (table)
+            {
+                case "trend":
+                    var trend = await _performance.GetDailyTrendAsync(filter, ct) ?? Array.Empty<DayTrend>();
+                    rows = trend.Select(day => (object)new
+                    {
+                        day = day.Day.ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
+                        views = day.Views,
+                        apiCalls = day.ApiCalls,
+                        lcp = Ms(day.Lcp),
+                        inp = Ms(day.Inp),
+                        ttfb = Ms(day.Ttfb),
+                        api = Ms(day.ApiAverageMs)
+                    }).ToArray();
+                    break;
 
-            SlowestApis = apis
-                .OrderByDescending(api => api.AverageMs)
-                .Take(ListRows)
-                .ToArray();
+                case "slowestPages":
+                case "fastestPages":
+                    var ranked = Rank(await PagesAsync(filter, ct), Metric, slowest: table == "slowestPages");
+                    rows = ranked.Select(page => (object)PageRow(page, Metric)).ToArray();
+                    break;
 
-            Trend = await _performance.GetDailyTrendAsync(filter, ct) ?? Array.Empty<DayTrend>();
-            RecentViews = await _performance.GetPageViewsPageAsync(filter, Query.Page, Query.PageSize, ct);
-            RecentErrors = await _performance.GetRecentErrorsAsync(filter, ErrorRows, ct) ?? Array.Empty<ClientScriptError>();
+                case "pageRows":
+                    rows = (await PagesAsync(filter, ct)).Select(page => (object)new
+                    {
+                        route = page.Route,
+                        views = page.Views,
+                        lcp = Ms(page.Lcp),
+                        inp = Ms(page.Inp),
+                        cls = Score(page.Cls),
+                        fcp = Ms(page.Fcp),
+                        ttfb = Ms(page.Ttfb),
+                        load = Ms(page.NavigationMs)
+                    }).ToArray();
+                    break;
+
+                case "apis":
+                    var apis = await _performance.GetApiSummariesAsync(filter, ct);
+                    rows = apis
+                        .OrderByDescending(api => api.AverageMs)
+                        .Take(ListRows)
+                        .Select(api => (object)new
+                        {
+                            endpoint = api.Endpoint,
+                            handler = api.Handler ?? "—",
+                            calls = api.Calls,
+                            average = Ms(api.AverageMs),
+                            failures = api.Failures,
+                            failureRate = Rate(api.Calls, api.Failures)
+                        }).ToArray();
+                    break;
+
+                case "views":
+                    var views = await _performance.GetPageViewsPageAsync(filter, Query.Page, Query.PageSize, ct);
+                    total = views.TotalCount;
+                    rows = views.Items.Select(view => (object)new
+                    {
+                        route = view.Route,
+                        device = view.DeviceClass,
+                        navigation = view.NavigationType,
+                        occurredAt = Stamp(view.OccurredAt),
+                        lcp = Ms(view.Lcp),
+                        inp = Ms(view.Inp),
+                        cls = Score(view.Cls),
+                        ttfb = Ms(view.Ttfb)
+                    }).ToArray();
+                    break;
+
+                case "errors":
+                    var errors = await _performance.GetRecentErrorsAsync(filter, ErrorRows, ct) ?? Array.Empty<ClientScriptError>();
+                    rows = errors.Select(error => (object)new
+                    {
+                        route = error.Route,
+                        message = error.Message,
+                        occurredAt = Stamp(error.OccurredAt),
+                        source = error.Source ?? "—"
+                    }).ToArray();
+                    break;
+
+                default:
+                    return BadRequest();
+            }
+
+            if (table != "views")
+                total = rows.Length;
+
+            return new JsonResult(new { draw, recordsTotal = total, recordsFiltered = total, data = rows });
+        }
+
+        private async Task<IReadOnlyList<PageSummary>> PagesAsync(PerformanceFilter filter, CancellationToken ct) =>
+            await _performance.GetPageSummariesAsync(filter, ct) ?? Array.Empty<PageSummary>();
+
+        // Pages with a value for the metric, best first (fastest) or worst first (slowest), up to ListRows
+        private static IReadOnlyList<PageSummary> Rank(IReadOnlyList<PageSummary> pages, string metric, bool slowest)
+        {
+            var ranked = pages
+                .Select(page => new { Page = page, Value = MetricValue(page, metric) })
+                .Where(item => item.Value.HasValue);
+
+            var ordered = slowest
+                ? ranked.OrderByDescending(item => item.Value)
+                : ranked.OrderBy(item => item.Value);
+
+            return ordered.Take(ListRows).Select(item => item.Page).ToArray();
+        }
+
+        private object PageRow(PageSummary page, string metric) => new
+        {
+            route = page.Route,
+            views = page.Views,
+            value = metric == "CLS" ? Score(MetricValue(page, metric)) : Ms(MetricValue(page, metric))
+        };
+
+        public string Ms(double? value) => value is null ? "—" : Math.Round(value.Value).ToString("0", CultureInfo.InvariantCulture) + " ms";
+
+        public string Score(double? value) => value is null ? "—" : value.Value.ToString("0.000", CultureInfo.InvariantCulture);
+
+        public string Rate(int calls, int failures) => calls == 0 ? "—" : (100.0 * failures / calls).ToString("0.0", CultureInfo.InvariantCulture) + " %";
+
+        public string Stamp(DateTime utc) => utc.ToString("dd MMM HH:mm", CultureInfo.InvariantCulture) + " UTC";
+
+        // Good, needs work or poor, for a KPI badge. Standard Core Web Vitals limits (ms, or a score for CLS).
+        public (string Css, string Label) Rated(string metric, double? value)
+        {
+            var (good, poor) = metric switch
+            {
+                "LCP" => (2500d, 4000d),
+                "INP" => (200d, 500d),
+                "CLS" => (0.1d, 0.25d),
+                "FCP" => (1800d, 3000d),
+                "TTFB" => (800d, 1800d),
+                _ => (0d, 0d)
+            };
+            if (value is null || poor == 0) return ("badge-light", "No data");
+            if (value <= good) return ("badge-success", "Good");
+            return value <= poor ? ("badge-warning", "Needs work") : ("badge-danger", "Poor");
         }
 
         private void NormalizeQuery()
@@ -114,30 +250,6 @@ namespace DineBook.Web.Pages.Admin.Performance
 
             Query.Page = Math.Max(1, Query.Page);
             Query.PageSize = Math.Clamp(Query.PageSize, 1, MaxPageSize);
-        }
-
-        private void BuildPageRankings()
-        {
-            var ranked = PageRows
-                .Select(page => new
-                {
-                    Page = page,
-                    Value = MetricValue(page, Metric)
-                })
-                .Where(item => item.Value.HasValue)
-                .ToArray();
-
-            SlowestPages = ranked
-                .OrderByDescending(item => item.Value)
-                .Take(ListRows)
-                .Select(item => item.Page)
-                .ToArray();
-
-            FastestPages = ranked
-                .OrderBy(item => item.Value)
-                .Take(ListRows)
-                .Select(item => item.Page)
-                .ToArray();
         }
 
         private static double? MetricValue(PageSummary page, string metric) =>

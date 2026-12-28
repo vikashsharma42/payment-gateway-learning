@@ -3,6 +3,7 @@
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
+    Layout = "_AppLayout";
     ViewData["Title"] = Model.Restaurant.Name + " · " + Model.SelectedLocation.Name;
     var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
     var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
@@ -12,44 +13,49 @@
         ? "Welcome to " + Model.Restaurant.Name + ". Reserve your table online and order ahead from our menu."
         : Model.Restaurant.Description;
     var hours = Model.Restaurant.OpensAt.ToString("h:mm tt") + " to " + Model.Restaurant.ClosesAt.ToString("h:mm tt");
-    var otherLocations = Model.Restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).Where(l => l.Id != Model.SelectedLocation.Id).OrderBy(l => l.Name).ToList();
-    ViewData["PageCss"] = "~/css/location.css";
+
+    // Rows for the featured dishes, built by the page's script from this JSON (see the Scripts section)
+    var dishRows = Model.FeaturedItems.Select(dish => new
+    {
+        name = dish.Name,
+        description = dish.Description ?? string.Empty,
+        price = DineBook.Web.Helpers.Money.Inr(dish.Price.Amount),
+        media = Images.Render(dish.ImageUrl, dish.Name, 400, 300, null, Url.Content("~/img/dishes/default.webp"), false, "(min-width: 768px) 25vw, 50vw").ToString()
+    }).ToList();
 }
 
 <partial name="_RestaurantHeader" model="header" />
 
-<section class="venue-hero" aria-labelledby="venue-title">
+<section class="card card-custom mb-6" aria-labelledby="venue-title">
     @{
         // One picture per restaurant, named by its slug (wwwroot/img/restaurant/<slug>.webp). Shared hero otherwise.
         var heroPath = "/img/restaurant/" + Model.Restaurant.Slug + ".webp";
         var heroUrl = Env.WebRootFileProvider.GetFileInfo(heroPath).Exists ? heroPath : "/img/restaurant/hero.webp";
     }
-    <div class="venue-hero-image" style="--venue-image: @DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), heroUrl);" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
-    <div class="venue-hero-body">
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <p class="venue-kicker mb-0">@Model.SelectedLocation.Name</p>
-            <span class="open-status @(Model.IsOpenNow ? "is-open" : "is-closed")">
-                <span class="open-status-dot" aria-hidden="true"></span>@Model.OpeningStatus
-            </span>
+    <div class="h-200px bgi-size-cover bgi-position-center bgi-no-repeat rounded-top" style="background-image: @(DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), heroUrl));" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center mb-2">
+            <p class="text-uppercase text-muted font-weight-bold small mb-0 mr-3">@Model.SelectedLocation.Name</p>
+            <span class="label label-inline @(Model.IsOpenNow ? "label-light-success" : "label-light-danger")"><i class="fas fa-circle fa-xs mr-1" aria-hidden="true"></i>@Model.OpeningStatus</span>
         </div>
-        <h1 id="venue-title" class="venue-title">@Model.Restaurant.Name</h1>
-        <p class="venue-lede">@description</p>
+        <h1 id="venue-title" class="h2 mb-2">@Model.Restaurant.Name</h1>
+        <p class="lead text-muted mb-4">@description</p>
 
-        <ul class="venue-facts">
-            <li>@DineBook.Web.Helpers.Icons.Svg("pin", 18)<span>@address.Street, @address.City, @address.State @address.ZipCode</span></li>
-            <li>@DineBook.Web.Helpers.Icons.Svg("clock", 18)<span>Open @hours</span></li>
+        <ul class="list-unstyled mb-5">
+            <li class="d-flex align-items-center mb-2">@DineBook.Web.Helpers.Icons.Svg("pin", 18)<span class="ml-2">@address.Street, @address.City, @address.State @address.ZipCode</span></li>
+            <li class="d-flex align-items-center mb-2">@DineBook.Web.Helpers.Icons.Svg("clock", 18)<span class="ml-2">Open @hours</span></li>
             @if (!string.IsNullOrWhiteSpace(phone))
             {
-                <li>@DineBook.Web.Helpers.Icons.Svg("phone", 18)<span>@phone</span></li>
+                <li class="d-flex align-items-center mb-2">@DineBook.Web.Helpers.Icons.Svg("phone", 18)<span class="ml-2">@phone</span></li>
             }
         </ul>
 
-        <div class="venue-actions">
+        <div class="d-flex flex-wrap">
             @if (canBook)
             {
-                <a class="btn btn-brand btn-lg" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+                <a class="btn btn-primary btn-lg mr-3 mb-2" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
             }
-            <a class="btn btn-outline-primary btn-lg" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
+            <a class="btn btn-outline-primary btn-lg mb-2" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
         </div>
     </div>
 </section>
@@ -58,54 +64,68 @@
 @if (canBook && Model.Policy is not null)
 {
 <!-- Quick booking: pick a day and party size, then see the free times -->
-<form method="get" class="quick-book mb-5" aria-labelledby="quick-book-title"
+<form method="get" class="card card-custom mb-6" aria-labelledby="quick-book-title"
       asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
-    <div class="quick-book-text">
+    <div class="card-body">
         <h2 id="quick-book-title" class="h5 mb-1">Find a table</h2>
-        <p class="text-muted small mb-0">Choose a day and party size to see the times that are free.</p>
-    </div>
-    <div class="quick-book-fields">
-        <div>
-            <label class="form-label small mb-1" for="qb-date">Date</label>
-            <input id="qb-date" name="Input.Date" type="date" class="form-control"
-                   value="@Model.Today.ToString("yyyy-MM-dd")"
-                   min="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.LastBookableDay.ToString("yyyy-MM-dd")" required />
+        <p class="text-muted small mb-4">Choose a day and party size to see the times that are free.</p>
+        <div class="form-row align-items-end">
+            <div class="form-group col-md-4">
+                <label class="font-weight-bold small mb-1" for="qb-date">Date</label>
+                <input id="qb-date" name="Input.Date" type="date" class="form-control"
+                       value="@Model.Today.ToString("yyyy-MM-dd")"
+                       min="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.LastBookableDay.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="form-group col-md-3">
+                <label class="font-weight-bold small mb-1" for="qb-guests">Guests</label>
+                <input id="qb-guests" name="Input.Guests" type="number" inputmode="numeric" class="form-control"
+                       value="2" min="1" max="@Model.Policy.MaxPartyGuests" required />
+            </div>
+            <div class="form-group col-md-5">
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Check availability</button>
+            </div>
         </div>
-        <div>
-            <label class="form-label small mb-1" for="qb-guests">Guests</label>
-            <input id="qb-guests" name="Input.Guests" type="number" inputmode="numeric" class="form-control"
-                   value="2" min="1" max="@Model.Policy.MaxPartyGuests" required />
-        </div>
-        <button type="submit" class="btn btn-brand btn-lg">Check availability</button>
     </div>
 </form>
 
-<section class="how-booking mb-5" aria-labelledby="how-title">
-    <h2 id="how-title" class="h4 mb-3">How booking works</h2>
-    <ol class="how-steps">
-        <li class="how-step">
-            <span class="how-step-num" aria-hidden="true">1</span>
-            <h3 class="h6 mb-1">Choose a time</h3>
-            <p class="text-muted small mb-0">Choose a date, party size and a free time that suits you.</p>
+<section class="mb-6" aria-labelledby="how-title">
+    <h2 id="how-title" class="h4 mb-4">How booking works</h2>
+    <ol class="row list-unstyled mb-0">
+        <li class="col-md-4 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <div class="symbol symbol-40 symbol-light-primary mb-3" aria-hidden="true"><span class="symbol-label font-weight-bolder">1</span></div>
+                    <h3 class="h6 mb-1">Choose a time</h3>
+                    <p class="text-muted small mb-0">Choose a date, party size and a free time that suits you.</p>
+                </div>
+            </div>
         </li>
-        <li class="how-step">
-            <span class="how-step-num" aria-hidden="true">2</span>
-            <h3 class="h6 mb-1">Secure it with a deposit</h3>
-            <p class="text-muted small mb-0">
-                @if (Model.BookingAdvance > 0)
-                {
-                    <span>A @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) deposit holds your table and is taken off your food bill.</span>
-                }
-                else
-                {
-                    <span>Your table is confirmed as soon as you book. No deposit is needed.</span>
-                }
-            </p>
+        <li class="col-md-4 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <div class="symbol symbol-40 symbol-light-primary mb-3" aria-hidden="true"><span class="symbol-label font-weight-bolder">2</span></div>
+                    <h3 class="h6 mb-1">Secure it with a deposit</h3>
+                    <p class="text-muted small mb-0">
+                        @if (Model.BookingAdvance > 0)
+                        {
+                            <span>A @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) deposit holds your table and is taken off your food bill.</span>
+                        }
+                        else
+                        {
+                            <span>Your table is confirmed as soon as you book. No deposit is needed.</span>
+                        }
+                    </p>
+                </div>
+            </div>
         </li>
-        <li class="how-step">
-            <span class="how-step-num" aria-hidden="true">3</span>
-            <h3 class="h6 mb-1">Order ahead, if you like</h3>
-            <p class="text-muted small mb-0">Pre-order from the menu on your booking, and pay the rest when you're done.</p>
+        <li class="col-md-4 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <div class="symbol symbol-40 symbol-light-primary mb-3" aria-hidden="true"><span class="symbol-label font-weight-bolder">3</span></div>
+                    <h3 class="h6 mb-1">Order ahead, if you like</h3>
+                    <p class="text-muted small mb-0">Pre-order from the menu on your booking, and pay the rest when you're done.</p>
+                </div>
+            </div>
         </li>
     </ol>
 </section>
@@ -113,46 +133,73 @@
 
 @if (Model.FeaturedItems.Count > 0)
 {
-    <section class="mb-5" aria-labelledby="dishes-title">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-            <div>
+    <section class="mb-6" aria-labelledby="dishes-title">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+            <div class="mb-2">
                 <h2 id="dishes-title" class="h3 mb-1">Featured dishes</h2>
                 <p class="text-muted mb-0">A taste of what the kitchen makes.</p>
             </div>
-            <a class="link-brand" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
+            <a class="font-weight-bold mb-2" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
                 See the full menu @DineBook.Web.Helpers.Icons.Svg("arrow", 16)
             </a>
         </div>
 
-        <div class="dish-grid venue-dish-rail">
-            @foreach (var dish in Model.FeaturedItems)
-            {
-                <article class="dish-card">
-                    <div class="dish-card-media media-skel">
-                        @Images.Render(dish.ImageUrl, dish.Name, 400, 300, null, Url.Content("~/img/dishes/default.webp"), false, "(min-width: 768px) 25vw, 50vw")
-                    </div>
-                    <div class="dish-card-body">
-                        <h3 class="dish-card-name">@dish.Name</h3>
-                        @if (!string.IsNullOrWhiteSpace(dish.Description))
-                        {
-                            <p class="dish-card-desc">@dish.Description</p>
-                        }
-                        <p class="dish-card-price">@DineBook.Web.Helpers.Money.Inr(dish.Price.Amount)</p>
-                    </div>
-                </article>
-            }
-        </div>
+        <div class="row" id="featured-dishes" data-dishes="@(System.Text.Json.JsonSerializer.Serialize(dishRows))"></div>
     </section>
 }
+
 @* Phone-only action bar. The hero buttons scroll away, so these stay in reach while the guest browses. *@
-<nav class="venue-dock" aria-label="Quick actions">
+<nav class="d-flex flex-wrap d-md-none mt-4" aria-label="Quick actions">
     @if (canBook)
     {
-        <a class="btn btn-brand" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+        <a class="btn btn-primary mr-2 mb-2" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
     }
-    <a class="btn btn-outline-primary" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
+    <a class="btn btn-outline-primary mb-2" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">View menu</a>
 </nav>
 
 @section Scripts {
-    <script src="~/js/img-fallback.js" asp-append-version="true" defer></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+    // Featured dishes on the venue page: cards built from data-dishes (see Location.cshtml).
+    // A photo that fails to load shows the default dish photo, then a letter tile (the rule of _ImgFallbackScript).
+    (function ($) {
+        'use strict';
+
+        $(function () {
+            var grid = $('#featured-dishes');
+            if (!grid.length) { return; }
+            var dishes = JSON.parse(grid.attr('data-dishes') || '[]');
+
+            function el(tag, cls, text) {
+                return $('<' + tag + '>').addClass(cls || '').text(text == null ? '' : text);
+            }
+
+            function photo(html) {
+                var wrap = $('<div>').html(html);
+                wrap.find('img').addClass('img-fluid w-100');
+                wrap.find('img[data-fallback]').on('error', function () {
+                    var img = this;
+                    var fallback = img.getAttribute('data-fallback');
+                    if (!img.hasAttribute('data-fell-back') && fallback && img.getAttribute('src') !== fallback) {
+                        img.setAttribute('data-fell-back', '');
+                        img.src = fallback;
+                        return;
+                    }
+                    var target = img.parentNode && img.parentNode.tagName === 'PICTURE' ? img.parentNode : img;
+                    var letter = (img.alt || '?').charAt(0).toUpperCase();
+                    $(target).replaceWith($('<div class="symbol symbol-60 symbol-light-primary" aria-hidden="true">')
+                        .append(el('span', 'symbol-label font-weight-bolder', letter)));
+                });
+                return wrap;
+            }
+
+            dishes.forEach(function (dish) {
+                var body = $('<div class="card-body p-4">').append(el('h3', 'h6 font-weight-bold mb-1', dish.name));
+                if (dish.description) { body.append(el('p', 'small text-muted mb-2', dish.description)); }
+                body.append(el('p', 'font-weight-bolder mb-0', dish.price));
+                grid.append($('<div class="col-6 col-md-3 mb-4">').append(
+                    $('<article class="card card-custom h-100 overflow-hidden">').append(photo(dish.media), body)));
+            });
+        });
+    })(jQuery);
+    </script>
 }

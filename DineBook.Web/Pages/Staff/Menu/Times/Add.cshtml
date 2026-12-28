@@ -19,23 +19,23 @@
             <div class="card-body">
 
                 <div class="form-group">
-                    <label class="form-control-label" for="Input_MenuItemId">Dish</label>
+                    <label class="font-weight-bold" for="Input_MenuItemId">Dish</label>
                     <select id="Input_MenuItemId" asp-for="Input.MenuItemId" asp-items="Model.DishOptions" class="form-control form-control-solid selectpicker" data-search="true">
                         <option value="">Choose</option>
                     </select>
                     <span asp-validation-for="Input.MenuItemId" class="text-danger"></span>
                 </div>
                 <div class="form-group">
-                    <label class="form-control-label" for="Input_Day">Day</label>
+                    <label class="font-weight-bold" for="Input_Day">Day</label>
                     <select id="Input_Day" asp-for="Input.Day" asp-items="Model.DayOptions" class="form-control form-control-solid selectpicker" data-search="true"></select>
                 </div>
                 <div class="form-group">
-                    <label class="form-control-label" for="Input_StartTime">Start</label>
+                    <label class="font-weight-bold" for="Input_StartTime">Start</label>
                     <input id="Input_StartTime" asp-for="Input.StartTime" type="time" class="form-control" />
                     <span asp-validation-for="Input.StartTime" class="text-danger"></span>
                 </div>
                 <div class="form-group">
-                    <label class="form-control-label" for="Input_EndTime">End</label>
+                    <label class="font-weight-bold" for="Input_EndTime">End</label>
                     <input id="Input_EndTime" asp-for="Input.EndTime" type="time" class="form-control" />
                     <span asp-validation-for="Input.EndTime" class="text-danger"></span>
                 </div>

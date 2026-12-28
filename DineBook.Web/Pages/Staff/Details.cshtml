@@ -99,7 +99,7 @@ else
                                     <div class="d-flex flex-column flex-grow-1 pr-8">
                                         <div class="d-flex flex-wrap font-weight-bold mb-4">
                                             <span class="text-dark-50 font-weight-bold mr-lg-8 mr-5 mb-lg-0 mb-2"><i class="flaticon2-new-email mr-2 font-size-lg"></i>@restaurant.Email</span>
-                                            <span class="text-dark-50 font-weight-bold"><i class="flaticon2-phone mr-2 font-size-lg"></i>@restaurant.Phone</span>
+                                            <span class="text-dark-50 font-weight-bold"><i class="flaticon2-phone mr-2 font-size-lg"></i>@Model.RestaurantPhone</span>
                                         </div>
                                         <span class="font-weight-bold text-dark-50">@(string.IsNullOrWhiteSpace(restaurant.Description) ? "—" : restaurant.Description)</span>
                                     </div>
@@ -132,7 +132,7 @@ else
                                 <div class="row mb-3"><div class="col-sm-4 text-dark-50">Location</div><div class="col-sm-8 text-dark">@location.Name @(location.IsDefault ? "(default)" : "")</div></div>
                                 <div class="row mb-3"><div class="col-sm-4 text-dark-50">Status</div><div class="col-sm-8 text-dark">@(location.Status == DineBook.Domain.Enums.Status.Active ? "Open" : "Closed for staff and new bookings")</div></div>
                                 <div class="row mb-3"><div class="col-sm-4 text-dark-50">Address</div><div class="col-sm-8 text-dark">@address.Street, @address.City, @address.State, @address.Country @address.ZipCode</div></div>
-                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Phone</div><div class="col-sm-8 text-dark">@(string.IsNullOrWhiteSpace(location.Phone) ? "—" : location.Phone)</div></div>
+                                <div class="row mb-3"><div class="col-sm-4 text-dark-50">Phone</div><div class="col-sm-8 text-dark">@(string.IsNullOrWhiteSpace(Model.LocationPhone) ? "—" : Model.LocationPhone)</div></div>
                                 <div class="row mb-0"><div class="col-sm-4 text-dark-50">Email</div><div class="col-sm-8 text-dark">@location.Email</div></div>
                             </div>
                         </div>

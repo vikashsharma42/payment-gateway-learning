@@ -37,7 +37,6 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             public string Phone { get; set; }
 
-            public Country PhoneCountry { get; set; } = CountryRules.Default;
 
             [Required(ErrorMessage = "Location email is required.")]
             [StringLength(254)]
@@ -80,7 +79,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             if (!ModelState.IsValid)
                 return Page();
 
-            var phone = ResolvePhone(Input.PhoneCountry, Input.Phone, "Input.Phone");
+            var phone = Input.Phone;
             if (!ModelState.IsValid)
                 return Page();
 
@@ -99,29 +98,41 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             }
         }
 
-        // Closes or reopens one location. The service refuses to close the last open location (a DomainException, shown by the error filter).
-        public async Task<IActionResult> OnPostSetActiveAsync(long id, long locationId, bool active, CancellationToken ct)
+        // Location rows for the table (AJAX). A restaurant has a few locations, so the table is not paged on the server.
+        public async Task<IActionResult> OnPostLocationsDataAsync(long id, CancellationToken ct)
         {
-            await _admin.SetLocationActiveAsync(id, locationId, active, ct);
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            if (restaurant is null)
+                return NotFound();
 
-            ToastSuccess(active ? "Location is open." : "Location is closed.");
-            return RedirectToPage("/Admin/Restaurants/Locations", new { id });
+            var rows = restaurant.Locations.OrderBy(l => l.Id).Select(location => new
+            {
+                id = location.Id,
+                name = location.IsDefault ? location.Name + " (default)" : location.Name,
+                address = location.Address is null
+                    ? "—"
+                    : $"{location.Address.Street}, {location.Address.City}, {location.Address.State} {location.Address.ZipCode}",
+                contact = string.Join(" · ", new[] { location.Phone, location.Email }.Where(v => !string.IsNullOrWhiteSpace(v))),
+                isOpen = location.Status == Status.Active
+            }).ToArray();
+
+            return new JsonResult(new { data = rows });
         }
 
-        private string ResolvePhone(Country country, string typed, string field)
+        // Closes or reopens one location. The service refuses to close the last open location (a DomainException).
+        // Returns JSON for a toastr message; the table reloads on success.
+        public async Task<IActionResult> OnPostSetActiveAsync(long id, long locationId, bool active, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(typed))
-                return null;
-
             try
             {
-                return "+" + DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(country, typed);
+                await _admin.SetLocationActiveAsync(id, locationId, active, ct);
+                return new JsonResult(new { ok = true, type = "success", message = active ? "Location is open." : "Location is closed." });
             }
             catch (DomainException ex)
             {
-                ModelState.AddModelError(field, ex.Message);
-                return null;
+                return new JsonResult(new { ok = false, type = "error", message = ex.Message }) { StatusCode = 400 };
             }
         }
+
     }
 }

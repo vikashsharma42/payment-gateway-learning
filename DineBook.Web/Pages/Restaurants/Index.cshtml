@@ -1,13 +1,19 @@
 @page "/{slug}"
 @model IndexModel
 @{
+    Layout = "_AppLayout";
     ViewData["Title"] = Model.Restaurant?.Name ?? "Restaurant";
-    ViewData["PageCss"] = "~/css/restaurant-pages.css";
 }
 
-<section class="notice-panel" aria-labelledby="notice-title">
-    <p class="notice-kicker">@Model.Restaurant.Name</p>
-    <h1 id="notice-title" class="notice-title">No location is taking bookings right now</h1>
-    <p class="notice-text">Table reservations for @Model.Restaurant.Name are paused at the moment. Please check back soon.</p>
-    <span class="notice-icon" aria-hidden="true">🍽️</span>
-</section>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <section class="card card-custom" aria-labelledby="notice-title">
+            <div class="card-body p-8 text-center">
+                <span class="d-block display-4 mb-4" aria-hidden="true">🍽️</span>
+                <p class="text-uppercase text-muted font-weight-bold small mb-2">@Model.Restaurant.Name</p>
+                <h1 id="notice-title" class="h3 mb-3">No location is taking bookings right now</h1>
+                <p class="text-muted mb-0">Table reservations for @Model.Restaurant.Name are paused at the moment. Please check back soon.</p>
+            </div>
+        </section>
+    </div>
+</div>

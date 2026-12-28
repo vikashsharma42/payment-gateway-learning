@@ -1,9 +1,10 @@
 @page "/{slug}/Orders/{id:guid}"
 @model OrderDetailsModel
 @using DineBook.Domain.Enums
+@using System.Linq
 @{
+    Layout = "_AppLayout";
     ViewData["Title"] = "Order " + Model.Order.OrderNo + " · " + Model.Order.Restaurant.Name;
-    ViewData["PageCss"] = "~/css/guest-pages.css";
     var order = Model.Order;
     var restaurant = order.Restaurant;
     var bill = Model.Bill;
@@ -11,96 +12,91 @@
     // Progress of the order for the guest: placed, served, paid (or cancelled)
     var orderCancelled = order.Status == OrderStatus.Cancelled;
     var orderServed = order.Status == OrderStatus.Served;
+
+    // The items are drawn by the script below from data-items (DataTables), so the page has no server loop.
+    var itemRows = order.Items.Select(line => new
+    {
+        name = line.MenuItem?.Name ?? string.Empty,
+        description = line.MenuItem?.Description,
+        category = line.MenuItem?.MenuCategory?.Name ?? "Other",
+        initial = string.IsNullOrEmpty(line.MenuItem?.Name) ? string.Empty : line.MenuItem.Name.Substring(0, 1).ToUpperInvariant(),
+        // The image copied onto the order line; if that is empty, the current menu photo is not used
+        imageUrl = string.IsNullOrWhiteSpace(line.MenuItem?.ImageUrl) ? null : DineBook.Web.Helpers.RealPhotos.Dish(line.MenuItem.ImageUrl),
+        qty = line.Quantity,
+        unit = Money.Inr(line.UnitPrice.Amount),
+        subtotal = Money.Inr(line.LineTotal().Amount)
+    }).ToList();
+    var itemsJson = System.Text.Json.JsonSerializer.Serialize(itemRows);
+
+    // Status pill classes for the progress steps
+    var stepDone = "label-light-success";
+    var stepCurrent = "label-light-primary";
+    var stepIdle = "label-light-dark";
 }
 
-<nav aria-label="breadcrumb" class="gp-crumbs">
-    <ol class="breadcrumb mb-0">
+<nav aria-label="breadcrumb" class="d-print-none mb-4">
+    <ol class="breadcrumb bg-transparent p-0 mb-0">
         <li class="breadcrumb-item"><a asp-page="/Customer/Reservations">My dining</a></li>
         <li class="breadcrumb-item active" aria-current="page"><code>@order.OrderNo</code></li>
     </ol>
 </nav>
 
-<header class="gp-head gp-head-row">
-    <div>
-        <p class="gp-eyebrow">@restaurant.Name</p>
-        <h1 class="gp-title">Order details</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-6">
+    <div class="mb-3">
+        <p class="text-uppercase text-muted font-weight-bold small mb-1">@restaurant.Name</p>
+        <h1 class="font-weight-bolder mb-0">Order details</h1>
     </div>
-    <div class="gp-badges">
-        <span class="badge @StatusBadge.For(order.Status)">@order.Status</span>
-        <span class="badge @StatusBadge.For(Model.PaymentLabel)">@Model.PaymentLabel</span>
+    <div class="mb-3">
+        <span class="@StatusBadge.For(order.Status) mr-1">@order.Status</span>
+        <span class="@StatusBadge.For(Model.PaymentLabel)">@Model.PaymentLabel</span>
     </div>
-</header>
+</div>
 
-<ol class="gp-timeline" aria-label="Order progress">
-    <li class="is-done"><span>Placed</span></li>
+<div class="d-flex flex-wrap mb-6" aria-label="Order progress">
+    <span class="label label-lg label-inline font-weight-bolder mr-2 mb-2 @stepDone">Placed</span>
     @if (orderCancelled)
     {
-        <li class="is-cancelled"><span>Cancelled</span></li>
+        <span class="label label-lg label-inline font-weight-bolder mr-2 mb-2 label-light-danger">Cancelled</span>
     }
     else
     {
-        <li class="@(orderServed || order.IsPaid ? "is-done" : "is-current")"><span>Served</span></li>
-        <li class="@(order.IsPaid ? "is-done" : orderServed ? "is-current" : "")"><span>Paid</span></li>
+        <span class="label label-lg label-inline font-weight-bolder mr-2 mb-2 @(orderServed || order.IsPaid ? stepDone : stepCurrent)">Served</span>
+        <span class="label label-lg label-inline font-weight-bolder mr-2 mb-2 @(order.IsPaid ? stepDone : orderServed ? stepCurrent : stepIdle)">Paid</span>
     }
-</ol>
+</div>
 
-<div class="gp-layout">
-    <div class="gp-main">
-        <section class="gp-card" aria-labelledby="items-title">
-            <h2 id="items-title" class="gp-card-title">Ordered items</h2>
-            <div class="table-responsive">
-                <table class="table align-middle mb-0 gp-table">
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card card-custom mb-6" aria-labelledby="items-title">
+            <div class="card-header">
+                <h2 id="items-title" class="card-title font-weight-bolder">Ordered items</h2>
+            </div>
+            <div class="card-body">
+                <div id="items-page-data" data-items="@itemsJson" hidden></div>
+                <table id="itemsTable" class="table table-vertical-center mb-0 w-100">
                     <thead>
                         <tr>
-                            <th scope="col">Item</th>
-                            <th scope="col" class="text-right">Qty</th>
-                            <th scope="col" class="text-right">Unit price</th>
-                            <th scope="col" class="text-right">Subtotal</th>
+                            <th>Item</th>
+                            <th class="text-right">Qty</th>
+                            <th class="text-right">Unit price</th>
+                            <th class="text-right">Subtotal</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        @foreach (var line in order.Items)
-                        {
-                            // The image copied onto the order line; if that is empty, the current menu photo
-                            var imageUrl = line.MenuItem?.ImageUrl;
-                            <tr>
-                                <td>
-                                    <div class="gp-dish">
-                                        @if (!string.IsNullOrWhiteSpace(imageUrl))
-                                        {
-                                            <img class="dish-img" src="@DineBook.Web.Helpers.RealPhotos.Dish(imageUrl)" alt="@line.MenuItem.Name" loading="lazy" width="56" height="56" />
-                                        }
-                                        else
-                                        {
-                                            <div class="dish-img dish-fallback" aria-hidden="true" style="width:56px;height:56px;flex-basis:56px;">@line.MenuItem.Name.Substring(0, 1).ToUpperInvariant()</div>
-                                        }
-                                        <div>
-                                            <div class="fw-semibold">@line.MenuItem.Name</div>
-                                            @if (!string.IsNullOrWhiteSpace(line.MenuItem?.Description))
-                                            {
-                                                <div class="small text-muted">@line.MenuItem.Description</div>
-                                            }
-                                            <div class="small text-muted">@(line.MenuItem.MenuCategory?.Name ?? "Other")</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="text-right">@line.Quantity</td>
-                                <td class="text-right">@Money.Inr(line.UnitPrice.Amount)</td>
-                                <td class="text-right">@Money.Inr(line.LineTotal().Amount)</td>
-                            </tr>
-                        }
-                    </tbody>
                 </table>
             </div>
-        </section>
+        </div>
 
-        <section class="gp-card" aria-labelledby="payment-title">
-            <h2 id="payment-title" class="gp-card-title">Payment information</h2>
-            <dl class="gp-facts">
-                <div><dt>Payment status</dt><dd><span class="badge @StatusBadge.For(Model.PaymentLabel)">@Model.PaymentLabel</span></dd></div>
-                <div>
-                    <dt>Payment method</dt>
-                    <dd>
+        <div class="card card-custom mb-6" aria-labelledby="payment-title">
+            <div class="card-header">
+                <h2 id="payment-title" class="card-title font-weight-bolder">Payment information</h2>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted font-weight-normal">Payment status</dt>
+                    <dd class="col-sm-8"><span class="@StatusBadge.For(Model.PaymentLabel)">@Model.PaymentLabel</span></dd>
+
+                    <dt class="col-sm-4 text-muted font-weight-normal">Payment method</dt>
+                    <dd class="col-sm-8">
                         @if (Model.LatestPaid is null)
                         {
                             <span class="text-muted">Not paid yet</span>
@@ -114,10 +110,9 @@
                             <span>@(Model.LatestPaid.PaymentMethod ?? "Online payment (Cashfree)")</span>
                         }
                     </dd>
-                </div>
-                <div>
-                    <dt>Transaction ID</dt>
-                    <dd>
+
+                    <dt class="col-sm-4 text-muted font-weight-normal">Transaction ID</dt>
+                    <dd class="col-sm-8">
                         @if (Model.LatestPaid?.TransactionId is not null)
                         {
                             <code class="small text-break">@Model.LatestPaid.TransactionId</code>
@@ -127,10 +122,9 @@
                             <span class="text-muted">@(Model.LatestPaid is null ? "—" : "Awaiting confirmation from Cashfree")</span>
                         }
                     </dd>
-                </div>
-                <div>
-                    <dt>Gateway reference</dt>
-                    <dd>
+
+                    <dt class="col-sm-4 text-muted font-weight-normal">Gateway reference</dt>
+                    <dd class="col-sm-8">
                         @if (Model.LatestAttempt is null)
                         {
                             <span class="text-muted">—</span>
@@ -140,10 +134,9 @@
                             <code class="small text-break">@Model.LatestAttempt.GatewayOrderId</code>
                         }
                     </dd>
-                </div>
-                <div>
-                    <dt>Payment date</dt>
-                    <dd>
+
+                    <dt class="col-sm-4 text-muted font-weight-normal">Payment date</dt>
+                    <dd class="col-sm-8 mb-0">
                         @if (Model.LatestPaid is null)
                         {
                             <span class="text-muted">—</span>
@@ -153,85 +146,148 @@
                             <span>@((Model.LatestPaid.PaidDateTime ?? Model.LatestPaid.UpdatedDateTime).LocalDateTime.ToString("dd MMM yyyy, HH:mm"))</span>
                         }
                     </dd>
-                </div>
-            </dl>
-        </section>
+                </dl>
+            </div>
+        </div>
 
-        <section class="gp-card gp-receipt" aria-labelledby="receipt-title">
-            <div class="gp-card-head">
-                <h2 id="receipt-title" class="gp-card-title mb-0">Payment receipt</h2>
+        <div class="card card-custom mb-6" aria-labelledby="receipt-title">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 id="receipt-title" class="card-title font-weight-bolder mb-0">Payment receipt</h2>
                 @if (Model.LatestPaid is not null)
                 {
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-print>Print receipt</button>
+                    <button type="button" class="btn btn-sm btn-light-primary d-print-none" data-print>Print receipt</button>
                 }
             </div>
-            @if (Model.LatestPaid is null)
-            {
-                <p class="text-muted mb-0">A receipt appears here once this order is paid.</p>
-            }
-            else
-            {
-                <dl class="gp-facts small">
-                    <div><dt>Receipt number</dt><dd><code>RCP-@Model.LatestPaid.PublicId.ToString("N").Substring(0, 10).ToUpperInvariant()</code></dd></div>
-                    <div><dt>Restaurant</dt><dd>@restaurant.Name</dd></div>
-                    <div><dt>Order</dt><dd><code>@order.OrderNo</code></dd></div>
-                    <div><dt>Total for this order</dt><dd>@Money.Inr(bill.Total.Amount)</dd></div>
-                    <div><dt>Booking advance applied</dt><dd>@Money.Inr(Model.LatestPaid.AdvanceApplied)</dd></div>
-                    <div><dt>Paid online</dt><dd>@Money.Inr(Model.LatestPaid.Amount.Amount)</dd></div>
-                    <div><dt>Transaction ID</dt><dd>@(Model.LatestPaid.TransactionId ?? "Awaiting confirmation from Cashfree")</dd></div>
-                </dl>
-            }
-        </section>
+            <div class="card-body">
+                @if (Model.LatestPaid is null)
+                {
+                    <p class="text-muted mb-0">A receipt appears here once this order is paid.</p>
+                }
+                else
+                {
+                    <dl class="row small mb-0">
+                        <dt class="col-sm-5 text-muted font-weight-normal">Receipt number</dt>
+                        <dd class="col-sm-7"><code>RCP-@Model.LatestPaid.PublicId.ToString("N").Substring(0, 10).ToUpperInvariant()</code></dd>
+
+                        <dt class="col-sm-5 text-muted font-weight-normal">Restaurant</dt>
+                        <dd class="col-sm-7">@restaurant.Name</dd>
+
+                        <dt class="col-sm-5 text-muted font-weight-normal">Order</dt>
+                        <dd class="col-sm-7"><code>@order.OrderNo</code></dd>
+
+                        <dt class="col-sm-5 text-muted font-weight-normal">Total for this order</dt>
+                        <dd class="col-sm-7">@Money.Inr(bill.Total.Amount)</dd>
+
+                        <dt class="col-sm-5 text-muted font-weight-normal">Booking advance applied</dt>
+                        <dd class="col-sm-7">@Money.Inr(Model.LatestPaid.AdvanceApplied)</dd>
+
+                        <dt class="col-sm-5 text-muted font-weight-normal">Paid online</dt>
+                        <dd class="col-sm-7">@Money.Inr(Model.LatestPaid.Amount.Amount)</dd>
+
+                        <dt class="col-sm-5 text-muted font-weight-normal">Transaction ID</dt>
+                        <dd class="col-sm-7 mb-0">@(Model.LatestPaid.TransactionId ?? "Awaiting confirmation from Cashfree")</dd>
+                    </dl>
+                }
+            </div>
+        </div>
     </div>
 
-    <aside class="gp-side">
-        <section class="gp-card" aria-labelledby="order-title">
-            <h2 id="order-title" class="gp-card-title">Order information</h2>
-            <dl class="gp-facts small">
-                <div><dt>Order number</dt><dd><code>@order.OrderNo</code></dd></div>
-                <div><dt>Restaurant</dt><dd>@restaurant.Name</dd></div>
-                <div>
-                    <dt>Booking reference</dt>
-                    <dd>
+    <div class="col-lg-4">
+        <div class="card card-custom mb-6" aria-labelledby="order-title">
+            <div class="card-header">
+                <h2 id="order-title" class="card-title font-weight-bolder">Order information</h2>
+            </div>
+            <div class="card-body small">
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted font-weight-normal">Order number</dt>
+                    <dd class="col-7"><code>@order.OrderNo</code></dd>
+
+                    <dt class="col-5 text-muted font-weight-normal">Restaurant</dt>
+                    <dd class="col-7">@restaurant.Name</dd>
+
+                    <dt class="col-5 text-muted font-weight-normal">Booking reference</dt>
+                    <dd class="col-7">
                         <a asp-page="/Reservations/Details" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@order.Reservation.Code"><code>@order.Reservation.Code</code></a>
                     </dd>
-                </div>
-                <div><dt>Ordered on</dt><dd>@order.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</dd></div>
-                <div><dt>Order status</dt><dd><span class="badge @StatusBadge.For(order.Status)">@order.Status</span></dd></div>
-            </dl>
-        </section>
 
-        <section class="gp-card" aria-labelledby="bill-title">
-            <h2 id="bill-title" class="gp-card-title">Bill summary</h2>
-            <div class="bill-summary">
-                <div class="bill-row"><span>Subtotal</span><span>@Money.Inr(bill.subtotal.Amount)</span></div>
-                <div class="bill-row"><span>@restaurant.TaxType (@restaurant.TaxPercent.ToString("0.##")%)</span><span>@Money.Inr(bill.tax.Amount)</span></div>
+                    <dt class="col-5 text-muted font-weight-normal">Ordered on</dt>
+                    <dd class="col-7">@order.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</dd>
+
+                    <dt class="col-5 text-muted font-weight-normal">Order status</dt>
+                    <dd class="col-7 mb-0"><span class="@StatusBadge.For(order.Status)">@order.Status</span></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card card-custom mb-6" aria-labelledby="bill-title">
+            <div class="card-header">
+                <h2 id="bill-title" class="card-title font-weight-bolder">Bill summary</h2>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between py-1"><span>Subtotal</span><span>@Money.Inr(bill.subtotal.Amount)</span></div>
+                <div class="d-flex justify-content-between py-1"><span>@restaurant.TaxType (@restaurant.TaxPercent.ToString("0.##")%)</span><span>@Money.Inr(bill.tax.Amount)</span></div>
                 @if (bill.accessFee.Amount > 0m)
                 {
-                    <div class="bill-row"><span>Other fees</span><span>@Money.Inr(bill.accessFee.Amount)</span></div>
+                    <div class="d-flex justify-content-between py-1"><span>Other fees</span><span>@Money.Inr(bill.accessFee.Amount)</span></div>
                 }
-                <div class="bill-row bill-total"><span>Total bill</span><span>@Money.Inr(bill.Total.Amount)</span></div>
+                <div class="d-flex justify-content-between py-2 mt-1 border-top font-weight-bolder"><span>Total bill</span><span>@Money.Inr(bill.Total.Amount)</span></div>
                 @if (Model.Line is not null && Model.Line.AdvanceApplied > 0m)
                 {
-                    <div class="bill-row"><span>Booking advance applied</span><span>-@Money.Inr(Model.Line.AdvanceApplied)</span></div>
+                    <div class="d-flex justify-content-between py-1"><span>Booking advance applied</span><span>-@Money.Inr(Model.Line.AdvanceApplied)</span></div>
                 }
-                <div class="bill-row"><span>Paid online</span><span>@Money.Inr(Model.Line?.PaidOnline ?? 0m)</span></div>
-            </div>
+                <div class="d-flex justify-content-between py-1"><span>Paid online</span><span>@Money.Inr(Model.Line?.PaidOnline ?? 0m)</span></div>
 
-            @if (canPay)
-            {
-                <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-id="@order.PublicId" data-pay>
-                    <button type="submit" class="btn btn-brand w-100 mt-4">Pay now · @Money.Inr(Model.Line.Due)</button>
-                </form>
-            }
-        </section>
-    </aside>
+                @if (canPay)
+                {
+                    <form method="post" asp-page="/Checkout" asp-page-handler="Start" asp-route-slug="@restaurant.Slug" asp-route-locationSlug="@Model.LocationSlug" asp-route-id="@order.PublicId" data-pay class="mt-4 d-print-none">
+                        <button type="submit" class="btn btn-primary btn-block">Pay now · @Money.Inr(Model.Line.Due)</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
 </div>
 
-<div class="gp-back">
-    <a asp-page="/Customer/Reservations" class="btn btn-outline-secondary">Back to my dining</a>
+<div class="d-print-none">
+    <a asp-page="/Customer/Reservations" class="btn btn-light">Back to my dining</a>
 </div>
 
 @section Scripts {
-    <script src="~/js/print.js" asp-append-version="true" defer></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery and DataTables are loaded by _AppLayout. The items come from data-items.
+        $(function () {
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+            var attr = function (value) { return esc(value).replace(/"/g, '&quot;'); };
+
+            $('#itemsTable').DataTable({
+                data: $('#items-page-data').data('items') || [],
+                paging: false,
+                searching: false,
+                info: false,
+                ordering: false,
+                dom: 't',
+                language: { emptyTable: 'No items on this order.' },
+                columns: [
+                    { data: null, render: function (data, type, row) {
+                        var thumb = row.imageUrl
+                            ? '<div class="symbol symbol-50 mr-3 flex-shrink-0"><img src="' + attr(row.imageUrl) + '" alt="' + attr(row.name) + '" loading="lazy" width="56" height="56" data-fallback /></div>'
+                            : '<div class="symbol symbol-50 symbol-light-primary mr-3 flex-shrink-0" aria-hidden="true"><span class="symbol-label font-weight-bolder text-primary">' + esc(row.initial) + '</span></div>';
+                        return '<div class="d-flex align-items-center">' + thumb
+                            + '<div><div class="font-weight-bold">' + esc(row.name) + '</div>'
+                            + (row.description ? '<div class="small text-muted">' + esc(row.description) + '</div>' : '')
+                            + '<div class="small text-muted">' + esc(row.category) + '</div></div></div>';
+                    } },
+                    { data: 'qty', className: 'text-right', render: function (data) { return esc(data); } },
+                    { data: 'unit', className: 'text-right', render: function (data) { return esc(data); } },
+                    { data: 'subtotal', className: 'text-right', render: function (data) { return esc(data); } }
+                ]
+            });
+
+            // "Print receipt" buttons. The layout hides the navigation when printing (d-print-none).
+            $(document).off('.orderPrint');
+            $(document).on('click.orderPrint', '[data-print]', function () {
+                window.print();
+            });
+        });
+    </script>
 }

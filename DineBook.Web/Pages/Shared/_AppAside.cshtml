@@ -1,0 +1,68 @@
+@using DineBook.Domain.Enums
+@using DineBook.Web.Infrastructure
+@{
+    // The side menu for the Metronic shells (staff and admin). Chosen by role:
+    //  - Admin: the platform menu. Admin pages have no restaurant address, so their links carry no route values.
+    //  - Staff and Manager: the service menu. Every link carries the restaurant and location from the address.
+    //  - Manager also gets the restaurant block (tables, settings, menu).
+    var role = CurrentUser.RoleName(User);
+    var isAdmin = role == UserRole.Admin;
+    var isStaffRole = role == UserRole.Staff || role == UserRole.Manager;
+    var route = new { slug = ViewContext.RouteData.Values["slug"] as string, locationSlug = ViewContext.RouteData.Values["locationSlug"] as string };
+    var brandHref = isAdmin ? Url.Page("/Admin/Dashboard") : Url.Page("/Dashboard", route);
+}
+<div class="aside aside-left aside-fixed d-flex flex-column flex-row-auto" id="kt_aside">
+    <div class="brand flex-column-auto d-flex align-items-center justify-content-between px-8 py-5" id="kt_brand">
+        <a class="brand-logo font-weight-bold text-dark" href="@brandHref">DineBook</a>
+        <button class="brand-toggle btn btn-sm px-0" id="kt_aside_toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+    <div class="aside-menu-wrapper flex-column-fluid" id="kt_aside_menu_wrapper">
+        <div id="kt_aside_menu" class="aside-menu my-4" data-menu-vertical="1" data-menu-scroll="1" data-menu-dropdown-timeout="500">
+            <ul class="menu-nav">
+                @if (isAdmin)
+                {
+                    <li class="menu-section"><h4 class="menu-text">Platform</h4></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Dashboard")"><span class="menu-text">Dashboard</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Restaurants/Index")"><span class="menu-text">Restaurants</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Reservations")"><span class="menu-text">Reservations</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Orders")"><span class="menu-text">Orders</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Payments")"><span class="menu-text">Payments</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Reports")"><span class="menu-text">Reports</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Performance/Index")"><span class="menu-text">Performance</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Monitoring/Index")"><span class="menu-text">Monitoring</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Admin/Settings")"><span class="menu-text">Settings</span></a></li>
+                }
+                else if (isStaffRole)
+                {
+                    <li class="menu-section"><h4 class="menu-text">Service</h4></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Dashboard", route)"><span class="menu-text">Dashboard</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Reservations", route)"><span class="menu-text">Bookings</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Orders", route)"><span class="menu-text">Orders</span></a></li>
+                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Details", route)"><span class="menu-text">Details</span></a></li>
+                    @if (role == UserRole.Manager)
+                    {
+                        <li class="menu-section"><h4 class="menu-text">Restaurant</h4></li>
+                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Tables/Index", route)"><span class="menu-text">Tables</span></a></li>
+                        <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Settings/Index", route)"><span class="menu-text">Booking settings</span></a></li>
+                        <li class="menu-item menu-item-submenu" aria-haspopup="true">
+                            <a href="#" class="menu-link menu-toggle"><span class="menu-text">Menu</span><i class="menu-arrow"></i></a>
+                            <div class="menu-submenu">
+                                <ul class="menu-subnav">
+                                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Index", route)"><span class="menu-text">Menus</span></a></li>
+                                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Categories/Index", route)"><span class="menu-text">Categories</span></a></li>
+                                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Dishes/Index", route)"><span class="menu-text">Dishes</span></a></li>
+                                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Sizes/Index", route)"><span class="menu-text">Sizes</span></a></li>
+                                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Choices/Index", route)"><span class="menu-text">Choices</span></a></li>
+                                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Options/Index", route)"><span class="menu-text">Options</span></a></li>
+                                    <li class="menu-item"><a class="menu-link" href="@Url.Page("/Staff/Menu/Times/Index", route)"><span class="menu-text">Ordering times</span></a></li>
+                                </ul>
+                            </div>
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+    </div>
+</div>

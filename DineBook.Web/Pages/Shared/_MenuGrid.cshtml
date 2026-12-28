@@ -1,4 +1,6 @@
 @model System.Collections.Generic.IReadOnlyList<DineBook.Domain.Entities.MenuItem>
+@using System.Collections.Generic
+@using System.Linq
 @inject DineBook.Web.Helpers.ResponsiveImage Images
 @{
     // One section per category, in menu order. Dishes without a category come last, under "Other".
@@ -7,57 +9,74 @@
         .ToList();
     // Shown when a dish or category has no photo, or its photo fails to load
     var defaultImage = Url.Content("~/img/dishes/default.webp");
+
+    // Sizes and choices per dish, set by the menu page (ViewData). Empty when the page has none.
+    var sizeMap = ViewData["MenuSizes"] as Dictionary<long, List<DineBook.Domain.Entities.MenuItemVariant>>
+        ?? new Dictionary<long, List<DineBook.Domain.Entities.MenuItemVariant>>();
+    var choiceMap = ViewData["MenuChoices"] as Dictionary<long, List<DineBook.Domain.Entities.MenuModifierGroup>>
+        ?? new Dictionary<long, List<DineBook.Domain.Entities.MenuModifierGroup>>();
+    var timeMap = ViewData["MenuTimes"] as Dictionary<long, List<DineBook.Domain.Entities.MenuItemAvailability>>
+        ?? new Dictionary<long, List<DineBook.Domain.Entities.MenuItemAvailability>>();
+
+    // How many choices a guest must pick, in words: "Choose 1", "Choose up to 3", "Choose 1 to 2"
+    string ChoiceRule(int min, int max) => min == max ? "Choose " + max : min == 0 ? "Choose up to " + max : "Choose " + min + " to " + max;
+
+    string DietLabel(DineBook.Domain.Enums.FoodType type) => type switch
+    {
+        DineBook.Domain.Enums.FoodType.Vegetarian => "Vegetarian",
+        DineBook.Domain.Enums.FoodType.Vegan => "Vegan",
+        DineBook.Domain.Enums.FoodType.Eggetarian => "Eggetarian",
+        _ => "Non-vegetarian"
+    };
+
+    // Rows for the menu page's script, which builds the chips and the dish cards from this JSON.
+    // The photo markup comes from ResponsiveImage, which encodes every attribute.
+    var rows = sections.Select((category, i) => new
+    {
+        id = "menu-section-" + i,
+        title = category.Key,
+        photo = Images.Render(category.FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl ?? defaultImage, "", 68, 68, null, defaultImage, false, "68px").ToString(),
+        dishes = category.Select((item, j) =>
+        {
+            var sizes = sizeMap.TryGetValue(item.Id, out var sizeList) ? sizeList : new List<DineBook.Domain.Entities.MenuItemVariant>();
+            var choices = choiceMap.TryGetValue(item.Id, out var choiceList) ? choiceList : new List<DineBook.Domain.Entities.MenuModifierGroup>();
+            var windows = timeMap.TryGetValue(item.Id, out var windowList) ? windowList : new List<DineBook.Domain.Entities.MenuItemAvailability>();
+            return new
+            {
+                // "Mon 12:00 PM to 3:00 PM". No windows means the dish is served all day.
+                served = windows.Select(a => a.Day.ToString().Substring(0, 3) + " " + a.StartTime.ToString("h:mm tt") + " to " + a.EndTime.ToString("h:mm tt")).ToList(),
+                name = item.Name,
+                description = item.Description ?? string.Empty,
+                // A dish with sizes is priced by its size, so the card shows the lowest size price
+                price = sizes.Count > 0
+                    ? "From " + DineBook.Web.Helpers.Money.Inr(sizes.Min(v => v.Price.Amount))
+                    : DineBook.Web.Helpers.Money.Inr(item.Price.Amount),
+                diet = DietLabel(item.FoodType),
+                glutenFree = item.IsGlutenFree,
+                sizes = sizes.Select(v => new { name = v.Name, price = DineBook.Web.Helpers.Money.Inr(v.Price.Amount) }).ToList(),
+                // Each choice group (toppings and so on) with its rule and its options. An option with no price adds nothing.
+                choices = choices.Select(g => new
+                {
+                    name = g.Name,
+                    rule = ChoiceRule(g.MinSelect, g.MaxSelect),
+                    options = g.Options.Select(o => new
+                    {
+                        name = o.Name,
+                        price = o.Price.Amount == 0 ? string.Empty : "+ " + DineBook.Web.Helpers.Money.Inr(o.Price.Amount)
+                    }).ToList()
+                }).ToList(),
+                // The first dish on the page is the most likely largest paint, so it loads without waiting
+                media = Images.Render(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl, item.Name, 400, 300, null, defaultImage, i == 0 && j == 0, "(min-width: 768px) 210px, 45vw").ToString()
+            };
+        }).ToList()
+    }).ToList();
 }
 
-@if (sections.Count == 0)
+@if (rows.Count == 0)
 {
     <p class="text-muted mb-0">No dishes are on the menu right now.</p>
 }
 else
 {
-    <nav class="menu-chips menu-chips-sticky" aria-label="Menu categories">
-        <ul class="menu-chip-list">
-            @for (var i = 0; i < sections.Count; i++)
-            {
-                var category = sections[i];
-                var photo = category.FirstOrDefault(m => !string.IsNullOrWhiteSpace(m.ImageUrl))?.ImageUrl;
-                <li>
-                    <a class="menu-chip" href="#menu-section-@i">
-                        <span class="menu-chip-media media-skel">
-                            @Images.Render(photo ?? defaultImage, "", 68, 68, null, defaultImage, false, "68px")
-                        </span>
-                        <span class="menu-chip-label">@category.Key</span>
-                    </a>
-                </li>
-            }
-        </ul>
-    </nav>
-
-    @for (var i = 0; i < sections.Count; i++)
-    {
-        var category = sections[i];
-        <section id="menu-section-@i" class="menu-section" aria-labelledby="menu-section-@(i)-title">
-            <h2 id="menu-section-@(i)-title" class="menu-section-title">@category.Key</h2>
-            <div class="menu-grid">
-                @foreach (var item in category)
-                {
-                    // The first dish on the page is the most likely largest paint, so it loads without waiting
-                    var eager = i == 0 && item == category.First();
-                    <article class="menu-card">
-                        <div class="menu-card-media media-skel">
-                            @Images.Render(string.IsNullOrWhiteSpace(item.ImageUrl) ? defaultImage : item.ImageUrl, item.Name, 400, 300, null, defaultImage, eager, "(min-width: 768px) 210px, 45vw")
-                        </div>
-                        <div class="menu-card-body">
-                            <h3 class="menu-card-name">@item.Name</h3>
-                            @if (!string.IsNullOrWhiteSpace(item.Description))
-                            {
-                                <p class="menu-card-desc">@item.Description</p>
-                            }
-                            <p class="menu-card-price">@DineBook.Web.Helpers.Money.Inr(item.Price.Amount)</p>
-                        </div>
-                    </article>
-                }
-            </div>
-        </section>
-    }
+    <div id="menu-browser" data-sections="@(System.Text.Json.JsonSerializer.Serialize(rows))"></div>
 }

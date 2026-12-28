@@ -85,9 +85,9 @@ Read this before you build or change any page. It covers every layer, from the b
 **Footer string** (`dom`): `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`
 
 **Layout and assets**:
-- Scripts for the operations shell (`isOpsShell` in `_Layout.cshtml`), in this order: the theme scripts bundle (jQuery 3.4.1 and Bootstrap 4 modal and toast code, plus KTUtil and KTApp), DataTables, Toastr, unobtrusive AJAX.
+- Historical (before the single layout, 2026-12-28; now see `_AppLayout.cshtml`). Scripts for the operations shell (`isOpsShell` in `_Layout.cshtml`), in this order: the theme scripts bundle (jQuery 3.4.1 and Bootstrap 4 modal and toast code, plus KTUtil and KTApp), DataTables, Toastr, unobtrusive AJAX.
 - Stylesheets: the theme bundle (`lib/theme/styles/plugins.bundle.css` and `style.bundle.css`, which holds Bootstrap 4.5.3), `utilities.css` (gap, font-weight, gutter and row-column classes that Bootstrap 4 lacks), Font Awesome, `site.css`, `chrome.css`, and for tables `lib/datatables/datatables.bundle.css`.
-- The font is set on `:root` (`--font`) in `site.css`.
+- Historical: the font was set on `:root` in the deleted `site.css`. The Metronic theme sets it now.
 
 ## 6. Mail
 

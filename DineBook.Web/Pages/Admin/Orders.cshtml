@@ -1,16 +1,13 @@
 @page
 @model OrdersModel
 @{
+    // Platform food orders on the Metronic admin layout. The table is DataTables, loaded from IndexData.
+    Layout = "_AppLayout";
     ViewData["Title"] = "Admin · Orders";
-    ViewData["PageCss"] = "~/css/admin-dashboard.css";
-    var statuses = System.Enum.GetValues<DineBook.Domain.Enums.OrderStatus>();
-    var items = Model.Items.Items;
     // Orders chart data: the browser switches between the four periods without reloading
     var orderChart = System.Text.Json.JsonSerializer.Serialize(new
     {
         type = "bar",
-        money = false,
-        colors = new[] { "#cf3f1d" },
         defaultPeriod = "day",
         periods = new
         {
@@ -22,85 +19,225 @@
     });
 }
 
-<div class="dbk-page-top">
-    <div>
-        <h1 class="dbk-title">Orders</h1>
-        <p class="dbk-muted">Track and manage food orders across all restaurants.</p>
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Orders</h1>
+            <div class="d-flex align-items-center" id="kt_subheader_search">
+                <div class="input-group input-group-sm input-group-solid ml-5 mr-5" w-175px>
+                    <input type="text" class="form-control" id="kt_subheader_search_input" placeholder="Search..." aria-label="Search orders" />
+                    <div class="input-group-append"><span class="input-group-text"><i class="flaticon2-search-1 icon-sm"></i></span></div>
+                </div>
+                <span class="text-dark font-weight-bold text-nowrap" id="kt_subheader_total"></span>
+            </div>
+        </div>
+        <div class="ml-auto">
+            <form method="get" class="d-flex align-items-center m-0" id="status-filter-form">
+                <label for="status-filter" class="text-muted mr-2 mb-0">Status</label>
+                <select id="status-filter" name="status" class="form-control form-control-sm mr-2" w-200px asp-items="Model.StatusOptions"></select>
+                <button type="submit" class="btn btn-primary btn-sm font-weight-bolder">Filter</button>
+            </form>
+        </div>
     </div>
 </div>
 
-<section class="dbk-kpis" aria-label="Order figures">
-    <article class="dbk-kpi dbk-kpi--terracotta"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span><div><p class="dbk-kpi-value">@items.Count</p><p class="dbk-kpi-label">Orders on this page</p></div></article>
-    <article class="dbk-kpi dbk-kpi--amber"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("clock", 22)</span><div><p class="dbk-kpi-value">@Model.PlacedCount</p><p class="dbk-kpi-label">To serve</p></div></article>
-    <article class="dbk-kpi dbk-kpi--sand"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("check", 22)</span><div><p class="dbk-kpi-value">@Model.ServedCount</p><p class="dbk-kpi-label">Served</p></div></article>
-    <article class="dbk-kpi dbk-kpi--rose"><span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("shield", 22)</span><div><p class="dbk-kpi-value">@Model.CancelledCount</p><p class="dbk-kpi-label">Cancelled</p></div></article>
-</section>
-
-<section class="dbk-panel dbk-chart-panel" aria-labelledby="orders-chart-heading">
-    <header class="dbk-panel-head dbk-chart-head">
-        <div>
-            <h2 id="orders-chart-heading" class="dbk-panel-title">Orders trend</h2>
-            <p class="dbk-chart-note">Orders placed, all restaurants · @(Model.Filter?.ToString() ?? "All statuses")</p>
+<div id="admin-orders-page" data-status="@(Model.Filter?.ToString() ?? "")" data-orders-url="@Url.Page("/Admin/Orders", "IndexData")">
+    <div class="row">
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.TotalCount</div>
+                        <div class="text-muted">All orders</div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="dbk-period" role="group" aria-label="Chart period">
-            <button type="button" class="dbk-period-btn is-active" data-chart-target="orders-chart" data-chart-period="day" aria-pressed="true">Day</button>
-            <button type="button" class="dbk-period-btn" data-chart-target="orders-chart" data-chart-period="week" aria-pressed="false">Week</button>
-            <button type="button" class="dbk-period-btn" data-chart-target="orders-chart" data-chart-period="month" aria-pressed="false">Month</button>
-            <button type="button" class="dbk-period-btn" data-chart-target="orders-chart" data-chart-period="year" aria-pressed="false">Year</button>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("clock", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.PlacedCount</div>
+                        <div class="text-muted">To serve</div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </header>
-    <div class="dbk-chart-body">
-        <div class="dbk-chart-canvas">
-            <div id="orders-chart" class="dbk-amchart" data-chart="@orderChart" data-period="day" role="img" aria-label="Number of orders placed per period"></div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("check", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.ServedCount</div>
+                        <div class="text-muted">Served</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("shield", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.CancelledCount</div>
+                        <div class="text-muted">Cancelled</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</section>
 
-<nav class="dbk-tabs" aria-label="Filter by status">
-    <a asp-page="/Admin/Orders" class="dbk-tab @(Model.Filter is null ? "is-active" : "")">All</a>
-    @foreach (var s in statuses)
-    {
-        <a asp-page="/Admin/Orders" asp-route-status="@s" class="dbk-tab @(Model.Filter == s ? "is-active" : "")">@s</a>
-    }
-</nav>
-
-<section class="dbk-table-card">
-    @if (items.Count == 0)
-    {
-        <p class="dbk-empty">No orders match this filter.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="dbk-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Order no.</th>
-                        <th scope="col">Restaurant</th>
-                        <th scope="col">Placed</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Payment</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var o in items)
-                    {
-                        var pill = o.Status == DineBook.Domain.Enums.OrderStatus.Served ? "dbk-pill--success"
-                            : o.Status == DineBook.Domain.Enums.OrderStatus.Cancelled ? "dbk-pill--danger"
-                            : "dbk-pill--warning";
-                        <tr>
-                            <td><code class="dbk-code">@o.OrderNo</code></td>
-                            <td>@o.Restaurant?.Name</td>
-                            <td class="text-nowrap">@o.CreatedDateTime.ToString("dd MMM yyyy · HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
-                            <td><span class="dbk-pill @pill">@o.Status</span></td>
-                            <td><span class="dbk-pill @(o.IsPaid ? "dbk-pill--success" : "dbk-pill--warning")">@(o.IsPaid ? "Paid" : "Unpaid")</span></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    <div class="card card-custom mb-5" aria-labelledby="orders-chart-heading">
+        <div class="card-header flex-wrap">
+            <div class="card-title">
+                <h2 id="orders-chart-heading" class="card-label h5 mb-0">Orders trend</h2>
+            </div>
+            <div class="card-toolbar">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Chart period">
+                    <button type="button" class="btn btn-primary js-period" data-period="day" aria-pressed="true">Day</button>
+                    <button type="button" class="btn btn-light js-period" data-period="week" aria-pressed="false">Week</button>
+                    <button type="button" class="btn btn-light js-period" data-period="month" aria-pressed="false">Month</button>
+                    <button type="button" class="btn btn-light js-period" data-period="year" aria-pressed="false">Year</button>
+                </div>
+            </div>
         </div>
-    }
-</section>
+        <div class="card-body">
+            <p class="text-muted">Orders placed, all restaurants · @(Model.Filter?.ToString() ?? "All statuses")</p>
+            <div id="orders-chart" h-300px data-chart="@orderChart" role="img" aria-label="Number of orders placed per period"></div>
+        </div>
+    </div>
 
-<partial name="_Pager" model="Model.Items" />
+    <div class="card card-custom">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="ordersTable" class="table table-head-custom table-vertical-center table-hover">
+                    <thead>
+                        <tr>
+                            <th>Order no.</th>
+                            <th>Restaurant</th>
+                            <th>Placed</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 
+@section Scripts {
+    <script src="~/lib/amcharts/index.js" asp-append-version="true"></script>
+    <script src="~/lib/amcharts/xy.js" asp-append-version="true"></script>
+    <script src="~/lib/amcharts/animated.js" asp-append-version="true"></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery and DataTables are loaded by _AppLayout. amCharts 5 is loaded just above this block.
+        $(function () {
+            var root = $('#admin-orders-page');
+            if (!root.length) { return; }
+
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var pad = function (n) { return ('0' + n).slice(-2); };
+
+            // "27 Dec 2026 · 18:21", in the viewer's local time
+            function formatPlaced(value) {
+                var d = new Date(value);
+                if (isNaN(d.getTime())) { return ''; }
+                return pad(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+            }
+
+            function statusBadge(status) {
+                var cls = status === 'Served' ? 'label-light-success' : (status === 'Cancelled' ? 'label-light-danger' : 'label-light-warning');
+                return '<span class="label label-lg font-weight-bolder label-inline ' + cls + '">' + esc(status) + '</span>';
+            }
+
+            function paymentBadge(paid) {
+                return paid
+                    ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Paid</span>'
+                    : '<span class="label label-lg font-weight-bolder label-inline label-light-warning">Unpaid</span>';
+            }
+
+            var table = $('#ordersTable').DataTable({
+                ajax: {
+                    url: root.data('orders-url'),
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token() },
+                    data: function (d) { d.status = root.data('status') || ''; }
+                },
+                serverSide: true,
+                order: [[2, 'desc']],
+                pageLength: 25,
+                language: {
+                    searchPlaceholder: 'Search',
+                    emptyTable: 'No orders match this filter.'
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columns: [
+                    { data: 'orderNo', orderable: true, render: function (data) { return '<code class="font-weight-bold">' + esc(data) + '</code>'; } },
+                    { data: 'restaurantName', orderable: true, render: function (data) { return esc(data); } },
+                    { data: 'createdDateTime', orderable: true, className: 'text-nowrap', render: function (data) { return esc(formatPlaced(data)); } },
+                    { data: 'status', orderable: true, render: function (data) { return statusBadge(data); } },
+                    { data: 'isPaid', orderable: false, render: function (data) { return paymentBadge(data); } }
+                ],
+                initComplete: function (settings, json) {
+                    $('#kt_subheader_total').html((json.recordsTotal || 0) + ' Total');
+                }
+            });
+
+            $('#kt_subheader_search_input').on('keyup', function () {
+                table.search($(this).val()).draw();
+            });
+
+            // Orders trend (amCharts 5): one period at a time, chosen with the buttons
+            var chartEl = document.getElementById('orders-chart');
+            var chartData = $(chartEl).data('chart');
+
+            function drawChart(period) {
+                var points = chartData.periods[period];
+                if (!points || !window.am5) { return; }
+
+                var previous = $(chartEl).data('amRoot');
+                if (previous) { previous.dispose(); }
+
+                var chartRoot = am5.Root.new(chartEl);
+                chartRoot.setThemes([am5themes_Animated.new(chartRoot)]);
+                var chart = chartRoot.container.children.push(am5xy.XYChart.new(chartRoot, { panX: false, panY: false, wheelX: 'none', wheelY: 'none' }));
+                var xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(chartRoot, {
+                    categoryField: 'label',
+                    renderer: am5xy.AxisRendererX.new(chartRoot, { minGridDistance: 30 })
+                }));
+                var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(chartRoot, {
+                    renderer: am5xy.AxisRendererY.new(chartRoot, {}),
+                    min: 0
+                }));
+                var series = chart.series.push(am5xy.ColumnSeries.new(chartRoot, {
+                    name: 'Orders',
+                    xAxis: xAxis,
+                    yAxis: yAxis,
+                    valueYField: 'value',
+                    categoryXField: 'label',
+                    fill: am5.color('#cf3f1d'),
+                    stroke: am5.color('#cf3f1d')
+                }));
+                var rows = points.labels.map(function (label, i) { return { label: label, value: points.values[i] }; });
+                xAxis.data.setAll(rows);
+                series.data.setAll(rows);
+                $(chartEl).data('amRoot', chartRoot);
+            }
+
+            $(document).off('.adminOrders');
+            $(document).on('click.adminOrders', '#admin-orders-page .js-period', function () {
+                var button = $(this);
+                button.siblings('.js-period').removeClass('btn-primary').addClass('btn-light').attr('aria-pressed', 'false');
+                button.removeClass('btn-light').addClass('btn-primary').attr('aria-pressed', 'true');
+                drawChart(button.data('period'));
+            });
+
+            drawChart(chartData.defaultPeriod || 'day');
+        });
+    </script>
+}

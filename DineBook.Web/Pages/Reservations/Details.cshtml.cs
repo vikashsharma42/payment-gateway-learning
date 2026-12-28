@@ -237,7 +237,7 @@ namespace DineBook.Web.Pages.Reservations
             try
             {
                 var order = await _orders.PlaceOrderAsync(CurrentUserId, Code, selections, ct);
-                // pay-deposit.js: start this order's payment and open Cashfree from this page. The checkout page is
+                // _PayDepositScript: start this order's payment and open Cashfree from this page. The checkout page is
                 // only the fallback when the payment cannot start.
                 if (WantsJson)
                 {

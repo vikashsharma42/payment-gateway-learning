@@ -1,11 +1,13 @@
-using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
+using DineBook.Common.DataTables.Core;
+using DineBook.Common.DataTables.Implementation;
+using DineBook.Common.Extensions;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -15,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin
 {
-    // Food orders across the platform, newest first, with the same status filter as the reservations page
+    // Food orders across the platform, newest first. Rows load from IndexData into DataTables; the status filter is a dropdown.
     public class OrdersModel : AppPageModel
     {
         private readonly ApplicationDbContext _db;
@@ -27,10 +29,14 @@ namespace DineBook.Web.Pages.Admin
             _reservations = reservations;
         }
 
-        // One page of orders (newest first), filtered by the status tab
-        public PagedResult<Orders> Items { get; private set; } = new(Array.Empty<Orders>(), 1, 20, 0);
-
+        // The status the dropdown and the table show. Null means all statuses.
         public OrderStatus? Filter { get; private set; }
+
+        // Status dropdown options. The empty value means all statuses.
+        public IEnumerable<SelectListItem> StatusOptions { get; private set; } = Array.Empty<SelectListItem>();
+
+        // Summary counts for every order on the platform (not only the filtered rows)
+        public int TotalCount { get; private set; }
 
         public int PlacedCount { get; private set; }
 
@@ -38,33 +44,24 @@ namespace DineBook.Web.Pages.Admin
 
         public int CancelledCount { get; private set; }
 
-        // Orders placed per day, week, month and year, following the status tab
+        // Orders placed per day, week, month and year, following the status filter
         public OrderChart Chart { get; private set; } = new(OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData);
 
-        public async Task OnGetAsync([FromQuery] string status, [FromQuery] PageQuery query, CancellationToken ct)
+        public async Task OnGetAsync([FromQuery] string status, CancellationToken ct)
         {
-            var orders = _db.Orders.AsNoTracking()
-                .Include(o => o.Restaurant)
-                .Include(o => o.Payments)
-                .AsQueryable();
-
             if (Enum.TryParse<OrderStatus>(status, true, out var parsed))
-            {
                 Filter = parsed;
-                orders = orders.Where(o => o.Status == parsed);
-            }
 
-            // Ordered, so each page is stable; the pager moves through all matching orders
-            Items = await orders
-                .OrderByDescending(o => o.CreatedDateTime)
-                .ThenByDescending(o => o.Id)
-                .ToPagedAsync(query.Page, query.PageSize, ct);
+            StatusOptions = new[] { new SelectListItem("All statuses", "", Filter is null) }
+                .Concat(Enum.GetValues<OrderStatus>().Select(s => new SelectListItem(s.ToString(), s.ToString(), Filter == s)))
+                .ToList();
 
-            // Status tiles count every order on the platform, not just the rows on this page
+            // Status tiles count every order on the platform, not just the filtered rows
             var counts = await _db.Orders.AsNoTracking()
                 .GroupBy(o => o.Status)
                 .Select(g => new { Status = g.Key, Count = g.Count() })
                 .ToListAsync(ct);
+            TotalCount = counts.Sum(c => c.Count);
             PlacedCount = counts.FirstOrDefault(c => c.Status == OrderStatus.Placed)?.Count ?? 0;
             ServedCount = counts.FirstOrDefault(c => c.Status == OrderStatus.Served)?.Count ?? 0;
             CancelledCount = counts.FirstOrDefault(c => c.Status == OrderStatus.Cancelled)?.Count ?? 0;
@@ -78,6 +75,35 @@ namespace DineBook.Web.Pages.Admin
                 .ToListAsync(ct);
 
             Chart = OrderChartBuilder.Build(placed, localNow);
+        }
+
+        // Order rows for the table (AJAX, called by the page script). The status comes from the dropdown.
+        public async Task<IActionResult> OnPostIndexDataAsync(IDataTablesRequest request, string status, CancellationToken ct)
+        {
+            if (request == null)
+                return BadRequest();
+
+            OrderStatus? filter = Enum.TryParse<OrderStatus>(status, true, out var parsed) ? parsed : null;
+
+            // IsPaid is a computed property over a private field, so the projection reads the Payments navigation for SQL
+            IQueryable<dynamic> query = _db.Orders.AsNoTracking()
+                .Where(o => filter == null || o.Status == filter)
+                .Select(o => new
+                {
+                    id = o.Id,
+                    orderNo = o.OrderNo,
+                    restaurantName = o.Restaurant.Name,
+                    createdDateTime = o.CreatedDateTime,
+                    status = o.Status,
+                    isPaid = o.Payments.Any(p => p.Status == PaymentStatus.Paid)
+                });
+
+            var totalRecords = await query.CountAsync(ct);
+            query = query.ApplySorting(request).ApplySearch(request, "orderNo,restaurantName");
+            var totalRecordsFiltered = await query.CountAsync(ct);
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
         }
     }
 }

@@ -1,5 +1,7 @@
-using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
+using DineBook.Common.DataTables.Core;
+using DineBook.Common.DataTables.Implementation;
+using DineBook.Common.Extensions;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
@@ -11,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Pages.Admin.Restaurants
 {
-    // Customer accounts registered with one restaurant, by name, paged
+    // Customer accounts registered with one restaurant. The table loads by AJAX (CustomersData); on/off is a POST by AJAX (SetActive).
     public class CustomersModel : AppPageModel
     {
         private readonly ApplicationDbContext _db;
@@ -25,14 +27,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public RestaurantHeader Restaurant { get; private set; }
 
-        public PagedResult<CustomerRow> Customers { get; private set; }
-
-        [BindProperty(SupportsGet = true, Name = "Page")]
-        public int PageNumber { get; set; } = 1;
-
         public record RestaurantHeader(long Id, string Name);
-
-        public record CustomerRow(long Id, string FirstName, string LastName, string Email, string Phone, bool IsActive);
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
@@ -41,34 +36,60 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 .Select(r => new RestaurantHeader(r.Id, r.Name))
                 .FirstOrDefaultAsync(ct);
 
-            if (Restaurant is null)
-                return NotFound();
+            return Restaurant is null ? NotFound() : Page();
+        }
 
-            var rows = _db.ApplicationUsers.AsNoTracking()
+        // Customer rows for the table (AJAX, DataTables server side), for this restaurant only
+        public async Task<IActionResult> OnPostCustomersDataAsync(long id, IDataTablesRequest request, CancellationToken ct)
+        {
+            if (request == null)
+                return BadRequest();
+
+            IQueryable<dynamic> query = _db.ApplicationUsers.AsNoTracking()
                 .Where(u => u.RestaurantId == id && u.Roles.Any(r => r.Role == UserRole.Customer))
-                .OrderBy(u => u.FirstName).ThenBy(u => u.LastName).ThenBy(u => u.Id)
-                .Select(u => new CustomerRow(u.Id, u.FirstName, u.LastName, u.Email, u.Phone, u.Status == Status.Active));
+                .Select(u => new
+                {
+                    id = u.Id,
+                    firstName = u.FirstName,
+                    lastName = u.LastName,
+                    email = u.Email,
+                    phone = u.Phone,
+                    isActive = u.Status == Status.Active
+                });
 
-            Customers = await rows.ToPagedAsync(PageNumber, PagingExtensions.DefaultPageSize, ct);
-            return Page();
+            var totalRecords = await query.CountAsync(ct);
+            query = query.ApplySorting(request).ApplySearch(request, "firstName,lastName,email,phone");
+            var totalRecordsFiltered = await query.CountAsync(ct);
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            var rows = pageRecords.Select(r => (object)new
+            {
+                r.id,
+                name = ((string)r.firstName + " " + (string)r.lastName).Trim(),
+                r.email,
+                phone = string.IsNullOrWhiteSpace((string)r.phone) ? "—" : (string)r.phone,
+                r.isActive
+            }).ToList();
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, rows), true);
         }
 
         // Turns a customer on or off. The account must belong to this restaurant, so an admin cannot reach another restaurant's customers through this page.
+        // Returns JSON for a toastr message; the table reloads on success.
         public async Task<IActionResult> OnPostSetActiveAsync(long id, long userId, bool active, CancellationToken ct)
         {
             var belongs = await _db.ApplicationUsers.AnyAsync(u =>
                 u.Id == userId && u.RestaurantId == id && u.Roles.Any(r => r.Role == UserRole.Customer), ct);
 
             if (!belongs)
-                return NotFound();
+                return new JsonResult(new { ok = false, type = "error", message = "That customer account was not found for this restaurant." }) { StatusCode = 404 };
 
             await _registration.SetUserActiveAsync(userId, active, ct);
 
-            ToastSuccess(active ? "The customer account is on again." : "The customer account is off. Its open sessions end at their next request.");
-
-            // "Page" is a reserved route value in Razor Pages (it names the page), so the page number goes in the query string
-            var pageUrl = Url.Page("/Admin/Restaurants/Customers", new { id });
-            return LocalRedirect($"{pageUrl}?Page={PageNumber}");
+            var message = active
+                ? "The customer account is on again."
+                : "The customer account is off. Its open sessions end at their next request.";
+            return new JsonResult(new { ok = true, type = "success", message });
         }
     }
 }

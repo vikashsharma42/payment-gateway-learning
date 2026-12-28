@@ -1,30 +1,35 @@
 @page
 @model SettingsModel
 @{
+    Layout = "_AppLayout";
     ViewData["Title"] = "Admin · Settings";
-    ViewData["PageCss"] = "~/css/admin-dashboard.css";
 }
 
-<div class="dbk-page-top">
-    <div>
-        <h1 class="dbk-title">Settings</h1>
-        <p class="dbk-muted">Configure application settings. Read only: change values in configuration and restart the site.</p>
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Settings</h1>
+            <span class="text-muted">Read only: change values in configuration and restart the site.</span>
+        </div>
     </div>
 </div>
 
-<div class="dbk-settings">
-    <nav class="dbk-settings-nav" aria-label="Settings sections">
-        <a href="#monitoring" class="dbk-settings-link is-active">@Icons.Svg("shield", 16) Monitoring</a>
-    </nav>
-
-    <section class="dbk-table-card dbk-settings-card" id="monitoring" aria-labelledby="monitoring-heading">
-        <header class="dbk-panel-head">
-            <h2 id="monitoring-heading" class="dbk-panel-title">Real user monitoring</h2>
-        </header>
-        <dl class="dbk-settings-list">
-            <div><dt>Enabled</dt><dd><span class="dbk-pill @(Model.Monitoring.Enabled ? "dbk-pill--success" : "dbk-pill--danger")">@(Model.Monitoring.Enabled ? "On" : "Off")</span></dd></div>
-            <div><dt>Sample rate</dt><dd>@(Model.Monitoring.SampleRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))</dd></div>
-            <div><dt>Retention</dt><dd>@Model.Monitoring.RetentionDays days</dd></div>
+<div class="card card-custom" id="monitoring" aria-labelledby="monitoring-heading">
+    <div class="card-header">
+        <div class="card-title">
+            <h2 id="monitoring-heading" class="card-label h5 mb-0">Real user monitoring</h2>
+        </div>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Enabled</dt>
+            <dd class="col-sm-9">
+                <span class="label label-lg font-weight-bolder label-inline @(Model.Monitoring.Enabled ? "label-light-success" : "label-light-danger")">@(Model.Monitoring.Enabled ? "On" : "Off")</span>
+            </dd>
+            <dt class="col-sm-3">Sample rate</dt>
+            <dd class="col-sm-9">@(Model.Monitoring.SampleRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))</dd>
+            <dt class="col-sm-3">Retention</dt>
+            <dd class="col-sm-9">@Model.Monitoring.RetentionDays days</dd>
         </dl>
-    </section>
+    </div>
 </div>

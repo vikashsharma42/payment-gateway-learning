@@ -1,0 +1,36 @@
+@{
+    // The account layout: sign-in, registration and sign-out pages. A centred page with no side menu or header.
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@(ViewData["FullTitle"] as string ?? (ViewData["Title"] is string title ? title + " · DineBook" : "DineBook"))</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link rel="stylesheet" href="~/lib/theme/styles/plugins.bundle.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/theme/styles/style.bundle.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/theme/layout/header/base/light.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/toastr/toastr.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
+    <meta name="theme-color" content="#9a3412" />
+</head>
+<body id="kt_body" class="bg-white">
+    @RenderBody()
+
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // The Metronic scripts read these settings at start-up
+        var KTAppSettings = { breakpoints: { sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1400 }, colors: { theme: { base: {}, light: {} } }, layout: {} };
+    </script>
+
+    <script src="~/lib/theme/scripts/plugins.bundle.js" asp-append-version="true"></script>
+    <script src="~/lib/theme/scripts/scripts.bundle.js" asp-append-version="true"></script>
+    <script src="~/lib/toastr/toastr.min.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-unobtrusive/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
+    <partial name="_ValidationScriptsPartial" />
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

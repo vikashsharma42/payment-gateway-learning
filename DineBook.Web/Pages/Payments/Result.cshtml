@@ -1,10 +1,10 @@
 @page "/Payment/Result"
 @model ResultModel
 @{
+    Layout = "_AppLayout";
     ViewData["Title"] = "Payment status";
     // Deposit and payment pages keep the location out of the header
     ViewData["HideLocationPill"] = true;
-    ViewData["PageCss"] = "~/css/payment-result.css";
 
     // A booking deposit is not tied to a food order, so its wording and next step differ
     var isDeposit = Model.CurrentOrder.OrderId is null;
@@ -28,6 +28,15 @@
         _ => ("warning", "…", "Waiting for confirmation",
             "We haven't heard back from the payment provider yet. This usually takes a minute. Please don't pay again; check the status first.")
     };
+
+    // Metronic colour for the symbol, the status label and the text
+    var colour = tone switch
+    {
+        "success" => "success",
+        "danger" => "danger",
+        "warning" => "warning",
+        _ => "secondary"
+    };
 }
 
 @if (isDeposit && status == PaymentStatus.Paid)
@@ -35,36 +44,44 @@
     <partial name="_BookingSteps" model="4" />
 }
 
-<section class="pr pr-@tone" aria-labelledby="pr-headline">
-    <div class="pr-badge" aria-hidden="true">@symbol</div>
+<div class="card card-custom" aria-labelledby="pr-headline">
+    <div class="card-body text-center py-8">
+        <div class="symbol symbol-80 symbol-light-@colour mx-auto mb-4" aria-hidden="true">
+            <span class="symbol-label font-size-h1 font-weight-bolder text-@colour">@symbol</span>
+        </div>
 
-    <div role="status" aria-live="polite" class="pr-headline-block">
-        <h1 id="pr-headline" class="pr-headline">@headline</h1>
-        <p class="pr-detail">@detail</p>
+        <div role="status" aria-live="polite" class="mb-6">
+            <h1 id="pr-headline" class="font-size-h2 font-weight-bolder">@headline</h1>
+            <p class="text-muted mb-0">@detail</p>
+        </div>
+
+        <p class="font-size-h1 font-weight-bolder mb-6">@Money.Inr(Model.CurrentOrder.Amount.Amount)</p>
+
+        <dl class="row text-left mx-auto mb-6" style="max-width: 480px;">
+            <dt class="col-sm-5 text-muted font-weight-normal">For</dt>
+            <dd class="col-sm-7">@(isDeposit ? "Booking deposit" : "Food order")</dd>
+            <dt class="col-sm-5 text-muted font-weight-normal">Status</dt>
+            <dd class="col-sm-7"><span class="label label-inline label-light-@colour">@status</span></dd>
+            @if (hasBooking)
+            {
+                <dt class="col-sm-5 text-muted font-weight-normal">Booking code</dt>
+                <dd class="col-sm-7"><code>@Model.ReservationCode</code></dd>
+            }
+            <dt class="col-sm-5 text-muted font-weight-normal">Order reference</dt>
+            <dd class="col-sm-7 text-break"><code>@Model.CurrentOrder.GatewayOrderId</code></dd>
+        </dl>
+
+        <div class="d-flex flex-wrap justify-content-center">
+            @if (status == PaymentStatus.Pending)
+            {
+                <a asp-page="/Payments/Result" asp-route-order_id="@Model.Query.OrderId" class="btn btn-primary btn-lg mr-3 mb-2">Check status again</a>
+            }
+            @if (hasBooking)
+            {
+                <a asp-page="/Reservations/Details" asp-route-slug="@Model.RestaurantSlug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@Model.ReservationCode"
+                   class="btn @(status == PaymentStatus.Paid ? "btn-primary btn-lg" : "btn-outline-secondary") mr-3 mb-2">View your booking</a>
+                <a asp-page="/Customer/Reservations" class="btn btn-link mb-2">Go to My dining</a>
+            }
+        </div>
     </div>
-
-    <p class="pr-amount">@Money.Inr(Model.CurrentOrder.Amount.Amount)</p>
-
-    <dl class="pr-facts">
-        <div><dt>For</dt><dd>@(isDeposit ? "Booking deposit" : "Food order")</dd></div>
-        <div><dt>Status</dt><dd><span class="pr-status-pill">@status</span></dd></div>
-        @if (hasBooking)
-        {
-            <div><dt>Booking code</dt><dd><code>@Model.ReservationCode</code></dd></div>
-        }
-        <div><dt>Order reference</dt><dd class="text-break"><code>@Model.CurrentOrder.GatewayOrderId</code></dd></div>
-    </dl>
-
-    <div class="pr-actions">
-        @if (status == PaymentStatus.Pending)
-        {
-            <a asp-page="/Payments/Result" asp-route-order_id="@Model.Query.OrderId" class="btn btn-brand btn-lg">Check status again</a>
-        }
-        @if (hasBooking)
-        {
-            <a asp-page="/Reservations/Details" asp-route-slug="@Model.RestaurantSlug" asp-route-locationSlug="@Model.LocationSlug" asp-route-code="@Model.ReservationCode"
-               class="btn @(status == PaymentStatus.Paid ? "btn-brand btn-lg" : "btn-outline-secondary")">View your booking</a>
-            <a asp-page="/Customer/Reservations" class="btn btn-link">Go to My dining</a>
-        }
-    </div>
-</section>
+</div>

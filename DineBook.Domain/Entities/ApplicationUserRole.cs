@@ -48,7 +48,6 @@ namespace DineBook.Domain.Entities
             if (Role == UserRole.Customer)
             {
                 DomainValidation<string>.Ensure(user.Phone, "Phone").IsNotNullOrWhiteSpace("A phone number is required for customers.");
-                PhoneNumbers.EnsureStored(user.CountryCode, user.Phone);
             }
         }
 

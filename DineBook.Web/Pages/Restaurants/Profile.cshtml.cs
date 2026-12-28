@@ -1,3 +1,4 @@
+using DineBook.Web.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using System.Threading;
@@ -49,7 +50,7 @@ namespace DineBook.Web.Pages.Restaurants
                 FirstName = profile.FirstName,
                 LastName = profile.LastName,
                 CountryCode = profile.CountryCode,
-                Phone = DineBook.Domain.ValueObjects.PhoneNumbers.National(profile.CountryCode, profile.Phone ?? string.Empty)
+                Phone = profile.Phone
             };
             return Page();
         }
@@ -69,7 +70,7 @@ namespace DineBook.Web.Pages.Restaurants
             try
             {
                 await _customers.UpdateProfileAsync(CurrentUserId, Input.FirstName, Input.LastName, Input.CountryCode,
-                    DineBook.Domain.ValueObjects.PhoneNumbers.Resolve(Input.CountryCode, Input.Phone), ct);
+                    Input.Phone, ct);
                 ToastSuccess("Your profile has been updated.");
                 return RedirectToPage(new { slug = Slug });
             }
@@ -117,7 +118,7 @@ namespace DineBook.Web.Pages.Restaurants
             public Country CountryCode { get; set; } = CountryRules.Default;
 
             [Required(ErrorMessage = "Phone is required.")]
-            [RegularExpression(@"^\+?[0-9 ]{4,20}$", ErrorMessage = "Enter a valid phone number.")]
+            [PhoneNumber]
             [Display(Name = "Phone")]
             public string Phone { get; set; }
         }

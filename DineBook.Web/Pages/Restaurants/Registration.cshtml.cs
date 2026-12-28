@@ -1,3 +1,4 @@
+using DineBook.Web.Validation;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
@@ -74,7 +75,7 @@ namespace DineBook.Web.Pages.Restaurants
             try
             {
                 // What was typed becomes the stored form (dial code + number) for the chosen country
-                var phone = PhoneNumbers.Resolve(Input.CountryCode, Input.Phone);
+                var phone = Input.Phone;
                 await _registration.RegisterCustomerAsync(new CustomerRegistrationRequest(
                     Input.FirstName, Input.LastName, Input.Email, Input.CountryCode, phone, Input.Password, Restaurant.Id), ct);
 
@@ -120,7 +121,7 @@ namespace DineBook.Web.Pages.Restaurants
             public Country CountryCode { get; set; } = CountryRules.Default;
 
             [Required(ErrorMessage = "Phone is required.")]
-            [RegularExpression(@"^\+?[0-9 ]{4,20}$", ErrorMessage = "Enter a valid phone number.")]
+            [PhoneNumber]
             [Display(Name = "Phone")]
             public string Phone { get; set; }
 

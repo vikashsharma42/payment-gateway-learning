@@ -1,6 +1,8 @@
+using DineBook.Common.DataTables.Implementation;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -13,6 +15,9 @@ namespace DineBook.Web.Pages.Admin
     // Last 30 days: money received, bookings by status, and paid revenue for each of the last 7 days (UTC days)
     public class ReportsModel : AppPageModel
     {
+        // One row of the bookings-by-status table (JSON for DataTables)
+        public sealed record StatusRow(string Status, int Count);
+
         private readonly ApplicationDbContext _db;
 
         public ReportsModel(ApplicationDbContext db)
@@ -24,17 +29,16 @@ namespace DineBook.Web.Pages.Admin
 
         public int PaidPayments { get; private set; }
 
-        public IReadOnlyList<(string Status, int Count)> Bookings { get; private set; } = Array.Empty<(string, int)>();
+        // Bookings created in the last 30 days, all statuses
+        public int BookingsTotal { get; private set; }
 
         public IReadOnlyList<(DateTime Day, decimal Amount)> Daily { get; private set; } = Array.Empty<(DateTime, decimal)>();
 
-        // The largest day, used to scale the bars
-        public decimal MaxDay { get; private set; } = 1m;
+        private static DateTimeOffset Since30Days() => new DateTimeOffset(DateTime.UtcNow.Date.AddDays(-29), TimeSpan.Zero);
 
         public async Task OnGetAsync(CancellationToken ct)
         {
-            var since = DateTime.UtcNow.Date.AddDays(-29);
-            var sinceOffset = new DateTimeOffset(since, TimeSpan.Zero);
+            var sinceOffset = Since30Days();
 
             var paid = await _db.Payments.AsNoTracking()
                 .Where(p => p.Status == PaymentStatus.Paid && p.PaidDateTime != null && p.PaidDateTime >= sinceOffset)
@@ -49,15 +53,23 @@ namespace DineBook.Web.Pages.Admin
                 .Select(i => DateTime.UtcNow.Date.AddDays(-6 + i))
                 .Select(day => (day, local.Where(x => x.When == day).Sum(x => x.Amount)))
                 .ToList();
-            MaxDay = Math.Max(1m, Daily.Count == 0 ? 0m : Daily.Max(d => d.Amount));
 
-            Bookings = (await _db.Reservations.AsNoTracking()
-                    .Where(r => r.CreatedDateTime >= sinceOffset)
+            BookingsTotal = await _db.Reservations.AsNoTracking()
+                .CountAsync(r => r.CreatedDateTime >= sinceOffset, ct);
+        }
+
+        // Bookings by status for the last 30 days (AJAX, called by the page script)
+        public async Task<IActionResult> OnPostBookingsDataAsync(CancellationToken ct)
+        {
+            var rows = (await _db.Reservations.AsNoTracking()
+                    .Where(r => r.CreatedDateTime >= Since30Days())
                     .GroupBy(r => r.Status)
                     .Select(g => new { Status = g.Key, Count = g.Count() })
                     .ToListAsync(ct))
-                .Select(x => (x.Status.ToString(), x.Count))
+                .Select(x => new StatusRow(x.Status.ToString(), x.Count))
                 .ToList();
+
+            return new JsonResult(new { data = rows });
         }
     }
 }

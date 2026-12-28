@@ -1,13 +1,13 @@
 @model IEnumerable<DateTime>
-@* One group of start times (afternoon or evening), shown as selectable time chips. The radios share one name, so only one time can be chosen. *@
-<div class="time-grid" role="radiogroup">
-    @foreach (var slot in Model)
+@* One group of start times (afternoon or evening). The page builds the radio buttons from data-slots with jQuery,
+   so this partial has no loop. The radios share one name, so only one time can be chosen. *@
+@{
+    var rows = Model.Select(slot => new
     {
-        var id = "slot-" + slot.ToString("HHmm");
-        <label class="time-chip" for="@id">
-            <input type="radio" class="slot-radio" name="Input.StartsAt" id="@id"
-                   value="@slot.ToString("s")" data-label="@slot.ToString("h:mm tt")" required />
-            <span>@slot.ToString("h:mm tt")</span>
-        </label>
-    }
-</div>
+        id = "slot-" + slot.ToString("HHmm"),
+        value = slot.ToString("s"),
+        label = slot.ToString("h:mm tt")
+    }).ToList();
+    var json = System.Text.Json.JsonSerializer.Serialize(rows);
+}
+<div role="radiogroup" data-slots="@json"></div>

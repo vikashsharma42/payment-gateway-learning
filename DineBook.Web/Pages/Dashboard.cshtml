@@ -2,8 +2,10 @@
 @model DashboardModel
 @using System.Globalization
 @{
+    // Staff and manager dashboard. Uses the Metronic staff layout, like the other Staff pages.
+    Layout = "_AppLayout";
+    ViewData["Shell"] = "staff";
     ViewData["Title"] = (Model.IsManager ? "Manager" : "Staff") + " · Dashboard";
-    ViewData["PageCss"] = "~/css/staff-v2.css";
     var hour = DateTime.Now.Hour;
     var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
     var firstName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "there").Split(' ')[0];
@@ -11,135 +13,188 @@
     var today = DateTime.Now.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture);
     var bookingsPage = "/Staff/Reservations";
     var ordersPage = "/Staff/Orders";
-
 }
 
 @if (Model.Workspace is null)
 {
-    <section class="st-empty">
-        <span class="st-empty-icon" aria-hidden="true">🧭</span>
-        <h1 class="st-empty-title">You are not assigned to a restaurant yet.</h1>
-        <p class="st-muted mb-0">Ask an admin to assign you to a restaurant.</p>
-    </section>
+    <div class="card card-custom">
+        <div class="card-body text-center py-10">
+            <span class="display-4" aria-hidden="true">🧭</span>
+            <h1 class="h4 font-weight-bold mt-4">You are not assigned to a restaurant yet.</h1>
+            <p class="text-muted mb-0">Ask an admin to assign you to a restaurant.</p>
+        </div>
+    </div>
 }
 else
 {
     var ws = Model.Workspace;
 
-    <section class="st-hero" aria-labelledby="dash-welcome">
-        <div class="st-hero-text">
-            <p class="st-kicker">@ws.Restaurant.Name · @ws.Current.Name</p>
-            <h1 id="dash-welcome" class="st-title">@greeting, @firstName</h1>
-            <p class="st-muted mb-0">
-                <span class="st-dash-role st-dash-role--@(Model.IsManager ? "manager" : "staff")">@roleLabel</span>
-                <span class="st-dash-date">@today</span>
-            </p>
+    <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+        <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+            <div class="d-flex align-items-center flex-wrap mr-5">
+                <h1 id="dash-welcome" class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@greeting, @firstName</h1>
+                <span class="label label-inline label-light-primary font-weight-bold mr-3">@roleLabel</span>
+                <span class="text-muted">@today</span>
+            </div>
+            <div class="ml-auto">
+                <span class="text-muted">@ws.Restaurant.Name · @ws.Current.Name</span>
+            </div>
         </div>
-    </section>
+    </div>
 
-    <section class="dbk-kpis" aria-label="Key figures for today">
-        <a class="dbk-kpi dbk-kpi--amber st-kpi-link" asp-page="@bookingsPage">
-            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
-            <div><p class="dbk-kpi-value">@Model.TodayBookingCount</p><p class="dbk-kpi-label">Bookings today</p></div>
-        </a>
-        <a class="dbk-kpi dbk-kpi--rose st-kpi-link" asp-page="@ordersPage">
-            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
-            <div><p class="dbk-kpi-value">@Model.PlacedOrderCount</p><p class="dbk-kpi-label">Orders to serve</p></div>
-        </a>
-        <article class="dbk-kpi dbk-kpi--sand">
-            <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("tables", 22)</span>
-            <div><p class="dbk-kpi-value">@Model.TableCount</p><p class="dbk-kpi-label">Tables</p><p class="dbk-kpi-foot">@Model.SeatCount seats</p></div>
-        </article>
+    <div class="row" aria-label="Key figures for today">
+        <div class="col-md-6 col-xl-3 mb-5">
+            <a class="card card-custom card-stretch text-dark text-hover-primary" asp-page="@bookingsPage">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.TodayBookingCount</div>
+                        <div class="text-muted">Bookings today</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <a class="card card-custom card-stretch text-dark text-hover-primary" asp-page="@ordersPage">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.PlacedOrderCount</div>
+                        <div class="text-muted">Orders to serve</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("tables", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.TableCount</div>
+                        <div class="text-muted">Tables</div>
+                        <div class="text-muted small">@Model.SeatCount seats</div>
+                    </div>
+                </div>
+            </div>
+        </div>
         @if (Model.IsManager)
         {
-            <article class="dbk-kpi dbk-kpi--sand">
-                <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("menu", 22)</span>
-                <div><p class="dbk-kpi-value">@Model.DishCount</p><p class="dbk-kpi-label">Dishes on the menu</p></div>
-            </article>
+            <div class="col-md-6 col-xl-3 mb-5">
+                <div class="card card-custom card-stretch">
+                    <div class="card-body d-flex align-items-center">
+                        <span class="mr-4" aria-hidden="true">@Icons.Svg("menu", 22)</span>
+                        <div>
+                            <div class="font-size-h3 font-weight-bolder">@Model.DishCount</div>
+                            <div class="text-muted">Dishes on the menu</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         }
-    </section>
+    </div>
 
-    <div class="st-dash-grid" id="dashboard-page"
+    <div class="row" id="dashboard-page"
          data-bookings-url="@Url.Page("/Dashboard", "BookingsChart", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })"
          data-orders-url="@Url.Page("/Dashboard", "OrdersChart", new { slug = ViewContext.RouteData.Values["slug"], locationSlug = ViewContext.RouteData.Values["locationSlug"] })">
         <div hidden>@Html.AntiForgeryToken()</div>
-        <div class="st-dash-main">
-        <section class="oc-panel" aria-labelledby="bookings-chart-heading">
-            <header class="oc-head">
-                <div>
-                    <h2 id="bookings-chart-heading" class="oc-title">Bookings per day</h2>
-                    <p class="oc-note">Bookings at @ws.Current.Name, last 7 days: <span id="bookings-total">0</span></p>
-                </div>
-            </header>
-            <div class="oc-body">
-                <div id="bookings-chart" class="oc-chart" role="img" aria-label="Bookings per day for the last 7 days"></div>
-            </div>
-        </section>
 
-        <section class="st-panel st-panel--chart st-dash-chart" aria-labelledby="orders-chart-heading">
-            <header class="st-panel-head">
-                <h2 id="orders-chart-heading" class="st-card-title">Orders trend</h2>
-                <p class="st-muted st-note">Orders placed at @ws.Current.Name</p>
-            </header>
-            <div class="oc-period" role="group" aria-label="Chart period">
-                <button type="button" class="oc-period-btn is-active" data-period="day" aria-pressed="true">Day</button>
-                <button type="button" class="oc-period-btn" data-period="week" aria-pressed="false">Week</button>
-                <button type="button" class="oc-period-btn" data-period="month" aria-pressed="false">Month</button>
-                <button type="button" class="oc-period-btn" data-period="year" aria-pressed="false">Year</button>
+        <div class="col-lg-8">
+            <div class="card card-custom mb-5" aria-labelledby="bookings-chart-heading">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h2 id="bookings-chart-heading" class="card-label h5 mb-0">Bookings per day</h2>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Bookings at @ws.Current.Name, last 7 days: <span id="bookings-total">0</span></p>
+                    <div id="bookings-chart" h-300px role="img" aria-label="Bookings per day for the last 7 days"></div>
+                </div>
             </div>
-            <div id="orders-chart" class="oc-chart" role="img" aria-label="Number of orders placed per period"></div>
-        </section>
+
+            <div class="card card-custom" aria-labelledby="orders-chart-heading">
+                <div class="card-header flex-wrap">
+                    <div class="card-title">
+                        <h2 id="orders-chart-heading" class="card-label h5 mb-0">Orders trend</h2>
+                    </div>
+                    <div class="card-toolbar">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Chart period">
+                            <button type="button" class="btn btn-primary js-period" data-period="day" aria-pressed="true">Day</button>
+                            <button type="button" class="btn btn-light js-period" data-period="week" aria-pressed="false">Week</button>
+                            <button type="button" class="btn btn-light js-period" data-period="month" aria-pressed="false">Month</button>
+                            <button type="button" class="btn btn-light js-period" data-period="year" aria-pressed="false">Year</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Orders placed at @ws.Current.Name</p>
+                    <div id="orders-chart" h-300px role="img" aria-label="Number of orders placed per period"></div>
+                </div>
+            </div>
         </div>
 
-        <aside class="st-dash-side" aria-label="Shortcuts and location">
-            <nav class="st-dash-actions" aria-labelledby="quick-heading">
-                <h2 id="quick-heading" class="st-card-title">Shortcuts</h2>
-                <a class="st-dash-action" asp-page="@bookingsPage">
-                    @Icons.Svg("calendar", 18)
-                    <span><strong>Bookings</strong><small>Seat, complete or mark no-show</small></span>
-                </a>
-                <a class="st-dash-action" asp-page="@ordersPage">
-                    @Icons.Svg("orders", 18)
-                    <span><strong>Orders and payments</strong><small>Serve or cancel food orders</small></span>
-                </a>
-                @if (Model.IsManager)
-                {
-                    <a class="st-dash-action" asp-page="/Staff/Tables">
-                        @Icons.Svg("tables", 18)
-                        <span><strong>Tables</strong><small>Seats, private rooms, booking rules</small></span>
+        <aside class="col-lg-4" aria-label="Shortcuts and location">
+            <div class="card card-custom mb-5">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h2 id="quick-heading" class="card-label h5 mb-0">Shortcuts</h2>
+                    </div>
+                </div>
+                <nav class="list-group list-group-flush" aria-labelledby="quick-heading">
+                    <a class="list-group-item list-group-item-action d-flex align-items-center" asp-page="@bookingsPage">
+                        @Icons.Svg("calendar", 18)
+                        <span class="ml-3"><strong>Bookings</strong><small class="d-block text-muted">Seat, complete or mark no-show</small></span>
                     </a>
-                    <a class="st-dash-action" asp-page="/Staff/Menu">
-                        @Icons.Svg("menu", 18)
-                        <span><strong>Menu</strong><small>Dishes, sizes, choices, ordering times</small></span>
+                    <a class="list-group-item list-group-item-action d-flex align-items-center" asp-page="@ordersPage">
+                        @Icons.Svg("orders", 18)
+                        <span class="ml-3"><strong>Orders and payments</strong><small class="d-block text-muted">Serve or cancel food orders</small></span>
                     </a>
-                }
-                <a class="st-dash-action" asp-page="/Staff/Details">
-                    @Icons.Svg("store", 18)
-                    <span><strong>Restaurant details</strong><small>Read only for @roleLabel.ToLowerInvariant()</small></span>
-                </a>
-            </nav>
+                    @if (Model.IsManager)
+                    {
+                        <a class="list-group-item list-group-item-action d-flex align-items-center" asp-page="/Staff/Tables">
+                            @Icons.Svg("tables", 18)
+                            <span class="ml-3"><strong>Tables</strong><small class="d-block text-muted">Seats, private rooms, booking rules</small></span>
+                        </a>
+                        <a class="list-group-item list-group-item-action d-flex align-items-center" asp-page="/Staff/Menu">
+                            @Icons.Svg("menu", 18)
+                            <span class="ml-3"><strong>Menu</strong><small class="d-block text-muted">Dishes, sizes, choices, ordering times</small></span>
+                        </a>
+                    }
+                    <a class="list-group-item list-group-item-action d-flex align-items-center" asp-page="/Staff/Details">
+                        @Icons.Svg("store", 18)
+                        <span class="ml-3"><strong>Restaurant details</strong><small class="d-block text-muted">Read only for @roleLabel.ToLowerInvariant()</small></span>
+                    </a>
+                </nav>
+            </div>
 
-            <section class="st-card st-dash-location" aria-labelledby="address-heading">
-                <h2 id="address-heading" class="st-card-title">@ws.Current.Name</h2>
-                <address class="st-address">
-                    @ws.Current.Address.Street<br />
-                    @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
-                    @ws.Current.Address.Country
-                </address>
-                @if (!string.IsNullOrEmpty(ws.Current.Phone))
-                {
-                    <p class="st-phone">☎ @ws.Current.Phone</p>
-                }
-            </section>
+            <div class="card card-custom" aria-labelledby="address-heading">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h2 id="address-heading" class="card-label h5 mb-0">@ws.Current.Name</h2>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <address class="mb-2">
+                        @ws.Current.Address.Street<br />
+                        @ws.Current.Address.City, @ws.Current.Address.State @ws.Current.Address.ZipCode<br />
+                        @ws.Current.Address.Country
+                    </address>
+                    @if (!string.IsNullOrEmpty(ws.Current.Phone))
+                    {
+                        <p class="mb-0">☎ @ws.Current.Phone</p>
+                    }
+                </div>
+            </div>
         </aside>
     </div>
 }
 
 @section Scripts {
+    <script src="~/lib/amcharts/index.js" asp-append-version="true"></script>
+    <script src="~/lib/amcharts/xy.js" asp-append-version="true"></script>
+    <script src="~/lib/amcharts/animated.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery, bootstrap and toastr are page globals from the layout.
-        // Staff dashboard (jQuery). The charts load their data by AJAX from the page's handlers
-        // and are drawn with amCharts 5 (lib/amcharts, loaded by the layout before this file runs).
+        // jQuery and the Metronic scripts are loaded by _AppLayout. amCharts 5 is loaded just above this block.
+        // The charts load their data by AJAX from this page's handlers and are drawn with amCharts 5.
         $(function () {
             var root = $('#dashboard-page');
             if (!root.length) { return; }
@@ -220,10 +275,10 @@ else
             }
 
             $(document).off('.dashboard');
-            $(document).on('click.dashboard', '#dashboard-page .oc-period-btn', function () {
+            $(document).on('click.dashboard', '#dashboard-page .js-period', function () {
                 var button = $(this);
-                button.siblings('.oc-period-btn').removeClass('is-active').attr('aria-pressed', 'false');
-                button.addClass('is-active').attr('aria-pressed', 'true');
+                button.siblings('.js-period').removeClass('btn-primary').addClass('btn-light').attr('aria-pressed', 'false');
+                button.removeClass('btn-light').addClass('btn-primary').attr('aria-pressed', 'true');
                 loadOrders(button.data('period'));
             });
 

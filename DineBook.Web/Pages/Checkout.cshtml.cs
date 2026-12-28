@@ -1,3 +1,4 @@
+using PhoneNumbers;
 using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
@@ -78,6 +79,19 @@ namespace DineBook.Web.Pages
 
         // The signed-in account. Its email and phone are used for the payment, and shown on the form.
         public ApplicationUser Account { get; private set; }
+
+        // The account's phone, formatted by the phone number library for display (for example +91 98765 43210)
+        public string AccountPhone
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(Account?.Phone))
+                    return string.Empty;
+
+                var phoneNumberUtil = PhoneNumberUtil.GetInstance();
+                return phoneNumberUtil.Format(phoneNumberUtil.Parse(Account.Phone, "IN"), PhoneNumberFormat.INTERNATIONAL);
+            }
+        }
 
         public string ReservationCode { get; private set; } = string.Empty;
 
@@ -183,7 +197,7 @@ namespace DineBook.Web.Pages
             }
         }
 
-        // "Pay" buttons outside this page (see pay-deposit.js). Answers JSON { sessionId, mode } to open Cashfree's
+        // "Pay" buttons outside this page (see _PayDepositScript). Answers JSON { sessionId, mode } to open Cashfree's
         // checkout where the customer is, { redirect } when nothing is left to pay, or { error }.
         public async Task<IActionResult> OnPostStartAsync(Guid id, CancellationToken ct)
         {

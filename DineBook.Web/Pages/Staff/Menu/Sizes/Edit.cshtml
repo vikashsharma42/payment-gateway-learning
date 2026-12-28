@@ -17,12 +17,12 @@
           data-success="Size saved." data-event="sizes.edited">
         <div class="modal-body">
             <div class="form-group">
-                <label class="form-control-label" for="Input_Name">Size</label>
+                <label class="font-weight-bold" for="Input_Name">Size</label>
                 <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="60" />
                 <span asp-validation-for="Input.Name" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label class="form-control-label" for="Input_Price">Price (₹)</label>
+                <label class="font-weight-bold" for="Input_Price">Price (₹)</label>
                 <input id="Input_Price" asp-for="Input.Price" type="number" step="0.01" min="0" class="form-control" />
                 <span asp-validation-for="Input.Price" class="text-danger"></span>
             </div>

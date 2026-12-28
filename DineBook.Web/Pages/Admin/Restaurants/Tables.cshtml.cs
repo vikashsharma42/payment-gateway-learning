@@ -1,5 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -88,34 +89,74 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             }
         }
 
-        public async Task<IActionResult> OnPostEditTableAsync(long id, long locationId, long tableId, string label, int capacity, bool isPrivateDining, CancellationToken ct)
+        // Rows of one location's tables for the table (AJAX). A location has few tables, so it loads in one go.
+        public async Task<IActionResult> OnPostTablesDataAsync(long id, long locationId, CancellationToken ct)
         {
-            var table = await FindTableAsync(id, locationId, tableId, ct);
-            var newLabel = (label ?? string.Empty).Trim();
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            var location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
+            if (location is null)
+                return NotFound();
 
-            if (capacity < 1 || capacity > 40)
-                throw new DomainException("Seats must be 1 to 40.");
+            var rows = location.Tables.OrderBy(t => t.Label).Select(table => new
+            {
+                id = table.Id,
+                label = table.Label,
+                capacity = table.Capacity,
+                isPrivateDining = table.IsPrivateDining,
+                available = table.Status != TableStatus.OutOfService,
+                status = table.Status switch
+                {
+                    TableStatus.Available => "Available",
+                    TableStatus.Occupied => "Occupied",
+                    _ => "Out of service"
+                }
+            }).ToArray();
 
-            if (table.Label != newLabel)
-                await _admin.RenameTableAsync(id, tableId, newLabel, ct);
-
-            if (table.Capacity != capacity)
-                await _admin.ChangeTableCapacityAsync(id, tableId, capacity, ct);
-
-            if (table.IsPrivateDining != isPrivateDining)
-                await _admin.SetTablePrivateDiningAsync(id, tableId, isPrivateDining, ct);
-
-            ToastSuccess("Table saved.");
-            return RedirectToTables(id, locationId);
+            return new JsonResult(new { data = rows });
         }
 
+        // Saves label, seats and private dining of one table. Returns JSON for a toastr message; the table reloads on success.
+        public async Task<IActionResult> OnPostEditTableAsync(long id, long locationId, long tableId, string label, int capacity, bool isPrivateDining, CancellationToken ct)
+        {
+            try
+            {
+                var table = await FindTableAsync(id, locationId, tableId, ct);
+                var newLabel = (label ?? string.Empty).Trim();
+
+                if (capacity < 1 || capacity > 40)
+                    throw new DomainException("Seats must be 1 to 40.");
+
+                if (table.Label != newLabel)
+                    await _admin.RenameTableAsync(id, tableId, newLabel, ct);
+
+                if (table.Capacity != capacity)
+                    await _admin.ChangeTableCapacityAsync(id, tableId, capacity, ct);
+
+                if (table.IsPrivateDining != isPrivateDining)
+                    await _admin.SetTablePrivateDiningAsync(id, tableId, isPrivateDining, ct);
+
+                return new JsonResult(new { ok = true, type = "success", message = "Table saved." });
+            }
+            catch (DomainException ex)
+            {
+                return new JsonResult(new { ok = false, type = "error", message = ex.Message }) { StatusCode = 400 };
+            }
+        }
+
+        // Puts a table in or out of service. Returns JSON for a toastr message.
         public async Task<IActionResult> OnPostToggleAvailabilityAsync(long id, long locationId, long tableId, bool available, CancellationToken ct)
         {
-            await FindTableAsync(id, locationId, tableId, ct);
-            await _admin.SetTableAvailabilityAsync(id, tableId, available, ct);
+            try
+            {
+                await FindTableAsync(id, locationId, tableId, ct);
+                await _admin.SetTableAvailabilityAsync(id, tableId, available, ct);
 
-            ToastSuccess(available ? "Table is back in service." : "Table taken out of service.");
-            return RedirectToTables(id, locationId);
+                return new JsonResult(new { ok = true, type = "success", message = available ? "Table is back in service." : "Table taken out of service." });
+            }
+            catch (DomainException ex)
+            {
+                return new JsonResult(new { ok = false, type = "error", message = ex.Message }) { StatusCode = 400 };
+            }
         }
 
         // Confirms the table is on this location of this restaurant, and returns it

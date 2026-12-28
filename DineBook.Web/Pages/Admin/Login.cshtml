@@ -1,66 +1,70 @@
 @page "/admin/login"
 @model LoginModel
 @{
+    // Administrator sign-in on the Metronic login layout (no side menu, no header). Styles and scripts come from lib/theme only.
+    Layout = "_AccountLayout";
+    ViewData["Shell"] = "login";
     ViewData["Title"] = "Administrator sign in";
-    ViewData["AuthStyles"] = true;
-    ViewData["AuthFull"] = true;
 }
 
-<div class="auth-screen auth-screen--full">
-    <section class="auth-scene auth-scene--admin" aria-label="About DineBook Admin">
-        <div class="auth-scene-body">
-            <span class="auth-pill">DineBook Admin</span>
-            <h2 class="auth-scene-title">Manage the whole platform from one place.</h2>
-            <p class="auth-scene-sub">Your control room for restaurants, bookings, payments and people.</p>
-            <ul class="auth-points">
-                <li><span class="auth-point-dot" aria-hidden="true"></span>Restaurants, locations, tables and menus</li>
-                <li><span class="auth-point-dot" aria-hidden="true"></span>Reservations, orders and payments, with reports</li>
-                <li><span class="auth-point-dot" aria-hidden="true"></span>Users, security settings and platform monitoring</li>
-            </ul>
-        </div>
-        <p class="auth-scene-foot">DineBook · Table reservations</p>
-    </section>
+<div class="card card-custom w-100" style="max-width: 440px;">
+    <div class="card-body p-8 p-lg-10">
+        <p class="text-uppercase font-weight-bold text-muted small mb-2">Restricted access</p>
+        <h1 class="font-weight-bolder text-dark h3 mb-2">Administrator sign in</h1>
+        <p class="text-muted mb-1">For DineBook administrators only.</p>
+        <p class="text-muted small mb-6">Restaurant staff and managers sign in on their restaurant's own login page, not here.</p>
 
-    <div class="auth-form-side" tabindex="-1">
-        <div class="auth-panel">
-            <p class="auth-kicker">Restricted access</p>
-            <h1 class="auth-heading">Administrator sign in</h1>
-            <p class="auth-lede">For DineBook administrators only.</p>
-            <p class="auth-lede small">Restaurant staff and managers sign in on their restaurant's own login page, not here.</p>
+        <form method="post" id="admin-login-form">
+            <div class="sr-only" aria-hidden="true"><label>Leave this field blank<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-custom alert-light-danger mb-4" role="alert"></div>
+            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
 
-            <form method="post" data-submit-once>
-                <div class="sr-only" aria-hidden="true"><label>Leave this field blank<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
-                <div asp-validation-summary="ModelOnly" class="auth-error mb-3" role="alert"></div>
-                <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+            <div class="form-group">
+                <label asp-for="Input.Email" class="font-weight-bold"></label>
+                <div class="input-group input-group-lg">
+                    <div class="input-group-prepend"><span class="input-group-text" aria-hidden="true">@Icons.Svg("mail", 18)</span></div>
+                    <input asp-for="Input.Email" type="email" class="form-control form-control-solid" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
+                </div>
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
 
-                <div class="auth-stack">
-                    <div>
-                        <label asp-for="Input.Email" class="auth-label"></label>
-                        <div class="auth-input-wrap">
-                            <span class="auth-icon" aria-hidden="true">@Icons.Svg("mail", 18)</span>
-                            <input asp-for="Input.Email" type="email" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
-                        </div>
-                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                    </div>
-
-                    <div>
-                        <label asp-for="Input.Password" class="auth-label"></label>
-                        <div class="auth-input-wrap has-toggle">
-                            <span class="auth-icon" aria-hidden="true">@Icons.Svg("lock", 18)</span>
-                            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
-                            <button type="button" class="auth-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
-                                <span class="auth-eye" aria-hidden="true">@Icons.Svg("eye", 18)</span>
-                                <span class="auth-eye-off" aria-hidden="true">@Icons.Svg("eye-off", 18)</span>
-                            </button>
-                        </div>
-                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
-                    </div>
-
-                    <div>
-                        <button type="submit" class="auth-submit">Sign in</button>
+            <div class="form-group">
+                <label asp-for="Input.Password" class="font-weight-bold"></label>
+                <div class="input-group input-group-lg">
+                    <div class="input-group-prepend"><span class="input-group-text" aria-hidden="true">@Icons.Svg("lock", 18)</span></div>
+                    <input asp-for="Input.Password" type="password" class="form-control form-control-solid" autocomplete="current-password" />
+                    <div class="input-group-append">
+                        <button type="button" class="btn btn-icon btn-outline-secondary" id="admin-password-toggle" aria-label="Show password" aria-pressed="false">
+                            <span class="show-icon" aria-hidden="true">@Icons.Svg("eye", 18)</span>
+                            <span class="hide-icon" aria-hidden="true" hidden>@Icons.Svg("eye-off", 18)</span>
+                        </button>
                     </div>
                 </div>
-            </form>
-        </div>
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block font-weight-bolder btn-lg mt-6">Sign in</button>
+        </form>
     </div>
 </div>
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery is loaded by the page layout. Shows or hides the password, and stops a second click on submit.
+        $(function () {
+            var toggle = $('#admin-password-toggle');
+            toggle.on('click', function () {
+                var input = $('#Input_Password');
+                var showing = input.attr('type') === 'text';
+                input.attr('type', showing ? 'password' : 'text');
+                toggle.attr('aria-label', showing ? 'Show password' : 'Hide password').attr('aria-pressed', showing ? 'false' : 'true');
+                toggle.find('.show-icon').prop('hidden', !showing);
+                toggle.find('.hide-icon').prop('hidden', showing);
+            });
+
+            $('#admin-login-form').on('submit', function () {
+                $(this).find('button[type="submit"]').prop('disabled', true);
+            });
+        });
+    </script>
+}

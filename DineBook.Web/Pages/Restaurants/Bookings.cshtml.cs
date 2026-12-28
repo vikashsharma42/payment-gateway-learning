@@ -2,6 +2,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Web.Helpers;
 using DineBook.Web.Infrastructure;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -46,6 +47,38 @@ namespace DineBook.Web.Pages.Restaurants
 
             await LoadBookingsAsync(ct);
             return Page();
+        }
+
+        // The customer's bookings at this restaurant as JSON, for the DataTables table (GET ?handler=BookingsData)
+        public async Task<IActionResult> OnGetBookingsDataAsync(CancellationToken ct)
+        {
+            if (!await LoadAsync(ct))
+                return NotFound();
+
+            if (!IsCustomerOf(Restaurant.Id))
+                return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+            await LoadBookingsAsync(ct);
+            var now = _reservations.LocalNow();
+
+            var rows = Bookings.Select(b => new
+            {
+                code = b.Code,
+                when = b.StartsAt.ToString("ddd, dd MMM yyyy HH:mm"),
+                table = b.Table?.Label ?? "-",
+                guests = b.Guests,
+                status = b.Status.ToString(),
+                badge = StatusBadge.For(b.Status),
+                canCancel = b.CanCustomerChange(now),
+                openUrl = Url.Page("/Reservations/Details", new
+                {
+                    slug = Slug,
+                    locationSlug = b.Table?.Location?.Slug ?? string.Empty,
+                    code = b.Code
+                })
+            }).ToList();
+
+            return new JsonResult(new { data = rows });
         }
 
         public async Task<IActionResult> OnPostCancelAsync(string code, CancellationToken ct)

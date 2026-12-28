@@ -1,125 +1,187 @@
 @page
 @model DashboardModel
 @{
+    // Platform admin dashboard on the Metronic admin layout (same shell as the Staff pages)
+    Layout = "_AppLayout";
     ViewData["Title"] = "Admin · Dashboard";
     var greetName = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin";
-    ViewData["PageCss"] = "~/css/admin-dashboard.css";
-
-    // Line chart config for js/admin-charts.js: paid money per day, last 7 days
+    // Line chart data for the revenue chart (paid money per day, last 7 days)
     var revenueChart = System.Text.Json.JsonSerializer.Serialize(new
     {
-        type = "line",
-        money = true,
         labels = Model.Revenue.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
-        values = Model.Revenue.Select(d => d.Amount).ToArray(),
-        colors = new[] { "#cf3f1d" }
+        values = Model.Revenue.Select(d => d.Amount).ToArray()
     });
-    var revenueTotal = Model.Revenue.Sum(d => d.Amount);
-
-    // Recent activity: bookings, orders and payments merged, newest first
-    var now = DateTimeOffset.UtcNow;
-    var activity = new List<(DateTimeOffset At, string Icon, string Kind, string Title, string Detail)>();
-    foreach (var booking in Model.RecentBookings.Take(5))
-    {
-        activity.Add((booking.CreatedDateTime, "calendar", "booking", "New booking at " + (booking.Restaurant?.Name ?? "a restaurant"), booking.Code));
-    }
-    foreach (var order in Model.RecentOrders.Take(5))
-    {
-        activity.Add((order.CreatedDateTime, "orders", "order", "Order " + order.OrderNo + " received", order.Restaurant?.Name ?? ""));
-    }
-    foreach (var payment in Model.RecentPayments.Take(5))
-    {
-        var isPaid = payment.Status == DineBook.Domain.Enums.PaymentStatus.Paid;
-        activity.Add((payment.CreatedDateTime, "card", isPaid ? "paid" : "payment", isPaid ? "Payment successful" : "Payment " + payment.Status.ToString().ToLowerInvariant(), DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount)));
-    }
-    var recentActivity = activity.OrderByDescending(a => a.At).Take(5).ToList();
 }
 
-<section class="dbk-hero" aria-labelledby="welcome-heading">
-    <div class="dbk-hero-text">
-        <h1 id="welcome-heading" class="dbk-hero-title">Welcome back, @greetName!</h1>
-        <p class="dbk-hero-sub">Here is what is happening with your restaurants today.</p>
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 id="welcome-heading" class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Welcome back, @greetName!</h1>
+            <span class="text-muted">Here is what is happening with your restaurants today.</span>
+        </div>
     </div>
-    <img class="dbk-hero-img" src="~/img/restaurant/admin-hero.webp" alt="" aria-hidden="true" />
-</section>
-
-<section class="dbk-kpis" aria-label="Key figures">
-    <article class="dbk-kpi dbk-kpi--terracotta">
-        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
-        <div>
-            <p class="dbk-kpi-value">@Model.Stats.BookingsToday</p>
-            <p class="dbk-kpi-label">Reservations</p>
-            <p class="dbk-kpi-foot">Today</p>
-        </div>
-    </article>
-    <article class="dbk-kpi dbk-kpi--rose">
-        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("orders", 22)</span>
-        <div>
-            <p class="dbk-kpi-value">@Model.Stats.PlacedOrders</p>
-            <p class="dbk-kpi-label">Orders</p>
-            <p class="dbk-kpi-foot">Waiting to be served</p>
-        </div>
-    </article>
-    <article class="dbk-kpi dbk-kpi--amber">
-        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("rupee", 22)</span>
-        <div>
-            <p class="dbk-kpi-value">@DineBook.Web.Helpers.Money.Inr(revenueTotal)</p>
-            <p class="dbk-kpi-label">Revenue</p>
-            <p class="dbk-kpi-foot">Last 7 days</p>
-        </div>
-    </article>
-    <article class="dbk-kpi dbk-kpi--sand">
-        <span class="dbk-kpi-icon" aria-hidden="true">@Icons.Svg("users", 22)</span>
-        <div>
-            <p class="dbk-kpi-value">@Model.Stats.Customers</p>
-            <p class="dbk-kpi-label">Customers</p>
-            <p class="dbk-kpi-foot">@Model.Stats.Users accounts</p>
-        </div>
-    </article>
-</section>
-
-<div class="dbk-overview">
-    <section class="dbk-panel dbk-revenue" aria-labelledby="revenue-heading">
-        <header class="dbk-panel-head">
-            <div>
-                <h2 id="revenue-heading" class="dbk-panel-title">Revenue overview</h2>
-                <p class="dbk-chart-note">Paid money per day, last 7 days: @DineBook.Web.Helpers.Money.Inr(revenueTotal)</p>
-            </div>
-            <span class="dbk-range" aria-label="Date range">Last 7 days</span>
-        </header>
-        <div class="dbk-chart-canvas">
-            <div class="dbk-amchart" data-chart="@revenueChart" role="img" aria-label="Paid money per day for the last 7 days, total @DineBook.Web.Helpers.Money.Inr(revenueTotal)"></div>
-        </div>
-    </section>
-
-    <section class="dbk-panel" aria-labelledby="activity-heading">
-        <header class="dbk-panel-head">
-            <h2 id="activity-heading" class="dbk-panel-title">Recent activity</h2>
-        </header>
-        @if (recentActivity.Count == 0)
-        {
-            <p class="dbk-empty">Nothing has happened yet. Bookings, orders and payments will appear here.</p>
-        }
-        else
-        {
-            <ul class="dbk-activity">
-                @foreach (var item in recentActivity)
-                {
-                    var ago = now - item.At;
-                    var agoText = ago.TotalMinutes < 1 ? "just now"
-                        : ago.TotalHours < 1 ? ((int)ago.TotalMinutes) + " min ago"
-                        : ago.TotalDays < 1 ? ((int)ago.TotalHours) + " hr ago"
-                        : ((int)ago.TotalDays) + " d ago";
-                    <li class="dbk-activity-item">
-                        <span class="dbk-activity-dot dbk-activity-dot--@item.Kind" aria-hidden="true">@Icons.Svg(item.Icon, 16)</span>
-                        <div class="dbk-activity-text">
-                            <p class="dbk-activity-title">@item.Title</p>
-                            <p class="dbk-muted">@item.Detail</p>
-                        </div>
-                        <span class="dbk-activity-time">@agoText</span>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
 </div>
+
+<div class="row" aria-label="Key figures">
+    <div class="col-md-6 col-xl-3 mb-5">
+        <div class="card card-custom card-stretch">
+            <div class="card-body d-flex align-items-center">
+                <span class="mr-4" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+                <div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Stats.BookingsToday</div>
+                    <div class="text-muted">Reservations</div>
+                    <div class="text-muted small">Today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3 mb-5">
+        <div class="card card-custom card-stretch">
+            <div class="card-body d-flex align-items-center">
+                <span class="mr-4" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+                <div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Stats.PlacedOrders</div>
+                    <div class="text-muted">Orders</div>
+                    <div class="text-muted small">Waiting to be served</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3 mb-5">
+        <div class="card card-custom card-stretch">
+            <div class="card-body d-flex align-items-center">
+                <span class="mr-4" aria-hidden="true">@Icons.Svg("rupee", 22)</span>
+                <div>
+                    <div class="font-size-h3 font-weight-bolder">@DineBook.Web.Helpers.Money.Inr(Model.RevenueTotal)</div>
+                    <div class="text-muted">Revenue</div>
+                    <div class="text-muted small">Last 7 days</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3 mb-5">
+        <div class="card card-custom card-stretch">
+            <div class="card-body d-flex align-items-center">
+                <span class="mr-4" aria-hidden="true">@Icons.Svg("users", 22)</span>
+                <div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Stats.Customers</div>
+                    <div class="text-muted">Customers</div>
+                    <div class="text-muted small">@Model.Stats.Users accounts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" id="admin-dashboard-page"
+     data-activity-url="@Url.Page("/Admin/Dashboard", "ActivityData")"
+     data-revenue="@revenueChart">
+    <div hidden>@Html.AntiForgeryToken()</div>
+
+    <div class="col-lg-6">
+        <div class="card card-custom mb-5" aria-labelledby="revenue-heading">
+            <div class="card-header">
+                <div class="card-title">
+                    <h2 id="revenue-heading" class="card-label h5 mb-0">Revenue overview</h2>
+                </div>
+                <div class="card-toolbar"><span class="text-muted small">Last 7 days</span></div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Paid money per day, last 7 days: @DineBook.Web.Helpers.Money.Inr(Model.RevenueTotal)</p>
+                <div id="revenue-chart" h-300px role="img" aria-label="Paid money per day for the last 7 days, total @DineBook.Web.Helpers.Money.Inr(Model.RevenueTotal)"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card card-custom mb-5" aria-labelledby="activity-heading">
+            <div class="card-header">
+                <div class="card-title">
+                    <h2 id="activity-heading" class="card-label h5 mb-0">Recent activity</h2>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="ActivityTable" class="table table-head-custom table-vertical-center table-hover">
+                        <thead>
+                            <tr>
+                                <th>Activity</th>
+                                <th>Details</th>
+                                <th class="text-right">When</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/amcharts/index.js" asp-append-version="true"></script>
+    <script src="~/lib/amcharts/xy.js" asp-append-version="true"></script>
+    <script src="~/lib/amcharts/animated.js" asp-append-version="true"></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery, DataTables and toastr are loaded by _AppLayout. amCharts 5 is loaded just above this block.
+        $(function () {
+            var root = $('#admin-dashboard-page');
+            if (!root.length) { return; }
+
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+
+            // Recent activity table: rows come from the page's ActivityData handler
+            $('#ActivityTable').DataTable({
+                ajax: {
+                    url: root.data('activity-url'),
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token() },
+                    dataSrc: 'data'
+                },
+                columns: [
+                    { data: 'title', render: function (value, type, row) {
+                        var badge = { booking: 'label-light-primary', order: 'label-light-warning', paid: 'label-light-success', payment: 'label-light-danger' }[row.kind] || 'label-light-primary';
+                        return '<span class="label label-inline ' + badge + ' mr-2">' + $('<div>').text(row.kind).html() + '</span>' + $('<div>').text(value).html();
+                    } },
+                    { data: 'detail', render: function (value) { return $('<div>').text(value || '').html(); } },
+                    { data: 'ago', className: 'text-right text-muted text-nowrap', render: function (value) { return $('<div>').text(value).html(); } }
+                ],
+                paging: false,
+                searching: false,
+                info: false,
+                ordering: false,
+                language: { emptyTable: 'Nothing has happened yet. Bookings, orders and payments will appear here.' }
+            });
+
+            // Revenue chart (amCharts 5): paid money per day, last 7 days
+            var chartData = root.data('revenue');
+            var el = document.getElementById('revenue-chart');
+            if (el && window.am5) {
+                var chartRoot = am5.Root.new(el);
+                chartRoot.setThemes([am5themes_Animated.new(chartRoot)]);
+                var chart = chartRoot.container.children.push(am5xy.XYChart.new(chartRoot, { panX: false, panY: false, wheelX: 'none', wheelY: 'none' }));
+                var xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(chartRoot, {
+                    categoryField: 'label',
+                    renderer: am5xy.AxisRendererX.new(chartRoot, { minGridDistance: 30 })
+                }));
+                var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(chartRoot, {
+                    renderer: am5xy.AxisRendererY.new(chartRoot, {}),
+                    min: 0
+                }));
+                var series = chart.series.push(am5xy.LineSeries.new(chartRoot, {
+                    name: 'Revenue',
+                    xAxis: xAxis,
+                    yAxis: yAxis,
+                    valueYField: 'value',
+                    categoryXField: 'label',
+                    fill: am5.color('#cf3f1d'),
+                    stroke: am5.color('#cf3f1d')
+                }));
+                var points = (chartData.labels || []).map(function (label, i) {
+                    return { label: label, value: chartData.values[i] };
+                });
+                xAxis.data.setAll(points);
+                series.data.setAll(points);
+            }
+        });
+    </script>
+}
