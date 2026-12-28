@@ -2,6 +2,27 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Shared folder named and grouped like the reference project (2026-12-28)
+
+- **Renamed:** Staff partials to the reference names: `_StaffHeader` to `_Header`, `_StaffFooter` to `_Footer`, `_StaffHeaderMobile` to `_Header-Mobile`, `_StaffPageLoader` to `_Page-Loader`, `_StaffScrolltop` to `_Scrolltop`. `_AppAside` is now `_Aside`.
+- **Moved:** the feature partials into `Pages/Shared/Components/`: `_BookingSteps`, `_CheckGroup`, `_LocationSettingsFields`, `_MenuGrid`, `_RestaurantHeader`, `_SlotGroup`. References now use `Components/<name>`.
+- **Updated:** the references in 7 views and code files. A search finds no old partial name left, and every partial name a page uses resolves to a file.
+- **Kept:** `_AppLayout` (authenticated) and `_AccountLayout` (public), which already give the two-layout split the reference uses. No file was deleted.
+- **Open:** `Components/LocationPill/Picker.cshtml` and `Pill.cshtml` are not used by any page. They need your confirmation before they are moved to the archive.
+- **Open:** the script partials (`_AddressSelectScript`, `_WizardScript`, `_PayDepositScript`, `_CelebrateScript`, `_ImgFallbackScript`) are still in `Shared`. Moving them to `wwwroot/scripts` is a separate step.
+- **Open:** this upload does not contain the earlier Staff layout, sidebar and popup changes. Its Staff pages use `_AppLayout`.
+- **Built:** No, the .NET SDK is not installed here.
+
+## My dining rendered on the server (2026-12-28)
+
+- **Changed:** `Pages/Customer/Reservations.cshtml.cs`: the page model still calls the same services (`CustomerService`, `PaymentService`, `ReservationService`) for every booking, bill, payment and cancellation. It now also builds the display values for each booking card (`StayView`), its food orders (`OrderView`) and items (`ItemView`) on the server. The rules are the ones the old page script used: upcoming first, deposit states and labels, retry limits, bill totals, and the checkout and bill links.
+- **Changed:** `Pages/Customer/Reservations.cshtml` prints the server values with Razor. The JavaScript that built the cards, the order tables and the cancel popups from a JSON attribute is removed. The page only keeps the Cashfree SDK script.
+- **Added:** `Pages/Customer/_StayCard.cshtml`: one booking card with its food orders, bill and cancel popup. Forms post to the page handlers (`PayDeposit`, `SettleAdvance`, `Cancel`, `Bill`), so antiforgery tokens come from the form tags.
+- **Open:** the order and item rows use `@foreach`. The docs say lists use DataTables, but these rows sit inside a card, so DataTables was not used. Say if you want them moved to DataTables instead.
+- **Open:** the Index and Payments customer pages were not changed.
+- **Open:** not built or tested. The .NET SDK is not installed here, so compile and check the card, the deposit button, Pay now, Cancel and Download bill in a browser.
+- **Built:** No, the .NET SDK is not installed here.
+
 ## Phone numbers as in the reference project (2026-12-28)
 
 - **Changed:** phone numbers are stored as the full international number with the plus sign (+919876543210). The browser posts it from the phone input and the server validates it with the `[PhoneNumber]` attribute (libphonenumber, as in the reference project). The server does no custom reshaping.

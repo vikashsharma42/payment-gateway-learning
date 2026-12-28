@@ -12,7 +12,7 @@
     ViewData["MenuTimes"] = Model.Times;
 }
 
-<partial name="_RestaurantHeader" model="header" />
+<partial name="Components/_RestaurantHeader" model="header" />
 
 <section aria-labelledby="menu-heading" class="card card-custom">
     <div class="card-body">
@@ -21,7 +21,7 @@
         {
             <p class="text-muted small mb-4">Ordering is done with your table booking. Book a table, then pre-order from the menu, or add dishes on your booking page.</p>
         }
-        <partial name="_MenuGrid" model="Model.Menu" />
+        <partial name="Components/_MenuGrid" model="Model.Menu" />
     </div>
 </section>
 

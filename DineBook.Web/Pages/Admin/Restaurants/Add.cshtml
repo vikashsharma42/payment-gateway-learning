@@ -93,9 +93,9 @@
                     <span asp-validation-for="Input.Description" class="text-danger small"></span>
                 </div>
 
-                <div id="wz-cuisines" class="mb-3"><partial name="_CheckGroup" model="cuisineGroup" /></div>
+                <div id="wz-cuisines" class="mb-3"><partial name="Components/_CheckGroup" model="cuisineGroup" /></div>
                 <p class="small mb-5">Selected cuisines: <span data-summary="Input.Cuisines">none yet</span></p>
-                <div id="wz-amenities" class="mb-3"><partial name="_CheckGroup" model="amenityGroup" /></div>
+                <div id="wz-amenities" class="mb-3"><partial name="Components/_CheckGroup" model="amenityGroup" /></div>
                 <p class="small mb-5">Selected amenities: <span data-summary="Input.Amenities">none yet</span></p>
 
                 <fieldset class="mb-5">
@@ -224,7 +224,7 @@
             <section data-wizard-step="3" aria-labelledby="wz-h3" hidden>
                 <h2 id="wz-h3" class="h4 font-weight-bolder mb-1">Booking settings</h2>
                 <p class="text-muted mb-5">Every location needs these before it takes bookings. The manager can change them later on the Tables page.</p>
-                <partial name="_LocationSettingsFields" model="settingsFields" />
+                <partial name="Components/_LocationSettingsFields" model="settingsFields" />
             </section>
 
             <section data-wizard-step="4" aria-labelledby="wz-h4" hidden>

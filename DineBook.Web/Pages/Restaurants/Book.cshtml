@@ -60,7 +60,7 @@
     var typeJson = System.Text.Json.JsonSerializer.Serialize(typeRows);
 }
 
-<partial name="_RestaurantHeader" model="header" />
+<partial name="Components/_RestaurantHeader" model="header" />
 
 <section aria-labelledby="booking-heading" class="mb-6">
     <div class="card card-custom mb-6 overflow-hidden">
@@ -94,7 +94,7 @@
     }
     else
     {
-        <partial name="_BookingSteps" model="1" />
+        <partial name="Components/_BookingSteps" model="1" />
 
         @* Two columns on wide screens: day, party size and your booking on the left, times and requests on the right *@
         <div class="row">
@@ -215,12 +215,12 @@
                                             @if (afternoon.Count > 0)
                                             {
                                                 <h4 class="h6 text-uppercase text-muted mt-3">Afternoon</h4>
-                                                <partial name="_SlotGroup" model="afternoon" />
+                                                <partial name="Components/_SlotGroup" model="afternoon" />
                                             }
                                             @if (evening.Count > 0)
                                             {
                                                 <h4 class="h6 text-uppercase text-muted mt-3">Evening</h4>
-                                                <partial name="_SlotGroup" model="evening" />
+                                                <partial name="Components/_SlotGroup" model="evening" />
                                             }
                                             <span asp-validation-for="Input.StartsAt" class="text-danger small d-block mt-2" data-slot-error></span>
                                         </fieldset>

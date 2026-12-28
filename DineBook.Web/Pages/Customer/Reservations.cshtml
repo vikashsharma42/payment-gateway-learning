@@ -1,130 +1,8 @@
 @page
 @model ReservationsModel
-@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Xsrf
 @{
     Layout = "_AppLayout";
     ViewData["FullTitle"] = "My Dining | DineBook";
-
-    // Upcoming visits first, soonest at the top. Everything else follows, newest first.
-    var upcomingStays = Model.Stays.Where(s => Model.IsUpcoming(s.Reservation)).OrderBy(s => s.Reservation.StartsAt).ToList();
-    var earlierStays = Model.Stays.Where(s => !Model.IsUpcoming(s.Reservation)).ToList();
-    var depositsDue = upcomingStays.Count(s => s.BookingAdvance > 0m && s.AdvanceStatus == "Not paid");
-    var nextStay = upcomingStays.FirstOrDefault();
-
-    // The cards are drawn by the script below from data-stays, so the page has no server loop.
-    // Every form the script builds posts this antiforgery token.
-    var csrf = Xsrf.GetAndStoreTokens(ViewContext.HttpContext).RequestToken;
-    var inv = System.Globalization.CultureInfo.InvariantCulture;
-
-    string Inr(decimal amount) => DineBook.Web.Helpers.Money.Inr(amount);
-
-    var stayRows = upcomingStays.Concat(earlierStays).Select(stay =>
-    {
-        var booking = stay.Reservation;
-        var bill = stay.Bill;
-        var isUpcoming = Model.IsUpcoming(booking);
-        var locationSlug = booking.Table?.Location?.Slug ?? string.Empty;
-        // A failed deposit can be tried again while retries are left (the server enforces the same limit)
-        var retriesLeft = DineBook.Domain.Helpers.ReservationRules.DepositRetriesLeft(bill.FailedDepositAttempts, booking.MaxDepositRetries);
-        var hasDeposit = isUpcoming && stay.BookingAdvance > 0m;
-        var needsDeposit = hasDeposit && stay.AdvanceStatus == "Not paid";
-        var canRetryDeposit = hasDeposit && stay.AdvanceStatus == "Failed" && retriesLeft > 0;
-        var retriesExhausted = hasDeposit && stay.AdvanceStatus == "Failed" && retriesLeft == 0;
-        var canAddFood = isUpcoming && (booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed || booking.Status == DineBook.Domain.Enums.ReservationStatus.Seated);
-        var statusText = booking.Status == DineBook.Domain.Enums.ReservationStatus.PendingPayment ? "Awaiting deposit"
-            : booking.Status == DineBook.Domain.Enums.ReservationStatus.AwaitingManagerConfirmation ? "Awaiting confirmation"
-            : booking.Status.ToString();
-        var settledShare = bill.Total > 0m ? Math.Min(100m, (bill.AdvanceApplied + bill.PreviousPayments) / bill.Total * 100m) : 0m;
-        string depositBadge = needsDeposit ? "Deposit due"
-            : (stay.AdvanceStatus == "Paid" || stay.AdvanceStatus == "Refunded") ? "Deposit " + stay.AdvanceStatus.ToLowerInvariant()
-            : stay.AdvanceStatus == "Failed" ? "Deposit not paid: " + DineBook.Web.Pages.Customer.ReservationsModel.DepositFailureLabel(bill.DepositFailure)
-            : null;
-        string depositBadgeClass = needsDeposit ? "badge badge-warning"
-            : stay.AdvanceStatus == "Failed" ? "badge badge-danger"
-            : "badge badge-light border";
-
-        var orderRows = booking.FoodOrders.OrderBy(o => o.CreatedDateTime).Select(order =>
-        {
-            var line = Model.LineFor(bill, order);
-            var label = line is not null && !line.IsPaid && line.AdvanceApplied > 0m && line.Due > 0m
-                ? "Partially paid"
-                : DineBook.Web.Helpers.OrderPaymentStatus.Label(order);
-            var payable = line is not null && !line.IsPaid && line.Due > 0m;
-            var coveredByAdvance = line is not null && !line.IsPaid && line.Due == 0m && line.AdvanceApplied > 0m;
-            return new
-            {
-                orderId = order.PublicId.ToString(),
-                collapseId = "order-" + order.PublicId.ToString("N"),
-                orderNo = order.OrderNo,
-                created = order.CreatedDateTime.LocalDateTime.ToString("dd MMM yyyy, HH:mm"),
-                itemCount = order.Items.Sum(i => i.Quantity),
-                total = Inr(line?.Total ?? 0m),
-                status = order.Status.ToString(),
-                statusClass = DineBook.Web.Helpers.StatusBadge.For(order.Status),
-                label,
-                labelClass = DineBook.Web.Helpers.StatusBadge.For(label),
-                payable,
-                payNow = payable ? Inr(line.Due) : null,
-                checkoutUrl = payable ? Url.Page("/Checkout", "Start", new { slug = booking.Restaurant.Slug, locationSlug, id = order.PublicId }) : null,
-                coveredByAdvance,
-                items = order.Items.Select(item => new
-                {
-                    name = item.MenuItem?.Name ?? string.Empty,
-                    description = item.MenuItem?.Description,
-                    initial = string.IsNullOrEmpty(item.MenuItem?.Name) ? string.Empty : item.MenuItem.Name.Substring(0, 1).ToUpperInvariant(),
-                    imageUrl = string.IsNullOrWhiteSpace(item.MenuItem?.ImageUrl) ? null : DineBook.Web.Helpers.RealPhotos.Dish(item.MenuItem.ImageUrl),
-                    qty = item.Quantity,
-                    unit = Inr(item.UnitPrice.Amount),
-                    subtotal = Inr(item.LineTotal().Amount)
-                }).ToList()
-            };
-        }).ToList();
-
-        return new
-        {
-            code = booking.Code,
-            upcoming = isUpcoming,
-            restaurant = booking.Restaurant.Name,
-            month = booking.StartsAt.ToString("MMM"),
-            day = booking.StartsAt.ToString("dd"),
-            weekday = booking.StartsAt.ToString("ddd"),
-            longDate = booking.StartsAt.ToString("dddd, dd MMMM yyyy"),
-            time = booking.StartsAt.ToString("h:mm tt"),
-            modalWhen = booking.StartsAt.ToString("ddd, dd MMM yyyy") + " at " + booking.StartsAt.ToString("h:mm tt"),
-            guests = booking.Guests,
-            table = booking.Table?.Label ?? "Not yet assigned",
-            statusText,
-            statusClass = DineBook.Web.Helpers.StatusBadge.For(booking.Status),
-            pastConfirmed = !isUpcoming && booking.Status == DineBook.Domain.Enums.ReservationStatus.Confirmed,
-            depositBadge,
-            depositBadgeClass,
-            needsDeposit,
-            canRetryDeposit,
-            retriesExhausted,
-            depositButton = canRetryDeposit ? "Try deposit again (" + retriesLeft + " left)" : "Pay " + Inr(stay.BookingAdvance) + " deposit",
-            advanceNote = bill.BookingAdvancePaid > 0m ? "Advance " + Inr(bill.BookingAdvancePaid) + " paid, " + Inr(bill.AdvanceRemaining) + " credit left" : null,
-            cancellable = Model.CanCancel(booking),
-            detailsUrl = Url.Page("/Reservations/Details", new { slug = booking.Restaurant.Slug, locationSlug, code = booking.Code }),
-            detailsLabel = canAddFood ? "Add food" : "View details",
-            payDepositUrl = Url.Page("/Customer/Reservations", "PayDeposit", new { }),
-            cancelUrl = Url.Page("/Customer/Reservations", "Cancel", new { }),
-            settleUrl = Url.Page("/Customer/Reservations", "SettleAdvance", new { }),
-            settledLabel = settledShare.ToString("0", inv),
-            settledWidth = settledShare.ToString(inv),
-            settledComplete = settledShare >= 100m,
-            hasFood = orderRows.Count > 0,
-            orders = orderRows,
-            billSubtotal = Inr(bill.FoodSubtotal),
-            billTax = Inr(bill.Tax),
-            billFees = Inr(bill.AccessFees),
-            billTotal = Inr(bill.Total),
-            billAdvance = "-" + Inr(bill.AdvanceApplied),
-            billPrevious = "-" + Inr(bill.PreviousPayments),
-            billPdfUrl = bill.Orders.Any() ? Url.Page("/Customer/Reservations", "Bill", new { code = booking.Code }) : null,
-            allFoodPaid = bill.Total > 0m && bill.Orders.All(o => o.IsPaid)
-        };
-    }).ToList();
-    var staysJson = System.Text.Json.JsonSerializer.Serialize(stayRows);
 }
 
 <div class="mb-6">
@@ -151,7 +29,7 @@ else
             <div class="card card-custom h-100">
                 <div class="card-body">
                     <div class="text-muted small text-uppercase font-weight-bold mb-1">Upcoming visits</div>
-                    <div class="font-size-h2 font-weight-bolder">@upcomingStays.Count</div>
+                    <div class="font-size-h2 font-weight-bolder">@Model.Upcoming.Count</div>
                 </div>
             </div>
         </div>
@@ -159,7 +37,7 @@ else
             <div class="card card-custom h-100">
                 <div class="card-body">
                     <div class="text-muted small text-uppercase font-weight-bold mb-1">Next visit</div>
-                    <div class="font-size-h4 font-weight-bolder">@(nextStay is null ? "None booked" : nextStay.Reservation.StartsAt.ToString("ddd, dd MMM · h:mm tt"))</div>
+                    <div class="font-size-h4 font-weight-bolder">@(Model.NextStay is null ? "None booked" : Model.NextStay.Stay.Reservation.StartsAt.ToString("ddd, dd MMM · h:mm tt"))</div>
                 </div>
             </div>
         </div>
@@ -167,188 +45,33 @@ else
             <div class="card card-custom h-100">
                 <div class="card-body">
                     <div class="text-muted small text-uppercase font-weight-bold mb-1">Deposits due</div>
-                    <div class="font-size-h2 font-weight-bolder @(depositsDue > 0 ? "text-danger" : "")">@depositsDue</div>
+                    <div class="font-size-h2 font-weight-bolder @(Model.DepositsDue > 0 ? "text-danger" : "")">@Model.DepositsDue</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="dining-list" data-stays="@staysJson" data-csrf="@csrf"></div>
+    @if (Model.Upcoming.Count > 0)
+    {
+        <h2 class="font-size-h4 font-weight-bolder mb-4">Upcoming <span class="text-muted">@Model.Upcoming.Count</span></h2>
+        @foreach (var stay in Model.Upcoming)
+        {
+            <partial name="_StayCard" model="stay" />
+        }
+    }
+
+    @if (Model.Earlier.Count > 0)
+    {
+        <h2 class="font-size-h4 font-weight-bolder mb-4">Past and cancelled <span class="text-muted">@Model.Earlier.Count</span></h2>
+        @foreach (var stay in Model.Earlier)
+        {
+            <partial name="_StayCard" model="stay" />
+        }
+    }
 
     <p class="text-muted small">Changes and cancellations close before a booking starts, at the time shown on each booking.</p>
-
 }
 
 @section Scripts {
     <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
-    <script nonce="@ViewContext.HttpContext.CspNonce()">
-        $(function () {
-            var list = $('#dining-list');
-            if (!list.length) { return; }
-
-            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
-            var attr = function (value) { return esc(value).replace(/"/g, '&quot;'); };
-            var csrf = list.data('csrf');
-            var stays = list.data('stays') || [];
-            var token = function () { return '<input type="hidden" name="__RequestVerificationToken" value="' + attr(csrf) + '" />'; };
-            var guests = function (n) { return n + ' guest' + (n === 1 ? '' : 's'); };
-
-            function dateBlock(s) {
-                return '<div class="symbol symbol-60 symbol-light-primary mr-4 flex-shrink-0" aria-hidden="true"><span class="symbol-label flex-column text-primary font-weight-bold">'
-                    + '<span class="small text-uppercase">' + esc(s.month) + '</span>'
-                    + '<span class="font-size-h3 font-weight-bolder">' + esc(s.day) + '</span>'
-                    + '<span class="small">' + esc(s.weekday) + '</span></span></div>';
-            }
-
-            function itemsTable(order) {
-                var rows = order.items.map(function (item) {
-                    var thumb = item.imageUrl
-                        ? '<div class="symbol symbol-50 mr-3 flex-shrink-0"><img src="' + attr(item.imageUrl) + '" alt="' + attr(item.name) + '" loading="lazy" width="56" height="56" data-fallback /></div>'
-                        : '<div class="symbol symbol-50 symbol-light-primary mr-3 flex-shrink-0" aria-hidden="true"><span class="symbol-label font-weight-bolder text-primary">' + esc(item.initial) + '</span></div>';
-                    return '<tr><td><div class="d-flex align-items-center">' + thumb
-                        + '<div><div class="font-weight-bold">' + esc(item.name) + '</div>'
-                        + (item.description ? '<div class="small text-muted">' + esc(item.description) + '</div>' : '')
-                        + '</div></div></td>'
-                        + '<td class="text-right">' + item.qty + '</td>'
-                        + '<td class="text-right">' + esc(item.unit) + '</td>'
-                        + '<td class="text-right">' + esc(item.subtotal) + '</td></tr>';
-                }).join('');
-                return '<table class="table table-sm mb-0"><thead><tr>'
-                    + '<th scope="col">Item</th><th scope="col" class="text-right">Qty</th>'
-                    + '<th scope="col" class="text-right">Unit price</th><th scope="col" class="text-right">Subtotal</th>'
-                    + '</tr></thead><tbody>' + rows + '</tbody></table>';
-            }
-
-            function orderRows(s) {
-                return s.orders.map(function (o) {
-                    var actions = '<button type="button" class="btn btn-sm btn-outline-primary" data-toggle="collapse" data-target="#' + attr(o.collapseId)
-                        + '" aria-expanded="false" aria-controls="' + attr(o.collapseId) + '">View details</button>';
-                    if (o.payable) {
-                        actions += '<form method="post" action="' + attr(o.checkoutUrl) + '" class="d-inline" data-pay>' + token()
-                            + '<button type="submit" class="btn btn-sm btn-primary ml-1">Pay now ' + esc(o.payNow) + '</button></form>';
-                    } else if (o.coveredByAdvance) {
-                        actions += '<form method="post" action="' + attr(s.settleUrl) + '" class="d-inline" data-submit-once>' + token()
-                            + '<input type="hidden" name="orderId" value="' + attr(o.orderId) + '" />'
-                            + '<button type="submit" class="btn btn-sm btn-outline-success ml-1">Covered by advance</button></form>';
-                    }
-                    return '<tr>'
-                        + '<td><code>' + esc(o.orderNo) + '</code></td>'
-                        + '<td>' + esc(o.created) + '</td>'
-                        + '<td class="text-right">' + o.itemCount + '</td>'
-                        + '<td class="text-right">' + esc(o.total) + '</td>'
-                        + '<td><span class="' + attr(o.statusClass) + '">' + esc(o.status) + '</span></td>'
-                        + '<td><span class="' + attr(o.labelClass) + '">' + esc(o.label) + '</span></td>'
-                        + '<td class="text-right text-nowrap">' + actions + '</td>'
-                        + '</tr>'
-                        + '<tr><td colspan="7" class="p-0 border-0"><div class="collapse" id="' + attr(o.collapseId) + '">'
-                        + '<div class="bg-light rounded p-4 my-2">' + itemsTable(o) + '</div></div></td></tr>';
-                }).join('');
-            }
-
-            function foodBlock(s) {
-                var settle = '<div class="mt-4" aria-hidden="true">'
-                    + '<div class="d-flex justify-content-between small mb-1"><span>Covered so far</span><span>' + esc(s.settledLabel) + '%</span></div>'
-                    + '<div class="progress progress-sm"><div class="progress-bar '
-                    + (s.settledComplete ? 'bg-success' : 'bg-primary') + '" style="width: ' + esc(s.settledWidth) + '%;"></div></div></div>';
-                var billRow = function (label, value, strong) {
-                    return '<div class="d-flex justify-content-between py-1' + (strong ? ' font-weight-bold border-top mt-1 pt-2' : '') + '">'
-                        + '<span>' + esc(label) + '</span><span>' + esc(value) + '</span></div>';
-                };
-                var bill = '<details class="mt-4"><summary class="d-flex justify-content-between font-weight-bold">'
-                    + '<span>Bill summary</span><strong>' + esc(s.billTotal) + '</strong></summary>'
-                    + '<div class="mt-3">'
-                    + billRow('Food subtotal', s.billSubtotal)
-                    + billRow('Tax', s.billTax)
-                    + billRow('Other fees', s.billFees)
-                    + billRow('Total bill', s.billTotal, true)
-                    + billRow('Booking advance applied', s.billAdvance)
-                    + billRow('Previous additional payments', s.billPrevious)
-                    + '</div>'
-                    + '<div class="d-flex flex-wrap align-items-center mt-3">'
-                    + (s.billPdfUrl ? '<a class="btn btn-outline-secondary btn-sm mr-3" href="' + attr(s.billPdfUrl) + '" download>Download bill (PDF)</a>' : '')
-                    + (s.allFoodPaid ? '<span class="text-success small">All food for this visit is paid.</span>' : '')
-                    + '</div></details>';
-
-                return '<div class="border-top mt-4 pt-4">'
-                    + '<h4 class="font-size-h5 font-weight-bolder mb-3">Food orders</h4>'
-                    + '<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr>'
-                    + '<th scope="col">Order</th><th scope="col">Ordered</th>'
-                    + '<th scope="col" class="text-right">Items</th><th scope="col" class="text-right">Total</th>'
-                    + '<th scope="col">Order status</th><th scope="col">Payment</th>'
-                    + '<th scope="col" class="text-right"><span class="sr-only">Action</span></th>'
-                    + '</tr></thead><tbody>' + orderRows(s) + '</tbody></table></div>'
-                    + settle + bill + '</div>';
-            }
-
-            function cancelModal(s) {
-                return '<div class="modal fade" id="cancel-' + attr(s.code) + '" tabindex="-1" aria-labelledby="cancel-title-' + attr(s.code) + '" aria-hidden="true">'
-                    + '<div class="modal-dialog modal-dialog-centered">'
-                    + '<form method="post" action="' + attr(s.cancelUrl) + '" class="modal-content" data-submit-once>' + token()
-                    + '<input type="hidden" name="code" value="' + attr(s.code) + '" />'
-                    + '<div class="modal-header"><h2 class="h5 modal-title" id="cancel-title-' + attr(s.code) + '">Cancel this booking?</h2>'
-                    + '<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>'
-                    + '<div class="modal-body"><p class="mb-2"><strong>' + esc(s.restaurant) + '</strong>, ' + esc(s.modalWhen) + ', ' + esc(s.guests) + ' guest(s).</p>'
-                    + '<p class="text-muted small mb-0">Cancelling can&#39;t be undone. Your table will be released for other guests.</p></div>'
-                    + '<div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">Keep booking</button>'
-                    + '<button type="submit" class="btn btn-danger">Yes, cancel booking</button></div>'
-                    + '</form></div></div>';
-            }
-
-            function stayCard(s) {
-                var badges = s.pastConfirmed
-                    ? '<span class="badge badge-light border mr-1 mb-1">Past</span>'
-                    : '<span class="' + attr(s.statusClass) + ' mr-1 mb-1">' + esc(s.statusText) + '</span>';
-                if (s.depositBadge) {
-                    badges += '<span class="' + attr(s.depositBadgeClass) + ' mr-1 mb-1">' + esc(s.depositBadge) + '</span>';
-                }
-
-                var actions = '';
-                if (s.needsDeposit || s.canRetryDeposit) {
-                    actions += '<form method="post" action="' + attr(s.payDepositUrl) + '" class="d-inline" data-pay>' + token()
-                        + '<input type="hidden" name="code" value="' + attr(s.code) + '" />'
-                        + '<button type="submit" class="btn btn-primary btn-sm mr-2 mb-2">' + esc(s.depositButton) + '</button></form>';
-                } else if (s.retriesExhausted) {
-                    actions += '<p class="text-danger small mb-2">No deposit retries left. Please contact the restaurant to secure your table.</p>';
-                }
-                actions += '<a class="btn btn-outline-secondary btn-sm mr-2 mb-2" href="' + attr(s.detailsUrl) + '">' + esc(s.detailsLabel) + '</a>';
-                if (s.cancellable) {
-                    actions += '<button type="button" class="btn btn-link btn-sm text-danger p-0 mb-2" data-toggle="modal" data-target="#cancel-' + attr(s.code) + '">Cancel booking</button>';
-                }
-
-                var html = '<section class="card card-custom mb-6" aria-labelledby="booking-' + attr(s.code) + '"><div class="card-body">'
-                    + '<div class="d-flex flex-wrap justify-content-between">'
-                    + '<div class="d-flex flex-wrap align-items-start mr-4 mb-3">' + dateBlock(s)
-                    + '<div>'
-                    + '<div class="d-flex flex-wrap align-items-center mb-1">'
-                    + '<h3 id="booking-' + attr(s.code) + '" class="font-size-h4 font-weight-bolder mr-3 mb-1">' + esc(s.restaurant) + '</h3>'
-                    + badges + '</div>'
-                    + '<p class="mb-1"><span class="sr-only">' + esc(s.longDate) + ' at </span>'
-                    + '<strong>' + esc(s.time) + '</strong> <span aria-hidden="true">·</span> ' + esc(guests(s.guests))
-                    + ' <span aria-hidden="true">·</span> Table ' + esc(s.table) + '</p>'
-                    + '<p class="text-muted small mb-0">Reservation <code>' + esc(s.code) + '</code>'
-                    + (s.advanceNote ? ' · ' + esc(s.advanceNote) : '') + '</p>'
-                    + '</div></div>'
-                    + '<div class="mb-3">' + actions + '</div>'
-                    + '</div>'
-                    + (s.hasFood ? foodBlock(s) : '')
-                    + '</div></section>';
-
-                return html + (s.cancellable ? cancelModal(s) : '');
-            }
-
-            var upcomingCount = stays.filter(function (s) { return s.upcoming; }).length;
-            var earlierCount = stays.length - upcomingCount;
-            var heading = function (text, count) {
-                return '<h2 class="font-size-h4 font-weight-bolder mb-4">' + esc(text) + ' <span class="text-muted">' + count + '</span></h2>';
-            };
-
-            var out = '';
-            if (upcomingCount) { out += heading('Upcoming', upcomingCount); }
-            stays.forEach(function (s, i) {
-                if (earlierCount && i === upcomingCount) { out += heading('Past and cancelled', earlierCount); }
-                out += stayCard(s);
-            });
-            list.html(out);
-        });
-    </script>
 }
