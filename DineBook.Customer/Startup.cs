@@ -30,6 +30,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -69,19 +70,59 @@ namespace DineBook.Customer
 
                 // Each dashboard is limited to its own role. Restaurant scope is checked on each page.
                 options.Conventions.AuthorizeFolder("/Customer", "CustomerOnly");
+
+                // Prevents cross-site scripting (XSS) attacks
+                options.Conventions.ConfigureFilter(new ValidateXssFilter());
             }).AddMvcOptions(options =>
             {
                 // Convert unhandled DomainException on POST into a toast and redirect.
                 options.Filters.Add<DomainErrorPageFilter>();
                 options.Filters.Add<AjaxModelValidationFilter>();
-                // Prevents cross-site scripting (XSS) attacks
-                options.Conventions.ConfigureFilter(new ValidateXssFilter());
             })
             .AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
                 options.JsonSerializerOptions.Converters.Add(new JsonStringEnumDisplayConverter());
-            }); ;
+            });
+
+            services.AddRouting(options =>
+            {
+                options.LowercaseUrls = true; // Use lowercase URLs
+                options.LowercaseQueryStrings = false;
+                options.AppendTrailingSlash = false; // Disable trailing slashes
+            });
+
+            services.AddDataTables(options =>
+            {
+                var filterJson = options.ValueProvider.GetValue("filterJson").FirstValue ?? "{}";
+                return JsonSerializer.Deserialize<IDictionary<string, object>>(filterJson);
+            }, true);
+
+            services.AddWebMarkupMin(options =>
+            {
+                options.AllowMinificationInDevelopmentEnvironment = false;
+                options.AllowCompressionInDevelopmentEnvironment = false;
+                options.DisablePoweredByHttpHeaders = true;
+            }).AddHtmlMinification(options =>
+            {
+                options.MinificationSettings.RemoveEmptyAttributes = true;
+                options.MinificationSettings.RemoveJsTypeAttributes = true;
+                options.MinificationSettings.RemoveOptionalEndTags = true;
+                options.MinificationSettings.RemoveRedundantAttributes = false;
+                options.MinificationSettings.RemoveTagsWithoutContent = false;
+                options.MinificationSettings.RemoveHttpProtocolFromAttributes = true;
+                options.MinificationSettings.RemoveHttpsProtocolFromAttributes = false;
+                options.MinificationSettings.RemoveHtmlComments = true;
+                options.MinificationSettings.RemoveHtmlCommentsFromScriptsAndStyles = true;
+            }).AddHttpCompression(options =>
+            {
+                options.CompressorFactories =
+                [
+                    new BuiltInBrotliCompressorFactory(new BuiltInBrotliCompressionSettings{Level = CompressionLevel.SmallestSize}),
+                    new DeflateCompressorFactory(new DeflateCompressionSettings{Level = CompressionLevel.Fastest}),
+                    new GZipCompressorFactory(new GZipCompressionSettings{Level = CompressionLevel.Fastest})
+                ];
+            });
 
             // ProblemDetails for JSON requests, and the one place where unhandled exceptions are logged (see GlobalExceptionHandler)
             services.AddProblemDetails();
