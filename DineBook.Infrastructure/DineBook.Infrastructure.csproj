@@ -11,12 +11,12 @@
 
   <ItemGroup>
 		<!-- SQL Server / Azure SQL -->
-		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
 
   </ItemGroup>
 
   <ItemGroup>
-	  <PackageReference Include="FluentResults" Version="3.16.0" />
+	  <PackageReference Include="FluentResults" Version="4.0.0" />
 	  <PackageReference Include="SixLabors.ImageSharp" Version="3.1.10" />
 	  <ProjectReference Include="..\DineBook.Domain\DineBook.Domain.csproj" />
   </ItemGroup>

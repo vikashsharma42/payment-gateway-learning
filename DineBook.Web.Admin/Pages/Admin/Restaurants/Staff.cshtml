@@ -1,5 +1,5 @@
 @page "{id:long}"
-@model DineBook.Web.Pages.Admin.Restaurants.StaffModel;
+@model StaffModel;
 @{
     // Staff and managers of one restaurant on the Metronic admin layout. The list and the edit are AJAX calls.
     Layout = "_ApplicationLayout";
@@ -177,17 +177,21 @@
                     { data: 'phone', render: function (data) { return esc(data); } },
                     { data: 'role', render: function (data) { return esc(data); } },
                     { data: 'location', render: function (data) { return esc(data); } },
-                    { data: 'isActive', render: function (data) {
-                        return data
-                            ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Active</span>'
-                            : '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Inactive</span>';
-                    } },
-                    { data: 'id', orderable: false, className: 'text-right', render: function (data, type, row) {
-                        return '<button type="button" class="btn btn-sm btn-outline-primary js-edit-staff"'
-                            + ' data-id="' + esc(data) + '" data-first="' + esc(row.firstName) + '" data-last="' + esc(row.lastName) + '"'
-                            + ' data-role="' + esc(row.role) + '" data-location="' + esc(row.locationId) + '"'
-                            + ' aria-label="Edit ' + esc(row.email) + '">Edit</button>';
-                    } }
+                    {
+                        data: 'isActive', render: function (data) {
+                            return data
+                                ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Active</span>'
+                                : '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Inactive</span>';
+                        }
+                    },
+                    {
+                        data: 'id', orderable: false, className: 'text-right', render: function (data, type, row) {
+                            return '<button type="button" class="btn btn-sm btn-outline-primary js-edit-staff"'
+                                + ' data-id="' + esc(data) + '" data-first="' + esc(row.firstName) + '" data-last="' + esc(row.lastName) + '"'
+                                + ' data-role="' + esc(row.role) + '" data-location="' + esc(row.locationId) + '"'
+                                + ' aria-label="Edit ' + esc(row.email) + '">Edit</button>';
+                        }
+                    }
                 ],
                 paging: false,
                 searching: false,

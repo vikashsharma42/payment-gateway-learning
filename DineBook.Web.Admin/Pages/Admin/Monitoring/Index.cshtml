@@ -1,5 +1,5 @@
 @page
-@model DineBook.Web.Pages.Admin.Monitoring.IndexModel
+@model IndexModel
 @{
     // Security page on the Metronic admin layout. Both tables are DataTables, loaded from RiskData and EventsData.
     Layout = "_ApplicationLayout";
@@ -105,6 +105,7 @@
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @ts-nocheck: the editor's TypeScript check does not know the page globals.
         // jQuery, DataTables, toastr and SweetAlert2 are loaded by _ApplicationLayout.
         $(function () {
             var root = $('#admin-security-page');
@@ -151,14 +152,18 @@
                 },
                 columns: [
                     { data: 'ipAddress', render: function (data) { return '<code class="font-weight-bold">' + esc(data) + '</code>'; } },
-                    { data: 'score', render: function (data, type, row) {
-                        return esc(data) + '<div class="progress progress-xs mt-2"><div class="progress-bar bg-danger" role="progressbar" style="width: ' + row.riskPercent + '%" aria-hidden="true"></div></div>';
-                    } },
+                    {
+                        data: 'score', render: function (data, type, row) {
+                            return esc(data) + '<div class="progress progress-xs mt-2"><div class="progress-bar bg-danger" role="progressbar" style="width: ' + row.riskPercent + '%" aria-hidden="true"></div></div>';
+                        }
+                    },
                     { data: 'lastSeen', className: 'text-nowrap', render: function (data) { return esc(formatTime(data, false)); } },
                     { data: 'level', render: function (data) { return levelBadge(data); } },
-                    { data: 'ipAddress', orderable: false, className: 'text-right', render: function (data) {
-                        return '<button type="button" class="btn btn-sm btn-outline-secondary js-unblock" data-ip="' + esc(data) + '">Unblock</button>';
-                    } }
+                    {
+                        data: 'ipAddress', orderable: false, className: 'text-right', render: function (data) {
+                            return '<button type="button" class="btn btn-sm btn-outline-secondary js-unblock" data-ip="' + esc(data) + '">Unblock</button>';
+                        }
+                    }
                 ],
                 paging: false,
                 searching: false,
@@ -186,13 +191,17 @@
                     { data: 'kind', render: function (data) { return esc(kindLabels[data] || data); } },
                     { data: 'ipAddress', render: function (data) { return '<code class="font-weight-bold">' + esc(data) + '</code>'; } },
                     { data: 'path', render: function (data, type, row) { return '<code class="font-weight-bold">' + esc(row.method) + ' ' + esc(data) + '</code>'; } },
-                    { data: 'subject', orderable: false, className: 'small', render: function (data, type, row) {
-                        return esc(data) + (row.detail ? ' · ' + esc(row.detail) : '');
-                    } },
-                    { data: 'blocked', orderable: false, render: function (data, type, row) {
-                        return (data ? '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Blocked</span>' : '<span class="label label-lg font-weight-bolder label-inline label-light-primary">Logged</span>')
-                            + ' <span class="text-muted small">' + esc(row.points) + ' pts</span>';
-                    } }
+                    {
+                        data: 'subject', orderable: false, className: 'small', render: function (data, type, row) {
+                            return esc(data) + (row.detail ? ' · ' + esc(row.detail) : '');
+                        }
+                    },
+                    {
+                        data: 'blocked', orderable: false, render: function (data, type, row) {
+                            return (data ? '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Blocked</span>' : '<span class="label label-lg font-weight-bolder label-inline label-light-primary">Logged</span>')
+                                + ' <span class="text-muted small">' + esc(row.points) + ' pts</span>';
+                        }
+                    }
                 ]
             });
 

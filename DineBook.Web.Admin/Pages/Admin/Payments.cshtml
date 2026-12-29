@@ -1,5 +1,5 @@
 @page
-@model DineBook.Web.Pages.Admin.PaymentsModel
+@model PaymentsModel
 @{
     // Payments and refunds on the Metronic admin layout. The table and the recent list load by AJAX (PaymentsData, RecentData).
     // Refund is a POST by AJAX after a SweetAlert confirm, so no modal and no custom JS file.
@@ -168,8 +168,8 @@
             function statusBadge(status) {
                 var cls = status === 'Paid' ? 'label-light-success'
                     : status === 'Failed' ? 'label-light-danger'
-                    : (status === 'Pending' || status === 'RefundPending') ? 'label-light-warning'
-                    : 'label-light-primary';
+                        : (status === 'Pending' || status === 'RefundPending') ? 'label-light-warning'
+                            : 'label-light-primary';
                 return '<span class="label label-lg font-weight-bolder label-inline ' + cls + '">' + esc(status) + '</span>';
             }
 
@@ -243,15 +243,19 @@
                     { data: 'orderNo', render: function (data) { return '<code class="font-weight-bold">' + esc(data || 'Deposit') + '</code>'; } },
                     { data: 'customerEmail', className: 'small', render: function (data) { return esc(data || '—'); } },
                     { data: 'amount', className: 'text-right text-nowrap', render: function (data) { return esc(data); } },
-                    { data: 'status', render: function (data, type, row) {
-                        return statusBadge(data) + (row.refundId ? ' <span class="text-muted small ml-1">Refund ' + esc(row.refundId) + '</span>' : '');
-                    } },
-                    { data: 'gatewayOrderId', orderable: false, className: 'text-right', render: function (data, type, row) {
-                        if (!row.canRefund) { return ''; }
-                        var label = row.refundId ? 'Retry refund' : 'Refund';
-                        return '<button type="button" class="btn btn-sm btn-outline-danger js-refund" data-order="' + esc(data)
-                            + '" data-amount="' + esc(row.amount) + '">' + label + '</button>';
-                    } }
+                    {
+                        data: 'status', render: function (data, type, row) {
+                            return statusBadge(data) + (row.refundId ? ' <span class="text-muted small ml-1">Refund ' + esc(row.refundId) + '</span>' : '');
+                        }
+                    },
+                    {
+                        data: 'gatewayOrderId', orderable: false, className: 'text-right', render: function (data, type, row) {
+                            if (!row.canRefund) { return ''; }
+                            var label = row.refundId ? 'Retry refund' : 'Refund';
+                            return '<button type="button" class="btn btn-sm btn-outline-danger js-refund" data-order="' + esc(data)
+                                + '" data-amount="' + esc(row.amount) + '">' + label + '</button>';
+                        }
+                    }
                 ]
             });
 

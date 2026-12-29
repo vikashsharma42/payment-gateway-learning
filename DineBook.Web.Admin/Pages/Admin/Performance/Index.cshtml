@@ -1,5 +1,5 @@
 @page
-@model DineBook.Web.Pages.Admin.Performance.IndexModel
+@model IndexModel
 @{
     // Real user monitoring on the Metronic admin layout. The overview cards load with the page; each list loads by AJAX (ListData).
     Layout = "_ApplicationLayout";
@@ -52,60 +52,76 @@
 
     <div class="row">
         <div class="col-md-6 col-xl-3 mb-5">
-            <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Largest Contentful Paint</span><span class="badge @lcp.Css">@lcp.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Lcp)</div>
-                <div class="text-muted small mt-2">LCP, average. Time until the main content is shown.</div>
-            </div></div>
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Largest Contentful Paint</span><span class="badge @lcp.Css">@lcp.Label</span></div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Lcp)</div>
+                    <div class="text-muted small mt-2">LCP, average. Time until the main content is shown.</div>
+                </div>
+            </div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
-            <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Interaction to Next Paint</span><span class="badge @inp.Css">@inp.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Inp)</div>
-                <div class="text-muted small mt-2">INP, average. Delay after a click or tap.</div>
-            </div></div>
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Interaction to Next Paint</span><span class="badge @inp.Css">@inp.Label</span></div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Inp)</div>
+                    <div class="text-muted small mt-2">INP, average. Delay after a click or tap.</div>
+                </div>
+            </div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
-            <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Cumulative Layout Shift</span><span class="badge @cls.Css">@cls.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Score(pages.Cls)</div>
-                <div class="text-muted small mt-2">CLS, average. Movement while the page loads (score).</div>
-            </div></div>
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Cumulative Layout Shift</span><span class="badge @cls.Css">@cls.Label</span></div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Score(pages.Cls)</div>
+                    <div class="text-muted small mt-2">CLS, average. Movement while the page loads (score).</div>
+                </div>
+            </div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
-            <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">First Contentful Paint</span><span class="badge @fcp.Css">@fcp.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Fcp)</div>
-                <div class="text-muted small mt-2">FCP, average. First paint of any content.</div>
-            </div></div>
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">First Contentful Paint</span><span class="badge @fcp.Css">@fcp.Label</span></div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Fcp)</div>
+                    <div class="text-muted small mt-2">FCP, average. First paint of any content.</div>
+                </div>
+            </div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
-            <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Time to first byte</span><span class="badge @ttfb.Css">@ttfb.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Ttfb)</div>
-                <div class="text-muted small mt-2">TTFB, average. Server response time.</div>
-            </div></div>
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Time to first byte</span><span class="badge @ttfb.Css">@ttfb.Label</span></div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Ttfb)</div>
+                    <div class="text-muted small mt-2">TTFB, average. Server response time.</div>
+                </div>
+            </div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
-            <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="text-muted font-weight-bold mb-2">Page views measured</div>
-                <div class="font-size-h3 font-weight-bolder">@pages.Views</div>
-                <div class="text-muted small mt-2">In the selected range.</div>
-            </div></div>
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="text-muted font-weight-bold mb-2">Page views measured</div>
+                    <div class="font-size-h3 font-weight-bolder">@pages.Views</div>
+                    <div class="text-muted small mt-2">In the selected range.</div>
+                </div>
+            </div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
-            <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="text-muted font-weight-bold mb-2">API calls, average</div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(Model.Overview.Api.AverageMs)</div>
-                <div class="text-muted small mt-2">@Model.Overview.Api.Calls calls measured.</div>
-            </div></div>
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="text-muted font-weight-bold mb-2">API calls, average</div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Ms(Model.Overview.Api.AverageMs)</div>
+                    <div class="text-muted small mt-2">@Model.Overview.Api.Calls calls measured.</div>
+                </div>
+            </div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
-            <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="text-muted font-weight-bold mb-2">API failure rate</div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Rate(Model.Overview.Api.Calls, Model.Overview.Api.Failures)</div>
-                <div class="text-muted small mt-2">No response, or status 400 and above. @Model.Overview.ClientErrors script errors.</div>
-            </div></div>
+            <div class="card card-custom card-stretch">
+                <div class="card-body">
+                    <div class="text-muted font-weight-bold mb-2">API failure rate</div>
+                    <div class="font-size-h3 font-weight-bolder">@Model.Rate(Model.Overview.Api.Calls, Model.Overview.Api.Failures)</div>
+                    <div class="text-muted small mt-2">No response, or status 400 and above. @Model.Overview.ClientErrors script errors.</div>
+                </div>
+            </div>
         </div>
     </div>
 

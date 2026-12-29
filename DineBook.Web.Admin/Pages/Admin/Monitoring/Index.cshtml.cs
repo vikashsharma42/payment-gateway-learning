@@ -8,7 +8,6 @@ using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,19 +16,13 @@ namespace DineBook.Web.Admin.Pages.Admin.Monitoring
 {
     // Security log, risky addresses and 24-hour counts. The /Admin folder rule limits this page to administrators.
     // Both tables load by AJAX (RiskData and EventsData); Unblock is an AJAX POST that answers with JSON.
-    public class IndexModel : AppPageModel
+    public class IndexModel(ISecurityService security, ApplicationDbContext db) : AppPageModel
     {
         // One row of the risky addresses table
-        public sealed record RiskRow(string IpAddress, int Score, DateTimeOffset LastSeen, string Level, double RiskPercent);
+        private sealed record RiskRow(string IpAddress, int Score, DateTimeOffset LastSeen, string Level, double RiskPercent);
 
-        private readonly ISecurityService _security;
-        private readonly ApplicationDbContext _db;
-
-        public IndexModel(ISecurityService security, ApplicationDbContext db)
-        {
-            _security = security;
-            _db = db;
-        }
+        private readonly ISecurityService _security = security;
+        private readonly ApplicationDbContext _db = db;
 
         public SecuritySummary Summary { get; private set; } = new(0, 0);
 
