@@ -47,7 +47,7 @@
 
     function tablesEditSuccess(data, status, xhr) {
         toastr.success("The table has been saved.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger('table.edited');
     }
 

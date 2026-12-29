@@ -9,6 +9,13 @@
 - **Note:** the SDK is set to the `preview` quality. Change `dotnet-quality` to `ga` once the .NET 11 SDK is generally available.
 - **Schema:** none.
 
+## Staff tables popups on the shared host (2026-12-29)
+
+- **Built:** No. Markup and script only. **Tested:** No.
+- **Changed:** `Staff/Tables/Index.cshtml` uses `data-popup-url` on its Add and Edit links, and no longer has its own `#CommonModal` host or `a.showModal` handler. `Staff/Tables/Add.cshtml` and `Edit.cshtml` close through `Popup.close()`. The popup pages (Razor pages with `Layout = null`, the same backend as Phoenix) are unchanged.
+- **Open:** the other 24 `showModal` links and their pages still use the old host. They convert the same way.
+- **Schema:** none.
+
 ## Icon class matches Phoenix (2026-12-29)
 
 - **Built:** No. Markup only. **Tested:** No.

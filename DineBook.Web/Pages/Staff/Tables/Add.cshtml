@@ -56,7 +56,7 @@
 
     function tablesAddSuccess(data, status, xhr) {
         toastr.success("The table has been added.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger('table.added');
     }
 
