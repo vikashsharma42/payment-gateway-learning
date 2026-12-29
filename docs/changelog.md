@@ -9,6 +9,14 @@
 - **Note:** the SDK is set to the `preview` quality. Change `dotnet-quality` to `ga` once the .NET 11 SDK is generally available.
 - **Schema:** none.
 
+## Shared popup host, as in Phoenix (2026-12-29)
+
+- **Built:** partly, see the CI run. **Tested:** No.
+- **Added:** `DineBook.Web/wwwroot/scripts/popup.js`. `Popup.open(url)` loads a server-rendered popup partial into the shared host and shows it. `Popup.close()` hides it. A link with `data-popup-url` opens its popup on click.
+- **Changed:** `_ApplicationLayout.cshtml` adds one empty `#ShowModal` host and a `#popup-nonce` element to every page, and loads `popup.js` after the validation scripts.
+- **Not changed yet:** the pages that keep their own popup markup (33 pages, for example `Admin/Restaurants/Staff`, 14 popups) still work as before. They move to the shared host one page at a time.
+- **Schema:** none.
+
 ## Customer payments page: breakdown as markup (2026-12-29)
 
 - **Built:** partly, see the CI run. **Tested:** No.
