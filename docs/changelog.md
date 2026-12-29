@@ -9,6 +9,15 @@
 - **Note:** the SDK is set to the `preview` quality. Change `dotnet-quality` to `ga` once the .NET 11 SDK is generally available.
 - **Schema:** none.
 
+## Build fixes from the GitHub CI run (2026-12-29)
+
+- **Built:** partly. The `Application` project now compiles on the CI runner. Each run is listed in the Actions tab of `metronic-split`.
+- **Changed:**
+  - `IWebAuthenticationService.LoginAsync` and its implementation: removed nullable annotations (the project has nullable off, CS8632), added the `allowedRoles` and `wrongRoleMessage` parameters, and moved `CancellationToken` last (CA1068). Callers in the admin, staff, customer and registration pages updated.
+  - `DineBook.Web.Shared/Pages/Shared/_Quick-User.cshtml`: replaced the Phoenix claim constants (`Constants.*ClaimType`, which DineBook does not define) with `CurrentUser.DisplayName` and the standard email claim. The profile, password and mobile lines are removed.
+- **Open:** the Quick-User links to `/Admin/Settings/PersonalInformation` and `/Admin/Settings/ChangePassword` point to pages that do not exist in DineBook.
+- **Schema:** none.
+
 ## Admin login checks the Admin role before sign-in (2026-12-29)
 
 - **Built:** CI run on GitHub, see Actions. **Tested:** No.
