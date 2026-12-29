@@ -59,9 +59,9 @@ namespace DineBook.Web.Pages.Admin.Restaurants.Categories
                 .Where(c => c.Location.RestaurantId == id && c.LocationId == locationId)
                 .Select(c => new { id = c.Id, name = c.Name, active = c.Status == Status.Active });
 
-            int totalRecords = await query.CountAsync(ct);
+            var totalRecords = await query.CountAsync(ct);
             query = query.ApplySorting(request).ApplySearch(request, "name");
-            int totalRecordsFiltered = await query.CountAsync(ct);
+            var totalRecordsFiltered = await query.CountAsync(ct);
             System.Collections.Generic.List<object> pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
 
             return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);

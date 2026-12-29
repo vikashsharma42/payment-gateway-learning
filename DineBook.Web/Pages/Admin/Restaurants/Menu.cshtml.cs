@@ -149,8 +149,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     dishName = window.MenuItem.Name,
                     day = (int)window.Day,
                     dayName = window.Day.ToString(),
-                    startTime = window.StartTime.ToString("HH:mm"),
-                    endTime = window.EndTime.ToString("HH:mm")
+                    startTime = window.StartTime,
+                    endTime = window.EndTime
                 }).ToArray()
             };
 
