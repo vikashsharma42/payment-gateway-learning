@@ -1,0 +1,231 @@
+@page
+@model DineBook.Web.Pages.Admin.Monitoring.IndexModel
+@{
+    // Security page on the Metronic admin layout. Both tables are DataTables, loaded from RiskData and EventsData.
+    Layout = "_ApplicationLayout";
+    ViewData["Title"] = "Admin · Security";
+}
+
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Security</h1>
+            <span class="text-muted">Manage security and access. An address at Critical risk is refused for up to an hour.</span>
+        </div>
+    </div>
+</div>
+
+<div id="admin-security-page"
+     data-risk-url="@Url.Page("/Admin/Monitoring/Index", "RiskData")"
+     data-events-url="@Url.Page("/Admin/Monitoring/Index", "EventsData")"
+     data-unblock-url="@Url.Page("/Admin/Monitoring/Index", "Unblock")">
+    <div hidden>@Html.AntiForgeryToken()</div>
+
+    <div class="row">
+        <div class="col-md-6 col-xl-4 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("shield", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.Summary.EventsLast24Hours</div>
+                        <div class="text-muted">Events, last 24 hours</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("lock", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.Summary.BlockedLast24Hours</div>
+                        <div class="text-muted">Blocked, last 24 hours</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("users", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.RiskCount</div>
+                        <div class="text-muted">Risky addresses, last hour</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-custom mb-5" id="risky" aria-labelledby="risky-heading">
+        <div class="card-header">
+            <div class="card-title">
+                <h2 id="risky-heading" class="card-label h5 mb-0">Risky addresses (last hour)</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            <table id="riskTable" class="table table-head-custom table-vertical-center table-hover">
+                <thead>
+                    <tr>
+                        <th>Address</th>
+                        <th>Score</th>
+                        <th>Last seen</th>
+                        <th>Risk</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    <div class="card card-custom" id="events" aria-labelledby="events-heading">
+        <div class="card-header">
+            <div class="card-title">
+                <h2 id="events-heading" class="card-label h5 mb-0">Recent events</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="eventsTable" class="table table-head-custom table-vertical-center table-hover">
+                    <thead>
+                        <tr>
+                            <th>When</th>
+                            <th>Event</th>
+                            <th>Address</th>
+                            <th>Path</th>
+                            <th>Detail</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery, DataTables, toastr and SweetAlert2 are loaded by _ApplicationLayout.
+        $(function () {
+            var root = $('#admin-security-page');
+            if (!root.length) { return; }
+
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var pad = function (n) { return ('0' + n).slice(-2); };
+
+            // Event kinds, as the page has always shown them
+            var kindLabels = {
+                LoginFailed: 'Failed sign-in',
+                LoginLocked: 'Locked after failed sign-ins',
+                SqlInjectionSuspected: 'Suspicious database input',
+                XssSuspected: 'Suspicious script input',
+                ScannerDetected: 'Scanning tool detected',
+                HoneypotProbe: 'Trap page visited',
+                AutomatedClient: 'Automated client',
+                CsrfRejected: 'Rejected form submission',
+                RiskRestricted: 'Address restricted',
+                AddressUnblocked: 'Address unblocked'
+            };
+
+            // "27 Dec 18:21" and "27 Dec 18:21:05", in the viewer's local time
+            function formatTime(value, withSeconds) {
+                var d = new Date(value);
+                if (isNaN(d.getTime())) { return ''; }
+                var text = pad(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+                return withSeconds ? text + ':' + pad(d.getSeconds()) : text;
+            }
+
+            function levelBadge(level) {
+                var cls = level === 'Critical' ? 'label-light-danger' : (level === 'High' ? 'label-light-warning' : 'label-light-success');
+                return '<span class="label label-lg font-weight-bolder label-inline ' + cls + '">' + esc(level) + '</span>';
+            }
+
+            var riskTable = $('#riskTable').DataTable({
+                ajax: {
+                    url: root.data('risk-url'),
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token() },
+                    dataSrc: 'data'
+                },
+                columns: [
+                    { data: 'ipAddress', render: function (data) { return '<code class="font-weight-bold">' + esc(data) + '</code>'; } },
+                    { data: 'score', render: function (data, type, row) {
+                        return esc(data) + '<div class="progress progress-xs mt-2"><div class="progress-bar bg-danger" role="progressbar" style="width: ' + row.riskPercent + '%" aria-hidden="true"></div></div>';
+                    } },
+                    { data: 'lastSeen', className: 'text-nowrap', render: function (data) { return esc(formatTime(data, false)); } },
+                    { data: 'level', render: function (data) { return levelBadge(data); } },
+                    { data: 'ipAddress', orderable: false, className: 'text-right', render: function (data) {
+                        return '<button type="button" class="btn btn-sm btn-outline-secondary js-unblock" data-ip="' + esc(data) + '">Unblock</button>';
+                    } }
+                ],
+                paging: false,
+                searching: false,
+                info: false,
+                ordering: false,
+                language: { emptyTable: 'No risky addresses in the last hour.' }
+            });
+
+            var eventsTable = $('#eventsTable').DataTable({
+                ajax: {
+                    url: root.data('events-url'),
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token() }
+                },
+                serverSide: true,
+                order: [[0, 'desc']],
+                pageLength: 25,
+                language: {
+                    searchPlaceholder: 'Search',
+                    emptyTable: 'No security events have been detected yet.'
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columns: [
+                    { data: 'occurredAt', className: 'text-nowrap', render: function (data) { return esc(formatTime(data, true)); } },
+                    { data: 'kind', render: function (data) { return esc(kindLabels[data] || data); } },
+                    { data: 'ipAddress', render: function (data) { return '<code class="font-weight-bold">' + esc(data) + '</code>'; } },
+                    { data: 'path', render: function (data, type, row) { return '<code class="font-weight-bold">' + esc(row.method) + ' ' + esc(data) + '</code>'; } },
+                    { data: 'subject', orderable: false, className: 'small', render: function (data, type, row) {
+                        return esc(data) + (row.detail ? ' · ' + esc(row.detail) : '');
+                    } },
+                    { data: 'blocked', orderable: false, render: function (data, type, row) {
+                        return (data ? '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Blocked</span>' : '<span class="label label-lg font-weight-bolder label-inline label-light-primary">Logged</span>')
+                            + ' <span class="text-muted small">' + esc(row.points) + ' pts</span>';
+                    } }
+                ]
+            });
+
+            $('#kt_subheader_search_input').on('keyup', function () { eventsTable.search($(this).val()).draw(); });
+
+            // Unblock: confirm first, then post the address and refresh both tables
+            $(document).off('.adminSecurity');
+            $(document).on('click.adminSecurity', '#admin-security-page .js-unblock', function () {
+                var ip = $(this).data('ip');
+                Swal.fire({
+                    title: 'Unblock ' + ip + '?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Unblock',
+                    cancelButtonText: 'Cancel'
+                }).then(function (result) {
+                    if (!result.isConfirmed) { return; }
+                    $.ajax({
+                        url: root.data('unblock-url'),
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token() },
+                        data: { ipAddress: ip, __RequestVerificationToken: token() },
+                        dataType: 'json'
+                    }).done(function (data) {
+                        toastr.success(data.message);
+                        riskTable.ajax.reload(null, false);
+                        eventsTable.ajax.reload(null, false);
+                    }).fail(function (xhr) {
+                        var message = (xhr.responseJSON && xhr.responseJSON.message) || 'The address could not be unblocked.';
+                        toastr.error(message);
+                    });
+                });
+            });
+        });
+    </script>
+}

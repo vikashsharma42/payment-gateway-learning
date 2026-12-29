@@ -196,7 +196,7 @@ $dishes = @($dishMatches | ForEach-Object {
 Write-Host "Found $($restaurantNames.Count) restaurant(s) and $($dishes.Count) distinct dish photo name(s) in the seed data."
 
 # ---------- Build the target list ----------
-$imgRoot = Join-Path $ProjectRoot 'DineBook.Web\wwwroot\img'
+$imgRoot = Join-Path $ProjectRoot 'DineBook.Web.Admin\wwwroot\img'
 $targets = New-Object System.Collections.Generic.List[object]
 
 foreach ($name in $restaurantNames) {
@@ -233,7 +233,7 @@ $today = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
 foreach ($t in $targets) {
     $dest = Join-Path $imgRoot $t.RelPath
     $rec = [ordered]@{
-        Kind = $t.Kind; Target = $t.Label; File = "DineBook.Web\wwwroot\$($t.RelPath)"; Query = $t.Query
+        Kind = $t.Kind; Target = $t.Label; File = "DineBook.Web.Admin\wwwroot\$($t.RelPath)"; Query = $t.Query
         Status = ''; PhotoId = ''; PhotoPage = ''; Photographer = ''; PhotographerUrl = ''
         License = 'Pexels License'; LicenseUrl = $PexelsLicenseUrl; DownloadDate = ''; Message = ''
     }

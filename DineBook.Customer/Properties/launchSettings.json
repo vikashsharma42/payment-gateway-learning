@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "DineBook.Web": {
+    "DineBook.Web.Admin": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,

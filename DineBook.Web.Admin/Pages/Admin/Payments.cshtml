@@ -1,0 +1,294 @@
+@page
+@model DineBook.Web.Pages.Admin.PaymentsModel
+@{
+    // Payments and refunds on the Metronic admin layout. The table and the recent list load by AJAX (PaymentsData, RecentData).
+    // Refund is a POST by AJAX after a SweetAlert confirm, so no modal and no custom JS file.
+    Layout = "_ApplicationLayout";
+    ViewData["Title"] = "Admin · Payments";
+
+    // Paid money per day for the last 7 days across ALL payments (days with no payments show 0)
+    var revenue = Model.Revenue;
+    var hasRevenue = revenue.Any(r => r.Amount > 0m);
+    var revenueChart = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        labels = revenue.Select(r => r.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
+        values = revenue.Select(r => r.Amount).ToArray()
+    });
+}
+
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Payments</h1>
+            <span class="text-muted">Track and manage payments and refunds.</span>
+        </div>
+    </div>
+</div>
+
+<div id="admin-payments-page"
+     data-table-url="@Url.Page("/Admin/Payments", "PaymentsData")"
+     data-recent-url="@Url.Page("/Admin/Payments", "RecentData")"
+     data-refund-url="@Url.Page("/Admin/Payments", "Refund")"
+     data-revenue="@revenueChart">
+    <div hidden>@Html.AntiForgeryToken()</div>
+
+    <div class="row">
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("card", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@DineBook.Web.Helpers.Money.Inr(Model.PaidTotal)</div>
+                        <div class="text-muted">Received, all payments</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("clock", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.PendingCount</div>
+                        <div class="text-muted">Pending</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("shield", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.FailedCount</div>
+                        <div class="text-muted">Failed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 mb-5">
+            <div class="card card-custom card-stretch">
+                <div class="card-body d-flex align-items-center">
+                    <span class="mr-4" aria-hidden="true">@Icons.Svg("orders", 22)</span>
+                    <div>
+                        <div class="font-size-h3 font-weight-bolder">@Model.RefundedCount</div>
+                        <div class="text-muted">Refunded</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-5">
+            <div class="card card-custom card-stretch" aria-labelledby="pay-trend-heading">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h2 id="pay-trend-heading" class="card-label h5 mb-0">Payment trend</h2>
+                    </div>
+                    <div class="card-toolbar text-muted small">Paid money per day, last 7 days</div>
+                </div>
+                <div class="card-body">
+                    @if (!hasRevenue)
+                    {
+                        <p class="text-muted mb-0">No paid payments in the last 7 days.</p>
+                    }
+                    else
+                    {
+                        <div id="revenueChart" h-300px role="img" aria-label="Paid money per day, last 7 days"></div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-5">
+            <div class="card card-custom card-stretch" aria-labelledby="recent-tx-heading">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h2 id="recent-tx-heading" class="card-label h5 mb-0">Recent transactions</h2>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul id="recentList" class="list-group list-group-flush" aria-live="polite">
+                        <li class="list-group-item px-0 text-muted">Loading…</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-custom" id="payments" aria-labelledby="payments-heading">
+        <div class="card-header">
+            <div class="card-title">
+                <h2 id="payments-heading" class="card-label h5 mb-0">All payments</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="paymentsTable" class="table table-head-custom table-vertical-center table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Restaurant</th>
+                            <th>Order</th>
+                            <th>Customer email</th>
+                            <th class="text-right">Amount</th>
+                            <th>Status</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/scripts/amCharts/index.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/xy.js" asp-append-version="true"></script>
+    <script src="/scripts/amCharts/animated.js" asp-append-version="true"></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery, DataTables, toastr and SweetAlert2 are loaded by _ApplicationLayout.
+        $(function () {
+            var root = $('#admin-payments-page');
+            if (!root.length) { return; }
+
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var pad = function (n) { return ('0' + n).slice(-2); };
+
+            // "27 Dec 18:21", in the viewer's local time
+            function formatTime(value) {
+                var d = new Date(value);
+                if (isNaN(d.getTime())) { return ''; }
+                return pad(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+            }
+
+            // Status badge. A paid payment is green, a failed one red, a pending or refund-pending one amber.
+            function statusBadge(status) {
+                var cls = status === 'Paid' ? 'label-light-success'
+                    : status === 'Failed' ? 'label-light-danger'
+                    : (status === 'Pending' || status === 'RefundPending') ? 'label-light-warning'
+                    : 'label-light-primary';
+                return '<span class="label label-lg font-weight-bolder label-inline ' + cls + '">' + esc(status) + '</span>';
+            }
+
+            // Trend chart: paid money per day, same amCharts setup as the other admin charts
+            var chartData = root.data('revenue');
+            var chartEl = document.getElementById('revenueChart');
+            if (chartEl && window.am5 && chartData) {
+                var chartRoot = am5.Root.new(chartEl);
+                chartRoot.setThemes([am5themes_Animated.new(chartRoot)]);
+                var chart = chartRoot.container.children.push(am5xy.XYChart.new(chartRoot, { panX: false, panY: false, wheelX: 'none', wheelY: 'none' }));
+                var xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(chartRoot, {
+                    categoryField: 'label',
+                    renderer: am5xy.AxisRendererX.new(chartRoot, { minGridDistance: 30 })
+                }));
+                var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(chartRoot, {
+                    renderer: am5xy.AxisRendererY.new(chartRoot, {})
+                }));
+                var series = chart.series.push(am5xy.ColumnSeries.new(chartRoot, {
+                    name: 'Paid',
+                    xAxis: xAxis,
+                    yAxis: yAxis,
+                    valueYField: 'value',
+                    categoryXField: 'label',
+                    fill: am5.color('#cf3f1d'),
+                    stroke: am5.color('#cf3f1d')
+                }));
+                var rows = chartData.labels.map(function (label, i) { return { label: label, value: chartData.values[i] }; });
+                xAxis.data.setAll(rows);
+                series.data.setAll(rows);
+            }
+
+            // Recent transactions: the five newest payments
+            function loadRecent() {
+                $.ajax({
+                    url: root.data('recent-url'),
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': token() },
+                    dataType: 'json'
+                }).done(function (res) {
+                    var items = res.data || [];
+                    if (!items.length) {
+                        $('#recentList').html('<li class="list-group-item px-0 text-muted">No payments have been received yet.</li>');
+                        return;
+                    }
+                    $('#recentList').html(items.map(function (row) {
+                        return '<li class="list-group-item px-0 d-flex align-items-center justify-content-between">'
+                            + '<div><div class="font-weight-bold">' + esc(row.title) + '</div>'
+                            + '<div class="text-muted small">' + esc(row.detail) + '</div></div>'
+                            + statusBadge(row.status) + '</li>';
+                    }).join(''));
+                });
+            }
+
+            var table = $('#paymentsTable').DataTable({
+                ajax: {
+                    url: root.data('table-url'),
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token() }
+                },
+                serverSide: true,
+                order: [[0, 'desc']],
+                pageLength: 20,
+                language: {
+                    searchPlaceholder: 'Search',
+                    emptyTable: 'No payments have been received yet.'
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columns: [
+                    { data: 'createdDateTime', className: 'text-nowrap', render: function (data) { return esc(formatTime(data)); } },
+                    { data: 'restaurantName', render: function (data) { return esc(data); } },
+                    { data: 'orderNo', render: function (data) { return '<code class="font-weight-bold">' + esc(data || 'Deposit') + '</code>'; } },
+                    { data: 'customerEmail', className: 'small', render: function (data) { return esc(data || '—'); } },
+                    { data: 'amount', className: 'text-right text-nowrap', render: function (data) { return esc(data); } },
+                    { data: 'status', render: function (data, type, row) {
+                        return statusBadge(data) + (row.refundId ? ' <span class="text-muted small ml-1">Refund ' + esc(row.refundId) + '</span>' : '');
+                    } },
+                    { data: 'gatewayOrderId', orderable: false, className: 'text-right', render: function (data, type, row) {
+                        if (!row.canRefund) { return ''; }
+                        var label = row.refundId ? 'Retry refund' : 'Refund';
+                        return '<button type="button" class="btn btn-sm btn-outline-danger js-refund" data-order="' + esc(data)
+                            + '" data-amount="' + esc(row.amount) + '">' + label + '</button>';
+                    } }
+                ]
+            });
+
+            loadRecent();
+
+            // Refund: confirm first, post the gateway order id, then refresh the table and the recent list
+            $(document).off('.adminPayments');
+            $(document).on('click.adminPayments', '#admin-payments-page .js-refund', function () {
+                var order = $(this).data('order');
+                var amount = $(this).data('amount');
+                Swal.fire({
+                    title: 'Refund ' + amount + '?',
+                    text: 'The full amount will be returned to the customer through Cashfree. This action cannot be undone. The food order\'s own status is not changed, and refunding a deposit does not cancel the booking.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Refund',
+                    cancelButtonText: 'Keep payment'
+                }).then(function (result) {
+                    if (!result.isConfirmed) { return; }
+                    $.ajax({
+                        url: root.data('refund-url'),
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token() },
+                        data: { gatewayOrderId: order, __RequestVerificationToken: token() },
+                        dataType: 'json'
+                    }).done(function (res) {
+                        var show = toastr[res.type] || toastr.info;
+                        show(res.message);
+                    }).fail(function (xhr) {
+                        var message = (xhr.responseJSON && xhr.responseJSON.message) || 'The refund could not be processed.';
+                        toastr.error(message);
+                    }).always(function () {
+                        table.ajax.reload(null, false);
+                        loadRecent();
+                    });
+                });
+            });
+        });
+    </script>
+}

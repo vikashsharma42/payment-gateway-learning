@@ -7,9 +7,9 @@ converts them to WebP and writes their credits. It runs on your Windows machine.
 
 | Output | Source of the name |
 |---|---|
-| `DineBook.Web\wwwroot\img\restaurant\<slug>.webp` | Restaurant names in `DiningSeeder.cs`, slugged the same way as `RestaurantSlug.FromName` (`spice-route`, `chai-co`) |
-| `DineBook.Web\wwwroot\img\dishes\<photo-seed>.webp` | The `PhotoSeed` of each dish, which is the file name the app already stores in `ImageUrl` |
-| `DineBook.Web\wwwroot\img\auth\signin.webp`, `register.webp`, `admin-login.webp` | Fixed names the CSS already uses |
+| `DineBook.Web.Admin\wwwroot\img\restaurant\<slug>.webp` | Restaurant names in `DiningSeeder.cs`, slugged the same way as `RestaurantSlug.FromName` (`spice-route`, `chai-co`) |
+| `DineBook.Web.Admin\wwwroot\img\dishes\<photo-seed>.webp` | The `PhotoSeed` of each dish, which is the file name the app already stores in `ImageUrl` |
+| `DineBook.Web.Admin\wwwroot\img\auth\signin.webp`, `register.webp`, `admin-login.webp` | Fixed names the CSS already uses |
 | `docs\image-credits.md` | Source URL, photographer, licence and download date (or `image-credits.pexels.md` if the file exists) |
 | `tools\image-sourcing\report.json` | Status of every target, including those not downloaded |
 

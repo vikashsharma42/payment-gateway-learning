@@ -13,7 +13,7 @@ DineBook.slnx
 ├── DineBook.Email/               Brevo sender and Razor email templates
 ├── DineBook.Web.Shared/          Razor class library: shared layouts and partials, Components, ViewComponents, Helpers, Infrastructure, Models, Validation
 ├── DineBook.Customer/            Razor Pages site for customers (restaurant pages, reservations, payments, telemetry). Local ports 5081 / 7081
-└── DineBook.Web/                 Razor Pages site for admins, staff and managers (admin, staff and dashboard pages). Local ports 5082 / 7082
+└── DineBook.Web.Admin/                 Razor Pages site for admins, staff and managers (admin, staff and dashboard pages). Local ports 5082 / 7082
 ```
 
 Project references: Web -> Application, Infrastructure, Common, Web.Shared. Customer -> Application, Infrastructure, Common, Pdf, Web.Shared. Web.Shared -> Application, Infrastructure, Common, Pdf. Application -> Common, Domain, Infrastructure, Payments, Email. Infrastructure -> Domain. Domain -> Common. Payments and Email reference no DineBook project. There is no `DineBook.API` and no `DineBook.Tests` project.
@@ -31,15 +31,15 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 | Use cases | `DineBook.Application/Services` (interfaces in `Services/Interface`) |
 | Domain events (dispatcher, subscriber, handler) | `DineBook.Domain/Events` (event), `DineBook.Application/Events` |
 | Password hashing, claims | `DineBook.Application/Security` |
-| Real user monitoring: browser script | `DineBook.Web/wwwroot/js/rum.js` |
-| Real user monitoring: telemetry endpoint | `DineBook.Web/Pages/Telemetry` |
+| Real user monitoring: browser script | `DineBook.Web.Admin/wwwroot/js/rum.js` |
+| Real user monitoring: telemetry endpoint | `DineBook.Web.Admin/Pages/Telemetry` |
 | Real user monitoring: validation and queries | `DineBook.Application/Services/PerformanceService.cs` |
-| Real user monitoring: performance dashboard | `DineBook.Web/Pages/Admin/Performance` |
-| Real user monitoring: browser test (Node) | `DineBook.Web/tools/test-rum.js` |
+| Real user monitoring: performance dashboard | `DineBook.Web.Admin/Pages/Admin/Performance` |
+| Real user monitoring: browser test (Node) | `DineBook.Web.Admin/tools/test-rum.js` |
 | Errors: global handler, page filter for business rules | `DineBook.Web.Shared/Infrastructure/GlobalExceptionHandler.cs`, `DomainErrorPageFilter.cs` |
-| Vendored front-end libraries | `DineBook.Web/wwwroot/lib/alpine` (Alpine.js 3.14.9 CSP build). |
-| Picture files (WebP): dishes, restaurants, sign-in pictures | `DineBook.Web/wwwroot/img/dishes`, `img/restaurant`, `img/auth` |
-| Picture generator (placeholders, dish list) | `DineBook.Web/tools/make-images.py`, `tools/dish-list.json` |
+| Vendored front-end libraries | `DineBook.Web.Admin/wwwroot/lib/alpine` (Alpine.js 3.14.9 CSP build). |
+| Picture files (WebP): dishes, restaurants, sign-in pictures | `DineBook.Web.Admin/wwwroot/img/dishes`, `img/restaurant`, `img/auth` |
+| Picture generator (placeholders, dish list) | `DineBook.Web.Admin/tools/make-images.py`, `tools/dish-list.json` |
 | Picture path update for existing databases | `DineBook.Infrastructure/Database/DB-Schema/image-update.sql` |
 | Booking (`Dining`) and `Site` settings, validated at startup | `DineBook.Application/Configuration` |
 | DbContext, seeders | `DineBook.Infrastructure/Database` |
@@ -47,15 +47,15 @@ Application services (`Application/Services`): `ReservationService`, `FoodOrderS
 | SQL scripts | `DineBook.Infrastructure/Database/DB-Schema` |
 | Cashfree | `DineBook.Payments/Cashfree`, `Gateway` |
 | Email sender and templates | `DineBook.Email`, `Views/Emails` |
-| Pages and handlers | Customer app: `DineBook.Customer/Pages/{Customer,Restaurants,Reservations,Payments,Telemetry}`, plus `Checkout`, `Logout`, `Error` at the top of `Pages/`. Admin app: `DineBook.Web/Pages/{Admin,Staff}`, plus `Dashboard`, `Logout`, `Error` at the top of `Pages/`. Shared partials are in `DineBook.Web.Shared/Pages/Shared`. The root `/` is a route mapped in `Startup.cs`, not a page. Every page is a `.cshtml` and `.cshtml.cs` pair |
-| Form input classes | `DineBook.Web/Dtos` |
+| Pages and handlers | Customer app: `DineBook.Customer/Pages/{Customer,Restaurants,Reservations,Payments,Telemetry}`, plus `Checkout`, `Logout`, `Error` at the top of `Pages/`. Admin app: `DineBook.Web.Admin/Pages/{Admin,Staff}`, plus `Dashboard`, `Logout`, `Error` at the top of `Pages/`. Shared partials are in `DineBook.Web.Shared/Pages/Shared`. The root `/` is a route mapped in `Startup.cs`, not a page. Every page is a `.cshtml` and `.cshtml.cs` pair |
+| Form input classes | `DineBook.Web.Admin/Dtos` |
 | Middleware, headers, sign-in redirect, cookies, base page, security log cleanup job | `DineBook.Web.Shared/Infrastructure` |
 | View helpers and models | `DineBook.Web.Shared/Helpers`, `Models` |
-| Styles, scripts, images | `DineBook.Web/wwwroot/{js/rum.js,img,fonts}` (follows the reference layout: Metronic theme CSS and JS in `wwwroot/theme`, custom CSS in `wwwroot/styles`, scripts in `wwwroot/scripts` (including `amCharts`), DataTables, intl-tel-input, libphonenumber and jQuery validation in `wwwroot/external`; toastr, Alpine.js and Font Awesome are in `wwwroot/lib`) |
-| Image conversion script | `DineBook.Web/tools/optimize-images.sh` (needs ImageMagick) |
+| Styles, scripts, images | `DineBook.Web.Admin/wwwroot/{js/rum.js,img,fonts}` (follows the reference layout: Metronic theme CSS and JS in `wwwroot/theme`, custom CSS in `wwwroot/styles`, scripts in `wwwroot/scripts` (including `amCharts`), DataTables, intl-tel-input, libphonenumber and jQuery validation in `wwwroot/external`; toastr, Alpine.js and Font Awesome are in `wwwroot/lib`) |
+| Image conversion script | `DineBook.Web.Admin/tools/optimize-images.sh` (needs ImageMagick) |
 | Email models and templates | `DineBook.Email/EmailModels`, `Views/Emails/<Name>/Html.cshtml`, `Views/Shared/_EmailLayout.cshtml` |
-| Startup, pipeline, DI | `DineBook.Customer/Startup.cs` and `Program.cs` (customer app: refund retry, payment reconcile and hold expiry jobs); `DineBook.Web/Startup.cs` and `Program.cs` (admin app: security log cleanup job, admin and staff policies) |
-| Settings | `DineBook.Web/appsettings.json` and `DineBook.Customer/appsettings.json`. Launch ports are in each project's `Properties/launchSettings.json` |
+| Startup, pipeline, DI | `DineBook.Customer/Startup.cs` and `Program.cs` (customer app: refund retry, payment reconcile and hold expiry jobs); `DineBook.Web.Admin/Startup.cs` and `Program.cs` (admin app: security log cleanup job, admin and staff policies) |
+| Settings | `DineBook.Web.Admin/appsettings.json` and `DineBook.Customer/appsettings.json`. Launch ports are in each project's `Properties/launchSettings.json` |
 | Docs | `docs/` |
 
 ## Adding a feature
@@ -66,8 +66,8 @@ Example, a new manager action: rule on the entity in `Domain/Entities`; method o
 
 ## Dashboard pages (added 2026-12-23)
 
-- `DineBook.Web/Pages/Dashboard.cshtml` and `.cshtml.cs`: the one dashboard for staff and managers, at `/{slug}/{locationSlug}`. Role decides the links and the dish count. The page sets `Layout = "_AppLayout"` with `ViewData["Shell"] = "staff"` (the same shell the Staff pages use), loads the amCharts scripts in its own `@section Scripts`, and shows the server toast from `TempData["Toast"]` through the layout's toast host.
-- `DineBook.Web/Pages/Staff/Dashboard.cshtml.cs`: old address helper, now redirects. Its `.cshtml` view is unused (see [changelog.md](changelog.md) for the removal status).
+- `DineBook.Web.Admin/Pages/Dashboard.cshtml` and `.cshtml.cs`: the one dashboard for staff and managers, at `/{slug}/{locationSlug}`. Role decides the links and the dish count. The page sets `Layout = "_AppLayout"` with `ViewData["Shell"] = "staff"` (the same shell the Staff pages use), loads the amCharts scripts in its own `@section Scripts`, and shows the server toast from `TempData["Toast"]` through the layout's toast host.
+- `DineBook.Web.Admin/Pages/Staff/Dashboard.cshtml.cs`: old address helper, now redirects. Its `.cshtml` view is unused (see [changelog.md](changelog.md) for the removal status).
 
 ## Admin layout (added 2026-12-27)
 

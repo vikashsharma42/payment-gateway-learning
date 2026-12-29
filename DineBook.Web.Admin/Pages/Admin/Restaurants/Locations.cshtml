@@ -1,0 +1,131 @@
+@page "{id:long}"
+@model LocationsModel
+@using System.Linq
+@{
+    // Locations of one restaurant on the Metronic admin layout. The list and the open/close toggle are AJAX calls.
+    // Adding a location opens the popup page Locations/Add in the modal below.
+    Layout = "_ApplicationLayout";
+    ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Locations";
+    ViewData["RestaurantId"] = Model.Restaurant.Id;
+    ViewData["ActiveTab"] = "locations";
+    var restaurant = Model.Restaurant;
+}
+
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@restaurant.Name</h1>
+            <span class="text-muted">Every place this restaurant takes bookings or orders from.</span>
+        </div>
+        <div class="d-flex align-items-center">
+            <a class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Admin/Restaurants/Locations/Add", new { id = restaurant.Id })">Add location</a>
+        </div>
+    </div>
+</div>
+
+<partial name="_RestaurantTabs" />
+
+<div id="admin-locations-page"
+     data-table-url="@Url.Page("/Admin/Restaurants/Locations", "LocationsData", new { id = restaurant.Id })"
+     data-toggle-url="@Url.Page("/Admin/Restaurants/Locations", "SetActive", new { id = restaurant.Id })">
+    <div hidden>@Html.AntiForgeryToken()</div>
+
+    <div class="card card-custom mb-5">
+        <div class="card-body">
+            <table id="locationsTable" class="table table-head-custom table-vertical-center table-hover">
+                <thead>
+                    <tr>
+                        <th>Location</th>
+                        <th>Address</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
+<div id="ShowModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
+
+@section Scripts {
+    <link rel="stylesheet" href="/external/intlTelInput/intlTelInput.css" asp-append-version="true" />
+    <script src="/external/intlTelInput/intlTelInput-jquery.min.js" asp-append-version="true"></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery, DataTables, Bootstrap modal and toastr are loaded by the layout.
+        $(function () {
+            var root = $('#admin-locations-page');
+            if (!root.length) { return; }
+
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+
+            // Popup loader: the Add location form is loaded into the modal, and its nonce is set to this page's nonce
+            $(document).on("click", "a.showModal", function () {
+                var url = $(this).data('modal-url');
+                $.get(url, function (data) {
+                    var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
+                    $('#ShowModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
+                    $('#ShowModal').modal('show');
+                });
+            });
+
+            var table = $('#locationsTable').DataTable({
+                ajax: {
+                    url: root.data('table-url'),
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token() },
+                    dataSrc: 'data'
+                },
+                columns: [
+                    { data: 'name', render: function (data) { return esc(data); } },
+                    { data: 'address', render: function (data) { return esc(data); } },
+                    { data: 'contact', render: function (data) { return esc(data); } },
+                    { data: 'isOpen', render: function (data) {
+                        return data
+                            ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Open</span>'
+                            : '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Closed</span>';
+                    } },
+                    { data: 'id', orderable: false, className: 'text-right', render: function (data, type, row) {
+                        var open = row.isOpen;
+                        return '<button type="button" class="btn btn-sm ' + (open ? 'btn-outline-danger' : 'btn-outline-success') + ' js-toggle-location"'
+                            + ' data-id="' + esc(data) + '" data-active="' + (open ? 'false' : 'true') + '"'
+                            + ' aria-label="' + (open ? 'Close ' : 'Open ') + esc(row.name) + '">' + (open ? 'Close' : 'Open') + '</button>';
+                    } }
+                ],
+                paging: false,
+                searching: false,
+                ordering: false,
+                info: false,
+                language: { emptyTable: 'No locations yet. Add the first one above.' }
+            });
+
+            // A location added in the popup: the table reloads
+            $(document).off('location.added').on('location.added', function () {
+                table.ajax.reload(null, false);
+            });
+
+            // Open or close one location, then the table reloads
+            $(document).off('.adminLocations');
+            $(document).on('click.adminLocations', '#admin-locations-page .js-toggle-location', function () {
+                var button = $(this);
+                $.ajax({
+                    url: root.data('toggle-url'),
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': token() },
+                    data: { locationId: button.data('id'), active: button.data('active'), __RequestVerificationToken: token() },
+                    dataType: 'json'
+                }).done(function (res) {
+                    toastr.success(res.message);
+                }).fail(function (xhr) {
+                    var message = (xhr.responseJSON && xhr.responseJSON.message) || 'The location could not be changed.';
+                    toastr.error(message);
+                }).always(function () {
+                    table.ajax.reload(null, false);
+                });
+            });
+        });
+    </script>
+}

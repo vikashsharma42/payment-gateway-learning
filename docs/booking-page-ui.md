@@ -1,7 +1,7 @@
 # Booking page (“Your booking”) — UI notes
 
-Covers the customer booking page: `DineBook.Web/Pages/Reservations/Details.cshtml`,
-styled by `DineBook.Web/wwwroot/css/booking-detail.css`. Read this before changing the page.
+Covers the customer booking page: `DineBook.Web.Admin/Pages/Reservations/Details.cshtml`,
+styled by `DineBook.Web.Admin/wwwroot/css/booking-detail.css`. Read this before changing the page.
 
 ## Layout (top to bottom)
 
@@ -43,7 +43,7 @@ styled by `DineBook.Web/wwwroot/css/booking-detail.css`. Read this before changi
 
 ## Verifying a change
 
-1. Build and run the site (`dotnet run` from `DineBook.Web`). Open a confirmed booking as the owner, and check each state: deposit due, awaiting restaurant, confirmed, changes closed, and food ordering open.
+1. Build and run the site (`dotnet run` from `DineBook.Web.Admin`). Open a confirmed booking as the owner, and check each state: deposit due, awaiting restaurant, confirmed, changes closed, and food ordering open.
 2. Browser checks at three widths (390, 768, 1280 px):
    - No page-level horizontal scroll (`document.documentElement.scrollWidth <= innerWidth`).
    - Cart rows: the stepper and the line total don't overlap.

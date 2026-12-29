@@ -1,0 +1,55 @@
+using DineBook.Domain.Exceptions;
+using DineBook.Application.Services.Interface;
+using DineBook.Common.DataTables.Core;
+using DineBook.Common.DataTables.Implementation;
+using DineBook.Common.Extensions;
+using DineBook.Infrastructure.Database;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Options
+{
+    // Options of each choice (for example Extra cheese), with the extra price. Table: MenuModifierOption.
+    public class IndexModel : ManagerPageModel
+    {
+        private readonly ApplicationDbContext _applicationDbContext;
+
+        public IndexModel(ApplicationDbContext applicationDbContext)
+        {
+            _applicationDbContext = applicationDbContext;
+        }
+
+        public async Task<IActionResult> OnGetAsync(CancellationToken ct)
+        {
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
+            return Page();
+        }
+
+        // Server-side DataTables: the query is built here from the DbContext.
+        public async Task<IActionResult> OnPostIndexDataAsync(IDataTablesRequest request, CancellationToken ct)
+        {
+            if (request == null)
+                throw new DomainException("The list request is missing.");
+
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
+            if (Workspace is null)
+                return new DataTablesJsonResult(new DataTablesResponse(request.Draw, 0, 0, Array.Empty<object>()), true);
+
+            var restaurantId = Workspace.Restaurant.Id;
+            var locationId = Workspace.Current.Id;
+
+            IQueryable<dynamic> query = _applicationDbContext.MenuModifierOptions.AsNoTracking().Where(o => o.MenuModifierGroup.MenuItem.LocationId == locationId && o.MenuModifierGroup.MenuItem.Location.RestaurantId == restaurantId).Select(o => new { id = o.Id, dish = o.MenuModifierGroup.MenuItem.Name, choice = o.MenuModifierGroup.Name, name = o.Name, extra = o.Price.Amount });
+
+            var totalRecords = await query.CountAsync(ct);
+            query = query.ApplySorting(request).ApplySearch(request, "dish,choice,name");
+            var totalRecordsFiltered = await query.CountAsync(ct);
+            var pageRecords = await query.ApplyPaging(request).ToListAsync(ct);
+
+            return new DataTablesJsonResult(new DataTablesResponse(request.Draw, totalRecords, totalRecordsFiltered, pageRecords), true);
+        }
+    }
+}

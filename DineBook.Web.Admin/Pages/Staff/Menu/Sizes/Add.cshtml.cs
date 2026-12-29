@@ -1,0 +1,67 @@
+using Microsoft.EntityFrameworkCore;
+using DineBook.Infrastructure.Database;
+using System.Globalization;
+using DineBook.Application.Services.Interface;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Sizes
+{
+    // Add size popup: a size with its price, for one dish of the signed-in location
+    public class AddModel : ManagerPageModel
+    {
+        private readonly IRestaurantAdminService _admin;
+        private readonly ApplicationDbContext _applicationDbContext;
+
+        public AddModel(ApplicationDbContext applicationDbContext, IRestaurantAdminService admin)
+        {
+            _applicationDbContext = applicationDbContext;
+            _admin = admin;
+        }
+
+        [BindProperty]
+        public InputModel Input { get; set; } = new();
+
+        // The dishes of the location, for the Dish dropdown
+        public SelectList DishOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
+
+        public class InputModel
+        {
+            [Required(ErrorMessage = "Choose a dish.")]
+            public long MenuItemId { get; set; }
+
+            [Required(ErrorMessage = "Enter a size name.")]
+            [StringLength(60, ErrorMessage = "The size can be at most 60 characters.")]
+            public string Name { get; set; }
+
+            [Required(ErrorMessage = "Enter a price.")]
+            public decimal Price { get; set; }
+        }
+
+        public async Task<IActionResult> OnGetAsync(CancellationToken ct)
+        {
+            await LoadWorkspaceAsync(_applicationDbContext, ct);
+            if (Workspace is null)
+                return NotFound();
+
+            DishOptions = new SelectList((await _applicationDbContext.MenuItems.AsNoTracking().Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id).OrderBy(m => m.MenuCategoryId == null).ThenBy(m => m.MenuCategory.Name).ThenBy(m => m.Name).ToListAsync(ct))
+                .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)))
+                .ToList(), "Value", "Text");
+            return Page();
+        }
+
+        public async Task<IActionResult> OnPostAsync(CancellationToken ct)
+        {
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var name = (Input.Name ?? string.Empty).Trim();
+            await MenuChecks.EnsureOnMenuAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, Input.MenuItemId, ct);
+            await _admin.AddVariantAsync(workspace.Restaurant.Id, workspace.Current.Id, Input.MenuItemId, name, Input.Price, ct);
+            return Ok();
+        }
+    }
+}

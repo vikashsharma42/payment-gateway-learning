@@ -1,0 +1,53 @@
+@page "/{slug}/{locationSlug}/staff/menu/categories/edit/{id:long}"
+@model EditModel
+@{
+    Layout = null;
+}
+
+<div class="modal-content">
+    <div class="modal-header">
+        <h5 class="modal-title">Edit category</h5>
+        <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle" data-dismiss="modal" aria-label="Close">
+            <i class="flaticon2-cancel-music icon-xs"></i>
+        </button>
+    </div>
+    <form id="CategoriesEditForm" class="form" method="post" asp-page="/Staff/Menu/Categories/Edit" data-ajax="true"
+          data-ajax-success="menuCategoriesEditSuccess" data-ajax-failure="menuCategoriesEditFailure"
+          data-ajax-begin="menuCategoriesEditBegin" data-ajax-complete="menuCategoriesEditComplete" data-ajax-method="POST"
+          data-success="Category saved." data-event="categories.edited">
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="font-weight-bold" for="Input_Name">Category name</label>
+                <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="50" />
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary font-weight-bolder" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success font-weight-bolder">Save</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function menuCategoriesEditBegin(xhr, options) {
+        $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function menuCategoriesEditComplete(xhr, status) {
+    }
+
+    function menuCategoriesEditSuccess(data, status, xhr) {
+        toastr.success("Category saved.");
+        $('#CommonModal').modal('hide');
+        $(document).trigger("categories.edited");
+    }
+
+    function menuCategoriesEditFailure(xhr, status, error) {
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', xhr.responseJSON ? xhr.responseJSON.title : 'Action failed');
+        $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+    }
+
+    // The popup is inserted after the page has loaded, so ready has already fired: parse the form now.
+    $.validator.unobtrusive.parse("#CategoriesEditForm");
+</script>

@@ -1,0 +1,70 @@
+@page "{id:long}"
+@model DetailsModel
+@{
+    // Read-only restaurant view on the Metronic admin layout. Changes are made on Edit.
+    Layout = "_ApplicationLayout";
+    ViewData["Title"] = $"Admin · {Model.Restaurant.Name}";
+    var restaurant = Model.Restaurant;
+    string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+    var defaultLocation = restaurant.DefaultLocation ?? restaurant.Locations.FirstOrDefault();
+    var addressLine = defaultLocation?.Address is null
+        ? "No address yet"
+        : $"{defaultLocation.Address.Street}, {defaultLocation.Address.City}, {defaultLocation.Address.State}";
+    var cuisines = restaurant.Cuisine.Count == 0 ? "None selected" : string.Join(", ", restaurant.Cuisine);
+    var amenities = restaurant.Amenity.Count == 0 ? "None selected" : string.Join(", ", restaurant.Amenity);
+}
+
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@restaurant.Name</h1>
+            <span class="text-muted">@addressLine</span>
+        </div>
+        <div class="d-flex align-items-center">
+            <a asp-page="/Admin/Restaurants/Index" class="btn btn-light btn-sm mr-2">All restaurants</a>
+            <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@restaurant.Id" class="btn btn-primary btn-sm font-weight-bolder">Edit</a>
+        </div>
+    </div>
+</div>
+
+<div class="mb-5">
+    <span class="label label-lg font-weight-bolder label-inline @(restaurant.IsActive ? "label-light-success" : "label-light-dark") mr-2">@(restaurant.IsActive ? "Open for bookings" : "Closed to guests")</span>
+    <span class="label label-lg label-inline label-light-primary mr-2">@restaurant.OpensAt.ToString("HH:mm") to @restaurant.ClosesAt.ToString("HH:mm")</span>
+    <span class="label label-lg label-inline label-light-primary">/@restaurant.Slug</span>
+</div>
+
+@{ ViewData["RestaurantId"] = restaurant.Id; ViewData["ActiveTab"] = "details"; }
+<partial name="_RestaurantTabs" />
+
+<div class="row">
+    <div class="col-lg-6 mb-5">
+        <div class="card card-custom mb-5" aria-labelledby="rd-info">
+            <div class="card-header"><div class="card-title"><h2 id="rd-info" class="card-label h5 mb-0">Restaurant</h2></div></div>
+            <div class="card-body">
+                <p class="mb-2"><span class="text-muted">Owner:</span> @Text(restaurant.OwnerName)</p>
+                <p class="mb-2"><span class="text-muted">Phone:</span> @Text(restaurant.Phone)</p>
+                <p class="mb-2"><span class="text-muted">Email:</span> @Text(restaurant.Email)</p>
+                <p class="mb-0"><span class="text-muted">About:</span> @Text(restaurant.Description)</p>
+            </div>
+        </div>
+
+        <div class="card card-custom" aria-labelledby="rd-tax">
+            <div class="card-header"><div class="card-title"><h2 id="rd-tax" class="card-label h5 mb-0">Tax and fees</h2></div></div>
+            <div class="card-body">
+                <p class="mb-2"><span class="text-muted">Tax type:</span> @Text(restaurant.TaxType)</p>
+                <p class="mb-2"><span class="text-muted">Tax:</span> @restaurant.TaxPercent%</p>
+                <p class="mb-0"><span class="text-muted">System access fee:</span> ₹@restaurant.SystemAccessFee, added once to each food order after tax</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-5">
+        <div class="card card-custom" aria-labelledby="rd-features">
+            <div class="card-header"><div class="card-title"><h2 id="rd-features" class="card-label h5 mb-0">Cuisines and amenities</h2></div></div>
+            <div class="card-body">
+                <p class="mb-2"><span class="text-muted">Cuisines:</span> @cuisines</p>
+                <p class="mb-0"><span class="text-muted">Amenities:</span> @amenities</p>
+            </div>
+        </div>
+    </div>
+</div>

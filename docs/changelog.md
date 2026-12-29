@@ -2,6 +2,36 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin Locations uses the popup pattern (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the code, a grep for removed references, and a syntax check of the inline scripts.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Locations/Add.cshtml` (new): the Add location popup. It has `Layout = null`, an AJAX form with `data-success` and `data-event`, the address and phone scripts, and the `onBegin`, `onComplete`, `onSuccess` and `onFailure` callbacks.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Locations/Add.cshtml.cs` (new): `AddModel` holds the form input and posts it. It returns `Ok()`, and the shared filters return JSON for failed validation or a domain error.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Locations.cshtml`: the Add button is an anchor with `showModal`. The commented-out modal, the inline address script and the re-open logic are removed. The page has the `#popup-nonce` and `#ShowModal` containers, the loader, and a `location.added` listener that reloads the table. The open/close toggle is unchanged.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Locations.cshtml.cs`: the `InputModal` form, `OnPostAddAsync` and the unused `DataAnnotations` using are removed. The table rows and the toggle handler are unchanged.
+- **Open:**
+  - Other Admin pages still have inline popup code: Categories, Staff, Tables, Menu, and the Admin Details drawer.
+  - The popup's phone field uses the intlTelInput plugin, which the Locations page loads. Check the phone field and the address selects in a browser.
+- **Schema:** none.
+
+## Admin project renamed to DineBook.Web.Admin, and customer startup usings fixed (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by grep and by reading the changed code.
+- **Changed:**
+  - The folder `DineBook.Web` is now `DineBook.Web.Admin`, and its project file is `DineBook.Web.Admin/DineBook.Web.Admin.csproj`. The assembly name follows the project file, so it is now `DineBook.Web.Admin`.
+  - Namespaces in the Admin project: `DineBook.Web` is now `DineBook.Web.Admin`, and `DineBook.Web.Pages.*` is now `DineBook.Web.Admin.Pages.*`. The `@namespace` in `Pages/_ViewImports.cshtml`, the `@addTagHelper` assembly, and `using` lines in `Program.cs` and `Startup.cs` follow. The Shared project's `DineBook.Web.Helpers`, `Infrastructure`, `Models`, `Validation` and `ViewComponents` namespaces are unchanged.
+  - `DineBook.slnx` points at `DineBook.Web.Admin/DineBook.Web.Admin.csproj`.
+  - `DineBook.Customer/DineBook.Customer.csproj` serves static files from `..\DineBook.Web.Admin\wwwroot`.
+  - `DineBook.Customer/Startup.cs` adds `using WebMarkupMin.AspNet.Common.Compressors;` and `using WebMarkupMin.AspNetCoreLatest;`. The missing usings caused the `AddWebMarkupMin` error (CS1061). The `ValidateXssFilter` call is already on the Razor Pages conventions in this copy.
+  - Launch profile names, the `.editorconfig` comment, `DineBook.Email/README.txt`, the image-sourcing scripts and the tool scripts (`tools/`) use the new folder name.
+  - Docs that describe the current layout use the new name: `docs/architecture.md`, `api.md`, `projectstructure.md`, `testing.md`, `booking-page-ui.md`, `admin-page-structure.md`, `css-js-inventory.md`. Older entries in this file and in `changelog-archive.md` are history and are not changed.
+- **Open:**
+  - The Admin pages are not yet on the Phoenix popup pattern. The popup code still sits inside the pages (Menu, Staff, Tables, Categories, Locations) and the Admin Details drawer still uses `#CommonDrawer`. These are converted page by page.
+  - `DineBook.Customer` keeps its `DineBook.Web.Pages.*` namespaces. They are not part of this rename.
+  - `DineBook.Customer/Pages/Logout.cshtml.cs` still sets `CancelPage = "/Admin/Dashboard"` (see the entry above).
+- **Schema:** none.
+
 ## Admin dashboard at /Dashboard, as in Phoenix (2026-12-29)
 
 - **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the changed code and grepping the docs only.
