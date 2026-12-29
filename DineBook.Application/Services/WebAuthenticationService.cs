@@ -32,7 +32,7 @@ namespace DineBook.Application.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default, UserRole[]? allowedRoles = null, string? wrongRoleMessage = null)
+        public async Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default, UserRole[] allowedRoles = null, string wrongRoleMessage = null)
         {
             var normalizedEmail = email.ToLowerInvariant();
 
