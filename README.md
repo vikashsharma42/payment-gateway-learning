@@ -1,6 +1,6 @@
 # DineBook
 
-A .NET 10 Razor Pages app for restaurant table booking, food orders, bill payment (Cashfree) and staff work.
+A .NET 11 Razor Pages app for restaurant table booking, food orders, bill payment (Cashfree) and staff work.
 
 Quick start: see [docs/testing.md](docs/testing.md).
 
