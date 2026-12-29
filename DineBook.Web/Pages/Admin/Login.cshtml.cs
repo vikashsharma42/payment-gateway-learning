@@ -99,7 +99,7 @@ namespace DineBook.Web.Pages.Admin
                 return Page();
             }
 
-            var user = await _authentication.LoginAsync(Input.Email.Trim(), Input.Password, null, ct, AllowedRoles.ToArray(), "Only administrators sign in here.");
+            var user = await _authentication.LoginAsync(Input.Email.Trim(), Input.Password, null, AllowedRoles.ToArray(), "Only administrators sign in here.", ct);
             if (user is null)
             {
                 await _security.RecordAsync(SecurityEventKind.LoginFailed, address, agent, Request.Method, path, email,
