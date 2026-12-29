@@ -9,6 +9,13 @@
 - **Note:** the SDK is set to the `preview` quality. Change `dotnet-quality` to `ga` once the .NET 11 SDK is generally available.
 - **Schema:** none.
 
+## Icon class matches Phoenix (2026-12-29)
+
+- **Built:** No. Markup only. **Tested:** No.
+- **Changed:** `DineBook.Web/Pages/Staff/Settings/Edit.cshtml`: three icons use `fas` instead of `fa-solid`, the class Phoenix uses. The bundled Font Awesome CSS defines both, so the icons look the same.
+- **Audit:** of 482 CSS classes in DineBook's views, the ones Phoenix does not use are JavaScript hook names (`js-*`, `popupHtml`, `toggle*`), which are not styling and stay. All styling classes are defined by the Metronic theme or the app CSS.
+- **Schema:** none.
+
 ## Shared popup host, as in Phoenix (2026-12-29)
 
 - **Built:** partly, see the CI run. **Tested:** No.
