@@ -4,7 +4,7 @@
 @using Microsoft.AspNetCore.Mvc.Rendering
 @{
     // Menu of one location on the Metronic admin layout. The lists and the row edits are AJAX calls; the add forms are plain posts.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Menu";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "menu";
@@ -618,7 +618,7 @@ else
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery, DataTables, Bootstrap modal, SweetAlert2 and toastr are loaded by _AppLayout.
+        // jQuery, DataTables, Bootstrap modal, SweetAlert2 and toastr are loaded by _ApplicationLayout.
         $(function () {
             var root = $('#admin-menu-page');
             if (!root.length) { return; }

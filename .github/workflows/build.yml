@@ -1,0 +1,25 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+          # Change to 'ga' once the .NET 11 SDK is generally available
+          dotnet-quality: 'preview'
+
+      - name: Restore packages
+        run: dotnet restore DineBook.slnx
+
+      - name: Build solution
+        run: dotnet build DineBook.slnx --no-restore --configuration Release

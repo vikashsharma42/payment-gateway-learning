@@ -29,6 +29,7 @@ namespace DineBook.Web.Pages
         {
             _applicationDbContext = applicationDbContext;
             _reservations = reservations;
+            AllowedRoles = AppRoles.StaffAreaUserRoles;
         }
 
         public StaffWorkspace Workspace { get; private set; }
@@ -47,8 +48,9 @@ namespace DineBook.Web.Pages
 
         public async Task<IActionResult> OnGetAsync(string slug, string locationSlug, CancellationToken ct)
         {
-            if (!User.IsInRole(nameof(UserRole.Staff)) && !User.IsInRole(nameof(UserRole.Manager)))
-                return RedirectToPage("/Restaurants/Location", new { slug, locationSlug });
+            // Only the page's allowed roles (staff and manager) may use it. Anyone else gets a 403, not a redirect.
+            if (!HasAllowedRole())
+                return Forbidden();
 
             Workspace = await FindWorkspaceAsync(_applicationDbContext, ct);
 

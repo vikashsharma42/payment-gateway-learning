@@ -85,7 +85,7 @@ namespace DineBook.Web.Pages
                     : restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault();
 
                 if (location is not null)
-                    return RedirectToPage("/Restaurants/LocationLogin", new { slug = restaurant.Slug, locationSlug = location.Slug });
+                    return RedirectToPage("/Staff/LocationLogin", new { slug = restaurant.Slug, locationSlug = location.Slug });
             }
 
             // Administrators sign in at /Admin/Login. Anyone else with no restaurant goes to the public home page.

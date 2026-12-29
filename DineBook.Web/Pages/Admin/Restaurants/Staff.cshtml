@@ -2,7 +2,7 @@
 @model DineBook.Web.Pages.Admin.Restaurants.StaffModel;
 @{
     // Staff and managers of one restaurant on the Metronic admin layout. The list and the edit are AJAX calls.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Staff";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "staff";
@@ -151,7 +151,7 @@
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery, DataTables, Bootstrap modal and toastr are loaded by _AppLayout.
+        // jQuery, DataTables, Bootstrap modal and toastr are loaded by _ApplicationLayout.
         $(function () {
             var root = $('#admin-staff-page');
             if (!root.length) { return; }

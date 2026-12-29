@@ -52,21 +52,17 @@ namespace DineBook.Web
         {
             // Razor Pages. Everything under /Admin needs the admin role, except sign-in and sign-out.
             services.AddHostedService<SecurityLogCleanupService>();
-            services.AddHostedService<RefundRetryService>();
-            services.AddHostedService<PaymentReconcileService>();
-            services.AddHostedService<ReservationHoldExpiryService>();
             services.AddDataTables();
 
             services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
                 options.Conventions.AllowAnonymousToPage("/Admin/Login");
-                options.Conventions.AllowAnonymousToPage("/Restaurants/LocationLogin");
-                options.Conventions.AddPageRoute("/Restaurants/LocationLogin", "{slug}/login");
+                options.Conventions.AllowAnonymousToPage("/Staff/LocationLogin");
+                options.Conventions.AddPageRoute("/Staff/LocationLogin", "{slug}/login");
                 options.Conventions.AllowAnonymousToPage("/Admin/Logout");
 
                 // Each dashboard is limited to its own role. Restaurant scope is checked on each page.
-                options.Conventions.AuthorizeFolder("/Customer", "CustomerOnly");
                 options.Conventions.AuthorizeFolder("/Staff", "StaffArea");
 
                 // Staff and managers: /{restaurant}/{location} is the dashboard; the old dashboard address still works
@@ -135,7 +131,7 @@ namespace DineBook.Web
                         return Task.CompletedTask;
                     };
 
-                    options.Cookie.Name = "DineBook.Auth";
+                    options.Cookie.Name = "DineBook.Admin.Auth";
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
@@ -179,11 +175,10 @@ namespace DineBook.Web
             // Authorization
             services.AddAuthorization(options =>
             {
-                options.AddPolicy("AdminOnly", policy => policy.RequireRole(nameof(UserRole.Admin)));
-                options.AddPolicy("CustomerOnly", policy => policy.RequireRole(nameof(UserRole.Customer)));
+                options.AddPolicy("AdminOnly", policy => policy.RequireRole(AppRoles.AdminRole));
 
                 // Staff work the floor and managers can do the same, so both may open the staff pages
-                options.AddPolicy("StaffArea", policy => policy.RequireRole(nameof(UserRole.Staff), nameof(UserRole.Manager)));
+                options.AddPolicy("StaffArea", policy => policy.RequireRole(AppRoles.StaffRole, AppRoles.ManagerRole));
             });
 
             // Rate limits. Only POST requests are counted; reads are never limited.

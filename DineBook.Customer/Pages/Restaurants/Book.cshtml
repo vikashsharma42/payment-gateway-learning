@@ -1,0 +1,641 @@
+@page "/{slug}/{locationSlug}/book"
+@model BookModel
+@{
+    Layout = "_ApplicationLayout";
+    ViewData["Title"] = Model.Restaurant.Name + " · Book a table";
+    var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "book");
+    var returnUrl = Url.Page("/Restaurants/Book", new { slug = Model.Restaurant.Slug, locationSlug = Model.SelectedLocation.Slug });
+    var heroBackground = DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), "/img/restaurant/hero.webp");
+    // Next seven days, shown as chips
+    var days = Enumerable.Range(0, 7).Select(i => Model.Today.AddDays(i)).ToList();
+    var selectedDay = Model.Input.Date ?? Model.Today;
+    var guests = Model.Input.Guests;
+    var slots = Model.Slots ?? new List<DateTime>();
+    // Times are grouped by part of the day so long lists are easy to scan
+    var afternoon = slots.Where(s => s.Hour < 17).ToList();
+    var evening = slots.Where(s => s.Hour >= 17).ToList();
+    var refund = Model.BookingAdvance - Model.CancellationFee;
+    // Day and party-size changes post to the Day handler (the choice goes in the form, not the address)
+    var dayUrl = Url.Page("/Restaurants/Book", "Day", new { slug = Model.Restaurant.Slug, locationSlug = Model.SelectedLocation.Slug });
+    var confirmUrl = Model.BookingAdvance > 0
+        ? Url.Page("/Restaurants/Book", "Confirm", new { slug = Model.Restaurant.Slug, locationSlug = Model.SelectedLocation.Slug })
+        : null;
+
+    // Day chips: the page builds one submit button per day from this JSON (jQuery, no loop in Razor)
+    var dayRows = days.Select(day => new
+    {
+        value = day.ToString("yyyy-MM-dd"),
+        label = day == Model.Today ? "Today" : day.ToString("ddd"),
+        date = day.ToString("dd MMM"),
+        selected = day == selectedDay
+    }).ToList();
+    var dayJson = System.Text.Json.JsonSerializer.Serialize(dayRows);
+
+    // Reservation types of this location: each has its own party range (see LocationBookingPolicy)
+    var standardMax = Model.Policy.MaxGuestsPerBooking;
+    var familyMin = Model.Policy.FamilyPartyMinGuests;
+    var partyMax = Model.Policy.MaxPartyGuests;
+    var currentKind = guests <= standardMax ? "standard" : "family";
+    var reservationTypes = new List<(string Key, string Label, string Note, int Min, int Max)>
+    {
+        ("standard", "Standard", "Booked straight away on one table.", 1, standardMax),
+        ("family", "Family party", "Booked straight away in a private dining room, when one is free. Never a shared table.", familyMin, partyMax)
+    }.Where(t => t.Min <= t.Max).ToList();
+    var chosenType = reservationTypes.FirstOrDefault(t => t.Key == currentKind);
+    if (Model.IsSignedIn && chosenType == default)
+    {
+        chosenType = reservationTypes[0];
+    }
+
+    // Radio buttons for the reservation types, built by the page from this JSON
+    var typeRows = reservationTypes.Select(t => new
+    {
+        key = t.Key,
+        label = t.Label,
+        note = t.Note,
+        min = t.Min,
+        max = t.Max,
+        selected = t.Key == chosenType.Key
+    }).ToList();
+    var typeJson = System.Text.Json.JsonSerializer.Serialize(typeRows);
+}
+
+<partial name="Components/_RestaurantHeader" model="header" />
+
+<section aria-labelledby="booking-heading" class="mb-6">
+    <div class="card card-custom mb-6 overflow-hidden">
+        <div class="bgi-size-cover bgi-position-center h-250px" style="background-image: @heroBackground" aria-hidden="true"></div>
+        <div class="card-body">
+            <p class="text-muted font-weight-bold mb-1">@Model.Restaurant.Name · @Model.SelectedLocation.Name</p>
+            <h2 id="booking-heading" class="font-weight-bolder mb-2">Book a table</h2>
+            <p class="lead mb-3">Choose a date, party size and a time.</p>
+            @* The short checklist is shown on wider screens only, so phones reach the form sooner *@
+            <ul class="list-unstyled mb-0 d-none d-md-block">
+                <li class="mb-1"><i class="fas fa-check text-success mr-2" aria-hidden="true"></i>Free times update as you choose</li>
+                <li class="mb-1"><i class="fas fa-check text-success mr-2" aria-hidden="true"></i>Review before you confirm</li>
+                @if (Model.BookingAdvance > 0)
+                {
+                    <li class="mb-1"><i class="fas fa-check text-success mr-2" aria-hidden="true"></i>Deposit comes off your bill</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @if (!Model.IsSignedIn)
+    {
+        <div class="card card-custom">
+            <div class="card-body">
+                <h3 class="h4 font-weight-bold">Sign in to book</h3>
+                <p class="text-muted">Bookings are made in your account at @Model.Restaurant.Name, so you won't need to type your details again.</p>
+                <a class="btn btn-primary mr-3 mb-2" asp-page="/Restaurants/LocationLogin" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug" asp-route-ReturnUrl="@returnUrl">Sign in</a>
+                <a class="btn btn-light-primary mb-2" asp-page="/Restaurants/Registration" asp-route-slug="@Model.Restaurant.Slug">Create account</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <partial name="Components/_BookingSteps" model="1" />
+
+        @* Two columns on wide screens: day, party size and your booking on the left, times and requests on the right *@
+        <div class="row">
+            <div class="col-lg-6 mb-6">
+                <div class="card card-custom">
+                    <div class="card-body">
+                        <h3 class="h5 font-weight-bold mb-3">Day</h3>
+                        <form id="booking-days" method="post" asp-page-handler="Day">
+                            <nav aria-label="Choose a day" id="booking-day-chips" class="d-flex flex-wrap" data-days="@dayJson"></nav>
+                            <input type="hidden" name="Input.Guests" value="@guests" />
+                        </form>
+
+                        @* Show times reloads the page for the chosen day.
+                       *@
+                        <form method="post" asp-page-handler="Day" class="mt-4" data-filter-form>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="Date" class="font-weight-bold">Another date</label>
+                                        <input id="Date" name="Input.Date" type="date" class="form-control"
+                                               value="@selectedDay.ToString("yyyy-MM-dd")" min="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.LastBookableDay.ToString("yyyy-MM-dd")" />
+                                    </div>
+                                    @* Your booking sits under the date, above Show times. It sits above the results. *@
+                                    @if (Model.Input.Date is not null && slots.Count > 0)
+                                    {
+                                        <aside id="booking-aside" class="card card-custom bg-light mb-4" aria-label="Your booking so far">
+                                            <div class="card-body">
+                                                <h3 class="h6 font-weight-bold">Your booking</h3>
+                                                <dl class="mb-0">
+                                                    <div class="row"><dt class="col-5">Restaurant</dt><dd class="col-7">@Model.Restaurant.Name, @Model.SelectedLocation.Name</dd></div>
+                                                    <div class="row"><dt class="col-5">Date</dt><dd class="col-7">@selectedDay.ToString("ddd, dd MMM yyyy")</dd></div>
+                                                    <div class="row"><dt class="col-5">Guests</dt><dd class="col-7">@guests</dd></div>
+                                                    <div class="row"><dt class="col-5">Time</dt><dd class="col-7" data-aside-time>Choose a time</dd></div>
+                                                    @if (Model.BookingAdvance > 0)
+                                                    {
+                                                        <div class="row"><dt class="col-5">Deposit</dt><dd class="col-7">@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</dd></div>
+                                                    }
+                                                </dl>
+                                            </div>
+                                        </aside>
+                                    }
+                                    else
+                                    {
+                                        <div id="booking-aside"></div>
+                                    }
+                                </div>
+
+                                <div class="col-md-6">
+                                    <fieldset class="form-group">
+                                        <legend class="h6 font-weight-bold">Reservation type</legend>
+                                        <div id="reservation-types" role="radiogroup" aria-label="Reservation type" data-types="@typeJson"></div>
+                                        <p class="text-muted small mb-0" data-type-note>@chosenType.Note</p>
+                                    </fieldset>
+
+                                    <div class="form-group">
+                                        <span class="font-weight-bold d-block" id="guests-label">Number of guests</span>
+                                        <div class="d-flex align-items-center flex-wrap" role="group" aria-labelledby="guests-label">
+                                            <button type="button" class="btn btn-light-primary" data-guests-step="-1" aria-label="One fewer guest">&minus;</button>
+                                            <input id="Guests" name="Input.Guests" type="number" inputmode="numeric" readonly
+                                                   min="@chosenType.Min" max="@chosenType.Max" value="@guests" class="form-control text-center w-25 mx-2" data-guests-select />
+                                            <button type="button" class="btn btn-light-primary" data-guests-step="1" aria-label="One more guest">+</button>
+                                            <span class="font-weight-bold ml-3" data-party-label>@DineBook.Web.Helpers.PartyLabel.For(guests, Model.Policy.FamilyPartyMinGuests, Model.Policy.MaxGuestsPerBooking)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary btn-block d-md-inline-block" type="submit" data-filter-submit>Show times</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-6">
+                <div class="alert alert-warning" role="status" data-stale-notice hidden>
+                    <p class="font-weight-bold mb-1">Your date or party size changed</p>
+                    <p class="mb-0" data-stale-text>Select <strong>Show times</strong> to see what is free.</p>
+                </div>
+
+                @* Always rendered, even when empty, so Show times has something to replace *@
+                <div id="booking-results" data-results data-date="@selectedDay.ToString("yyyy-MM-dd")" data-guests="@guests">
+                    @if (Model.Input.Date is not null)
+                    {
+                        if (slots.Count == 0)
+                        {
+                            <div class="card card-custom" role="status">
+                                <div class="card-body">
+                                    <p class="font-weight-bold">No tables free for @guests on @selectedDay.ToString("ddd, dd MMM")</p>
+                                    <p class="text-muted">Try a smaller party, or another day.</p>
+                                    <form method="post" asp-page-handler="Day" class="d-inline">
+                                        <input type="hidden" name="Input.Date" value="@selectedDay.AddDays(1).ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="Input.Guests" value="@guests" />
+                                        <button type="submit" class="btn btn-light-primary btn-sm">
+                                            Try @selectedDay.AddDays(1).ToString("ddd, dd MMM")
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <form method="post" data-submit-once data-busy-skip data-slot-form data-confirm-url="@confirmUrl" class="card card-custom">
+                                <div class="card-body">
+                                    <div class="sr-only" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+
+                                    <input type="hidden" name="Input.Date" value="@selectedDay.ToString("yyyy-MM-dd")" />
+                                    <input type="hidden" name="BookingAttemptId" value="@Model.BookingAttemptId" />
+                                    <input type="hidden" name="Input.Guests" value="@guests" />
+
+                                    <!-- Step 1: choose the time and add any requests -->
+                                    <div data-step="choose">
+                                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                                        <fieldset class="mb-3">
+                                            <legend class="h5 font-weight-bold">Choose a time on @selectedDay.ToString("dddd, dd MMMM")</legend>
+                                            <p class="text-muted small">Step 1 of 2. Pick a time, then continue to review.</p>
+
+                                            @if (afternoon.Count > 0)
+                                            {
+                                                <h4 class="h6 text-uppercase text-muted mt-3">Afternoon</h4>
+                                                <partial name="Components/_SlotGroup" model="afternoon" />
+                                            }
+                                            @if (evening.Count > 0)
+                                            {
+                                                <h4 class="h6 text-uppercase text-muted mt-3">Evening</h4>
+                                                <partial name="Components/_SlotGroup" model="evening" />
+                                            }
+                                            <span asp-validation-for="Input.StartsAt" class="text-danger small d-block mt-2" data-slot-error></span>
+                                        </fieldset>
+
+                                        <div class="form-group">
+                                            <label asp-for="Input.SpecialRequests" class="font-weight-bold"></label>
+                                            <textarea asp-for="Input.SpecialRequests" class="form-control" rows="2" maxlength="200"
+                                                      aria-describedby="requests-count"></textarea>
+                                            <div class="d-flex justify-content-between">
+                                                <span asp-validation-for="Input.SpecialRequests" class="text-danger"></span>
+                                                <span id="requests-count" class="text-muted" data-counter>0 / 200</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 2: review before confirming. Hidden until the guest chooses Review. -->
+                                    <div data-step="review" hidden>
+                                        <h3 class="h5 font-weight-bold" tabindex="-1">Review and pay</h3>
+                                        <p class="text-muted">Step 2 of 2. Check the details, then confirm to book and pay the deposit.</p>
+
+                                        <dl class="list-group mb-4" aria-live="polite" data-booking-summary>
+                                            <div class="list-group-item d-flex justify-content-between"><dt>Restaurant</dt><dd class="mb-0 text-right">@Model.Restaurant.Name, @Model.SelectedLocation.Name</dd></div>
+                                            <div class="list-group-item d-flex justify-content-between"><dt>Date</dt><dd class="mb-0 text-right">@selectedDay.ToString("ddd, dd MMM yyyy")</dd></div>
+                                            <div class="list-group-item d-flex justify-content-between"><dt>Guests</dt><dd class="mb-0 text-right">@guests</dd></div>
+                                            <div class="list-group-item d-flex justify-content-between"><dt>Time</dt><dd class="mb-0 text-right" data-summary-time>Choose a time</dd></div>
+                                            <div class="list-group-item d-flex justify-content-between" data-summary-notes-row hidden><dt>Requests</dt><dd class="mb-0 text-right text-break" data-summary-notes></dd></div>
+                                        </dl>
+
+                                        @if (Model.BookingAdvance > 0)
+                                        {
+                                            <div class="card card-custom bg-light-primary mb-4" data-pay-summary>
+                                                <div class="card-body">
+                                                    <p class="font-weight-bold mb-1">Pay now to secure your table</p>
+                                                    <div class="d-flex flex-wrap align-items-baseline mb-2">
+                                                        <span class="h3 font-weight-bolder mr-3 mb-0">@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</span>
+                                                        <span class="text-muted">Deposit for @guests guest@(guests == 1 ? "" : "s")</span>
+                                                    </div>
+                                                    <ul class="small pl-4 mb-0">
+                                                        <li>Paid on Cashfree's secure page right after you confirm.</li>
+                                                        <li>Deducted from your food bill.</li>
+                                                        <li>If you cancel before the cutoff, @DineBook.Web.Helpers.Money.Inr(refund) is refunded and @DineBook.Web.Helpers.Money.Inr(Model.CancellationFee) is kept as a fee.</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <p class="text-muted mb-0">
+                                            Booked in the name of <strong>@Model.BookingName</strong>, using the phone number and email on your account.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="card-footer">
+                                    <div data-step="choose">
+                                        <button type="button" class="btn btn-primary btn-lg btn-block" data-next>Continue to review</button>
+                                        @if (Model.BookingAdvance > 0)
+                                        {
+                                            <p class="text-muted text-center mt-2 mb-0">A @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) deposit secures your table and comes off your food bill.</p>
+                                        }
+                                    </div>
+                                    <div data-step="review" hidden>
+                                        <div class="d-flex">
+                                            <button type="button" class="btn btn-light-primary btn-lg mr-3" data-back>Change time</button>
+                                            <button type="submit" class="btn btn-primary btn-lg flex-fill" data-confirm>@(Model.BookingAdvance > 0 ? "Confirm and pay " + DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) : "Confirm booking")</button>
+                                        </div>
+                                        <p class="text-danger small text-center mt-2 mb-0" data-confirm-error role="alert"></p>
+                                    </div>
+                                </div>
+                            </form>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    <p class="text-muted small">Photo credit: <a href="https://commons.wikimedia.org/" rel="noopener noreferrer" target="_blank">Wikimedia Commons</a> contributors. Illustrative only.</p>
+</section>
+
+@section Scripts {
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js" nonce="@ViewContext.HttpContext.CspNonce()" defer></script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+    // Booking page (the booking steps script): day chips, reservation type and party size, the time list,
+    // the two steps (choose a time, then review and pay), the notes counter and the confirm-and-pay call.
+    // The server still checks every rule on confirm, so this script only makes the page easier to use.
+    $(function () {
+        // Text and attribute escaping for the rows built below
+        var esc = function (v) { return $('<div>').text(v == null ? '' : v).html(); };
+        var attr = function (v) { return esc(v).replace(/"/g, '&quot;'); };
+        var CASHFREE_SRC = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+
+        // ---- Rows built from the data attributes (jQuery reads the JSON) ----
+
+        // Day chips: one submit button per day, named Input.Date (the Day handler reads it)
+        var $chips = $('#booking-day-chips');
+        $chips.html(($chips.data('days') || []).map(function (day) {
+            return '<button type="submit" class="btn mr-2 mb-2 ' + (day.selected ? 'btn-primary' : 'btn-light-primary') + '" name="Input.Date" value="' + attr(day.value) + '"'
+                + (day.selected ? ' aria-current="date"' : '') + '>'
+                + '<span class="d-block font-weight-bold">' + esc(day.label) + '</span>'
+                + '<span class="d-block small">' + esc(day.date) + '</span>'
+                + '</button>';
+        }).join(''));
+
+        // Reservation types: one radio each, with its party range in data-min and data-max
+        var $types = $('#reservation-types');
+        $types.html(($types.data('types') || []).map(function (type) {
+            var id = 'type-' + attr(type.key);
+            return '<div class="custom-control custom-radio mb-3">'
+                + '<input type="radio" class="custom-control-input" name="reservationType" id="' + id + '" value="' + attr(type.key) + '" autocomplete="off"'
+                + ' data-guest-type data-note="' + attr(type.note) + '" data-min="' + attr(type.min) + '" data-max="' + attr(type.max) + '"'
+                + (type.selected ? ' checked' : '') + '>'
+                + '<label class="custom-control-label" for="' + id + '">'
+                + '<span class="font-weight-bold">' + esc(type.label) + '</span> '
+                + '<span class="text-muted">' + esc(type.min) + ' to ' + esc(type.max) + ' guests</span>'
+                + '</label>'
+                + '</div>';
+        }).join(''));
+
+        // Start times: one radio per time, sharing the name Input.StartsAt, so only one can be chosen
+        $('[data-slots]').each(function () {
+            var $group = $(this);
+            $group.html(($group.data('slots') || []).map(function (slot) {
+                var id = attr(slot.id);
+                return '<div class="custom-control custom-radio custom-control-inline mb-3">'
+                    + '<input type="radio" class="custom-control-input" name="Input.StartsAt" id="' + id + '" value="' + attr(slot.value) + '" data-label="' + attr(slot.label) + '" required>'
+                    + '<label class="custom-control-label" for="' + id + '">' + esc(slot.label) + '</label>'
+                    + '</div>';
+            }).join(''));
+        });
+
+        // ---- Day, reservation type and number of guests (outside the slot form) ----
+        // Nothing is sent to the server here. The guest picks a reservation type, and its range limits the +/- buttons.
+        // "Show times" submits the form for the date and guests on screen, and the page reloads with the new times.
+        var $filter = $('[data-filter-form]');
+        var $date = $filter.find('input[type="date"]');
+        var $guests = $filter.find('[data-guests-select]');
+        var $stepButtons = $filter.find('[data-guests-step]');
+        var $typeNote = $filter.find('[data-type-note]');
+        var $notice = $('[data-stale-notice]');
+        var $results = $('[data-results]');
+
+        var checkStale = function () { };
+
+        if ($filter.length) {
+            var currentKey = function () {
+                return $guests.val() + '|' + $date.val();
+            };
+            var initialKey = currentKey();
+
+            // Times on screen belong to the date and party size the server rendered them for
+            checkStale = function () {
+                var loaded = $results.length
+                    ? $results.attr('data-guests') + '|' + $results.attr('data-date')
+                    : initialKey;
+                var stale = loaded !== currentKey();
+                $notice.prop('hidden', !stale);
+                $results.prop('hidden', stale);
+            };
+
+            // The selected type sets the range. A count outside it moves to the type's smallest party.
+            var rangeOfSelectedType = function () {
+                var $type = $filter.find('[data-guest-type]:checked');
+                return {
+                    min: $type.length ? parseInt($type.attr('data-min'), 10) : 1,
+                    max: $type.length ? parseInt($type.attr('data-max'), 10) : 1
+                };
+            };
+
+            var refreshStepper = function () {
+                var range = rangeOfSelectedType();
+                $guests.attr({ min: range.min, max: range.max });
+
+                var current = parseInt($guests.val(), 10);
+                if (isNaN(current) || current < range.min || current > range.max) {
+                    current = range.min;
+                    $guests.val(current);
+                }
+
+                var $type = $filter.find('[data-guest-type]:checked');
+                if ($type.length) {
+                    $typeNote.text($type.attr('data-note'));
+                }
+
+                // Party label next to the count (display only; the server gives the same names)
+                var labels = ['', 'Solo', 'Duo', 'Trio', 'Quad'];
+                var n = parseInt($guests.val(), 10);
+                $filter.find('[data-party-label]').text(labels[n] || (n >= 10 ? 'Family' : n >= 5 ? 'Group' : ''));
+
+                $stepButtons.each(function () {
+                    var next = current + parseInt($(this).attr('data-guests-step'), 10);
+                    $(this).prop('disabled', next < range.min || next > range.max);
+                });
+            };
+
+            $filter.find('[data-guest-type]').on('change', function () {
+                refreshStepper();
+                checkStale();
+            });
+
+            $stepButtons.on('click', function () {
+                var range = rangeOfSelectedType();
+                var next = parseInt($guests.val(), 10) + parseInt($(this).attr('data-guests-step'), 10);
+                $guests.val(Math.min(range.max, Math.max(range.min, next)));
+                refreshStepper();
+                checkStale();
+            });
+
+            refreshStepper();
+            $filter.on('change input', checkStale);
+
+            // The day chips are a separate form, so they must agree with the fields above.
+            // A chip carries the party size now on screen and moves the "Another date" field to its day.
+            $(document).on('click', '#booking-days button[name="Input.Date"]', function () {
+                $('#booking-days input[name="Input.Guests"]').val($guests.val());
+                $date.val(this.value);
+            });
+        }
+
+        // ---- Cashfree SDK ----
+        // Loads the SDK on demand if the page has not loaded it yet, so confirm never falls back to another page.
+        function loadCashfree() {
+            if (typeof Cashfree !== 'undefined') {
+                return Promise.resolve();
+            }
+            return new Promise(function (resolve, reject) {
+                var $script = $('script[src="' + CASHFREE_SRC + '"]');
+                if (!$script.length) {
+                    $script = $('<script>', { src: CASHFREE_SRC, async: true }).appendTo('head');
+                }
+                $script.on('load', function () { resolve(); });
+                $script.on('error', function () {
+                    reject(new Error('The payment service did not load. Refresh the page and try again.'));
+                });
+            });
+        }
+
+        // ---- Confirm and pay ----
+        // Confirm on a booking with a deposit: the server books the table and starts the Cashfree payment (JSON),
+        // then Cashfree's checkout opens on this page. No separate deposit page.
+        function confirmAndPay($form, url) {
+            var $button = $form.find('[data-confirm]');
+            var $errorBox = $form.find('[data-confirm-error]');
+            var label = $button.text();
+
+            function setBusy(busy, text) {
+                $button.prop('disabled', busy).text(text || label);
+            }
+
+            function fail(message) {
+                setBusy(false);
+                $errorBox.text(message);
+                if (window.showToast) {
+                    window.showToast('danger', message);
+                } else if (window.toastr) {
+                    toastr.error(message);
+                }
+            }
+
+            setBusy(true, 'Booking your table…');
+            $errorBox.text('');
+
+            new Promise(function (resolve, reject) {
+                $.ajax({
+                    url: url,
+                    method: 'POST',
+                    data: new FormData($form[0]),
+                    processData: false,
+                    contentType: false,
+                    dataType: 'json',
+                    headers: { Accept: 'application/json' }
+                })
+                    .done(resolve)
+                    .fail(function (xhr) {
+                        // Errors answer with { error } as JSON. Anything else gets the generic message.
+                        var message = xhr.responseJSON && xhr.responseJSON.error;
+                        reject(new Error(message || 'We could not book your table. Try again.'));
+                    });
+            })
+                .then(function (data) {
+                    // Nothing left to pay, or the payment could not start (the booking page then shows the booking)
+                    if (data.redirect) {
+                        window.location.assign(data.redirect);
+                        return;
+                    }
+                    setBusy(true, 'Opening secure checkout…');
+                    // Straight to Cashfree: the SDK is loaded now if the page did not load it yet
+                    return loadCashfree().then(function () {
+                        return Cashfree({ mode: data.mode })
+                            .checkout({ paymentSessionId: data.sessionId, redirectTarget: '_self' })
+                            .then(function (result) {
+                                // The SDK reports a failure in the result. Show it on this page.
+                                if (result && result.error) {
+                                    throw new Error(result.error.message || 'Checkout could not be opened. Pay the deposit from My dining.');
+                                }
+                                // With redirectTarget "_self" the browser is already moving to Cashfree's page
+                                if (result && result.redirect) {
+                                    return;
+                                }
+                                // Checkout closed without going to Cashfree: the table stays booked and unpaid
+                                fail('Payment was not completed. Your table is booked. Pay the deposit from My dining.');
+                            });
+                    });
+                })
+                .catch(function (error) {
+                    fail(error && error.message
+                        ? error.message
+                        : 'Checkout could not be opened. Your table may be booked but unpaid. Pay the deposit from My dining.');
+                });
+        }
+
+        // ---- Progress: 1 Time, 2 Review and pay. The labels are written by _BookingSteps. ----
+        var paintProgress = function (reviewing) {
+            $('[data-progress]').each(function () {
+                var key = $(this).attr('data-progress');
+                var current = reviewing ? key === 'review' : key === 'choose';
+                var done = reviewing ? key === 'choose' : false;
+                $(this).find('[data-progress-num]')
+                    .removeClass('label-primary label-success label-light')
+                    .addClass(current ? 'label-primary' : done ? 'label-success' : 'label-light');
+            });
+        };
+
+        // ---- Time selection and the two steps ----
+        // New times always start at step 1, even if the old ones were being reviewed
+        paintProgress(false);
+
+        var $form = $('[data-slot-form]');
+        if ($form.length) {
+            var $timeOutput = $form.find('[data-summary-time]');
+            var $asideTime = $('[data-aside-time]');
+            var $slotError = $form.find('[data-slot-error]');
+            var $chooseSteps = $form.find('[data-step="choose"]');
+            var $reviewSteps = $form.find('[data-step="review"]');
+            var $notes = $form.find('textarea');
+            var $counter = $form.find('[data-counter]');
+            var $next = $form.find('[data-next]');
+
+            var chosenRadio = function () {
+                return $form.find('input[name="Input.StartsAt"]:checked');
+            };
+
+            var showChosenTime = function () {
+                var $chosen = chosenRadio();
+                $next.text($chosen.length ? 'Continue with ' + $chosen.attr('data-label') : 'Continue to review');
+                var timeText = $chosen.length && $chosen.attr('data-label') ? $chosen.attr('data-label') : 'Choose a time';
+                $timeOutput.text(timeText);
+                $asideTime.text(timeText);
+            };
+
+            var setStep = function (reviewing) {
+                $chooseSteps.prop('hidden', reviewing);
+                $reviewSteps.prop('hidden', !reviewing);
+                paintProgress(reviewing);
+
+                var $heading = $form.find(reviewing ? '[data-step="review"] h3' : '[data-step="choose"] legend').first();
+                if ($heading.length) {
+                    $heading.attr('tabindex', '-1');
+                    $heading[0].focus();
+                }
+                $form[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+
+            var updateCounter = function () {
+                if ($notes.length && $counter.length) {
+                    $counter.text($notes.val().length + ' / ' + $notes.attr('maxlength'));
+                }
+            };
+
+            // A deposit booking is confirmed by script (see confirmAndPay). Without a deposit the form posts as usual.
+            var confirmUrl = $form.attr('data-confirm-url');
+            if (confirmUrl) {
+                $form.on('submit', function (event) {
+                    event.preventDefault();
+                    confirmAndPay($form, confirmUrl);
+                });
+            }
+
+            $form.on('change', 'input[name="Input.StartsAt"]', function () {
+                showChosenTime();
+                $slotError.text('');
+            });
+
+            $notes.on('input', updateCounter);
+
+            $form.on('click', '[data-next]', function () {
+                if (!chosenRadio().length) {
+                    $slotError.text('Select a time to continue.');
+                    var $first = $form.find('input[name="Input.StartsAt"]').first();
+                    if ($first.length) {
+                        $first[0].focus();
+                    }
+                    return;
+                }
+                showChosenTime();
+                var $notesRow = $form.find('[data-summary-notes-row]');
+                if ($notes.length && $notesRow.length) {
+                    var text = $notes.val().trim();
+                    $notesRow.prop('hidden', text === '');
+                    $form.find('[data-summary-notes]').text(text);
+                }
+                setStep(true);
+            });
+
+            $form.on('click', '[data-back]', function () {
+                setStep(false);
+            });
+
+            showChosenTime();
+            updateCounter();
+        }
+
+        // ---- Keep the "Another date" field on the day whose times are shown ----
+        if ($results.length && $date.length && $results.attr('data-date')) {
+            $date.val($results.attr('data-date'));
+        }
+        checkStale();
+    });
+    </script>
+}

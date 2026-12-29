@@ -1,4 +1,5 @@
 
+using DineBook.Domain.Exceptions;
 using DineBook.Domain.Enums;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
@@ -31,7 +32,7 @@ namespace DineBook.Application.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default)
+        public async Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default, UserRole[]? allowedRoles = null, string? wrongRoleMessage = null)
         {
             var normalizedEmail = email.ToLowerInvariant();
 
@@ -52,6 +53,10 @@ namespace DineBook.Application.Services
 
             if (!passwordValid || user.Status != Status.Active)
                 return null;
+
+            // A sign-in page can accept only some roles (for example the customer page refuses staff). Checked before the cookie is issued.
+            if (allowedRoles is not null && !allowedRoles.Contains(UserClaimsFactory.RoleOf(user)))
+                throw new DomainException(wrongRoleMessage ?? "This account cannot sign in here.");
 
             // The address of the account's own restaurant and, for staff, their one location, so the header can tell where this account belongs
             var locationId = user.Roles.FirstOrDefault()?.LocationId;

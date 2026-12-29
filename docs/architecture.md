@@ -5,10 +5,10 @@ Staff seat, serve and close bookings, managers run their restaurant, and adminis
 
 ## How the front end connects to the back end
 
-There is no separate front-end app and no REST API. `DineBook.Web` is server-rendered ASP.NET Core Razor Pages.
+There is no separate front-end app and no REST API. There are two server-rendered ASP.NET Core Razor Pages apps on the same services: `DineBook.Customer` (customers) and `DineBook.Web` (administrators, staff and managers). Each app has its own sign-in and cookie.
 
 ```
-Browser  --HTTP GET / form POST (?handler=Name)-->  Razor PageModel (DineBook.Web)
+Browser  --HTTP GET / form POST (?handler=Name)-->  Razor PageModel (DineBook.Customer or DineBook.Web)
 PageModel  --constructor-injected interface-->  Service (DineBook.Application)
 Service  -->  Entities and rules (DineBook.Domain)
 Service  -->  ApplicationDbContext (DineBook.Infrastructure)  -->  SQL Server

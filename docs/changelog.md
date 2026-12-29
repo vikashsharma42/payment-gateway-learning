@@ -2,6 +2,178 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## GitHub Actions build workflow (2026-12-29)
+
+- **Built:** No. The workflow has not run yet. **Tested:** No.
+- **Added:** `.github/workflows/build.yml`. It restores and builds `DineBook.slnx` with the .NET 11 SDK on GitHub's runners. It runs on manual start, pushes and pull requests. Results show in the Actions tab.
+- **Note:** the SDK is set to the `preview` quality. Change `dotnet-quality` to `ga` once the .NET 11 SDK is generally available.
+- **Schema:** none.
+
+## Build attempt on .NET 10 (2026-12-29)
+
+- **Built:** No. The projects target net11.0 and the session has no .NET 11 SDK. The .NET 10 SDK was installed from the package manager. A copy retargeted to net10.0 could not restore NuGet packages because `api.nuget.org` is refused by this session. No compile errors were checked. Build on a developer machine with the .NET 11 SDK before 19:00 IST, or allow `api.nuget.org` and retry.
+- **Changed:** none in the repository. The retargeted copy lived in `/tmp/build-check`.
+- **Schema:** none.
+
+## Customer pages on Metronic card spacing (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the changed markup only.
+- **Changed:** `Customer/Index.cshtml` (next visit card), `Reservations/Details.cshtml` (three step cards, and the order card built in its script) use Metronic's `gutter-b` on the card instead of `mb-4` or `mb-6`.
+- **Not changed:** the customer pages have no subheader bar, so nothing was removed. Grid cards and section spacing are unchanged.
+- **Schema:** none.
+
+## Admin subheader removed (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the changed markup only.
+- **Changed:** `Admin/Dashboard.cshtml`, `Admin/Restaurants/Index.cshtml` and `Admin/Restaurants/Details.cshtml` no longer have the Metronic `subheader` bar. Their titles and buttons ("Add restaurant", "All restaurants", "Edit") now sit in a plain row at the top of the page body, with the same links.
+- **Open:** the layout still sets `subheader-enabled subheader-fixed` on the body (it is shared by every admin page), so these three pages may keep the spacing that was reserved for the bar. Check on the first run, then remove the body class for these pages if the gap is visible.
+- **Schema:** none.
+
+## Admin pages on Metronic classes (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the changed markup and checking the classes exist in `wwwroot/theme/styles/style.bundle.css` (`gutter-b`, `nav-tabs-line`, `datatable-bordered`).
+- **Changed:** `Admin/Dashboard.cshtml`, `Admin/Restaurants/Index.cshtml`, `Admin/Restaurants/Details.cshtml`.
+  - Card spacing: KPI cards and panels use Metronic's `gutter-b` on the card, not `mb-5` on the column.
+  - Restaurant table: added the Metronic `datatable datatable-bordered` classes. The table is still initialised by its id (`#restaurantsTable`), so nothing initialises twice.
+- **Changed (shared partial):** `Admin/Restaurants/_RestaurantTabs.cshtml` uses `nav-tabs-line`. This also changes the Locations, Tables, Customers and Staff tabs of a restaurant, which use the same partial.
+- **Not changed:** the layout already provides Metronic's `content`, `kt_content` and `container-fluid` wrappers, so the pages do not repeat them.
+- **Schema:** none.
+
+## Admin dashboard at /Dashboard, as in Phoenix (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the changed code and grepping the docs only.
+- **Changed:** `DineBook.Web/Pages/Admin/Dashboard.cshtml` now has `@page "/Dashboard"`. The page name stays `/Admin/Dashboard`, so the `AdminOnly` folder policy, `Url.Page("/Admin/Dashboard")` and `RedirectToPage("/Admin/Dashboard")` all still work and now generate `/Dashboard`. The staff dashboard keeps its own route, `/{slug}/{locationSlug}`, so the two do not clash.
+- **Docs:** `docs/api.md`, `docs/testing.md`, `docs/projectstructure.md` and `docs/security.md` now give `/Dashboard` as the admin dashboard address.
+- **Open:** `DineBook.Customer/Pages/Logout.cshtml.cs` still sets `CancelPage = "/Admin/Dashboard"` in its unreachable admin branch. Remove it if the customer logout keeps no admin branch.
+- **Schema:** none.
+
+## Admin role groups in one place (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the changed code only.
+- **Added:** `DineBook.Web.Shared/Infrastructure/AppRoles.cs`: role name constants (`AdminRole`, `StaffRole`, `ManagerRole`), `StaffAreaRoles` (the comma-separated string for `[Authorize]`) and `StaffAreaUserRoles` (the array for page lists).
+- **Changed:** `DineBook.Web/Startup.cs` (the `AdminOnly` and `StaffArea` policies use `AppRoles`); `DineBook.Web/Pages/Dashboard.cshtml.cs` (`AllowedRoles = AppRoles.StaffAreaUserRoles`); `DineBook.Web/Pages/Staff/Details.cshtml.cs` (`[Authorize]` uses `AppRoles.StaffAreaRoles`). The role set is unchanged: Staff and Manager for the staff area, Admin for admin.
+- **Not changed:** role checks written with `IsInRole(nameof(...))` in `Staff/Reservations`, `Admin/Login`, `Logout` and the shared `_Header`, `_Aside` and `_RestaurantHeader` views still use role names directly. Move them to `AppRoles` if you want one name source everywhere.
+- **Schema:** none.
+
+## Admin dashboard returns 403 to non-staff (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the changed code only.
+- **Changed:** `DineBook.Web/Pages/Dashboard.cshtml.cs`. A visitor who is not Staff or Manager now gets HTTP 403 instead of a redirect to `/Restaurants/Location`, which is a customer page the admin app does not serve. This follows the Phoenix base page, which answers a wrong role with `Forbidden()`.
+- **Added:** `Forbidden()` on `DineBook.Web.Shared/Infrastructure/AppPageModel.cs`, beside `Ok()`, as the Phoenix base page has. The dashboard calls it.
+- **Added:** `AllowedRoles` list and `HasAllowedRole()` on `AppPageModel`, as the Phoenix base page has. Each page sets its own list in its constructor. The dashboard sets Staff and Manager and checks the list.
+- **Open:** the other cross-app links listed in the previous entry are still broken at runtime.
+- **Schema:** none.
+
+## Cross-app link helper removed (2026-12-29)
+
+- **Built:** No. The .NET SDK is not installed here (`dotnet` not found), so no build could run. **Tested:** No. Verified by grep and by parsing both `appsettings.json` files as JSON.
+- **Why:** the reference Phoenix project is a single app with no second site, no base-URL settings and no cross-app links. The earlier link helper was removed to follow that layout.
+- **Removed:** `DineBook.Web.Shared/Infrastructure/SiteLinks.cs`; the `Apps` section from `DineBook.Web/appsettings.json` and `DineBook.Customer/appsettings.json` (the admin file matches git HEAD again).
+- **Reverted to `asp-page` and `RedirectToPage`:** the public header and footer in `_ApplicationLayout`; admin logout (customer branch and "Stay signed in" link restored); admin dashboard redirect for non-staff; staff login "Create an account" and "Skip to the menu" links; customer logout (admin cancel link and admin redirect restored); customer "Administrator sign in" link and error page "Back to the sign-in page" link.
+- **Open:** links that point to a page in the other app are now broken at runtime, because each app has its own routes. These are: the admin dashboard redirect to `/Restaurants/Location`; the staff login links to `/Restaurants/Registration` and `/Restaurants/Menu`; the customer logout and error page links to `/Admin/Login`; the admin logout and layout links to `/Restaurants/Index`, `/Customer/Reservations` and `/Restaurants/Profile`. Decide whether to remove these links, keep them as plain paths on one host, or add a different approach.
+- **Schema:** none.
+
+## Split into two web apps: DineBook.Customer and DineBook.Web (2026-12-29)
+
+- **Built:** No. The build rule requires a build before 19:00 IST, but the .NET SDK is not installed here (`dotnet` not found), so nothing could compile. **Tested:** No. Verified by grep for cross-app page names, file listings and reading the changed code only. The first build on a developer machine is the real check.
+- **What changed:** DineBook is now two web apps on one solution. `DineBook.Customer` serves customers (restaurant pages, menu, booking, reservations, payments, telemetry, checkout). `DineBook.Web` serves administrators, staff and managers (admin pages, staff pages, the staff dashboard). Each app has its own sign-in and its own cookie.
+- **Local ports:** Customer `https://localhost:7081` and `http://localhost:5081`. Admin `https://localhost:7082` and `http://localhost:5082`. Set in each `Properties/launchSettings.json`.
+- **Cookies:** customer `DineBook.Auth` (unchanged name); admin renamed from `DineBook.Auth` to `DineBook.Admin.Auth`. Staff and admins must sign in again after this change.
+- **Sign-in rules:** the customer login accepts only the Customer role (`LocationLogin` in the customer app). The staff login accepts only Staff and Manager (`Pages/Staff/LocationLogin` in the admin app). The admin login accepts only Admin. The role check runs in `WebAuthenticationService.LoginAsync` before the cookie is issued (new `allowedRoles` and `wrongRoleMessage` parameters).
+- **Cross-app links:** links to pages in the other app use the base addresses in `Apps:Customer:BaseUrl` and `Apps:Admin:BaseUrl` (appsettings in both apps). The helper is `DineBook.Web.Shared/Infrastructure/SiteLinks.cs`. The public header and footer in `_ApplicationLayout` use it. Changed links: admin logout "Stay signed in" goes to the staff dashboard; a non-staff visitor to the admin dashboard goes to the customer location page; the staff login's "Create an account" and "Skip to the menu" go to the customer app; the customer logout's admin redirect and "Administrator sign in", and the customer error page's "Back to the sign-in page", go to the admin sign-in.
+- **Added:** `DineBook.Customer/` (`DineBook.Customer.csproj`, `Program.cs`, `Startup.cs`, `appsettings.json`, `Properties/launchSettings.json`, `Pages/` with the customer pages, plus copies of `_ViewStart`, `_ViewImports`, `Error`, `Logout`). The customer project shares the static files in `DineBook.Web/wwwroot` through a linked `Content` item. `DineBook.Web/Pages/Staff/LocationLogin.cshtml(.cs)` (staff and manager login). `DineBook.Web.Shared/Infrastructure/SiteLinks.cs`. `DineBook.slnx` lists the new project.
+- **Moved from DineBook.Web to DineBook.Customer:** `Pages/Restaurants/`, `Pages/Reservations/`, `Pages/Payments/`, `Pages/Telemetry/`, `Pages/Customer/`, `Pages/Checkout.cshtml(.cs)`. The customer `LocationLogin` keeps its role list (Customer only).
+- **Startups:** the admin app keeps `SecurityLogCleanupService` and the admin and staff conventions. The customer app runs `RefundRetryService`, `PaymentReconcileService` and `ReservationHoldExpiryService`. Admin seeding (`SeedDataAsync`) stays in the admin app only. The customer app's root `/` redirects to `/Error/404`.
+- **Changed:** `WebAuthenticationService.LoginAsync` (role check); `DineBook.Web/Pages/Logout.cshtml(.cs)` (no customer branch; staff redirect to `/Staff/LocationLogin`); `DineBook.Web/Pages/Dashboard.cshtml.cs` (IConfiguration injected for the customer redirect); `DineBook.Customer/Pages/Logout.cshtml(.cs)`; `DineBook.Customer/Pages/Error.cshtml`; `_ApplicationLayout.cshtml`; `docs/projectstructure.md`, `docs/security.md`, `docs/architecture.md`, `docs/api.md`.
+- **Open:**
+  - Not compiled. Watch for IDE0005 (unused usings) becoming errors under `TreatWarningsAsErrors` in the customer `Startup.cs`, after the seeding code was removed.
+  - The helpers `CacheControlFor`, `StaticContentTypes`, `ClientPartitionKey`, `IsEmailCheck` and `ClientKey` are now duplicated in both `Startup.cs` files. They should move to the shared library.
+  - Both apps share one DataProtection application name (`DineBook`) and key path, so antiforgery and auth cookies from one app can be read by the other if the same key path is used. Give the admin app its own application name or key folder if that matters.
+  - Uploads written under one app's `wwwroot` are not seen by the other app's copy of the static files (the customer app links to the admin app's folder on disk).
+  - The customer error page's "Back to the sign-in page" now sends customers to the admin sign-in, which kept the old behaviour. Decide whether it should go to the customer home page instead.
+  - The customer app's root `/` redirects to `/Error/404`. The old single app had a platform root. Decide the customer app's home page.
+- **Schema:** none.
+
+## Shared code moved to DineBook.Web.Shared (2026-12-29)
+
+- **Built:** No. The build rule requires a build before 19:00 IST, but the .NET SDK is not installed here (`dotnet` not found), so no build could run. **Tested:** No. Verified by file listing, grep for old paths, and reading the project references only. The first build on a developer machine is the real check.
+- **Step:** first step of splitting DineBook into two apps (Customer and Admin). This step creates the shared Razor class library only. The two apps, their cookies, their ports and the page moves are not done yet.
+- **Added:** `DineBook.Web.Shared/DineBook.Web.Shared.csproj` (Razor SDK, same analyzer settings as DineBook.Web, references Application, Infrastructure, Common and Pdf) and `DineBook.Web.Shared/Pages/_ViewImports.cshtml` (the web project's usings, without its tag helper line, because the web assembly is not referenced by the library).
+- **Moved (same namespaces, `git mv` where possible):** `Pages/Shared/` (layouts, partials, Components) to `DineBook.Web.Shared/Pages/Shared/`; `ViewComponents/LocationPillViewComponent.cs`; `Helpers/`, `Infrastructure/`, `Models/`, `Validation/` (all `.cs` files).
+- **Changed:** `DineBook.Web/DineBook.Web.csproj` (references DineBook.Web.Shared), `DineBook.slnx` (new project), `docs/projectstructure.md` (tree, references, moved paths, and the layout and aside file names, which were out of date: `_ApplicationLayout.cshtml` and `_Aside.cshtml`).
+- **Open:**
+  - Not compiled. Check for `TreatWarningsAsErrors` and analyzer warnings on the first build.
+  - `DineBook.Web/Pages/Shared` no longer exists; the web project's `Pages/_ViewStart.cshtml` still applies to the shared partials by path, which should keep current behaviour. Confirm on the first run.
+  - `Infrastructure/SecurityHeaders.cs` only mentions the old Startup class in a comment.
+- **Schema:** none.
+
+## Unused wwwroot files deleted (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by a grep for each deleted name (no references left) and a check that every local `src` and `href` in `Pages` still resolves.
+- **Deleted, on the developer's explicit confirmation ("yes delete"):**
+  - `wwwroot/lib-archive/` (the old `lib` copies: theme, datatables, intl-tel-input, jquery-validate, jquery-unobtrusive, libphonenumber, amcharts)
+  - `wwwroot/lib/alpine/` (`cdn.min.js`)
+  - `wwwroot/scripts/amCharts/radar.js`
+  - `wwwroot/external/libphonenumber/` (`libphonenumber-max.js`; the folder is now gone)
+  - `wwwroot/fonts/` (Inter and Plus Jakarta Sans fonts and their licence texts; the folder is now gone)
+  - `wwwroot/img/flags/` (country flag SVG and WebP files)
+  - `wwwroot/img/auth/` (empty folder)
+  - `wwwroot/PHOTO_ASSET_NOTES.txt`
+- **Kept:** `wwwroot/favicon.ico` (browsers request it by default), `wwwroot/lib/toastr`, `wwwroot/lib/fontawesome`.
+- **Impact:** restoring any of these needs the project zip sent earlier or git history.
+- **Open:** `validate-options.js` mentions libphonenumber, but no page loads the library now. Check that phone validation still behaves as intended.
+- **Schema:** none.
+
+## Shared layout follows the reference layout; amCharts and bundle CSS from the reference (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by file comparison, a check that every local `src` and `href` in `Pages` resolves, and a grep for `_AppLayout` (none left in code).
+- **Changed:** `Pages/Shared/_AppLayout.cshtml` renamed to `_ApplicationLayout.cshtml`. All 36 pages with `Layout = "_ApplicationLayout"` and the comments that name it are updated.
+- **Added:** `Pages/Shared/_Header-Mobile.cshtml` (reference markup), rendered in the Metronic shells when the side menu shows. `Pages/Shared/_Scrolltop.cshtml` now uses the reference markup.
+- **Changed:** `wwwroot/scripts/amCharts/` (index, xy, animated, radar) and `wwwroot/theme/styles/plugins.bundle.css` and `style.bundle.css` are now the reference copies, replacing DineBook's versions. The rebranded bundle CSS from `lib/theme` is no longer loaded.
+- **Kept:** toastr (`wwwroot/lib/toastr`) and the toast script in the layout. The role-based side menu, public customer shell, location pill and real-user monitoring stay in the code.
+- **Open:**
+  - The reference `_Page-Loader` shows `~/images/Loader.gif`, which the reference upload does not include. DineBook keeps its spinner.
+  - The reference `_ValidationScriptsPartial` points at `~/lib/jquery-validation*` paths that do not exist. DineBook keeps the `external/jquery.validate` paths.
+  - The footer, header role labels and aside menu items keep DineBook's text and role logic.
+  - The `_ApplicationLayout` header and body markup are not yet matched line by line to the reference (`_Header` and `_Aside` still differ in code).
+- **Schema:** none.
+
+## wwwroot folders follow the reference layout (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by byte comparison with the reference files, a check that every local `src` and `href` in `Pages` resolves to a file under `wwwroot`, and a grep for old `lib/` paths (none left in `Pages`).
+- **Changed:** vendor files moved from `wwwroot/lib` to the reference layout, and the references in `Pages` repointed:
+  - `lib/theme` to `wwwroot/theme` (the layouts load `/theme/...`). Its two bundle CSS files stay as DineBook's own versions, because they carry the staff rebrand and differ from the reference copies. Its other files were identical.
+  - `lib/datatables` to `wwwroot/external/datatables` (added `jquery.dataTables.min.js`).
+  - `lib/intl-tel-input` to `wwwroot/external/intlTelInput` (all files identical). Pages and the Restaurants forms use `/external/intlTelInput/...`. The layout link used the lower-case `intltelinput` path and is now `intlTelInput`.
+  - `lib/libphonenumber` to `wwwroot/external/libphonenumber`.
+  - `lib/jquery-validate` and `lib/jquery-unobtrusive` to `wwwroot/external/jquery.validate` (added `validate-options.js`, not referenced by any page).
+  - `lib/amcharts` to `wwwroot/scripts/amCharts`. These files differ from the reference copies, so DineBook's versions are kept.
+  - `_ValidationScriptsPartial.cshtml` loads `/external/jquery.validate/jquery.validate.js` and `jquery.validate.unobtrusive.js` in place of the two missing `lib/jquery-validation*` paths.
+- **Kept in `wwwroot/lib`:** `toastr` (for toast messages; the reference layout has no toast library), `alpine` and `fontawesome`. None of these has a reference-layout equivalent.
+- **Archived, not deleted:** the old folders are in `wwwroot/lib-archive/` (`theme`, `datatables`, `intl-tel-input`, `jquery-validate`, `jquery-unobtrusive`, `libphonenumber`, `amcharts`).
+- **Changed:** `Pages/Shared/_AppLayout.cshtml`, `Pages/Shared/_ValidationScriptsPartial.cshtml`, `Pages/Admin/Login.cshtml` (comment), the amCharts pages (`Dashboard`, `Admin/Dashboard`, `Admin/Orders`, `Admin/Payments`, `Admin/Reports`), the intl-tel-input pages (`Admin/Restaurants/Add`, `Edit`, `Locations`, `Restaurants/Profile`, `Registration`), `docs/projectstructure.md`, `baseline.txt`.
+- **Open:**
+  - The reference layout's `styles/app.css`, `account.css` and `wizard-4.css` are in `wwwroot/styles`, and its `scripts/validate-options.js` is in `wwwroot/scripts`. Those files were not changed.
+  - `wwwroot/fonts`, `images`, `img` and `js` stay as they are. The reference layout uses `Fonts`, `assets` and `scripts`, and the case differs.
+  - The reference layout's other `amCharts` file (`radar.js`) and its unused vendor libraries are not copied, because no page loads them.
+  - The Task 119 and Task 120 script files described in earlier entries are still missing from the upload and git history.
+- **Schema:** none.
+
+## Missing theme, style and vendor files restored (2026-12-28)
+
+- **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by byte comparison with the supplied reference upload, a `node --check` of `validate-options.js`, and a scan of the layout references only.
+- **Cause:** `_AppLayout.cshtml` and `_AccountLayout.cshtml` link `/theme/...`, `/styles/...`, `/scripts/validate-options.js` and `/external/...`, but those folders were not in the upload, so the admin and account shells loaded no theme CSS.
+- **Added:** `wwwroot/theme/` (the whole theme folder from the reference upload: layout header, aside and brand CSS, the two bundle CSS and bundle JS, and the fonts they use), `wwwroot/styles/` (`app.css`, `account.css`, `wizard-4.css`), `wwwroot/scripts/validate-options.js`, `wwwroot/external/cropper/cropper.bundle.css`, `wwwroot/external/datatables/datatables.bundle.css`, `wwwroot/external/fullcalendar/fullcalendar.bundle.css`, `wwwroot/external/jquery.validate/jquery.validate.js` and `jquery.validate.unobtrusive.js`, and `wwwroot/external/intlTelInput/` (`intlTelInput.css`, `flags.png`, `flags@2x.png`).
+- **Not copied:** the reference upload's `assets/` folder (customer images and project documents, not referenced by DineBook), and its risk-assessment and chart scripts, which DineBook does not load. Existing `wwwroot/external/jquery.validate/jquery.unobtrusive-ajax.js` was kept.
+- **Changed:** `docs/projectstructure.md` (styles and scripts row), `baseline.txt`.
+- **Open:**
+  - `/theme/styles/style.bundle.css` and `plugins.bundle.css` from the reference upload differ from `wwwroot/lib/theme/styles/` (the staff rebrand). The layouts now load the reference versions. Decide whether to point them at `~/lib/theme/styles/`.
+  - `_AppLayout.cshtml` links `~/external/intltelinput/intltelinput.css` (lower case). The folder is `intlTelInput`, so this resolves on Windows only. Change the link to `intlTelInput` for Linux hosts.
+  - `_AppLayout.cshtml` and `_AccountLayout.cshtml` still reference `~/lib/jquery-validation/dist/jquery.validate.min.js` and `~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js`. Neither path exists (`lib/jquery-validate/` holds the non-minified files). Not changed.
+  - The "Task 122" entry said the aside and brand CSS were copied to `wwwroot/lib/theme/layout`. They were not in the upload. They are now under `wwwroot/theme/layout`, where the existing links point.
+  - The "Task 119" and "Task 120" entries name `wwwroot/scripts/staff-orders.js`, `kt-app-settings.js`, `toast-host.js` and `public-shell.js`. None of these files exist in the upload or in git history, and no page links them.
+- **Schema:** none.
+
 ## Environment logos for the side menu (2026-12-28)
 
 - **Built:** No (current time is after 19:00 IST, so no build was run). **Tested:** No. Verified by code reading only.

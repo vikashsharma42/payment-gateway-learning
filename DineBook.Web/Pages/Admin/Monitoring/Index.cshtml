@@ -2,7 +2,7 @@
 @model DineBook.Web.Pages.Admin.Monitoring.IndexModel
 @{
     // Security page on the Metronic admin layout. Both tables are DataTables, loaded from RiskData and EventsData.
-    Layout = "_AppLayout";
+    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Security";
 }
 
@@ -105,7 +105,7 @@
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery, DataTables, toastr and SweetAlert2 are loaded by _AppLayout.
+        // jQuery, DataTables, toastr and SweetAlert2 are loaded by _ApplicationLayout.
         $(function () {
             var root = $('#admin-security-page');
             if (!root.length) { return; }
