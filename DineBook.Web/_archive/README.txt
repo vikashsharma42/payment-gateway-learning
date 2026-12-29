@@ -1,1 +1,0 @@
-Archived 2026-12-27 by request. Original paths: wwwroot/css/staff-v2.css, wwwroot/css/booking-detail.css, wwwroot/external/jquery.validate/jquery.unobtrusive-ajax.js. Not referenced by any page or layout. Outside wwwroot, so not served. Restore by moving back.

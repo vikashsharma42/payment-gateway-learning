@@ -92,7 +92,7 @@ namespace DineBook.Web.Pages.Staff
                 return Page();
             }
 
-            var user = await _authentication.LoginAsync(Input.Email.Trim(), Input.Password, Restaurant.Id, new[] { UserRole.Staff, UserRole.Manager }, "Customers sign in on the restaurant booking site.", ct);
+            var user = await _authentication.LoginAsync(Input.Email.Trim(), Input.Password, Restaurant.Id, ct, new[] { UserRole.Staff, UserRole.Manager }, "Customers sign in on the restaurant booking site.");
             if (user is null)
             {
                 await _security.RecordAsync(SecurityEventKind.LoginFailed, address, agent, Request.Method, path, email,

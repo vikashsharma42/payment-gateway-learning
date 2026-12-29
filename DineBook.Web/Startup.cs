@@ -1,10 +1,11 @@
-using DineBook.Common.DataTables.Implementation;
 using DineBook.Application.Configuration;
 using DineBook.Application.DependencyInjection;
 using DineBook.Application.Security;
 using DineBook.Application.Services;
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Enums;
+using DineBook.Common.DataTables.Implementation;
+using DineBook.Common.Filters;
+using DineBook.Common.ModelBinders;
 using DineBook.Email;
 using DineBook.Infrastructure.Database;
 using DineBook.Infrastructure.DependencyInjection;
@@ -20,6 +21,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -54,6 +56,9 @@ namespace DineBook.Web
             services.AddHostedService<SecurityLogCleanupService>();
             services.AddDataTables();
 
+            // Shared input rules: trim whitespace from every string, and refuse script-like input outside AllowHtml fields
+            services.Configure<MvcOptions>(options => options.ModelBinderProviders.Insert(0, new StringTrimModelBinderProvider()));
+
             services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
@@ -72,6 +77,7 @@ namespace DineBook.Web
                 // Convert unhandled DomainException on POST into a toast and redirect.
                 options.Filters.Add<DomainErrorPageFilter>();
                 options.Filters.Add<AjaxModelValidationFilter>();
+                options.Conventions.ConfigureFilter(new ValidateXssFilter());
             });
 
             // ProblemDetails for JSON requests, and the one place where unhandled exceptions are logged (see GlobalExceptionHandler)
@@ -106,7 +112,7 @@ namespace DineBook.Web
             // Antiforgery tokens for form posts. The cookie is strict: it is never sent on requests from other sites.
             services.AddAntiforgery(options =>
             {
-                options.Cookie.Name = "DineBook.Antiforgery";
+                options.Cookie.Name = "DineBook.Staff.Antiforgery";  // one name per app: both run on localhost, where cookies are shared across ports
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;

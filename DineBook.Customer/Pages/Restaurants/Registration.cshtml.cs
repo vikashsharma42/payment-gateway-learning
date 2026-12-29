@@ -80,7 +80,7 @@ namespace DineBook.Web.Pages.Restaurants
                     Input.FirstName, Input.LastName, Input.Email, Input.CountryCode, phone, Input.Password, Restaurant.Id), ct);
 
                 // Signed in straight away, through the same sign-in as the login page
-                await _authentication.LoginAsync(Input.Email, Input.Password, Restaurant.Id, ct: ct);
+                await _authentication.LoginAsync(Input.Email, Input.Password, Restaurant.Id, ct);
 
                 ToastSuccess("Welcome to DineBook. Your account is ready.");
                 return RedirectToPage("/Restaurants/Index", new { slug = Restaurant.Slug });

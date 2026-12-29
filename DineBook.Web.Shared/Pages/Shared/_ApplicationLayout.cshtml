@@ -68,8 +68,6 @@
     <link href="/styles/app.css" rel="stylesheet" type="text/css" asp-append-version="true" />
 </head>
 <body id="kt_body" class="@bodyClass" data-rum-rate="@rumRate" data-rum-route="@rumRoute">
-    <div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
-    <div id="ShowModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
 @if (isMetronic)
 {
     <partial name="_Page-Loader" />
@@ -331,7 +329,6 @@ else
 }
 
     <partial name="_ValidationScriptsPartial" />
-    <script src="~/scripts/popup.js" asp-append-version="true" nonce="@ViewContext.HttpContext.CspNonce()"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

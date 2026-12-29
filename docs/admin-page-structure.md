@@ -131,6 +131,10 @@ Read this before you build or change any page. It covers every layer, from the b
 
 ## 11. Checklist before a page is finished
 
+- Razor pages and page models use explicit types, not `var`.
+- Notifications use `toastr`, not SweetAlert or `window.showToast`.
+- Classes are Metronic and Bootstrap 4 classes, with no custom prefixes.
+
 - No reference-project name in any code, comment, or document.
 - Razor header has only the title (plus a documented layout flag).
 - The page script is inline with the nonce, and has no `href="#"` on any link.

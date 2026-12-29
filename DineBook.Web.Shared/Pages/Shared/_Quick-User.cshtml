@@ -1,12 +1,22 @@
-<div id="kt_quick_user" class="offcanvas offcanvas-right p-10">
-    
+﻿<div id="kt_quick_user" class="offcanvas offcanvas-right p-10">
+
     <div class="offcanvas-header d-flex justify-content-between">
         <div class="symbol symbol-sqaure symbol-70 symbol-success">
-            <span class="symbol-label font-size-h1">@(string.IsNullOrWhiteSpace(CurrentUser.DisplayName(User)) ? "?" : CurrentUser.DisplayName(User).Trim().Substring(0, 1).ToUpperInvariant())</span>
+            @if (User.FindFirst(Constants.ProfilePictureClaimType) != null)
+            {
+                <div class="symbol-label font-size-h1"
+                     style="background-image: url('/Assets/Images/@User.FindFirst(Constants.ProfilePictureClaimType).Value">
+                </div>
+            }
+            else
+            {
+                <span class="symbol-label font-size-h1">@($"{User.FindFirst(Constants.FirstNameClaimType).Value} {User.FindFirst(Constants.LastNameClaimType).Value}".GetInitials())</span>
+            }
         </div>
         <div class="pl-3">
-            <span class="font-weight-bold font-size-h5 text-dark-75">@CurrentUser.DisplayName(User)</span>
-            <p class="text-muted mb-0">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</p>
+            <span class="font-weight-bold font-size-h5 text-dark-75">@User.FindFirst(Constants.FirstNameClaimType).Value @User.FindFirst(Constants.LastNameClaimType).Value</span>
+            <p class="text-muted mb-0">@User.FindFirst(Constants.EmailClaimType).Value</p>
+            <p class="text-muted mb-0">@User.FindFirst(Constants.MobileNumberClaimType).Value</p>
         </div>
         <a href="#" class="btn btn-xs btn-icon btn-light-dark btn-circle close" id="kt_quick_user_close">
             <i class="flaticon2-cancel-music icon-xs"></i>

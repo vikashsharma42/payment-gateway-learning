@@ -1,9 +1,11 @@
-using DineBook.Common.DataTables.Implementation;
 using DineBook.Application.Configuration;
 using DineBook.Application.DependencyInjection;
 using DineBook.Application.Security;
 using DineBook.Application.Services;
 using DineBook.Application.Services.Interface;
+using DineBook.Common.DataTables.Implementation;
+using DineBook.Common.Filters;
+using DineBook.Common.ModelBinders;
 using DineBook.Domain.Enums;
 using DineBook.Email;
 using DineBook.Infrastructure.Database;
@@ -20,6 +22,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +35,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Security.Claims;
+using System.Text.Json;
 using System.Threading.RateLimiting;
 using System.Threading.Tasks;
 
@@ -56,6 +60,9 @@ namespace DineBook.Customer
             services.AddHostedService<ReservationHoldExpiryService>();
             services.AddDataTables();
 
+            // Shared input rules: trim whitespace from every string, and refuse script-like input outside AllowHtml fields
+            services.Configure<MvcOptions>(options => options.ModelBinderProviders.Insert(0, new StringTrimModelBinderProvider()));
+
             services.AddRazorPages(options =>
             {
                 options.Conventions.AddPageRoute("/Restaurants/LocationLogin", "{slug}/login");
@@ -67,7 +74,14 @@ namespace DineBook.Customer
                 // Convert unhandled DomainException on POST into a toast and redirect.
                 options.Filters.Add<DomainErrorPageFilter>();
                 options.Filters.Add<AjaxModelValidationFilter>();
-            });
+                // Prevents cross-site scripting (XSS) attacks
+                options.Conventions.ConfigureFilter(new ValidateXssFilter());
+            })
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumDisplayConverter());
+            }); ;
 
             // ProblemDetails for JSON requests, and the one place where unhandled exceptions are logged (see GlobalExceptionHandler)
             services.AddProblemDetails();
@@ -101,7 +115,7 @@ namespace DineBook.Customer
             // Antiforgery tokens for form posts. The cookie is strict: it is never sent on requests from other sites.
             services.AddAntiforgery(options =>
             {
-                options.Cookie.Name = "DineBook.Antiforgery";
+                options.Cookie.Name = "DineBook.Customer.Antiforgery";  // one name per app: both run on localhost, where cookies are shared across ports
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;

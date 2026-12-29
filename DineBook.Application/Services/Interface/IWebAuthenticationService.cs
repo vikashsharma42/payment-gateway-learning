@@ -1,5 +1,4 @@
-﻿using DineBook.Domain.Enums;
-using DineBook.Domain.Entities;
+﻿using DineBook.Domain.Entities;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -11,7 +10,7 @@ namespace DineBook.Application.Services.Interface
         /// Signs in a user. Customers and staff sign in within one restaurant (restaurantId).
         /// Admins are platform-wide: pass null.
         /// </summary>
-        Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, UserRole[] allowedRoles = null, string wrongRoleMessage = null, CancellationToken ct = default);
+        Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default);
 
         Task LogoutAsync(CancellationToken ct = default);
     }

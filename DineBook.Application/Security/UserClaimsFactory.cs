@@ -1,8 +1,10 @@
+using DineBook.Domain;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
+using PhoneNumbers;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using System.Linq;
 using System.Security.Claims;
 
@@ -26,6 +28,7 @@ namespace DineBook.Application.Security
 
         public static IReadOnlyList<Claim> Create(ApplicationUser user, string restaurantSlug = null, string defaultLocationSlug = null, long? locationId = null)
         {
+            var phoneNumberUtil = PhoneNumberUtil.GetInstance();
             var claims = new List<Claim>
             {
                 new(ClaimTypes.NameIdentifier, user.Id.ToString(CultureInfo.InvariantCulture)),
@@ -33,8 +36,21 @@ namespace DineBook.Application.Security
                 new(ClaimTypes.Email, user.Email),
                 new(ClaimTypes.GivenName, user.FirstName),
                 new(ClaimTypes.Surname, user.LastName),
-                new(ClaimTypes.Role, RoleOf(user).ToString())
+                new(ClaimTypes.Role, RoleOf(user).ToString()),
+
+                new Claim(Constants.FirstNameClaimType, user.FirstName) ,
+                new Claim(Constants.LastNameClaimType, user.LastName),
+                new Claim(Constants.AdminUserIdClaimType, user.Id.ToString(CultureInfo.InvariantCulture)),
+                new Claim(Constants.EmailClaimType, user.Email),
+                new Claim(Constants.MobileNumberClaimType, user.Phone != null ? phoneNumberUtil.Format(phoneNumberUtil.Parse(user.Phone, "IN"), PhoneNumberFormat.INTERNATIONAL) : null),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString(CultureInfo.InvariantCulture))
+
             };
+
+            //if (user.PhotoStoragePath != null)
+            //{
+            //    claims.AddClaim(new Claim(Constants.ProfilePictureClaimType, user.PhotoStoragePath));
+            //}
 
             if (user.RestaurantId is { } restaurantId)
                 claims.Add(new Claim(RestaurantIdClaim, restaurantId.ToString(CultureInfo.InvariantCulture)));

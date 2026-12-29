@@ -1,0 +1,189 @@
+@page "/Admin/Restaurants/{id:long}/menu/categories/{locationId:long}"
+@model IndexModel
+@{
+    ViewData["Title"] = "Admin · Categories";
+}
+
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-3">Categories at @Model.LocationName</h5>
+            <div class="d-flex align-items-center" id="kt_subheader_search">
+                <div class="input-group input-group-sm input-group-solid ml-5 mr-5" style="max-width: 175px">
+                    <input type="text" class="form-control" id="kt_subheader_search_input" placeholder="Search...">
+                    <div class="input-group-append">
+                        <span class="input-group-text"><i class="flaticon2-search-1 icon-sm"></i></span>
+                    </div>
+                </div>
+                <span class="text-dark font-weight-bold text-nowrap" id="kt_subheader_total"></span>
+            </div>
+        </div>
+        <div class="ml-auto">
+            <button type="button" class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Admin/Restaurants/Categories/Add", new { id = Model.RestaurantId, locationId = Model.LocationId })">
+                <i class="fa fa-plus text-white mr-1"></i>Add category
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="content d-flex flex-column" id="kt_content">
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="CategoriesTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="CategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" id="CategoryModalDialog"></div>
+</div>
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
+        function esc(value) {
+            return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function onBegin(xhr, options) {
+            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+        }
+
+        function onComplete(xhr, status) {
+        }
+
+        function onSuccess(data, status, xhr) {
+            var form = $('#CategoryModal form');
+            toastr.success(form.data('success'));
+            $('#CategoryModal').modal('hide');
+            $(document).trigger(form.data('event'));
+        }
+
+        function onFailure(xhr, status, error) {
+            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+        }
+
+        $(document).ready(function () {
+            $('#CategoriesTable').dataTable({
+                ajax: {
+                    url: "@Url.Page("/Admin/Restaurants/Categories/Index", "IndexData", new { id = Model.RestaurantId, locationId = Model.LocationId })",
+                    type: "POST",
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                },
+                serverSide: true,
+                order: [0, "asc"],
+                pageLength: 25,
+                language: {
+                    searchPlaceholder: "Category",
+                    emptyTable: "No categories yet. Use Add category to create the first one."
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columnDefs: [
+                    {
+                        targets: 0,
+                        orderable: true,
+                        data: "name",
+                        render: function (data, type, row) {
+                            return `<span class="font-weight-bolder text-dark font-size-lg">${esc(row.name)}</span>`;
+                        }
+                    },
+                    {
+                        targets: 1,
+                        orderable: false,
+                        render: function (data, type, row) {
+                            return `<div class="form-check form-switch mb-0"><input class="form-check-input toggleCategoryStatus" type="checkbox" role="switch" data-url="@Url.Page("/Admin/Restaurants/Categories/Index", "Status", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-field="categoryId" data-value="${row.id}" data-name="active" data-on="Category is active." data-off="Category is inactive." ${row.active ? 'checked' : ''}></div>`;
+                        }
+                    },
+                    {
+                        targets: 2,
+                        orderable: false,
+                        className: "text-right",
+                        render: function (data, type, row) {
+                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Admin/Restaurants/Categories/Index", new { id = Model.RestaurantId, locationId = Model.LocationId })/edit/${row.id}"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="@Url.Page("/Admin/Restaurants/Categories/Index", "Delete", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
+                        }
+                    }
+                ],
+                "initComplete": function (settings, json) {
+                    $("#kt_subheader_total").html(`${json.recordsTotal || 0} Total`);
+                }
+            });
+
+            $('#kt_subheader_search_input').on('keyup', function () {
+                var table = $('#CategoriesTable').DataTable();
+                table.search($(this).val()).draw();
+                $("#kt_subheader_total").html(`${table.page.info().recordsDisplay} Total`);
+            });
+
+            $(document).on("click", ".showModal", function () {
+                var url = $(this).data('modal-url');
+                $.get(url, function (data) {
+                    $('#CategoryModalDialog').html(data);
+                    $('#CategoryModal').modal('show');
+                    $.validator.unobtrusive.parse($('#CategoryModal form'));
+                });
+            });
+
+            $(document).on("click", "button.deleteCategory", function () {
+                var button = $(this);
+                Swal.fire({ icon: 'warning', title: button.data('confirm'), showCancelButton: true, confirmButtonText: 'Confirm', cancelButtonText: 'Cancel' }).then(function (result) {
+                    if (!result.isConfirmed) { return; }
+                    var data = {};
+                    data[button.data('field')] = button.data('value');
+                    $.ajax({
+                        url: button.data('url'),
+                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                        type: 'POST',
+                        data: data,
+                        success: function (result) {
+                            toastr.success(button.data('success'));
+                            $("#CategoriesTable").DataTable().ajax.reload(null, false);
+                        },
+                        error: function (xhr) {
+                            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+                        }
+                    });
+                });
+            });
+
+            $(document).on("change", "input.toggleCategoryStatus", function () {
+                var box = $(this);
+                var data = {};
+                data[box.data('field')] = box.data('value');
+                data[box.data('name')] = box.is(':checked');
+                $.ajax({
+                    url: box.data('url'),
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                    type: 'POST',
+                    data: data,
+                    success: function (result) {
+                        toastr.success(box.is(':checked') ? box.data('on') : box.data('off'));
+                        $("#CategoriesTable").DataTable().ajax.reload(null, false);
+                    },
+                    error: function (xhr) {
+                        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+                        $("#CategoriesTable").DataTable().ajax.reload(null, false);
+                    }
+                });
+            });
+
+            $(document).on('categories.added categories.edited', function () {
+                $("#CategoriesTable").DataTable().ajax.reload(null, false);
+            });
+        });
+    </script>
+}

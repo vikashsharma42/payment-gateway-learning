@@ -25,7 +25,7 @@ namespace DineBook.Web.Infrastructure
 
         protected long CurrentUserId { get; private set; }
 
-        // Roles that may use this page, as the Phoenix base page does. Each page sets its own list in its constructor.
+        // Roles that may use this page. Each page sets its own list in its constructor.
         // The default is empty, so nobody is allowed until a page sets one.
         protected IList<UserRole> AllowedRoles { get; init; } = [];
 

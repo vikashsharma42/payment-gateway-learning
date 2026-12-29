@@ -16,7 +16,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DineBook.Domain\DineBook.Domain.csproj" />
+	  <PackageReference Include="FluentResults" Version="3.16.0" />
+	  <PackageReference Include="SixLabors.ImageSharp" Version="3.1.10" />
+	  <ProjectReference Include="..\DineBook.Domain\DineBook.Domain.csproj" />
   </ItemGroup>
 
 </Project>
