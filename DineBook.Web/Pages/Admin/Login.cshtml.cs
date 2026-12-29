@@ -1,3 +1,4 @@
+using System.Linq;
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
@@ -22,6 +23,7 @@ namespace DineBook.Web.Pages.Admin
 
         public LoginModel(IWebAuthenticationService authentication, ISecurityService security, IReservationService reservations, IStaffLocationService staffLocations)
         {
+            AllowedRoles = [UserRole.Admin];
             _authentication = authentication;
             _security = security;
             _reservations = reservations;
@@ -97,7 +99,7 @@ namespace DineBook.Web.Pages.Admin
                 return Page();
             }
 
-            var user = await _authentication.LoginAsync(Input.Email.Trim(), Input.Password, null, ct);
+            var user = await _authentication.LoginAsync(Input.Email.Trim(), Input.Password, null, ct, AllowedRoles.ToArray(), "Only administrators sign in here.");
             if (user is null)
             {
                 await _security.RecordAsync(SecurityEventKind.LoginFailed, address, agent, Request.Method, path, email,

@@ -9,6 +9,12 @@
 - **Note:** the SDK is set to the `preview` quality. Change `dotnet-quality` to `ga` once the .NET 11 SDK is generally available.
 - **Schema:** none.
 
+## Admin login checks the Admin role before sign-in (2026-12-29)
+
+- **Built:** CI run on GitHub, see Actions. **Tested:** No.
+- **Changed:** `DineBook.Web/Pages/Admin/Login.cshtml.cs` sets `AllowedRoles = [UserRole.Admin]` in its constructor and passes it to `LoginAsync`. The role is checked before the password sign-in, as the Phoenix login does with its allowed roles. Before this, the admin login passed no role list, so a staff or manager account could sign in there.
+- **Schema:** none.
+
 ## Build attempt on .NET 10 (2026-12-29)
 
 - **Built:** No. The projects target net11.0 and the session has no .NET 11 SDK. The .NET 10 SDK was installed from the package manager. A copy retargeted to net10.0 could not restore NuGet packages because `api.nuget.org` is refused by this session. No compile errors were checked. Build on a developer machine with the .NET 11 SDK before 19:00 IST, or allow `api.nuget.org` and retry.
