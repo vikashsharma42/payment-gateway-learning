@@ -43,19 +43,6 @@
         };
     }).ToList();
     var paymentsJson = System.Text.Json.JsonSerializer.Serialize(paymentRows);
-
-    // One bar of the breakdown, its width relative to the largest bucket
-    void BreakdownRow(string label, decimal value, string tone)
-    {
-        var width = Pct(value).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        <div class="d-flex align-items-center mb-3">
-            <span class="font-weight-bold" style="min-width: 7rem;">@label</span>
-            <div class="progress flex-grow-1 mx-3 h-10px" aria-hidden="true">
-                <div class="progress-bar bg-@tone" style="width: @(width)%;"></div>
-            </div>
-            <span class="text-nowrap">@Inr(value)</span>
-        </div>
-    }
 }
 
 <div class="mb-6">
@@ -92,10 +79,23 @@ else
             <div class="card card-custom h-100">
                 <div class="card-body">
                     <h2 class="font-size-h5 font-weight-bolder text-muted text-uppercase mb-3">Payment breakdown</h2>
-                    @BreakdownRow("Paid", paidTotal, "success")
-                    @BreakdownRow("Refunded", refundedTotal, "secondary")
-                    @BreakdownRow("Processing", processingTotal, "warning")
-                    @BreakdownRow("Not paid", failedTotal, "danger")
+                    @foreach (var (label, value, tone) in new[]
+                    {
+                        ("Paid", paidTotal, "success"),
+                        ("Refunded", refundedTotal, "secondary"),
+                        ("Processing", processingTotal, "warning"),
+                        ("Not paid", failedTotal, "danger")
+                    })
+                    {
+                        var width = Pct(value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="font-weight-bold" style="min-width: 7rem;">@label</span>
+                            <div class="progress flex-grow-1 mx-3 h-10px" aria-hidden="true">
+                                <div class="progress-bar bg-@tone" style="width: @(width)%;"></div>
+                            </div>
+                            <span class="text-nowrap">@Inr(value)</span>
+                        </div>
+                    }
                 </div>
             </div>
         </div>

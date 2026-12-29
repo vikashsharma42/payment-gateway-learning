@@ -9,6 +9,12 @@
 - **Note:** the SDK is set to the `preview` quality. Change `dotnet-quality` to `ga` once the .NET 11 SDK is generally available.
 - **Schema:** none.
 
+## Customer payments page: breakdown as markup (2026-12-29)
+
+- **Built:** partly, see the CI run. **Tested:** No.
+- **Changed:** `DineBook.Customer/Pages/Customer/Payments.cshtml`. The `void BreakdownRow` local function, called as `@BreakdownRow(...)`, failed to compile (CS1503). Razor prints the result of an expression, and a `void` has none. The four rows are now a `foreach` over the same values in the markup. The Phoenix pages keep markup in the `.cshtml` and do not define local helpers in the page block.
+- **Schema:** none.
+
 ## Build fixes from the GitHub CI run (2026-12-29)
 
 - **Built:** partly. The `Application` project now compiles on the CI runner. Each run is listed in the Actions tab of `metronic-split`.
