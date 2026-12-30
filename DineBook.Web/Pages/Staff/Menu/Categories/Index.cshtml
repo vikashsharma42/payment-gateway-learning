@@ -76,9 +76,9 @@
 
             $('#CategoriesTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Staff/Menu/Categories/Index")?handler=IndexData",
+                    url: "/Staff/Menu/Categories/Index?handler=IndexData",
                     type: "POST",
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
                 serverSide: true,
                 order: [0, "asc"],
@@ -109,7 +109,7 @@
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
-                            return `<div class="d-flex justify-content-end align-items-center"><div class="custom-control custom-switch mr-3" data-toggle="tooltip" data-theme="dark" title="Active"><input type="checkbox" class="custom-control-input toggleCategoryStatus" id="cat-status-${row.id}" data-url="@Url.Page("/Staff/Menu/Categories/Index")?handler=Status" data-field="categoryId" data-value="${row.id}" data-name="active" data-on="Category is active." data-off="Category is inactive." ${row.active ? 'checked' : ''}><label class="custom-control-label" for="cat-status-${row.id}"></label></div><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@(Url.Page("/Staff/Menu/Categories/Index"))/edit/${row.id}"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="@Url.Page("/Staff/Menu/Categories/Index")?handler=Delete" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
+                            return `<div class="d-flex justify-content-end align-items-center"><div class="custom-control custom-switch mr-3" data-toggle="tooltip" data-theme="dark" title="Active"><input type="checkbox" class="custom-control-input toggleCategoryStatus" id="cat-status-${row.id}" data-url="/Staff/Menu/Categories/Index?handler=Status" data-field="categoryId" data-value="${row.id}" data-name="active" data-on="Category is active." data-off="Category is inactive." ${row.active ? 'checked' : ''}><label class="custom-control-label" for="cat-status-${row.id}"></label></div><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@(Url.Page("/Staff/Menu/Categories/Index"))/edit/${row.id}"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="/Staff/Menu/Categories/Index?handler=Delete" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
                         }
                     }
                 ],
@@ -144,7 +144,7 @@
                     data[button.data('field')] = button.data('value');
                     $.ajax({
                         url: button.data('url'),
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                        headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                         type: 'POST',
                         data: data,
                         success: function (result) {
@@ -165,7 +165,7 @@
                 data[box.data('name')] = box.is(':checked');
                 $.ajax({
                     url: box.data('url'),
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                     type: 'POST',
                     data: data,
                     success: function (result) {

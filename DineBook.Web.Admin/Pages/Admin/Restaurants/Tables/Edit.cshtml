@@ -1,0 +1,61 @@
+@page "{id:long}/{locationId:long}/{tableId:long}"
+@model EditModel
+@{
+    Layout = null;
+}
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <form id="EditTable" class="form" method="post" asp-page="/Admin/Restaurants/Tables/Edit" asp-route-id="@Model.RestaurantId" asp-route-locationId="@Model.LocationId" asp-route-tableId="@Model.TableId"
+              data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure"
+              data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
+              data-success="Table saved." data-event="table.edited">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title h5">Edit table</h2>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="edit-table-label">Table label</label>
+                    <input id="edit-table-label" name="label" class="form-control" maxlength="20" required value="@Model.Label" />
+                </div>
+                <div class="form-group">
+                    <label for="edit-table-capacity">Seats</label>
+                    <input id="edit-table-capacity" name="capacity" type="number" min="1" max="40" class="form-control" required value="@Model.Capacity" />
+                </div>
+                <div class="custom-control custom-checkbox">
+                    <input id="edit-table-private" name="isPrivateDining" value="true" type="checkbox" class="custom-control-input" checked="@(Model.IsPrivateDining ? "checked" : null)" />
+                    <label class="custom-control-label" for="edit-table-private">Private dining room</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script nonce="@ViewContext.HttpContext.CspNonce()">
+    // Unobtrusive AJAX callbacks for this popup form. The Tables page reloads its table on the form's event.
+    function onBegin(xhr, options) {
+        $("#EditTable button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function onComplete(xhr, status) {
+    }
+
+    function onSuccess(data, status, xhr) {
+        var form = $('#EditTable');
+        toastr.success((data && data.message) || form.data('success'));
+        Popup.close();
+        $(document).trigger(form.data('event'));
+    }
+
+    function onFailure(xhr, status, error) {
+        var message = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.text)) || 'The table could not be saved.';
+        toastr.error(message, 'Action failed');
+        $("#EditTable button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+    }
+</script>

@@ -1,0 +1,181 @@
+@page "/Admin/Users"
+@model UsersModel
+@{
+    ViewData["Title"] = "Admin Users";
+}
+
+<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+        <div class="d-flex align-items-center flex-wrap mr-5 text-nowrap-cus">
+            <h5 class="text-white font-weight-bold mt-2 mb-2 mr-3">Admin Users</h5>
+            <div class="d-flex align-items-center" id="kt_subheader_search">
+                <div class="input-group input-group-sm input-group-solid ml-5 mr-5" style="max-width: 175px">
+                    <input type="text" class="form-control" id="kt_subheader_search_input" placeholder="Search...">
+                    <div class="input-group-append">
+                        <span class="input-group-text">
+                            <i class="flaticon2-search-1 icon-sm"></i>
+                        </span>
+                    </div>
+                </div>
+                <span class="text-white font-weight-bold" id="kt_subheader_total"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="CommonDrawer" class="offcanvas offcanvas-md offcanvas-right p-7" tabindex="-1" aria-labelledby="DrawerLabel">
+</div>
+
+<div class="content d-flex flex-column" id="kt_content">
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="UserTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Designation</th>
+                                    <th>Active Projects</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#UserTable').dataTable({
+                ajax: {
+                    url: "/Admin/Users?handler=IndexData",
+                    type: "POST",
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
+                },
+                serverSide: true,
+                order: [0, "asc"],
+                pageLength: 100,
+                language: {
+                    searchPlaceholder: "Name"
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columnDefs: [
+                    {
+                        targets: 0,
+                        orderable: true,
+                        data: "firstName",
+                        render: function (data, type, row) {
+                            var html = '<div class="d-flex align-items-center">';
+                            html += `<div class="symbol symbol-light-success symbol-45 symbol-square"><span class="symbol-label font-size-h5">${row.initialName}</span></div>`;
+                            html += `<div class="ml-3">`;
+                            html += `<span class="text-dark-75 font-weight-bolder font-size-lg mb-0 d-block">${row.firstName} ${row.lastName}</span>`;
+                            return html + `</div></div>`;
+                        }
+                    },
+                    {
+                        targets: 1,
+                        orderable: false,
+                        data: "email",
+                        render: function (data, type, row) {
+                            var html = '<div class="d-flex flex-column">';
+                            html += `<span class="text-success line-height-sm d-block mb-1">${row.email}</span>`;
+                            if (row.phoneNumber) {
+                                let phone = libphonenumber.parsePhoneNumberFromString(row.phoneNumber);
+                                if (phone) {
+                                    html += `<span class="font-size-sm">${phone.formatInternational()}</span>`;
+                                } else {
+                                    html += `<span class="font-size-sm">Invalid phone number format</span>`;
+                                }
+                            }
+                            else {
+                                html += '<span class="font-size-sm">-</span>';
+                            }
+                            return html + '</div>';
+                        }
+                    },
+                    {
+                        targets: 2,
+                        orderable: false,
+                        data: "designation",
+                        render: function (data, type, row) {
+                            var html = '<div class="d-flex flex-column">';
+                            html += `<span class="text-dark line-height-sm d-block mb-1">${row.designation}</span>`;
+                            html += `<span class="text-muted font-size-sm">${row.department}</span>`;
+                            return html + '</div>';
+                        }
+                    },
+                    {
+                        targets: 3,
+                        orderable: false,
+                        data: "activeProjects",
+                        render: function (data, type, row) {
+                            return `<span class="font-weight-bold text-dark">${row.activeProjects}</span>`;
+                        }
+                    },
+                    {
+                        targets: 4,
+                        orderable: false,
+                        data: "role",
+                        render: function (data, type, row) {
+                            return `<span class="font-weight-bold text-dark text-nowrap">${row.role}</span>`;
+                        }
+                    },
+                    {
+                        targets: 5,
+                        orderable: false,
+                        data: "status",
+                        render: function (data, type, row) {
+                            if (row.status == "Active") {
+                                return `<span class="label label-lg font-weight-bolder label-inline mb-1 label-light-primary">${row.status}</span>`;
+                            } else {
+                                return `<span class="label label-lg font-weight-bolder label-inline mb-1 label-light-danger">${row.status}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        render: function (data, type, row) {
+                            var html = '<div class="d-flex justify-content-end">';
+                            html += `<a class="btn btn-icon btn-light btn-sm btn-hover-success  mr-2" data-toggle="tooltip" data-theme="dark" title="Details" href="/Admin/Users/Details/${row.id}"><i class="flaticon2-file-1"></i></a>`;
+                            html += `<a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="/Admin/Users/Edit/${row.id}"><i class="fas fa-pen"></i></a>`;
+                            if (row.isLockedOut) {
+                                html += `<a class="btn btn-icon btn-light btn-sm btn-hover-warning cusBtnAction mr-3 unlockAccount" data-toggle="tooltip" title="Unlock" data-theme="dark" data-id="${row.id}"><i class="flaticon2-lock"></i></a>`;
+                            }
+                            return html + '</div>';
+                        }
+                    }
+                ],
+                "initComplete": function (settings, json) {
+                    var count = json.recordsTotal || json.recordsFiltered || 0;
+                    $("#kt_subheader_total").html(`${count} Total`);
+                }
+            });
+
+            $(document).on("click", "a.showModal", function () {
+                var url = $(this).data('modal-url');
+                $.get(url, function (data) {
+                    $('#CommonDrawer').html(data);
+                    $('#CommonDrawer').addClass('offcanvas-on');
+                    $('body').addClass('custom-offcanvas-overlay');
+                });
+            });
+
+            $('#kt_subheader_search_input').on('keyup', function () {
+                var table = $('#UserTable').DataTable();
+                table.search($(this).val()).draw();
+                var filteredCount = table.page.info().recordsDisplay;
+                $("#kt_subheader_total").html(`${filteredCount} Total`);
+            });
+        });
+    </script>
+}

@@ -2,7 +2,6 @@
 @model DashboardModel
 @{
     // Platform admin dashboard on the Metronic admin layout (same shell as the Staff pages)
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Dashboard";
     var greetName = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin";
     // Line chart data for the revenue chart (paid money per day, last 7 days)
@@ -74,7 +73,7 @@
 </div>
 
 <div class="row" id="admin-dashboard-page"
-     data-activity-url="@Url.Page("/Admin/Dashboard", "ActivityData")"
+     data-activity-url="@Url.Page("Dashboard", "ActivityData")"
      data-revenue="@revenueChart">
     <div hidden>@Html.AntiForgeryToken()</div>
 
@@ -127,29 +126,53 @@
             var root = $('#admin-dashboard-page');
             if (!root.length) { return; }
 
-            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
-
             // Recent activity table: rows come from the page's ActivityData handler
             $('#ActivityTable').DataTable({
                 ajax: {
                     url: root.data('activity-url'),
                     type: 'POST',
-                    headers: { 'RequestVerificationToken': token() },
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                     dataSrc: 'data'
+                }, 
+                serverSide: true,
+                order: [1, "asc"],
+                pageLength: 100,
+                language: {
+                    searchPlaceholder: "Name"
                 },
+                dom: `<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
                 columns: [
-                    { data: 'title', render: function (value, type, row) {
-                        var badge = { booking: 'label-light-primary', order: 'label-light-warning', paid: 'label-light-success', payment: 'label-light-danger' }[row.kind] || 'label-light-primary';
-                        return '<span class="label label-inline ' + badge + ' mr-2">' + $('<div>').text(row.kind).html() + '</span>' + $('<div>').text(value).html();
-                    } },
-                    { data: 'detail', render: function (value) { return $('<div>').text(value || '').html(); } },
-                    { data: 'ago', className: 'text-right text-muted text-nowrap', render: function (value) { return $('<div>').text(value).html(); } }
-                ],
-                paging: false,
-                searching: false,
-                info: false,
-                ordering: false,
-                language: { emptyTable: 'Nothing has happened yet. Bookings, orders and payments will appear here.' }
+                    { 
+                        targets: 0,
+                        orderable: false,
+                        data: 'title', 
+                        render: function (value, type, row) {
+                            var badge = { booking: 'label-light-primary', order: 'label-light-warning', paid: 'label-light-success', payment: 'label-light-danger' }[row.kind] || 'label-light-primary';
+                            return '<span class="label label-inline ' + badge + ' mr-2">' + $('<div>').text(row.kind).html() + '</span>' + $('<div>').text(value).html();
+                        } 
+                    },
+                    {
+                        targets: 1,
+                        orderable: false,
+                        data: 'detail',
+                        render: function (value) {
+                            return $('<div>').text(value || '').html(); 
+                        }
+                    },
+                    { 
+                        targets: 2,
+                        orderable: false,
+                        data: 'ago',
+                        className: 'text-right text-muted text-nowrap',
+                        render: function (value) { 
+                            return $('<div>').text(value).html(); 
+                        } 
+                    }
+                ], 
+                "initComplete": function (settings, json) {
+                    var count = json.recordsTotal || json.recordsFiltered || 0;
+                    $("#kt_subheader_total").html(`${count} Total`);
+                }
             });
 
             // Revenue chart (amCharts 5): paid money per day, last 7 days

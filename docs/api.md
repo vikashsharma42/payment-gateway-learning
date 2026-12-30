@@ -6,6 +6,8 @@ Status key used below: **Implemented** unless marked **Broken** (referenced in c
 
 ## Pages and addresses
 
+**Admin:** `/Admin/Users` lists staff, manager and admin logins. Its table loads from `POST /Admin/Users?handler=IndexData` (DataTables, server side). Customers are not listed.
+
 **Staff and managers:** after sign-in, `/{slug}/{locationSlug}` (for example `/spice-route/south`) is the staff dashboard for their own restaurant and location. Any other staff address redirects to their own. The old `/{slug}/{locationSlug}/dashboard` still works. The public location page is at `/{slug}/{locationSlug}/info`. A staff member or manager's location is on the sign-in claim `location_id` (set at sign-in, checked on every request against the account's location). Saves use that location as the foreign key.
 
 Every staff and manager page sits under the location address: `/{slug}/{locationSlug}/Staff/<Page>/...` (for example `/spice-route/south/Staff/Reservations/bookings`). Staff pages are in folders: `Pages/Staff/Tables/` (Index, Add, Edit), `Pages/Staff/Settings/` (Index, Edit) and `Pages/Staff/Menu.cshtml`. Booking settings are at `/{slug}/{locationSlug}/Staff/BookingSettings/manage/settings` (page `/Staff/Settings/Index`), edited on `/{slug}/{locationSlug}/Staff/BookingSettingsEdit/manage/settings/edit` (page `/Staff/Settings/Edit`). The tables popups are at `/{slug}/{locationSlug}/Staff/Tables/manage/tables/add` and `.../tables/{tableId}/edit`, and post with script. The staff dashboard shows bookings per day at the location for the last 7 days (`Dashboard.cshtml`, `IStaffWorkService.GetBookingStartTimesAsync`); cancelled and unpaid bookings are not counted.

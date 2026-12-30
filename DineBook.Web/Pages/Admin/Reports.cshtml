@@ -2,7 +2,6 @@
 @model ReportsModel
 @{
     // Platform reports on the Metronic admin layout. The bookings-by-status table is DataTables, loaded from BookingsData.
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Reports";
 
     var dailyChart = System.Text.Json.JsonSerializer.Serialize(new
@@ -58,7 +57,7 @@
 </div>
 
 <div class="row" id="admin-reports-page"
-     data-bookings-url="@Url.Page("/Admin/Reports", "BookingsData")"
+     data-bookings-url="/Admin/Reports?handler=BookingsData"
      data-revenue="@dailyChart">
     <div hidden>@Html.AntiForgeryToken()</div>
 

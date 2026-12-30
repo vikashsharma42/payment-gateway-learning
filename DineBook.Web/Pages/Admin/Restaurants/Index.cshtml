@@ -1,11 +1,7 @@
 @page "/Admin/Restaurants"
 @model IndexModel
 @{
-    // Restaurant list on the Metronic admin layout. The table loads from IndexData (DataTables, server side).
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Restaurants";
-    var detailsUrl = Url.Page("/Admin/Restaurants/Details", new { id = "__ID__" });
-    var editUrl = Url.Page("/Admin/Restaurants/Edit", new { id = "__ID__" });
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -20,8 +16,7 @@
     </div>
 </div>
 
-<div id="admin-restaurants-page" data-table-url="@Url.Page("/Admin/Restaurants/Index", "IndexData")" data-details-url="@detailsUrl" data-edit-url="@editUrl">
-    <div hidden>@Html.AntiForgeryToken()</div>
+<div id="admin-restaurants-page">
 
     <div class="row">
         <div class="col-md-6 col-xl-3 mb-5">
@@ -105,13 +100,15 @@
             if (!root.length) { return; }
 
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
-            var link = function (template, id) { return template.replace('__ID__', encodeURIComponent(id)); };
+            // Fixed routes. The id is added at the end of the path (Details) or as ?id= (Edit).
+            var detailsUrl = '/Admin/Restaurants/Details/';
+            var editUrl = '/Admin/Restaurants/Edit?id=';
 
             $('#restaurantsTable').DataTable({
                 ajax: {
-                    url: root.data('table-url'),
+                    url: '/Admin/Restaurants?handler=IndexData',
                     type: 'POST',
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
                 serverSide: true,
                 order: [[0, 'asc']],
@@ -147,9 +144,9 @@
                         return sandbox + production;
                     } },
                     { data: 'id', orderable: false, className: 'text-right text-nowrap', render: function (data, type, row) {
-                        return '<a class="btn btn-sm btn-clean btn-icon mr-1" title="View details" aria-label="View details of ' + esc(row.name) + '" href="' + link(root.data('details-url'), data) + '">'
+                        return '<a class="btn btn-sm btn-clean btn-icon mr-1" title="View details" aria-label="View details of ' + esc(row.name) + '" href="' + detailsUrl + encodeURIComponent(data) + '">'
                             + '<i class="far fa-eye" aria-hidden="true"></i></a>'
-                            + '<a class="btn btn-sm btn-outline-primary" aria-label="Edit ' + esc(row.name) + '" href="' + link(root.data('edit-url'), data) + '">Edit</a>';
+                            + '<a class="btn btn-sm btn-outline-primary" aria-label="Edit ' + esc(row.name) + '" href="' + editUrl + encodeURIComponent(data) + '">Edit</a>';
                     } }
                 ]
             });

@@ -3,7 +3,6 @@
 @using System.Linq
 @{
     // Add a restaurant on the Metronic admin layout. A five-step form; nothing is saved until the last step (wizard script inline).
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Add restaurant";
     var settingsFields = new DineBook.Web.Models.LocationSettingsFields("Input.Settings", Model.Input.Settings);
     var cuisineGroup = new DineBook.Web.Models.CheckGroup("Cuisines", "Input.Cuisines",

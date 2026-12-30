@@ -1,4 +1,5 @@
 @inject Microsoft.Extensions.Options.IOptions<DineBook.Application.Configuration.MonitoringOptions> RumOptions
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Xsrf
 @{
     var rum = RumOptions.Value;
     var rumOn = rum.Enabled && rum.SampleRate > 0;
@@ -10,6 +11,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
+    <meta name="request-verification-token" content="@Xsrf.GetAndStoreTokens(Context).RequestToken" />
     <meta name="description" content="Login" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -167,7 +169,7 @@
                     if (result.value) {
                         $.ajax({
                             url: "/Logout",
-                            headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                            headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                             type: 'POST',
                             success: function () {
                                 window.location.replace("/Login");

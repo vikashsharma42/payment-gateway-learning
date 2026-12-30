@@ -408,7 +408,7 @@ div.dt-autofill-handle {
     z-index: 102;
     -webkit-box-sizing: border-box;
     box-sizing: border-box;
-    background: #0275d8;
+    background: #b85b3f;
     cursor: pointer
 }
 
@@ -419,7 +419,7 @@ div.dtk-focus-alt div.dt-autofill-handle {
 div.dt-autofill-select {
     position: absolute;
     z-index: 1001;
-    background-color: #0275d8;
+    background-color: #b85b3f;
     background-image: repeating-linear-gradient(45deg,transparent,transparent 5px,rgba(255,255,255,.5) 5px,rgba(255,255,255,.5) 10px)
 }
 
@@ -513,7 +513,7 @@ table.DTCR_clonedTable.dataTable {
 
 div.DTCR_pointer {
     width: 1px;
-    background-color: #0275d8;
+    background-color: #b85b3f;
     z-index: 201
 }
 
@@ -577,8 +577,8 @@ table.dataTable.fixedHeader-locked {
 }
 
 table.dataTable tbody td.focus, table.dataTable tbody th.focus {
-    -webkit-box-shadow: inset 0 0 1px 2px #0275d8;
-    box-shadow: inset 0 0 1px 2px #0275d8
+    -webkit-box-shadow: inset 0 0 1px 2px #b85b3f;
+    box-shadow: inset 0 0 1px 2px #b85b3f
 }
 
 div.dtk-focus-alt table.dataTable tbody td.focus, div.dtk-focus-alt table.dataTable tbody th.focus {
@@ -620,7 +620,7 @@ table.dataTable.dtr-inline.collapsed > tbody > tr[role=row] > td.dtr-control, ta
         font-family: 'Courier New',Courier,monospace;
         line-height: 1em;
         content: '+';
-        background-color: #0275d8
+        background-color: #b85b3f
     }
 
 table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before, table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:before {
@@ -667,7 +667,7 @@ table.dataTable.dtr-column > tbody > tr > td.control, table.dataTable.dtr-column
         font-family: 'Courier New',Courier,monospace;
         line-height: 1em;
         content: '+';
-        background-color: #0275d8
+        background-color: #b85b3f
     }
 
 table.dataTable.dtr-column > tbody > tr.parent td.control:before, table.dataTable.dtr-column > tbody > tr.parent td.dtr-control:before, table.dataTable.dtr-column > tbody > tr.parent th.control:before, table.dataTable.dtr-column > tbody > tr.parent th.dtr-control:before {
@@ -811,7 +811,7 @@ table.dt-rowReorder-float {
     position: absolute !important;
     opacity: .8;
     table-layout: fixed;
-    outline: 2px solid #0275d8;
+    outline: 2px solid #b85b3f;
     outline-offset: -2px;
     z-index: 2001
 }
@@ -873,7 +873,7 @@ div.dts {
     }
 
 table.dataTable tbody > tr.selected, table.dataTable tbody > tr > .selected {
-    background-color: #0275d8
+    background-color: #b85b3f
 }
 
 table.dataTable.display tbody > tr.odd.selected, table.dataTable.display tbody > tr.odd > .selected, table.dataTable.stripe tbody > tr.odd.selected, table.dataTable.stripe tbody > tr.odd > .selected {
@@ -885,11 +885,11 @@ table.dataTable.display tbody > tr.selected:hover, table.dataTable.display tbody
 }
 
 table.dataTable.display tbody > tr.selected > .sorting_1, table.dataTable.display tbody > tr.selected > .sorting_2, table.dataTable.display tbody > tr.selected > .sorting_3, table.dataTable.display tbody > tr > .selected, table.dataTable.order-column tbody > tr.selected > .sorting_1, table.dataTable.order-column tbody > tr.selected > .sorting_2, table.dataTable.order-column tbody > tr.selected > .sorting_3, table.dataTable.order-column tbody > tr > .selected {
-    background-color: #0172d3
+    background-color: #a64b2a
 }
 
 table.dataTable.display tbody > tr.odd.selected > .sorting_1, table.dataTable.order-column.stripe tbody > tr.odd.selected > .sorting_1 {
-    background-color: #016ecc
+    background-color: #91432f
 }
 
 table.dataTable.display tbody > tr.odd.selected > .sorting_2, table.dataTable.order-column.stripe tbody > tr.odd.selected > .sorting_2 {
@@ -901,7 +901,7 @@ table.dataTable.display tbody > tr.odd.selected > .sorting_3, table.dataTable.or
 }
 
 table.dataTable.display tbody > tr.even.selected > .sorting_1, table.dataTable.order-column.stripe tbody > tr.even.selected > .sorting_1 {
-    background-color: #0172d3
+    background-color: #a64b2a
 }
 
 table.dataTable.display tbody > tr.even.selected > .sorting_2, table.dataTable.order-column.stripe tbody > tr.even.selected > .sorting_2 {
@@ -913,15 +913,15 @@ table.dataTable.display tbody > tr.even.selected > .sorting_3, table.dataTable.o
 }
 
 table.dataTable.display tbody > tr.odd > .selected, table.dataTable.order-column.stripe tbody > tr.odd > .selected {
-    background-color: #016ecc
+    background-color: #91432f
 }
 
 table.dataTable.display tbody > tr.even > .selected, table.dataTable.order-column.stripe tbody > tr.even > .selected {
-    background-color: #0172d3
+    background-color: #a64b2a
 }
 
 table.dataTable.display tbody > tr.selected:hover > .sorting_1, table.dataTable.order-column.hover tbody > tr.selected:hover > .sorting_1 {
-    background-color: #016bc6
+    background-color: #91432f
 }
 
 table.dataTable.display tbody > tr.selected:hover > .sorting_2, table.dataTable.order-column.hover tbody > tr.selected:hover > .sorting_2 {
@@ -933,7 +933,7 @@ table.dataTable.display tbody > tr.selected:hover > .sorting_3, table.dataTable.
 }
 
 table.dataTable.display tbody > tr:hover > .selected, table.dataTable.display tbody > tr > .selected:hover, table.dataTable.order-column.hover tbody > tr:hover > .selected, table.dataTable.order-column.hover tbody > tr > .selected:hover {
-    background-color: #016bc6
+    background-color: #91432f
 }
 
 table.dataTable tbody td.select-checkbox, table.dataTable tbody th.select-checkbox {

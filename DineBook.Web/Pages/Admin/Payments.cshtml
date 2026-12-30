@@ -3,7 +3,6 @@
 @{
     // Payments and refunds on the Metronic admin layout. The table and the recent list load by AJAX (PaymentsData, RecentData).
     // Refund is a POST by AJAX after a SweetAlert confirm, so no modal and no custom JS file.
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Payments";
 
     // Paid money per day for the last 7 days across ALL payments (days with no payments show 0)
@@ -26,9 +25,9 @@
 </div>
 
 <div id="admin-payments-page"
-     data-table-url="@Url.Page("/Admin/Payments", "PaymentsData")"
-     data-recent-url="@Url.Page("/Admin/Payments", "RecentData")"
-     data-refund-url="@Url.Page("/Admin/Payments", "Refund")"
+     data-table-url="/Admin/Payments?handler=PaymentsData"
+     data-recent-url="/Admin/Payments?handler=RecentData"
+     data-refund-url="/Admin/Payments?handler=Refund"
      data-revenue="@revenueChart">
     <div hidden>@Html.AntiForgeryToken()</div>
 

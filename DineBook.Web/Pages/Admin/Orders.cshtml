@@ -2,7 +2,6 @@
 @model OrdersModel
 @{
     // Platform food orders on the Metronic admin layout. The table is DataTables, loaded from IndexData.
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Orders";
     // Orders chart data: the browser switches between the four periods without reloading
     var orderChart = System.Text.Json.JsonSerializer.Serialize(new
@@ -41,7 +40,7 @@
     </div>
 </div>
 
-<div id="admin-orders-page" data-status="@(Model.Filter?.ToString() ?? "")" data-orders-url="@Url.Page("/Admin/Orders", "IndexData")">
+<div id="admin-orders-page" data-status="@(Model.Filter?.ToString() ?? "")" data-orders-url="/Admin/Orders?handler=IndexData">
     <div class="row">
         <div class="col-md-6 col-xl-3 mb-5">
             <div class="card card-custom card-stretch">
@@ -138,7 +137,6 @@
             var root = $('#admin-orders-page');
             if (!root.length) { return; }
 
-            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
             var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             var pad = function (n) { return ('0' + n).slice(-2); };
@@ -165,7 +163,7 @@
                 ajax: {
                     url: root.data('orders-url'),
                     type: 'POST',
-                    headers: { 'RequestVerificationToken': token() },
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                     data: function (d) { d.status = root.data('status') || ''; }
                 },
                 serverSide: true,

@@ -178,9 +178,9 @@
         $(document).ready(function () {
             $('#depositRulesTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Staff/Settings/Index", "RulesData")",
+                    url: "/Staff/Settings/Index?handler=RulesData",
                     type: "POST",
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
                 serverSide: true,
                 order: [0, "asc"],
@@ -198,9 +198,9 @@
 
             $('#tableSizesTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Staff/Settings/Index", "SizesData")",
+                    url: "/Staff/Settings/Index?handler=SizesData",
                     type: "POST",
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
                 serverSide: true,
                 order: [0, "asc"],

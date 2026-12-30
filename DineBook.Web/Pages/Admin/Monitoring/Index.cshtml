@@ -2,7 +2,6 @@
 @model DineBook.Web.Pages.Admin.Monitoring.IndexModel
 @{
     // Security page on the Metronic admin layout. Both tables are DataTables, loaded from RiskData and EventsData.
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Security";
 }
 
@@ -16,9 +15,9 @@
 </div>
 
 <div id="admin-security-page"
-     data-risk-url="@Url.Page("/Admin/Monitoring/Index", "RiskData")"
-     data-events-url="@Url.Page("/Admin/Monitoring/Index", "EventsData")"
-     data-unblock-url="@Url.Page("/Admin/Monitoring/Index", "Unblock")">
+     data-risk-url="/Admin/Monitoring/Index?handler=RiskData"
+     data-events-url="/Admin/Monitoring/Index?handler=EventsData"
+     data-unblock-url="/Admin/Monitoring/Index?handler=Unblock">
     <div hidden>@Html.AntiForgeryToken()</div>
 
     <div class="row">

@@ -79,9 +79,9 @@
 
             $('#ChoicesTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Staff/Menu/Choices/Index")?handler=IndexData",
+                    url: "/Staff/Menu/Choices/Index?handler=IndexData",
                     type: "POST",
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
                 serverSide: true,
                 order: [0, "asc"],

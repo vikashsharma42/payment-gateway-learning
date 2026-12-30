@@ -2,7 +2,6 @@
 @model ReservationsModel
 @{
     // Platform bookings on the Metronic admin layout. The table is DataTables, loaded from IndexData.
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Reservations";
 }
 
@@ -28,7 +27,7 @@
     </div>
 </div>
 
-<div id="admin-reservations-page" data-status="@(Model.Filter?.ToString() ?? "")" data-bookings-url="@Url.Page("/Admin/Reservations", "IndexData")">
+<div id="admin-reservations-page" data-status="@(Model.Filter?.ToString() ?? "")" data-bookings-url="/Admin/Reservations?handler=IndexData">
     <div class="row">
         <div class="col-md-6 col-xl-3 mb-5">
             <div class="card card-custom card-stretch">

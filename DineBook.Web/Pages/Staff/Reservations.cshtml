@@ -119,9 +119,9 @@
         $(function () {
             $('#reservationsTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Staff/Reservations", "IndexData")",
+                    url: "/Staff/Reservations?handler=IndexData",
                     type: "POST",
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
                 serverSide: true,
                 order: [0, "asc"],
@@ -173,7 +173,7 @@
                     data[button.data('field')] = button.data('value');
                     $.ajax({
                         url: button.data('url'),
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                        headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                         type: 'POST',
                         data: data,
                         success: function () {

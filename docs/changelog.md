@@ -873,6 +873,22 @@
 - **Open:** the "Orders trend" chart is unchanged. The staff dashboard's Orders trend chart already used amCharts, because the ops shell loads it. If the bookings chart looks wrong in a browser, check the console for `[admin-charts]` warnings. The Edit page has no "Cancel" button, only the back link. The docs/api.md route for booking settings was out of date (it said `/Staff/BookingSettings/...`) and is now corrected.
 - **Built:** No. The .NET SDK is not installed here, and it is after 19:00 IST (21:36 IST), so no build was made. Not run in a browser. `booking-settings.js` passes `node --check`.
 
+## Admin Users page with server-side DataTables (2026-12-30)
+
+- **Changed:** new page `DineBook.Web/Pages/Admin/Users.cshtml` and `Users.cshtml.cs` at `/Admin/Users`. It lists every staff, manager and admin login (customers are excluded), using the same DataTables setup as the other pages: `serverSide`, POST to `?handler=IndexData`, and the anti-forgery header.
+- **Changed:** `IndexData` builds the query on `ApplicationDbContext` and returns `DataTablesJsonResult`. Search covers first name, last name, email and role. Sorting and paging come from the shared DataTables helpers.
+- **Columns:** the sample's set: Name, Contact, Designation (with department), Active Projects, Role, Status, Actions. Department is the restaurant name ("Platform" when there is none) and Designation comes from the role: real data. Active Projects and the lockout flag are fixed placeholders (0 and not locked) because the domain has no such data; Project Manager and Sales Manager are placeholders too.
+- **Open:** the Details and Edit buttons link to `/Admin/Users/Details/{id}` and `/Admin/Users/Edit/{id}`, which do not exist yet, so they show "not found" until those pages are built. Unlock appears only when `isLockedOut` is true, which the placeholder never sets.
+- **Built:** No. The .NET SDK is not installed here. Not run in a browser.
+
+## Ajax calls follow one pattern across pages (2026-12-30)
+
+- **Changed:** on pages that use `_ApplicationLayout`, DataTables and other Ajax calls use fixed URLs (for example `/Staff/Tables/Index?handler=IndexData`) instead of `@Url.Page(...)`.
+- **Changed:** the anti-forgery token for Ajax is read from `<meta name="request-verification-token">` (rendered once by the layout), instead of `@Html.AntiForgeryToken()` inside scripts.
+- **Changed:** `Pages/Admin/Restaurants/Index.cshtml` no longer builds its Details and Edit links with Razor. The script builds them from fixed paths and the row id.
+- **Open:** 36 pages still use `Url.Page` for navigation links and data attributes, and popup pages (`Layout = null`) still render the token in script. Those pages still need the same change.
+- **Built:** No. The .NET SDK is not installed here. Not run in a browser.
+
 ## Staff dashboard at /{restaurant}/{location}; booking settings page; Add dish category dropdown (2026-12-24)
 
 - **Changed:** the staff and manager dashboard address is `/{slug}/{locationSlug}` (`Infrastructure/DashboardAddress.cs`, `Pages/Dashboard.cshtml`). The old `/dashboard` address still works (route added in `Startup.cs`). The public location page moved to `/{slug}/{locationSlug}/info` (`Pages/Restaurants/Location.cshtml`).

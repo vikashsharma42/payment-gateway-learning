@@ -3,7 +3,6 @@
 @using DineBook.Domain.Enums
 @{
     // Tables of one location on the Metronic admin layout. The table list, edit and availability switch are AJAX calls.
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Tables";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "tables";

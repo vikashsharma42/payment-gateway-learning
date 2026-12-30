@@ -3,7 +3,6 @@
 @using System.Linq
 @{
     // Locations of one restaurant on the Metronic admin layout. The list and the open/close toggle are AJAX calls.
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Locations";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "locations";

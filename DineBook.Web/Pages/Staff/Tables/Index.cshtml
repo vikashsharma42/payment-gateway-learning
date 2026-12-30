@@ -79,9 +79,9 @@
 
             $('#TablesTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Staff/Tables/Index")?handler=IndexData",
+                    url: "/Staff/Tables/Index?handler=IndexData",
                     type: "POST",
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
                 serverSide: true,
                 order: [0, "asc"],
@@ -132,9 +132,9 @@
                         className: "text-right",
                         render: function (data, type, row) {
                             var html = '<div class="d-flex justify-content-end align-items-center">';
-                            html += `<div class="custom-control custom-switch mr-3" data-toggle="tooltip" data-theme="dark" title="In service"><input type="checkbox" class="custom-control-input toggleTableAvailability" id="avail-${row.id}" data-url="@Url.Page("/Staff/Tables/Index")?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" data-on="Table is back in service." data-off="Table taken out of service." ${row.inService ? 'checked' : ''}><label class="custom-control-label" for="avail-${row.id}"></label></div>`;
+                            html += `<div class="custom-control custom-switch mr-3" data-toggle="tooltip" data-theme="dark" title="In service"><input type="checkbox" class="custom-control-input toggleTableAvailability" id="avail-${row.id}" data-url="/Staff/Tables/Index?handler=Availability" data-field="tableId" data-value="${row.id}" data-name="available" data-on="Table is back in service." data-off="Table taken out of service." ${row.inService ? 'checked' : ''}><label class="custom-control-label" for="avail-${row.id}"></label></div>`;
                             html += `<a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@(Url.Page("/Staff/Tables/Index"))/edit/${row.id}"><i class="fas fa-pen"></i></a>`;
-                            html += `<button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger removeTable" data-toggle="tooltip" data-theme="dark" title="Remove" data-url="@Url.Page("/Staff/Tables/Index")?handler=Remove" data-success="Table removed. Past bookings keep it." data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?"><i class="flaticon2-delete"></i></button>`;
+                            html += `<button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger removeTable" data-toggle="tooltip" data-theme="dark" title="Remove" data-url="/Staff/Tables/Index?handler=Remove" data-success="Table removed. Past bookings keep it." data-field="tableId" data-value="${row.id}" data-confirm="Remove table ${esc(row.label)}?"><i class="flaticon2-delete"></i></button>`;
                             return html + '</div>';
                         }
                     }
@@ -170,7 +170,7 @@
                     data[button.data('field')] = button.data('value');
                     $.ajax({
                         url: button.data('url'),
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                        headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                         type: 'POST',
                         data: data,
                         success: function (result) {
@@ -191,7 +191,7 @@
                 data[box.data('name')] = box.is(':checked');
                 $.ajax({
                     url: box.data('url'),
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                     type: 'POST',
                     data: data,
                     success: function (result) {

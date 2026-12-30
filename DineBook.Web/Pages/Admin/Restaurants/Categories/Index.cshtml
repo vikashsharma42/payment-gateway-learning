@@ -83,7 +83,7 @@
                 ajax: {
                     url: "@Url.Page("/Admin/Restaurants/Categories/Index", "IndexData", new { id = Model.RestaurantId, locationId = Model.LocationId })",
                     type: "POST",
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
                 serverSide: true,
                 order: [0, "asc"],
@@ -146,7 +146,7 @@
                     data[button.data('field')] = button.data('value');
                     $.ajax({
                         url: button.data('url'),
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                        headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                         type: 'POST',
                         data: data,
                         success: function (result) {
@@ -167,7 +167,7 @@
                 data[box.data('name')] = box.is(':checked');
                 $.ajax({
                     url: box.data('url'),
-                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                     type: 'POST',
                     data: data,
                     success: function (result) {

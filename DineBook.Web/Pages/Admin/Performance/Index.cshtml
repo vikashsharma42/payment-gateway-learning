@@ -1,8 +1,6 @@
 @page
-@model DineBook.Web.Pages.Admin.Performance.IndexModel
+@model IndexModel
 @{
-    // Real user monitoring on the Metronic admin layout. The overview cards load with the page; each list loads by AJAX (ListData).
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = "Admin · Performance";
     var pages = Model.Overview.Pages;
     var lcp = Model.Rated("LCP", pages.Lcp);
@@ -21,7 +19,7 @@
     </div>
 </div>
 
-<div id="admin-performance-page" data-list-url="@Url.Page("/Admin/Performance/Index", "ListData")">
+<div id="admin-performance-page" data-list-url="/Admin/Performance/Index?handler=ListData">
     <div hidden>@Html.AntiForgeryToken()</div>
 
     <div class="card card-custom mb-5">
@@ -201,7 +199,7 @@
                     ajax: {
                         url: root.data('list-url'),
                         type: 'POST',
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },        ,
                         data: function (d) { return $.extend({}, d, filters(), { table: table }); },
                         dataSrc: 'data'
                     },

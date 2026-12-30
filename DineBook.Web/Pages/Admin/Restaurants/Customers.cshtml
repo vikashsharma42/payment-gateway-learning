@@ -2,7 +2,6 @@
 @model CustomersModel
 @{
     // Customer accounts of one restaurant, on the Metronic admin layout. Table and on/off are AJAX calls.
-    Layout = "_ApplicationLayout";
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Customers";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "customers";
