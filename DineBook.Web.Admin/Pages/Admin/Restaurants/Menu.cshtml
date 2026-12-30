@@ -15,18 +15,6 @@
         .OrderBy(l => l.Id)
         .Select(l => new SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(CultureInfo.InvariantCulture), location?.Id == l.Id))
         .ToList();
-    var categoryItems = Model.Categories
-        .Select(c => new SelectListItem(c.Name, c.Name))
-        .ToList();
-    var dishItems = Model.Items
-        .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)))
-        .ToList();
-    var groupItems = Model.Tables.ModifierGroups
-        .Select(g => new SelectListItem(g.MenuItem.Name + " · " + g.Name, g.Id.ToString(CultureInfo.InvariantCulture)))
-        .ToList();
-    var dayItems = Enum.GetValues<DayOfWeek>()
-        .Select(d => new SelectListItem(d.ToString(), ((int)d).ToString(CultureInfo.InvariantCulture)))
-        .ToList();
     var emptyText = view switch
     {
         "categories" => Model.TotalCategoryCount == 0 ? $"No categories at {location?.Name} yet." : "No categories match this search or filter.",
@@ -108,501 +96,44 @@ else
                             <a class="btn @(Model.Filter == "inactive" ? "btn-primary" : "btn-light")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-filter="inactive" asp-route-q="@Model.Search">Inactive (@Model.InactiveCategoryCount)</a>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm font-weight-bolder mb-2" data-toggle="modal" data-target="#addCategoryModal">New category</button>
-                </div>
-            </div>
-
-            <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" asp-page-handler="AddCategory" asp-route-id="@restaurant.Id" class="js-once">
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="addCategoryTitle">New category</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
-                                <div class="form-group">
-                                    <label for="add-category-name">Category name</label>
-                                    <input id="add-category-name" name="name" class="form-control" maxlength="50" required />
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Add category</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form id="editCategoryForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "SaveCategory", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
-                            <input type="hidden" name="categoryId" id="edit-category-id" />
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="editCategoryTitle">Edit category</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label for="edit-category-name">Category name</label>
-                                    <input id="edit-category-name" name="name" class="form-control" maxlength="50" required />
-                                </div>
-                                <div class="custom-control custom-switch">
-                                    <input id="edit-category-active" name="isActive" value="true" type="checkbox" class="custom-control-input" />
-                                    <label class="custom-control-label" for="edit-category-active">Active</label>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
-                            </div>
-                        </form>
-                    </div>
+                    <button type="button" class="btn btn-primary btn-sm font-weight-bolder mb-2" data-popup-url="@Url.Page("/Admin/Restaurants/MenuCategories/Add", new { id = restaurant.Id, locationId = location.Id })">New category</button>
                 </div>
             </div>
         }
         else if (view == "items")
         {
             <div class="d-flex justify-content-end mb-5">
-                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addDishModal">Add dish</button>
-            </div>
-
-            <div class="modal fade" id="addDishModal" tabindex="-1" aria-labelledby="addDishTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" asp-page-handler="AddItem" asp-route-id="@restaurant.Id" class="js-once">
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="addDishTitle">Add a dish to @location.Name</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
-                                <div class="form-group">
-                                    <label for="add-name">Name <span class="text-danger">*</span></label>
-                                    <input id="add-name" name="name" class="form-control" maxlength="100" required />
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-category">Category</label>
-                                    <select id="add-category" name="category" class="form-control" asp-items="categoryItems">
-                                        <option value="">No category (Other)</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-price">Price (₹) <span class="text-danger">*</span></label>
-                                    <input id="add-price" name="price" type="number" step="0.01" min="0" class="form-control" required />
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-description">Description</label>
-                                    <input id="add-description" name="description" class="form-control" maxlength="300" />
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Add dish</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal fade" id="editDishModal" tabindex="-1" aria-labelledby="editDishTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form id="editDishForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "UpdateItem", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
-                            <input type="hidden" name="menuItemId" id="edit-dish-id" />
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="editDishTitle">Edit dish</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label for="edit-dish-name">Name</label>
-                                    <input id="edit-dish-name" name="name" class="form-control" maxlength="100" required />
-                                </div>
-                                <div class="form-group">
-                                    <label for="edit-dish-price">Price (₹)</label>
-                                    <input id="edit-dish-price" name="price" type="number" step="0.01" min="0" class="form-control" required />
-                                </div>
-                                <div class="form-group">
-                                    <label for="edit-dish-image">Photo URL</label>
-                                    <input id="edit-dish-image" name="imageUrl" class="form-control" maxlength="500" />
-                                </div>
-                                <div class="form-group">
-                                    <label for="edit-dish-description">Description</label>
-                                    <input id="edit-dish-description" name="description" class="form-control" maxlength="300" />
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/MenuDishes/Add", new { id = restaurant.Id, locationId = location.Id })">Add dish</button>
             </div>
         }
         else if (view == "menus")
         {
             <div class="d-flex justify-content-end mb-5">
-                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addMenuModal">Add menu</button>
-            </div>
-
-            <div class="modal fade" id="addMenuModal" tabindex="-1" aria-labelledby="addMenuTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" asp-page-handler="AddMenu" asp-route-id="@restaurant.Id" class="js-once">
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="addMenuTitle">Add a menu to @location.Name</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
-                                <div class="form-group">
-                                    <label for="add-menu-name">Menu name (e.g. Lunch)</label>
-                                    <input id="add-menu-name" name="name" class="form-control" maxlength="50" required />
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Add menu</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal fade" id="editMenuModal" tabindex="-1" aria-labelledby="editMenuTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form id="editMenuForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditMenu", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
-                            <input type="hidden" name="menuId" id="edit-menu-id" />
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="editMenuTitle">Edit menu</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label for="edit-menu-name">Menu name</label>
-                                    <input id="edit-menu-name" name="name" class="form-control" maxlength="50" required />
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/MenuMenus/Add", new { id = restaurant.Id, locationId = location.Id })">Add menu</button>
             </div>
         }
         else if (view == "variants")
         {
             <div class="d-flex justify-content-end mb-5">
-                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addVariantModal">Add size</button>
-            </div>
-
-            <div class="modal fade" id="addVariantModal" tabindex="-1" aria-labelledby="addVariantTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" asp-page-handler="AddVariant" asp-route-id="@restaurant.Id" class="js-once">
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="addVariantTitle">Add a size</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
-                                <div class="form-group">
-                                    <label for="add-variant-dish">Dish</label>
-                                    <select id="add-variant-dish" name="menuItemId" class="form-control" required asp-items="dishItems">
-                                        <option value="" disabled selected>Choose a dish</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-variant-name">Size name (e.g. Half, Full)</label>
-                                    <input id="add-variant-name" name="name" type="text" class="form-control" maxlength="50" required />
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-variant-price">Price (₹)</label>
-                                    <input id="add-variant-price" name="price" type="number" class="form-control" step="0.01" min="0.01" required />
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Add size</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal fade" id="editVariantModal" tabindex="-1" aria-labelledby="editVariantTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form id="editVariantForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditVariant", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
-                            <input type="hidden" name="variantId" id="edit-variant-id" />
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="editVariantTitle">Edit size</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label for="edit-variant-name">Size name</label>
-                                    <input id="edit-variant-name" name="name" class="form-control" maxlength="50" required />
-                                </div>
-                                <div class="form-group">
-                                    <label for="edit-variant-price">Price (₹)</label>
-                                    <input id="edit-variant-price" name="price" type="number" step="0.01" min="0.01" class="form-control" required />
-                                </div>
-                                <div class="custom-control custom-switch">
-                                    <input id="edit-variant-available" name="isAvailable" value="true" type="checkbox" class="custom-control-input" />
-                                    <label class="custom-control-label" for="edit-variant-available">Available to order</label>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/MenuSizes/Add", new { id = restaurant.Id, locationId = location.Id })">Add size</button>
             </div>
         }
         else if (view == "modifier-groups")
         {
             <div class="d-flex justify-content-end mb-5">
-                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addGroupModal">Add choice</button>
-            </div>
-
-            <div class="modal fade" id="addGroupModal" tabindex="-1" aria-labelledby="addGroupTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" asp-page-handler="AddGroup" asp-route-id="@restaurant.Id" class="js-once">
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="addGroupTitle">Add a choice</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
-                                <div class="form-group">
-                                    <label for="add-group-dish">Dish</label>
-                                    <select id="add-group-dish" name="menuItemId" class="form-control" required asp-items="dishItems">
-                                        <option value="" disabled selected>Choose a dish</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-group-name">Choice name (e.g. Toppings)</label>
-                                    <input id="add-group-name" name="name" type="text" class="form-control" maxlength="50" required />
-                                </div>
-                                <div class="row">
-                                    <div class="form-group col-6">
-                                        <label for="add-group-min">Fewest choices</label>
-                                        <input id="add-group-min" name="minSelect" type="number" min="0" value="0" class="form-control" required />
-                                    </div>
-                                    <div class="form-group col-6">
-                                        <label for="add-group-max">Most choices</label>
-                                        <input id="add-group-max" name="maxSelect" type="number" min="1" value="1" class="form-control" required />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Add choice</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal fade" id="editGroupModal" tabindex="-1" aria-labelledby="editGroupTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form id="editGroupForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditGroup", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
-                            <input type="hidden" name="groupId" id="edit-group-id" />
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="editGroupTitle">Edit choice</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label for="edit-group-name">Choice name</label>
-                                    <input id="edit-group-name" name="name" class="form-control" maxlength="50" required />
-                                </div>
-                                <div class="row">
-                                    <div class="form-group col-6">
-                                        <label for="edit-group-min">Fewest choices</label>
-                                        <input id="edit-group-min" name="minSelect" type="number" min="0" class="form-control" required />
-                                    </div>
-                                    <div class="form-group col-6">
-                                        <label for="edit-group-max">Most choices</label>
-                                        <input id="edit-group-max" name="maxSelect" type="number" min="1" class="form-control" required />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/MenuChoices/Add", new { id = restaurant.Id, locationId = location.Id })">Add choice</button>
             </div>
         }
         else if (view == "modifier-options")
         {
             <div class="d-flex justify-content-end mb-5">
-                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addOptionModal">Add option</button>
-            </div>
-
-            <div class="modal fade" id="addOptionModal" tabindex="-1" aria-labelledby="addOptionTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" asp-page-handler="AddOption" asp-route-id="@restaurant.Id" class="js-once">
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="addOptionTitle">Add an option</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
-                                <div class="form-group">
-                                    <label for="add-option-group">Choice</label>
-                                    <select id="add-option-group" name="groupId" class="form-control" required asp-items="groupItems">
-                                        <option value="" disabled selected>Choose a choice</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-option-name">Option name (e.g. Extra cheese)</label>
-                                    <input id="add-option-name" name="name" type="text" class="form-control" maxlength="50" required />
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-option-price">Price (₹)</label>
-                                    <input id="add-option-price" name="price" type="number" class="form-control" step="0.01" min="0" value="0" required />
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Add option</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal fade" id="editOptionModal" tabindex="-1" aria-labelledby="editOptionTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form id="editOptionForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditOption", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
-                            <input type="hidden" name="optionId" id="edit-option-id" />
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="editOptionTitle">Edit option</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label for="edit-option-name">Option name</label>
-                                    <input id="edit-option-name" name="name" class="form-control" maxlength="50" required />
-                                </div>
-                                <div class="form-group">
-                                    <label for="edit-option-price">Price (₹)</label>
-                                    <input id="edit-option-price" name="price" type="number" step="0.01" min="0" class="form-control" required />
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/MenuOptions/Add", new { id = restaurant.Id, locationId = location.Id })">Add option</button>
             </div>
         }
         else
         {
             <div class="d-flex justify-content-end mb-5">
-                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addWindowModal">Add time window</button>
-            </div>
-
-            <div class="modal fade" id="addWindowModal" tabindex="-1" aria-labelledby="addWindowTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form method="post" asp-page-handler="AddWindow" asp-route-id="@restaurant.Id" class="js-once">
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="addWindowTitle">Add a time window</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
-                                <div class="form-group">
-                                    <label for="add-window-dish">Dish</label>
-                                    <select id="add-window-dish" name="menuItemId" class="form-control" required asp-items="dishItems">
-                                        <option value="" disabled selected>Choose a dish</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="add-window-day">Day</label>
-                                    <select id="add-window-day" name="day" class="form-control" asp-items="dayItems"></select>
-                                </div>
-                                <div class="row">
-                                    <div class="form-group col-6">
-                                        <label for="add-window-start">From</label>
-                                        <input id="add-window-start" name="startTime" type="time" class="form-control" required />
-                                    </div>
-                                    <div class="form-group col-6">
-                                        <label for="add-window-end">To</label>
-                                        <input id="add-window-end" name="endTime" type="time" class="form-control" required />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Add time window</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal fade" id="editWindowModal" tabindex="-1" aria-labelledby="editWindowTitle" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <form id="editWindowForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditWindow", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
-                            <input type="hidden" name="windowId" id="edit-window-id" />
-                            <div class="modal-header">
-                                <h2 class="modal-title h5" id="editWindowTitle">Edit time window</h2>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label for="edit-window-day">Day</label>
-                                    <select id="edit-window-day" name="day" class="form-control" asp-items="dayItems"></select>
-                                </div>
-                                <div class="row">
-                                    <div class="form-group col-6">
-                                        <label for="edit-window-start">From</label>
-                                        <input id="edit-window-start" name="startTime" type="time" class="form-control" required />
-                                    </div>
-                                    <div class="form-group col-6">
-                                        <label for="edit-window-end">To</label>
-                                        <input id="edit-window-end" name="endTime" type="time" class="form-control" required />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/MenuTimes/Add", new { id = restaurant.Id, locationId = location.Id })">Add time window</button>
             </div>
         }
 
@@ -635,6 +166,8 @@ else
             var table = null;
 
             var reload = function () { if (table) { table.ajax.reload(null, false); } };
+            // Popups (add and edit) reload the list on their form's event
+            $(document).on('category.added category.edited dish.added dish.edited menu.added menu.edited size.added size.edited choice.added choice.edited option.added option.edited time.added time.edited', reload);
 
             // One JSON change: toast the answer, then reload the list
             var send = function (url, data, failText) {
@@ -665,11 +198,10 @@ else
                     + esc(on ? yesText : noText) + '</span>';
             };
 
-            var editButton = function (id) {
-                return '<button type="button" class="btn btn-sm btn-outline-primary js-edit" data-id="' + attr(id) + '">Edit</button>';
+            // Edit button of a row: opens the row's popup page (editUrl comes from the list)
+            var popupEdit = function (data, type, row) {
+                return '<button type="button" class="btn btn-sm btn-outline-primary" data-popup-url="' + attr(row.editUrl) + '">Edit</button>';
             };
-
-            var editOnly = function (data) { return editButton(data); };
 
             // Per tab: the table columns, the edit form it opens (modal) and how that form is filled from a row
             var tabs = {
@@ -682,15 +214,10 @@ else
                             return switchCell(row.id, 'js-toggle-category', row.isActive, row.isActive ? 'Active' : 'Inactive', 'Active for ' + row.name);
                         } },
                         { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: function (d, t, row) {
-                            return editButton(row.id) + ' <button type="button" class="btn btn-sm btn-outline-danger js-delete-category" data-id="' + attr(row.id) + '">Delete</button>';
+                            return '<button type="button" class="btn btn-sm btn-outline-primary" data-popup-url="' + attr(row.editUrl) + '">Edit</button>'
+                                + ' <button type="button" class="btn btn-sm btn-outline-danger js-delete-category" data-id="' + attr(row.id) + '">Delete</button>';
                         } }
-                    ],
-                    modal: '#editCategoryModal',
-                    fill: function (row) {
-                        $('#edit-category-id').val(row.id);
-                        $('#edit-category-name').val(row.name);
-                        $('#edit-category-active').prop('checked', row.isActive === true);
-                    }
+                    ]
                 },
                 items: {
                     columns: [
@@ -700,28 +227,14 @@ else
                         { title: 'Available', data: 'isAvailable', orderable: false, render: function (d, t, row) {
                             return switchCell(row.id, 'js-toggle-item', row.isAvailable, row.isAvailable ? 'Available' : 'Unavailable', 'Available for ' + row.name);
                         } },
-                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: editOnly }
+                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: popupEdit }
                     ],
-                    modal: '#editDishModal',
-                    fill: function (row) {
-                        $('#editDishTitle').text('Edit ' + row.name);
-                        $('#edit-dish-id').val(row.id);
-                        $('#edit-dish-name').val(row.name);
-                        $('#edit-dish-price').val(row.priceAmount);
-                        $('#edit-dish-image').val(row.imageUrl);
-                        $('#edit-dish-description').val(row.description);
-                    }
                 },
                 menus: {
                     columns: [
                         { title: 'Menu', data: 'name', render: text },
-                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: editOnly }
+                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: popupEdit }
                     ],
-                    modal: '#editMenuModal',
-                    fill: function (row) {
-                        $('#edit-menu-id').val(row.id);
-                        $('#edit-menu-name').val(row.name);
-                    }
                 },
                 variants: {
                     columns: [
@@ -729,16 +242,8 @@ else
                         { title: 'Size', data: 'name', render: text },
                         { title: 'Price', data: 'price', className: 'text-right', render: text },
                         { title: 'Available', data: 'isAvailable', orderable: false, render: function (d) { return badge(d, 'Available', 'Unavailable'); } },
-                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: editOnly }
+                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: popupEdit }
                     ],
-                    modal: '#editVariantModal',
-                    fill: function (row) {
-                        $('#editVariantTitle').text('Edit size for ' + row.dishName);
-                        $('#edit-variant-id').val(row.id);
-                        $('#edit-variant-name').val(row.name);
-                        $('#edit-variant-price').val(row.priceAmount);
-                        $('#edit-variant-available').prop('checked', row.isAvailable === true);
-                    }
                 },
                 'modifier-groups': {
                     columns: [
@@ -746,30 +251,16 @@ else
                         { title: 'Choice', data: 'name', render: text },
                         { title: 'Min', data: 'minSelect', render: text },
                         { title: 'Max', data: 'maxSelect', render: text },
-                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: editOnly }
+                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: popupEdit }
                     ],
-                    modal: '#editGroupModal',
-                    fill: function (row) {
-                        $('#editGroupTitle').text('Edit choice for ' + row.dishName);
-                        $('#edit-group-id').val(row.id);
-                        $('#edit-group-name').val(row.name);
-                        $('#edit-group-min').val(row.minSelect);
-                        $('#edit-group-max').val(row.maxSelect);
-                    }
                 },
                 'modifier-options': {
                     columns: [
                         { title: 'Choice', data: 'groupName', render: text },
                         { title: 'Option', data: 'name', render: text },
                         { title: 'Price', data: 'price', className: 'text-right', render: text },
-                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: editOnly }
+                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: popupEdit }
                     ],
-                    modal: '#editOptionModal',
-                    fill: function (row) {
-                        $('#edit-option-id').val(row.id);
-                        $('#edit-option-name').val(row.name);
-                        $('#edit-option-price').val(row.priceAmount);
-                    }
                 },
                 availability: {
                     columns: [
@@ -777,16 +268,8 @@ else
                         { title: 'Day', data: 'dayName', render: text },
                         { title: 'From', data: 'startTime', render: text },
                         { title: 'To', data: 'endTime', render: text },
-                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: editOnly }
+                        { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: popupEdit }
                     ],
-                    modal: '#editWindowModal',
-                    fill: function (row) {
-                        $('#editWindowTitle').text('Edit time window for ' + row.dishName);
-                        $('#edit-window-id').val(row.id);
-                        $('#edit-window-day').val(String(row.day));
-                        $('#edit-window-start').val(row.startTime);
-                        $('#edit-window-end').val(row.endTime);
-                    }
                 }
             };
 
@@ -799,14 +282,6 @@ else
                 headerRow.append($('<th>').text(column.title).addClass(column.className || ''));
             });
             $('#menuTable thead').append(headerRow);
-
-            // Opens the edit modal filled from the row with this id
-            var openEdit = function (id) {
-                var row = rowsById[id];
-                if (!row) { return; }
-                config.fill(row);
-                $(config.modal).modal('show');
-            };
 
             table = $('#menuTable').DataTable({
                 ajax: {
@@ -830,40 +305,14 @@ else
                 info: false,
                 language: { emptyTable: root.data('empty-text') },
                 initComplete: function () {
-                    // A deep link with editId opens that category's edit form, when it is in the list
+                    // A deep link with editId opens that category's edit popup, when it is in the list
                     var editId = root.data('edit-id');
-                    if (view === 'categories' && editId) { openEdit(editId); }
+                    var editRow = view === 'categories' && editId ? rowsById[editId] : null;
+                    if (editRow) { Popup.open(editRow.editUrl); }
                 }
             });
 
-            // Edit buttons open the one shared form of this tab, filled from the clicked row
             $(document).off('.adminMenu');
-            $(document).on('click.adminMenu', '#admin-menu-page .js-edit', function () {
-                openEdit($(this).data('id'));
-            });
-
-            // Saves an edit form, closes it, then reloads the list
-            $(document).on('submit.adminMenu', '#admin-menu-page .js-edit-form', function (event) {
-                event.preventDefault();
-                var form = $(this);
-                $.ajax({
-                    url: form.data('save-url'),
-                    method: 'POST',
-                    headers: { 'RequestVerificationToken': token() },
-                    data: form.serialize() + '&__RequestVerificationToken=' + encodeURIComponent(token()),
-                    dataType: 'json'
-                }).done(function (res) {
-                    form.closest('.modal').modal('hide');
-                    toastr.success(res.message);
-                }).fail(function (xhr) {
-                    toastr.error((xhr.responseJSON && xhr.responseJSON.message) || 'The change could not be saved.');
-                }).always(reload);
-            });
-
-            // Add forms are plain posts: block a second click while the post is on its way
-            $(document).on('submit.adminMenu', '#admin-menu-page form.js-once', function () {
-                $(this).find(':submit').prop('disabled', true);
-            });
 
             // Category status switch
             $(document).on('change.adminMenu', '#admin-menu-page .js-toggle-category', function () {

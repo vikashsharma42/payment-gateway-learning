@@ -100,7 +100,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                     id = c.Id,
                     name = c.Name,
                     isActive = c.Status == Status.Active,
-                    dishCount = DishCount(c.Id)
+                    dishCount = DishCount(c.Id),
+                    editUrl = Url.Page("/Admin/Restaurants/MenuCategories/Edit", new { id, locationId, categoryId = c.Id })
                 }).ToArray(),
                 "items" => Items.Select(item => new
                 {
@@ -111,12 +112,14 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                     priceAmount = item.Price.Amount,
                     description = item.Description ?? string.Empty,
                     imageUrl = item.ImageUrl ?? string.Empty,
-                    isAvailable = item.IsAvailable
+                    isAvailable = item.IsAvailable,
+                    editUrl = Url.Page("/Admin/Restaurants/MenuDishes/Edit", new { id, locationId, menuItemId = item.Id })
                 }).ToArray(),
                 "menus" => Tables.Menus.Select(menu => new
                 {
                     id = menu.Id,
-                    name = menu.Name
+                    name = menu.Name,
+                    editUrl = Url.Page("/Admin/Restaurants/MenuMenus/Edit", new { id, locationId, menuId = menu.Id })
                 }).ToArray(),
                 "variants" => Tables.Variants.Select(variant => new
                 {
@@ -125,7 +128,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                     name = variant.Name,
                     price = DineBook.Web.Helpers.Money.Inr(variant.Price.Amount),
                     priceAmount = variant.Price.Amount,
-                    isAvailable = variant.IsAvailable
+                    isAvailable = variant.IsAvailable,
+                    editUrl = Url.Page("/Admin/Restaurants/MenuSizes/Edit", new { id, locationId, variantId = variant.Id })
                 }).ToArray(),
                 "modifier-groups" => Tables.ModifierGroups.Select(group => new
                 {
@@ -133,7 +137,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                     dishName = group.MenuItem.Name,
                     name = group.Name,
                     minSelect = group.MinSelect,
-                    maxSelect = group.MaxSelect
+                    maxSelect = group.MaxSelect,
+                    editUrl = Url.Page("/Admin/Restaurants/MenuChoices/Edit", new { id, locationId, groupId = group.Id })
                 }).ToArray(),
                 "modifier-options" => Tables.ModifierOptions.Select(option => new
                 {
@@ -141,7 +146,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                     groupName = option.MenuModifierGroup.Name,
                     name = option.Name,
                     price = DineBook.Web.Helpers.Money.Inr(option.Price.Amount),
-                    priceAmount = option.Price.Amount
+                    priceAmount = option.Price.Amount,
+                    editUrl = Url.Page("/Admin/Restaurants/MenuOptions/Edit", new { id, locationId, optionId = option.Id })
                 }).ToArray(),
                 _ => Tables.Availability.Select(window => new
                 {
@@ -150,7 +156,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                     day = (int)window.Day,
                     dayName = window.Day.ToString(),
                     startTime = window.StartTime,
-                    endTime = window.EndTime
+                    endTime = window.EndTime,
+                    editUrl = Url.Page("/Admin/Restaurants/MenuTimes/Edit", new { id, locationId, windowId = window.Id })
                 }).ToArray()
             };
 
@@ -181,25 +188,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 
         // ----- Categories -----
 
-        public async Task<IActionResult> OnPostAddCategoryAsync(long id, long locationId, string name, CancellationToken ct)
-        {
-            await _admin.AddMenuCategoryAsync(id, locationId, (name ?? string.Empty).Trim(), ct);
-            ToastSuccess("Category added.");
-            return RedirectToCategories(id, locationId);
-        }
-
-        // Saves the row opened with the edit button: name and status. Returns JSON for a toastr message.
-        public async Task<IActionResult> OnPostSaveCategoryAsync(long id, long locationId, long categoryId, string name, bool isActive, CancellationToken ct)
-        {
-            return await AnswerAsync("Category saved.", async () =>
-            {
-                await EnsureInLocationAsync(id, locationId, categoryId, ct);
-                await _admin.RenameMenuCategoryAsync(id, categoryId, (name ?? string.Empty).Trim(), ct);
-                await _admin.SetMenuCategoryStatusAsync(id, categoryId, StatusOf(isActive), ct);
-            });
-        }
-
-        // The status switch in the list. Returns JSON for a toastr message.
+        // Add and edit are popup pages under MenuCategories; the status switch in the list. Returns JSON for a toastr message.
         public async Task<IActionResult> OnPostToggleCategoryAsync(long id, long locationId, long categoryId, bool value, CancellationToken ct)
         {
             return await AnswerAsync(value ? "Category is active." : "Category is inactive.", async () =>
@@ -222,27 +211,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             });
         }
 
-        // ----- Items -----
-
-        public async Task<IActionResult> OnPostAddItemAsync(long id, long locationId, string name, string description, string category, decimal price, CancellationToken ct)
-        {
-            await _admin.AddMenuItemAsync(id, locationId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
-                (category ?? string.Empty).Trim(), price, ct);
-            ToastSuccess("Dish added.");
-            return RedirectToItems(id, locationId);
-        }
-
-        // Saves the edit form of one dish. Returns JSON for a toastr message.
-        public async Task<IActionResult> OnPostUpdateItemAsync(long id, long locationId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct)
-        {
-            return await AnswerAsync("Dish saved.", async () =>
-            {
-                await EnsureOnMenuAsync(id, locationId, menuItemId, ct);
-                await _admin.UpdateMenuItemAsync(id, menuItemId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
-                    price, (imageUrl ?? string.Empty).Trim(), ct);
-            });
-        }
-
         // The availability switch in the list. Returns JSON for a toastr message.
         public async Task<IActionResult> OnPostAvailabilityAsync(long id, long locationId, long menuItemId, bool available, CancellationToken ct)
         {
@@ -251,75 +219,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                 await EnsureOnMenuAsync(id, locationId, menuItemId, ct);
                 await _admin.SetMenuItemAvailabilityAsync(menuItemId, available, ct);
             });
-        }
-
-        // ----- Sizes, choices, options and time windows -----
-
-        public async Task<IActionResult> OnPostEditVariantAsync(long id, long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct)
-        {
-            return await AnswerAsync("Size saved.", () =>
-                _admin.UpdateVariantAsync(id, locationId, variantId, (name ?? string.Empty).Trim(), price, isAvailable, ct));
-        }
-
-        public async Task<IActionResult> OnPostEditGroupAsync(long id, long locationId, long groupId, string name, int minSelect, int maxSelect, CancellationToken ct)
-        {
-            return await AnswerAsync("Choice saved.", () =>
-                _admin.UpdateModifierGroupAsync(id, locationId, groupId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct));
-        }
-
-        public async Task<IActionResult> OnPostEditOptionAsync(long id, long locationId, long optionId, string name, decimal price, CancellationToken ct)
-        {
-            return await AnswerAsync("Option saved.", () =>
-                _admin.UpdateModifierOptionAsync(id, locationId, optionId, (name ?? string.Empty).Trim(), price, ct));
-        }
-
-        public async Task<IActionResult> OnPostEditWindowAsync(long id, long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
-        {
-            return await AnswerAsync("Time window saved.", () =>
-                _admin.UpdateAvailabilityWindowAsync(id, locationId, windowId, day, startTime, endTime, ct));
-        }
-
-        // ----- Add: menus, sizes, choices, options and time windows -----
-
-        public async Task<IActionResult> OnPostAddMenuAsync(long id, long locationId, string name, CancellationToken ct)
-        {
-            await _admin.AddMenuAsync(id, locationId, (name ?? string.Empty).Trim(), ct);
-            ToastSuccess("Menu added.");
-            return RedirectToView(id, locationId, "menus");
-        }
-
-        public async Task<IActionResult> OnPostEditMenuAsync(long id, long locationId, long menuId, string name, CancellationToken ct)
-        {
-            return await AnswerAsync("Menu saved.", () =>
-                _admin.RenameMenuAsync(id, locationId, menuId, name, ct));
-        }
-
-        public async Task<IActionResult> OnPostAddVariantAsync(long id, long locationId, long menuItemId, string name, decimal price, CancellationToken ct)
-        {
-            await _admin.AddVariantAsync(id, locationId, menuItemId, (name ?? string.Empty).Trim(), price, ct);
-            ToastSuccess("Size added.");
-            return RedirectToView(id, locationId, "variants");
-        }
-
-        public async Task<IActionResult> OnPostAddGroupAsync(long id, long locationId, long menuItemId, string name, int minSelect, int maxSelect, CancellationToken ct)
-        {
-            await _admin.AddModifierGroupAsync(id, locationId, menuItemId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
-            ToastSuccess("Choice added.");
-            return RedirectToView(id, locationId, "modifier-groups");
-        }
-
-        public async Task<IActionResult> OnPostAddOptionAsync(long id, long locationId, long groupId, string name, decimal price, CancellationToken ct)
-        {
-            await _admin.AddModifierOptionAsync(id, locationId, groupId, (name ?? string.Empty).Trim(), price, ct);
-            ToastSuccess("Option added.");
-            return RedirectToView(id, locationId, "modifier-options");
-        }
-
-        public async Task<IActionResult> OnPostAddWindowAsync(long id, long locationId, long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
-        {
-            await _admin.AddAvailabilityWindowAsync(id, locationId, menuItemId, day, startTime, endTime, ct);
-            ToastSuccess("Time window added.");
-            return RedirectToView(id, locationId, "availability");
         }
 
         // ----- Checks and redirects -----
@@ -338,9 +237,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             }
         }
 
-        private RedirectToPageResult RedirectToView(long id, long locationId, string view) =>
-            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view });
-
         // The service looks categories up by id, so confirm the category is on this location's menu first
         private async Task EnsureInLocationAsync(long restaurantId, long locationId, long categoryId, CancellationToken ct)
         {
@@ -356,11 +252,5 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             if (!items.Any(i => i.Id == menuItemId))
                 throw new DomainException("This dish is not on this location's menu.");
         }
-
-        private RedirectToPageResult RedirectToCategories(long id, long locationId) =>
-            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view = "categories" });
-
-        private RedirectToPageResult RedirectToItems(long id, long locationId) =>
-            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view = "items" });
     }
 }

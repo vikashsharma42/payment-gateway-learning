@@ -2,6 +2,51 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin Menu: dish, menu, size, choice, option and time window add and edit are popup pages (2026-12-30)
+
+- **Built:** No. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. It is 09:33 IST, so a build was due and could not be made. Verified by code reading, grep, a route check (every popup URL maps to a page, and each page's namespace matches its folder), and `node --check` on the Menu page script and all twelve popup scripts. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/MenuDishes/`, `MenuMenus/`, `MenuSizes/`, `MenuChoices/`, `MenuOptions/`, `MenuTimes/` (new, each with `Add` and `Edit` `.cshtml` and `.cshtml.cs`): the twelve popup pages. Each Edit page loads its row in `OnGet` and posts back with `Ok()`. Add pages load the location name and any dish, choice or day options. The success text is in each form's `data-success`.
+  - The folders are named `Menu*`, not `Menu`, so the namespace does not hide the `Menu` entity type inside `Menu.cshtml.cs`.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Menu.cshtml`: the inline modals for dishes, menus, sizes, choices, options and time windows are removed. Each tab's Add button opens its popup through `data-popup-url`. The unused view lists (`categoryItems`, `dishItems`, `groupItems`, `dayItems`) are removed. The tab script has no modal config, no `.js-edit` handler, no `.js-edit-form` handler and no `.js-once` handler. Each Edit column uses the row's `editUrl`. The list reloads on every popup event.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Menu.cshtml.cs`: the add and edit handlers for dishes, menus, sizes, choices, options and time windows are removed, with `RedirectToView` and `RedirectToItems`. The list rows for those tabs carry `editUrl`. `OnPostAvailabilityAsync`, `OnPostToggleCategoryAsync` and `OnPostDeleteCategoryAsync` are kept.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Staff/Edit.cshtml.cs`, `Tables/Add.cshtml.cs`, `Tables/Edit.cshtml.cs`: the save handlers return `Ok()`, not JSON, and the try/catch blocks are removed. A `DomainException` now reaches the shared filter. The unused `DomainException` using is removed from `Staff/Edit.cshtml.cs`. These pages follow the popup rules in `docs/admin-page-structure.md`.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Tables/Add.cshtml.cs` and `Tables/Edit.cshtml.cs`: `var` is replaced by explicit types (`Restaurant`, `Location`, `Table`). `Tables/Add.cshtml.cs` gets the `DineBook.Domain.Entities` using.
+  - `docs/api.md`: the Staff, Tables and Menu rows are rewritten to match the code, and the twelve popup routes are listed.
+- **Open:**
+  - Tables Add used to say "Private dining room added." for a private room. Its popup now shows one `data-success` text, "Table added.", so that wording is lost. Say if you want a separate text for private rooms.
+  - Menu row switches (`ToggleCategory`, `Availability`), the category delete, and the Staff and Tables status switches still return JSON with a message, which the page toasts. The guide asks for `Ok()` with the page script holding the text. That is a separate change to the list scripts, so it is not done here.
+  - `Staff/Edit.cshtml.cs` still uses `var` for two anonymous projections (the member and the location list). An explicit type needs a DTO, so this is left for a separate change.
+  - The Menu popups' messages now come from `data-success`, so they are the same text as before. The Task 140 entry also covers the Staff and Tables change (Task 141 in baseline.txt).
+- **Schema:** none.
+
+## Admin Menu: category add and edit are popup pages; popup links also work on buttons (2026-12-30)
+
+- **Built:** No. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. It is 09:33 IST, so a build was due and could not be made. Verified by code reading, grep, and `node --check` on the popup script and the Menu page script. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/MenuCategories/Add.cshtml` and `Add.cshtml.cs` (new): the Add category popup, route `{id}/{locationId}`. The page model returns `Ok()`; the popup's `data-success` gives the message and the form triggers `category.added`.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/MenuCategories/Edit.cshtml` and `Edit.cshtml.cs` (new): the Edit category popup, route `{id}/{locationId}/{categoryId}`. The model checks that the category is on the location's menu, then renames and sets the status. It returns `Ok()`; the form triggers `category.edited`. The folder is `MenuCategories`, not `Menu`, so the namespace does not hide the `Menu` entity type.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Menu.cshtml`: the category add and edit modals are removed. The New category button and each category's Edit button open their popup through `data-popup-url`. The list reloads on `category.added` and `category.edited`. A deep link with `editId` opens the category popup.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Menu.cshtml.cs`: `OnPostAddCategoryAsync` and `OnPostSaveCategoryAsync` are removed, with `RedirectToCategories`. Category rows carry `editUrl`.
+  - `DineBook.Web.Admin/wwwroot/scripts/popup.js`: the click handler binds `[data-popup-url]` instead of `a[data-popup-url]`. The Staff and Tables buttons use `<button>` and could not open before this change.
+  - `docs/api.md`: the Menu row drops `SaveCategory` and `AddCategory` and lists the two popup routes.
+- **Open:** Menu still has 12 inline modals (items, menus, sizes, choices, options and time windows, add and edit). Category Edit and Add return `Ok()`, so the message comes from the popup's `data-success`, not from the server. The category delete and status switch still use JSON actions.
+- **Schema:** none.
+
+## Admin Staff and Tables: add and edit are popup pages, not inline modals (2026-12-30)
+
+- **Built:** No. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` fails with NETSDK1045. Verified by code reading only. **Tested:** No.
+- **Changed:** DineBook.Web.Admin Pages/Admin/Restaurants/Staff: Add and Edit popup pages (Staff/Add, Staff/Edit) with AJAX forms (Ok or JSON). Staff page: inline modals, their script, Input and the AJAX edit action are removed; the add and edit buttons open the popups by data-popup-url; the rows carry editUrl; the table reloads on staff.added and staff.edited. Tables: Add and Edit popup pages (Tables/Add, Tables/Edit) the same way; the table reloads on table.added and table.edited. Toggle availability is unchanged. The Tables add popup takes the location from its route.
+- **Open:** Admin Restaurants Menu still has 14 inline modals (not changed yet). Staff and Tables messages on add now come from the popup's JSON or form text.
+- **Schema:** none.
+
+## Admin popups: shared popup host in the layout, Index and Details pages hold no popup code (2026-12-30)
+
+- **Built:** No. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` fails with NETSDK1045. Verified by code reading only. **Tested:** No.
+- **Changed:** DineBook.Web.Shared/Pages/Shared/_ApplicationLayout.cshtml: adds the shared #ShowModal host and #popup-nonce, and loads /scripts/popup.js (restored from commit 99bb168^). DineBook.Web.Admin/wwwroot/scripts/popup.js: Popup.open(url) and Popup.close(). Index pages (Staff Menu and its sub-pages, Staff Tables, Staff Settings, Admin Restaurants Categories) and Admin Restaurants Locations: their own #CommonModal or #ShowModal hosts, showModal click handlers and duplicate popup-nonce divs are removed; links use data-popup-url. Admin Categories Add and Edit carry their own AJAX callbacks and close through Popup.close(). Staff Settings Index: dead rule-row handlers and helpers removed (the Settings Edit page has its own). Staff popup pages call Popup.close() instead of hiding #CommonModal. Admin Restaurants Menu, Staff and Tables still have inline modals (not changed).
+- **Open:** Inline modals on Admin Restaurants Menu, Staff and Tables pages are not split yet. The DineBook.Web.Admin solution has no build here (SDK not installed, NuGet blocked).
+- **Schema:** none.
+
 ## Admin Locations uses the popup pattern (2026-12-29)
 
 - **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the code, a grep for removed references, and a syntax check of the inline scripts.

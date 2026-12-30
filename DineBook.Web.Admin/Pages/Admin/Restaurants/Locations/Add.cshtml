@@ -106,7 +106,7 @@
 
     function onSuccess(data, status, xhr) {
         toastr.success($('#AddLocation').data('success'));
-        $('#ShowModal').modal('hide');
+        Popup.close();
         $(document).trigger($('#AddLocation').data('event'));
     }
 

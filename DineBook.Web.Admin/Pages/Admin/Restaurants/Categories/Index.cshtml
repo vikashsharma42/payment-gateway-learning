@@ -19,7 +19,7 @@
             </div>
         </div>
         <div class="ml-auto">
-            <button type="button" class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Admin/Restaurants/Categories/Add", new { id = Model.RestaurantId, locationId = Model.LocationId })">
+            <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/Categories/Add", new { id = Model.RestaurantId, locationId = Model.LocationId })">
                 <i class="fa fa-plus text-white mr-1"></i>Add category
             </button>
         </div>
@@ -48,34 +48,11 @@
     </div>
 </div>
 
-<div class="modal fade" id="CategoryModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" id="CategoryModalDialog"></div>
-</div>
-
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
         function esc(value) {
             return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        }
-
-        function onBegin(xhr, options) {
-            $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
-        }
-
-        function onComplete(xhr, status) {
-        }
-
-        function onSuccess(data, status, xhr) {
-            var form = $('#CategoryModal form');
-            toastr.success(form.data('success'));
-            $('#CategoryModal').modal('hide');
-            $(document).trigger(form.data('event'));
-        }
-
-        function onFailure(xhr, status, error) {
-            toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
-            $("button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
         }
 
         $(document).ready(function () {
@@ -114,7 +91,7 @@
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
-                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Admin/Restaurants/Categories/Index", new { id = Model.RestaurantId, locationId = Model.LocationId })/edit/${row.id}"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="@Url.Page("/Admin/Restaurants/Categories/Index", "Delete", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
+                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2" data-toggle="tooltip" data-theme="dark" title="Edit" data-popup-url="@Url.Page("/Admin/Restaurants/Categories/Index", new { id = Model.RestaurantId, locationId = Model.LocationId })/edit/${row.id}"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="@Url.Page("/Admin/Restaurants/Categories/Index", "Delete", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
                         }
                     }
                 ],
@@ -129,13 +106,6 @@
                 $("#kt_subheader_total").html(`${table.page.info().recordsDisplay} Total`);
             });
 
-            $(document).on("click", ".showModal", function () {
-                var url = $(this).data('modal-url');
-                $.get(url, function (data) {
-                    $('#CategoryModalDialog').html(data);
-                    $('#CategoryModal').modal('show');
-                    $.validator.unobtrusive.parse($('#CategoryModal form'));
-                });
             });
 
             $(document).on("click", "button.deleteCategory", function () {

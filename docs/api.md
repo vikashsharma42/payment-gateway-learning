@@ -48,10 +48,28 @@ Admin area, phase 3 complete (Metronic admin layout, AJAX). Lists are DataTables
 | `/Admin/Restaurants/Details/{id}` | (read only) | page |
 | `/Admin/Restaurants/Customers/{id}` | `CustomersData`, `SetActive` (`userId`, `active`) | DataTables JSON; JSON result |
 | `/Admin/Restaurants/Locations/{id}` | `LocationsData`, `SetActive` (`locationId`, `active`), `Add` (form) | `{ data }`; JSON result; Add redirects |
-| `/Admin/Restaurants/Staff/{id}` | `StaffData`, `Edit` (`userId`, `firstName`, `lastName`, `locationId`), `Create` (form) | `{ data }`; JSON result; Create redirects |
-| `/Admin/Restaurants/Tables/{id}` | `TablesData` (`locationId`), `ToggleAvailability`, `EditTable` (JSON); `Add` (form) | `{ data }`; JSON results; Add redirects |
+| `/Admin/Restaurants/Staff/{id}` | `StaffData` (rows, each with `editUrl`) | `{ data }` |
+| `/Admin/Restaurants/Staff/Add/{id}` | Popup page: `OnGet`, `OnPost` (form fields) returns `Ok()`; `data-event` is `staff.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/Staff/Edit/{id}/{userId}` | Popup page: `OnGet`, `OnPost` (`firstName`, `lastName`, `locationId`) returns `Ok()`; `data-event` is `staff.edited` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/Tables/{id}` | `TablesData` (`locationId`; rows, each with `editUrl`), `ToggleAvailability` (JSON) | `{ data }`; JSON result |
+| `/Admin/Restaurants/Tables/Add/{id}/{locationId}` | Popup page: `OnPost` returns `Ok()`; `data-event` is `table.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/Tables/Edit/{id}/{locationId}/{tableId}` | Popup page: `OnGet`, `OnPost` (`label`, `capacity`, `isPrivateDining`) returns `Ok()`; `data-event` is `table.edited` | Popup page, loaded by `Popup.open` |
 | `/Admin/Restaurants/Add`, `/Admin/Restaurants/Edit/{id}` | (form POST, wizard) | page |
-| `/Admin/Restaurants/Menu/{id}` | `List` (the rows of the current tab); JSON actions: `SaveCategory`, `ToggleCategory`, `DeleteCategory`, `UpdateItem`, `Availability`, `EditVariant`, `EditGroup`, `EditOption`, `EditWindow`, `EditMenu`; form POSTs that redirect with a toast: `AddCategory`, `AddItem`, `AddMenu`, `AddVariant`, `AddGroup`, `AddOption`, `AddWindow` | `List` returns the tab rows; see the page |
+| `/Admin/Restaurants/Menu/{id}` | `List` (the rows of the current tab; each row has `editUrl` where it has an edit popup); JSON actions: `ToggleCategory`, `DeleteCategory`, `Availability` | `List` returns `{ data }`; the actions return JSON with a toast message |
+| `/Admin/Restaurants/MenuCategories/Add/{id}/{locationId}` | Popup page: `OnGet` (location name), `OnPost` (name) returns `Ok()`; the popup's `data-event` is `category.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuCategories/Edit/{id}/{locationId}/{categoryId}` | Popup page: `OnGet` (name, active), `OnPost` (name, isActive) returns `Ok()`; `data-event` is `category.edited` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuDishes/Add/{id}/{locationId}` | Popup page: Add dish: `OnGet` (location name, categories), `OnPost` (`name`, `category`, `price`, `description`) returns `Ok()`; `data-event` is `dish.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuDishes/Edit/{id}/{locationId}/{menuItemId}` | Popup page: Edit dish: `OnGet`, `OnPost` (`name`, `price`, `imageUrl`, `description`) returns `Ok()`; `data-event` is `dish.edited` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuMenus/Add/{id}/{locationId}` | Popup page: Add menu: `OnGet`, `OnPost` (`name`) returns `Ok()`; `data-event` is `menu.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuMenus/Edit/{id}/{locationId}/{menuId}` | Popup page: Edit menu: `OnGet`, `OnPost` (`name`) returns `Ok()`; `data-event` is `menu.edited` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuSizes/Add/{id}/{locationId}` | Popup page: Add size: `OnGet` (dish options), `OnPost` (`menuItemId`, `name`, `price`) returns `Ok()`; `data-event` is `size.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuSizes/Edit/{id}/{locationId}/{variantId}` | Popup page: Edit size: `OnGet`, `OnPost` (`name`, `price`, `isAvailable`) returns `Ok()`; `data-event` is `size.edited` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuChoices/Add/{id}/{locationId}` | Popup page: Add choice: `OnGet` (dish options), `OnPost` (`menuItemId`, `name`, `minSelect`, `maxSelect`) returns `Ok()`; `data-event` is `choice.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuChoices/Edit/{id}/{locationId}/{groupId}` | Popup page: Edit choice: `OnGet`, `OnPost` (`name`, `minSelect`, `maxSelect`) returns `Ok()`; `data-event` is `choice.edited` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuOptions/Add/{id}/{locationId}` | Popup page: Add option: `OnGet` (choice options), `OnPost` (`groupId`, `name`, `price`) returns `Ok()`; `data-event` is `option.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuOptions/Edit/{id}/{locationId}/{optionId}` | Popup page: Edit option: `OnGet`, `OnPost` (`name`, `price`) returns `Ok()`; `data-event` is `option.edited` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuTimes/Add/{id}/{locationId}` | Popup page: Add time window: `OnGet` (dish and day options), `OnPost` (`menuItemId`, `day`, `startTime`, `endTime`) returns `Ok()`; `data-event` is `time.added` | Popup page, loaded by `Popup.open` |
+| `/Admin/Restaurants/MenuTimes/Edit/{id}/{locationId}/{windowId}` | Popup page: Edit time window: `OnGet`, `OnPost` (`day`, `startTime`, `endTime`) returns `Ok()`; `data-event` is `time.edited` | Popup page, loaded by `Popup.open` |
 
 Admin payments (`/Admin/Payments`, Metronic admin layout): `POST /Admin/Payments?handler=PaymentsData` returns DataTables JSON (createdDateTime, restaurantName, orderNo, customerEmail, amount, status, refundId, gatewayOrderId, canRefund). `POST ?handler=RecentData` returns `{ data: [ { title, detail, status, paid } ] }` (the five newest). `POST ?handler=Refund` (form field `gatewayOrderId`) returns `{ ok, type, message }`, where type is `success`, `warning` or `error`; a failure returns 400 with the same shape. The page posts this by AJAX after a SweetAlert confirm, so a direct form post no longer redirects.
 

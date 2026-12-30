@@ -18,7 +18,7 @@
             <span class="text-muted">Every place this restaurant takes bookings or orders from.</span>
         </div>
         <div class="d-flex align-items-center">
-            <a class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Admin/Restaurants/Locations/Add", new { id = restaurant.Id })">Add location</a>
+            <a class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/Locations/Add", new { id = restaurant.Id })">Add location</a>
         </div>
     </div>
 </div>
@@ -47,8 +47,6 @@
     </div>
 </div>
 
-<div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
-<div id="ShowModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
 
 @section Scripts {
     <link rel="stylesheet" href="/external/intlTelInput/intlTelInput.css" asp-append-version="true" />
@@ -61,16 +59,6 @@
 
             var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
-
-            // Popup loader: the Add location form is loaded into the modal, and its nonce is set to this page's nonce
-            $(document).on("click", "a.showModal", function () {
-                var url = $(this).data('modal-url');
-                $.get(url, function (data) {
-                    var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
-                    $('#ShowModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
-                    $('#ShowModal').modal('show');
-                });
-            });
 
             var table = $('#locationsTable').DataTable({
                 ajax: {

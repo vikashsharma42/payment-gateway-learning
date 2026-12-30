@@ -250,6 +250,7 @@ else
     <script src="/theme/scripts/scripts.bundle.js" asp-append-version="true"></script>
     <script src="/external/datatables/jquery.dataTables.min.js" asp-append-version="true"></script>
     <script src="~/lib/toastr/toastr.min.js" asp-append-version="true"></script>
+    <script src="/scripts/popup.js" asp-append-version="true"></script>
     @if (isMetronic)
     {
         <script src="/external/jquery.validate/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
@@ -329,6 +330,8 @@ else
 }
 
     <partial name="_ValidationScriptsPartial" />
+    <div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
+    <div id="ShowModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

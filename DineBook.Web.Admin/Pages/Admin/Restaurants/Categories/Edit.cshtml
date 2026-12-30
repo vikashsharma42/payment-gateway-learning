@@ -31,3 +31,25 @@
         </div>
     </form>
 </div>
+
+<script nonce="@ViewContext.HttpContext.CspNonce()">
+    // Unobtrusive AJAX callbacks for this popup form. The page that opened the popup reloads its table through the event.
+    function onBegin(xhr, options) {
+        $("#CategoriesEditForm button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
+    }
+
+    function onComplete(xhr, status) {
+    }
+
+    function onSuccess(data, status, xhr) {
+        var form = $('#CategoriesEditForm');
+        toastr.success(form.data('success'));
+        Popup.close();
+        $(document).trigger(form.data('event'));
+    }
+
+    function onFailure(xhr, status, error) {
+        toastr.error(xhr.responseJSON ? xhr.responseJSON.text : 'Could not save. Try again.', 'Action failed');
+        $("#CategoriesEditForm button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
+    }
+</script>
