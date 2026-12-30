@@ -104,7 +104,6 @@
             var root = $('#admin-restaurants-page');
             if (!root.length) { return; }
 
-            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
             var link = function (template, id) { return template.replace('__ID__', encodeURIComponent(id)); };
 
@@ -112,7 +111,7 @@
                 ajax: {
                     url: root.data('table-url'),
                     type: 'POST',
-                    headers: { 'RequestVerificationToken': token() }
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() }
                 },
                 serverSide: true,
                 order: [[0, 'asc']],

@@ -190,7 +190,6 @@
             var root = $('#admin-performance-page');
             if (!root.length) { return; }
 
-            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
             var filters = function () {
                 return { From: $('#perf-from').val(), To: $('#perf-to').val(), Route: $('#perf-route').val(), Metric: $('#perf-metric').val() };
@@ -202,7 +201,7 @@
                     ajax: {
                         url: root.data('list-url'),
                         type: 'POST',
-                        headers: { 'RequestVerificationToken': token() },
+                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                         data: function (d) { return $.extend({}, d, filters(), { table: table }); },
                         dataSrc: 'data'
                     },
