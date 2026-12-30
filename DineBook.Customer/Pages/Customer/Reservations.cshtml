@@ -1,0 +1,77 @@
+@page
+@model ReservationsModel
+@{
+    Layout = "_ApplicationLayout";
+    ViewData["FullTitle"] = "My Dining | DineBook";
+}
+
+<div class="mb-6">
+    <p class="text-uppercase text-muted font-weight-bold small mb-1">Your account</p>
+    <h1 class="font-weight-bolder mb-2">My dining</h1>
+    <p class="text-muted mb-0">Your reservations, food orders and bills in one place.</p>
+</div>
+
+@if (Model.Stays.Count == 0)
+{
+    <div class="card card-custom">
+        <div class="card-body text-center py-10">
+            <div class="font-size-h1 mb-3" aria-hidden="true">🍽️</div>
+            <h2 class="font-size-h4 font-weight-bolder">No reservations yet</h2>
+            <p class="text-muted mb-4">When you book a table, it and any food you order will show up here.</p>
+            <a class="btn btn-primary" asp-page="/Customer/Index">Book a table</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row mb-6" aria-label="Summary">
+        <div class="col-md-4 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase font-weight-bold mb-1">Upcoming visits</div>
+                    <div class="font-size-h2 font-weight-bolder">@Model.Upcoming.Count</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase font-weight-bold mb-1">Next visit</div>
+                    <div class="font-size-h4 font-weight-bolder">@(Model.NextStay is null ? "None booked" : Model.NextStay.Stay.Reservation.StartsAt.ToString("ddd, dd MMM · h:mm tt"))</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card card-custom h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase font-weight-bold mb-1">Deposits due</div>
+                    <div class="font-size-h2 font-weight-bolder @(Model.DepositsDue > 0 ? "text-danger" : "")">@Model.DepositsDue</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Upcoming.Count > 0)
+    {
+        <h2 class="font-size-h4 font-weight-bolder mb-4">Upcoming <span class="text-muted">@Model.Upcoming.Count</span></h2>
+        @foreach (var stay in Model.Upcoming)
+        {
+            <partial name="_StayCard" model="stay" />
+        }
+    }
+
+    @if (Model.Earlier.Count > 0)
+    {
+        <h2 class="font-size-h4 font-weight-bolder mb-4">Past and cancelled <span class="text-muted">@Model.Earlier.Count</span></h2>
+        @foreach (var stay in Model.Earlier)
+        {
+            <partial name="_StayCard" model="stay" />
+        }
+    }
+
+    <p class="text-muted small">Changes and cancellations close before a booking starts, at the time shown on each booking.</p>
+}
+
+@section Scripts {
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
+}

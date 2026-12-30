@@ -1,17 +1,15 @@
-using DineBook.Application.Paging;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Models;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Pages.Admin.Performance
 {
@@ -177,7 +175,7 @@ namespace DineBook.Web.Pages.Admin.Performance
             await _performance.GetPageSummariesAsync(filter, ct) ?? Array.Empty<PageSummary>();
 
         // Pages with a value for the metric, best first (fastest) or worst first (slowest), up to ListRows
-        private static IReadOnlyList<PageSummary> Rank(IReadOnlyList<PageSummary> pages, string metric, bool slowest)
+        private static PageSummary[] Rank(IReadOnlyList<PageSummary> pages, string metric, bool slowest)
         {
             var ranked = pages
                 .Select(page => new { Page = page, Value = MetricValue(page, metric) })
@@ -187,7 +185,10 @@ namespace DineBook.Web.Pages.Admin.Performance
                 ? ranked.OrderByDescending(item => item.Value)
                 : ranked.OrderBy(item => item.Value);
 
-            return ordered.Take(ListRows).Select(item => item.Page).ToArray();
+            return ordered
+                .Take(ListRows)
+                .Select(item => item.Page)
+                .ToArray();
         }
 
         private object PageRow(PageSummary page, string metric) => new

@@ -2,7 +2,7 @@
 
 > **Historical (2026-12-27).** This inventory was taken before the migration. The custom CSS and JS files it lists were deleted in phases 3 to 5 (2026-12-28), except `wwwroot/js/rum.js`, which is kept. The layouts it names (`_Layout`, `_StaffLayout`, `_AdminLayout`, `_CustomerLayout`) are replaced by `_AppLayout`. Read it only as a record. See `changelog.md` for what changed.
 
-Date: 2026-12-27. Scope: `DineBook.Web.Admin/wwwroot/css` and `wwwroot/js` (vendor files under `wwwroot/lib` are excluded and used only as the reference for "not custom").
+Date: 2026-12-27. Scope: `DineBook.Web/wwwroot/css` and `wwwroot/js` (vendor files under `wwwroot/lib` are excluded and used only as the reference for "not custom").
 
 **Status: inventory only. No code, style or script was changed, and nothing was deleted.** Phase 2 starts only after review.
 

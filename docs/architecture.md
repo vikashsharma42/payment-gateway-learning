@@ -5,10 +5,10 @@ Staff seat, serve and close bookings, managers run their restaurant, and adminis
 
 ## How the front end connects to the back end
 
-There is no separate front-end app and no REST API. There are two server-rendered ASP.NET Core Razor Pages apps on the same services: `DineBook.Customer` (customers) and `DineBook.Web.Admin` (administrators, staff and managers). Each app has its own sign-in and cookie.
+There is no separate front-end app and no REST API. There are two server-rendered ASP.NET Core Razor Pages apps on the same services: `DineBook.Customer` (customers) and `DineBook.Web` (administrators, staff and managers). Each app has its own sign-in and cookie.
 
 ```
-Browser  --HTTP GET / form POST (?handler=Name)-->  Razor PageModel (DineBook.Customer or DineBook.Web.Admin)
+Browser  --HTTP GET / form POST (?handler=Name)-->  Razor PageModel (DineBook.Customer or DineBook.Web)
 PageModel  --constructor-injected interface-->  Service (DineBook.Application)
 Service  -->  Entities and rules (DineBook.Domain)
 Service  -->  ApplicationDbContext (DineBook.Infrastructure)  -->  SQL Server
@@ -22,7 +22,7 @@ Service  -->  IEmailService (DineBook.Email)  -->  Brevo
 - Request pipeline order (`Startup.Configure`): error handling (`GlobalExceptionHandler` runs first and answers JSON requests with ProblemDetails; production then uses `/Error/500` and the status-code pages, cookie policy with a Lax minimum, response caching, HSTS), forwarded headers (only when `Proxy:TrustForwardedHeaders` is true), security headers, `SecurityMiddleware`, HTTPS redirect, response compression, static files, routing, authentication, authorization, rate limiter, Razor Pages.
 - Compression: Brotli, else Gzip, for CSS, JavaScript, JSON and plain text. HTML is not compressed over HTTPS unless `Compression:CompressHtmlOverHttps` is true (BREACH risk with antiforgery tokens). Fonts and JPEG/PNG/AVIF/WebP are not compressed, since they are already compressed.
 - Real user monitoring: `wwwroot/js/rum.js` (loaded only when `Monitoring:Enabled` is true and `SampleRate` is above 0) collects browser metrics and sends one batch per page view with `sendBeacon`. `POST /Telemetry/Collect` validates and stores it in `PageViewMetric`, `ApiCallMetric` and `ClientScriptError` through `PerformanceService`. The admin dashboard `/Admin/Performance` reads them. The body carries the route from `data-rum-route`, set in `_Layout`. See [security.md](security.md) and [database.md](database.md).
-- Static files: a URL with `?v=` is cached for a year, `/img/` and `/fonts/` for a day, anything else for an hour. Photos are rendered by the `ResponsiveImage` helper, which uses AVIF/WebP copies made by `DineBook.Web.Admin/tools/optimize-images.sh` when they exist. Pictures are WebP (dishes `img/dishes/<photo name>.webp`, restaurants `img/restaurant/<slug>.webp` with `img/restaurant/hero.webp` as the fallback, sign-in, register and administrator sign-in in `img/auth/`). The flag icons are still SVG (see the changelog).
+- Static files: a URL with `?v=` is cached for a year, `/img/` and `/fonts/` for a day, anything else for an hour. Photos are rendered by the `ResponsiveImage` helper, which uses AVIF/WebP copies made by `DineBook.Web/tools/optimize-images.sh` when they exist. Pictures are WebP (dishes `img/dishes/<photo name>.webp`, restaurants `img/restaurant/<slug>.webp` with `img/restaurant/hero.webp` as the fallback, sign-in, register and administrator sign-in in `img/auth/`). The flag icons are still SVG (see the changelog).
 - Background work: one hosted service, `SecurityLogCleanupService`, deletes security events older than 30 days (see [security.md](security.md)). There is no payment reaper or other job, although a comment in `PaymentService.GetOrderStatusAsync` mentions one.
 - Sign-in addresses: `/admin/login` (administrators) and `/{slug}/{locationSlug}/login` (everyone else). See [security.md](security.md). `/{slug}/Login` is referenced by code but has no page (see [changelog.md](changelog.md)).
 
@@ -151,7 +151,7 @@ Telemetry (`/Telemetry/Collect`) answers its own errors as ProblemDetails, becau
 
 - `Program.cs` builds the host, awaits `Startup.SeedDataAsync` (first admin, Development sample data), then `await host.RunAsync()`. Nothing blocks on async code at startup.
 - Every Razor Pages handler is `async Task` and takes a `CancellationToken`. A handler that only redirects returns `Task.FromResult`. Handler URLs are unchanged (`?handler=IsEmailAvailable` still maps to `OnGetIsEmailAvailableAsync`).
-- `Microsoft.VisualStudio.Threading.Analyzers` is referenced by `DineBook.Web.Admin`. `.editorconfig` makes sync-over-async (VSTHRD002) and `async void` (VSTHRD100, VSTHRD101) build errors. A justified exception is suppressed in code with `#pragma warning disable` and a reason.
+- `Microsoft.VisualStudio.Threading.Analyzers` is referenced by `DineBook.Web`. `.editorconfig` makes sync-over-async (VSTHRD002) and `async void` (VSTHRD100, VSTHRD101) build errors. A justified exception is suppressed in code with `#pragma warning disable` and a reason.
 - Viewing a booking page never calls the gateway. A cancelled booking whose deposit refund is not done shows a Retry refund button (`OnPostRetryRefundAsync`), based on `IsDepositRefundDueAsync`, which reads only the database.
 - My dining (`/Customer/Reservations`) loads the bills of all its bookings in one call, `PaymentService.GetReservationBillsAsync`, with a fixed number of queries. `GetReservationBillAsync` (one booking) uses the same code. Both use the same advance rule, `AllocateAdvance`.
 

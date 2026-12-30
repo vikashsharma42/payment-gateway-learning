@@ -1,0 +1,266 @@
+@page "/{slug}/{locationSlug}/menu"
+@model MenuModel
+@{
+    Layout = "_ApplicationLayout";
+    ViewData["Title"] = Model.Restaurant.Name + " · Menu";
+    var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "menu");
+    // Staff, managers and admins do not book or order as guests (same rule as the venue page)
+    var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
+    // Sizes and choices of each dish, read by _MenuGrid
+    ViewData["MenuSizes"] = Model.Sizes;
+    ViewData["MenuChoices"] = Model.Choices;
+    ViewData["MenuTimes"] = Model.Times;
+}
+
+<partial name="Components/_RestaurantHeader" model="header" />
+
+<section aria-labelledby="menu-heading" class="card card-custom">
+    <div class="card-body">
+        <h2 id="menu-heading" class="sr-only">Menu</h2>
+        @if (canBook)
+        {
+            <p class="text-muted small mb-4">Ordering is done with your table booking. Book a table, then pre-order from the menu, or add dishes on your booking page.</p>
+        }
+        <partial name="Components/_MenuGrid" model="Model.Menu" />
+    </div>
+</section>
+
+@if (canBook)
+{
+    <nav class="d-flex flex-wrap mt-5" aria-label="Quick actions">
+        <a class="btn btn-primary mr-2 mb-2" asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+        <a class="btn btn-outline-primary mb-2" asp-page="/Restaurants/Location" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Venue details</a>
+    </nav>
+}
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+    // Menu: category chips and dish cards, built from data-sections (see _MenuGrid.cshtml).
+    // Ported from the old menu-chips.js: a chip scrolls to its section, the chip of the section on screen is highlighted
+    // and the chip row moves sideways to keep it in view. Positions are measured on load, on resize and when a
+    // section changes size, not on every scroll frame. The URL is never changed.
+    (function ($) {
+        'use strict';
+
+        $(function () {
+            var root = $('#menu-browser');
+            if (!root.length) { return; }
+
+            var sections = JSON.parse(root.attr('data-sections') || '[]');
+            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function el(tag, cls, text) {
+                return $('<' + tag + '>').addClass(cls || '').text(text == null ? '' : text);
+            }
+
+            // A photo that fails to load shows the default dish photo, then a letter tile (the rule of _ImgFallbackScript).
+            // Photos are added after page load, so the global img-fallback script does not see them.
+            function photo(html, imgClass) {
+                var wrap = $('<div>').html(html);
+                wrap.find('img').addClass(imgClass);
+                wrap.find('img[data-fallback]').on('error', function () {
+                    var img = this;
+                    var fallback = img.getAttribute('data-fallback');
+                    if (!img.hasAttribute('data-fell-back') && fallback && img.getAttribute('src') !== fallback) {
+                        img.setAttribute('data-fell-back', '');
+                        img.src = fallback;
+                        return;
+                    }
+                    var target = img.parentNode && img.parentNode.tagName === 'PICTURE' ? img.parentNode : img;
+                    var letter = (img.alt || '?').charAt(0).toUpperCase();
+                    $(target).replaceWith($('<div class="symbol symbol-60 symbol-light-primary" aria-hidden="true">')
+                        .append(el('span', 'symbol-label font-weight-bolder', letter)));
+                });
+                return wrap;
+            }
+
+            var chipList = $('<ul class="list-unstyled d-flex flex-nowrap mb-0">');
+            var chipBar = $('<nav class="sticky-top bg-white border-bottom py-2" aria-label="Menu categories">')
+                .append($('<div class="table-responsive">').append(chipList));
+            var content = $('<div>');
+            var chips = $();
+
+            sections.forEach(function (section) {
+                var chip = $('<a class="d-flex flex-column align-items-center text-dark text-nowrap px-2">')
+                    .attr('href', '#' + section.id)
+                    .append(photo(section.photo, 'rounded').addClass('mb-1'), el('span', 'small', section.title));
+                chips = chips.add(chip);
+                chipList.append($('<li class="mr-2">').append(chip));
+
+                var block = $('<section class="mb-6">').attr({ id: section.id, 'aria-labelledby': section.id + '-title' });
+                block.append(el('h2', 'h4 font-weight-bold mb-4', section.title).attr('id', section.id + '-title'));
+                var grid = $('<div class="row">');
+                section.dishes.forEach(function (dish) {
+                    var body = $('<div class="card-body p-4">').append(el('h3', 'h6 font-weight-bold mb-1', dish.name));
+                    // Diet and gluten-free first, then the description and the price
+                    var tags = [dish.diet, dish.glutenFree ? 'Gluten free' : ''].filter(Boolean).join(' · ');
+                    if (tags) { body.append(el('p', 'small text-muted mb-1', tags)); }
+                    if (dish.description) { body.append(el('p', 'small text-muted mb-2', dish.description)); }
+                    body.append(el('p', 'font-weight-bolder mb-2', dish.price));
+
+                    // When the dish is served: each window, or all day when there are none
+                    if ((dish.served || []).length) {
+                        var timeList = $('<ul class="list-unstyled small mb-2">');
+                        dish.served.forEach(function (slot) { timeList.append(el('li', '', slot)); });
+                        body.append(el('p', 'small font-weight-bold mb-1', 'Served'), timeList);
+                    } else {
+                        body.append(el('p', 'small text-muted mb-2', 'Served all day'));
+                    }
+
+                    // Sizes, with the price of each
+                    if ((dish.sizes || []).length) {
+                        var sizeList = $('<ul class="list-unstyled small mb-2">');
+                        dish.sizes.forEach(function (size) { sizeList.append(el('li', '', size.name + ' · ' + size.price)); });
+                        body.append(el('p', 'small font-weight-bold mb-1', 'Sizes'), sizeList);
+                    }
+
+                    // Choice groups such as toppings: the group name, its rule, then each option (with its extra price)
+                    (dish.choices || []).forEach(function (group) {
+                        body.append(el('p', 'small font-weight-bold mb-1', group.name + ' · ' + group.rule));
+                        var optionList = $('<ul class="list-unstyled small mb-2">');
+                        group.options.forEach(function (option) {
+                            optionList.append(el('li', '', option.price ? option.name + ' ' + option.price : option.name));
+                        });
+                        body.append(optionList);
+                    });
+                    grid.append($('<div class="col-6 col-md-4 col-lg-3 mb-4">').append(
+                        $('<article class="card card-custom h-100 overflow-hidden">').append(photo(dish.media, 'img-fluid w-100'), body)));
+                });
+                block.append(grid);
+                content.append(block);
+            });
+            root.append(chipBar, content);
+
+            var sectionNodes = content.children('section').toArray();
+            var bar = chipBar[0];
+            var row = chipBar.find('.table-responsive')[0];
+            var activeId = null;
+            var lockUntil = 0;     // while a chip-click scroll is running, the scroll spy stays quiet
+            var lockTimer = 0;
+            var ticking = false;
+            var lineOffset = 0;    // distance from the top of the window to the line where a section becomes current
+            var tops = [];         // each section's top in page coordinates (cached, see measure)
+
+            // The chip bar sticks to the top of the window, so it is the only offset
+            function offset() {
+                return bar.offsetHeight + 16;
+            }
+
+            // Reads the layout once and keeps the results. Runs on load, on resize and when a size changes.
+            function measure() {
+                lineOffset = offset() + 8;
+                tops = sectionNodes.map(function (node) {
+                    return node.getBoundingClientRect().top + window.scrollY;
+                });
+            }
+
+            // Moves only the chip row sideways, so the page itself does not move
+            function keepInRow(chip) {
+                var rowBox = row.getBoundingClientRect();
+                var chipBox = chip.getBoundingClientRect();
+                if (chipBox.left >= rowBox.left && chipBox.right <= rowBox.right) { return; }
+                var delta = chipBox.left - rowBox.left - (row.clientWidth - chipBox.width) / 2;
+                row.scrollTo({ left: row.scrollLeft + delta, behavior: reduceMotion ? 'auto' : 'smooth' });
+            }
+
+            function setActive(id) {
+                if (id === activeId) { return; }
+                activeId = id;
+                chips.each(function () {
+                    var chip = $(this);
+                    var on = chip.attr('href') === '#' + id;
+                    chip.toggleClass('text-primary font-weight-bold', on);
+                    if (on) {
+                        chip.attr('aria-current', 'true');
+                        keepInRow(this);
+                    } else {
+                        chip.removeAttr('aria-current');
+                    }
+                });
+            }
+
+            // The current section is the last one whose top has passed under the bar. Cached positions only.
+            function currentSection() {
+                var line = window.scrollY + lineOffset;
+                var index = 0;
+                for (var i = 0; i < tops.length; i++) {
+                    if (tops[i] <= line) {
+                        index = i;
+                    } else {
+                        break;
+                    }
+                }
+                // At the very bottom the last section can be too short to reach the line
+                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+                    index = sectionNodes.length - 1;
+                }
+                return sectionNodes[index];
+            }
+
+            function syncToScroll() {
+                setActive(currentSection().id);
+            }
+
+            // One update per animation frame while scrolling
+            function onScroll() {
+                if (ticking || Date.now() < lockUntil) { return; }
+                ticking = true;
+                window.requestAnimationFrame(function () {
+                    ticking = false;
+                    syncToScroll();
+                });
+            }
+
+            function scrollToSection(node, smooth) {
+                var top = node.getBoundingClientRect().top + window.scrollY - offset();
+                window.scrollTo({ top: Math.max(0, top), behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+            }
+
+            // Holds the spy until the scroll settles (scrollend, or a timeout where it is not supported)
+            function lockSpy() {
+                lockUntil = Date.now() + 1200;
+                window.clearTimeout(lockTimer);
+                lockTimer = window.setTimeout(function () {
+                    lockUntil = 0;
+                    syncToScroll();
+                }, 1250);
+            }
+
+            chips.on('click', function (event) {
+                var id = ($(this).attr('href') || '').substring(1);
+                var node = document.getElementById(id);
+                if (!node) { return; }
+                // The default anchor jump is cancelled so the address bar keeps the page's own URL
+                event.preventDefault();
+                setActive(id);
+                lockSpy();
+                scrollToSection(node, true);
+            });
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('scrollend', function () {
+                lockUntil = 0;
+                syncToScroll();
+            });
+            window.addEventListener('resize', function () {
+                measure();
+                syncToScroll();
+            });
+
+            // A section or the chip bar changes size (images loading, text wrapping): measure again
+            if ('ResizeObserver' in window) {
+                var observer = new ResizeObserver(function () {
+                    measure();
+                    syncToScroll();
+                });
+                sectionNodes.forEach(function (node) { observer.observe(node); });
+                observer.observe(bar);
+            }
+
+            measure();
+            // Start from wherever the page is scrolled to; the page is never scrolled on load
+            setActive(currentSection().id);
+        });
+    })(jQuery);
+    </script>
+}

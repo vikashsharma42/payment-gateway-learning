@@ -1,6 +1,6 @@
 # DineBook - Endpoints
 
-DineBook has **no REST API project** (`DineBook.API` is planned, not built). All endpoints are Razor Pages: customer endpoints in `DineBook.Customer`, admin and staff endpoints in `DineBook.Web.Admin`. Forms POST to the page address; `?handler=Name` selects `OnPostNameAsync`. Every form POST needs the antiforgery token, except the webhook.
+DineBook has **no REST API project** (`DineBook.API` is planned, not built). All endpoints are Razor Pages: customer endpoints in `DineBook.Customer`, admin and staff endpoints in `DineBook.Web`. Forms POST to the page address; `?handler=Name` selects `OnPostNameAsync`. Every form POST needs the antiforgery token, except the webhook.
 
 Status key used below: **Implemented** unless marked **Broken** (referenced in code, no page exists) or **Redirect** (only forwards).
 

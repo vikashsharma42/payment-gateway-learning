@@ -311,7 +311,7 @@ dotnet_diagnostic.IDE0058.severity = suggestion
 dotnet_diagnostic.IDE0060.severity = suggestion
 dotnet_diagnostic.CA1724.severity = none
 
-# Async analyzer (Microsoft.VisualStudio.Threading.Analyzers, referenced by DineBook.Web.Admin)
+# Async analyzer (Microsoft.VisualStudio.Threading.Analyzers, referenced by DineBook.Web)
 # The rules that guard against blocking on async code are errors. A known exception is suppressed in code
 # with #pragma warning disable VSTHRD002 and a reason, never turned off here.
 dotnet_diagnostic.VSTHRD002.severity = error

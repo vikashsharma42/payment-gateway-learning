@@ -1,0 +1,106 @@
+@page "/{slug}/Bookings"
+@model BookingsModel
+@{
+    // The signed-in customer's table bookings at this restaurant. The table loads by AJAX (BookingsData) into DataTables.
+    Layout = "_ApplicationLayout";
+    ViewData["Title"] = "My bookings · " + Model.Restaurant.Name;
+}
+
+<div class="mb-6">
+    <p class="text-uppercase text-muted font-weight-bold small mb-1">Your account</p>
+    <h1 class="font-weight-bolder mb-2">My bookings</h1>
+    <p class="text-muted mb-0">@Model.Restaurant.Name</p>
+</div>
+
+<div id="bookings-page"
+     data-table-url="@Url.Page("/Restaurants/Bookings", "BookingsData", new { slug = Model.Restaurant.Slug })">
+    <div class="card card-custom">
+        <div class="card-body">
+            <table id="bookingsTable" class="table table-head-custom table-vertical-center table-hover mb-0 w-100">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>When</th>
+                        <th>Table</th>
+                        <th>Guests</th>
+                        <th>Status</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    <p class="text-muted small mt-4">Changes and cancellations close before your booking starts, at the time shown on each booking.</p>
+
+    @* One shared cancel dialog. The script fills it with the booking the customer picked. *@
+    <div class="modal fade" id="cancel-modal" tabindex="-1" aria-labelledby="cancel-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page="/Restaurants/Bookings" asp-page-handler="Cancel" asp-route-slug="@Model.Restaurant.Slug" class="modal-content" data-submit-once>
+                <input type="hidden" name="code" id="cancel-code" value="" />
+                <div class="modal-header">
+                    <h2 class="h5 modal-title" id="cancel-title">Cancel this booking?</h2>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-1"><strong id="cancel-when"></strong> · <span id="cancel-guests"></span></p>
+                    <p class="text-muted small mb-0">Cancelling can't be undone. Any deposit is refunded less the cancellation fee.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Keep booking</button>
+                    <button type="submit" class="btn btn-danger">Cancel booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // jQuery and DataTables are loaded by _ApplicationLayout.
+        $(function () {
+            var root = $('#bookings-page');
+            if (!root.length) { return; }
+
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+            var attr = function (value) { return esc(value).replace(/"/g, '&quot;'); };
+
+            var table = $('#bookingsTable').DataTable({
+                ajax: { url: root.data('table-url'), dataSrc: 'data' },
+                order: [],
+                pageLength: 20,
+                language: {
+                    emptyTable: 'No bookings have been made yet. When you book a table here, it will show up in this list.'
+                },
+                dom: `<'row'><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                columns: [
+                    { data: 'code', render: function (data) { return '<code>' + esc(data) + '</code>'; } },
+                    { data: 'when', render: function (data) { return esc(data); } },
+                    { data: 'table', render: function (data) { return esc(data); } },
+                    { data: 'guests', render: function (data) { return esc(data); } },
+                    { data: 'status', render: function (data, type, row) {
+                        return '<span class="' + attr(row.badge) + '">' + esc(data) + '</span>';
+                    } },
+                    { data: 'code', orderable: false, className: 'text-right text-nowrap', render: function (data, type, row) {
+                        var html = '<a class="btn btn-sm btn-outline-primary mr-1" href="' + attr(row.openUrl) + '">Open</a>';
+                        if (row.canCancel) {
+                            html += '<button type="button" class="btn btn-sm btn-outline-danger js-cancel-booking"'
+                                + ' data-code="' + attr(data) + '" data-when="' + attr(row.when) + '" data-guests="' + attr(row.guests) + '">Cancel</button>';
+                        }
+                        return html;
+                    } }
+                ]
+            });
+
+            // Opens the shared cancel dialog for the booking picked in the table
+            $(document).off('.bookings');
+            $(document).on('click.bookings', '#bookings-page .js-cancel-booking', function () {
+                var button = $(this);
+                $('#cancel-code').val(button.data('code'));
+                $('#cancel-when').text(button.data('when'));
+                $('#cancel-guests').text(button.data('guests') + ' guest(s)');
+                $('#cancel-modal').modal('show');
+            });
+        });
+    </script>
+}
