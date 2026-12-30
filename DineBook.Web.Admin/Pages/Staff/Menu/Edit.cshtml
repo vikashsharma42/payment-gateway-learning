@@ -41,7 +41,7 @@
 
     function menuEditSuccess(data, status, xhr) {
         toastr.success("Menu saved.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("menus.edited");
     }
 

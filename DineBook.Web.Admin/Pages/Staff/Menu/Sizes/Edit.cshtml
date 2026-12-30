@@ -48,7 +48,7 @@
 
     function menuSizesEditSuccess(data, status, xhr) {
         toastr.success("Size saved.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("sizes.edited");
     }
 

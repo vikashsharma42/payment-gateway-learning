@@ -49,7 +49,7 @@
 
     function menuChoicesEditSuccess(data, status, xhr) {
         toastr.success("Choice saved.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("choices.edited");
     }
 

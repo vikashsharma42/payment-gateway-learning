@@ -42,7 +42,7 @@
 
     function menuCategoriesAddSuccess(data, status, xhr) {
         toastr.success("Category added.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("categories.added");
     }
 

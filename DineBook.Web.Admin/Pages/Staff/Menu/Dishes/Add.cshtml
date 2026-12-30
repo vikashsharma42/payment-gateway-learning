@@ -59,7 +59,7 @@
 
     function menuDishesAddSuccess(data, status, xhr) {
         toastr.success("Dish added to this location's menu.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("dishes.added");
     }
 

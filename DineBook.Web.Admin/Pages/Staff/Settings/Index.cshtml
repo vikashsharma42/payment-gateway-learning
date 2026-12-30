@@ -126,8 +126,6 @@
 </div>
 
 
-<div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
-<div id="CommonModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
 
 @section Scripts {
     @if (TempData["SettingsSaved"] is string savedMessage)
@@ -138,43 +136,6 @@
     }
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery, bootstrap, toastr and SweetAlert2 are page globals from the layout.
-        // The deposit rules and table sizes rows in the Edit popup. The rows come from data-rows; the hidden fields
-        // the server reads are kept in step with the rows on every change.
-        function readRows(bodyId) {
-            try { return JSON.parse($('#' + bodyId).attr('data-rows') || '[]'); } catch (e) { return []; }
-        }
-
-        function fillRows(templateId, bodyId, keys) {
-            var body = $('#' + bodyId);
-            var items = readRows(bodyId);
-            if (!items.length) { return; }
-            body.find('[data-empty]').remove();
-            $.each(items, function (i, item) {
-                var row = $($('#' + templateId)[0].content.cloneNode(true));
-                $.each(keys, function (k, key) { row.find('[data-field="' + key + '"]').val(item[key]); });
-                body.append(row);
-            });
-        }
-
-        function syncRows() {
-            var rules = $.map($('#rule-rows tr:not([data-empty])'), function (tr) {
-                var row = $(tr);
-                return ['kind', 'from', 'to', 'base', 'advance', 'cancel'].map(function (k) { return $.trim(row.find('[data-field="' + k + '"]').val() || ''); }).join(', ');
-            });
-            var sizes = $.map($('#size-rows tr:not([data-empty])'), function (tr) {
-                var row = $(tr);
-                return $.trim(row.find('[data-field="seats"]').val() || '') + ': ' + $.trim(row.find('[data-field="minimum"]').val() || '');
-            });
-            $('#deposit-rules').val(rules.join('\n'));
-            $('#table-sizes').val(sizes.join('\n'));
-        }
-
-        function openRows() {
-            fillRows('rule-template', 'rule-rows', ['kind', 'from', 'to', 'base', 'advance', 'cancel']);
-            fillRows('size-template', 'size-rows', ['seats', 'minimum']);
-            syncRows();
-        }
-
         $(document).ready(function () {
             $('#depositRulesTable').dataTable({
                 ajax: {
@@ -211,21 +172,6 @@
                     { targets: 0, orderable: true, data: "seats", render: function (data) { return `<span class="font-weight-bolder text-dark">${Number(data)}</span>`; } },
                     { targets: 1, orderable: true, data: "minimumFoodOrder", className: "text-right", render: function (data) { return `<span class="text-dark">₹ ${Number(data).toFixed(2)}</span>`; } }
                 ]
-            });
-
-            // Row add and remove, and keeping the hidden fields in step with the rows
-            $(document).on("click", "#CommonModal [data-add-row]", function () {
-                var button = $(this);
-                $('#' + button.data('body')).find('[data-empty]').remove();
-                $('#' + button.data('body')).append($($('#' + button.data('template'))[0].content.cloneNode(true)));
-                syncRows();
-            });
-            $(document).on("click", "#CommonModal [data-remove-row]", function () {
-                $(this).closest('tr').remove();
-                syncRows();
-            });
-            $(document).on("change input", "#CommonModal #rule-rows, #CommonModal #size-rows", function () {
-                syncRows();
             });
 
             $(document).on('settings.edited', function () {

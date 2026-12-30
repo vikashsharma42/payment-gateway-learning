@@ -54,7 +54,7 @@
 
     function menuSizesAddSuccess(data, status, xhr) {
         toastr.success("Size added.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("sizes.added");
     }
 

@@ -54,7 +54,7 @@
 
     function menuDishesEditSuccess(data, status, xhr) {
         toastr.success("Dish saved.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("dishes.edited");
     }
 

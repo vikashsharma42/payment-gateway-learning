@@ -48,7 +48,7 @@
 
     function menuTimesEditSuccess(data, status, xhr) {
         toastr.success("Time window saved.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("times.edited");
     }
 

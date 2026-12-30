@@ -58,7 +58,7 @@
 
     function menuTimesAddSuccess(data, status, xhr) {
         toastr.success("Time window added.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("times.added");
     }
 

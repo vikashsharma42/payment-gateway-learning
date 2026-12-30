@@ -57,7 +57,7 @@
 
     function menuChoicesAddSuccess(data, status, xhr) {
         toastr.success("Choice added.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("choices.added");
     }
 

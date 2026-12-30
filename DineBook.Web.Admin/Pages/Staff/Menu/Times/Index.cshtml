@@ -21,7 +21,7 @@
         <div class="ml-auto">
             @if (Model.Workspace is not null)
             {
-                <a class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@(Url.Page("/Staff/Menu/Times/Index"))/add">
+                <a class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@(Url.Page("/Staff/Menu/Times/Index"))/add">
                     <i class="fa fa-plus text-white mr-1"></i>Add time
                 </a>
             }
@@ -65,8 +65,6 @@
 </div>
 
 
-<div id="popup-nonce" class="d-none" data-nonce="@ViewContext.HttpContext.CspNonce()"></div>
-<div id="CommonModal" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false"></div>
 
 @section Scripts {
     <script nonce="@ViewContext.HttpContext.CspNonce()">
@@ -128,7 +126,7 @@
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
-                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@(Url.Page("/Staff/Menu/Times/Index"))/edit/${row.id}"><i class="fas fa-pen"></i></a></div>`;
+                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2" data-toggle="tooltip" data-theme="dark" title="Edit" data-popup-url="@(Url.Page("/Staff/Menu/Times/Index"))/edit/${row.id}"><i class="fas fa-pen"></i></a></div>`;
                         }
                     }
                 ],
@@ -144,16 +142,6 @@
             });
 
 
-            // Add and Edit load into the modal. Their own script sets up the form.
-            $(document).on("click", "a.showModal", function () {
-                var url = $(this).data('modal-url');
-                $.get(url, function (data) {
-                    var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
-                    $('#CommonModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
-                    $('#CommonModal').modal('show');
-                    $.validator.unobtrusive.parse($('#CommonModal form'));
-                });
-            });
 
             $(document).on('times.added times.edited', function () {
                 $('#TimesTable').DataTable().ajax.reload(function (json) {

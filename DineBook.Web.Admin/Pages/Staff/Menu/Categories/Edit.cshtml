@@ -39,7 +39,7 @@
 
     function menuCategoriesEditSuccess(data, status, xhr) {
         toastr.success("Category saved.");
-        $('#CommonModal').modal('hide');
+        Popup.close();
         $(document).trigger("categories.edited");
     }
 
