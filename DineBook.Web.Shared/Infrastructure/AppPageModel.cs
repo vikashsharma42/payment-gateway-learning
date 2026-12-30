@@ -19,27 +19,33 @@ using System.Threading.Tasks;
 
 namespace DineBook.Web.Infrastructure
 {
-    public abstract class AppPageModel : PageModel
+    public class AppPageModel : PageModel
     {
+
+        protected IList<UserRole> AllowedApplicationRoles { get; init; }
+
+        public AppPageModel()
+        {
+            AllowedApplicationRoles =
+            [
+                UserRole.Admin,
+                UserRole.Manager,
+                UserRole.Staff
+            ];
+        }
+
         private const string ToastKey = "Toast";
 
         protected long CurrentUserId { get; private set; }
 
-        // Roles that may use this page. Each page sets its own list in its constructor.
-        // The default is empty, so nobody is allowed until a page sets one.
-        protected IList<UserRole> AllowedRoles { get; init; } = [];
-
         // True when the signed-in account has one of the page's allowed roles
-        protected bool HasAllowedRole() => AllowedRoles.Any(role => User.IsInRole(role.ToString()));
+        protected bool HasAllowedRole() => AllowedApplicationRoles.Any(role => User.IsInRole(role.ToString()));
 
         // Refused: the signed-in account may not use this page
         public StatusCodeResult Forbidden() => StatusCode(StatusCodes.Status403Forbidden);
 
-        // A save that succeeded
-        public StatusCodeResult Ok()
-        {
-            return StatusCode(StatusCodes.Status200OK);
-        }
+        public StatusCodeResult Ok() => StatusCode(StatusCodes.Status200OK);
+
 
         // The signed-in account's restaurant and the one active location it works at. Read straight from the DbContext.
         // Null when the account has no restaurant, or its location is missing or not active.

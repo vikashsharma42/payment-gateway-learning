@@ -1,0 +1,92 @@
+﻿@page
+@model LoginModel
+@{
+    Layout = "_AccountLayout";
+    ViewData["Title"] = "Login";
+}
+
+<div class="d-flex flex-column flex-root">
+    <div class="login login-1 login-signin-on d-flex flex-column flex-lg-row flex-column-fluid bg-success" id="kt_login">
+
+        <div class="d-flex flex-column flex-row-auto position-relative p-15 overflow-hidden cus-50">
+            <div class="d-flex flex-column-fluid flex-center mt-lg-0">
+                <div class="login-form login-signin">
+
+                    <div class="text-center mb-2 mb-lg-2">
+                        <environment names="Production">
+                            <img src="/images/logo.png" class="max-h-50px" alt="DineBook logo" />
+                        </environment>
+                        <environment names="Staging">
+                            <img src="/images/stagingLogin.png" class="max-h-50px" alt="DineBook logo" />
+                        </environment>
+                        <environment names="Development">
+                            <img src="/images/devLogin.png" class="max-h-50px" alt="DineBook logo" />
+                        </environment>
+
+                        <h1 class="text-white font-weight-bolder mt-6 mb-1">Welcome to DineBook!</h1>
+                        <p class="text-white mb-10">Please enter your login credentials</p>
+                    </div>
+
+                    <form id="LoginForm" class="form" method="post" novalidate>
+                        <div class="form-group">
+                            <label class="text-white font-weight-bold" asp-for="Input.Email"></label>
+                            <input asp-for="Input.Email" class="form-control form-control-solid h-auto py-5 px-6"
+                                   type="email" placeholder="Enter email" autocomplete="username" autofocus />
+                            <span asp-validation-for="Input.Email" class="text-white small"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="text-white font-weight-bold" asp-for="Input.Password"></label>
+                            <input asp-for="Input.Password" class="form-control form-control-solid h-auto py-5 px-6"
+                                   type="password" placeholder="Enter password" autocomplete="current-password" maxlength="16" />
+                            <span asp-validation-for="Input.Password" class="text-white small"></span>
+                        </div>
+
+                        <div class="form-group d-flex flex-wrap justify-content-between align-items-center">
+                            <a asp-page="/ForgotPassword" class="text-white text-hover-success font-weight-bold">
+                                Forgot Password?
+                            </a>
+                            <button type="submit" id="loginButton"
+                                    class="btn custom-BTN-bg text-white font-weight-bolder px-9 py-4 my-3 ml-auto">
+                                Login
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+            <div class="copyright text-center">
+                <span class="text-white font-weight-bold m-auto">
+                    Copyright © @DateTime.Now.Year DineBook | v@(Configuration.GetSection("Version").Value)
+                </span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-row-fluid bgi-size-cover bgi-no-repeat p-15 p-lg-25 cus-bg-image"
+             style="background-image: url(/images/login-bg.png); background-position: center;">
+            <div class="d-flex flex-row-fluid flex-column justify-content-between">
+                <div class="flex-column-fluid d-flex flex-column justify-content-center">
+                    <h3 class="display3 mb-10 text-white"></h3>
+                    <p class="font-size-h4 font-weight-lighter text-white opacity-80"></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Block the page while the post is in flight, so a double click cannot send two logins
+        $("#LoginForm").on("submit", function (e) {
+            if (!$(this).valid || $(this).valid()) {
+                KTApp.blockPage({
+                    overlayColor: "#000000",
+                    state: "primary",
+                    message: "Logging in..."
+                });
+            }
+        });
+    </script>
+}

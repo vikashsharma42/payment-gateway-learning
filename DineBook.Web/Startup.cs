@@ -66,7 +66,7 @@ namespace DineBook.Web
             services.AddRazorPages(options =>
             {
                 options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
-                options.Conventions.AllowAnonymousToPage("/Admin/Login");
+                options.Conventions.AllowAnonymousToPage("/Login");
                 options.Conventions.AllowAnonymousToPage("/Staff/LocationLogin");
                 options.Conventions.AddPageRoute("/Staff/LocationLogin", "{slug}/login");
                 options.Conventions.AllowAnonymousToPage("/Admin/Logout");
@@ -76,6 +76,10 @@ namespace DineBook.Web
 
                 // Staff and managers: /{restaurant}/{location} is the dashboard; the old dashboard address still works
                 options.Conventions.AddPageRoute("/Dashboard", "{slug}/{locationSlug}/dashboard");
+
+
+                // Set login page as default page
+                options.Conventions.AddPageRoute("/Login", "");
 
                 // Prevents cross-site scripting (XSS) attacks
                 options.Conventions.ConfigureFilter(new ValidateXssFilter());
@@ -338,9 +342,6 @@ namespace DineBook.Web
             services.AddScoped<IWebAuthenticationService, WebAuthenticationService>();
             services.AddScoped<ICurrentUserProvider, HttpContextCurrentUserProvider>();
 
-            // Site configuration
-            services.AddSiteOptions(_configuration);
-
             // Real user monitoring settings (Monitoring section)
             services.AddMonitoringOptions(_configuration);
 
@@ -427,13 +428,6 @@ namespace DineBook.Web
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapRazorPages();
-
-                // The platform root opens the administrator sign-in directly (there is no home page)
-                endpoints.MapGet("/", context =>
-                {
-                    context.Response.Redirect("/Admin/Login");
-                    return Task.CompletedTask;
-                });
             });
         }
 

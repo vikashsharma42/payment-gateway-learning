@@ -33,7 +33,10 @@ namespace DineBook.Application.Services
 
         public async Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default)
         {
-            var normalizedEmail = email.ToLowerInvariant();
+            ArgumentException.ThrowIfNullOrWhiteSpace(email);
+            ArgumentException.ThrowIfNullOrWhiteSpace(password);
+
+            var normalizedEmail = email.Trim().ToLowerInvariant();
 
             // The same email can belong to different restaurants, so a restaurant must be named.
             // Admins have no restaurant and are looked up platform-wide.

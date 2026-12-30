@@ -42,10 +42,12 @@ namespace DineBook.Application.Security
                 new Claim(Constants.LastNameClaimType, user.LastName),
                 new Claim(Constants.AdminUserIdClaimType, user.Id.ToString(CultureInfo.InvariantCulture)),
                 new Claim(Constants.EmailClaimType, user.Email),
-                new Claim(Constants.MobileNumberClaimType, user.Phone != null ? phoneNumberUtil.Format(phoneNumberUtil.Parse(user.Phone, "IN"), PhoneNumberFormat.INTERNATIONAL) : null),
+               // new Claim(Constants.MobileNumberClaimType, user.Phone != null ? phoneNumberUtil.Format(phoneNumberUtil.Parse(user.Phone, "IN"), PhoneNumberFormat.INTERNATIONAL) : null),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString(CultureInfo.InvariantCulture))
-
             };
+
+            if (!string.IsNullOrWhiteSpace(user.Phone))
+                claims.Add(new Claim(Constants.MobileNumberClaimType, phoneNumberUtil.Format(phoneNumberUtil.Parse(user.Phone, "IN"), PhoneNumberFormat.INTERNATIONAL)));
 
             //if (user.PhotoStoragePath != null)
             //{

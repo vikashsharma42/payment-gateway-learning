@@ -1,14 +1,11 @@
-using Microsoft.EntityFrameworkCore;
-using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
+using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
-using DineBook.Web.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Globalization;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,7 +26,6 @@ namespace DineBook.Web.Pages
         {
             _applicationDbContext = applicationDbContext;
             _reservations = reservations;
-            AllowedRoles = AppRoles.StaffAreaUserRoles;
         }
 
         public StaffWorkspace Workspace { get; private set; }

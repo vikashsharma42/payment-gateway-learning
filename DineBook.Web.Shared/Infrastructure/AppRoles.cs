@@ -14,8 +14,5 @@ namespace DineBook.Web.Infrastructure
 
         // Staff area: staff and managers. Comma-separated, for [Authorize(Roles = ...)].
         public const string StaffAreaRoles = StaffRole + "," + ManagerRole;
-
-        // The same group as an array, for AllowedRoles on a page.
-        public static readonly UserRole[] StaffAreaUserRoles = [UserRole.Staff, UserRole.Manager];
     }
 }

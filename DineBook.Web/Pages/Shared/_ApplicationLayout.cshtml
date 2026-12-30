@@ -1,0 +1,194 @@
+@inject Microsoft.Extensions.Options.IOptions<DineBook.Application.Configuration.MonitoringOptions> RumOptions
+@{
+    var rum = RumOptions.Value;
+    var rumOn = rum.Enabled && rum.SampleRate > 0;
+    var rumRate = rumOn ? rum.SampleRate.ToString(System.Globalization.CultureInfo.InvariantCulture) : "0";
+    var rumRoute = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+    var toastJson = TempData["Toast"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="description" content="Login" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    @*Disable crawling by search engines*@
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>@ViewData["Title"] | DineBook</title>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+
+    <link href="/theme/styles/plugins.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/theme/styles/style.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+
+    <link href="/theme/layout/header/base/light.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/theme/layout/header/menu/light.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/theme/layout/brand/dark.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/theme/layout/aside/dark.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+
+    <link href="/external/datatables/datatables.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/external/cropper/cropper.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/external/fullcalendar/fullcalendar.bundle.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/external/intltelinput/intltelinput.css" rel="stylesheet" asp-append-version="true" />
+    <link href="/styles/wizard-4.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="/styles/app.css" rel="stylesheet" type="text/css" asp-append-version="true" />
+    <link href="~/lib/toastr/toastr.min.css" rel="stylesheet" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+<body id="kt_body" class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading"
+      data-rum-rate="@rumRate" data-rum-route="@rumRoute">
+    <partial name="_Page-Loader" />
+    <partial name="_Header-Mobile" />
+    <div class="d-flex flex-column flex-root">
+        <div class="d-flex flex-row flex-column-fluid page">
+            <partial name="_Aside" />
+            <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+                <partial name="_Header" />
+                @RenderBody()
+                <partial name="_Footer" />
+            </div>
+        </div>
+    </div>
+    <partial name="_Quick-User" />
+    <partial name="_Scrolltop" />
+
+    <div id="toast-host" hidden data-toast="@toastJson"></div>
+
+    <script>
+        var KTAppSettings = {
+            "breakpoints": {
+                "sm": 576,
+                "md": 768,
+                "lg": 992,
+                "xl": 1200,
+                "xxl": 1400
+            },
+            "colors": {
+                "theme": {
+                    "base": {
+                        "white": "#ffffff",
+                        "primary": "#3699FF",
+                        "secondary": "#E5EAEE",
+                        "success": "#1BC5BD",
+                        "info": "#8950FC",
+                        "warning": "#FFA800",
+                        "danger": "#F64E60",
+                        "light": "#E4E6EF",
+                        "dark": "#181C32"
+                    },
+                    "light": {
+                        "white": "#ffffff",
+                        "primary": "#E1F0FF",
+                        "secondary": "#EBEDF3",
+                        "success": "#C9F7F5",
+                        "info": "#EEE5FF",
+                        "warning": "#FFF4DE",
+                        "danger": "#FFE2E5",
+                        "light": "#F3F6F9",
+                        "dark": "#D6D6E0"
+                    },
+                    "inverse": {
+                        "white": "#ffffff",
+                        "primary": "#ffffff",
+                        "secondary": "#3F4254",
+                        "success": "#ffffff",
+                        "info": "#ffffff",
+                        "warning": "#ffffff",
+                        "danger": "#ffffff",
+                        "light": "#464E5F",
+                        "dark": "#ffffff"
+                    }
+                },
+                "gray": {
+                    "gray-100": "#F3F6F9",
+                    "gray-200": "#EBEDF3",
+                    "gray-300": "#E4E6EF",
+                    "gray-400": "#D1D3E0",
+                    "gray-500": "#B5B5C3",
+                    "gray-600": "#7E8299",
+                    "gray-700": "#5E6278",
+                    "gray-800": "#3F4254",
+                    "gray-900": "#181C32"
+                }
+            },
+            "font-family": "Poppins"
+        };
+    </script>
+
+    <script src="/theme/scripts/plugins.bundle.js" asp-append-version="true"></script>
+    <script src="/theme/scripts/scripts.bundle.js" asp-append-version="true"></script>
+
+    <script src="/external/jquery.validate/jquery.unobtrusive-ajax.js" asp-append-version="true"></script>
+    <script src="/external/jquery.validate/jquery.validate.js" asp-append-version="true"></script>
+    <script src="/external/jquery.validate/jquery.validate.unobtrusive.js" asp-append-version="true"></script>
+    <script src="/scripts/validate-options.js" asp-append-version="true"></script>
+
+    <script src="/external/datatables/datatables.bundle.js" asp-append-version="true"></script>
+    <script src="/external/datatables/datatables-autorefresh-plugin.js" asp-append-version="true"></script>
+    <script src="/external/cropper/cropper.bundle.js" asp-append-version="true"></script>
+
+    <script src="~/external/intlTelInput/intlTelInput-jquery.js" asp-append-version="true"></script>
+    <script src="~/external/intlTelInput/utils.js" asp-append-version="true"></script>
+    <script src="~/external/libphonenumber/libphonenumber-max.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="/external/fullcalendar/fullcalendar.bundle.js" asp-append-version="true"></script>
+
+    <script src="~/lib/toastr/toastr.min.js" asp-append-version="true"></script>
+    <script src="/scripts/app.js" asp-append-version="true"></script>
+
+    @if (rumOn)
+    {
+        <script src="~/js/rum.js" asp-append-version="true" defer></script>
+    }
+
+    <script>
+        $(document).ready(function () {
+            let currentUrl = window.location.pathname.toLowerCase();
+            let basePath = "/" + currentUrl.split("/")[1];
+            $(".menu-item a").each(function () {
+                let menuHref = $(this).attr("href").toLowerCase();
+                if (menuHref.startsWith(basePath)) {
+                    $(this).closest(".menu-item").addClass("menu-item-active");
+                }
+            });
+
+            $(".logout").click(function () {
+                Swal.fire({
+                    text: "Are you sure you want to logout?",
+                    confirmButtonText: "Logout",
+                    showCancelButton: true,
+                    cancelButtonText: "Cancel",
+                    customClass: {
+                        confirmButton: "btn btn-success font-weight-bolder",
+                        cancelButton: "btn btn-secondary font-weight-bolder"
+                    }
+                }).then(function (result) {
+                    if (result.value) {
+                        $.ajax({
+                            url: "/Logout",
+                            headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
+                            type: 'POST',
+                            success: function () {
+                                window.location.replace("/Login");
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Show the server toast once per page load
+            var raw = $('#toast-host').attr('data-toast');
+            if (raw && window.toastr) {
+                try {
+                    var toast = JSON.parse(raw);
+                    var levels = { success: 'success', danger: 'error', warning: 'warning', info: 'info' };
+                    toastr[levels[toast.Type] || 'info'](toast.Message);
+                } catch (e) { /* ignore malformed data */ }
+            }
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>
