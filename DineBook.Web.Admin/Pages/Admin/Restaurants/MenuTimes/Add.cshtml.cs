@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuTimes
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
 {
     public class AddModel : AppPageModel
     {

@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuChoices
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
 {
     // Add choice popup: a choice group (for example Toppings) with its fewest and most picks, on one dish.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel

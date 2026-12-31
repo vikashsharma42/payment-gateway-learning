@@ -13,7 +13,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.Staff
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
 {
     // Add staff popup. The Staff page loads it into the shared popup host; the form posts with AJAX and gets OK back.
     public class AddModel(ApplicationDbContext db, IRegistrationService registration) : AppPageModel

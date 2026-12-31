@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuOptions
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
 {
     // Edit option popup: name and price of one option. The form posts with AJAX and gets OK back.
     public class EditModel(IRestaurantAdminService admin) : AppPageModel

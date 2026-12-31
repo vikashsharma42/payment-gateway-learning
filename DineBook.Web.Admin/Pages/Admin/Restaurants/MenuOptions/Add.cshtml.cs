@@ -8,7 +8,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuOptions
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
 {
     // Add option popup: an option (for example Extra cheese) and its price, in one choice group.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel

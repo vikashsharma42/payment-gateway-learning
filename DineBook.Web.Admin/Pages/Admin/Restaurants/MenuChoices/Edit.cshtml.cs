@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuChoices
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
 {
     // Edit choice popup: name and the fewest and most picks of one choice group. The form posts with AJAX and gets OK back.
     public class EditModel(IRestaurantAdminService admin) : AppPageModel

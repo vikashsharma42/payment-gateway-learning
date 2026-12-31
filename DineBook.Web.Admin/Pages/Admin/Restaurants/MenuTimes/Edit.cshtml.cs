@@ -10,7 +10,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuTimes
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
 {
     // Edit time window popup: the day and start and end time of one window. The form posts with AJAX and gets OK back.
     public class EditModel(IRestaurantAdminService admin) : AppPageModel

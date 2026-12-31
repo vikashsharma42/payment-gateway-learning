@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuSizes
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuSizes
 {
     // Add size popup: a size (for example Half) and its price on one dish of one location.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel

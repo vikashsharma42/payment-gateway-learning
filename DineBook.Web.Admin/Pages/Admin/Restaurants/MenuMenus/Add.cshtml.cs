@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuMenus
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuMenus
 {
     // Add menu popup: a menu name (for example Lunch) on one location.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel

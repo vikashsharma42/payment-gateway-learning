@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuDishes
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
 {
     // Add dish popup: name, category, price and description of a dish on one location's menu.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel

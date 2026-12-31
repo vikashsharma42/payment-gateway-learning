@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.Staff
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
 {
     // Edit staff popup: name, role (not saved; see the changelog) and location of one staff member.
     // The form posts with AJAX and gets JSON back for the toastr message.

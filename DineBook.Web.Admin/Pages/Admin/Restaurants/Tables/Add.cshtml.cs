@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.Tables
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
 {
     // Add table popup. The Tables page loads it into the shared popup host; the form posts with AJAX and gets JSON back.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel
