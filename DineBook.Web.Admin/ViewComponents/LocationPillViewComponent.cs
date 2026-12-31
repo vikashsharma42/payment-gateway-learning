@@ -1,4 +1,5 @@
 using DineBook.Application.Services.Interface;
+using DineBook.Domain.Enums;
 using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -29,8 +30,8 @@ namespace DineBook.Web.ViewComponents
 
             // The location in the address, or the restaurant's default location when there is none
             var location = string.IsNullOrWhiteSpace(locationSlug)
-                ? (restaurant.DefaultLocation is { Status: DineBook.Domain.Enums.Status.Active } d ? d : restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault())
-                : restaurant.Locations.Where(l => l.Status == DineBook.Domain.Enums.Status.Active).FirstOrDefault(l => string.Equals(l.Slug, locationSlug, StringComparison.OrdinalIgnoreCase));
+                ? (restaurant.DefaultLocation is { Status: Status.Active } d ? d : restaurant.Locations.Where(l => l.Status == Status.Active).FirstOrDefault())
+                : restaurant.Locations.Where(l => l.Status == Status.Active).FirstOrDefault(l => string.Equals(l.Slug, locationSlug, StringComparison.OrdinalIgnoreCase));
             if (location is null)
                 return Content(string.Empty);
 
