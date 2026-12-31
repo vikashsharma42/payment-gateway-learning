@@ -152,7 +152,7 @@ Skip `bin/`, `obj/`, `.git/`, `.vs/`, `wwwroot/lib`, `wwwroot/img`, `wwwroot/fon
 
 - Change, rename, or delete files unrelated to the task.
 - Discard uncommitted work, rewrite git history, run `drop-schema.sql`, or push without being asked.
-- Commit or push without being asked.
+- Push without being asked. Committing is required (see "Delivering changed files"); commit only the task's own files.
 - Add secrets to any file.
 - Weaken security checks, payment amount checks, or build rules to make something pass.
 - Mark a feature Implemented in the docs unless you saw it in the code.
@@ -180,10 +180,11 @@ The code is what runs. Investigate, report the difference, and ask before changi
 
 ## Delivering changed files
 
-- Count the changed files for the task, not counting `baseline.txt` or any `.md` file.
-- If the count is more than 5, package the full project as a zip for download (exclude `bin/` and `obj/`).
-- If the count is 5 or fewer, send each changed file in the chat, with the updated `.md` or `baseline.txt`.
-- Either way, update `baseline.txt` with the task's changes.
+- Do not create a zip of the project unless the developer asks for one.
+- Commit each task's changes directly to git on the current branch, as a local commit. Do not push unless the developer asks.
+- Commit with the developer's own identity from the repo-local git config. Do not add Claude co-author lines, Claude session links, or any other Claude attribution to the commit message.
+- Include the changed `.md` files and `baseline.txt` in the commit.
+- Update `baseline.txt` with the task's changes.
 
 ## Naming and comments
 

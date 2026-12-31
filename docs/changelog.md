@@ -2,6 +2,29 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Agent rules: commit directly, no zip unless asked (2026-12-31)
+
+- **Built:** No, documentation only. **Tested:** No.
+- **Changed:**
+  - `docs/agents.md`, "Delivering changed files": no zip unless the developer asks; commit each task directly to git with the developer's own identity and no Claude attribution; no push unless asked.
+  - `docs/agents.md`, "Do not": changed "Commit or push without being asked" to "Push without being asked", since committing is now required.
+- **Open:**
+  - Earlier commit `bcb8121` is authored as Claude. It is not rewritten, because that needs a force push to the shared branch.
+
+## Admin Startup split into Extensions and Seeding (2026-12-31)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/Startup.cs`: now 101 lines. `ConfigureServices` and `Configure` only call the methods below, in the same order as before.
+  - `DineBook.Web.Admin/Extensions/IServiceCollectionExtensions.cs` (new): the service registrations, grouped as `AddAdminRazorPages`, `AddAdminDataTables`, `AddAdminWebMarkupMin`, `AddAdminErrorHandlingAndCompression`, `AddAdminAuthentication` (antiforgery, cookie sign-in, authorization), `AddAdminRateLimiting`, `AddAdminDataProtection`, `AddAdminApplicationServices`. The client-key helpers used by the rate limits moved here too.
+  - `DineBook.Web.Admin/Extensions/IApplicationBuilderExtensions.cs` (new): `UseAdminErrorPages`, `UseAdminForwardedHeaders`, `UseAdminStaticFiles`, and the cache and content-type helpers.
+  - `DineBook.Web.Admin/Seeding/DataSeeding.cs` (new): `SeedDataAsync` and `ReadSeedKeys`, moved unchanged from `Startup`.
+  - `DineBook.Web.Admin/Program.cs`: calls `DataSeeding.SeedDataAsync` (was `Startup.SeedDataAsync`); adds `using DineBook.Web.Seeding;`.
+  - The code is copied line for line. The only changes are the parameters that replace the `_configuration` and `_environment` fields.
+- **Open:**
+  - Build in Visual Studio. The new classes are `public static` in `DineBook.Web.Extensions` and `internal static` in `DineBook.Web.Seeding`.
+  - The reference project's `Startup` and `Extensions/IServiceCollectionExtensions.cs` were the pattern. Its file name keeps the `I` prefix, as the reference does.
+
 ## Security headers and RealPhotos moved to DineBook.Common (2026-12-31)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No.

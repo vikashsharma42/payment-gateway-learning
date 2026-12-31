@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using DineBook.Web;
+using DineBook.Web.Seeding;
 using System.IO;
 
 var host = Host.CreateDefaultBuilder(args)
@@ -15,6 +16,6 @@ var host = Host.CreateDefaultBuilder(args)
     .Build();
 
 // Seed the first admin (and development sample data) before the site starts taking requests
-await Startup.SeedDataAsync(host.Services, host.Services.GetRequiredService<IHostEnvironment>());
+await DataSeeding.SeedDataAsync(host.Services, host.Services.GetRequiredService<IHostEnvironment>());
 
 await host.RunAsync();
