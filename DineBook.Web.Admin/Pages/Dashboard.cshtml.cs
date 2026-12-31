@@ -20,9 +20,7 @@ namespace DineBook.Web.Pages
         private readonly ApplicationDbContext _applicationDbContext;
         private readonly IReservationService _reservations;
 
-        public DashboardModel(
-            ApplicationDbContext applicationDbContext,
-            IReservationService reservations)
+        public DashboardModel(ApplicationDbContext applicationDbContext, IReservationService reservations)
         {
             _applicationDbContext = applicationDbContext;
             _reservations = reservations;
