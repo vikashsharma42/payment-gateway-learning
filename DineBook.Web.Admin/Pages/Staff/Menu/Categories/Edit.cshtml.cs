@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Categories
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Categories
 {
     // Rename category popup
     public class EditModel : ManagerPageModel

@@ -17,7 +17,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     public class AppPageModel : PageModel
     {

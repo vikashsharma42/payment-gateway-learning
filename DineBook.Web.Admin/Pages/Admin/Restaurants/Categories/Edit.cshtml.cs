@@ -1,15 +1,15 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
-using DineBook.Web.Pages.Staff.Menu;
+using DineBook.Web.Admin.Infrastructure;
+using DineBook.Web.Admin.Pages.Staff.Menu;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Restaurants.Categories
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Categories
 {
     // Edit category popup for one category of one location of one restaurant.
     public class EditModel : AppPageModel

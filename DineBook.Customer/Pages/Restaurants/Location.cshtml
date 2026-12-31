@@ -1,11 +1,11 @@
 @page "/{slug}/{locationSlug}/info"
 @model LocationModel
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
-@inject DineBook.Web.Helpers.ResponsiveImage Images
+@inject DineBook.Web.Admin.Helpers.ResponsiveImage Images
 @{
     Layout = "_ApplicationLayout";
     ViewData["Title"] = Model.Restaurant.Name + " · " + Model.SelectedLocation.Name;
-    var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
+    var header = new DineBook.Web.Admin.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "overview");
     var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
     var address = Model.SelectedLocation.Address;
     var phone = string.IsNullOrWhiteSpace(Model.SelectedLocation.Phone) ? Model.Restaurant.Phone : Model.SelectedLocation.Phone;
@@ -19,7 +19,7 @@
     {
         name = dish.Name,
         description = dish.Description ?? string.Empty,
-        price = DineBook.Web.Helpers.Money.Inr(dish.Price.Amount),
+        price = DineBook.Web.Admin.Helpers.Money.Inr(dish.Price.Amount),
         media = Images.Render(dish.ImageUrl, dish.Name, 400, 300, null, Url.Content("~/img/dishes/default.webp"), false, "(min-width: 768px) 25vw, 50vw").ToString()
     }).ToList();
 }
@@ -32,7 +32,7 @@
         var heroPath = "/img/restaurant/" + Model.Restaurant.Slug + ".webp";
         var heroUrl = Env.WebRootFileProvider.GetFileInfo(heroPath).Exists ? heroPath : "/img/restaurant/hero.webp";
     }
-    <div class="h-200px bgi-size-cover bgi-position-center bgi-no-repeat rounded-top" style="background-image: @(DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), heroUrl));" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
+    <div class="h-200px bgi-size-cover bgi-position-center bgi-no-repeat rounded-top" style="background-image: @(DineBook.Web.Admin.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), heroUrl));" role="img" aria-label="Dining room of @Model.Restaurant.Name"></div>
     <div class="card-body">
         <div class="d-flex flex-wrap align-items-center mb-2">
             <p class="text-uppercase text-muted font-weight-bold small mb-0 mr-3">@Model.SelectedLocation.Name</p>
@@ -108,7 +108,7 @@
                     <p class="text-muted small mb-0">
                         @if (Model.BookingAdvance > 0)
                         {
-                            <span>A @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) deposit holds your table and is taken off your food bill.</span>
+                            <span>A @DineBook.Web.Admin.Helpers.Money.Inr(Model.BookingAdvance) deposit holds your table and is taken off your food bill.</span>
                         }
                         else
                         {

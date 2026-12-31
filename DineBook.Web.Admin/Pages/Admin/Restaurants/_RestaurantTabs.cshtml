@@ -1,4 +1,4 @@
-@model DineBook.Web.Models.RestaurantTabsModel
+@model DineBook.Web.Admin.Models.RestaurantTabsModel
 <ul class="nav nav-tabs mb-4 flex-wrap">
     <li class="nav-item"><a class="@Model.TabClass("details")" aria-current="@Model.TabCurrent("details")" asp-page="/Admin/Restaurants/Details" asp-route-id="@Model.RestaurantId">Details</a></li>
     <li class="nav-item"><a class="@Model.TabClass("locations")" aria-current="@Model.TabCurrent("locations")" asp-page="/Admin/Restaurants/Locations" asp-route-id="@Model.RestaurantId">Locations</a></li>

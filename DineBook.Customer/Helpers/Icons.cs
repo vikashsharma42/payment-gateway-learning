@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Html;
 using System.Collections.Generic;
 
-namespace DineBook.Web.Helpers
+namespace DineBook.Web.Admin.Helpers
 {
     // Small line icons drawn inline, so there is no icon font or image to load. Use in a page as @Icons.Svg("calendar").
     public static class Icons

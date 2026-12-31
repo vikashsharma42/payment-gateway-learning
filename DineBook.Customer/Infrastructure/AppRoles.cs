@@ -1,6 +1,6 @@
 using DineBook.Domain.Enums;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // Role groups for the admin app, in one place. Policies, page attributes and page models use these
     // instead of repeating role names. The constant strings work in attributes; the array works in page lists.

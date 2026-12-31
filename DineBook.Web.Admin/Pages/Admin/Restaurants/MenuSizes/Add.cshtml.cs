@@ -1,6 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuSizes
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuSizes
 {
     // Add size popup: a size (for example Half) and its price on one dish of one location.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel

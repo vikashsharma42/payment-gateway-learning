@@ -1,11 +1,11 @@
-using DineBook.Web.Validation;
+using DineBook.Web.Admin.Validation;
 using DineBook.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Models
+namespace DineBook.Web.Admin.Models
 {
     // Form fields for a new restaurant and its first location (Admin/Restaurants/Add). Every field of Restaurant,
     // of the first Location and of its LocationSetting is here, except the web addresses, which the backend makes from the names.

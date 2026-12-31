@@ -1,12 +1,12 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
-using DineBook.Web.Models;
+using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.ViewComponents
+namespace DineBook.Web.Admin.ViewComponents
 {
     // The location pill (header) and its picker (outside the header). Shown on every restaurant page;
     // pages that must not show it (deposit and payment pages) set ViewData["HideLocationPill"] = true.

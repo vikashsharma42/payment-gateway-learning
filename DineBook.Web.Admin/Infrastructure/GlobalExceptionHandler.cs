@@ -8,7 +8,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // The last stop for an exception that no page or service handled. It logs every such exception once, with
     // the request path (never the query string or the body), and then:

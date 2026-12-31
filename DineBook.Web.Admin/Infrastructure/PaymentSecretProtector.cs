@@ -1,7 +1,7 @@
 using DineBook.Application.Security;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // Encrypts restaurant Cashfree secret keys with ASP.NET Data Protection. The key ring is kept by the host;
     // on a new machine or after the keys are lost, saved secrets cannot be decrypted and must be entered again.

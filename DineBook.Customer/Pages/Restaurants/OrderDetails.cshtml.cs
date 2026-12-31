@@ -3,14 +3,14 @@ using System;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Helpers;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Helpers;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Restaurants
+namespace DineBook.Web.Admin.Pages.Restaurants
 {
     // /{slug}/Orders/{id:guid}: one food order of the signed-in customer, with its items, bill and payment.
     // The order must belong to this restaurant and to the signed-in account (checked in GetOrderForCustomerAsync).

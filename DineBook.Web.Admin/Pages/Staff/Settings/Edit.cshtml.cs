@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Settings
+namespace DineBook.Web.Admin.Pages.Staff.Settings
 {
     // Booking settings page for one location. A successful save redirects to Booking settings.
     public class BookingSettingsEditModel : ManagerPageModel
@@ -88,8 +88,8 @@ namespace DineBook.Web.Pages.Staff.Settings
                         privateDiningMaxSeats,
                         maxCombinedTables,
                         privateDiningMinimumFoodOrder,
-                        DineBook.Web.Helpers.BookingPolicyText.ParseTableSizes(sizes),
-                        DineBook.Web.Helpers.BookingPolicyText.ParseDepositRules(depositRules),
+                        DineBook.Web.Admin.Helpers.BookingPolicyText.ParseTableSizes(sizes),
+                        DineBook.Web.Admin.Helpers.BookingPolicyText.ParseDepositRules(depositRules),
                         changeCutoffHours,
                         depositWindowMinutes,
                         maxDepositRetries),

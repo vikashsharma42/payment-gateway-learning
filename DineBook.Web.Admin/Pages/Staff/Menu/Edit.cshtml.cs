@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu
+namespace DineBook.Web.Admin.Pages.Staff.Menu
 {
     // Rename menu popup
     public class EditModel : ManagerPageModel

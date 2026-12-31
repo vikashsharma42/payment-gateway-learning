@@ -21,7 +21,7 @@
         category = line.MenuItem?.MenuCategory?.Name ?? "Other",
         initial = string.IsNullOrEmpty(line.MenuItem?.Name) ? string.Empty : line.MenuItem.Name.Substring(0, 1).ToUpperInvariant(),
         // The image copied onto the order line; if that is empty, the current menu photo is not used
-        imageUrl = string.IsNullOrWhiteSpace(line.MenuItem?.ImageUrl) ? null : DineBook.Web.Helpers.RealPhotos.Dish(line.MenuItem.ImageUrl),
+        imageUrl = string.IsNullOrWhiteSpace(line.MenuItem?.ImageUrl) ? null : DineBook.Web.Admin.Helpers.RealPhotos.Dish(line.MenuItem.ImageUrl),
         qty = line.Quantity,
         unit = Money.Inr(line.UnitPrice.Amount),
         subtotal = Money.Inr(line.LineTotal().Amount)

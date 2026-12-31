@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Choices
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Choices
 {
     // Edit choice popup: name and how many can be picked
     public class EditModel : ManagerPageModel

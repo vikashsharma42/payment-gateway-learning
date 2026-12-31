@@ -9,7 +9,7 @@ using System.Globalization;
 using System.Linq;
 using DineBook.Domain.Helpers;
 
-namespace DineBook.Web.Helpers
+namespace DineBook.Web.Admin.Helpers
 {
     // Reads the text areas of the booking settings (table sizes and deposit rules). Shared by admin and manager forms.
     public static class BookingPolicyText

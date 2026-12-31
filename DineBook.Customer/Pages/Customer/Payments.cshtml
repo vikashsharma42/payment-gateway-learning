@@ -17,7 +17,7 @@
         _ => (status.ToString(), "badge badge-light")
     };
 
-    string Inr(decimal amount) => DineBook.Web.Helpers.Money.Inr(amount);
+    string Inr(decimal amount) => DineBook.Web.Admin.Helpers.Money.Inr(amount);
 
     // Money in each bucket, for the breakdown bars. Refunds are counted in their own bucket.
     var paidTotal = Model.Payments.Where(p => p.Status == DineBook.Domain.Enums.PaymentStatus.Paid).Sum(p => p.Amount.Amount);

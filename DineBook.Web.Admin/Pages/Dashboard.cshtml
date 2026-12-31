@@ -7,7 +7,7 @@
     ViewData["Title"] = (Model.IsManager ? "Manager" : "Staff") + " · Dashboard";
     var hour = DateTime.Now.Hour;
     var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-    var firstName = (DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "there").Split(' ')[0];
+    var firstName = (DineBook.Web.Admin.Infrastructure.CurrentUser.DisplayName(User) ?? "there").Split(' ')[0];
     var roleLabel = Model.IsManager ? "Manager" : "Staff";
     var today = DateTime.Now.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture);
     var bookingsPage = "/Staff/Reservations";

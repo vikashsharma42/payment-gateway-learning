@@ -4,15 +4,15 @@ using DineBook.Common.DataTables.Implementation;
 using DineBook.Common.Extensions;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
-using DineBook.Web.Pages.Staff.Menu;
+using DineBook.Web.Admin.Infrastructure;
+using DineBook.Web.Admin.Pages.Staff.Menu;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Restaurants.Categories
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Categories
 {
     // Menu categories of one location of one restaurant. Table: MenuCategory.
     public class IndexModel : AppPageModel

@@ -1,7 +1,7 @@
 using DineBook.Application.Configuration;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using System;
@@ -12,7 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DineBook.Domain.Helpers;
 
-namespace DineBook.Web.Pages.Restaurants
+namespace DineBook.Web.Admin.Pages.Restaurants
 {
     // /{slug}/{locationSlug}: the restaurant's main page for one open location
     public class LocationModel : AppPageModel

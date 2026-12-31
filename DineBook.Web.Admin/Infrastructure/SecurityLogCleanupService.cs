@@ -8,7 +8,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // Deletes security events older than the retention period, and browser performance samples older than
     // Monitoring:RetentionDays, so the tables do not grow without limit

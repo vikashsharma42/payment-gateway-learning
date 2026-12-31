@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Validation
+namespace DineBook.Web.Admin.Validation
 {
     public sealed class MaxFileSizeAttribute : ValidationAttribute, IClientModelValidator
     {

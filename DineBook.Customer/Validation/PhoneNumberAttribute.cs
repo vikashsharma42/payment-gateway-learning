@@ -2,7 +2,7 @@ using PhoneNumbers;
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Validation
+namespace DineBook.Web.Admin.Validation
 {
     // Same rule as the reference project: the value is parsed with libphonenumber and must be a valid number.
     // The value is stored as the browser posts it (the full number with its + and dial code).

@@ -10,7 +10,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Options
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Options
 {
     // Add option popup: an option inside one choice of the signed-in location
     public class AddModel : ManagerPageModel

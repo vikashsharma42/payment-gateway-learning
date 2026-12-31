@@ -2,13 +2,13 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages
+namespace DineBook.Web.Admin.Pages
 {
     // The one sign-out for every role (admin, staff, manager, customer). Anyone may open it;
     // signing out when not signed in does nothing harmful.

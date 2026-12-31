@@ -1,6 +1,5 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
@@ -8,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.Tables
 {
     // Add table popup. The Tables page loads it into the shared popup host; the form posts with AJAX and gets JSON back.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel
@@ -70,8 +69,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
         // Confirms the location belongs to this restaurant, and reads its name. False when it does not.
         private async Task<bool> LoadLocationAsync(long id, long locationId, CancellationToken ct)
         {
-            Restaurant restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            Location location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            var location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
             if (location is null)
                 return false;
 

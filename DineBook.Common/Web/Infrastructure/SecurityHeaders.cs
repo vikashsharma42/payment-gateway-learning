@@ -4,7 +4,7 @@ using System;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     public static class SecurityHeadersExtensions
     {

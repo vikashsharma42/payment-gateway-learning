@@ -2,9 +2,9 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Models;
-using DineBook.Web.Helpers;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Models;
+using DineBook.Web.Admin.Helpers;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -16,7 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Pages.Reservations
+namespace DineBook.Web.Admin.Pages.Reservations
 {
     // One booking, for the account that owns it: details, change, cancel, pre-order and pay.
     // The signed-in account is the proof, so no phone number is asked again.

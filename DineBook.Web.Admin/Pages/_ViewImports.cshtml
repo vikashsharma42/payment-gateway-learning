@@ -2,9 +2,9 @@
 @using DineBook.Domain.Entities
 @using DineBook.Domain.Enums
 @using DineBook.Infrastructure.Database
-@using DineBook.Web.Helpers
+@using DineBook.Web.Admin.Helpers
 @using DineBook.Application.Security
-@using DineBook.Web.Infrastructure
+@using DineBook.Web.Admin.Infrastructure
 @using System
 @using System.Globalization
 @using DineBook.Application.Services.Interface
@@ -13,7 +13,7 @@
 
 @inject IConfiguration Configuration
 
-@namespace DineBook.Web.Pages
+@namespace DineBook.Web.Admin.Pages
 
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
-@addTagHelper *, DineBook.Web.Admin
+@addTagHelper *, DineBook.Web.Admin.Admin

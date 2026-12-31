@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // A business rule refused a form post (for example "That table is already booked"). The page shows the rule's
     // message as a toast, then redirects to the same page (Post/Redirect/Get), keeping its query string.

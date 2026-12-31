@@ -1,10 +1,10 @@
-using DineBook.Web.Validation;
+using DineBook.Web.Admin.Validation;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Models;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Models;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading;
@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 using DineBook.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Pages.Restaurants
+namespace DineBook.Web.Admin.Pages.Restaurants
 {
     // /{slug}/Registration: customers register with the restaurant whose address they opened.
     // Sign-up shares the sign-in limit per client address, so sign-ups cannot be spammed

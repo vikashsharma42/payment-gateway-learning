@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Options
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Options
 {
     // Options of each choice (for example Extra cheese), with the extra price. Table: MenuModifierOption.
     public class IndexModel : ManagerPageModel

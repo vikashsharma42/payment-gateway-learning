@@ -3,14 +3,14 @@ using DineBook.Common.DataTables.Implementation;
 using DineBook.Common.Extensions;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin
+namespace DineBook.Web.Admin.Pages.Admin
 {
     // Staff, manager and admin logins on the platform. Customers are not listed here.
     // Designation, Active Projects and the lockout flag are placeholders where the domain has no data yet.

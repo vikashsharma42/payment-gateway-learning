@@ -10,7 +10,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Dishes
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Dishes
 {
     // Add dish popup. The dish is filed under an active category of the signed-in location.
     public class AddModel : ManagerPageModel

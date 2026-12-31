@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Tables
+namespace DineBook.Web.Admin.Pages.Staff.Tables
 {
     // Add table popup. The Tables page loads it into its modal, and the form posts with fetch and gets JSON back.
     public class AddModel : ManagerPageModel

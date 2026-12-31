@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Choices
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Choices
 {
     // Choices (for example Spice level) of a dish, with the number of options each has. Table: MenuModifierGroup.
     public class IndexModel : ManagerPageModel

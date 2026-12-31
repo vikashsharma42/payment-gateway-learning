@@ -3,9 +3,9 @@
 @{
     Layout = "_ApplicationLayout";
     ViewData["Title"] = Model.Restaurant.Name + " · Book a table";
-    var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "book");
+    var header = new DineBook.Web.Admin.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "book");
     var returnUrl = Url.Page("/Restaurants/Book", new { slug = Model.Restaurant.Slug, locationSlug = Model.SelectedLocation.Slug });
-    var heroBackground = DineBook.Web.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), "/img/restaurant/hero.webp");
+    var heroBackground = DineBook.Web.Admin.Helpers.RealPhotos.VenueBackground(Model.Restaurant.Slug.ToString(), "/img/restaurant/hero.webp");
     // Next seven days, shown as chips
     var days = Enumerable.Range(0, 7).Select(i => Model.Today.AddDays(i)).ToList();
     var selectedDay = Model.Input.Date ?? Model.Today;
@@ -130,7 +130,7 @@
                                                     <div class="row"><dt class="col-5">Time</dt><dd class="col-7" data-aside-time>Choose a time</dd></div>
                                                     @if (Model.BookingAdvance > 0)
                                                     {
-                                                        <div class="row"><dt class="col-5">Deposit</dt><dd class="col-7">@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</dd></div>
+                                                        <div class="row"><dt class="col-5">Deposit</dt><dd class="col-7">@DineBook.Web.Admin.Helpers.Money.Inr(Model.BookingAdvance)</dd></div>
                                                     }
                                                 </dl>
                                             </div>
@@ -156,7 +156,7 @@
                                             <input id="Guests" name="Input.Guests" type="number" inputmode="numeric" readonly
                                                    min="@chosenType.Min" max="@chosenType.Max" value="@guests" class="form-control text-center w-25 mx-2" data-guests-select />
                                             <button type="button" class="btn btn-light-primary" data-guests-step="1" aria-label="One more guest">+</button>
-                                            <span class="font-weight-bold ml-3" data-party-label>@DineBook.Web.Helpers.PartyLabel.For(guests, Model.Policy.FamilyPartyMinGuests, Model.Policy.MaxGuestsPerBooking)</span>
+                                            <span class="font-weight-bold ml-3" data-party-label>@DineBook.Web.Admin.Helpers.PartyLabel.For(guests, Model.Policy.FamilyPartyMinGuests, Model.Policy.MaxGuestsPerBooking)</span>
                                         </div>
                                     </div>
                                 </div>
@@ -255,13 +255,13 @@
                                                 <div class="card-body">
                                                     <p class="font-weight-bold mb-1">Pay now to secure your table</p>
                                                     <div class="d-flex flex-wrap align-items-baseline mb-2">
-                                                        <span class="h3 font-weight-bolder mr-3 mb-0">@DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance)</span>
+                                                        <span class="h3 font-weight-bolder mr-3 mb-0">@DineBook.Web.Admin.Helpers.Money.Inr(Model.BookingAdvance)</span>
                                                         <span class="text-muted">Deposit for @guests guest@(guests == 1 ? "" : "s")</span>
                                                     </div>
                                                     <ul class="small pl-4 mb-0">
                                                         <li>Paid on Cashfree's secure page right after you confirm.</li>
                                                         <li>Deducted from your food bill.</li>
-                                                        <li>If you cancel before the cutoff, @DineBook.Web.Helpers.Money.Inr(refund) is refunded and @DineBook.Web.Helpers.Money.Inr(Model.CancellationFee) is kept as a fee.</li>
+                                                        <li>If you cancel before the cutoff, @DineBook.Web.Admin.Helpers.Money.Inr(refund) is refunded and @DineBook.Web.Admin.Helpers.Money.Inr(Model.CancellationFee) is kept as a fee.</li>
                                                     </ul>
                                                 </div>
                                             </div>
@@ -278,13 +278,13 @@
                                         <button type="button" class="btn btn-primary btn-lg btn-block" data-next>Continue to review</button>
                                         @if (Model.BookingAdvance > 0)
                                         {
-                                            <p class="text-muted text-center mt-2 mb-0">A @DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) deposit secures your table and comes off your food bill.</p>
+                                            <p class="text-muted text-center mt-2 mb-0">A @DineBook.Web.Admin.Helpers.Money.Inr(Model.BookingAdvance) deposit secures your table and comes off your food bill.</p>
                                         }
                                     </div>
                                     <div data-step="review" hidden>
                                         <div class="d-flex">
                                             <button type="button" class="btn btn-light-primary btn-lg mr-3" data-back>Change time</button>
-                                            <button type="submit" class="btn btn-primary btn-lg flex-fill" data-confirm>@(Model.BookingAdvance > 0 ? "Confirm and pay " + DineBook.Web.Helpers.Money.Inr(Model.BookingAdvance) : "Confirm booking")</button>
+                                            <button type="submit" class="btn btn-primary btn-lg flex-fill" data-confirm>@(Model.BookingAdvance > 0 ? "Confirm and pay " + DineBook.Web.Admin.Helpers.Money.Inr(Model.BookingAdvance) : "Confirm booking")</button>
                                         </div>
                                         <p class="text-danger small text-center mt-2 mb-0" data-confirm-error role="alert"></p>
                                     </div>

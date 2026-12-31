@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Times
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Times
 {
     // Edit ordering time popup: day and hours
     public class EditModel : ManagerPageModel

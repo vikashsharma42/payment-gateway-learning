@@ -2,7 +2,7 @@ using DineBook.Domain.ValueObjects;
 using Microsoft.AspNetCore.Http;
 using System;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // Remembers the restaurant the visitor last opened, so the header can link to that
     // restaurant's orders and profile on pages that have no slug in their address.

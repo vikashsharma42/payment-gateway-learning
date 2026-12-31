@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // Labels and counts for one view of a chart, in the same order
     public sealed record OrderSeries(IReadOnlyList<string> Labels, IReadOnlyList<int> Values);

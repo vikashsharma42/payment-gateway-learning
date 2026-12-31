@@ -5,9 +5,9 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 
-namespace DineBook.Web.Pages.Customer
+namespace DineBook.Web.Admin.Pages.Customer
 {
     public class PaymentsModel : AppPageModel
     {

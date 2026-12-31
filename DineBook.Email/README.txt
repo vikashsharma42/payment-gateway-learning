@@ -15,7 +15,7 @@ DineBook.Email - setup
 4. Store the Brevo API key in user-secrets, never in appsettings.json:
 
      dotnet user-secrets set "Email:ApiKey" "xkeysib-..." --project DineBook.API
-     dotnet user-secrets set "Email:ApiKey" "xkeysib-..." --project DineBook.Web.Admin
+     dotnet user-secrets set "Email:ApiKey" "xkeysib-..." --project DineBook.Web.Admin.Admin
 
 5. Admin refund key, also in user-secrets. Use a long random value:
 

@@ -1,13 +1,13 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Restaurants.Categories
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Categories
 {
     // Add category popup for one location of one restaurant.
     public class AddModel : AppPageModel

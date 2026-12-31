@@ -1,6 +1,5 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
@@ -9,7 +8,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuOptions
 {
     // Add option popup: an option (for example Extra cheese) and its price, in one choice group.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel
@@ -30,14 +29,14 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
             RestaurantId = id;
             LocationId = locationId;
 
-            Restaurant restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            Location location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            var location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
             if (location is null)
                 return NotFound();
 
             LocationName = location.Name;
 
-            MenuTables tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
+            var tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
             GroupOptions = tables.ModifierGroups
                 .Select(g => new SelectListItem(g.MenuItem.Name + " · " + g.Name, g.Id.ToString(CultureInfo.InvariantCulture)))
                 .ToList();

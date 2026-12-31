@@ -6,7 +6,7 @@ using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -17,7 +17,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin
+namespace DineBook.Web.Admin.Pages.Admin
 {
     // Monitor of every payment and refund across the platform. The table and the recent list load by AJAX (PaymentsData, RecentData).
     public class PaymentsModel : AppPageModel
@@ -119,7 +119,7 @@ namespace DineBook.Web.Pages.Admin
                 r.restaurantName,
                 r.orderNo,
                 r.customerEmail,
-                amount = DineBook.Web.Helpers.Money.Inr(r.amount),
+                amount = DineBook.Web.Admin.Helpers.Money.Inr(r.amount),
                 r.status,
                 r.refundId,
                 r.gatewayOrderId,
@@ -135,7 +135,7 @@ namespace DineBook.Web.Pages.Admin
             var recent = await _monitor.GetRecentPaymentsAsync(5, ct);
             var rows = recent.Select(p => new
             {
-                title = DineBook.Web.Helpers.Money.Inr(p.Amount.Amount),
+                title = DineBook.Web.Admin.Helpers.Money.Inr(p.Amount.Amount),
                 detail = (p.Order?.Restaurant?.Name ?? "Booking deposit") + " · " + (p.Order?.OrderNo ?? "Deposit"),
                 status = p.Status.ToString(),
                 paid = p.Status == PaymentStatus.Paid

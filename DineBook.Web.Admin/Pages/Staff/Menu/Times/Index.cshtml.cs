@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Times
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Times
 {
     // Days and times when each dish can be ordered. Table: MenuItemAvailability.
     public class IndexModel : ManagerPageModel

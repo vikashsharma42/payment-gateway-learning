@@ -1,4 +1,4 @@
-using DineBook.Web.Validation;
+using DineBook.Web.Admin.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using System.Threading;
@@ -8,10 +8,10 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Models;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Models;
+using DineBook.Web.Admin.Infrastructure;
 
-namespace DineBook.Web.Pages.Restaurants
+namespace DineBook.Web.Admin.Pages.Restaurants
 {
     // /{slug}/Profile: the signed-in customer's own details. The restaurant in the address is where they are signed in.
     public class ProfileModel : AppPageModel

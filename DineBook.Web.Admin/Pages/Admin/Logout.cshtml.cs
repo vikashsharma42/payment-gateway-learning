@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin
+namespace DineBook.Web.Admin.Pages.Admin
 {
     // Kept so old links and forms still work. Sign-out for every role is the shared /Logout page.
     // A POST keeps its method on the redirect (308), so the sign-out really runs. Any role may use it,

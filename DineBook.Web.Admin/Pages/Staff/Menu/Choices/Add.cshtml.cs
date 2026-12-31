@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Choices
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Choices
 {
     // Add choice popup: a choice group for one dish of the signed-in location
     public class AddModel : ManagerPageModel

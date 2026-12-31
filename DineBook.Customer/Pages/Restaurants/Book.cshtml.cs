@@ -3,8 +3,8 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Models;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Models;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 using DineBook.Domain.Helpers;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Pages.Restaurants
+namespace DineBook.Web.Admin.Pages.Restaurants
 {
     // /{slug}/{locationSlug}/book: booking for signed-in accounts.
     // Visitors who are signed out are sent to sign in, then back to this page.

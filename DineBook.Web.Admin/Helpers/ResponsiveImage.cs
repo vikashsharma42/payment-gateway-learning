@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Extensions.FileProviders;
 
-namespace DineBook.Web.Helpers
+namespace DineBook.Web.Admin.Helpers
 {
     // Renders a photo as a responsive image. A JPEG or PNG under /img/ is wrapped in a picture element with AVIF and
     // WebP sources when converted copies exist (see tools/optimize-images.sh). Other files, such as the SVG dish

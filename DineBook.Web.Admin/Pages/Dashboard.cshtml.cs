@@ -1,7 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -10,7 +10,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages
+namespace DineBook.Web.Admin.Pages
 {
     // One page for staff and managers at /{restaurant}/{location}. Each account works at one location, so the figures are for that location.
     // A manager also sees the menu count. Anyone else who opens the address sees the restaurant's public location page.

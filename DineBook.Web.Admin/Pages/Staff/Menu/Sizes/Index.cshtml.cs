@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Sizes
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Sizes
 {
     // Sizes (for example Half and Full) with their own price for a dish. Table: MenuItemVariant.
     public class IndexModel : ManagerPageModel

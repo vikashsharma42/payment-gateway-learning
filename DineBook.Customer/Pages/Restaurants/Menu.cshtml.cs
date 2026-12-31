@@ -8,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 
-namespace DineBook.Web.Pages.Restaurants
+namespace DineBook.Web.Admin.Pages.Restaurants
 {
     // /{slug}/{locationSlug}/menu: the dishes available at this location (each location has its own menu)
     public class MenuModel : AppPageModel

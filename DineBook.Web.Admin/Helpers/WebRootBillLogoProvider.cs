@@ -2,7 +2,7 @@ using DineBook.Pdf;
 using Microsoft.AspNetCore.Hosting;
 using System.IO;
 
-namespace DineBook.Web.Helpers
+namespace DineBook.Web.Admin.Helpers
 {
     // Reads a restaurant's logo from wwwroot/img/restaurant/<slug>-logo.png (or .jpg). Returns null when there is none,
     // and the bill then prints without a logo.

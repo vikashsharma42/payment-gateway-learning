@@ -1,6 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin
+namespace DineBook.Web.Admin.Pages.Admin
 {
     // Platform-wide view for the SuperAdmin: counts, the revenue chart and the most recent activity table
     public class DashboardModel : AppPageModel

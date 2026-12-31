@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Sizes
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Sizes
 {
     // Edit size popup: name, price and whether it can be ordered
     public class EditModel : ManagerPageModel

@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Times
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Times
 {
     // Add ordering time popup: a day and hours when one dish of the signed-in location is served
     public class AddModel : ManagerPageModel

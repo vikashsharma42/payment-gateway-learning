@@ -1,11 +1,10 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Domain.Enums;
-using DineBook.Domain.Helpers;
 using DineBook.Domain.Exceptions;
+using DineBook.Domain.Helpers;
 using DineBook.Domain.ValueObjects;
-using DineBook.Web.Infrastructure;
-using DineBook.Web.Models;
+using DineBook.Web.Admin.Infrastructure;
+using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
@@ -15,7 +14,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 {
     // Edits a restaurant and its first location. Same steps as Add, except the payment keys and the tables.
     public class EditModel : AppPageModel
@@ -50,7 +49,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public IEnumerable<SelectListItem> CityOptions => PostedOption(Input.City, "Select a state first");
 
-        private static IEnumerable<SelectListItem> PostedOption(string value, string placeholder)
+        private static List<SelectListItem> PostedOption(string value, string placeholder)
         {
             List<SelectListItem> items = new() { new SelectListItem(placeholder, string.Empty) };
             if (!string.IsNullOrEmpty(value))
@@ -65,8 +64,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
-            Restaurant restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            Location location = restaurant?.DefaultLocation ?? restaurant?.Locations.FirstOrDefault();
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            var location = restaurant?.DefaultLocation ?? restaurant?.Locations.FirstOrDefault();
             if (restaurant is null || location is null)
                 return NotFound();
 
@@ -81,8 +80,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             if (!ModelState.IsValid)
                 return Page();
 
-            string phone = Input.Phone;
-            string locationPhone = Input.LocationPhone;
+            var phone = Input.Phone;
+            var locationPhone = Input.LocationPhone;
             if (!ModelState.IsValid)
                 return Page();
 
@@ -110,9 +109,9 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         // Fills the form from the saved restaurant and its first location
         private static InputModal ToInput(Restaurant restaurant, Location location)
         {
-            string phone = restaurant.Phone;
-            string locationPhone = location.Phone;
-            LocationBookingPolicy policy = location.TryGetBookingPolicy();
+            var phone = restaurant.Phone;
+            var locationPhone = location.Phone;
+            var policy = location.TryGetBookingPolicy();
 
             return new InputModal
             {

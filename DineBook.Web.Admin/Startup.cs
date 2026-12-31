@@ -1,12 +1,12 @@
-using DineBook.Web.Extensions;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Extensions;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace DineBook.Web
+namespace DineBook.Web.Admin
 {
     public class Startup
     {

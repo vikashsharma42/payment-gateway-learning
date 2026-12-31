@@ -6,7 +6,7 @@ using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +16,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff
+namespace DineBook.Web.Admin.Pages.Staff
 {
     // Today's and upcoming bookings at the staff member's current location. Rows load from IndexData into DataTables.
     // Seat, Complete, No-show and the party actions are called by the page script and answer with Ok().

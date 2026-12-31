@@ -1,7 +1,7 @@
 using DineBook.Application.Services.Interface;
 using System;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // The address of a staff member's or manager's dashboard: /{restaurant}/{location}/dashboard
     // (/{restaurant}/{location} still opens the same page)

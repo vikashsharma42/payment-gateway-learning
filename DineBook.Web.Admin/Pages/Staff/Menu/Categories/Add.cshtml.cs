@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Categories
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Categories
 {
     // Add category popup. Saves into the signed-in location.
     public class AddModel : ManagerPageModel

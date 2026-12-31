@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Tables
+namespace DineBook.Web.Admin.Pages.Staff.Tables
 {
     // Tables of one location. The rows load from IndexData into DataTables; Add and Edit are popups.
     // Availability and Remove are called by the page script and answer with JSON.

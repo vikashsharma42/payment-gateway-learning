@@ -1,7 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Helpers;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Helpers;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -10,7 +10,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Restaurants
+namespace DineBook.Web.Admin.Pages.Restaurants
 {
     // /{slug}/Bookings: the signed-in customer's table reservations at this restaurant, with cancel
     public class BookingsModel : AppPageModel

@@ -10,7 +10,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Sizes
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Sizes
 {
     // Add size popup: a size with its price, for one dish of the signed-in location
     public class AddModel : ManagerPageModel

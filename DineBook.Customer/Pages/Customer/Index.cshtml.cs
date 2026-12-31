@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 
-namespace DineBook.Web.Pages.Customer
+namespace DineBook.Web.Admin.Pages.Customer
 {
     // /Customer: the customer home. Shows the next visit, how many visits are still to come, and quick links.
     public class IndexModel : AppPageModel

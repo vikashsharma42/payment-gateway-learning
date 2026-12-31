@@ -1,14 +1,14 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuDishes
 {
     // Edit dish popup: name, price, photo URL and description of one dish. The form posts with AJAX and gets OK back.
     public class EditModel(IRestaurantAdminService admin) : AppPageModel

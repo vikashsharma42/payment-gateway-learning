@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Categories
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Categories
 {
     // Menu categories of this location. Table: MenuCategory.
     public class IndexModel : ManagerPageModel

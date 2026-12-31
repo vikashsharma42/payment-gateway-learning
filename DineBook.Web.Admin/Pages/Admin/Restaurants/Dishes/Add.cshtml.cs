@@ -1,6 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Restaurants.Dishes
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Dishes
 {
     // Add dish popup. The dish is filed under an active category of the location.
     public class AddModel : AppPageModel
@@ -70,8 +70,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants.Dishes
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            string name = (Input.Name ?? string.Empty).Trim();
-            string description = (Input.Description ?? string.Empty).Trim();
+            var name = (Input.Name ?? string.Empty).Trim();
+            var description = (Input.Description ?? string.Empty).Trim();
             await _admin.AddMenuItemToCategoryAsync(Input.RestaurantId, Input.LocationId, Input.CategoryId, name, description, Input.Price, ct);
             return Ok();
         }

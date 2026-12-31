@@ -13,7 +13,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Settings
+namespace DineBook.Web.Admin.Pages.Staff.Settings
 {
     // Booking settings of one location, read-only. The Edit settings page changes them.
     // The two tables load through server-side DataTables, queried here from the DbContext.

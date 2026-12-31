@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Dishes
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Dishes
 {
     // Edit dish popup: name, description, price and photo
     public class EditModel : ManagerPageModel

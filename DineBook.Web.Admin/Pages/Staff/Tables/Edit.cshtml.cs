@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Tables
+namespace DineBook.Web.Admin.Pages.Staff.Tables
 {
     // Edit table popup. Saves the label and seats in one service call. Private dining is set on the Tables page.
     public class EditModel : ManagerPageModel

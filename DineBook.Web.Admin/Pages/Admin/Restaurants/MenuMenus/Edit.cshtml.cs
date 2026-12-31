@@ -1,12 +1,12 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuMenus
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuMenus
 {
     // Edit menu popup: the name of one menu on one location.
     public class EditModel(IRestaurantAdminService admin) : AppPageModel

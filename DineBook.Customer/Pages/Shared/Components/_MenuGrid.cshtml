@@ -1,7 +1,7 @@
 @model System.Collections.Generic.IReadOnlyList<DineBook.Domain.Entities.MenuItem>
 @using System.Collections.Generic
 @using System.Linq
-@inject DineBook.Web.Helpers.ResponsiveImage Images
+@inject DineBook.Web.Admin.Helpers.ResponsiveImage Images
 @{
     // One section per category, in menu order. Dishes without a category come last, under "Other".
     var sections = Model.GroupBy(m => (m.MenuCategory?.Name ?? "Other"))
@@ -49,11 +49,11 @@
                 description = item.Description ?? string.Empty,
                 // A dish with sizes is priced by its size, so the card shows the lowest size price
                 price = sizes.Count > 0
-                    ? "From " + DineBook.Web.Helpers.Money.Inr(sizes.Min(v => v.Price.Amount))
-                    : DineBook.Web.Helpers.Money.Inr(item.Price.Amount),
+                    ? "From " + DineBook.Web.Admin.Helpers.Money.Inr(sizes.Min(v => v.Price.Amount))
+                    : DineBook.Web.Admin.Helpers.Money.Inr(item.Price.Amount),
                 diet = DietLabel(item.FoodType),
                 glutenFree = item.IsGlutenFree,
-                sizes = sizes.Select(v => new { name = v.Name, price = DineBook.Web.Helpers.Money.Inr(v.Price.Amount) }).ToList(),
+                sizes = sizes.Select(v => new { name = v.Name, price = DineBook.Web.Admin.Helpers.Money.Inr(v.Price.Amount) }).ToList(),
                 // Each choice group (toppings and so on) with its rule and its options. An option with no price adds nothing.
                 choices = choices.Select(g => new
                 {
@@ -62,7 +62,7 @@
                     options = g.Options.Select(o => new
                     {
                         name = o.Name,
-                        price = o.Price.Amount == 0 ? string.Empty : "+ " + DineBook.Web.Helpers.Money.Inr(o.Price.Amount)
+                        price = o.Price.Amount == 0 ? string.Empty : "+ " + DineBook.Web.Admin.Helpers.Money.Inr(o.Price.Amount)
                     }).ToList()
                 }).ToList(),
                 // The first dish on the page is the most likely largest paint, so it loads without waiting

@@ -12,8 +12,8 @@ using DineBook.Infrastructure.Database;
 using DineBook.Infrastructure.DependencyInjection;
 using DineBook.Payments.DependencyInjection;
 using DineBook.Pdf;
-using DineBook.Web.Helpers;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Helpers;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -37,7 +37,7 @@ using System.Threading.Tasks;
 using WebMarkupMin.AspNet.Common.Compressors;
 using WebMarkupMin.AspNetCoreLatest;
 
-namespace DineBook.Web.Extensions
+namespace DineBook.Web.Admin.Extensions
 {
     public static class IServiceCollectionExtensions
     {

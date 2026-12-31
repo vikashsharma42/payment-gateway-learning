@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DineBook.Web.Helpers
+namespace DineBook.Web.Admin.Helpers
 {
     // Real photos (Wikimedia Commons) shown instead of the drawn sample artwork. Stored image paths are not changed,
     // so no database update is needed, and a dish without an entry keeps its own picture. Credits: docs/image-credits.md.

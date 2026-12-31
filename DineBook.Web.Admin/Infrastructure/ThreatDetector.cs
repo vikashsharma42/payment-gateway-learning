@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // Rules that spot common attacks in what a visitor sends. These are signals, not the main defence:
     // database access uses parameters (EF Core), Razor encodes output and form posts carry antiforgery tokens.

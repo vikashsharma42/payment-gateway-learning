@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using DineBook.Web;
-using DineBook.Web.Seeding;
+using DineBook.Web.Admin;
+using DineBook.Web.Admin.Seeding;
 using System.IO;
 
 var host = Host.CreateDefaultBuilder(args)

@@ -3,7 +3,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -16,7 +16,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Customer
+namespace DineBook.Web.Admin.Pages.Customer
 {
     // One reservation with its food orders and the consolidated bill
     public sealed record DiningReservation(Reservation Reservation, ReservationBill Bill, string AdvanceStatus, decimal BookingAdvance);
@@ -170,7 +170,7 @@ namespace DineBook.Web.Pages.Customer
             return Page();
         }
 
-        private static string Inr(decimal amount) => DineBook.Web.Helpers.Money.Inr(amount);
+        private static string Inr(decimal amount) => DineBook.Web.Admin.Helpers.Money.Inr(amount);
 
         // Builds one booking card from its booking and bill (the rules the old view script used, now on the server)
         private StayView BuildView(DiningReservation stay)
@@ -227,7 +227,7 @@ namespace DineBook.Web.Pages.Customer
                 GuestsText = booking.Guests + " guest" + (booking.Guests == 1 ? "" : "s"),
                 Table = booking.Table?.Label ?? "Not yet assigned",
                 StatusText = statusText,
-                StatusClass = DineBook.Web.Helpers.StatusBadge.For(booking.Status),
+                StatusClass = DineBook.Web.Admin.Helpers.StatusBadge.For(booking.Status),
                 PastConfirmed = !isUpcoming && booking.Status == ReservationStatus.Confirmed,
                 AdvanceNote = bill.BookingAdvancePaid > 0m ? "Advance " + Inr(bill.BookingAdvancePaid) + " paid, " + Inr(bill.AdvanceRemaining) + " credit left" : null,
                 DetailsUrl = Url.Page("/Reservations/Details", new { slug = booking.Restaurant.Slug, locationSlug, code = booking.Code }),
@@ -253,7 +253,7 @@ namespace DineBook.Web.Pages.Customer
             var line = LineFor(bill, order);
             var label = line is not null && !line.IsPaid && line.AdvanceApplied > 0m && line.Due > 0m
                 ? "Partially paid"
-                : DineBook.Web.Helpers.OrderPaymentStatus.Label(order);
+                : DineBook.Web.Admin.Helpers.OrderPaymentStatus.Label(order);
             var payable = line is not null && !line.IsPaid && line.Due > 0m;
             var coveredByAdvance = line is not null && !line.IsPaid && line.Due == 0m && line.AdvanceApplied > 0m;
 
@@ -266,9 +266,9 @@ namespace DineBook.Web.Pages.Customer
                 ItemCount = $"{order.Items.Sum(i => i.Quantity)}",
                 Total = Inr(line?.Total ?? 0m),
                 Status = order.Status.ToString(),
-                StatusClass = DineBook.Web.Helpers.StatusBadge.For(order.Status),
+                StatusClass = DineBook.Web.Admin.Helpers.StatusBadge.For(order.Status),
                 Label = label,
-                LabelClass = DineBook.Web.Helpers.StatusBadge.For(label),
+                LabelClass = DineBook.Web.Admin.Helpers.StatusBadge.For(label),
                 Payable = payable,
                 PayNow = payable ? Inr(line.Due) : null,
                 CheckoutUrl = payable ? Url.Page("/Checkout", "Start", new { slug = booking.Restaurant.Slug, locationSlug, id = order.PublicId }) : null,
@@ -278,7 +278,7 @@ namespace DineBook.Web.Pages.Customer
                     Name = item.MenuItem?.Name ?? string.Empty,
                     Description = item.MenuItem?.Description,
                     Initial = string.IsNullOrEmpty(item.MenuItem?.Name) ? string.Empty : item.MenuItem.Name.Substring(0, 1).ToUpperInvariant(),
-                    ImageUrl = string.IsNullOrWhiteSpace(item.MenuItem?.ImageUrl) ? null : DineBook.Web.Helpers.RealPhotos.Dish(item.MenuItem.ImageUrl),
+                    ImageUrl = string.IsNullOrWhiteSpace(item.MenuItem?.ImageUrl) ? null : DineBook.Web.Admin.Helpers.RealPhotos.Dish(item.MenuItem.ImageUrl),
                     Qty = $"{item.Quantity}",
                     Unit = Inr(item.UnitPrice.Amount),
                     Subtotal = Inr(item.LineTotal().Amount)
@@ -446,7 +446,7 @@ namespace DineBook.Web.Pages.Customer
 
             var refund = await _payments.RefundCancelledBookingAsync(code, ct);
             ToastSuccess(refund > 0
-                ? $"Your booking has been cancelled. {DineBook.Web.Helpers.Money.Inr(refund)} will be refunded."
+                ? $"Your booking has been cancelled. {DineBook.Web.Admin.Helpers.Money.Inr(refund)} will be refunded."
                 : "Your booking has been cancelled.");
 
             return RedirectToPage();

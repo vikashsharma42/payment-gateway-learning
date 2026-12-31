@@ -3,7 +3,7 @@
 @{
     Layout = "_ApplicationLayout";
     ViewData["Title"] = Model.Restaurant.Name + " · Menu";
-    var header = new DineBook.Web.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "menu");
+    var header = new DineBook.Web.Admin.Models.RestaurantHeader(Model.Restaurant, Model.SelectedLocation, "menu");
     // Staff, managers and admins do not book or order as guests (same rule as the venue page)
     var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
     // Sizes and choices of each dish, read by _MenuGrid

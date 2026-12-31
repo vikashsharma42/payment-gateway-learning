@@ -1,19 +1,16 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuTimes
 {
-    // Add time window popup: a day and a start and end time when one dish can be ordered.
     public class AddModel : AppPageModel
     {
         private readonly IReservationService _reservations;
@@ -26,18 +23,18 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
         }
 
         // Restaurant and location come from the route, never from the form, so a client cannot change them
-        public long RestaurantId { get; private set; }
+        public long RestaurantId { get; set; }
 
-        public long LocationId { get; private set; }
+        public long LocationId { get; set; }
 
-        public string LocationName { get; private set; }
+        public string LocationName { get; set; }
 
-        public IEnumerable<SelectListItem> DishOptions { get; private set; } = new List<SelectListItem>();
+        public SelectList DishOption { get; set; }
 
-        public IEnumerable<SelectListItem> DayOptions { get; private set; } = new List<SelectListItem>();
+        public SelectList DayOption { get; set; }
 
         [BindProperty]
-        public InputModal Input { get; set; } = new();
+        public InputModal Input { get; set; }
 
         public class InputModal
         {
@@ -57,8 +54,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
-            Restaurant restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            Location location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            var location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
 
             if (location is null)
                 return NotFound();
@@ -67,15 +64,25 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
             LocationId = locationId;
             LocationName = location.Name;
 
-            IReadOnlyList<MenuItem> items = await _admin.GetMenuAsync(id, locationId, ct);
+            var items = await _admin.GetMenuAsync(id, locationId, ct);
+            var dishes = items
+                 .Select(i => new SelectListItem
+                 {
+                     Value = i.Id.ToString(CultureInfo.InvariantCulture),
+                     Text = i.Name
+                 })
+                 .ToList();
 
-            DishOptions = items
-                .Select(item => new SelectListItem { Value = item.Id.ToString(CultureInfo.InvariantCulture), Text = item.Name })
+            var days = Enum.GetValues<DayOfWeek>()
+                .Select(d => new SelectListItem
+                {
+                    Value = ((int)d).ToString(CultureInfo.InvariantCulture),
+                    Text = d.ToString()
+                })
                 .ToList();
 
-            DayOptions = Enum.GetValues<DayOfWeek>()
-                .Select(day => new SelectListItem { Value = ((int)day).ToString(CultureInfo.InvariantCulture), Text = day.ToString() })
-                .ToList();
+            DishOption = new SelectList(dishes, "Value", "Text");
+            DayOption = new SelectList(days, "Value", "Text");
 
             return Page();
         }

@@ -3,7 +3,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 
-namespace DineBook.Web.Pages.Staff.Menu
+namespace DineBook.Web.Admin.Pages.Staff.Menu
 {
     // The seven days as dropdown items (value = the DayOfWeek number). A new array per request, so no shared state.
     public static class DayChoices

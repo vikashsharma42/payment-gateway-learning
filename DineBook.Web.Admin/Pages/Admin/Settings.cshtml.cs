@@ -1,8 +1,8 @@
 using DineBook.Application.Configuration;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.Extensions.Options;
 
-namespace DineBook.Web.Pages.Admin
+namespace DineBook.Web.Admin.Pages.Admin
 {
     // Platform settings, read only. Values come from configuration (appsettings.json and user secrets) and are changed there.
     public class SettingsModel : AppPageModel

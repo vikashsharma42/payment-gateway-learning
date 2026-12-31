@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Linq;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // A form posted by script (the popups) that fails validation is answered here, for every page, in one place:
     // JSON with icon, title and text, for the page's onFailure callback. Pages do not check ModelState themselves.

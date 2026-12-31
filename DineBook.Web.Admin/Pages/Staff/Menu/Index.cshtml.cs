@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu
+namespace DineBook.Web.Admin.Pages.Staff.Menu
 {
     // Named menus of this location (for example Lunch and Dinner). Table: Menu.
     public class IndexModel : ManagerPageModel

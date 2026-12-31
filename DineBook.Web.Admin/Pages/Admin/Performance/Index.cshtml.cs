@@ -1,6 +1,6 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Performance
+namespace DineBook.Web.Admin.Pages.Admin.Performance
 {
     // Real user monitoring dashboard: Core Web Vitals, navigation timings, API timings and script errors
     // from the browsers of visitors. Shows averages, not 75th percentiles. Dates are UTC.

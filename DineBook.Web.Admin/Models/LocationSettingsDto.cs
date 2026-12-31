@@ -2,7 +2,7 @@ using DineBook.Domain.Entities;
 using System.ComponentModel.DataAnnotations;
 using DineBook.Domain.Helpers;
 
-namespace DineBook.Web.Models
+namespace DineBook.Web.Admin.Models
 {
     // The booking settings of one location. Admin sets them when the location is created; the amounts are checked by the domain.
     public class LocationSettingsDto
@@ -66,8 +66,8 @@ namespace DineBook.Web.Models
                 PrivateDiningMaxSeats,
                 MaxCombinedTables,
                 PrivateDiningMinimumFoodOrder,
-                DineBook.Web.Helpers.BookingPolicyText.ParseTableSizes(TableSizes),
-                DineBook.Web.Helpers.BookingPolicyText.ParseDepositRules(DepositRules),
+                DineBook.Web.Admin.Helpers.BookingPolicyText.ParseTableSizes(TableSizes),
+                DineBook.Web.Admin.Helpers.BookingPolicyText.ParseDepositRules(DepositRules),
                 ChangeCutoffHours,
                 DepositWindowMinutes,
                 MaxDepositRetries);

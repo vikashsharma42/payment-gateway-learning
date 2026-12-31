@@ -1,7 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuDishes
 {
     // Add dish popup: name, category, price and description of a dish on one location's menu.
     public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel

@@ -2,15 +2,15 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Infrastructure;
-using DineBook.Web.Models;
+using DineBook.Web.Admin.Infrastructure;
+using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 {
     // Locations of one restaurant, and adding a new one
     public class LocationsModel : AppPageModel

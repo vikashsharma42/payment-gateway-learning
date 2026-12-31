@@ -4,7 +4,7 @@ using System;
 using System.Globalization;
 using System.Security.Claims;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // The one place that reads the signed-in user from the sign-in claims.
     // Page code-behind uses the CurrentUser* properties of AppPageModel. Razor views cannot use those, so they call these methods.

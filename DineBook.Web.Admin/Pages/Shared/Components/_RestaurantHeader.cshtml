@@ -1,4 +1,4 @@
-@model DineBook.Web.Models.RestaurantHeader
+@model DineBook.Web.Admin.Models.RestaurantHeader
 @{
     // Restaurant name and the venue tabs. Book a table is shown to guests only (not staff, managers or admins).
     var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));

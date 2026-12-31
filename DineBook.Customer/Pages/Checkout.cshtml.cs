@@ -6,8 +6,8 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
 using DineBook.Payments.Gateway;
-using DineBook.Web.Models;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Models;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +20,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages
+namespace DineBook.Web.Admin.Pages
 {
     // Paying a bill needs the signed-in account that owns the booking (checked in LoadOrderAsync)
     [Authorize]

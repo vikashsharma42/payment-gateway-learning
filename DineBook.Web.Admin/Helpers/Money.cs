@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace DineBook.Web.Helpers
+namespace DineBook.Web.Admin.Helpers
 {
     public static class Money
     {

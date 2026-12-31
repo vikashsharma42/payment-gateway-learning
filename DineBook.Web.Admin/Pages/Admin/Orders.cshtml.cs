@@ -4,8 +4,8 @@ using DineBook.Common.DataTables.Implementation;
 using DineBook.Common.Extensions;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
-using DineBook.Web.Models;
+using DineBook.Web.Admin.Infrastructure;
+using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin
+namespace DineBook.Web.Admin.Pages.Admin
 {
     // Food orders across the platform, newest first. Rows load from IndexData into DataTables; the status filter is a dropdown.
     public class OrdersModel : AppPageModel

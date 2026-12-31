@@ -1,7 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +13,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.Staff
 {
     // Add staff popup. The Staff page loads it into the shared popup host; the form posts with AJAX and gets OK back.
     public class AddModel(ApplicationDbContext db, IRegistrationService registration) : AppPageModel

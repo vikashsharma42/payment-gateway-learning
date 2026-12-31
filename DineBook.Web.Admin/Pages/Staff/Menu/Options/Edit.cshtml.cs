@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Options
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Options
 {
     // Edit option popup: name and extra price
     public class EditModel : ManagerPageModel

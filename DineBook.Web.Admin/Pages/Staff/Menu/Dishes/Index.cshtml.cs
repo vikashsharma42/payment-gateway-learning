@@ -11,7 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Staff.Menu.Dishes
+namespace DineBook.Web.Admin.Pages.Staff.Menu.Dishes
 {
     // Dishes of this location, with their category, price and availability. Table: MenuItem.
     public class IndexModel : ManagerPageModel

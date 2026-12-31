@@ -15,7 +15,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Telemetry
+namespace DineBook.Web.Admin.Pages.Telemetry
 {
     // Receives performance batches from wwwroot/js/rum.js (navigator.sendBeacon, or fetch as a fallback).
     // Anonymous, and no form token, because a beacon cannot send one. The request is protected by these checks instead:

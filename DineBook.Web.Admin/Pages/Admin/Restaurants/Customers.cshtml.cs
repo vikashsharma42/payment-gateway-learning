@@ -4,15 +4,15 @@ using DineBook.Common.DataTables.Implementation;
 using DineBook.Common.Extensions;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
-using DineBook.Web.Infrastructure;
-using DineBook.Web.Models;
+using DineBook.Web.Admin.Infrastructure;
+using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 {
     // Customer accounts registered with one restaurant. The table loads by AJAX (CustomersData); on/off is a POST by AJAX (SetActive).
     public class CustomersModel : AppPageModel

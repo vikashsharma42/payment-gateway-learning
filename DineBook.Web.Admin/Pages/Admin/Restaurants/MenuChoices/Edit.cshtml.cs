@@ -1,12 +1,11 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
+namespace DineBook.Web.Admin.Admin.Pages.Admin.Restaurants.MenuChoices
 {
     // Edit choice popup: name and the fewest and most picks of one choice group. The form posts with AJAX and gets OK back.
     public class EditModel(IRestaurantAdminService admin) : AppPageModel
@@ -33,8 +32,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
             LocationId = locationId;
             GroupId = groupId;
 
-            MenuTables tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
-            MenuModifierGroup group = tables.ModifierGroups.FirstOrDefault(g => g.Id == groupId);
+            var tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
+            var group = tables.ModifierGroups.FirstOrDefault(g => g.Id == groupId);
             if (group is null)
                 return NotFound();
 

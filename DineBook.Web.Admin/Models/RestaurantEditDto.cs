@@ -1,10 +1,10 @@
-using DineBook.Web.Validation;
+using DineBook.Web.Admin.Validation;
 using System;
 using DineBook.Domain.Enums;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Models
+namespace DineBook.Web.Admin.Models
 {
     // Form fields for editing a restaurant and its first location (Admin/Restaurants/Edit).
     // The payment keys and the tables are not here: they are changed elsewhere.

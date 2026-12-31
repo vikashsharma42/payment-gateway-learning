@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.OutputCaching;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages
+namespace DineBook.Web.Admin.Pages
 {
     [OutputCache]
     public class ErrorModel : PageModel

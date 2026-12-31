@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using DineBook.Web.Infrastructure;
+using DineBook.Web.Admin.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Restaurants
+namespace DineBook.Web.Admin.Pages.Restaurants
 {
     // /{slug}/Orders: orders now live on "My dining" with their bookings. Old links forward there.
     public class OrdersModel : AppPageModel

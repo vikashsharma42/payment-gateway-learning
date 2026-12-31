@@ -2,8 +2,8 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
-using DineBook.Web.Infrastructure;
-using DineBook.Web.Models;
+using DineBook.Web.Admin.Infrastructure;
+using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
@@ -13,7 +13,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 {
     // Menu of one restaurant, location by location. Admins can reach every location, so no location check beyond the restaurant.
     public class MenuModel : AppPageModel
@@ -148,7 +148,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     id = item.Id,
                     name = item.Name,
                     category = item.MenuCategory?.Name ?? "Other",
-                    price = DineBook.Web.Helpers.Money.Inr(item.Price.Amount),
+                    price = DineBook.Web.Admin.Helpers.Money.Inr(item.Price.Amount),
                     priceAmount = item.Price.Amount,
                     description = item.Description ?? string.Empty,
                     imageUrl = item.ImageUrl ?? string.Empty,
@@ -164,7 +164,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     id = variant.Id,
                     dishName = variant.MenuItem.Name,
                     name = variant.Name,
-                    price = DineBook.Web.Helpers.Money.Inr(variant.Price.Amount),
+                    price = DineBook.Web.Admin.Helpers.Money.Inr(variant.Price.Amount),
                     priceAmount = variant.Price.Amount,
                     isAvailable = variant.IsAvailable
                 }).ToArray(),
@@ -181,7 +181,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     id = option.Id,
                     groupName = option.MenuModifierGroup.Name,
                     name = option.Name,
-                    price = DineBook.Web.Helpers.Money.Inr(option.Price.Amount),
+                    price = DineBook.Web.Admin.Helpers.Money.Inr(option.Price.Amount),
                     priceAmount = option.Price.Amount
                 }).ToArray(),
                 _ => Tables.Availability.Select(window => new

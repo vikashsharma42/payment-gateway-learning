@@ -9,7 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Infrastructure
+namespace DineBook.Web.Admin.Infrastructure
 {
     // Runs before routing on every request. It refuses addresses at critical risk, scanner tools and probes,
     // and input that carries attack patterns. It records what it sees for the security log.
