@@ -1,11 +1,11 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -37,7 +37,7 @@ namespace DineBook.Web.Pages.Admin
         public string GreetName => CurrentUser.DisplayName(User) ?? "Admin";
 
         // Line chart data for the revenue chart (paid money per day, last 7 days), as JSON for the page script
-        public string RevenueChartJson => System.Text.Json.JsonSerializer.Serialize(new
+        public string RevenueChartJson => JsonSerializer.Serialize(new
         {
             labels = Revenue.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
             values = Revenue.Select(d => d.Amount).ToArray()
@@ -77,7 +77,7 @@ namespace DineBook.Web.Pages.Admin
                 var isPaid = payment.Status == PaymentStatus.Paid;
                 activity.Add((payment.CreatedDateTime, new ActivityRow(isPaid ? "paid" : "payment",
                     isPaid ? "Payment successful" : "Payment " + payment.Status.ToString().ToLowerInvariant(),
-                    DineBook.Web.Helpers.Money.Inr(payment.Amount.Amount), null)));
+                    Helpers.Money.Inr(payment.Amount.Amount), null)));
             }
 
             var rows = activity

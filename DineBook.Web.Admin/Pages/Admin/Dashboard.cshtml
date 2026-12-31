@@ -1,7 +1,6 @@
 @page "/Dashboard"
 @model DashboardModel
 @{
-    // Platform admin dashboard on the Metronic admin layout (same shell as the Staff pages)
     ViewData["Title"] = "Admin · Dashboard";
 }
 
@@ -65,11 +64,8 @@
     </div>
 </div>
 
-<div class="row" id="admin-dashboard-page"
-     data-activity-url="@Url.Page("Dashboard", "ActivityData")"
-     data-revenue="@Model.RevenueChartJson">
+<div class="row" id="admin-dashboard-page"     data-activity-url="@Url.Page("Dashboard", "ActivityData")"     data-revenue="@Model.RevenueChartJson">
     <div hidden>@Html.AntiForgeryToken()</div>
-
     <div class="col-lg-6">
         <div class="card card-custom mb-5" aria-labelledby="revenue-heading">
             <div class="card-header">
