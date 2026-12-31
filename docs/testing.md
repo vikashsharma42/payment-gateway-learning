@@ -4,7 +4,7 @@
 
 - .NET 10 SDK (`dotnet --version` starts with `11.`)
 - SQL Server (LocalDB works for development). The connection string is `ConnectionStrings:DbConnection`; `appsettings.json` points at `(localdb)\ProjectModels`, database `DineBook`, so change it if your instance differs.
-- Optional: ImageMagick 7 with AVIF and WebP support, only to run `DineBook.Web/tools/optimize-images.sh` (makes the converted photo copies; pages work without them).
+- Optional: ImageMagick 7 with AVIF and WebP support, only to run `DineBook.Web.Admin/tools/optimize-images.sh` (makes the converted photo copies; pages work without them).
 - Internet access for the Cashfree sandbox (and Brevo if email is on). Bootstrap and fonts are served locally.
 
 ## First-time setup
@@ -32,10 +32,10 @@ In the Development environment, `DiningSeeder` adds sample restaurants at startu
 
 ### Step 3: Admin account and payment settings
 
-`appsettings.json` holds no secrets: its `Admin` section is blank on purpose. Set the values with user-secrets, in `DineBook.Web`:
+`appsettings.json` holds no secrets: its `Admin` section is blank on purpose. Set the values with user-secrets, in `DineBook.Web.Admin`:
 
 ```bash
-cd DineBook.Web
+cd DineBook.Web.Admin
 dotnet user-secrets set "Admin:Email" "you@example.com"
 dotnet user-secrets set "Admin:Password" "a-password-of-at-least-12-characters"
 dotnet user-secrets set "Cashfree:Sandbox:AppId" "your_test_app_id"
@@ -59,7 +59,7 @@ Startup fails fast (options are validated on start) when `Site:PublicBaseUrl` is
 ## Run
 
 ```bash
-dotnet run --project DineBook.Web
+dotnet run --project DineBook.Web.Admin
 ```
 
 Open a restaurant by its slug, for example `https://localhost:7080/spice-garden` (it redirects to the default location). The root address `/` is the platform entry point: it redirects to `/Admin/Login` (signed out) or to the admin dashboard (signed-in administrator); see "Root URL and tenant routes" below.
@@ -100,7 +100,7 @@ Run these against the published site (not `localhost` when a proxy sits in front
 
 Needs the database scripts first: run `DB-Schema/performance-monitoring.sql` once on an existing DineBook database (it creates `PageViewMetric`, `ApiCallMetric` and `ClientScriptError` and does nothing if they exist). Fresh databases need it too.
 
-**Automated check (no server, no database):** `node DineBook.Web/tools/test-rum.js` runs the browser script in Node with a stub browser and prints the number of tests passed. It covers sampling, Do Not Track, the payload fields, masking, failed requests, duplicate errors and the Core Web Vitals calculations (LCP, FCP, CLS, INP). It does not run in a real browser.
+**Automated check (no server, no database):** `node DineBook.Web.Admin/tools/test-rum.js` runs the browser script in Node with a stub browser and prints the number of tests passed. It covers sampling, Do Not Track, the payload fields, masking, failed requests, duplicate errors and the Core Web Vitals calculations (LCP, FCP, CLS, INP). It does not run in a real browser.
 
 **Manual check (Chrome or Edge):**
 
@@ -118,7 +118,7 @@ Not yet run by the agent: the .NET build, the SQL script, the browser steps abov
 ## Pictures (local)
 
 1. **Database (existing databases only):** run `DB-Schema/image-update.sql` once. It changes stored dish paths from `.svg` to `.webp`. It is safe to re-run; the last SELECT must show 0 and 0.
-2. **Placeholder pictures:** the WebP files are generated placeholders (a colour, a shape and the dish name), not photographs. To regenerate them, run `python3 tools/make-images.py` from the `DineBook.Web` folder (needs Pillow: `pip install pillow`).
+2. **Placeholder pictures:** the WebP files are generated placeholders (a colour, a shape and the dish name), not photographs. To regenerate them, run `python3 tools/make-images.py` from the `DineBook.Web.Admin` folder (needs Pillow: `pip install pillow`).
 3. **Real photographs:** save a JPEG or PNG with the same name as the dish or restaurant, for example `wwwroot/img/dishes/samosa.jpg`, `wwwroot/img/restaurant/spice-route.jpg`. Then run `tools/optimize-images.sh` (needs ImageMagick) to create the `-400` and `-800` copies. Then convert the original to WebP if you want one file per name (the site looks for `<name>.webp`). Restaurant pictures are looked up by slug: `spice-route`, `chai-co`, and any new restaurant's slug.
 4. **Check the pages:** sign-in (`/{restaurant}/{location}/login`) and register (`/{restaurant}/Registration`) must show different pictures; administrator sign-in (`/admin/login`) shows the dashboard picture; a restaurant's Location page shows its own picture (or the shared hero when it has none); a menu shows a dish picture for each dish, and the default picture when a dish has none.
 5. **Flag icons (still SVG):** the phone field uses `img/flags/<code>.svg`. To change them to GIF on a Mac with `librsvg` (`brew install librsvg`): `for f in wwwroot/img/flags/*.svg; do rsvg-convert -w 40 -h 30 "$f" -o "${f%.svg}.gif"; done`, then change `phone-field.js` to `'.gif'`, check the phone field on the registration page, and delete the SVG flags.

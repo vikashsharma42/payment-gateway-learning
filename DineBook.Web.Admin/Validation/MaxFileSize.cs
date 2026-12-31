@@ -4,7 +4,7 @@ using DineBook.Common.Extensions;
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Shared.Validation
+namespace DineBook.Web.Validation;
 {
     public sealed class MaxFileSizeAttribute : ValidationAttribute, IClientModelValidator
     {

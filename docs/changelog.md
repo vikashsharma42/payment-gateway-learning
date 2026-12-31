@@ -2,6 +2,54 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Shared sign-in: one account query per attempt (2026-12-31)
+
+- **Built:** No. It is 09:36 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by reading and grep only. **Tested:** No.
+- **Changed:**
+  - `DineBook.Application/Services/WebAuthenticationService.cs`: the account lookup is split out. `FindAccountAsync(email, restaurantId)` loads the account once, with its roles. `SignInAsync(user, password)` checks the password and issues the cookie, and a null account still does the same hashing work as a real account. `LoginAsync(email, password, restaurantId)` keeps its signature and calls the two, so the staff and customer callers are unchanged.
+  - `DineBook.Application/Services/Interface/IWebAuthenticationService.cs`: adds `FindAccountAsync` and `SignInAsync`.
+  - `DineBook.Web/Pages/Login.cshtml.cs` (the shared sign-in page): the handler loads the account with `FindAccountAsync`, checks the inactive status, then signs in with `SignInAsync` on that same account. The separate account query in the page is removed. The `var` declarations in the page model are replaced with explicit types (`bool`, `string`, `long?`, `ApplicationUser`, `LocationContext`). The messages and the order of checks are unchanged.
+- **Database calls per sign-in attempt (estimate, counting the queries in code):**
+  - Before: location lookup (only with a link) + 3 lockout counts + the page's account lookup + `LoginAsync`'s account lookup = 5 to 6 reads. Success adds 1 restaurant and location lookup.
+  - After: location lookup (only with a link) + 3 lockout counts + 1 account lookup = 4 to 5 reads. Success adds the same 1 lookup.
+  - Net saving: one account query per attempt.
+- **Open:**
+  - The three lockout counts are kept. Loading the window's failure rows into memory would let one attacking address make the server load more rows per attempt. Merging them into fewer queries needs a careful rewrite and a test database.
+  - The restaurant and location lookup on success could be folded into the account query. Not done: it needs the entity navigations checked, and no compiler is available.
+  - `DineBook.Web/Pages/Staff/LocationLogin.cshtml.cs` still has `var` declarations (not changed here).
+  - `DineBook.Customer/Pages/Restaurants/LocationLogin.cshtml.cs` calls `LoginAsync` with more arguments than the interface declares. That project was already out of step and is not changed.
+- **Schema:** none.
+
+## DineBook.Web: admin-only sign-in page deleted; one shared sign-in page (2026-12-31)
+
+- **Built:** No. It is 09:30 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by git status and grep only. **Tested:** No.
+- **Deleted (on the developer's explicit confirmation, 2026-12-31):** `DineBook.Web/Pages/Admin/Login.cshtml` (70 lines) and `DineBook.Web/Pages/Admin/Login.cshtml.cs` (128 lines). This removes the `/admin/login` address. Administrators and everyone else now sign in on the shared `/Login` page (`DineBook.Web/Pages/Login.cshtml(.cs)`).
+- **Open (broken references, not changed):**
+  - `DineBook.Web/Pages/Logout.cshtml` line 26 and `DineBook.Web/Pages/Error.cshtml` line 13 use `asp-page="/Admin/Login"`. The page no longer exists, so these links fail when rendered.
+  - `DineBook.Web/Pages/Logout.cshtml.cs` line 92 redirects to `/Admin/Login`. It fails at runtime for administrators who sign out.
+  - Comments in `DineBook.Web/Pages/Logout.cshtml.cs` (line 91), `DineBook.Web/Pages/Staff/LocationLogin.cshtml.cs` (line 18) and `DineBook.Web/Startup.cs` (line 182) still name `/admin/login`.
+  - `DineBook.Customer` links to `/Admin/Login` in `Logout.cshtml`, `Error.cshtml` and `Logout.cshtml.cs`. Not changed.
+  - The developer said the links already point to `/login`. That does not match this repository, so they still need repointing.
+- **Schema:** none.
+
+## DineBook.Web: no reference to Shared; customer colours use the old brand (2026-12-31)
+
+- **Built:** No. It is 09:28 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by grep and file comparison only. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web/DineBook.Web.csproj`: the ProjectReference to `DineBook.Web.Shared` is removed.
+  - `DineBook.Web.Shared` is deleted (folder and its `DineBook.slnx` line), on the developer's explicit confirmation on 2026-12-31. It held csproj, Helpers, Infrastructure, Models, Pages/Shared, Validation, ViewComponents and Pages/_ViewImports.cshtml. The customer project's needed files were copied first (see below).
+  - Copied from `DineBook.Web.Shared` into `DineBook.Web` (only the files the customer project uses): `Infrastructure/` (AppPageModel, AppRoles, CurrentUser, DashboardAddress, DomainErrorPageFilter, GlobalExceptionHandler, HttpContextCurrentUserProvider, PaymentSecretProtector, RestaurantCookie, SecurityLogCleanupService, SecurityMiddleware, ThreatDetector, AjaxModelValidationFilter, ClientInfo, OrderChartBuilder), `Helpers/` (BookingPolicyText, Icons, Money, ResponsiveImage, WebRootBillLogoProvider), `Models/` (CheckGroup, LocationSettingsDto, LocationSettingsFields, RestaurantCreateDto, RestaurantEditDto, RestaurantHeader), `Validation/` (four files; namespace `DineBook.Web.Validation`), `ViewComponents/LocationPillViewComponent.cs`, and `Pages/Shared/` (Components/LocationPill/Picker and Pill, Components/_BookingSteps, _CheckGroup, _LocationSettingsFields, _MenuGrid, _RestaurantHeader, _SlotGroup, _AddressSelectScript, _CelebrateScript, _ImgFallbackScript, _PayDepositScript).
+  - Not copied: the six classes (AdminAlerter, ApplicationAuthorize, PaymentReconcileService, RefundRetryService, ReservationHoldExpiryService, SecurityHeaders), `SignInRedirect`, and the helpers and models the customer project does not use.
+  - `DineBook.Web/Startup.cs`: the login and access-denied handlers redirect to `/`. The `SignInRedirect` references are removed.
+  - `DineBook.Web/Pages/_ViewImports.cshtml`: adds `DineBook.Domain` and `DineBook.Common.Extensions`.
+  - Colours (customer project files only): `wwwroot/styles/app.css` and `wwwroot/styles/wizard-4.css` move from teal `#03759B` (and `#01678D`, `#014C6C`, `#009BA3`) to the old brand red `#CF3F1D`, with hover `#A83014`, darkest `#8F2812` and tint `#CF3F1D1A`. These values come from the old theme's `--brand`, `--brand-hover` and sidebar gradient. `Pages/Shared/_ApplicationLayout.cshtml` and `_AccountLayout.cshtml`: the Metronic palette's primary becomes `#CF3F1D` and its light primary becomes `#FDE8E1`.
+- **Open:**
+  - The vendor bundle `wwwroot/theme/styles/style.bundle.css` still paints `.btn-primary`, links and other Metronic components in blue `#3699FF`. Nothing in `app.css` overrides them yet. A decision is needed on overriding them in `app.css`.
+  - `#1BC5BD` (success) and `#FF4400` (accent) are kept as they are.
+  - `DineBook.Customer` (a third web project, not in the two-project rule) still references `DineBook.Web.Shared` in `DineBook.Customer/DineBook.Customer.csproj` (line 19). That project no longer loads until the reference is removed or the project is deleted. Not changed: the developer said to delete only the Shared project.
+  - The customer project's `AppPageModel` still sends staff and managers to the dashboard. The change to the restaurant login page was dropped with the earlier reset and is not reapplied here.
+- **Schema:** none.
+
 ## Admin dashboard at /Dashboard, as in Phoenix (2026-12-29)
 
 - **Built:** No. The .NET SDK is not installed here, so no build could run. **Tested:** No. Verified by reading the changed code and grepping the docs only.

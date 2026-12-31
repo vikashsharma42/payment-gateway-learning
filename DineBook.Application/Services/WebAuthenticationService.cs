@@ -31,18 +31,35 @@ namespace DineBook.Application.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
+        // Loads the account once, with its roles, so the page can check it before the password and the sign-in reuse it.
+        // The same email can belong to different restaurants, so a restaurant must be named.
+        // Admins have no restaurant and are looked up platform-wide.
+        public async Task<ApplicationUser> FindAccountAsync(string email, long? restaurantId, CancellationToken ct = default)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(email);
+
+            var normalizedEmail = email.Trim().ToLowerInvariant();
+
+            return restaurantId is null
+                ? await _db.ApplicationUsers.AsNoTracking().Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == null, ct)
+                : await _db.ApplicationUsers.AsNoTracking().Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == restaurantId.Value, ct);
+        }
+
         public async Task<ApplicationUser> LoginAsync(string email, string password, long? restaurantId, CancellationToken ct = default)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(email);
             ArgumentException.ThrowIfNullOrWhiteSpace(password);
 
-            var normalizedEmail = email.Trim().ToLowerInvariant();
+            ApplicationUser account = await FindAccountAsync(email, restaurantId, ct);
 
-            // The same email can belong to different restaurants, so a restaurant must be named.
-            // Admins have no restaurant and are looked up platform-wide.
-            var user = restaurantId is null
-                ? await _db.ApplicationUsers.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == null, ct)
-                : await _db.ApplicationUsers.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.RestaurantId == restaurantId.Value, ct);
+            return await SignInAsync(account, password, ct);
+        }
+
+        // Checks the password for an account already loaded by FindAccountAsync, and issues the cookie.
+        // A null user (unknown email) does the same hashing work, then returns null.
+        public async Task<ApplicationUser> SignInAsync(ApplicationUser user, string password, CancellationToken ct = default)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(password);
 
             if (user is null)
             {

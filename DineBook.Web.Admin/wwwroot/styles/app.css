@@ -132,11 +132,11 @@ table.dataTable thead .sorting_desc:after {
 }
 
 .dataTables_wrapper .dataTable td.sorting_asc, .dataTables_wrapper .dataTable th.sorting_asc {
-    color: #03759B !important;
+    color: #CF3F1D !important;
 }
 
 .dataTables_wrapper .dataTable td.sorting_desc, .dataTables_wrapper .dataTable th.sorting_desc {
-    color: #03759B !important;
+    color: #CF3F1D !important;
 }
 
 .modal-fullscreen {
@@ -411,12 +411,12 @@ table.dataTable thead .sorting_desc:after {
 }
 
 .wizard.wizard-4 .wizard-nav .wizard-steps .wizard-step[data-wizard-state=current] .wizard-wrapper .wizard-label .wizard-title {
-    color: #03759B !important;
+    color: #CF3F1D !important;
 }
 
 .wizard.wizard-4 .wizard-nav .wizard-steps .wizard-step[data-wizard-state=current] .wizard-wrapper .wizard-number {
     color: #ffffff;
-    background-color: #03759B !important;
+    background-color: #CF3F1D !important;
 }
 
 /* custom styling */
@@ -424,13 +424,13 @@ table.dataTable thead .sorting_desc:after {
     width: 42%;
 }
 div#kt_aside_menu_wrapper {
-    border-top: 1px solid #01678D;
+    border-top: 1px solid #A83014;
 }
 .aside-enabled.subheader-fixed .subheader {
-    border-left: 1px solid #01678D;
+    border-left: 1px solid #A83014;
 }
 .custom-card-box {
-    background-color: #03759B;
+    background-color: #CF3F1D;
 }
 .symbol.symbol-success .symbol-label {
     background-color: #015A82;
@@ -541,11 +541,11 @@ div#kt_aside_menu_wrapper {
 }
 
 .radio > input:checked ~ span {
-    background-color: #01678D;
+    background-color: #A83014;
 }
 
 .custom-BTN-bg {
-    background-color: #014C6C;
+    background-color: #8F2812;
     color: #ffffff;
 }
 
@@ -559,7 +559,7 @@ div#kt_aside_menu_wrapper {
 }
 
 .navi .navi-item .navi-link:hover .navi-text {
-    color: #014C6C !important
+    color: #8F2812 !important
 }
 
 .btn.btn-light-success i {
@@ -567,11 +567,11 @@ div#kt_aside_menu_wrapper {
 }
 
 .text-hover-success:hover, a.text-hover-success:hover {
-    color: #014C6C !important
+    color: #8F2812 !important
 }
 
 .btn.btn-light-success {
-    color: #03759B;
+    color: #CF3F1D;
     background-color: #03698B;
 }
 
@@ -592,17 +592,17 @@ a.text-white:focus, a.text-white:hover {
 }
 
 .cust-add-btn {
-    color: #03759B;
-    background-color: #03759B1A;
+    color: #CF3F1D;
+    background-color: #CF3F1D1A;
 }
 
 .cust-add-btn i{
-    color: #03759B;
+    color: #CF3F1D;
 }
 
 .cust-add-btn:hover,
 .cust-add-btn:hover i {
-    background-color: #03759B;
+    background-color: #CF3F1D;
     color: #fff;
 }
 table#ProjectTable td span.fa-arrow-right {

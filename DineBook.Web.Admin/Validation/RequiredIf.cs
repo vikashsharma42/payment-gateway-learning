@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Shared.Validation
+namespace DineBook.Web.Validation;
 {
     public sealed class RequiredIfAttribute : ValidationAttribute, IClientModelValidator
     {

@@ -13,7 +13,7 @@ Read this before you build or change any page. It covers every layer, from the b
 | `DineBook.Email` | `IEmailSender` (Brevo and disabled implementations), `IEmailService`, and the Razor email views under `Views/Emails/<Name>/`. |
 | `DineBook.Pdf` | Bill PDFs (`BillPdfService`, `BillDocument`, fonts, the logo provider). |
 | `DineBook.Payments` | The payment gateway (Cashfree) and its configuration. |
-| `DineBook.Web` | Razor Pages, page models, the shell layout, scripts, styles, and the web infrastructure (`Infrastructure/`: filters, middleware, background services). |
+| `DineBook.Web.Admin` | Razor Pages, page models, the shell layout, scripts, styles, and the web infrastructure (`Infrastructure/`: filters, middleware, background services). |
 
 ## 1. Request path (server side)
 
@@ -115,7 +115,7 @@ Read this before you build or change any page. It covers every layer, from the b
 
 ## 9. Background work and infrastructure
 
-- Hosted services in `DineBook.Web/Infrastructure/`: `ReservationHoldExpiryService`, `RefundRetryService`, `SecurityLogCleanupService`. Each runs on a timer and must not throw out of its loop.
+- Hosted services in `DineBook.Web.Admin/Infrastructure/`: `ReservationHoldExpiryService`, `RefundRetryService`, `SecurityLogCleanupService`. Each runs on a timer and must not throw out of its loop.
 - Payments: `DineBook.Payments` (Cashfree) is called through `IPaymentService`. Secrets are protected with `PaymentSecretProtector`.
 - Security: the antiforgery cookie is `DineBook.Antiforgery`, the header is `RequestVerificationToken`, and cookies are strict. Threat checks are in `ThreatDetector`.
 - Errors: `GlobalExceptionHandler` logs unexpected errors; `AdminAlerter` sends alerts to administrators.

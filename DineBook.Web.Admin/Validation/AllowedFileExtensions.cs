@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
 
-namespace DineBook.Web.Shared.Validation
+namespace DineBook.Web.Validation;
 {
     public sealed class AllowedFileExtensionsAttribute : ValidationAttribute, IClientModelValidator
     {

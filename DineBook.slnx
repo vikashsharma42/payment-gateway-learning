@@ -6,7 +6,6 @@
   <Project Path="DineBook.Infrastructure/DineBook.Infrastructure.csproj" />
   <Project Path="DineBook.Payments/DineBook.Payments.csproj" />
   <Project Path="DineBook.Pdf/DineBook.Pdf.csproj" />
-  <Project Path="DineBook.Web.Shared/DineBook.Web.Shared.csproj" />
   <Project Path="DineBook.Customer/DineBook.Customer.csproj" />
-  <Project Path="DineBook.Web/DineBook.Web.csproj" />
+  <Project Path="DineBook.Web.Admin/DineBook.Web.Admin.csproj" />
 </Solution>
