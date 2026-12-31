@@ -167,3 +167,5 @@ Task 149: DineBook.Web.Admin: 39 SVG icon calls replaced with Font Awesome icons
 Task 150: DineBook.Web.Admin: Helpers/Icons.cs deleted (confirmed); server toast moved to its own ready block in the layout. Built: No (SDK not installed here; NuGet blocked). Verified by grep and reading only.
 Task 151: Toasts use Metronic's toastr (plugins.bundle.js and plugins.bundle.css); custom lib/toastr references removed from admin and customer layouts. Custom files not yet deleted. Built: No (SDK not installed here; NuGet blocked). Verified by grep and reading only.
 Task 152: DineBook.Web.Admin: six chart containers (Dashboard, Admin Dashboard, Reports, Payments, Orders) changed from bare h-300px attribute to class="h-300px" so amCharts has height. Built: No (SDK not installed here; NuGet blocked). Verified by grep and reading only.
+Task 153: docs/security.md: Data Protection key path documented per environment (DataProtection__KeysPath); production path not confirmed. Built: No (documentation only). 
+Task 154: appsettings.json (Admin and Customer): DataProtection:KeysPath added as empty value; production path set per server. Built: No (JSON only). 

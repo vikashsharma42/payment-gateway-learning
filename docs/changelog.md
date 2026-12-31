@@ -2,6 +2,22 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## DataProtection:KeysPath added to appsettings (2026-12-31)
+
+- **Built:** No (SDK not installed here; NuGet blocked). JSON parsed with Python; not run. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/appsettings.json` and `DineBook.Customer/appsettings.json`: added `"DataProtection": { "KeysPath": "" }`. Empty means not set, as before (`Startup.cs` checks `IsNullOrWhiteSpace`).
+- **Open:**
+  - The production folder is not in the repo. Set it in `appsettings.Production.json` on the server, or as `DataProtection__KeysPath`, and restrict that folder to the app's account.
+
+## Data Protection key path documented (2026-12-31)
+
+- **Built:** No (SDK not installed here; NuGet blocked). Documentation only. **Tested:** No.
+- **Changed:**
+  - `docs/security.md`: the `DataProtection:KeysPath` note now says to set it per environment (for example `DataProtection__KeysPath` on each server), to restrict the folder to the app's account, and that the production path is not recorded in the repo.
+- **Open:**
+  - The production `DataProtection:KeysPath` value is not set in the repo and has not been confirmed on the servers.
+
 ## Admin charts render: chart containers use the height class (2026-12-31)
 
 - **Built:** No. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by grep and reading only. **Tested:** No.
