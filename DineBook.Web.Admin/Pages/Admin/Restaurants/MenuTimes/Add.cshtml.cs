@@ -1,11 +1,8 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
-using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,39 +15,53 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
         private readonly IReservationService _reservations = reservations;
         private readonly IRestaurantAdminService _admin = admin;
 
-        public long RestaurantId { get; private set; }
+        [BindProperty]
+        public InputModal Input { get; set; }
+        public class InputModal
+        {
+            public long RestaurantId { get; set; }
 
-        public long LocationId { get; private set; }
+            public long LocationId { get; set; }
 
-        public string LocationName { get; private set; } = string.Empty;
+            public SelectList DishOptions { get; set; }
 
-        public IReadOnlyList<SelectListItem> DishOptions { get; private set; } = [];
+            public SelectList DayOptions { get; set; }
+        }
 
-        public IReadOnlyList<SelectListItem> DayOptions { get; private set; } = [];
+
+        public string LocationName { get; private set; }
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
-            RestaurantId = id;
-            LocationId = locationId;
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            var location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
 
-            Restaurant restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            Location location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
             if (location is null)
                 return NotFound();
-
             LocationName = location.Name;
 
-            IReadOnlyList<MenuItem> items = await _admin.GetMenuAsync(id, locationId, ct);
-            DishOptions = items.Select(i => new SelectListItem(i.Name, i.Id.ToString(CultureInfo.InvariantCulture))).ToList();
-            DayOptions = Enum.GetValues<DayOfWeek>()
-                .Select(d => new SelectListItem(d.ToString(), ((int)d).ToString(CultureInfo.InvariantCulture)))
-                .ToList();
+            var items = await _admin.GetMenuAsync(id, locationId, ct);
+
+
+            Input = new InputModal
+            {
+                RestaurantId = id,
+                LocationId = locationId,
+                DishOptions = new SelectList(items, "Id", "Name"),
+                DayOptions = new SelectList(
+                     Enum.GetValues<DayOfWeek>()
+                     .Select(d => new
+                     {
+                         Value = (int)d,
+                         Text = d.ToString()
+                     }), "Value", "Text")
+            };
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long menuItemId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
         {
-            await _admin.AddAvailabilityWindowAsync(id, locationId, menuItemId, day, startTime, endTime, ct);
+            await _admin.AddAvailabilityWindowAsync(Input.RestaurantId, Input.LocationId, menuItemId, day, startTime, endTime, ct);
             return Ok();
         }
     }
