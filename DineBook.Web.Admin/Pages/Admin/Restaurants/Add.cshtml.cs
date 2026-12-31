@@ -5,6 +5,8 @@ using DineBook.Domain.ValueObjects;
 using DineBook.Web.Infrastructure;
 using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -34,10 +36,21 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 return Page();
 
             // Stored with the dial code, for example +919876543210
-            var phone = Input.Phone;
-            var locationPhone = Input.LocationPhone;
+            string phone = Input.Phone;
+            string locationPhone = Input.LocationPhone;
             if (!ModelState.IsValid)
                 return Page();
+
+            // Rows with no label are blank rows left in the repeater; they are skipped.
+            List<NewTableRequest> tables = Input.Tables
+                .Where(row => !string.IsNullOrWhiteSpace(row.Label))
+                .Select(row => new NewTableRequest(row.Label.Trim(), row.Seats, row.IsPrivate))
+                .ToList();
+            if (tables.Count == 0)
+            {
+                ModelState.AddModelError("Input.Tables", "Add at least one table.");
+                return Page();
+            }
 
             try
             {
@@ -51,7 +64,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                     Description: Input.Description,
                     LocationPhone: locationPhone,
                     IsOpen: Input.IsOpen,
-                    Tables: Helpers.BookingPolicyText.ParseTables(Input.TablesText),
+                    Tables: tables,
                     Cuisines: Input.Cuisines,
                     Amenities: Input.Amenities,
                     PaymentAccount: new PaymentAccountRequest(Environment: null,

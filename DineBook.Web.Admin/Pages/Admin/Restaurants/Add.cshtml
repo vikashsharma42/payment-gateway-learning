@@ -2,7 +2,8 @@
 @model AddModel
 @using System.Linq
 @{
-    // Add a restaurant on the Metronic admin layout. A five-step form; nothing is saved until the last step (wizard script inline).
+    // Add a restaurant on the Metronic admin layout, with the same wizard-4 steps and repeater as the Phoenix forms.
+    // Nothing is saved until the last step. The Tables step uses a repeater; rows are filled by the page script.
     ViewData["Title"] = "Admin · Add restaurant";
     var settingsFields = new DineBook.Web.Models.LocationSettingsFields("Input.Settings", Model.Input.Settings);
     var cuisineGroup = new DineBook.Web.Models.CheckGroup("Cuisines", "Input.Cuisines",
@@ -25,258 +26,497 @@
     </div>
 </div>
 
-<div class="card card-custom">
-    <div class="card-body">
-        <div class="mb-6" aria-label="Steps">
-            <span class="label label-lg label-inline label-primary mr-2 mb-2" data-step-indicator="1" aria-current="step">1 · Restaurant</span>
-            <span class="label label-lg label-inline label-light-dark mr-2 mb-2" data-step-indicator="2">2 · First location</span>
-            <span class="label label-lg label-inline label-light-dark mr-2 mb-2" data-step-indicator="3">3 · Booking settings</span>
-            <span class="label label-lg label-inline label-light-dark mr-2 mb-2" data-step-indicator="4">4 · Tables</span>
-            <span class="label label-lg label-inline label-light-dark mr-2 mb-2" data-step-indicator="5">5 · Review and save</span>
-        </div>
+<div class="content d-flex flex-column" id="kt_content">
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            <div class="card card-custom card-transparent">
+                <div class="card-body p-0">
+                    <div class="wizard wizard-4" id="AddRestaurantWizard" data-wizard-state="step-first" data-wizard-clickable="true">
+                        <div class="wizard-nav">
+                            <div class="wizard-steps">
+                                <div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
+                                    <div class="wizard-wrapper px-4">
+                                        <div class="wizard-number">1</div>
+                                        <div class="wizard-label"><div class="wizard-title"><div>Restaurant</div></div></div>
+                                    </div>
+                                </div>
+                                <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                                    <div class="wizard-wrapper px-4">
+                                        <div class="wizard-number">2</div>
+                                        <div class="wizard-label"><div class="wizard-title"><div>First</div><div>location</div></div></div>
+                                    </div>
+                                </div>
+                                <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                                    <div class="wizard-wrapper px-4">
+                                        <div class="wizard-number">3</div>
+                                        <div class="wizard-label"><div class="wizard-title"><div>Booking</div><div>settings</div></div></div>
+                                    </div>
+                                </div>
+                                <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                                    <div class="wizard-wrapper px-4">
+                                        <div class="wizard-number">4</div>
+                                        <div class="wizard-label"><div class="wizard-title"><div>Tables</div></div></div>
+                                    </div>
+                                </div>
+                                <div class="wizard-step" data-wizard-type="step" data-wizard-state="pending">
+                                    <div class="wizard-wrapper px-4">
+                                        <div class="wizard-number">5</div>
+                                        <div class="wizard-label"><div class="wizard-title"><div>Review</div><div>and save</div></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-        <form method="post" data-wizard>
-            <div asp-validation-summary="ModelOnly" class="alert alert-custom alert-light-danger mb-6" role="alert"></div>
+                        <div class="card card-custom card-shadowless rounded-top-0">
+                            <div class="card-body">
+                                <form method="post" id="AddRestaurantForm">
+                                    <div asp-validation-summary="ModelOnly" class="alert alert-custom alert-light-danger mb-6" role="alert"></div>
 
-            <section data-wizard-step="1" aria-labelledby="wz-h1">
-                <h2 id="wz-h1" class="h4 font-weight-bolder mb-1">Restaurant</h2>
-                <p class="text-muted mb-5">The name guests see, and the hours the restaurant is open.</p>
+                                    <div class="my-5 step" data-wizard-type="step-content" data-wizard-state="current">
+                                        <div class="row">
+                                            <div class="form-group col-lg-12 mb-6 mt-5">
+                                                <h6 class="text-dark-75 font-weight-bolder">Restaurant</h6>
+                                                <p class="text-muted mb-0">The name guests see, and the hours the restaurant is open.</p>
+                                            </div>
+                                        </div>
 
-                <div class="row">
-                    <div class="form-group col-md-8">
-                        <label asp-for="Input.Name">Restaurant Name</label>
-                        <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" required />
-                        <span asp-validation-for="Input.Name" class="text-danger small"></span>
-                    </div>
-                    <div class="form-group col-md-4">
-                        <label asp-for="Input.TaxType">Tax Type</label>
-                        <select asp-for="Input.TaxType" class="form-control" required>
-                            <option value="">Select tax type</option>
-                            <option value="GST">GST</option>
-                            <option value="VAT">VAT</option>
-                        </select>
-                        <span asp-validation-for="Input.TaxType" class="text-danger small"></span>
-                    </div>
-                </div>
+                                        <div class="row">
+                                            <div class="form-group col-md-8">
+                                                <label asp-for="Input.Name">Restaurant Name</label>
+                                                <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" required />
+                                                <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                                            </div>
+                                            <div class="form-group col-md-4">
+                                                <label asp-for="Input.TaxType">Tax Type</label>
+                                                <select asp-for="Input.TaxType" class="form-control" required>
+                                                    <option value="">Select tax type</option>
+                                                    <option value="GST">GST</option>
+                                                    <option value="VAT">VAT</option>
+                                                </select>
+                                                <span asp-validation-for="Input.TaxType" class="text-danger small"></span>
+                                            </div>
+                                        </div>
 
-                <div class="custom-control custom-switch mb-5">
-                    <input asp-for="Input.IsOpen" class="custom-control-input" />
-                    <label asp-for="Input.IsOpen" class="custom-control-label">Is Open</label>
-                    <div class="form-text text-muted">Closed restaurants do not accept bookings or sign-ups. You can reopen them later.</div>
-                </div>
+                                        <div class="custom-control custom-switch mb-5">
+                                            <input asp-for="Input.IsOpen" class="custom-control-input" />
+                                            <label asp-for="Input.IsOpen" class="custom-control-label">Is Open</label>
+                                            <div class="form-text text-muted">Closed restaurants do not accept bookings or sign-ups. You can reopen them later.</div>
+                                        </div>
 
-                <div class="row">
-                    <div class="form-group col-md-4">
-                        <label asp-for="Input.OwnerName">Owner Name</label>
-                        <input asp-for="Input.OwnerName" class="form-control" maxlength="150" placeholder="e.g. Priya Sharma" required />
-                        <span asp-validation-for="Input.OwnerName" class="text-danger small"></span>
-                    </div>
-                    <div class="form-group col-md-4">
-                        <label asp-for="Input.Phone">Phone</label>
-                        <div class="input-group">
-                            <input id="Input_Phone" asp-for="Input.Phone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" required />
-                            <span asp-validation-for="Input.Phone" class="text-danger small w-100 mt-1"></span>
+                                        <div class="row">
+                                            <div class="form-group col-md-4">
+                                                <label asp-for="Input.OwnerName">Owner Name</label>
+                                                <input asp-for="Input.OwnerName" class="form-control" maxlength="150" placeholder="e.g. Priya Sharma" required />
+                                                <span asp-validation-for="Input.OwnerName" class="text-danger small"></span>
+                                            </div>
+                                            <div class="form-group col-md-4">
+                                                <label asp-for="Input.Phone">Phone</label>
+                                                <input id="Input_Phone" asp-for="Input.Phone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" required />
+                                                <span asp-validation-for="Input.Phone" class="text-danger small"></span>
+                                            </div>
+                                            <div class="form-group col-md-4">
+                                                <label asp-for="Input.Email">Email</label>
+                                                <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" placeholder="owner@restaurant.com" required />
+                                                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label asp-for="Input.Description">Description</label>
+                                            <textarea asp-for="Input.Description" class="form-control" rows="2" maxlength="500" placeholder="Tell guests about your restaurant..." required></textarea>
+                                            <span class="form-text text-muted"><span data-count-for="Input.Description">0</span> / 500 characters</span>
+                                            <span asp-validation-for="Input.Description" class="text-danger small"></span>
+                                        </div>
+
+                                        <div id="wz-cuisines" class="mb-3"><partial name="Components/_CheckGroup" model="cuisineGroup" /></div>
+                                        <p class="small mb-5">Selected cuisines: <span data-summary="Input.Cuisines">none yet</span></p>
+                                        <div id="wz-amenities" class="mb-3"><partial name="Components/_CheckGroup" model="amenityGroup" /></div>
+                                        <p class="small mb-5">Selected amenities: <span data-summary="Input.Amenities">none yet</span></p>
+
+                                        <fieldset class="mb-5">
+                                            <legend class="font-size-lg font-weight-bold mb-1">Cashfree payment account</legend>
+                                            <p class="form-text text-muted mb-3">This restaurant's own Cashfree keys. Enter both: sandbox is for testing, production takes real money. Payments use the production keys from the moment the restaurant is saved. Secret keys are encrypted and never shown again.</p>
+                                            <div class="row">
+                                                <div class="form-group col-sm-6">
+                                                    <label for="Input_CashfreeSandboxAppId">Sandbox app ID <span class="text-danger">*</span></label>
+                                                    <input id="Input_CashfreeSandboxAppId" name="Input.CashfreeSandboxAppId" class="form-control" value="@Model.Input.CashfreeSandboxAppId" maxlength="100" required data-cashfree="sandbox" />
+                                                    <span asp-validation-for="Input.CashfreeSandboxAppId" class="text-danger small"></span>
+                                                </div>
+                                                <div class="form-group col-sm-6">
+                                                    <label for="Input_CashfreeSandboxSecretKey">Sandbox secret key <span class="text-danger">*</span></label>
+                                                    <input id="Input_CashfreeSandboxSecretKey" name="Input.CashfreeSandboxSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" required data-cashfree="sandbox" />
+                                                    <span asp-validation-for="Input.CashfreeSandboxSecretKey" class="text-danger small"></span>
+                                                </div>
+                                                <div class="form-group col-sm-6">
+                                                    <label for="Input_CashfreeProductionAppId">Production app ID <span class="text-danger">*</span></label>
+                                                    <input id="Input_CashfreeProductionAppId" name="Input.CashfreeProductionAppId" class="form-control" value="@Model.Input.CashfreeProductionAppId" maxlength="100" required data-cashfree="production" />
+                                                    <span asp-validation-for="Input.CashfreeProductionAppId" class="text-danger small"></span>
+                                                </div>
+                                                <div class="form-group col-sm-6">
+                                                    <label for="Input_CashfreeProductionSecretKey">Production secret key <span class="text-danger">*</span></label>
+                                                    <input id="Input_CashfreeProductionSecretKey" name="Input.CashfreeProductionSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" required data-cashfree="production" />
+                                                    <span asp-validation-for="Input.CashfreeProductionSecretKey" class="text-danger small"></span>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+
+                                        <div class="row">
+                                            <div class="form-group col-sm-6">
+                                                <label asp-for="Input.OpensAt"></label>
+                                                <input asp-for="Input.OpensAt" type="time" class="form-control" required />
+                                                <span asp-validation-for="Input.OpensAt" class="text-danger small"></span>
+                                            </div>
+                                            <div class="form-group col-sm-6">
+                                                <label asp-for="Input.ClosesAt"></label>
+                                                <input asp-for="Input.ClosesAt" type="time" class="form-control" required />
+                                                <span asp-validation-for="Input.ClosesAt" class="text-danger small"></span>
+                                            </div>
+                                            <div class="form-group col-sm-6">
+                                                <label asp-for="Input.TaxPercent"></label>
+                                                <input asp-for="Input.TaxPercent" type="number" step="0.01" min="0" max="28" class="form-control" required />
+                                                <span class="form-text text-muted">Added to each food order. The tax type is set by DineBook.</span>
+                                                <span asp-validation-for="Input.TaxPercent" class="text-danger small"></span>
+                                            </div>
+                                            <div class="form-group col-sm-6">
+                                                <label asp-for="Input.SystemAccessFee"></label>
+                                                <input asp-for="Input.SystemAccessFee" type="number" step="0.01" min="0" max="500" class="form-control" required />
+                                                <span class="form-text text-muted">Added once to each food order, after the tax.</span>
+                                                <span asp-validation-for="Input.SystemAccessFee" class="text-danger small"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="my-5 step" data-wizard-type="step-content" hidden>
+                                        <div class="row">
+                                            <div class="form-group col-lg-12 mb-6 mt-5">
+                                                <h6 class="text-dark-75 font-weight-bolder">First location</h6>
+                                                <p class="text-muted mb-0">Where the restaurant is, and how guests and the bill reach it.</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label asp-for="Input.LocationName">Location name</label>
+                                            <input asp-for="Input.LocationName" class="form-control" placeholder="Main, Connaught Place, ..." required />
+                                            <span asp-validation-for="Input.LocationName" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label asp-for="Input.LocationPhone"></label>
+                                            <input id="Input_LocationPhone" asp-for="Input.LocationPhone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" required />
+                                            <span asp-validation-for="Input.LocationPhone" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label asp-for="Input.LocationEmail"></label>
+                                            <input asp-for="Input.LocationEmail" type="email" class="form-control" placeholder="main@restaurant.example.com" required />
+                                            <span asp-validation-for="Input.LocationEmail" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label asp-for="Input.Street"></label>
+                                            <input asp-for="Input.Street" class="form-control" required />
+                                            <span asp-validation-for="Input.Street" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="form-group col-sm-6">
+                                                <label asp-for="Input.State" for="Input_State"></label>
+                                                <select id="Input_State" name="Input.State" class="form-control" required data-address-state data-selected="@Model.Input.State">
+                                                    <option value="">Select a state</option>
+                                                    @if (!string.IsNullOrEmpty(Model.Input.State))
+                                                    {
+                                                        <option value="@Model.Input.State" selected>@Model.Input.State</option>
+                                                    }
+                                                </select>
+                                                <span asp-validation-for="Input.State" class="text-danger small"></span>
+                                            </div>
+                                            <div class="form-group col-sm-6">
+                                                <label asp-for="Input.City" for="Input_City"></label>
+                                                <select id="Input_City" name="Input.City" class="form-control" required data-address-city data-selected="@Model.Input.City">
+                                                    <option value="">Select a state first</option>
+                                                    @if (!string.IsNullOrEmpty(Model.Input.City))
+                                                    {
+                                                        <option value="@Model.Input.City" selected>@Model.Input.City</option>
+                                                    }
+                                                </select>
+                                                <span class="form-text text-muted" data-address-status aria-live="polite"></span>
+                                                <span asp-validation-for="Input.City" class="text-danger small"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="form-group col-sm-6">
+                                                <label asp-for="Input.Country"></label>
+                                                <input asp-for="Input.Country" class="form-control" required />
+                                                <span asp-validation-for="Input.Country" class="text-danger small"></span>
+                                            </div>
+                                            <div class="form-group col-sm-6">
+                                                <label asp-for="Input.ZipCode">Zip / postal code</label>
+                                                <input asp-for="Input.ZipCode" class="form-control" maxlength="20" required />
+                                                <span asp-validation-for="Input.ZipCode" class="text-danger small"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="my-5 step" data-wizard-type="step-content" hidden>
+                                        <div class="row">
+                                            <div class="form-group col-lg-12 mb-6 mt-5">
+                                                <h6 class="text-dark-75 font-weight-bolder">Booking settings</h6>
+                                                <p class="text-muted mb-0">Every location needs these before it takes bookings. The manager can change them later on the Tables page.</p>
+                                            </div>
+                                        </div>
+                                        <partial name="Components/_LocationSettingsFields" model="settingsFields" />
+                                    </div>
+
+                                    <div class="my-5 step" data-wizard-type="step-content" hidden>
+                                        <div class="row">
+                                            <div class="form-group col-lg-12 mb-6 mt-5">
+                                                <h6 class="text-dark-75 font-weight-bolder">Tables</h6>
+                                                <p class="text-muted mb-0">The tables guests book at this location. Each table needs a label and a seat count. Tables are checked against the booking settings.</p>
+                                            </div>
+                                        </div>
+
+                                        <div id="TablesRepeater" data-tables="@System.Text.Json.JsonSerializer.Serialize(Model.Input.Tables)">
+                                            <div class="row font-weight-bold mb-2 d-none d-md-flex">
+                                                <div class="col-md-4">Table label</div>
+                                                <div class="col-md-3">Seats</div>
+                                                <div class="col-md-3">Private dining</div>
+                                                <div class="col-md-2"></div>
+                                            </div>
+                                            <div data-repeater-list="Input.Tables">
+                                                <div data-repeater-item class="form-group row align-items-center">
+                                                    <div class="col-md-4 mb-2 mb-md-0">
+                                                        <input type="text" name="Label" class="form-control" maxlength="20" placeholder="e.g. T1" aria-label="Table label" />
+                                                    </div>
+                                                    <div class="col-md-3 mb-2 mb-md-0">
+                                                        <input type="number" name="Seats" class="form-control" min="1" max="50" value="2" aria-label="Seats" />
+                                                    </div>
+                                                    <div class="col-md-3 mb-2 mb-md-0">
+                                                        <label class="custom-control custom-checkbox mb-0">
+                                                            <input type="checkbox" name="IsPrivate" value="true" class="custom-control-input" />
+                                                            <span class="custom-control-label">Private</span>
+                                                        </label>
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder">Remove</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <a href="javascript:void(0);" data-repeater-create class="btn btn-sm btn-light-success font-weight-bolder">Add table</a>
+                                            <span class="form-text text-muted mt-2">Label letters and numbers as the guests see them, for example T1 or PR1. Tick Private for a private dining room.</span>
+                                            <span asp-validation-for="Input.Tables" class="text-danger small d-block"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="my-5 step" data-wizard-type="step-content" hidden>
+                                        <div class="row">
+                                            <div class="form-group col-lg-12 mb-6 mt-5">
+                                                <h6 class="text-dark-75 font-weight-bolder">Review and save</h6>
+                                                <p class="text-muted mb-0">Review the details. Saving creates the restaurant and its first location together.</p>
+                                            </div>
+                                        </div>
+                                        <div id="AddRestaurantReview"></div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between border-top pt-10 mt-10">
+                                        <div class="mr-2">
+                                            <button type="button" class="btn btn-light font-weight-bolder" data-wizard-type="action-prev"><span class="fas fa-arrow-left mr-1"></span>Previous</button>
+                                        </div>
+                                        <div>
+                                            <a asp-page="/Admin/Restaurants/Index" class="btn btn-light font-weight-bolder mr-2">Cancel</a>
+                                            <button type="submit" class="btn btn-success font-weight-bolder" data-wizard-type="action-submit">Save Restaurant and Location <span class="fas fa-check mx-1"></span></button>
+                                            <button type="button" class="btn btn-success font-weight-bolder" data-wizard-type="action-next">Next <span class="fas fa-arrow-right mx-1"></span></button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                     </div>
-                    <div class="form-group col-md-4">
-                        <label asp-for="Input.Email">Email</label>
-                        <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" placeholder="owner@restaurant.com" required />
-                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="Input.Description">Description</label>
-                    <textarea asp-for="Input.Description" class="form-control" rows="2" maxlength="500" placeholder="Tell guests about your restaurant..." required></textarea>
-                    <span class="form-text text-muted"><span data-count-for="Input.Description">0</span> / 500 characters</span>
-                    <span asp-validation-for="Input.Description" class="text-danger small"></span>
-                </div>
-
-                <div id="wz-cuisines" class="mb-3"><partial name="Components/_CheckGroup" model="cuisineGroup" /></div>
-                <p class="small mb-5">Selected cuisines: <span data-summary="Input.Cuisines">none yet</span></p>
-                <div id="wz-amenities" class="mb-3"><partial name="Components/_CheckGroup" model="amenityGroup" /></div>
-                <p class="small mb-5">Selected amenities: <span data-summary="Input.Amenities">none yet</span></p>
-
-                <fieldset class="mb-5">
-                    <legend class="font-size-lg font-weight-bold mb-1">Cashfree payment account</legend>
-                    <p class="form-text text-muted mb-3">This restaurant's own Cashfree keys. Enter both: sandbox is for testing, production takes real money. Payments use the production keys from the moment the restaurant is saved. Secret keys are encrypted and never shown again.</p>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label for="Input_CashfreeSandboxAppId">Sandbox app ID <span class="text-danger">*</span></label>
-                            <input id="Input_CashfreeSandboxAppId" name="Input.CashfreeSandboxAppId" class="form-control" value="@Model.Input.CashfreeSandboxAppId" maxlength="100" required data-cashfree="sandbox" />
-                            <span asp-validation-for="Input.CashfreeSandboxAppId" class="text-danger small"></span>
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="Input_CashfreeSandboxSecretKey">Sandbox secret key <span class="text-danger">*</span></label>
-                            <input id="Input_CashfreeSandboxSecretKey" name="Input.CashfreeSandboxSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" required data-cashfree="sandbox" />
-                            <span asp-validation-for="Input.CashfreeSandboxSecretKey" class="text-danger small"></span>
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="Input_CashfreeProductionAppId">Production app ID <span class="text-danger">*</span></label>
-                            <input id="Input_CashfreeProductionAppId" name="Input.CashfreeProductionAppId" class="form-control" value="@Model.Input.CashfreeProductionAppId" maxlength="100" required data-cashfree="production" />
-                            <span asp-validation-for="Input.CashfreeProductionAppId" class="text-danger small"></span>
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="Input_CashfreeProductionSecretKey">Production secret key <span class="text-danger">*</span></label>
-                            <input id="Input_CashfreeProductionSecretKey" name="Input.CashfreeProductionSecretKey" type="password" autocomplete="new-password" class="form-control" maxlength="200" required data-cashfree="production" />
-                            <span asp-validation-for="Input.CashfreeProductionSecretKey" class="text-danger small"></span>
-                        </div>
-                    </div>
-                </fieldset>
-
-                <div class="row">
-                    <div class="form-group col-sm-6">
-                        <label asp-for="Input.OpensAt"></label>
-                        <input asp-for="Input.OpensAt" type="time" class="form-control" required />
-                        <span asp-validation-for="Input.OpensAt" class="text-danger small"></span>
-                    </div>
-                    <div class="form-group col-sm-6">
-                        <label asp-for="Input.ClosesAt"></label>
-                        <input asp-for="Input.ClosesAt" type="time" class="form-control" required />
-                        <span asp-validation-for="Input.ClosesAt" class="text-danger small"></span>
-                    </div>
-                    <div class="form-group col-sm-6">
-                        <label asp-for="Input.TaxPercent"></label>
-                        <input asp-for="Input.TaxPercent" type="number" step="0.01" min="0" max="28" class="form-control" required />
-                        <span class="form-text text-muted">Added to each food order. The tax type is set by DineBook.</span>
-                        <span asp-validation-for="Input.TaxPercent" class="text-danger small"></span>
-                    </div>
-                    <div class="form-group col-sm-6">
-                        <label asp-for="Input.SystemAccessFee"></label>
-                        <input asp-for="Input.SystemAccessFee" type="number" step="0.01" min="0" max="500" class="form-control" required />
-                        <span class="form-text text-muted">Added once to each food order, after the tax.</span>
-                        <span asp-validation-for="Input.SystemAccessFee" class="text-danger small"></span>
-                    </div>
-                </div>
-            </section>
-
-            <section data-wizard-step="2" aria-labelledby="wz-h2" hidden>
-                <h2 id="wz-h2" class="h4 font-weight-bolder mb-1">First location</h2>
-                <p class="text-muted mb-5">Where the restaurant is, and how guests and the bill reach it.</p>
-
-                <div class="form-group">
-                    <label asp-for="Input.LocationName">Location name</label>
-                    <input asp-for="Input.LocationName" class="form-control" placeholder="Main, Connaught Place, ..." required />
-                    <span asp-validation-for="Input.LocationName" class="text-danger small"></span>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="Input.LocationPhone"></label>
-                    <div class="input-group">
-                        <input id="Input_LocationPhone" asp-for="Input.LocationPhone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" required />
-                            <span asp-validation-for="Input.LocationPhone" class="text-danger small w-100 mt-1"></span>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="Input.LocationEmail"></label>
-                    <input asp-for="Input.LocationEmail" type="email" class="form-control" placeholder="main@restaurant.example.com" required />
-                    <span asp-validation-for="Input.LocationEmail" class="text-danger small"></span>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="Input.Street"></label>
-                    <input asp-for="Input.Street" class="form-control" required />
-                    <span asp-validation-for="Input.Street" class="text-danger small"></span>
-                </div>
-
-                <div class="row">
-                    <div class="form-group col-sm-6">
-                        <label asp-for="Input.State" for="Input_State"></label>
-                        <select id="Input_State" name="Input.State" class="form-control" required data-address-state data-selected="@Model.Input.State">
-                            <option value="">Select a state</option>
-                            @if (!string.IsNullOrEmpty(Model.Input.State))
-                            {
-                                <option value="@Model.Input.State" selected>@Model.Input.State</option>
-                            }
-                        </select>
-                        <span asp-validation-for="Input.State" class="text-danger small"></span>
-                    </div>
-                    <div class="form-group col-sm-6">
-                        <label asp-for="Input.City" for="Input_City"></label>
-                        <select id="Input_City" name="Input.City" class="form-control" required data-address-city data-selected="@Model.Input.City">
-                            <option value="">Select a state first</option>
-                            @if (!string.IsNullOrEmpty(Model.Input.City))
-                            {
-                                <option value="@Model.Input.City" selected>@Model.Input.City</option>
-                            }
-                        </select>
-                        <span class="form-text text-muted" data-address-status aria-live="polite"></span>
-                        <span asp-validation-for="Input.City" class="text-danger small"></span>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="form-group col-sm-6">
-                        <label asp-for="Input.Country"></label>
-                        <input asp-for="Input.Country" class="form-control" required />
-                        <span asp-validation-for="Input.Country" class="text-danger small"></span>
-                    </div>
-                    <div class="form-group col-sm-6">
-                        <label asp-for="Input.ZipCode">Zip / postal code</label>
-                        <input asp-for="Input.ZipCode" class="form-control" maxlength="20" required />
-                        <span asp-validation-for="Input.ZipCode" class="text-danger small"></span>
-                    </div>
-                </div>
-            </section>
-
-            <section data-wizard-step="3" aria-labelledby="wz-h3" hidden>
-                <h2 id="wz-h3" class="h4 font-weight-bolder mb-1">Booking settings</h2>
-                <p class="text-muted mb-5">Every location needs these before it takes bookings. The manager can change them later on the Tables page.</p>
-                <partial name="Components/_LocationSettingsFields" model="settingsFields" />
-            </section>
-
-            <section data-wizard-step="4" aria-labelledby="wz-h4" hidden>
-                <h2 id="wz-h4" class="h4 font-weight-bolder mb-1">Tables</h2>
-                <p class="text-muted mb-5">The tables guests book at this location. Tables are checked against the booking settings.</p>
-
-                <div class="form-group mb-0">
-                    <label asp-for="Input.TablesText"></label>
-                    <textarea asp-for="Input.TablesText" class="form-control text-monospace" rows="5" maxlength="2000" required></textarea>
-                    <span class="form-text text-muted">One table per line: label, seats, and optionally "private" for a private dining room. Example: T1, 2 or PR1, 12, private.</span>
-                    <span asp-validation-for="Input.TablesText" class="text-danger small"></span>
-                </div>
-            </section>
-
-            <section data-wizard-step="5" aria-labelledby="wz-h5" hidden>
-                <h2 id="wz-h5" class="h4 font-weight-bolder mb-1">Review and save</h2>
-                <p class="text-muted mb-5">Review the details. Saving creates the restaurant and its first location together.</p>
-                <div data-review></div>
-            </section>
-
-            <div class="d-flex justify-content-between align-items-center border-top pt-5 mt-6">
-                <a asp-page="/Admin/Restaurants/Index" class="btn btn-light">Cancel</a>
-                <div>
-                    <button type="button" class="btn btn-light mr-2" data-wizard-back hidden>Back</button>
-                    <button type="button" class="btn btn-primary font-weight-bolder" data-wizard-next>Next</button>
-                    <button type="submit" class="btn btn-primary font-weight-bolder" data-wizard-save hidden>Save Restaurant and Location</button>
                 </div>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 
 <partial name="_AddressSelectScript" />
-<partial name="_WizardScript" />
 
 @section Scripts {
     <link rel="stylesheet" href="/external/intlTelInput/intlTelInput.css" asp-append-version="true" />
     <script src="/external/intlTelInput/intlTelInput-jquery.min.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // @@ts-nocheck: jQuery and intlTelInput are page globals from the layout and the plugin.
+        // jQuery, the Metronic repeater and KTWizard come from the layout's theme bundles. intlTelInput is loaded just above.
         $(function () {
-            // The phone input keeps the country and the number. On submit the full number (+ dial code) is posted, as the reference project does.
+            // The phone inputs keep the country and the number. On submit the full number (+ dial code) is posted.
             $('#Input_Phone, #Input_LocationPhone').intlTelInput({
                 initialCountry: 'in',
                 separateDialCode: true,
                 utilsScript: '/external/intlTelInput/utils.js'
             });
 
-            $('form').has('#Input_Phone, #Input_LocationPhone').on('submit', function () {
+            $('#AddRestaurantForm').on('submit', function () {
                 $('#Input_Phone, #Input_LocationPhone').each(function () {
                     $(this).val($(this).intlTelInput('getNumber'));
                 });
             });
+
+            // Tables repeater: one row per table. Rows start from the posted values, or the three defaults on a first visit.
+            var tables = $('#TablesRepeater');
+            tables.repeater({
+                initEmpty: true,
+                show: function () {
+                    $(this).slideDown();
+                },
+                hide: function (deleteElement) {
+                    if (window.confirm('Remove this table? It is not saved until you save the restaurant.')) {
+                        $(this).slideUp(deleteElement);
+                    }
+                }
+            });
+
+            var initial = [];
+            try { initial = JSON.parse(tables.attr('data-tables') || '[]'); } catch (e) { initial = []; }
+            initial.forEach(function (row) {
+                tables.find('[data-repeater-create]').first().trigger('click');
+                var item = tables.find('[data-repeater-item]').last();
+                item.find('input[type=text]').val(row.label);
+                item.find('input[type=number]').val(row.seats);
+                item.find('input[type=checkbox]').prop('checked', !!row.isPrivate);
+            });
+
+            // Wizard: each step is checked before Next. The review step copies the entered values. Save hands over to the form.
+            var form = document.getElementById('AddRestaurantForm');
+            var reviewBox = document.getElementById('AddRestaurantReview');
+            var steps = Array.prototype.slice.call(form.querySelectorAll('[data-wizard-type="step-content"]'));
+            var requiredGroups = ['Input.Cuisines'];
+
+            function checkGroups(step) {
+                requiredGroups.forEach(function (name) {
+                    var boxes = Array.prototype.slice.call(step.querySelectorAll('input[type=checkbox][name="' + name + '"]'));
+                    if (!boxes.length) { return; }
+                    var anyChecked = boxes.some(function (b) { return b.checked; });
+                    boxes[0].setCustomValidity(anyChecked ? '' : 'Choose at least one.');
+                });
+            }
+
+            function stepIsValid(step) {
+                if (!step) { return true; }
+                checkGroups(step);
+                var controls = Array.prototype.slice.call(step.querySelectorAll('input, select, textarea'));
+                for (var i = 0; i < controls.length; i++) {
+                    if (!controls[i].checkValidity()) {
+                        controls[i].reportValidity();
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            function labelFor(control) {
+                if (control.id) {
+                    var label = form.querySelector('label[for="' + control.id + '"]');
+                    if (label) { return label.textContent.trim(); }
+                }
+                return control.name;
+            }
+
+            function addRow(list, term, value) {
+                var dt = document.createElement('dt');
+                dt.className = 'col-sm-4';
+                dt.textContent = term;
+                var dd = document.createElement('dd');
+                dd.className = 'col-sm-8';
+                dd.textContent = value || '-';
+                list.appendChild(dt);
+                list.appendChild(dd);
+            }
+
+            // Text is set with textContent, never as HTML. Table rows are summarised as "label, seats".
+            function buildReview() {
+                reviewBox.textContent = '';
+                var list = document.createElement('dl');
+                list.className = 'row mb-0';
+                var seenGroups = {};
+                Array.prototype.slice.call(form.querySelectorAll('input, select, textarea')).forEach(function (control) {
+                    if (!control.name || control.type === 'hidden' || control.type === 'password') { return; }
+                    if (control.name.indexOf('__RequestVerificationToken') !== -1) { return; }
+                    if (control.name.indexOf('Input.Tables') === 0 || control.closest('#TablesRepeater')) { return; }
+                    if (control.type === 'checkbox') {
+                        if (seenGroups[control.name]) { return; }
+                        seenGroups[control.name] = true;
+                        var ticked = Array.prototype.slice.call(form.querySelectorAll('input[name="' + control.name + '"]'))
+                            .filter(function (b) { return b.checked; })
+                            .map(function (b) { return b.value; });
+                        var fieldset = control.closest('fieldset');
+                        var legend = fieldset ? fieldset.querySelector('legend') : null;
+                        addRow(list, legend ? legend.textContent.trim() : control.name, ticked.join(', '));
+                        return;
+                    }
+                    var value = control.tagName === 'SELECT'
+                        ? (control.options[control.selectedIndex] ? control.options[control.selectedIndex].text : '')
+                        : control.value;
+                    addRow(list, labelFor(control), value);
+                });
+                var tableRows = Array.prototype.slice.call(document.querySelectorAll('#TablesRepeater [data-repeater-item]'))
+                    .map(function (item) {
+                        var label = item.querySelector('input[type=text]').value.trim();
+                        var seats = item.querySelector('input[type=number]').value;
+                        var isPrivate = item.querySelector('input[type=checkbox]').checked;
+                        return label ? label + ', ' + seats + (isPrivate ? ' (private)' : '') : '';
+                    })
+                    .filter(function (text) { return text; });
+                addRow(list, 'Tables', tableRows.join('; '));
+                reviewBox.appendChild(list);
+            }
+
+            function updateSummary(name) {
+                var target = form.querySelector('[data-summary="' + name + '"]');
+                if (!target) { return; }
+                var ticked = Array.prototype.slice.call(form.querySelectorAll('input[name="' + name + '"]'))
+                    .filter(function (b) { return b.checked; })
+                    .map(function (b) { return b.value; });
+                target.textContent = ticked.length ? ticked.join(', ') : 'none yet';
+            }
+
+            function updateCounter(control) {
+                var target = form.querySelector('[data-count-for="' + control.name + '"]');
+                if (target) { target.textContent = control.value.length; }
+            }
+
+            var wizard = new KTWizard(document.getElementById('AddRestaurantWizard'), { startStep: 1, clickableSteps: true });
+
+            // Returning false stops the step change. Moving forward checks the step being left.
+            wizard.on('change', function (w) {
+                var from = w.getStep();
+                var to = w.getNewStep();
+                if (to > from && !stepIsValid(steps[from - 1])) { return false; }
+                if (to === steps.length) { buildReview(); }
+            });
+
+            // The Save button hands over here. requestSubmit runs the browser's checks on the whole form.
+            wizard.on('submit', function () {
+                if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+            });
+
+            // If the browser finds an invalid field in another step on save, go to that step.
+            form.addEventListener('invalid', function (event) {
+                var owner = event.target.closest('[data-wizard-type="step-content"]');
+                var index = steps.indexOf(owner);
+                if (index !== -1 && index + 1 !== wizard.getStep()) { wizard.goTo(index + 1); }
+            }, true);
+
+            form.addEventListener('change', function (event) {
+                if (event.target.type === 'checkbox' && event.target.name) { updateSummary(event.target.name); }
+            });
+
+            form.addEventListener('input', function (event) {
+                if (event.target.tagName === 'TEXTAREA' && event.target.name) { updateCounter(event.target); }
+            });
+
+            Array.prototype.slice.call(form.querySelectorAll('input[type="checkbox"][name]'))
+                .map(function (b) { return b.name; })
+                .filter(function (n, i, all) { return all.indexOf(n) === i; })
+                .forEach(updateSummary);
+            Array.prototype.slice.call(form.querySelectorAll('textarea[name]')).forEach(updateCounter);
         });
     </script>
 }

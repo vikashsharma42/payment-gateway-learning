@@ -1,6 +1,7 @@
 using DineBook.Web.Validation;
 using DineBook.Domain.Enums;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
@@ -140,13 +141,31 @@ namespace DineBook.Web.Models
         [Display(Name = "Zip / postal code")]
         public string ZipCode { get; set; }
 
-        // ----- First location's tables (text, one line per table) -----
-        [Required(ErrorMessage = "Add at least one table.")]
-        [StringLength(2000, ErrorMessage = "The tables list is too long.")]
+        // ----- First location's tables (repeater rows: label, seats, private dining) -----
         [Display(Name = "Tables")]
-        public string TablesText { get; set; } = "T1, 2\nT2, 2\nT3, 4";
+        public List<RestaurantTableRow> Tables { get; set; } = new()
+        {
+            new RestaurantTableRow { Label = "T1", Seats = 2 },
+            new RestaurantTableRow { Label = "T2", Seats = 2 },
+            new RestaurantTableRow { Label = "T3", Seats = 4 },
+        };
 
         // ----- First location's booking settings (LocationSetting) -----
         public LocationSettingsDto Settings { get; set; } = new();
+    }
+
+    // One table row from the Tables repeater on the Add restaurant form.
+    public class RestaurantTableRow
+    {
+        [StringLength(20, ErrorMessage = "A table label is at most 20 characters.")]
+        [Display(Name = "Table label")]
+        public string Label { get; set; } = string.Empty;
+
+        [Range(1, 50, ErrorMessage = "Seats must be between 1 and 50.")]
+        [Display(Name = "Seats")]
+        public int Seats { get; set; } = 2;
+
+        [Display(Name = "Private dining")]
+        public bool IsPrivate { get; set; }
     }
 }

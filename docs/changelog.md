@@ -10,6 +10,20 @@
 - **Open:**
   - The production folder is not in the repo. Set it in `appsettings.Production.json` on the server, or as `DataProtection__KeysPath`, and restrict that folder to the app's account.
 
+## Restaurant Add and Edit use the Phoenix wizard-4 layout (2026-12-31)
+
+- **Built:** No (SDK not installed here; NuGet blocked). Verified by reading, grep and `node --check` on the inline scripts only. **Tested:** No. Not checked in a browser.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml` and `Edit.cshtml`: Metronic wizard-4 steps (`wizard-nav`, `wizard-step`, `step-content`, action buttons) run by KTWizard, as on the Phoenix assessment form. The wizard script is inline on each page. Add has 5 steps, Edit 4. Next checks the step being left; the last step copies the entered values into the review.
+  - Add: Tables is a repeater (`data-repeater-list="Input.Tables"`). Rows are seeded from the `data-tables` JSON on the first load or after a failed post.
+  - `Models/RestaurantCreateDto.cs`: `TablesText` replaced by `Tables` (a list of `RestaurantTableRow`: `Label`, `Seats`, `IsPrivate`).
+  - `Pages/Admin/Restaurants/Add.cshtml.cs`: rows are turned into `NewTableRequest`s; a blank list adds a model error. `var` removed from the two phone lines.
+  - Messages are toastr (`ToastSuccess`/`ToastError`); these pages have no SweetAlert calls.
+- **Open:**
+  - `Pages/Shared/_WizardScript.cshtml` (a shared script written earlier this session, not in git) is no longer referenced. It should be deleted; awaiting the developer's explicit confirmation.
+  - `Helpers/BookingPolicyText.ParseTables` is no longer called by Add. It is still in the code and can be removed on confirmation.
+  - The repeater rows, the step checks and the review are untested in a browser.
+
 ## Data Protection key path documented (2026-12-31)
 
 - **Built:** No (SDK not installed here; NuGet blocked). Documentation only. **Tested:** No.

@@ -169,3 +169,4 @@ Task 151: Toasts use Metronic's toastr (plugins.bundle.js and plugins.bundle.css
 Task 152: DineBook.Web.Admin: six chart containers (Dashboard, Admin Dashboard, Reports, Payments, Orders) changed from bare h-300px attribute to class="h-300px" so amCharts has height. Built: No (SDK not installed here; NuGet blocked). Verified by grep and reading only.
 Task 153: docs/security.md: Data Protection key path documented per environment (DataProtection__KeysPath); production path not confirmed. Built: No (documentation only). 
 Task 154: appsettings.json (Admin and Customer): DataProtection:KeysPath added as empty value; production path set per server. Built: No (JSON only). 
+Task 155: Admin Restaurant Add and Edit: Metronic wizard-4 steps with KTWizard inline; Add tables as a repeater (Input.Tables); toastr messages. Built: No (SDK not installed; NuGet blocked). Verified by reading and node --check only.

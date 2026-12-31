@@ -56,7 +56,7 @@ Admin area, phase 3 complete (Metronic admin layout, AJAX). Lists are DataTables
 | `/Admin/Restaurants/Tables/{id}` | `TablesData` (`locationId`; rows, each with `editUrl`), `ToggleAvailability` (JSON) | `{ data }`; JSON result |
 | `/Admin/Restaurants/Tables/Add/{id}/{locationId}` | Popup page: `OnPost` returns `Ok()`; `data-event` is `table.added` | Popup page, loaded by `Popup.open` |
 | `/Admin/Restaurants/Tables/Edit/{id}/{locationId}/{tableId}` | Popup page: `OnGet`, `OnPost` (`label`, `capacity`, `isPrivateDining`) returns `Ok()`; `data-event` is `table.edited` | Popup page, loaded by `Popup.open` |
-| `/Admin/Restaurants/Add`, `/Admin/Restaurants/Edit/{id}` | (form POST, wizard) | page |
+| `/Admin/Restaurants/Add`, `/Admin/Restaurants/Edit/{id}` | (form POST, wizard) | page. Add posts the tables as a repeater (`Input.Tables[i]` with `Label`, `Seats`, `IsPrivate`) instead of the old `TablesText` line list; at least one labelled row is required. |
 | `/Admin/Restaurants/Menu/{id}` | `List` (the rows of the current tab; each row has `editUrl` where it has an edit popup); JSON actions: `ToggleCategory`, `DeleteCategory`, `Availability` | `List` returns `{ data }`; the actions return JSON with a toast message |
 | `/Admin/Restaurants/MenuCategories/Add/{id}/{locationId}` | Popup page: `OnGet` (location name), `OnPost` (name) returns `Ok()`; the popup's `data-event` is `category.added` | Popup page, loaded by `Popup.open` |
 | `/Admin/Restaurants/MenuCategories/Edit/{id}/{locationId}/{categoryId}` | Popup page: `OnGet` (name, active), `OnPost` (name, isActive) returns `Ok()`; `data-event` is `category.edited` | Popup page, loaded by `Popup.open` |
