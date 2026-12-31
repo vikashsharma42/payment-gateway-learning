@@ -2,6 +2,21 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## DineBook.Web renamed to DineBook.Web.Admin; Shared project removed (2026-12-31)
+
+- **Built:** No. It is 09:47 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by git status, grep and the move's file counts only. **Tested:** No.
+- **Changed:**
+  - The project folder, csproj and solution entry: `DineBook.Web/` and `DineBook.Web.csproj` are now `DineBook.Web.Admin/` and `DineBook.Web.Admin.csproj`. The folder was merged with the existing `DineBook.Web.Admin/` (no file paths collided). Namespaces still use the `DineBook.Web.*` prefix; only the assembly name changed, and `Pages/_ViewImports.cshtml` imports `DineBook.Web.Admin` for tag helpers.
+  - `DineBook.slnx`: the project path is updated.
+  - `DineBook.Customer/DineBook.Customer.csproj`: the Content link points at `..\DineBook.Web.Admin\wwwroot`.
+  - `.editorconfig` comment and `DineBook.Email/README.txt` (the `--project` example for user-secrets) name `DineBook.Web.Admin`.
+  - Current docs (`docs/*.md` except `changelog.md`, `changelog-archive.md` and `baseline.txt`, which are history): the project name and paths are updated.
+- **Open:**
+  - The C# namespaces still say `DineBook.Web.*`. About 160 files use them. Renaming them is a separate, larger change.
+  - `DineBook.Web.Admin/Properties/launchSettings.json` and `DineBook.Customer/Properties/launchSettings.json` still name the profile `DineBook.Web`.
+  - The committed change is `8fa4ade`. It is not pushed.
+- **Schema:** none.
+
 ## Shared sign-in: one account query per attempt (2026-12-31)
 
 - **Built:** No. It is 09:36 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by reading and grep only. **Tested:** No.
