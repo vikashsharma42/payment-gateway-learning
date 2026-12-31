@@ -6,6 +6,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Common.DataTables.Implementation;
 using DineBook.Common.Filters;
 using DineBook.Common.ModelBinders;
+using DineBook.Domain.Enums;
 using DineBook.Email;
 using DineBook.Infrastructure.Database;
 using DineBook.Infrastructure.DependencyInjection;
@@ -16,18 +17,13 @@ using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.ResponseCompression;
-using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -241,10 +237,10 @@ namespace DineBook.Web.Extensions
             // Authorization
             services.AddAuthorization(options =>
             {
-                options.AddPolicy("AdminOnly", policy => policy.RequireRole(AppRoles.AdminRole));
+                options.AddPolicy("AdminOnly", policy => policy.RequireRole(UserRole.Admin.ToString()));
 
                 // Staff work the floor and managers can do the same, so both may open the staff pages
-                options.AddPolicy("StaffArea", policy => policy.RequireRole(AppRoles.StaffRole, AppRoles.ManagerRole));
+                options.AddPolicy("StaffArea", policy => policy.RequireRole(UserRole.Staff.ToString(), UserRole.Manager.ToString()));
             });
         }
 
@@ -310,20 +306,6 @@ namespace DineBook.Web.Extensions
                                 QueueLimit = 0
                             })
                         : RateLimitPartition.GetNoLimiter("read"));
-
-                // Bookings, orders, cancel and payment, per signed-in account (or per address when anonymous).
-                // A customer can retry a failed payment straight away.
-                options.AddPolicy("checkout", context =>
-                    context.Request.Method == HttpMethods.Post
-                        ? RateLimitPartition.GetFixedWindowLimiter(
-                            ClientPartitionKey(context),
-                            _ => new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = 30,
-                                Window = TimeSpan.FromMinutes(1),
-                                QueueLimit = 0
-                            })
-                        : RateLimitPartition.GetNoLimiter("read"));
             });
         }
 
@@ -366,13 +348,6 @@ namespace DineBook.Web.Extensions
 
             // Email notifications
             services.AddEmailNotifications(configuration);
-        }
-
-        // Per-account key for signed-in visitors, otherwise the client address
-        private static string ClientPartitionKey(HttpContext context)
-        {
-            var account = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            return account is null ? "ip:" + ClientKey(context) : "user:" + account;
         }
 
         // Client IP address
