@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using DineBook.Common.Extensions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
-using DineBook.Common.Extensions;
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace DineBook.Web.Validation;
+namespace DineBook.Web.Validation
 {
     public sealed class MaxFileSizeAttribute : ValidationAttribute, IClientModelValidator
     {

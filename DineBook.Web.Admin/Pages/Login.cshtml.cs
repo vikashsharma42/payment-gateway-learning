@@ -1,6 +1,5 @@
 using DineBook.Application.Security;
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
@@ -45,7 +44,7 @@ namespace DineBook.Web.Pages
                 return RedirectToPage("/Admin/Dashboard");
             }
 
-            bool isValid = (await ResolveLocationAsync()).IsValid;
+            var isValid = (await ResolveLocationAsync()).IsValid;
             if (!isValid)
             {
                 ToastError("This login link is not valid.");
@@ -56,14 +55,14 @@ namespace DineBook.Web.Pages
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
-            (bool isValid, LocationContext location) = await ResolveLocationAsync();
+            (var isValid, var location) = await ResolveLocationAsync();
             if (!isValid)
             {
                 ToastError("This login link is not valid.");
                 return Page();
             }
 
-            string ip = Request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+            var ip = Request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
 
             // Brute-force protection: repeated failures for this account or address pause sign-in
             if (await _security.IsSignInLockedAsync(Input.Email, ip))
@@ -74,10 +73,10 @@ namespace DineBook.Web.Pages
                 return Page();
             }
 
-            long? restaurantId = location?.RestaurantId;
+            var restaurantId = location?.RestaurantId;
 
             // Find the account first so an inactive user gets their own message. One query: the sign-in below reuses it.
-            ApplicationUser account = await _authentication.FindAccountAsync(Input.Email, restaurantId);
+            var account = await _authentication.FindAccountAsync(Input.Email, restaurantId);
 
             if (account is not null && account.Status != Status.Active)
             {
@@ -88,7 +87,7 @@ namespace DineBook.Web.Pages
             }
 
             // Checks the password and issues the cookie. Returns null on any other failure.
-            ApplicationUser user = await _authentication.SignInAsync(account, Input.Password);
+            var user = await _authentication.SignInAsync(account, Input.Password);
 
             if (user is null)
             {
@@ -108,8 +107,8 @@ namespace DineBook.Web.Pages
         // Records a sign-in event using this request's address, user agent, method and path
         private Task RecordSignInEventAsync(SecurityEventKind kind, string email, string detail, bool blocked)
         {
-            string ip = Request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
-            string agent = Request.Headers["User-Agent"].ToString();
+            var ip = Request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+            var agent = Request.Headers["User-Agent"].ToString();
 
             return _security.RecordAsync(kind, ip, agent, Request.Method, Request.Path, email, detail, blocked);
         }
@@ -120,12 +119,12 @@ namespace DineBook.Web.Pages
 
         private async Task<(bool IsValid, LocationContext Location)> ResolveLocationAsync()
         {
-            string slug = Request.Query["slug"].ToString().Trim().ToLowerInvariant();
+            var slug = Request.Query["slug"].ToString().Trim().ToLowerInvariant();
 
             if (string.IsNullOrEmpty(slug))
                 return (true, null);
 
-            LocationContext location = await _db.Locations.AsNoTracking()
+            var location = await _db.Locations.AsNoTracking()
                 .Where(l => l.Slug == slug)
                 .Select(l => new LocationContext(l.RestaurantId, l.Restaurant.Slug, l.Slug))
                 .FirstOrDefaultAsync();

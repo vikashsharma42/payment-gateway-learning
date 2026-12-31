@@ -50,7 +50,7 @@ namespace DineBook.Application.Services
             ArgumentException.ThrowIfNullOrWhiteSpace(email);
             ArgumentException.ThrowIfNullOrWhiteSpace(password);
 
-            ApplicationUser account = await FindAccountAsync(email, restaurantId, ct);
+            var account = await FindAccountAsync(email, restaurantId, ct);
 
             return await SignInAsync(account, password, ct);
         }

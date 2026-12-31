@@ -3,9 +3,8 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
-using System.Linq;
 
-namespace DineBook.Web.Validation;
+namespace DineBook.Web.Validation
 {
     public sealed class AllowedFileExtensionsAttribute : ValidationAttribute, IClientModelValidator
     {
