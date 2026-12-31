@@ -4,8 +4,10 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -60,6 +62,41 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         public int ActiveCategoryCount => Categories.Count(c => c.Status == Status.Active);
 
         public int InactiveCategoryCount => Categories.Count(c => c.Status == Status.Inactive);
+
+        // Options of the location dropdown, with the current location selected
+        public IReadOnlyList<SelectListItem> LocationOptions => Restaurant.Locations
+            .OrderBy(l => l.Id)
+            .Select(l => new SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(CultureInfo.InvariantCulture), CurrentLocation?.Id == l.Id))
+            .ToList();
+
+        // Category names of the location's menu; the dish stores the name
+        public IReadOnlyList<SelectListItem> CategoryOptions => Categories
+            .Select(c => new SelectListItem(c.Name, c.Name))
+            .ToList();
+
+        public IReadOnlyList<SelectListItem> DishOptions => Items
+            .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)))
+            .ToList();
+
+        public IReadOnlyList<SelectListItem> GroupOptions => Tables.ModifierGroups
+            .Select(g => new SelectListItem(g.MenuItem.Name + " · " + g.Name, g.Id.ToString(CultureInfo.InvariantCulture)))
+            .ToList();
+
+        public IReadOnlyList<SelectListItem> DayOptions => Enum.GetValues<DayOfWeek>()
+            .Select(d => new SelectListItem(d.ToString(), ((int)d).ToString(CultureInfo.InvariantCulture)))
+            .ToList();
+
+        // Text shown when the list of the current tab is empty
+        public string EmptyText => View switch
+        {
+            "categories" => TotalCategoryCount == 0 ? $"No categories at {CurrentLocation?.Name} yet." : "No categories match this search or filter.",
+            "items" => $"No dishes at {CurrentLocation?.Name} yet. Use Add dish to create the first one.",
+            "menus" => $"No menus at {CurrentLocation?.Name} yet.",
+            "variants" => $"No sizes at {CurrentLocation?.Name} yet.",
+            "modifier-groups" => $"No choices at {CurrentLocation?.Name} yet.",
+            "modifier-options" => $"No options at {CurrentLocation?.Name} yet.",
+            _ => $"No availability windows at {CurrentLocation?.Name} yet."
+        };
 
         public async Task<IActionResult> OnGetAsync(long id, long? locationId, string view, string filter, string q, long? editId, CancellationToken ct)
         {

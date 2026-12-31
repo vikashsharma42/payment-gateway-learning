@@ -41,6 +41,10 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         public IEnumerable<SelectListItem> LocationOptions =>
             Locations.Where(l => l.IsActive).Select(l => new SelectListItem(l.Name, l.Id.ToString(CultureInfo.InvariantCulture)));
 
+        // Every location for the edit form. A closed location is listed and marked closed.
+        public IEnumerable<SelectListItem> EditLocationOptions =>
+            Locations.Select(l => new SelectListItem(l.Name + (l.IsActive ? "" : " (closed)"), l.Id.ToString(CultureInfo.InvariantCulture)));
+
         public class NewStaffInput
         {
             [Required(ErrorMessage = "First name is required.")]

@@ -5,16 +5,12 @@
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Staff";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "staff";
-    var restaurant = Model.Restaurant;
-    var locationItems = Model.Locations
-        .Select(l => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(l.Name + (l.IsActive ? "" : " (closed)"), l.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)))
-        .ToList();
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
     <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <div class="d-flex align-items-center flex-wrap mr-5">
-            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@restaurant.Name</h1>
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@Model.Restaurant.Name</h1>
             <span class="text-muted">Staff and managers who work at this restaurant, and the location each one works at.</span>
         </div>
         <div class="d-flex align-items-center">
@@ -26,8 +22,8 @@
 <partial name="_RestaurantTabs" />
 
 <div id="admin-staff-page"
-     data-table-url="@Url.Page("/Admin/Restaurants/Staff", "StaffData", new { id = restaurant.Id })"
-     data-edit-url="@Url.Page("/Admin/Restaurants/Staff", "Edit", new { id = restaurant.Id })"
+     data-table-url="@Url.Page("/Admin/Restaurants/Staff", "StaffData", new { id = Model.Restaurant.Id })"
+     data-edit-url="@Url.Page("/Admin/Restaurants/Staff", "Edit", new { id = Model.Restaurant.Id })"
      data-open-on-load="@(Model.ShowCreateModal ? "true" : "false")">
     <div hidden>@Html.AntiForgeryToken()</div>
 
@@ -52,7 +48,7 @@
     <div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffTitle" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <form method="post" asp-page-handler="Create" asp-route-id="@restaurant.Id">
+                <form method="post" asp-page-handler="Create" asp-route-id="@Model.Restaurant.Id">
                     <div class="modal-header">
                         <h2 class="modal-title h5" id="addStaffTitle">Add a staff member</h2>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -133,7 +129,7 @@
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="edit-location">Location</label>
-                                <select id="edit-location" name="locationId" class="form-control" required asp-items="locationItems"></select>
+                                <select id="edit-location" name="locationId" class="form-control" required asp-items="Model.EditLocationOptions"></select>
                             </div>
                         </div>
                         <p class="form-text text-muted mb-0">The email address and restaurant cannot be changed here.</p>

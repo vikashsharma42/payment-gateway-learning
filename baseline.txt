@@ -170,3 +170,6 @@ Task 152: DineBook.Web.Admin: six chart containers (Dashboard, Admin Dashboard, 
 Task 153: docs/security.md: Data Protection key path documented per environment (DataProtection__KeysPath); production path not confirmed. Built: No (documentation only). 
 Task 154: appsettings.json (Admin and Customer): DataProtection:KeysPath added as empty value; production path set per server. Built: No (JSON only). 
 Task 155: Admin Restaurant Add and Edit: Metronic wizard-4 steps with KTWizard inline; Add tables as a repeater (Input.Tables); toastr messages. Built: No (SDK not installed; NuGet blocked). Verified by reading and node --check only.
+Task 156: Deleted DineBook.Web.Admin/Pages/Shared/_WizardScript.cshtml (confirmed by developer). Built: No (SDK not installed; NuGet blocked).
+Task 157: Restaurant Add and Edit: view values moved to page model properties and bound with asp-for/asp-items; @{} variable blocks removed. Built: No (SDK not installed; NuGet blocked). Verified by reading, grep and node --check only.
+Task 158: Admin pages: Razor variables moved to page models (Dashboard, Orders, Payments, Performance, Reports, Restaurants Customers, Details, Staff, Tables, Menu); Add/Edit handler var replaced; Performance script stray comma removed. Locations and _RestaurantTabs open. Built: No (NETSDK1045; NuGet blocked).

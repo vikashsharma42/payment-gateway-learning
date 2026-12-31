@@ -2,12 +2,6 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Admin · Performance";
-    var pages = Model.Overview.Pages;
-    var lcp = Model.Rated("LCP", pages.Lcp);
-    var inp = Model.Rated("INP", pages.Inp);
-    var cls = Model.Rated("CLS", pages.Cls);
-    var fcp = Model.Rated("FCP", pages.Fcp);
-    var ttfb = Model.Rated("TTFB", pages.Ttfb);
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -51,43 +45,43 @@
     <div class="row">
         <div class="col-md-6 col-xl-3 mb-5">
             <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Largest Contentful Paint</span><span class="badge @lcp.Css">@lcp.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Lcp)</div>
+                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Largest Contentful Paint</span><span class="badge @Model.LcpRating.Css">@Model.LcpRating.Label</span></div>
+                <div class="font-size-h3 font-weight-bolder">@Model.Ms(Model.Overview.Pages.Lcp)</div>
                 <div class="text-muted small mt-2">LCP, average. Time until the main content is shown.</div>
             </div></div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
             <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Interaction to Next Paint</span><span class="badge @inp.Css">@inp.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Inp)</div>
+                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Interaction to Next Paint</span><span class="badge @Model.InpRating.Css">@Model.InpRating.Label</span></div>
+                <div class="font-size-h3 font-weight-bolder">@Model.Ms(Model.Overview.Pages.Inp)</div>
                 <div class="text-muted small mt-2">INP, average. Delay after a click or tap.</div>
             </div></div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
             <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Cumulative Layout Shift</span><span class="badge @cls.Css">@cls.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Score(pages.Cls)</div>
+                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Cumulative Layout Shift</span><span class="badge @Model.ClsRating.Css">@Model.ClsRating.Label</span></div>
+                <div class="font-size-h3 font-weight-bolder">@Model.Score(Model.Overview.Pages.Cls)</div>
                 <div class="text-muted small mt-2">CLS, average. Movement while the page loads (score).</div>
             </div></div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
             <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">First Contentful Paint</span><span class="badge @fcp.Css">@fcp.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Fcp)</div>
+                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">First Contentful Paint</span><span class="badge @Model.FcpRating.Css">@Model.FcpRating.Label</span></div>
+                <div class="font-size-h3 font-weight-bolder">@Model.Ms(Model.Overview.Pages.Fcp)</div>
                 <div class="text-muted small mt-2">FCP, average. First paint of any content.</div>
             </div></div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
             <div class="card card-custom card-stretch"><div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Time to first byte</span><span class="badge @ttfb.Css">@ttfb.Label</span></div>
-                <div class="font-size-h3 font-weight-bolder">@Model.Ms(pages.Ttfb)</div>
+                <div class="d-flex justify-content-between align-items-center mb-2"><span class="text-muted font-weight-bold">Time to first byte</span><span class="badge @Model.TtfbRating.Css">@Model.TtfbRating.Label</span></div>
+                <div class="font-size-h3 font-weight-bolder">@Model.Ms(Model.Overview.Pages.Ttfb)</div>
                 <div class="text-muted small mt-2">TTFB, average. Server response time.</div>
             </div></div>
         </div>
         <div class="col-md-6 col-xl-3 mb-5">
             <div class="card card-custom card-stretch"><div class="card-body">
                 <div class="text-muted font-weight-bold mb-2">Page views measured</div>
-                <div class="font-size-h3 font-weight-bolder">@pages.Views</div>
+                <div class="font-size-h3 font-weight-bolder">@Model.Overview.Pages.Views</div>
                 <div class="text-muted small mt-2">In the selected range.</div>
             </div></div>
         </div>
@@ -199,7 +193,7 @@
                     ajax: {
                         url: root.data('list-url'),
                         type: 'POST',
-                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },        ,
+                        headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                         data: function (d) { return $.extend({}, d, filters(), { table: table }); },
                         dataSrc: 'data'
                     },

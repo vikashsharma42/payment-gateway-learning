@@ -3,12 +3,6 @@
 @{
     // Platform reports on the Metronic admin layout. The bookings-by-status table is DataTables, loaded from BookingsData.
     ViewData["Title"] = "Admin · Reports";
-
-    var dailyChart = System.Text.Json.JsonSerializer.Serialize(new
-    {
-        labels = Model.Daily.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
-        values = Model.Daily.Select(d => d.Amount).ToArray()
-    });
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -58,7 +52,7 @@
 
 <div class="row" id="admin-reports-page"
      data-bookings-url="/Admin/Reports?handler=BookingsData"
-     data-revenue="@dailyChart">
+     data-revenue="@Model.DailyChartJson">
     <div hidden>@Html.AntiForgeryToken()</div>
 
     <div class="col-lg-7">

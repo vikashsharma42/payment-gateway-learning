@@ -3,19 +3,6 @@
 @{
     // Platform food orders on the Metronic admin layout. The table is DataTables, loaded from IndexData.
     ViewData["Title"] = "Admin · Orders";
-    // Orders chart data: the browser switches between the four periods without reloading
-    var orderChart = System.Text.Json.JsonSerializer.Serialize(new
-    {
-        type = "bar",
-        defaultPeriod = "day",
-        periods = new
-        {
-            day = new { labels = Model.Chart.Day.Labels, values = Model.Chart.Day.Values },
-            week = new { labels = Model.Chart.Week.Labels, values = Model.Chart.Week.Values },
-            month = new { labels = Model.Chart.Month.Labels, values = Model.Chart.Month.Values },
-            year = new { labels = Model.Chart.Year.Labels, values = Model.Chart.Year.Values }
-        }
-    });
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -104,7 +91,7 @@
         </div>
         <div class="card-body">
             <p class="text-muted">Orders placed, all restaurants · @(Model.Filter?.ToString() ?? "All statuses")</p>
-            <div id="orders-chart" class="h-300px" data-chart="@orderChart" role="img" aria-label="Number of orders placed per period"></div>
+            <div id="orders-chart" class="h-300px" data-chart="@Model.OrderChartJson" role="img" aria-label="Number of orders placed per period"></div>
         </div>
     </div>
 

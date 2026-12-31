@@ -3,15 +3,12 @@
 @{
     // Customer accounts of one restaurant, on the Metronic admin layout. Table and on/off are AJAX calls.
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Customers";
-    ViewData["RestaurantId"] = Model.Restaurant.Id;
-    ViewData["ActiveTab"] = "customers";
-    var restaurant = Model.Restaurant;
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
     <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <div class="d-flex align-items-center flex-wrap mr-5">
-            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@restaurant.Name</h1>
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@Model.Restaurant.Name</h1>
             <span class="text-muted">Customer accounts created for this restaurant.</span>
         </div>
     </div>
@@ -20,8 +17,8 @@
 <partial name="_RestaurantTabs" />
 
 <div id="admin-customers-page"
-     data-table-url="@Url.Page("/Admin/Restaurants/Customers", "CustomersData", new { id = restaurant.Id })"
-     data-toggle-url="@Url.Page("/Admin/Restaurants/Customers", "SetActive", new { id = restaurant.Id })">
+     data-table-url="@Url.Page("/Admin/Restaurants/Customers", "CustomersData", new { id = Model.Restaurant.Id })"
+     data-toggle-url="@Url.Page("/Admin/Restaurants/Customers", "SetActive", new { id = Model.Restaurant.Id })">
     <div hidden>@Html.AntiForgeryToken()</div>
 
     <div class="card card-custom">

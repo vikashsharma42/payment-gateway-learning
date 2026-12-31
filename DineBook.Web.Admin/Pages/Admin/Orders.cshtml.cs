@@ -47,6 +47,20 @@ namespace DineBook.Web.Pages.Admin
         // Orders placed per day, week, month and year, following the status filter
         public OrderChart Chart { get; private set; } = new(OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData, OrderChartBuilder.NoData);
 
+        // Chart data for the four periods, as JSON for the page script (the browser switches periods without a reload)
+        public string OrderChartJson => System.Text.Json.JsonSerializer.Serialize(new
+        {
+            type = "bar",
+            defaultPeriod = "day",
+            periods = new
+            {
+                day = new { labels = Chart.Day.Labels, values = Chart.Day.Values },
+                week = new { labels = Chart.Week.Labels, values = Chart.Week.Values },
+                month = new { labels = Chart.Month.Labels, values = Chart.Month.Values },
+                year = new { labels = Chart.Year.Labels, values = Chart.Year.Values }
+            }
+        });
+
         public async Task OnGetAsync([FromQuery] string status, CancellationToken ct)
         {
             if (Enum.TryParse<OrderStatus>(status, true, out var parsed))

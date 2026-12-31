@@ -3,19 +3,12 @@
 @{
     // Platform admin dashboard on the Metronic admin layout (same shell as the Staff pages)
     ViewData["Title"] = "Admin · Dashboard";
-    var greetName = DineBook.Web.Infrastructure.CurrentUser.DisplayName(User) ?? "Admin";
-    // Line chart data for the revenue chart (paid money per day, last 7 days)
-    var revenueChart = System.Text.Json.JsonSerializer.Serialize(new
-    {
-        labels = Model.Revenue.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
-        values = Model.Revenue.Select(d => d.Amount).ToArray()
-    });
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
     <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <div class="d-flex align-items-center flex-wrap mr-5">
-            <h1 id="welcome-heading" class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Welcome back, @greetName!</h1>
+            <h1 id="welcome-heading" class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Welcome back, @Model.GreetName!</h1>
             <span class="text-muted">Here is what is happening with your restaurants today.</span>
         </div>
     </div>
@@ -74,7 +67,7 @@
 
 <div class="row" id="admin-dashboard-page"
      data-activity-url="@Url.Page("Dashboard", "ActivityData")"
-     data-revenue="@revenueChart">
+     data-revenue="@Model.RevenueChartJson">
     <div hidden>@Html.AntiForgeryToken()</div>
 
     <div class="col-lg-6">

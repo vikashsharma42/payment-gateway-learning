@@ -52,7 +52,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants.Dishes
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
-            var exists = await _applicationDbContext.Locations.AnyAsync(l => l.Id == locationId && l.RestaurantId == id, ct);
+            bool exists = await _applicationDbContext.Locations.AnyAsync(l => l.Id == locationId && l.RestaurantId == id, ct);
             if (!exists)
             {
                 return NotFound();
@@ -70,8 +70,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants.Dishes
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            var name = (Input.Name ?? string.Empty).Trim();
-            var description = (Input.Description ?? string.Empty).Trim();
+            string name = (Input.Name ?? string.Empty).Trim();
+            string description = (Input.Description ?? string.Empty).Trim();
             await _admin.AddMenuItemToCategoryAsync(Input.RestaurantId, Input.LocationId, Input.CategoryId, name, description, Input.Price, ct);
             return Ok();
         }

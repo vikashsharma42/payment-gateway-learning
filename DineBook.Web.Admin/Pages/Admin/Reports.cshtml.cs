@@ -34,6 +34,13 @@ namespace DineBook.Web.Pages.Admin
 
         public IReadOnlyList<(DateTime Day, decimal Amount)> Daily { get; private set; } = Array.Empty<(DateTime, decimal)>();
 
+        // Daily revenue chart data as JSON for the page script
+        public string DailyChartJson => System.Text.Json.JsonSerializer.Serialize(new
+        {
+            labels = Daily.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
+            values = Daily.Select(d => d.Amount).ToArray()
+        });
+
         private static DateTimeOffset Since30Days() => new DateTimeOffset(DateTime.UtcNow.Date.AddDays(-29), TimeSpan.Zero);
 
         public async Task OnGetAsync(CancellationToken ct)

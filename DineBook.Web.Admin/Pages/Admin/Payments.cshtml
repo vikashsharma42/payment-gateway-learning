@@ -4,15 +4,6 @@
     // Payments and refunds on the Metronic admin layout. The table and the recent list load by AJAX (PaymentsData, RecentData).
     // Refund is a POST by AJAX after a SweetAlert confirm, so no modal and no custom JS file.
     ViewData["Title"] = "Admin · Payments";
-
-    // Paid money per day for the last 7 days across ALL payments (days with no payments show 0)
-    var revenue = Model.Revenue;
-    var hasRevenue = revenue.Any(r => r.Amount > 0m);
-    var revenueChart = System.Text.Json.JsonSerializer.Serialize(new
-    {
-        labels = revenue.Select(r => r.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
-        values = revenue.Select(r => r.Amount).ToArray()
-    });
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -28,7 +19,7 @@
      data-table-url="/Admin/Payments?handler=PaymentsData"
      data-recent-url="/Admin/Payments?handler=RecentData"
      data-refund-url="/Admin/Payments?handler=Refund"
-     data-revenue="@revenueChart">
+     data-revenue="@Model.RevenueChartJson">
     <div hidden>@Html.AntiForgeryToken()</div>
 
     <div class="row">
@@ -88,7 +79,7 @@
                     <div class="card-toolbar text-muted small">Paid money per day, last 7 days</div>
                 </div>
                 <div class="card-body">
-                    @if (!hasRevenue)
+                    @if (!Model.HasRevenue)
                     {
                         <p class="text-muted mb-0">No paid payments in the last 7 days.</p>
                     }

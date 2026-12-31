@@ -6,21 +6,15 @@
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Tables";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "tables";
-    var restaurant = Model.Restaurant;
-    var location = Model.Location;
-    var locationItems = restaurant.Locations
-        .OrderBy(l => l.Id)
-        .Select(l => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), location?.Id == l.Id))
-        .ToList();
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
     <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <div class="d-flex align-items-center flex-wrap mr-5">
-            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@restaurant.Name</h1>
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@Model.Restaurant.Name</h1>
             <span class="text-muted">Tables guests can book, by location.</span>
         </div>
-        @if (location is not null)
+        @if (Model.Location is not null)
         {
             <div class="d-flex align-items-center">
                 <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addTableModal">Add table</button>
@@ -31,11 +25,11 @@
 
 <partial name="_RestaurantTabs" />
 
-@if (location is null)
+@if (Model.Location is null)
 {
     <div class="card card-custom">
         <div class="card-body text-center text-muted py-6">
-            This restaurant has no location yet. <a asp-page="/Admin/Restaurants/Locations" asp-route-id="@restaurant.Id">Add a location</a> first.
+            This restaurant has no location yet. <a asp-page="/Admin/Restaurants/Locations" asp-route-id="@Model.Restaurant.Id">Add a location</a> first.
         </div>
     </div>
 }
@@ -43,21 +37,21 @@ else
 {
     <form method="get" class="form-inline mb-5" role="search">
         <label class="font-weight-bold mr-3" for="tables-location">Location</label>
-        <select id="tables-location" name="locationId" class="form-control mr-2" asp-items="locationItems"></select>
+        <select id="tables-location" name="locationId" class="form-control mr-2" asp-items="Model.LocationOptions"></select>
         <button type="submit" class="btn btn-light">Show</button>
     </form>
 
     <div id="admin-tables-page"
-         data-table-url="@Url.Page("/Admin/Restaurants/Tables", "TablesData", new { id = restaurant.Id })"
-         data-toggle-url="@Url.Page("/Admin/Restaurants/Tables", "ToggleAvailability", new { id = restaurant.Id })"
-         data-edit-url="@Url.Page("/Admin/Restaurants/Tables", "EditTable", new { id = restaurant.Id })"
-         data-location-id="@location.Id"
+         data-table-url="@Url.Page("/Admin/Restaurants/Tables", "TablesData", new { id = Model.Restaurant.Id })"
+         data-toggle-url="@Url.Page("/Admin/Restaurants/Tables", "ToggleAvailability", new { id = Model.Restaurant.Id })"
+         data-edit-url="@Url.Page("/Admin/Restaurants/Tables", "EditTable", new { id = Model.Restaurant.Id })"
+         data-location-id="@Model.Location.Id"
          data-open-on-load="@(ViewContext.ModelState.IsValid ? "false" : "true")">
         <div hidden>@Html.AntiForgeryToken()</div>
 
         <div class="card card-custom mb-5">
             <div class="card-header">
-                <div class="card-title"><h2 class="card-label h5 mb-0">Tables at @location.Name</h2></div>
+                <div class="card-title"><h2 class="card-label h5 mb-0">Tables at @Model.Location.Name</h2></div>
             </div>
             <div class="card-body">
                 <table id="tablesTable" class="table table-head-custom table-vertical-center table-hover">
@@ -78,7 +72,7 @@ else
             <div class="modal-dialog">
                 <div class="modal-content">
                     <form id="editTableForm">
-                        <input type="hidden" name="locationId" value="@location.Id" />
+                        <input type="hidden" name="locationId" value="@Model.Location.Id" />
                         <input type="hidden" name="tableId" id="edit-table-id" />
                         <div class="modal-header">
                             <h2 class="modal-title h5" id="editTableTitle">Edit table</h2>
@@ -110,9 +104,9 @@ else
         <div class="modal fade" id="addTableModal" tabindex="-1" aria-labelledby="addTableTitle" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <form method="post" asp-page-handler="Add" asp-route-id="@restaurant.Id">
+                    <form method="post" asp-page-handler="Add" asp-route-id="@Model.Restaurant.Id">
                         <div class="modal-header">
-                            <h2 class="modal-title h5" id="addTableTitle">Add a table to @location.Name</h2>
+                            <h2 class="modal-title h5" id="addTableTitle">Add a table to @Model.Location.Name</h2>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">

@@ -33,6 +33,16 @@ namespace DineBook.Web.Pages.Admin
 
         public decimal RevenueTotal => Revenue.Sum(d => d.Amount);
 
+        // Display name of the signed-in admin, for the greeting
+        public string GreetName => CurrentUser.DisplayName(User) ?? "Admin";
+
+        // Line chart data for the revenue chart (paid money per day, last 7 days), as JSON for the page script
+        public string RevenueChartJson => System.Text.Json.JsonSerializer.Serialize(new
+        {
+            labels = Revenue.Select(d => d.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
+            values = Revenue.Select(d => d.Amount).ToArray()
+        });
+
         // Rows shown in each recent list. The query takes only these rows.
         private const int RecentRows = 10;
 

@@ -37,7 +37,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants.Categories
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
-            var exists = await _applicationDbContext.Locations.AnyAsync(l => l.Id == locationId && l.RestaurantId == id, ct);
+            bool exists = await _applicationDbContext.Locations.AnyAsync(l => l.Id == locationId && l.RestaurantId == id, ct);
             if (!exists)
             {
                 return NotFound();

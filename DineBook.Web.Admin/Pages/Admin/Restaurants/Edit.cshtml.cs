@@ -7,6 +7,8 @@ using DineBook.Domain.ValueObjects;
 using DineBook.Web.Infrastructure;
 using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
@@ -32,6 +34,30 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public long RestaurantId { get; private set; }
 
+        // Values the page shows, built here from the form model so the view only binds to them.
+        public LocationSettingsFields SettingsFields => new("Input.Settings", Input.Settings);
+
+        public CheckGroup CuisineGroup => new("Cuisines", "Input.Cuisines",
+            "Tick every cuisine the restaurant serves. Guests can filter by them. Choose at least one.",
+            RestaurantFeatures.Cuisines, Input.Cuisines);
+
+        public CheckGroup AmenityGroup => new("Amenities", "Input.Amenities",
+            "Tick what the place offers. Optional.",
+            RestaurantFeatures.Amenities, Input.Amenities);
+
+        // The address lists are filled by the page script. The server keeps a value it already has.
+        public IEnumerable<SelectListItem> StateOptions => PostedOption(Input.State, "Select a state");
+
+        public IEnumerable<SelectListItem> CityOptions => PostedOption(Input.City, "Select a state first");
+
+        private static IEnumerable<SelectListItem> PostedOption(string value, string placeholder)
+        {
+            List<SelectListItem> items = new() { new SelectListItem(placeholder, string.Empty) };
+            if (!string.IsNullOrEmpty(value))
+                items.Add(new SelectListItem(value, value, true));
+            return items;
+        }
+
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
         public class InputModal : RestaurantEditDto
         {
@@ -39,8 +65,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
-            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            var location = restaurant?.DefaultLocation ?? restaurant?.Locations.FirstOrDefault();
+            Restaurant restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            Location location = restaurant?.DefaultLocation ?? restaurant?.Locations.FirstOrDefault();
             if (restaurant is null || location is null)
                 return NotFound();
 
@@ -55,8 +81,8 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             if (!ModelState.IsValid)
                 return Page();
 
-            var phone = Input.Phone;
-            var locationPhone = Input.LocationPhone;
+            string phone = Input.Phone;
+            string locationPhone = Input.LocationPhone;
             if (!ModelState.IsValid)
                 return Page();
 
@@ -84,9 +110,9 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         // Fills the form from the saved restaurant and its first location
         private static InputModal ToInput(Restaurant restaurant, Location location)
         {
-            var phone = restaurant.Phone;
-            var locationPhone = location.Phone;
-            var policy = location.TryGetBookingPolicy();
+            string phone = restaurant.Phone;
+            string locationPhone = location.Phone;
+            LocationBookingPolicy policy = location.TryGetBookingPolicy();
 
             return new InputModal
             {

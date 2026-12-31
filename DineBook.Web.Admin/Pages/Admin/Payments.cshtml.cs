@@ -59,6 +59,16 @@ namespace DineBook.Web.Pages.Admin
         // Paid money per day for the last 7 days across ALL payments
         public IReadOnlyList<DailyRevenue> Revenue { get; private set; } = Array.Empty<DailyRevenue>();
 
+        // True when any of the last 7 days has paid money (otherwise the page shows the empty message, not the chart)
+        public bool HasRevenue => Revenue.Any(r => r.Amount > 0m);
+
+        // Revenue chart data as JSON for the page script
+        public string RevenueChartJson => System.Text.Json.JsonSerializer.Serialize(new
+        {
+            labels = Revenue.Select(r => r.Day.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture)).ToArray(),
+            values = Revenue.Select(r => r.Amount).ToArray()
+        });
+
         public async Task OnGetAsync(CancellationToken ct)
         {
             var counts = await _db.Payments.AsNoTracking()

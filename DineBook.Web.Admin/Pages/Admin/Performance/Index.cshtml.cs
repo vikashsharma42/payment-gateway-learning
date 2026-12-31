@@ -44,6 +44,17 @@ namespace DineBook.Web.Pages.Admin.Performance
 
         public PerformanceOverview Overview { get; private set; }
 
+        // Badge for each Core Web Vital card on the overview (CSS class and label)
+        public (string Css, string Label) LcpRating => Rated("LCP", Overview.Pages.Lcp);
+
+        public (string Css, string Label) InpRating => Rated("INP", Overview.Pages.Inp);
+
+        public (string Css, string Label) ClsRating => Rated("CLS", Overview.Pages.Cls);
+
+        public (string Css, string Label) FcpRating => Rated("FCP", Overview.Pages.Fcp);
+
+        public (string Css, string Label) TtfbRating => Rated("TTFB", Overview.Pages.Ttfb);
+
         // Metric choices for the ranking dropdown (value, text)
         public IReadOnlyList<SelectListItem> MetricOptions { get; } = new List<SelectListItem>
         {

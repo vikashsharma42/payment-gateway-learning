@@ -1,10 +1,12 @@
 using DineBook.Application.Services.Interface;
+using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
 using DineBook.Web.Infrastructure;
 using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -23,6 +25,30 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         [BindProperty]
         public InputModal Input { get; set; } = new();
+
+        // Values the page shows, built here from the form model so the view only binds to them.
+        public LocationSettingsFields SettingsFields => new("Input.Settings", Input.Settings);
+
+        public CheckGroup CuisineGroup => new("Cuisines", "Input.Cuisines",
+            "Tick every cuisine the restaurant serves. Guests can filter by them. Choose at least one.",
+            RestaurantFeatures.Cuisines, Input.Cuisines);
+
+        public CheckGroup AmenityGroup => new("Amenities", "Input.Amenities",
+            "Tick what the place offers. Optional.",
+            RestaurantFeatures.Amenities, Input.Amenities);
+
+        // The address lists are filled by the page script. The server keeps a value it already has after a failed post.
+        public IEnumerable<SelectListItem> StateOptions => PostedOption(Input.State, "Select a state");
+
+        public IEnumerable<SelectListItem> CityOptions => PostedOption(Input.City, "Select a state first");
+
+        private static IEnumerable<SelectListItem> PostedOption(string value, string placeholder)
+        {
+            List<SelectListItem> items = new() { new SelectListItem(placeholder, string.Empty) };
+            if (!string.IsNullOrEmpty(value))
+                items.Add(new SelectListItem(value, value, true));
+            return items;
+        }
 
         // The wizard's fields. They are the same names the view binds to, so the layout is unchanged.
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
@@ -54,7 +80,7 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
             try
             {
-                var restaurant = await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
+                Restaurant restaurant = await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
                     Input.Name, Input.OpensAt, Input.ClosesAt, Input.LocationName, Input.Street, Input.City,
                     Input.State, Input.Country, Input.ZipCode, phone, Input.Email, Input.LocationEmail,
                     Input.OwnerName, Input.TaxType,

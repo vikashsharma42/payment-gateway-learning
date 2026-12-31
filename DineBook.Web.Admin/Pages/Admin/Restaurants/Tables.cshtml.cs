@@ -4,7 +4,10 @@ using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,6 +29,12 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         public Restaurant Restaurant { get; private set; }
 
         public Location Location { get; private set; }
+
+        // Every location of the restaurant for the location select. The location shown is selected.
+        public IEnumerable<SelectListItem> LocationOptions =>
+            Restaurant.Locations
+                .OrderBy(l => l.Id)
+                .Select(l => new SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(CultureInfo.InvariantCulture), Location?.Id == l.Id));
 
         [BindProperty]
         public InputModal Input { get; set; } = new();

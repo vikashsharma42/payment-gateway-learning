@@ -2,15 +2,8 @@
 @model EditModel
 @using System.Linq
 @{
-    // Edit a restaurant on the Metronic admin layout, with the same wizard-4 steps as Add. Payment keys and tables are not changed here.
+    // Edit a restaurant on the Metronic admin layout, with the wizard-4 steps. Values come from the page model.
     ViewData["Title"] = "Admin · Edit restaurant";
-    var settingsFields = new DineBook.Web.Models.LocationSettingsFields("Input.Settings", Model.Input.Settings);
-    var cuisineGroup = new DineBook.Web.Models.CheckGroup("Cuisines", "Input.Cuisines",
-        "Tick every cuisine the restaurant serves. Guests can filter by them. Choose at least one.",
-        DineBook.Domain.ValueObjects.RestaurantFeatures.Cuisines, Model.Input.Cuisines);
-    var amenityGroup = new DineBook.Web.Models.CheckGroup("Amenities", "Input.Amenities",
-        "Tick what the place offers. Optional.",
-        DineBook.Domain.ValueObjects.RestaurantFeatures.Amenities, Model.Input.Amenities);
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -122,9 +115,9 @@
                                             <span asp-validation-for="Input.Description" class="text-danger small"></span>
                                         </div>
 
-                                        <div id="wz-cuisines" class="mb-3"><partial name="Components/_CheckGroup" model="cuisineGroup" /></div>
+                                        <div id="wz-cuisines" class="mb-3"><partial name="Components/_CheckGroup" model="Model.CuisineGroup" /></div>
                                         <p class="small mb-5">Selected cuisines: <span data-summary="Input.Cuisines">none yet</span></p>
-                                        <div id="wz-amenities" class="mb-3"><partial name="Components/_CheckGroup" model="amenityGroup" /></div>
+                                        <div id="wz-amenities" class="mb-3"><partial name="Components/_CheckGroup" model="Model.AmenityGroup" /></div>
                                         <p class="small mb-5">Selected amenities: <span data-summary="Input.Amenities">none yet</span></p>
 
                                         <div class="row">
@@ -188,24 +181,12 @@
                                         <div class="row">
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.State" for="Input_State"></label>
-                                                <select id="Input_State" name="Input.State" class="form-control" required data-address-state data-selected="@Model.Input.State">
-                                                    <option value="">Select a state</option>
-                                                    @if (!string.IsNullOrEmpty(Model.Input.State))
-                                                    {
-                                                        <option value="@Model.Input.State" selected>@Model.Input.State</option>
-                                                    }
-                                                </select>
+                                                <select asp-for="Input.State" asp-items="Model.StateOptions" class="form-control" required data-address-state data-selected="@Model.Input.State"></select>
                                                 <span asp-validation-for="Input.State" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.City" for="Input_City"></label>
-                                                <select id="Input_City" name="Input.City" class="form-control" required data-address-city data-selected="@Model.Input.City">
-                                                    <option value="">Select a state first</option>
-                                                    @if (!string.IsNullOrEmpty(Model.Input.City))
-                                                    {
-                                                        <option value="@Model.Input.City" selected>@Model.Input.City</option>
-                                                    }
-                                                </select>
+                                                <select asp-for="Input.City" asp-items="Model.CityOptions" class="form-control" required data-address-city data-selected="@Model.Input.City"></select>
                                                 <span class="form-text text-muted" data-address-status aria-live="polite"></span>
                                                 <span asp-validation-for="Input.City" class="text-danger small"></span>
                                             </div>
@@ -232,7 +213,7 @@
                                                 <p class="text-muted mb-0">Every location needs these before it takes bookings. The manager can change them later on the Tables page.</p>
                                             </div>
                                         </div>
-                                        <partial name="Components/_LocationSettingsFields" model="settingsFields" />
+                                        <partial name="Components/_LocationSettingsFields" model="Model.SettingsFields" />
                                     </div>
 
                                     <div class="my-5 step" data-wizard-type="step-content" hidden>

@@ -10,6 +10,37 @@
 - **Open:**
   - The production folder is not in the repo. Set it in `appsettings.Production.json` on the server, or as `DataProtection__KeysPath`, and restrict that folder to the app's account.
 
+## Admin pages: Razor variables moved to the page models (2026-12-31)
+
+- **Built:** No. It was 18:17 IST, so a build was due before 19:00. `dotnet build` fails with NETSDK1045 (the installed SDK is 10.0.116, and the projects target .NET 11), and NuGet restore is blocked (api.nuget.org returns 403 through the proxy). Verified by reading, grep and `node --check` only. **Tested:** No.
+- **Changed:**
+  - Admin pages converted so that values come from the page model: Dashboard, Orders, Payments, Performance/Index, Reports, Restaurants/Customers, Restaurants/Details, Restaurants/Staff, Restaurants/Tables, Restaurants/Menu. Their `.cshtml.cs` files hold the new computed properties and handler values.
+  - Restaurants Add and Edit: `var` in the handlers replaced by explicit types (`Restaurant`, `Location`, `string`, `LocationBookingPolicy`). `Add.cshtml.cs` gained `using DineBook.Domain.Entities;`.
+  - `Restaurants/Performance/Index.cshtml`: removed a stray `,` in the page script (already in HEAD; it was a syntax error that stopped the DataTable from loading).
+- **Open:**
+  - `Restaurants/Locations.cshtml`: the whole body is inside a Razor comment, so nothing renders. Needs a decision: restore or leave as a stub.
+  - `Restaurants/_RestaurantTabs.cshtml` (a partial with no page model) still builds `var` locals and functions in a `@{ }` block.
+  - `value="@Model.X"` on the popup inputs is kept, because `asp-for` would change their posted names.
+  - About 100 `var` declarations remain in other admin page models (not in Add or Edit).
+
+## Restaurant Add and Edit: view values come from the page model (2026-12-31)
+
+- **Built:** No (SDK not installed here; NuGet blocked). Verified by reading, grep and `node --check` on the inline scripts. **Tested:** No.
+- **Changed:**
+  - `Pages/Admin/Restaurants/Add.cshtml.cs` and `Edit.cshtml.cs`: new computed properties `SettingsFields`, `CuisineGroup`, `AmenityGroup`, `StateOptions`, `CityOptions` (the last two keep a posted value and a placeholder).
+  - `Add.cshtml` and `Edit.cshtml`: the `@{ }` variable block is now only `ViewData["Title"]`; partials bind to `Model.*`; State and City use `asp-for` with `asp-items`; the Cashfree fields use `asp-for` instead of `name` and `value="@..."`.
+- **Open:**
+  - The other 35 admin pages with inline `@{ }` variables are not converted yet (list from the scan: Dashboard, Orders, Payments, Reports, and the restaurant Details, Tables, Staff and Menu pages).
+  - Handler locals still use `var` in `Add.cshtml.cs` and `Edit.cshtml.cs` (not part of this change).
+
+## Shared wizard script deleted (2026-12-31)
+
+- **Built:** No (SDK not installed here; NuGet blocked). **Tested:** No.
+- **Changed:**
+  - Deleted `DineBook.Web.Admin/Pages/Shared/_WizardScript.cshtml` on the developer's explicit confirmation ("yes delete"). No page referenced it; the Add and Edit restaurant pages hold their wizard code inline.
+- **Open:**
+  - `Helpers/BookingPolicyText.ParseTables` is no longer called by Add. It is still in the code.
+
 ## Restaurant Add and Edit use the Phoenix wizard-4 layout (2026-12-31)
 
 - **Built:** No (SDK not installed here; NuGet blocked). Verified by reading, grep and `node --check` on the inline scripts only. **Tested:** No. Not checked in a browser.

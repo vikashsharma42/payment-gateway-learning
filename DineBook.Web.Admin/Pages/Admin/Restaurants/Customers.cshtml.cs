@@ -36,7 +36,12 @@ namespace DineBook.Web.Pages.Admin.Restaurants
                 .Select(r => new RestaurantHeader(r.Id, r.Name))
                 .FirstOrDefaultAsync(ct);
 
-            return Restaurant is null ? NotFound() : Page();
+            if (Restaurant is null)
+                return NotFound();
+
+            ViewData["RestaurantId"] = Restaurant.Id;
+            ViewData["ActiveTab"] = "customers";
+            return Page();
         }
 
         // Customer rows for the table (AJAX, DataTables server side), for this restaurant only

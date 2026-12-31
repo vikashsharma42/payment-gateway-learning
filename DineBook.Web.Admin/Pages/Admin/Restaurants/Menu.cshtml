@@ -1,56 +1,25 @@
 @page "{id:long}/menu"
 @model MenuModel
-@using System.Globalization
-@using Microsoft.AspNetCore.Mvc.Rendering
 @{
     // Menu of one location on the Metronic admin layout. The lists and the row edits are AJAX calls; the add forms are plain posts.
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Menu";
     ViewData["RestaurantId"] = Model.Restaurant.Id;
     ViewData["ActiveTab"] = "menu";
-    var restaurant = Model.Restaurant;
-    var location = Model.CurrentLocation;
-    var view = Model.View;
-    var locationItems = restaurant.Locations
-        .OrderBy(l => l.Id)
-        .Select(l => new SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(CultureInfo.InvariantCulture), location?.Id == l.Id))
-        .ToList();
-    var categoryItems = Model.Categories
-        .Select(c => new SelectListItem(c.Name, c.Name))
-        .ToList();
-    var dishItems = Model.Items
-        .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)))
-        .ToList();
-    var groupItems = Model.Tables.ModifierGroups
-        .Select(g => new SelectListItem(g.MenuItem.Name + " · " + g.Name, g.Id.ToString(CultureInfo.InvariantCulture)))
-        .ToList();
-    var dayItems = Enum.GetValues<DayOfWeek>()
-        .Select(d => new SelectListItem(d.ToString(), ((int)d).ToString(CultureInfo.InvariantCulture)))
-        .ToList();
-    var emptyText = view switch
-    {
-        "categories" => Model.TotalCategoryCount == 0 ? $"No categories at {location?.Name} yet." : "No categories match this search or filter.",
-        "items" => $"No dishes at {location?.Name} yet. Use Add dish to create the first one.",
-        "menus" => $"No menus at {location?.Name} yet.",
-        "variants" => $"No sizes at {location?.Name} yet.",
-        "modifier-groups" => $"No choices at {location?.Name} yet.",
-        "modifier-options" => $"No options at {location?.Name} yet.",
-        _ => $"No availability windows at {location?.Name} yet."
-    };
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
     <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <div class="d-flex align-items-center flex-wrap mr-5">
-            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@restaurant.Name</h1>
-            <span class="label label-lg font-weight-bolder label-inline @(restaurant.IsActive ? "label-light-success" : "label-light-danger")">@(restaurant.IsActive ? "Active" : "Closed")</span>
-            <span class="text-muted ml-3">Manage this restaurant's menu by location.</span>
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@Model.Restaurant.Name</h1>
+            <span class="label label-lg font-weight-bolder label-inline @(Model.Restaurant.IsActive ? "label-light-success" : "label-light-danger")">@(Model.Restaurant.IsActive ? "Active" : "Closed")</span>
+            <span class="text-muted ml-3">Manage this restaurant's menu by Model.CurrentLocation.</span>
         </div>
     </div>
 </div>
 
 <partial name="_RestaurantTabs" />
 
-@if (location is null)
+@if (Model.CurrentLocation is null)
 {
     <div class="card card-custom">
         <div class="card-body text-center text-muted py-6">
@@ -60,51 +29,51 @@
 }
 else
 {
-    <form method="get" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" class="form-inline mb-5" role="search">
+    <form method="get" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" class="form-inline mb-5" role="search">
         <label class="font-weight-bold mr-3" for="menu-location">Location</label>
-        <select id="menu-location" name="locationId" class="form-control mr-2" asp-items="locationItems"></select>
+        <select id="menu-location" name="locationId" class="form-control mr-2" asp-items="Model.LocationOptions"></select>
         <button type="submit" class="btn btn-light">Show</button>
     </form>
 
     <ul class="nav nav-pills flex-wrap mb-5">
-        <li class="nav-item"><a class="nav-link @(view == "categories" ? "active" : "")" aria-current="@(view == "categories" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="categories">Categories</a></li>
-        <li class="nav-item"><a class="nav-link @(view == "items" ? "active" : "")" aria-current="@(view == "items" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="items">Items</a></li>
-        <li class="nav-item"><a class="nav-link @(view == "menus" ? "active" : "")" aria-current="@(view == "menus" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="menus">Menus</a></li>
-        <li class="nav-item"><a class="nav-link @(view == "variants" ? "active" : "")" aria-current="@(view == "variants" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="variants">Variants</a></li>
-        <li class="nav-item"><a class="nav-link @(view == "modifier-groups" ? "active" : "")" aria-current="@(view == "modifier-groups" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="modifier-groups">Modifier groups</a></li>
-        <li class="nav-item"><a class="nav-link @(view == "modifier-options" ? "active" : "")" aria-current="@(view == "modifier-options" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="modifier-options">Modifier options</a></li>
-        <li class="nav-item"><a class="nav-link @(view == "availability" ? "active" : "")" aria-current="@(view == "availability" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-view="availability">Availability</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.View == "categories" ? "active" : "")" aria-current="@(Model.View == "categories" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-view="categories">Categories</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.View == "items" ? "active" : "")" aria-current="@(Model.View == "items" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-view="items">Items</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.View == "menus" ? "active" : "")" aria-current="@(Model.View == "menus" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-view="menus">Menus</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.View == "variants" ? "active" : "")" aria-current="@(Model.View == "variants" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-view="variants">Variants</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.View == "modifier-groups" ? "active" : "")" aria-current="@(Model.View == "modifier-groups" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-view="modifier-groups">Modifier groups</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.View == "modifier-options" ? "active" : "")" aria-current="@(Model.View == "modifier-options" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-view="modifier-options">Modifier options</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.View == "availability" ? "active" : "")" aria-current="@(Model.View == "availability" ? "page" : null)" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-view="availability">Availability</a></li>
     </ul>
 
     <div id="admin-menu-page"
-         data-view="@view"
-         data-location-id="@location.Id"
+         data-view="@Model.View"
+         data-location-id="@Model.CurrentLocation.Id"
          data-filter="@Model.Filter"
          data-search="@Model.Search"
          data-edit-id="@Model.EditId"
-         data-empty-text="@emptyText"
-         data-list-url="@Url.Page("/Admin/Restaurants/Menu", "List", new { id = restaurant.Id })"
-         data-toggle-category-url="@Url.Page("/Admin/Restaurants/Menu", "ToggleCategory", new { id = restaurant.Id })"
-         data-delete-category-url="@Url.Page("/Admin/Restaurants/Menu", "DeleteCategory", new { id = restaurant.Id })"
-         data-availability-url="@Url.Page("/Admin/Restaurants/Menu", "Availability", new { id = restaurant.Id })">
+         data-empty-text="@Model.EmptyText"
+         data-list-url="@Url.Page("/Admin/Restaurants/Menu", "List", new { id = Model.Restaurant.Id })"
+         data-toggle-category-url="@Url.Page("/Admin/Restaurants/Menu", "ToggleCategory", new { id = Model.Restaurant.Id })"
+         data-delete-category-url="@Url.Page("/Admin/Restaurants/Menu", "DeleteCategory", new { id = Model.Restaurant.Id })"
+         data-availability-url="@Url.Page("/Admin/Restaurants/Menu", "Availability", new { id = Model.Restaurant.Id })">
         <div hidden>@Html.AntiForgeryToken()</div>
 
-        @if (view == "categories")
+        @if (Model.View == "categories")
         {
             <div class="card card-custom mb-5">
                 <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
                     <div class="d-flex flex-wrap align-items-center">
-                        <form method="get" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" class="form-inline mr-3 mb-2" role="search">
-                            <input type="hidden" name="locationId" value="@location.Id" />
+                        <form method="get" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" class="form-inline mr-3 mb-2" role="search">
+                            <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                             <input type="hidden" name="view" value="categories" />
                             <input type="hidden" name="filter" value="@Model.Filter" />
                             <input type="search" name="q" value="@Model.Search" class="form-control mr-2" placeholder="Search categories" aria-label="Search categories" />
                             <button type="submit" class="btn btn-light">Search</button>
                         </form>
                         <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Filter categories">
-                            <a class="btn @(Model.Filter == "all" ? "btn-primary" : "btn-light")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-filter="all" asp-route-q="@Model.Search">All (@Model.TotalCategoryCount)</a>
-                            <a class="btn @(Model.Filter == "active" ? "btn-primary" : "btn-light")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-filter="active" asp-route-q="@Model.Search">Active (@Model.ActiveCategoryCount)</a>
-                            <a class="btn @(Model.Filter == "inactive" ? "btn-primary" : "btn-light")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@restaurant.Id" asp-route-locationId="@location.Id" asp-route-filter="inactive" asp-route-q="@Model.Search">Inactive (@Model.InactiveCategoryCount)</a>
+                            <a class="btn @(Model.Filter == "all" ? "btn-primary" : "btn-light")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-filter="all" asp-route-q="@Model.Search">All (@Model.TotalCategoryCount)</a>
+                            <a class="btn @(Model.Filter == "active" ? "btn-primary" : "btn-light")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-filter="active" asp-route-q="@Model.Search">Active (@Model.ActiveCategoryCount)</a>
+                            <a class="btn @(Model.Filter == "inactive" ? "btn-primary" : "btn-light")" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-filter="inactive" asp-route-q="@Model.Search">Inactive (@Model.InactiveCategoryCount)</a>
                         </div>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm font-weight-bolder mb-2" data-toggle="modal" data-target="#addCategoryModal">New category</button>
@@ -114,13 +83,13 @@ else
             <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" asp-page-handler="AddCategory" asp-route-id="@restaurant.Id" class="js-once">
+                        <form method="post" asp-page-handler="AddCategory" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="addCategoryTitle">New category</h2>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-category-name">Category name</label>
                                     <input id="add-category-name" name="name" class="form-control" maxlength="50" required />
@@ -138,8 +107,8 @@ else
             <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form id="editCategoryForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "SaveCategory", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
+                        <form id="editCategoryForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "SaveCategory", new { id = Model.Restaurant.Id })">
+                            <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                             <input type="hidden" name="categoryId" id="edit-category-id" />
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="editCategoryTitle">Edit category</h2>
@@ -164,7 +133,7 @@ else
                 </div>
             </div>
         }
-        else if (view == "items")
+        else if (Model.View == "items")
         {
             <div class="d-flex justify-content-end mb-5">
                 <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addDishModal">Add dish</button>
@@ -173,20 +142,20 @@ else
             <div class="modal fade" id="addDishModal" tabindex="-1" aria-labelledby="addDishTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" asp-page-handler="AddItem" asp-route-id="@restaurant.Id" class="js-once">
+                        <form method="post" asp-page-handler="AddItem" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
-                                <h2 class="modal-title h5" id="addDishTitle">Add a dish to @location.Name</h2>
+                                <h2 class="modal-title h5" id="addDishTitle">Add a dish to @Model.CurrentLocation.Name</h2>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-name">Name <span class="text-danger">*</span></label>
                                     <input id="add-name" name="name" class="form-control" maxlength="100" required />
                                 </div>
                                 <div class="form-group">
                                     <label for="add-category">Category</label>
-                                    <select id="add-category" name="category" class="form-control" asp-items="categoryItems">
+                                    <select id="add-category" name="category" class="form-control" asp-items="Model.CategoryOptions">
                                         <option value="">No category (Other)</option>
                                     </select>
                                 </div>
@@ -211,8 +180,8 @@ else
             <div class="modal fade" id="editDishModal" tabindex="-1" aria-labelledby="editDishTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form id="editDishForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "UpdateItem", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
+                        <form id="editDishForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "UpdateItem", new { id = Model.Restaurant.Id })">
+                            <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                             <input type="hidden" name="menuItemId" id="edit-dish-id" />
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="editDishTitle">Edit dish</h2>
@@ -245,7 +214,7 @@ else
                 </div>
             </div>
         }
-        else if (view == "menus")
+        else if (Model.View == "menus")
         {
             <div class="d-flex justify-content-end mb-5">
                 <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addMenuModal">Add menu</button>
@@ -254,13 +223,13 @@ else
             <div class="modal fade" id="addMenuModal" tabindex="-1" aria-labelledby="addMenuTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" asp-page-handler="AddMenu" asp-route-id="@restaurant.Id" class="js-once">
+                        <form method="post" asp-page-handler="AddMenu" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
-                                <h2 class="modal-title h5" id="addMenuTitle">Add a menu to @location.Name</h2>
+                                <h2 class="modal-title h5" id="addMenuTitle">Add a menu to @Model.CurrentLocation.Name</h2>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-menu-name">Menu name (e.g. Lunch)</label>
                                     <input id="add-menu-name" name="name" class="form-control" maxlength="50" required />
@@ -278,8 +247,8 @@ else
             <div class="modal fade" id="editMenuModal" tabindex="-1" aria-labelledby="editMenuTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form id="editMenuForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditMenu", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
+                        <form id="editMenuForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditMenu", new { id = Model.Restaurant.Id })">
+                            <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                             <input type="hidden" name="menuId" id="edit-menu-id" />
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="editMenuTitle">Edit menu</h2>
@@ -300,7 +269,7 @@ else
                 </div>
             </div>
         }
-        else if (view == "variants")
+        else if (Model.View == "variants")
         {
             <div class="d-flex justify-content-end mb-5">
                 <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addVariantModal">Add size</button>
@@ -309,16 +278,16 @@ else
             <div class="modal fade" id="addVariantModal" tabindex="-1" aria-labelledby="addVariantTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" asp-page-handler="AddVariant" asp-route-id="@restaurant.Id" class="js-once">
+                        <form method="post" asp-page-handler="AddVariant" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="addVariantTitle">Add a size</h2>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-variant-dish">Dish</label>
-                                    <select id="add-variant-dish" name="menuItemId" class="form-control" required asp-items="dishItems">
+                                    <select id="add-variant-dish" name="menuItemId" class="form-control" required asp-items="Model.DishOptions">
                                         <option value="" disabled selected>Choose a dish</option>
                                     </select>
                                 </div>
@@ -343,8 +312,8 @@ else
             <div class="modal fade" id="editVariantModal" tabindex="-1" aria-labelledby="editVariantTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form id="editVariantForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditVariant", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
+                        <form id="editVariantForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditVariant", new { id = Model.Restaurant.Id })">
+                            <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                             <input type="hidden" name="variantId" id="edit-variant-id" />
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="editVariantTitle">Edit size</h2>
@@ -373,7 +342,7 @@ else
                 </div>
             </div>
         }
-        else if (view == "modifier-groups")
+        else if (Model.View == "modifier-groups")
         {
             <div class="d-flex justify-content-end mb-5">
                 <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addGroupModal">Add choice</button>
@@ -382,16 +351,16 @@ else
             <div class="modal fade" id="addGroupModal" tabindex="-1" aria-labelledby="addGroupTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" asp-page-handler="AddGroup" asp-route-id="@restaurant.Id" class="js-once">
+                        <form method="post" asp-page-handler="AddGroup" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="addGroupTitle">Add a choice</h2>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-group-dish">Dish</label>
-                                    <select id="add-group-dish" name="menuItemId" class="form-control" required asp-items="dishItems">
+                                    <select id="add-group-dish" name="menuItemId" class="form-control" required asp-items="Model.DishOptions">
                                         <option value="" disabled selected>Choose a dish</option>
                                     </select>
                                 </div>
@@ -422,8 +391,8 @@ else
             <div class="modal fade" id="editGroupModal" tabindex="-1" aria-labelledby="editGroupTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form id="editGroupForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditGroup", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
+                        <form id="editGroupForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditGroup", new { id = Model.Restaurant.Id })">
+                            <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                             <input type="hidden" name="groupId" id="edit-group-id" />
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="editGroupTitle">Edit choice</h2>
@@ -454,7 +423,7 @@ else
                 </div>
             </div>
         }
-        else if (view == "modifier-options")
+        else if (Model.View == "modifier-options")
         {
             <div class="d-flex justify-content-end mb-5">
                 <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addOptionModal">Add option</button>
@@ -463,16 +432,16 @@ else
             <div class="modal fade" id="addOptionModal" tabindex="-1" aria-labelledby="addOptionTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" asp-page-handler="AddOption" asp-route-id="@restaurant.Id" class="js-once">
+                        <form method="post" asp-page-handler="AddOption" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="addOptionTitle">Add an option</h2>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-option-group">Choice</label>
-                                    <select id="add-option-group" name="groupId" class="form-control" required asp-items="groupItems">
+                                    <select id="add-option-group" name="groupId" class="form-control" required asp-items="Model.GroupOptions">
                                         <option value="" disabled selected>Choose a choice</option>
                                     </select>
                                 </div>
@@ -497,8 +466,8 @@ else
             <div class="modal fade" id="editOptionModal" tabindex="-1" aria-labelledby="editOptionTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form id="editOptionForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditOption", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
+                        <form id="editOptionForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditOption", new { id = Model.Restaurant.Id })">
+                            <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                             <input type="hidden" name="optionId" id="edit-option-id" />
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="editOptionTitle">Edit option</h2>
@@ -532,22 +501,22 @@ else
             <div class="modal fade" id="addWindowModal" tabindex="-1" aria-labelledby="addWindowTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form method="post" asp-page-handler="AddWindow" asp-route-id="@restaurant.Id" class="js-once">
+                        <form method="post" asp-page-handler="AddWindow" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="addWindowTitle">Add a time window</h2>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                             </div>
                             <div class="modal-body">
-                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-window-dish">Dish</label>
-                                    <select id="add-window-dish" name="menuItemId" class="form-control" required asp-items="dishItems">
+                                    <select id="add-window-dish" name="menuItemId" class="form-control" required asp-items="Model.DishOptions">
                                         <option value="" disabled selected>Choose a dish</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
                                     <label for="add-window-day">Day</label>
-                                    <select id="add-window-day" name="day" class="form-control" asp-items="dayItems"></select>
+                                    <select id="add-window-day" name="day" class="form-control" asp-items="Model.DayOptions"></select>
                                 </div>
                                 <div class="row">
                                     <div class="form-group col-6">
@@ -572,8 +541,8 @@ else
             <div class="modal fade" id="editWindowModal" tabindex="-1" aria-labelledby="editWindowTitle" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form id="editWindowForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditWindow", new { id = restaurant.Id })">
-                            <input type="hidden" name="locationId" value="@location.Id" />
+                        <form id="editWindowForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditWindow", new { id = Model.Restaurant.Id })">
+                            <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                             <input type="hidden" name="windowId" id="edit-window-id" />
                             <div class="modal-header">
                                 <h2 class="modal-title h5" id="editWindowTitle">Edit time window</h2>
@@ -582,7 +551,7 @@ else
                             <div class="modal-body">
                                 <div class="form-group">
                                     <label for="edit-window-day">Day</label>
-                                    <select id="edit-window-day" name="day" class="form-control" asp-items="dayItems"></select>
+                                    <select id="edit-window-day" name="day" class="form-control" asp-items="Model.DayOptions"></select>
                                 </div>
                                 <div class="row">
                                     <div class="form-group col-6">
