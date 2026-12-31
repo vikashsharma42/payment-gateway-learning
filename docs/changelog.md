@@ -11,6 +11,17 @@
 - **Open:**
   - Earlier commit `bcb8121` is authored as Claude. It is not rewritten, because that needs a force push to the shared branch.
 
+## Menu time window Add popup follows the popup pattern (2026-12-31)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/MenuTimes/Add.cshtml.cs`: constructor injection into `private readonly` fields (was a primary constructor); `RestaurantId`, `LocationId`, `LocationName`, `DishOptions` and `DayOptions` are page properties set in `OnGetAsync`; the form values are in `[BindProperty] Input` (`MenuItemId`, `Day`, `StartTime`, `EndTime`); dropdowns are `IEnumerable<SelectListItem>`; no `var`.
+  - `OnPostAsync` takes the restaurant and location from the route, not from the form. Before, it passed `Input.RestaurantId` and `Input.LocationId`, which the form never posted, so they were 0.
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/MenuTimes/Add.cshtml`: the four fields are named `Input.MenuItemId`, `Input.Day`, `Input.StartTime` and `Input.EndTime`. The route and the popup script are unchanged.
+- **Open:**
+  - Check in the browser that a time window is added and the Menu list reloads.
+  - The service must reject a location that does not belong to the restaurant. Not checked here.
+
 ## Admin Startup split into Extensions and Seeding (2026-12-31)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No.

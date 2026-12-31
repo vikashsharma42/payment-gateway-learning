@@ -18,22 +18,22 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="add-time-dish">Dish</label>
-                    <select id="add-time-dish" name="menuItemId" class="form-control" required asp-items="Model.DishOptions">
+                    <select id="add-time-dish" name="Input.MenuItemId" class="form-control" required asp-items="Model.DishOptions">
                         <option value="" disabled selected>Choose a dish</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="add-time-day">Day</label>
-                    <select id="add-time-day" name="day" class="form-control" asp-items="Model.DayOptions"></select>
+                    <select id="add-time-day" name="Input.Day" class="form-control" asp-items="Model.DayOptions"></select>
                 </div>
                 <div class="row">
                     <div class="form-group col-6">
                         <label for="add-time-start">From</label>
-                        <input id="add-time-start" name="startTime" type="time" class="form-control" required />
+                        <input id="add-time-start" name="Input.StartTime" type="time" class="form-control" required />
                     </div>
                     <div class="form-group col-6">
                         <label for="add-time-end">To</label>
-                        <input id="add-time-end" name="endTime" type="time" class="form-control" required />
+                        <input id="add-time-end" name="Input.EndTime" type="time" class="form-control" required />
                     </div>
                 </div>
             </div>
