@@ -24,8 +24,7 @@
     <span class="label label-lg label-inline label-light-primary">/@Model.Restaurant.Slug</span>
 </div>
 
-@{ ViewData["RestaurantId"] = Model.Restaurant.Id; ViewData["ActiveTab"] = "details"; }
-<partial name="_RestaurantTabs" />
+<partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div class="row">
     <div class="col-lg-6 mb-5">

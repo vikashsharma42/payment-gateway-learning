@@ -3,8 +3,6 @@
 @{
     // Staff and managers of one restaurant on the Metronic admin layout. The list and the edit are AJAX calls.
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Staff";
-    ViewData["RestaurantId"] = Model.Restaurant.Id;
-    ViewData["ActiveTab"] = "staff";
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -19,7 +17,7 @@
     </div>
 </div>
 
-<partial name="_RestaurantTabs" />
+<partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div id="admin-staff-page"
      data-table-url="@Url.Page("/Admin/Restaurants/Staff", "StaffData", new { id = Model.Restaurant.Id })"

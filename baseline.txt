@@ -173,3 +173,4 @@ Task 155: Admin Restaurant Add and Edit: Metronic wizard-4 steps with KTWizard i
 Task 156: Deleted DineBook.Web.Admin/Pages/Shared/_WizardScript.cshtml (confirmed by developer). Built: No (SDK not installed; NuGet blocked).
 Task 157: Restaurant Add and Edit: view values moved to page model properties and bound with asp-for/asp-items; @{} variable blocks removed. Built: No (SDK not installed; NuGet blocked). Verified by reading, grep and node --check only.
 Task 158: Admin pages: Razor variables moved to page models (Dashboard, Orders, Payments, Performance, Reports, Restaurants Customers, Details, Staff, Tables, Menu); Add/Edit handler var replaced; Performance script stray comma removed. Locations and _RestaurantTabs open. Built: No (NETSDK1045; NuGet blocked).
+Task 159: Locations page restored (comment wrappers removed); restaurant tab strip moved to RestaurantTabsModel with a Tabs property per page. Built: No (NETSDK1045; NuGet blocked).

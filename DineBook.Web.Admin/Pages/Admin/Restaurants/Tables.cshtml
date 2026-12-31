@@ -4,8 +4,6 @@
 @{
     // Tables of one location on the Metronic admin layout. The table list, edit and availability switch are AJAX calls.
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Tables";
-    ViewData["RestaurantId"] = Model.Restaurant.Id;
-    ViewData["ActiveTab"] = "tables";
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -23,7 +21,7 @@
     </div>
 </div>
 
-<partial name="_RestaurantTabs" />
+<partial name="_RestaurantTabs" model="Model.Tabs" />
 
 @if (Model.Location is null)
 {

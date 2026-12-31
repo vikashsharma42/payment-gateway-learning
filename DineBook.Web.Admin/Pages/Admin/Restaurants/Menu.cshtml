@@ -3,8 +3,6 @@
 @{
     // Menu of one location on the Metronic admin layout. The lists and the row edits are AJAX calls; the add forms are plain posts.
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Menu";
-    ViewData["RestaurantId"] = Model.Restaurant.Id;
-    ViewData["ActiveTab"] = "menu";
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
@@ -17,7 +15,7 @@
     </div>
 </div>
 
-<partial name="_RestaurantTabs" />
+<partial name="_RestaurantTabs" model="Model.Tabs" />
 
 @if (Model.CurrentLocation is null)
 {

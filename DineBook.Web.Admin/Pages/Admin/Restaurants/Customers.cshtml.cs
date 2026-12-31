@@ -5,6 +5,7 @@ using DineBook.Common.Extensions;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
@@ -27,6 +28,9 @@ namespace DineBook.Web.Pages.Admin.Restaurants
 
         public RestaurantHeader Restaurant { get; private set; }
 
+        // The tab strip reads the restaurant id and the active tab from here.
+        public RestaurantTabsModel Tabs => new(Restaurant.Id, "customers");
+
         public record RestaurantHeader(long Id, string Name);
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
@@ -39,8 +43,6 @@ namespace DineBook.Web.Pages.Admin.Restaurants
             if (Restaurant is null)
                 return NotFound();
 
-            ViewData["RestaurantId"] = Restaurant.Id;
-            ViewData["ActiveTab"] = "customers";
             return Page();
         }
 

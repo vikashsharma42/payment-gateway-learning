@@ -1,18 +1,15 @@
-@* @page "{id:long}"
+@page "{id:long}"
 @model LocationsModel
 @using System.Linq
 @{
     // Locations of one restaurant on the Metronic admin layout. The list and the open/close toggle are AJAX calls.
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Locations";
-    ViewData["RestaurantId"] = Model.Restaurant.Id;
-    ViewData["ActiveTab"] = "locations";
-    var restaurant = Model.Restaurant;
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
     <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
         <div class="d-flex align-items-center flex-wrap mr-5">
-            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@restaurant.Name</h1>
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@Model.Restaurant.Name</h1>
             <span class="text-muted">Every place this restaurant takes bookings or orders from.</span>
         </div>
         <div class="d-flex align-items-center">
@@ -21,11 +18,11 @@
     </div>
 </div>
 
-<partial name="_RestaurantTabs" />
+<partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div id="admin-locations-page"
-     data-table-url="@Url.Page("/Admin/Restaurants/Locations", "LocationsData", new { id = restaurant.Id })"
-     data-toggle-url="@Url.Page("/Admin/Restaurants/Locations", "SetActive", new { id = restaurant.Id })"
+     data-table-url="@Url.Page("/Admin/Restaurants/Locations", "LocationsData", new { id = Model.Restaurant.Id })"
+     data-toggle-url="@Url.Page("/Admin/Restaurants/Locations", "SetActive", new { id = Model.Restaurant.Id })"
      data-open-on-load="@(ViewContext.ModelState.IsValid ? "false" : "true")">
     <div hidden>@Html.AntiForgeryToken()</div>
 
@@ -48,7 +45,7 @@
     <div class="modal fade" id="addLocationModal" tabindex="-1" aria-labelledby="addLocationTitle" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                @* <form method="post" asp-page-handler="Add" asp-route-id="@restaurant.Id">
+                <form method="post" asp-page-handler="Add" asp-route-id="@Model.Restaurant.Id">
                     <div class="modal-header">
                         <h2 class="modal-title h5" id="addLocationTitle">Add a location</h2>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -118,7 +115,7 @@
                         <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-primary font-weight-bolder">Save location</button>
                     </div>
-                </form> *@
+                </form>
             </div>
         </div>
     </div>
@@ -132,81 +129,81 @@
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // @@ts-nocheck: jQuery and intlTelInput are page globals from the layout and the plugin.
             // The phone input keeps the country and the number. On submit the full number (+ dial code) is posted, as the reference project does.
-            // $('#Input_Phone, #Input_LocationPhone').intlTelInput({
-            //     initialCountry: 'in',
-            //     separateDialCode: true,
-            //     utilsScript: '/external/intlTelInput/utils.js'
-            // });
+            $('#Input_Phone, #Input_LocationPhone').intlTelInput({
+                initialCountry: 'in',
+                separateDialCode: true,
+                utilsScript: '/external/intlTelInput/utils.js'
+            });
 
-            // $('form').has('#Input_Phone, #Input_LocationPhone').on('submit', function () {
-            //     $('#Input_Phone, #Input_LocationPhone').each(function () {
-            //         $(this).val($(this).intlTelInput('getNumber'));
-            //     });
-            // });
+            $('form').has('#Input_Phone, #Input_LocationPhone').on('submit', function () {
+                $('#Input_Phone, #Input_LocationPhone').each(function () {
+                    $(this).val($(this).intlTelInput('getNumber'));
+                });
+            });
     </script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // jQuery, DataTables, Bootstrap modal and toastr are loaded by the layout.
-        // $(function () {
-        //     var root = $('#admin-locations-page');
-        //     if (!root.length) { return; }
+        $(function () {
+            var root = $('#admin-locations-page');
+            if (!root.length) { return; }
 
-        //     var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
-        //     var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
+            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
+            var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
 
-        //     // Re-open the add form with its errors when the post came back invalid
-        //     if (root.data('open-on-load') === true || root.data('open-on-load') === 'true') {
-        //         $('#addLocationModal').modal('show');
-        //     }
+            // Re-open the add form with its errors when the post came back invalid
+            if (root.data('open-on-load') === true || root.data('open-on-load') === 'true') {
+                $('#addLocationModal').modal('show');
+            }
 
-        //     var table = $('#locationsTable').DataTable({
-        //         ajax: {
-        //             url: root.data('table-url'),
-        //             type: 'POST',
-        //             headers: { 'RequestVerificationToken': token() },
-        //             dataSrc: 'data'
-        //         },
-        //         columns: [
-        //             { data: 'name', render: function (data) { return esc(data); } },
-        //             { data: 'address', render: function (data) { return esc(data); } },
-        //             { data: 'contact', render: function (data) { return esc(data); } },
-        //             { data: 'isOpen', render: function (data) {
-        //                 return data
-        //                     ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Open</span>'
-        //                     : '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Closed</span>';
-        //             } },
-        //             { data: 'id', orderable: false, className: 'text-right', render: function (data, type, row) {
-        //                 var open = row.isOpen;
-        //                 return '<button type="button" class="btn btn-sm ' + (open ? 'btn-outline-danger' : 'btn-outline-success') + ' js-toggle-location"'
-        //                     + ' data-id="' + esc(data) + '" data-active="' + (open ? 'false' : 'true') + '"'
-        //                     + ' aria-label="' + (open ? 'Close ' : 'Open ') + esc(row.name) + '">' + (open ? 'Close' : 'Open') + '</button>';
-        //             } }
-        //         ],
-        //         paging: false,
-        //         searching: false,
-        //         ordering: false,
-        //         info: false,
-        //         language: { emptyTable: 'No locations yet. Add the first one above.' }
-        //     });
+            var table = $('#locationsTable').DataTable({
+                ajax: {
+                    url: root.data('table-url'),
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': token() },
+                    dataSrc: 'data'
+                },
+                columns: [
+                    { data: 'name', render: function (data) { return esc(data); } },
+                    { data: 'address', render: function (data) { return esc(data); } },
+                    { data: 'contact', render: function (data) { return esc(data); } },
+                    { data: 'isOpen', render: function (data) {
+                        return data
+                            ? '<span class="label label-lg font-weight-bolder label-inline label-light-success">Open</span>'
+                            : '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Closed</span>';
+                    } },
+                    { data: 'id', orderable: false, className: 'text-right', render: function (data, type, row) {
+                        var open = row.isOpen;
+                        return '<button type="button" class="btn btn-sm ' + (open ? 'btn-outline-danger' : 'btn-outline-success') + ' js-toggle-location"'
+                            + ' data-id="' + esc(data) + '" data-active="' + (open ? 'false' : 'true') + '"'
+                            + ' aria-label="' + (open ? 'Close ' : 'Open ') + esc(row.name) + '">' + (open ? 'Close' : 'Open') + '</button>';
+                    } }
+                ],
+                paging: false,
+                searching: false,
+                ordering: false,
+                info: false,
+                language: { emptyTable: 'No locations yet. Add the first one above.' }
+            });
 
-        //     // Open or close one location, then the table reloads
-        //     $(document).off('.adminLocations');
-        //     $(document).on('click.adminLocations', '#admin-locations-page .js-toggle-location', function () {
-        //         var button = $(this);
-        //         $.ajax({
-        //             url: root.data('toggle-url'),
-        //             method: 'POST',
-        //             headers: { 'RequestVerificationToken': token() },
-        //             data: { locationId: button.data('id'), active: button.data('active'), __RequestVerificationToken: token() },
-        //             dataType: 'json'
-        //         }).done(function (res) {
-        //             toastr.success(res.message);
-        //         }).fail(function (xhr) {
-        //             var message = (xhr.responseJSON && xhr.responseJSON.message) || 'The location could not be changed.';
-        //             toastr.error(message);
-        //         }).always(function () {
-        //             table.ajax.reload(null, false);
-        //         });
-        //     });
-        // });
+            // Open or close one location, then the table reloads
+            $(document).off('.adminLocations');
+            $(document).on('click.adminLocations', '#admin-locations-page .js-toggle-location', function () {
+                var button = $(this);
+                $.ajax({
+                    url: root.data('toggle-url'),
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': token() },
+                    data: { locationId: button.data('id'), active: button.data('active'), __RequestVerificationToken: token() },
+                    dataType: 'json'
+                }).done(function (res) {
+                    toastr.success(res.message);
+                }).fail(function (xhr) {
+                    var message = (xhr.responseJSON && xhr.responseJSON.message) || 'The location could not be changed.';
+                    toastr.error(message);
+                }).always(function () {
+                    table.ajax.reload(null, false);
+                });
+            });
+        });
     </script>
 }

@@ -14,7 +14,7 @@
     </div>
 </div>
 
-<partial name="_RestaurantTabs" />
+<partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div id="admin-customers-page"
      data-table-url="@Url.Page("/Admin/Restaurants/Customers", "CustomersData", new { id = Model.Restaurant.Id })"

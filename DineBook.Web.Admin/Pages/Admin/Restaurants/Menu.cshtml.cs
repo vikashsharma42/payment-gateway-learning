@@ -3,6 +3,7 @@ using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
@@ -27,6 +28,9 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         }
 
         public Restaurant Restaurant { get; private set; }
+
+        // The tab strip reads the restaurant id and the active tab from here.
+        public RestaurantTabsModel Tabs => new(Restaurant.Id, "menu");
 
         public Location CurrentLocation { get; private set; }
 

@@ -1,6 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Web.Infrastructure;
+using DineBook.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using System.Threading;
@@ -19,6 +20,9 @@ namespace DineBook.Web.Pages.Admin.Restaurants
         }
 
         public Restaurant Restaurant { get; private set; }
+
+        // The tab strip reads the restaurant id and the active tab from here.
+        public RestaurantTabsModel Tabs => new(Restaurant.Id, "details");
 
         // The restaurant's default location, or its first location when no default is set
         private Location DefaultLocation => Restaurant.DefaultLocation ?? Restaurant.Locations.FirstOrDefault();

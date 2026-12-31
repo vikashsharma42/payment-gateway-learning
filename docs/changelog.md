@@ -10,6 +10,17 @@
 - **Open:**
   - The production folder is not in the repo. Set it in `appsettings.Production.json` on the server, or as `DataProtection__KeysPath`, and restrict that folder to the app's account.
 
+## Restaurant Locations page restored; tab strip uses a model (2026-12-31)
+
+- **Built:** No. `dotnet build` could not run (NETSDK1045; NuGet blocked). Verified by reading, grep, and `node --check` on the inline scripts only. **Tested:** No.
+- **Changed:**
+  - `Pages/Admin/Restaurants/Locations.cshtml`: the `@page` directive, the add form and the page scripts had been wrapped in Razor comments since before this session. They are restored. The `var restaurant` local is replaced by `Model.Restaurant`.
+  - `Models/RestaurantTabsModel.cs` (new): record `(RestaurantId, ActiveTab)` with `TabClass` and `TabCurrent`.
+  - `Pages/Admin/Restaurants/_RestaurantTabs.cshtml`: now a model-bound partial; no `var` or local functions.
+  - `Details`, `Menu`, `Staff`, `Tables`, `Locations`, `Customers` (`.cshtml` and `.cshtml.cs`): a `Tabs` property replaces the `ViewData["RestaurantId"]` and `ViewData["ActiveTab"]` lines; the views call `<partial name="_RestaurantTabs" model="Model.Tabs" />`.
+- **Open:**
+  - The restored Locations page has not been run in a browser. Its add form posts to `OnPostAddAsync` and its table to `LocationsData`, as before.
+
 ## Admin pages: Razor variables moved to the page models (2026-12-31)
 
 - **Built:** No. It was 18:17 IST, so a build was due before 19:00. `dotnet build` fails with NETSDK1045 (the installed SDK is 10.0.116, and the projects target .NET 11), and NuGet restore is blocked (api.nuget.org returns 403 through the proxy). Verified by reading, grep and `node --check` only. **Tested:** No.
