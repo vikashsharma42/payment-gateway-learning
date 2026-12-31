@@ -42,11 +42,11 @@
         <p class="lead text-muted mb-4">@description</p>
 
         <ul class="list-unstyled mb-5">
-            <li class="d-flex align-items-center mb-2">@DineBook.Web.Helpers.Icons.Svg("pin", 18)<span class="ml-2">@address.Street, @address.City, @address.State @address.ZipCode</span></li>
-            <li class="d-flex align-items-center mb-2">@DineBook.Web.Helpers.Icons.Svg("clock", 18)<span class="ml-2">Open @hours</span></li>
+            <li class="d-flex align-items-center mb-2"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span class="ml-2">@address.Street, @address.City, @address.State @address.ZipCode</span></li>
+            <li class="d-flex align-items-center mb-2"><i class="fas fa-clock" aria-hidden="true"></i><span class="ml-2">Open @hours</span></li>
             @if (!string.IsNullOrWhiteSpace(phone))
             {
-                <li class="d-flex align-items-center mb-2">@DineBook.Web.Helpers.Icons.Svg("phone", 18)<span class="ml-2">@phone</span></li>
+                <li class="d-flex align-items-center mb-2"><i class="fas fa-phone" aria-hidden="true"></i><span class="ml-2">@phone</span></li>
             }
         </ul>
 
@@ -140,7 +140,7 @@
                 <p class="text-muted mb-0">A taste of what the kitchen makes.</p>
             </div>
             <a class="font-weight-bold mb-2" asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">
-                See the full menu @DineBook.Web.Helpers.Icons.Svg("arrow", 16)
+                See the full menu <i class="fas fa-arrow-right" aria-hidden="true"></i>
             </a>
         </div>
 

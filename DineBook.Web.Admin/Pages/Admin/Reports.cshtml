@@ -24,7 +24,7 @@
     <div class="col-md-6 col-xl-4 mb-5">
         <div class="card card-custom card-stretch">
             <div class="card-body d-flex align-items-center">
-                <span class="mr-4" aria-hidden="true">@Icons.Svg("card", 22)</span>
+                <span class="mr-4" aria-hidden="true"><i class="fas fa-credit-card fa-lg" aria-hidden="true"></i></span>
                 <div>
                     <div class="font-size-h3 font-weight-bolder">@DineBook.Web.Helpers.Money.Inr(Model.Revenue)</div>
                     <div class="text-muted">Total revenue</div>
@@ -35,7 +35,7 @@
     <div class="col-md-6 col-xl-4 mb-5">
         <div class="card card-custom card-stretch">
             <div class="card-body d-flex align-items-center">
-                <span class="mr-4" aria-hidden="true">@Icons.Svg("check", 22)</span>
+                <span class="mr-4" aria-hidden="true"><i class="fas fa-check fa-lg" aria-hidden="true"></i></span>
                 <div>
                     <div class="font-size-h3 font-weight-bolder">@Model.PaidPayments</div>
                     <div class="text-muted">Paid payments</div>
@@ -46,7 +46,7 @@
     <div class="col-md-6 col-xl-4 mb-5">
         <div class="card card-custom card-stretch">
             <div class="card-body d-flex align-items-center">
-                <span class="mr-4" aria-hidden="true">@Icons.Svg("calendar", 22)</span>
+                <span class="mr-4" aria-hidden="true"><i class="fas fa-calendar-alt fa-lg" aria-hidden="true"></i></span>
                 <div>
                     <div class="font-size-h3 font-weight-bolder" id="bookings-total">@Model.BookingsTotal</div>
                     <div class="text-muted">Bookings</div>
@@ -70,7 +70,7 @@
             </div>
             <div class="card-body">
                 <p class="text-muted">Money received per day, last 7 days</p>
-                <div id="revenue-chart" h-300px role="img" aria-label="Money received per day for the last 7 days"></div>
+                <div id="revenue-chart" class="h-300px" role="img" aria-label="Money received per day for the last 7 days"></div>
             </div>
         </div>
     </div>

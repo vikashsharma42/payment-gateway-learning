@@ -1,0 +1,30 @@
+@model DineBook.Web.Models.RestaurantHeader
+@{
+    // Restaurant name and the venue tabs. Book a table is shown to guests only (not staff, managers or admins).
+    var canBook = !(User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"));
+}
+
+<div class="card card-custom mb-5">
+    <div class="card-body pb-0">
+        <header class="mb-4">
+            <h1 class="h2 mb-0">@Model.Restaurant.Name</h1>
+        </header>
+        <ul class="nav nav-tabs nav-tabs-line">
+            <li class="nav-item">
+                <a class="nav-link @(Model.ActiveTab == "overview" ? "active" : "")" aria-current="@(Model.ActiveTab == "overview" ? "page" : null)"
+                   asp-page="/Restaurants/Location" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Overview</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(Model.ActiveTab == "menu" ? "active" : "")" aria-current="@(Model.ActiveTab == "menu" ? "page" : null)"
+                   asp-page="/Restaurants/Menu" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Menu</a>
+            </li>
+            @if (canBook)
+            {
+                <li class="nav-item">
+                    <a class="nav-link @(Model.ActiveTab == "book" ? "active" : "")" aria-current="@(Model.ActiveTab == "book" ? "page" : null)"
+                       asp-page="/Restaurants/Book" asp-route-slug="@Model.Restaurant.Slug" asp-route-locationSlug="@Model.SelectedLocation.Slug">Book a table</a>
+                </li>
+            }
+        </ul>
+    </div>
+</div>

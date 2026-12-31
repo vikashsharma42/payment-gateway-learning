@@ -1,0 +1,19 @@
+@model int
+@* Booking progress: 1 Time, 2 Review and pay. The model is the current step; 3 means all are done.
+   Both steps are written out here (a fixed list, not built from data), so Payments/Result.cshtml renders the same
+   list without any script. Book.cshtml moves between steps 1 and 2 with data-progress and the label colour. *@
+@{
+    // Done when the step is before the current one, current when it is the model, otherwise upcoming
+    var timeTone = 1 < Model ? "success" : 1 == Model ? "primary" : "light";
+    var reviewTone = 2 < Model ? "success" : 2 == Model ? "primary" : "light";
+}
+<ol class="list-unstyled d-flex flex-wrap mb-4" aria-label="Booking progress">
+    <li class="d-flex align-items-center mr-5 mb-2" data-progress="choose" aria-current="@(1 == Model ? "step" : null)">
+        <span class="label label-inline label-@timeTone mr-2" data-progress-num>1</span>
+        <span>Time</span>
+    </li>
+    <li class="d-flex align-items-center mb-2" data-progress="review" aria-current="@(2 == Model ? "step" : null)">
+        <span class="label label-inline label-@reviewTone mr-2" data-progress-num>2</span>
+        <span>Review and pay</span>
+    </li>
+</ol>

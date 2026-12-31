@@ -16,7 +16,6 @@
 		<ProjectReference Include="..\DineBook.Infrastructure\DineBook.Infrastructure.csproj" />
 		<ProjectReference Include="..\DineBook.Common\DineBook.Common.csproj" />
 		<ProjectReference Include="..\DineBook.Pdf\DineBook.Pdf.csproj" />
-		<ProjectReference Include="..\DineBook.Web.Shared\DineBook.Web.Shared.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

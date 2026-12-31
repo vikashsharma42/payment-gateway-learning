@@ -2,6 +2,78 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin charts render: chart containers use the height class (2026-12-31)
+
+- **Built:** No. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by grep and reading only. **Tested:** No.
+- **Changed:**
+  - Six chart containers in `DineBook.Web.Admin/Pages` had `h-300px` as a bare attribute, not a class, so they had no height and amCharts drew nothing. They now use `class="h-300px"` (Metronic's class, defined in `wwwroot/theme/styles/style.bundle.css`):
+    - `Pages/Dashboard.cshtml`: `bookings-chart`, `orders-chart`
+    - `Pages/Admin/Dashboard.cshtml`: `revenue-chart`
+    - `Pages/Admin/Reports.cshtml`: `revenue-chart`
+    - `Pages/Admin/Payments.cshtml`: `revenueChart`
+    - `Pages/Admin/Orders.cshtml`: `orders-chart`
+- **Open:**
+  - Not confirmed in a browser. The chart data endpoints and the amCharts 5 files were checked by reading only.
+
+## Toasts use Metronic's toastr; custom toastr references removed (2026-12-31)
+
+- **Built:** No. It is 09:56 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by grep and reading only. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Shared/_ApplicationLayout.cshtml` and `DineBook.Customer/Pages/Shared/_ApplicationLayout.cshtml`: the links to `~/lib/toastr/toastr.min.css` and `~/lib/toastr/toastr.min.js` are removed. The layouts use the toastr library in `theme/scripts/plugins.bundle.js` (it sets `window.toastr`) and its styles in `theme/styles/plugins.bundle.css`, both loaded by the layouts already.
+- **Open:**
+  - `DineBook.Web.Admin/wwwroot/lib/toastr/` (`toastr.min.css`, `toastr.min.js`, 2 files) is deleted on the developer's explicit confirmation on 2026-12-31. No layout refers to it now. The customer project serves its static files from the admin project's `wwwroot`, so it is covered too.
+  - The toast fault is not confirmed. The browser console error for one page is needed.
+- **Schema:** none.
+
+## DineBook.Web.Admin: icon helper deleted; toast in its own script block (2026-12-31)
+
+- **Built:** No. It is 09:58 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by grep and reading only. **Tested:** No. The toast fault is not reproduced in a browser.
+- **Deleted (on the developer's explicit confirmation, 2026-12-31):** `DineBook.Web.Admin/Helpers/Icons.cs` (50 lines: the static `Icons` class, its `Svg` method and 30 SVG icon definitions). Nothing in the admin project referred to it after the Font Awesome change.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Shared/_ApplicationLayout.cshtml`: the server toast (`#toast-host`) runs in its own `$(document).ready` block, after the menu and logout code. It was inside the same callback, so an error earlier in that callback, on any page, would stop the toast. The logic is unchanged.
+- **Open:**
+  - The toast fault is not confirmed. The developer reports that no admin page shows the toast, including after a failed sign-in and after a success. The browser console error for one of those pages is needed to confirm the cause.
+  - The customer project's changes from earlier in this turn (toastr stylesheet, 17 icon replacements) are kept, as the developer asked.
+- **Schema:** none.
+
+## DineBook.Web.Admin: SVG icon calls replaced with Font Awesome (2026-12-31)
+
+- **Built:** No. It is 09:54 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by grep and reading only. **Tested:** No.
+- **Changed:**
+  - 39 `Icons.Svg(...)` calls in 9 files under `DineBook.Web.Admin/Pages/` are replaced with Font Awesome `<i class="fas fa-...">` tags. The mapping is calendar to calendar-alt, orders to shopping-bag, shield to shield-alt, clock, check, card to credit-card, users, tables to th-large, store, menu to book-open, lock, rupee to rupee-sign, mail to envelope, eye-off to eye-slash, and eye. Calls at size 22 get `fa-lg`; the others keep the surrounding text size. Font Awesome is already in the admin's plugin bundle.
+- **Open:**
+  - `DineBook.Web.Admin/Helpers/Icons.cs` (50 lines) has no references left in the admin project. It is not deleted yet, because deletion needs the developer's explicit confirmation.
+  - The toast in the admin layout looks correct by reading (stylesheet, host, and script in the ready handler). The reported failure has not been reproduced; the page and action are needed.
+- **Schema:** none.
+
+## DineBook.Customer: toasts show; icons use Font Awesome (2026-12-31)
+
+- **Built:** No. It is 09:52 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by grep and reading only. **Tested:** No. The toast fix is not verified in a browser.
+- **Changed:**
+  - `DineBook.Customer/Pages/Shared/_ApplicationLayout.cshtml`: the page loads `~/lib/toastr/toastr.min.css`, as the admin layout does. The toast script loaded toastr's JavaScript but not its stylesheet, so the toast container had no position and the message did not show.
+  - `DineBook.Customer/Pages/Restaurants/Registration.cshtml`, `Location.cshtml`, `LocationLogin.cshtml`: the 17 `Helpers.Icons.Svg(...)` calls are replaced with Font Awesome `<i class="fas fa-...">` tags. The mapping is mail to envelope, lock, eye, eye-off to eye-slash, user, pin to map-marker-alt, clock, phone, and arrow to arrow-right. Font Awesome (the `.fas` class) comes from the Metronic plugin bundle already loaded by the layout.
+- **Open:**
+  - `DineBook.Customer/Helpers/Icons.cs` (50 lines) is no longer used by the customer pages. It is not deleted yet, because deletion needs the developer's explicit confirmation.
+  - The admin project has its own copy of the helper and its calls. Not changed.
+- **Schema:** none.
+
+## DineBook.Customer: no reference to Shared; needed code copied into the project (2026-12-31)
+
+- **Built:** No. It is 09:51 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by grep and file counts only. **Tested:** No.
+- **Changed:**
+  - `DineBook.Customer/DineBook.Customer.csproj`: the ProjectReference to `DineBook.Web.Shared` is removed.
+  - Copied from the Shared project (as it was at commit `8fa4ade^`, before the folder was deleted) into `DineBook.Customer`: `Infrastructure/` (15 files: AppPageModel, AppRoles, CurrentUser, DashboardAddress, DomainErrorPageFilter, GlobalExceptionHandler, HttpContextCurrentUserProvider, PaymentSecretProtector, RestaurantCookie, SecurityLogCleanupService, SecurityMiddleware, ThreatDetector, AjaxModelValidationFilter, ClientInfo, OrderChartBuilder), `Helpers/` (BookingPolicyText, Icons, Money, ResponsiveImage, WebRootBillLogoProvider), `Models/RestaurantHeader.cs`, `Validation/` (four files; namespace `DineBook.Web.Validation`), and `Pages/Shared/` (22 files: layouts, partials and components).
+  - Not copied: the admin-only classes (AdminAlerter, ApplicationAuthorize, PaymentReconcileService, RefundRetryService, ReservationHoldExpiryService, SecurityHeaders), `SignInRedirect`, and the helpers and models the customer does not use.
+  - `DineBook.Customer/Startup.cs`: the login and access-denied handlers redirect to `/`. The `SignInRedirect` references are removed.
+  - `DineBook.Customer/Pages/_ViewImports.cshtml`: adds `DineBook.Domain` and `DineBook.Common.Extensions`.
+  - `docs/projectstructure.md`: the Shared tree line and project references are updated, and the Shared paths now point at `DineBook.Web.Admin`.
+- **Open:**
+  - `DineBook.Customer/DineBook.Customer.csproj` still links its static files to `..\DineBook.Web.Admin\wwwroot` (a Content link). That is a reference from the customer project to the admin project's folder, and it is not removed here.
+  - The sign-in page's account query and the staff links are not changed in this project.
+  - `DineBook.Customer/Pages/Restaurants/LocationLogin.cshtml.cs` still calls `LoginAsync` with more arguments than the interface declares (already open).
+  - `DineBook.Web.Shared` is deleted; the copies in the customer project are the only copies of these files outside the admin project.
+- **Schema:** none.
+
 ## DineBook.Web renamed to DineBook.Web.Admin; Shared project removed (2026-12-31)
 
 - **Built:** No. It is 09:47 IST, so a build was due. The .NET 11 SDK is not installed here (only .NET 10.0.116 is available) and NuGet (api.nuget.org) is blocked, so `dotnet build` cannot run. Verified by git status, grep and the move's file counts only. **Tested:** No.

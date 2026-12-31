@@ -120,15 +120,15 @@ namespace DineBook.Customer
                 .AddCookie(options =>
                 {
                     // Sign-in addresses: /admin/login for administrators, /{restaurant}/{location}/login for everyone else.
-                    // See SignInRedirect for how a visitor without a session is sent to the right one.
+                    // A visitor without a session, or one who is denied, goes to the public anonymous page.
                     options.Events.OnRedirectToLogin = context =>
                     {
-                        context.Response.Redirect(SignInRedirect.Url(context.Request, denied: false));
+                        context.Response.Redirect("/");
                         return Task.CompletedTask;
                     };
                     options.Events.OnRedirectToAccessDenied = context =>
                     {
-                        context.Response.Redirect(SignInRedirect.Url(context.Request, denied: true));
+                        context.Response.Redirect("/");
                         return Task.CompletedTask;
                     };
 

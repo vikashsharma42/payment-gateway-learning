@@ -36,7 +36,6 @@
     <link href="~/external/intltelinput/intltelinput.css" rel="stylesheet" asp-append-version="true" />
     <link href="/styles/wizard-4.css" rel="stylesheet" type="text/css" asp-append-version="true" />
     <link href="/styles/app.css" rel="stylesheet" type="text/css" asp-append-version="true" />
-    <link href="~/lib/toastr/toastr.min.css" rel="stylesheet" asp-append-version="true" />
     @RenderSection("Styles", required: false)
 </head>
 <body id="kt_body" class="header-fixed header-mobile-fixed subheader-enabled subheader-fixed aside-enabled aside-fixed aside-minimize-hoverable page-loading"
@@ -136,7 +135,6 @@
     <script src="~/external/libphonenumber/libphonenumber-max.js" asp-append-version="true"></script>
     <script type="text/javascript" src="/external/fullcalendar/fullcalendar.bundle.js" asp-append-version="true"></script>
 
-    <script src="~/lib/toastr/toastr.min.js" asp-append-version="true"></script>
     <script src="/scripts/app.js" asp-append-version="true"></script>
 
     @if (rumOn)
@@ -179,7 +177,11 @@
                 });
             });
 
-            // Show the server toast once per page load
+        });
+    </script>
+    <script>
+        // Show the server toast once per page load. Its own block, so an error in the menu code above cannot stop it.
+        $(document).ready(function () {
             var raw = $('#toast-host').attr('data-toast');
             if (raw && window.toastr) {
                 try {
