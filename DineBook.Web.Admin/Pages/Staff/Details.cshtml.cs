@@ -1,9 +1,9 @@
-using PhoneNumbers;
-using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
+using DineBook.Infrastructure.Database;
 using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
+using PhoneNumbers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -11,7 +11,7 @@ namespace DineBook.Web.Pages.Staff
 {
     // Restaurant and assigned location details, shared by managers and staff. Read only.
     // Only the essentials are shown: no charges, no payment account (keys), no staff or customer data.
-    [Authorize(Roles = AppRoles.StaffAreaRoles)]
+    [Authorize(Roles = $"{nameof(UserRole.Staff)},{nameof(UserRole.Manager)}")]
     public class DetailsModel : AppPageModel
     {
         private readonly ApplicationDbContext _applicationDbContext;

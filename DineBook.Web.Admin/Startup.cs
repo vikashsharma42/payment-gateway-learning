@@ -1,46 +1,10 @@
-using DineBook.Application.Configuration;
-using DineBook.Application.DependencyInjection;
-using DineBook.Application.Security;
-using DineBook.Application.Services;
-using DineBook.Application.Services.Interface;
-using DineBook.Common.DataTables.Implementation;
-using DineBook.Common.Filters;
-using DineBook.Common.ModelBinders;
-using DineBook.Email;
-using DineBook.Infrastructure.Database;
-using DineBook.Infrastructure.DependencyInjection;
-using DineBook.Payments.DependencyInjection;
-using DineBook.Pdf;
-using DineBook.Web.Helpers;
-using DineBook.Web.Infrastructure;
 using DineBook.Web.Extensions;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using DineBook.Web.Infrastructure;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.CookiePolicy;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.ResponseCompression;
-using Microsoft.AspNetCore.StaticFiles;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using System.IO.Compression;
-using System.Linq;
-using System.Security.Claims;
-using System.Text.Json;
-using System.Threading.RateLimiting;
-using System.Threading.Tasks;
-using WebMarkupMin.AspNet.Common.Compressors;
-using WebMarkupMin.AspNetCoreLatest;
 
 namespace DineBook.Web
 {
@@ -57,7 +21,6 @@ namespace DineBook.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
-            // Each group lives in Extensions/IServiceCollectionExtensions.cs, in the same order as before
             services.AddAdminRazorPages();
             services.AddAdminDataTables();
             services.AddAdminWebMarkupMin();
@@ -70,9 +33,6 @@ namespace DineBook.Web
 
         public void Configure(IApplicationBuilder app)
         {
-            // Pipeline steps live in Extensions/IApplicationBuilderExtensions.cs
-            // Seeding runs in Program.cs, awaited before the host starts. Database scripts must already be applied.
-
             app.UseAdminErrorPages(_environment);
             app.UseAdminForwardedHeaders(_configuration);
 
