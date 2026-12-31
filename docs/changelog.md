@@ -2,6 +2,17 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Security headers and RealPhotos moved to DineBook.Common (2026-12-31)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:**
+  - `DineBook.Common/Web/Infrastructure/SecurityHeaders.cs` (new): `SecurityHeadersExtensions` (`CspNonce()`, `UseSecurityHeaders()`), copied unchanged from commit `8fa4ade^` where it lived in the deleted `DineBook.Web.Shared` project. Namespace `DineBook.Web.Infrastructure` is kept, so call sites need no change.
+  - `DineBook.Common/Web/Helpers/RealPhotos.cs` (new): `RealPhotos` (`Dish()`, `VenueBackground()`), copied unchanged from the same commit. Namespace `DineBook.Web.Helpers` is kept.
+  - No other files changed. `DineBook.Common` already references `Microsoft.AspNetCore.App`, and both web projects already reference `DineBook.Common` and import both namespaces in `_ViewImports.cshtml` and `Startup.cs`.
+- **Open:**
+  - Build both web projects in Visual Studio to confirm the `CspNonce`, `UseSecurityHeaders` and `RealPhotos` errors are gone.
+  - The `DineBook.Common` files sit under `Web/` while their namespaces stay `DineBook.Web.*`. The IDE shows namespace-folder hints for these; they are not errors.
+
 ## DataProtection:KeysPath added to appsettings (2026-12-31)
 
 - **Built:** No (SDK not installed here; NuGet blocked). JSON parsed with Python; not run. **Tested:** No.
