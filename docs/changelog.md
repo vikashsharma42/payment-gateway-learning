@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Users table: Active Projects column removed (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by reading the code and by tag count only. **Tested:** No.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Users.cshtml`: the "Active Projects" header and column are removed, and the remaining column targets are renumbered.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Users.cshtml.cs`: the `activeProjects` placeholder is removed from the row data.
+- **Open:**
+  - The Users table has six columns now. Check the sort and search on the Role, Status and Actions columns after the renumbering.
+
 ## Admin Users header readable on the light subheader (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by reading the Razor. **Tested:** No.

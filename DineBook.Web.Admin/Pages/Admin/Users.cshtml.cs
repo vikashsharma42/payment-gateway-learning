@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin
 {
     // Staff, manager and admin logins on the platform. Customers are not listed here.
-    // Designation, Active Projects and the lockout flag are placeholders where the domain has no data yet.
+    // Designation and the lockout flag are placeholders where the domain has no data yet.
     // The table loads by AJAX (IndexData, server side), the same way as the other DataTables pages.
     public class UsersModel : AppPageModel
     {
@@ -54,7 +54,6 @@ namespace DineBook.Web.Admin.Pages.Admin
                          : "Staff member",
                     status = u.Status == Status.Active ? "Active" : "Inactive",
                     // Placeholders: the domain has no project or lockout data yet
-                    activeProjects = 0,
                     projectManager = "-",
                     salesManager = "-",
                     isLockedOut = false
