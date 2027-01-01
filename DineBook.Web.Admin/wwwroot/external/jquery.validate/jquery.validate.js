@@ -36,7 +36,7 @@ $.extend( $.fn, {
 		}
 
 		// Add novalidate tag if HTML5.
-		// this.attr( "novalidate", "novalidate" ); // disabled: keep browser validation bubble (matches Phoenix)
+		// this.attr( "novalidate", "novalidate" ); // disabled: keep the browser validation bubble
 
 		validator = new $.validator( options, this[ 0 ] );
 		$.data( this[ 0 ], "validator", validator );

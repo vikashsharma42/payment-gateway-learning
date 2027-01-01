@@ -1,4 +1,4 @@
-// Shared popup host, as the Phoenix pages use it: one empty #ShowModal in the layout.
+// Shared popup host: one empty #ShowModal in the layout.
 // A popup is a server-rendered partial. Popup.open(url) loads it into the host and shows it.
 // A link or button with data-popup-url opens its popup on click, so pages need no popup markup of their own.
 (function (window, $) {

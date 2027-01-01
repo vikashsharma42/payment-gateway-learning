@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Remove reference-project name from code comments (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by grep only. **Tested:** No.
+- **Changed:** `DineBook.Web.Admin/wwwroot/scripts/popup.js` header comment and `DineBook.Web.Admin/wwwroot/external/jquery.validate/jquery.validate.js` comment on the disabled `novalidate` line no longer name the reference project. Comment text only; no code change.
+- **Changed:** `docs/agents.md` rule on reference-project names is explicit. Code and code comments never name the reference project, and comments do not say a change matches another project.
+- **Open:**
+  - Existing mentions in `docs/` and `baseline.txt` are left as they are.
+  - Not yet compiled.
+
 ## Admin pages: SelectList for dropdown options (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. Brace balance checked on each changed file; no `IReadOnlyList<SelectListItem>` or `IEnumerable<SelectListItem>` declarations left in `DineBook.Web.Admin/Pages`. **Tested:** No, needs a build and a check of each dropdown (staff role and location, menu category, dish, group, day, order and reservation status, performance metric, address state and city).

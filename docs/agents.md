@@ -204,5 +204,5 @@ The code is what runs. Investigate, report the difference, and ask before changi
 - Class names follow the same pattern as the reference admin pages: Metronic and Bootstrap 4 classes (`card`, `card-custom`, `btn btn-primary`, `font-weight-bolder`, `mr-1`, `datatable-bordered`). Do not invent prefixed classes (`mgr-*`, `st-*`, `ops-*`, `dbk-*`).
 - Notifications: `toastr.success(...)` and `toastr.error(...)` only. Do not use SweetAlert (`Swal`) for a notification, and do not use `window.showToast`. SweetAlert is allowed only for a confirmation question, as on the reference pages.
 - Page layout: the header is `@page`, `@model`, and `ViewData["Title"]`. Page structure, scripts and popups follow `docs/admin-page-structure.md`.
-- No reference-project name in code, comments or documents.
+- Never write the name of a reference project (for example Phoenix) in code or in code comments, including new comments. Do not write a comment that says a change matches another project. Describe what the code does instead.
 
