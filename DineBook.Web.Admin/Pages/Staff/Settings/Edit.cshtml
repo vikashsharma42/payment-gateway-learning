@@ -32,19 +32,19 @@ else
             <div class="row">
                 <div class="mb-3">
                     <label class="font-weight-bold" for="max-online">Guests booked straight away online</label>
-                    <input id="max-online" name="maxGuestsPerBooking" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxGuestsPerBooking" required />
+                    <input id="max-online" name="maxGuestsPerBooking" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxGuestsPerBooking" data-val="true" data-val-required="This field is required." />
                 </div>
                 <div class="mb-3">
                     <label class="font-weight-bold" for="family-min">Family party from (guests)</label>
-                    <input id="family-min" name="familyPartyMinGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.FamilyPartyMinGuests" required />
+                    <input id="family-min" name="familyPartyMinGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.FamilyPartyMinGuests" data-val="true" data-val-required="This field is required." />
                 </div>
                 <div class="mb-3">
                     <label class="font-weight-bold" for="max-party">Largest party (guests)</label>
-                    <input id="max-party" name="maxPartyGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxPartyGuests" required />
+                    <input id="max-party" name="maxPartyGuests" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxPartyGuests" data-val="true" data-val-required="This field is required." />
                 </div>
                 <div class="mb-3">
                     <label class="font-weight-bold" for="cutoff-hours">Changes close (hours before booking)</label>
-                    <input id="cutoff-hours" name="changeCutoffHours" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.ChangeCutoffHours" required />
+                    <input id="cutoff-hours" name="changeCutoffHours" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.ChangeCutoffHours" data-val="true" data-val-required="This field is required." />
                 </div>
             </div>
         </div>
@@ -54,11 +54,11 @@ else
             <div class="row">
                 <div class="mb-3">
                     <label class="font-weight-bold" for="deposit-window">Deposit window (minutes)</label>
-                    <input id="deposit-window" name="depositWindowMinutes" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.DepositWindowMinutes" required />
+                    <input id="deposit-window" name="depositWindowMinutes" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.DepositWindowMinutes" data-val="true" data-val-required="This field is required." />
                 </div>
                 <div class="mb-3">
                     <label class="font-weight-bold" for="deposit-retries">Deposit retry attempts</label>
-                    <input id="deposit-retries" name="maxDepositRetries" type="number" min="0" class="form-control" value="@Model.CurrentPolicy?.MaxDepositRetries" required />
+                    <input id="deposit-retries" name="maxDepositRetries" type="number" min="0" class="form-control" value="@Model.CurrentPolicy?.MaxDepositRetries" data-val="true" data-val-required="This field is required." />
                 </div>
             </div>
 
@@ -94,19 +94,19 @@ else
             <div class="row">
                 <div class="mb-3">
                     <label class="font-weight-bold" for="private-min">Private room: fewest seats</label>
-                    <input id="private-min" name="privateDiningMinSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMinSeats" required />
+                    <input id="private-min" name="privateDiningMinSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMinSeats" data-val="true" data-val-required="This field is required." />
                 </div>
                 <div class="mb-3">
                     <label class="font-weight-bold" for="private-max">Private room: most seats</label>
-                    <input id="private-max" name="privateDiningMaxSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMaxSeats" required />
+                    <input id="private-max" name="privateDiningMaxSeats" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.PrivateDiningMaxSeats" data-val="true" data-val-required="This field is required." />
                 </div>
                 <div class="mb-3">
                     <label class="font-weight-bold" for="max-combined">Most tables a large party may combine</label>
-                    <input id="max-combined" name="maxCombinedTables" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxCombinedTables" required />
+                    <input id="max-combined" name="maxCombinedTables" type="number" min="1" class="form-control" value="@Model.CurrentPolicy?.MaxCombinedTables" data-val="true" data-val-required="This field is required." />
                 </div>
                 <div class="mb-3">
                     <label class="font-weight-bold" for="private-minimum">Private room minimum food order (₹)</label>
-                    <input id="private-minimum" name="privateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.PrivateDiningMinimumFoodOrder ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required />
+                    <input id="private-minimum" name="privateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" value="@((Model.CurrentPolicy?.PrivateDiningMinimumFoodOrder ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))" data-val="true" data-val-required="This field is required." />
                 </div>
             </div>
 
@@ -146,19 +146,19 @@ else
                     <option value="FamilyParty">Family party</option>
                 </select>
             </td>
-            <td><input type="number" min="1" class="form-control form-control-sm" data-field="from" aria-label="From guests" required /></td>
-            <td><input type="number" min="1" class="form-control form-control-sm" data-field="to" aria-label="To guests" required /></td>
-            <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="base" aria-label="Base amount in rupees" required /></td>
-            <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="advance" aria-label="Advance percent" required /></td>
-            <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="cancel" aria-label="Cancellation percent" required /></td>
+            <td><input type="number" min="1" class="form-control form-control-sm" data-field="from" aria-label="From guests" data-val="true" data-val-required="This field is required." /></td>
+            <td><input type="number" min="1" class="form-control form-control-sm" data-field="to" aria-label="To guests" data-val="true" data-val-required="This field is required." /></td>
+            <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="base" aria-label="Base amount in rupees" data-val="true" data-val-required="This field is required." /></td>
+            <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="advance" aria-label="Advance percent" data-val="true" data-val-required="This field is required." /></td>
+            <td><input type="number" min="0" max="100" step="0.01" class="form-control form-control-sm" data-field="cancel" aria-label="Cancellation percent" data-val="true" data-val-required="This field is required." /></td>
             <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
         </tr>
     </template>
 
     <template id="size-template">
         <tr>
-            <td><input type="number" min="1" class="form-control form-control-sm" data-field="seats" aria-label="Seats" required /></td>
-            <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="minimum" aria-label="Minimum food order in rupees" required /></td>
+            <td><input type="number" min="1" class="form-control form-control-sm" data-field="seats" aria-label="Seats" data-val="true" data-val-required="This field is required." /></td>
+            <td><input type="number" min="0" step="0.01" class="form-control form-control-sm" data-field="minimum" aria-label="Minimum food order in rupees" data-val="true" data-val-required="This field is required." /></td>
             <td class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Remove</button></td>
         </tr>
     </template>

@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Required fields use jQuery Validate messages, not the browser bubble (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by grep and tag count only. **Tested:** No.
+- **Changed:** 79 hand-written `required` attributes on inputs, selects and textareas under `DineBook.Web.Admin/Pages` are replaced by `data-val="true" data-val-required="This field is required."`. The browser bubble no longer shows, and `app.js` still adds the red asterisk because it reads `data-val-required`.
+- **Changed:** `Pages/Admin/Restaurants/Menu.cshtml`: the Add category popup form is attached to jQuery Validate (`$.validator.unobtrusive.parse`), so its message shows inline.
+- **Open:**
+  - Pages with `data-val-required` fields that do not call `$.validator.unobtrusive.parse` show no inline message and do not stop an empty submit on the client. The server still rejects them. Listed in the note under this entry; the developer should decide whether to add parse to each.
+  - Messages are generic ("This field is required."). Model-specific text (for example from `[Required(ErrorMessage = ...)]`) is not used on these popups.
+  - Not compiled.
+
 ## Users table: Active Projects column removed (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by reading the code and by tag count only. **Tested:** No.

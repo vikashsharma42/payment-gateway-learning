@@ -57,22 +57,22 @@
                         <div class="row">
                             <div class="form-group col-md-6">
                                 <label asp-for="Input.FirstName"></label>
-                                <input asp-for="Input.FirstName" class="form-control" maxlength="100" required />
+                                <input asp-for="Input.FirstName" class="form-control" maxlength="100" data-val="true" data-val-required="This field is required." />
                                 <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
                             </div>
                             <div class="form-group col-md-6">
                                 <label asp-for="Input.LastName"></label>
-                                <input asp-for="Input.LastName" class="form-control" maxlength="100" required />
+                                <input asp-for="Input.LastName" class="form-control" maxlength="100" data-val="true" data-val-required="This field is required." />
                                 <span asp-validation-for="Input.LastName" class="text-danger small"></span>
                             </div>
                             <div class="form-group col-md-6">
                                 <label asp-for="Input.Email"></label>
-                                <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" required />
+                                <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" data-val="true" data-val-required="This field is required." />
                                 <span asp-validation-for="Input.Email" class="text-danger small"></span>
                             </div>
                             <div class="form-group col-md-6">
                                 <label asp-for="Input.Password"></label>
-                                <input asp-for="Input.Password" type="password" class="form-control" minlength="12" maxlength="128" autocomplete="new-password" required />
+                                <input asp-for="Input.Password" type="password" class="form-control" minlength="12" maxlength="128" autocomplete="new-password" data-val="true" data-val-required="This field is required." />
                                 <span class="form-text text-muted">At least 12 characters.</span>
                                 <span asp-validation-for="Input.Password" class="text-danger small"></span>
                             </div>
@@ -83,7 +83,7 @@
                             </div>
                             <div class="form-group col-md-6">
                                 <label asp-for="Input.LocationId"></label>
-                                <select asp-for="Input.LocationId" asp-items="Model.LocationOptions" class="form-control" required>
+                                <select asp-for="Input.LocationId" asp-items="Model.LocationOptions" class="form-control" data-val="true" data-val-required="This field is required.">
                                     <option value="">Choose a location</option>
                                 </select>
                                 <span asp-validation-for="Input.LocationId" class="text-danger small"></span>
@@ -112,11 +112,11 @@
                         <div class="row">
                             <div class="form-group col-md-6">
                                 <label for="edit-first">First name</label>
-                                <input id="edit-first" name="firstName" class="form-control" maxlength="100" required />
+                                <input id="edit-first" name="firstName" class="form-control" maxlength="100" data-val="true" data-val-required="This field is required." />
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="edit-last">Last name</label>
-                                <input id="edit-last" name="lastName" class="form-control" maxlength="100" required />
+                                <input id="edit-last" name="lastName" class="form-control" maxlength="100" data-val="true" data-val-required="This field is required." />
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="edit-role">Role</label>
@@ -127,7 +127,7 @@
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="edit-location">Location</label>
-                                <select id="edit-location" name="locationId" class="form-control" required asp-items="Model.EditLocationOptions"></select>
+                                <select id="edit-location" name="locationId" class="form-control" data-val="true" data-val-required="This field is required." asp-items="Model.EditLocationOptions"></select>
                             </div>
                         </div>
                         <p class="form-text text-muted mb-0">The email address and restaurant cannot be changed here.</p>

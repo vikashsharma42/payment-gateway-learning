@@ -79,11 +79,11 @@ else
                         <div class="modal-body">
                             <div class="form-group">
                                 <label for="edit-table-label">Table label</label>
-                                <input id="edit-table-label" name="label" class="form-control" maxlength="20" required />
+                                <input id="edit-table-label" name="label" class="form-control" maxlength="20" data-val="true" data-val-required="This field is required." />
                             </div>
                             <div class="form-group">
                                 <label for="edit-table-capacity">Seats</label>
-                                <input id="edit-table-capacity" name="capacity" type="number" min="1" max="40" class="form-control" required />
+                                <input id="edit-table-capacity" name="capacity" type="number" min="1" max="40" class="form-control" data-val="true" data-val-required="This field is required." />
                             </div>
                             <div class="custom-control custom-checkbox">
                                 <input id="edit-table-private" name="isPrivateDining" value="true" type="checkbox" class="custom-control-input" />
@@ -112,12 +112,12 @@ else
                             <input type="hidden" asp-for="Input.LocationId" />
                             <div class="form-group">
                                 <label asp-for="Input.Label">Table label</label>
-                                <input asp-for="Input.Label" class="form-control" placeholder="e.g. T5" maxlength="20" required />
+                                <input asp-for="Input.Label" class="form-control" placeholder="e.g. T5" maxlength="20" data-val="true" data-val-required="This field is required." />
                                 <span asp-validation-for="Input.Label" class="text-danger small"></span>
                             </div>
                             <div class="form-group">
                                 <label asp-for="Input.Capacity">Seats</label>
-                                <input asp-for="Input.Capacity" type="number" min="1" max="40" class="form-control" required />
+                                <input asp-for="Input.Capacity" type="number" min="1" max="40" class="form-control" data-val="true" data-val-required="This field is required." />
                                 <span asp-validation-for="Input.Capacity" class="text-danger small"></span>
                             </div>
                             <div class="custom-control custom-checkbox">
