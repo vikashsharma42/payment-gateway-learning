@@ -158,6 +158,15 @@
   - Check in the browser that a time window is added and the Menu list reloads.
   - The service must reject a location that does not belong to the restaurant. Not checked here.
 
+## Admin login background image (2027-01-01)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/wwwroot/images/login-bg.png` (new): the photo half of the login design the developer supplied (975 x 768), cropped from the full screenshot. The page already used this path as the right-hand background, but the file was missing.
+- **Open:**
+  - The crop keeps a small strip of the green left panel at its left edge. Check the join in the browser and re-crop if it shows.
+  - The image is about 900 KB. Consider compressing it before release.
+
 ## Admin login page UX (2027-01-01)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No.
