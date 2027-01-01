@@ -2,6 +2,35 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin layout: console errors fixed (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. **Tested:** No, needs a reload of the Performance page and a check of the browser console.
+- **Changed:** `Pages/Shared/_ApplicationLayout.cshtml`:
+  - Removed the `<script src="/scripts/app.js">` reference. The file does not exist in the repository, and the browser logged a 404 for it.
+  - Added `nonce="@ViewContext.HttpContext.CspNonce()"` to the three inline `<script>` blocks (the `KTAppSettings` block and the two `$(document).ready` blocks). The CSP blocked them without the nonce, so `KTAppSettings` was never defined and Metronic's `scripts.bundle.js` threw `ReferenceError`.
+- **Open:**
+  - The `POST /Admin/Performance/Index?handler=ListData` requests still return 400. The browser confirmed the request reaches the server. Its cause needs the 400 response body from the Network tab.
+  - The icon font loaded as a `data:` URI is blocked because `font-src` in the shared CSP (`DineBook.Common/Web/Infrastructure/SecurityHeaders.cs`) allows only `'self'` and `https://fonts.gstatic.com`. Adding `data:` would loosen the policy for `DineBook.Customer` too, so it was not changed here. Decide whether the icons need it.
+  - Not committed.
+
+## Reverted the antiforgery token change on list pages (2027-01-01)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** `Pages/Admin/Performance/Index.cshtml`, `Pages/Admin/Dashboard.cshtml`, `Pages/Admin/Orders.cshtml`: the DataTables request header is the inline `$('@Html.AntiForgeryToken()').val()` again, the same as the reference project's list pages. `Pages/Admin/Orders.cshtml`: the hidden antiforgery input added in the previous entry is removed. These three files now match the last commit.
+- **Open:** the 400 responses on `POST /Admin/Performance/Index?handler=ListData` are not explained by this. Check the response body in the browser's network tab to find the cause.
+
+## Admin list requests: antiforgery token read from the page's hidden input (2027-01-01)
+
+- **Built:** No. Razor and script changes, not run here. **Tested:** No, needs a run of the Performance, Dashboard and Orders pages.
+- **Changed:**
+  - `Pages/Admin/Performance/Index.cshtml`, `Pages/Admin/Dashboard.cshtml`, `Pages/Admin/Orders.cshtml`: the DataTables request header `RequestVerificationToken` is read from `input[name="__RequestVerificationToken"]`, not from an inline `$('@Html.AntiForgeryToken()')` in the script.
+  - `Pages/Admin/Orders.cshtml`: renders `<div hidden>@Html.AntiForgeryToken()</div>`, which it did not have before.
+- **Why:** the security log recorded 20 "CsrfRejected" events for `POST /Admin/Performance/Index?handler=ListData` in one page load. The middleware records any 400 response on a POST as a CSRF rejection, so the real cause may not be the token. The inline token was the only difference from the pages that work.
+- **Open:**
+  - Not confirmed. If the rejections continue, read the 400 response body in the browser's network tab: it may come from model validation or a domain error rather than the token.
+  - `SecurityMiddleware` labels every 400 on a POST as "missing or expired form token". Changing that label needs a separate change.
+  - Not committed.
+
 ## Admin theme uses the Modern Sage and Emerald palette (2027-01-01)
 
 - **Built:** No, CSS and markup only. Verified by counting replacements and searching for leftover old colours. **Tested:** No, needs a visual check in the browser.

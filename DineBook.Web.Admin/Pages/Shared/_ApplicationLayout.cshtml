@@ -57,7 +57,7 @@
 
     <div id="toast-host" hidden data-toast="@toastJson"></div>
 
-    <script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
         var KTAppSettings = {
             "breakpoints": {
                 "sm": 576,
@@ -135,14 +135,12 @@
     <script src="~/external/libphonenumber/libphonenumber-max.js" asp-append-version="true"></script>
     <script type="text/javascript" src="/external/fullcalendar/fullcalendar.bundle.js" asp-append-version="true"></script>
 
-    <script src="/scripts/app.js" asp-append-version="true"></script>
-
     @if (rumOn)
     {
         <script src="~/js/rum.js" asp-append-version="true" defer></script>
     }
 
-    <script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
         $(document).ready(function () {
             let currentUrl = window.location.pathname.toLowerCase();
             let basePath = "/" + currentUrl.split("/")[1];
@@ -179,7 +177,7 @@
 
         });
     </script>
-    <script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
         // Show the server toast once per page load. Its own block, so an error in the menu code above cannot stop it.
         $(document).ready(function () {
             var raw = $('#toast-host').attr('data-toast');
