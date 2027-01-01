@@ -424,16 +424,16 @@ table.dataTable thead .sorting_desc:after {
     width: 42%;
 }
 div#kt_aside_menu_wrapper {
-    border-top: 1px solid #A83014;
+    border-top: 1px solid #285C4D;
 }
 .aside-enabled.subheader-fixed .subheader {
-    border-left: 1px solid #A83014;
+    border-left: 1px solid #285C4D;
 }
 .custom-card-box {
     background-color: #285C4D;
 }
 .symbol.symbol-success .symbol-label {
-    background-color: #015A82;
+    background-color: #3E806A;
     color: #fff;
 }
 .card {
@@ -541,11 +541,11 @@ div#kt_aside_menu_wrapper {
 }
 
 .radio > input:checked ~ span {
-    background-color: #A83014;
+    background-color: #285C4D;
 }
 
 .custom-BTN-bg {
-    background-color: #8F2812;
+    background-color: #204A3E;
     color: #ffffff;
 }
 
@@ -559,7 +559,7 @@ div#kt_aside_menu_wrapper {
 }
 
 .navi .navi-item .navi-link:hover .navi-text {
-    color: #8F2812 !important
+    color: #204A3E !important
 }
 
 .btn.btn-light-success i {
@@ -567,12 +567,12 @@ div#kt_aside_menu_wrapper {
 }
 
 .text-hover-success:hover, a.text-hover-success:hover {
-    color: #8F2812 !important
+    color: #204A3E !important
 }
 
 .btn.btn-light-success {
     color: #285C4D;
-    background-color: #03698B;
+    background-color: #3E806A;
 }
 
 .btn:hover {

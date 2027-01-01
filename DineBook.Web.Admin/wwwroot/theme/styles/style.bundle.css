@@ -56905,7 +56905,7 @@ a, button {
 
     .btn.btn-light-success.focus:not(.btn-text), .btn.btn-light-success:focus:not(.btn-text), .btn.btn-light-success:hover:not(.btn-text):not(:disabled):not(.disabled) {
         color: #fff;
-        background-color: #005980;
+        background-color: #204A3E;
         border-color: transparent
     }
 
@@ -56955,7 +56955,7 @@ a, button {
 
     .btn.btn-light-success:not(:disabled):not(.disabled).active, .btn.btn-light-success:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-light-success.btn-dropdown, .show > .btn.btn-light-success.dropdown-toggle {
         color: #fff;
-        background-color: #03698B;
+        background-color: #3E806A;
         border-color: transparent
     }
 
@@ -57337,8 +57337,8 @@ a, button {
 
 .btn.btn-hover-success.focus:not(.btn-text), .btn.btn-hover-success:focus:not(.btn-text), .btn.btn-hover-success:hover:not(.btn-text):not(:disabled):not(.disabled) {
     color: #fff !important;
-    background-color: #03698B !important;
-    border-color: #03698B !important
+    background-color: #3E806A !important;
+    border-color: #3E806A !important
 }
 
     .btn.btn-hover-success.focus:not(.btn-text) i, .btn.btn-hover-success:focus:not(.btn-text) i, .btn.btn-hover-success:hover:not(.btn-text):not(:disabled):not(.disabled) i {
@@ -57362,7 +57362,7 @@ a, button {
 
 .btn.btn-hover-success:not(:disabled):not(.disabled).active, .btn.btn-hover-success:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-hover-success.btn-dropdown, .show > .btn.btn-hover-success.dropdown-toggle {
     color: #fff !important;
-    background-color: #03698B !important;
+    background-color: #3E806A !important;
     border-color: 03698B !important
 }
 
@@ -69428,7 +69428,7 @@ code {
     }
 
     .symbol.symbol-success .symbol-label {
-        background-color: #03698B;
+        background-color: #3E806A;
         color: #fff
     }
 
@@ -86906,7 +86906,7 @@ canvas {
 }
 
 body {
-    background: #005980
+    background: #204A3E
 }
 
 @media (min-width:992px) {

@@ -2,6 +2,18 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin theme: leftover blue and terracotta colours replaced (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. CSS only. **Tested:** No, needs a visual check of the sidebar and buttons.
+- **Changed:**
+  - `wwwroot/theme/layout/aside/dark.css`: menu active, hover and open states `#014C6C` and `#1b1b28` to `#285C4D`; scrollbar, bullets and arrows `#637099`, `#5c5e81` and `#1e1e2d` to `#3E806A`.
+  - `wwwroot/styles/app.css`: `#015A82` and `#03698B` to `#3E806A`; `#005980` to `#204A3E`; terracotta `#A83014` to `#285C4D`; `#8F2812` to `#204A3E`.
+  - `wwwroot/theme/styles/style.bundle.css`: `#03698B` to `#3E806A`; `#005980` to `#204A3E`.
+- **Open:**
+  - The large blue background behind the sidebar and the content cards in the screenshot is not set by any rule I could find in these files. It needs a browser inspection (computed background on the sidebar and content wrapper) to find the source.
+  - The orange `#ff4400` classes in `app.css` (`symbol-webority`) are not changed.
+  - Not pushed.
+
 ## Performance list requests: page route value no longer binds to Query.Page (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. **Tested:** No, needs a reload of the Performance page and a check that the list requests return 200.
