@@ -15,7 +15,7 @@
               data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
               data-success="Option added." data-event="option.added">
             @Html.AntiForgeryToken()
-            <div class="card-body">
+            <div class="modal-body">
                 <div class="form-group">
                     <label asp-for="Input.GroupId">Choice</label>
                     <select asp-for="Input.GroupId" class="form-control" asp-items="Model.GroupOptions">

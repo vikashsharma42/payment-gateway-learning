@@ -15,7 +15,7 @@
               data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
               data-success="Size saved." data-event="size.edited">
             @Html.AntiForgeryToken()
-            <div class="card-body">
+            <div class="modal-body">
                 <div class="form-group">
                     <label asp-for="Input.Name">Size name</label>
                     <input asp-for="Input.Name" class="form-control" maxlength="50" />

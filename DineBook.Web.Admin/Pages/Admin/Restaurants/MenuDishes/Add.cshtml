@@ -15,7 +15,7 @@
               data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
               data-success="Dish added." data-event="dish.added">
             @Html.AntiForgeryToken()
-            <div class="card-body">
+            <div class="modal-body">
                 <div class="form-group">
                     <label asp-for="Input.Name">Name <span class="text-danger">*</span></label>
                     <input asp-for="Input.Name" class="form-control" maxlength="100" />

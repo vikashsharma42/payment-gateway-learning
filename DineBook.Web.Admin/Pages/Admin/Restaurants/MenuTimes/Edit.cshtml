@@ -15,7 +15,7 @@
               data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
               data-success="Time window saved." data-event="time.edited">
             @Html.AntiForgeryToken()
-            <div class="card-body">
+            <div class="modal-body">
                 <div class="form-group">
                     <label asp-for="Input.Day">Day</label>
                     <select asp-for="Input.Day" class="form-control form-control-solid selectpicker" data-live-search="true" asp-items="Model.DayOptions"></select>
