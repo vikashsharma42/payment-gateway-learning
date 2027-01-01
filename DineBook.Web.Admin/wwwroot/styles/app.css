@@ -651,3 +651,10 @@ table#ProjectTable td span.fa-arrow-right {
     color: #1b4d3e;
     outline: none;
 }
+
+/* Portal content area is white. The header, sidebar and aside keep their own colours. */
+body#kt_body,
+#kt_wrapper,
+#kt_content {
+    background-color: #ffffff !important;
+}

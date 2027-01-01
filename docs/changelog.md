@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Portal content background is white (2027-01-01)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** `wwwroot/styles/app.css` sets the body, wrapper and content areas to white. The header, sidebar and aside keep their dark green.
+- **Open:** check the login page, which uses its own background image and is not affected by this rule, and check the header on each page.
+
 ## Restaurant details layout matches the mockup (2027-01-01)
 
 - **Built:** No. **Tested:** No.
