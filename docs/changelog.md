@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Catalog/Categories deleted (2027-01-01)
+
+- **Built:** No. The .NET SDK is not on this machine. Checked by grep: nothing else referenced `MenuManagement/Catalog/Categories`. **Tested:** No.
+- **Removed:** `Pages/Admin/Restaurants/MenuManagement/Catalog/Categories` (Index, Add, Edit). Its routes `/Admin/Restaurants/{id}/menu/categories/{locationId}` and its `/add` and `/edit/{categoryId}` routes no longer exist. The category list is the Categories tab on the Menu page, and its popups come from `Configuration/Categories`.
+- **Open:** the Menu page still has inline popups. Moving its tabs to the folder popups is the next change.
+
 ## Categories moved to MenuManagement/Catalog (2027-01-01)
 
 - **Built:** No. The .NET SDK is not on this machine, so the solution was not built. Checked by a script: no old page names or namespaces remain, and the namespaces match the folders. **Tested:** No.
