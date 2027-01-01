@@ -10,7 +10,7 @@
         <div class="d-flex align-items-center flex-wrap mr-5">
             <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@Model.Restaurant.Name</h1>
             <span class="label label-lg font-weight-bolder label-inline @(Model.Restaurant.IsActive ? "label-light-success" : "label-light-danger")">@(Model.Restaurant.IsActive ? "Active" : "Closed")</span>
-            <span class="text-muted ml-3">Manage this restaurant's menu by Model.CurrentLocation.</span>
+            <span class="text-muted ml-3">Manage this restaurant's menu for @(Model.CurrentLocation?.Name ?? "no location selected").</span>
         </div>
     </div>
 </div>

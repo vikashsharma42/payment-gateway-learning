@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Menu header shows the location name (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by grep only. **Tested:** No.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Menu.cshtml` header text printed the literal `Model.CurrentLocation`. It now shows the location name, or "no location selected" when none is chosen.
+- **Open:**
+  - UI review of the admin pages (contrast of the Location label on the header bar, and other Metronic alignment) is not done.
+
 ## Required asterisk and inline validation messages, as in the reference admin (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by `node --check` and grep only. **Tested:** No.
