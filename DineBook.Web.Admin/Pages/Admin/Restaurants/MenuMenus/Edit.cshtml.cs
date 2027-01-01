@@ -9,9 +9,14 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuMenus
 {
     // Edit menu popup: the name of one menu on one location.
-    public class EditModel(IRestaurantAdminService admin) : AppPageModel
+    public class EditModel : AppPageModel
     {
-        private readonly IRestaurantAdminService _admin = admin;
+        private readonly IRestaurantAdminService _admin;
+
+        public EditModel(IRestaurantAdminService admin)
+        {
+            _admin = admin;
+        }
 
         public long RestaurantId { get; private set; }
 

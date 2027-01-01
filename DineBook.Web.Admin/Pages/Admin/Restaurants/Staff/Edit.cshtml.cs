@@ -17,10 +17,16 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
 {
     // Edit staff popup: name, role (not saved; see the changelog) and location of one staff member.
     // The form posts with AJAX and gets JSON back for the toastr message.
-    public class EditModel(ApplicationDbContext db, IRestaurantAdminService admin) : AppPageModel
+    public class EditModel : AppPageModel
     {
-        private readonly ApplicationDbContext _db = db;
-        private readonly IRestaurantAdminService _admin = admin;
+        private readonly ApplicationDbContext _db;
+        private readonly IRestaurantAdminService _admin;
+
+        public EditModel(ApplicationDbContext db, IRestaurantAdminService admin)
+        {
+            _db = db;
+            _admin = admin;
+        }
 
         public long RestaurantId { get; private set; }
 

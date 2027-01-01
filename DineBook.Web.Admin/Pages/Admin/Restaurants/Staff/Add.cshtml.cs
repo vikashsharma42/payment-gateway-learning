@@ -16,10 +16,16 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
 {
     // Add staff popup. The Staff page loads it into the shared popup host; the form posts with AJAX and gets OK back.
-    public class AddModel(ApplicationDbContext db, IRegistrationService registration) : AppPageModel
+    public class AddModel : AppPageModel
     {
-        private readonly ApplicationDbContext _db = db;
-        private readonly IRegistrationService _registration = registration;
+        private readonly ApplicationDbContext _db;
+        private readonly IRegistrationService _registration;
+
+        public AddModel(ApplicationDbContext db, IRegistrationService registration)
+        {
+            _db = db;
+            _registration = registration;
+        }
 
         public long RestaurantId { get; private set; }
 

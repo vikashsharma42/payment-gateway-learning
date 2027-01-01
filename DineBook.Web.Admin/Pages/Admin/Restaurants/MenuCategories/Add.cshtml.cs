@@ -9,10 +9,16 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuCategories
 {
     // Add category popup: a name for the menu of one location. The form posts with AJAX and gets OK back; the Menu page reloads its list on the form's event.
-    public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel
+    public class AddModel : AppPageModel
     {
-        private readonly IReservationService _reservations = reservations;
-        private readonly IRestaurantAdminService _admin = admin;
+        private readonly IReservationService _reservations;
+        private readonly IRestaurantAdminService _admin;
+
+        public AddModel(IReservationService reservations, IRestaurantAdminService admin)
+        {
+            _reservations = reservations;
+            _admin = admin;
+        }
 
         public long RestaurantId { get; private set; }
 

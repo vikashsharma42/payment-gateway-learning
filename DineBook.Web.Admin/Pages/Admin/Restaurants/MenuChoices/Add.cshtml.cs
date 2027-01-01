@@ -12,10 +12,16 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
 {
     // Add choice popup: a choice group (for example Toppings) with its fewest and most picks, on one dish.
-    public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel
+    public class AddModel : AppPageModel
     {
-        private readonly IReservationService _reservations = reservations;
-        private readonly IRestaurantAdminService _admin = admin;
+        private readonly IReservationService _reservations;
+        private readonly IRestaurantAdminService _admin;
+
+        public AddModel(IReservationService reservations, IRestaurantAdminService admin)
+        {
+            _reservations = reservations;
+            _admin = admin;
+        }
 
         public long RestaurantId { get; private set; }
 

@@ -12,10 +12,16 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
 {
     // Edit table popup: label, seats and private dining of one table. The form posts with AJAX and gets JSON back.
-    public class EditModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel
+    public class EditModel : AppPageModel
     {
-        private readonly IReservationService _reservations = reservations;
-        private readonly IRestaurantAdminService _admin = admin;
+        private readonly IReservationService _reservations;
+        private readonly IRestaurantAdminService _admin;
+
+        public EditModel(IReservationService reservations, IRestaurantAdminService admin)
+        {
+            _reservations = reservations;
+            _admin = admin;
+        }
 
         public long RestaurantId { get; private set; }
 

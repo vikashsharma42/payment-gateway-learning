@@ -11,10 +11,16 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
 {
     // Add dish popup: name, category, price and description of a dish on one location's menu.
-    public class AddModel(IReservationService reservations, IRestaurantAdminService admin) : AppPageModel
+    public class AddModel : AppPageModel
     {
-        private readonly IReservationService _reservations = reservations;
-        private readonly IRestaurantAdminService _admin = admin;
+        private readonly IReservationService _reservations;
+        private readonly IRestaurantAdminService _admin;
+
+        public AddModel(IReservationService reservations, IRestaurantAdminService admin)
+        {
+            _reservations = reservations;
+            _admin = admin;
+        }
 
         public long RestaurantId { get; private set; }
 

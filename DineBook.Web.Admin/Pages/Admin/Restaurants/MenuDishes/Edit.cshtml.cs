@@ -10,9 +10,14 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
 {
     // Edit dish popup: name, price, photo URL and description of one dish. The form posts with AJAX and gets OK back.
-    public class EditModel(IRestaurantAdminService admin) : AppPageModel
+    public class EditModel : AppPageModel
     {
-        private readonly IRestaurantAdminService _admin = admin;
+        private readonly IRestaurantAdminService _admin;
+
+        public EditModel(IRestaurantAdminService admin)
+        {
+            _admin = admin;
+        }
 
         public long RestaurantId { get; private set; }
 

@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin add and edit page models: classic constructors (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. Brace balance checked on each changed file. **Tested:** No, needs a build.
+- **Changed:** 17 add and edit page models under `DineBook.Web.Admin/Pages/Admin/Restaurants/` (`MenuCategories`, `MenuChoices`, `MenuDishes`, `MenuMenus`, `MenuOptions`, `MenuSizes`, `MenuTimes/Edit`, `Staff`, `Tables`) moved from primary constructors to a classic constructor. Each has `private readonly` fields and assigns them in the constructor. No behaviour change.
+- **Open:**
+  - `Staff/Edit` still takes `userId` in its POST. That id is the staff member being edited, so it can't be replaced with `CurrentUserId`, which is the signed-in admin. Not changed.
+  - Not pushed.
+
 ## Admin restaurant Add and Edit: no required attribute, errors by validator (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The page scripts were syntax-checked with `node --check`. **Tested:** No, needs a browser check that the wizard still stops on an empty field and that server errors show under their fields on Add and Edit.
