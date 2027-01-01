@@ -5,42 +5,27 @@
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name}";
 }
 
-@section Styles {
-    <style>
-        #rd-banner {
-            background: linear-gradient(120deg, #204A3E 0%, #285C4D 55%, #3E806A 100%);
-        }
-        #rd-logo {
-            width: 96px;
-            height: 96px;
-            border: 4px solid rgba(255, 255, 255, 0.85);
-            background: rgba(255, 255, 255, 0.12);
-            font-size: 1.75rem;
-            letter-spacing: 0.05em;
-        }
-    </style>
-}
-
-<div class="card card-custom overflow-hidden mb-5" id="rd-banner">
-    <div class="card-body text-white p-6 p-md-8">
-        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+<div class="card card-custom mb-5">
+    <div class="card-body p-6">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between">
             <div class="d-flex align-items-center flex-wrap">
-                <div id="rd-logo" class="rounded-circle d-flex align-items-center justify-content-center font-weight-bolder mr-5 mb-4 mb-md-0">@Model.Initials</div>
+                <div class="symbol symbol-100 symbol-circle mr-5 mb-4 mb-lg-0">
+                    <span class="symbol-label bg-light-success text-success font-size-h3 font-weight-bolder">@Model.Initials</span>
+                </div>
                 <div>
-                    <div class="d-flex align-items-center flex-wrap mb-2">
-                        <h1 class="text-white font-weight-bolder mr-3 mb-0 h3">@Model.Restaurant.Name</h1>
-                        <span class="label label-lg font-weight-bolder label-inline @(Model.Restaurant.IsActive ? "label-light-success" : "label-light-danger")">
-                            <i class="fas fa-circle mr-1" style="font-size:0.5rem"></i>@(Model.Restaurant.IsActive ? "Active" : "Closed")
-                        </span>
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <h1 class="text-dark font-weight-bolder mr-3 mb-0 h3">@Model.Restaurant.Name</h1>
+                        <span class="label label-lg font-weight-bolder label-inline @(Model.Restaurant.IsActive ? "label-light-success" : "label-light-danger")">@(Model.Restaurant.IsActive ? "Active" : "Inactive")</span>
                     </div>
-                    <p class="mb-1"><i class="fas fa-map-marker-alt mr-2"></i>@Model.AddressLine</p>
-                    <p class="mb-1"><i class="fas fa-phone mr-2"></i>@Model.Text(Model.Restaurant.Phone)</p>
-                    <p class="mb-0 text-white-50">@Model.Text(Model.Restaurant.Description)</p>
+                    <div class="text-muted mb-1"><i class="fas fa-map-marker-alt text-success mr-2"></i>@Model.AddressLine</div>
+                    <div class="text-muted mb-1"><i class="fas fa-phone text-success mr-2"></i>@Model.Text(Model.Restaurant.Phone)</div>
+                    <div class="text-muted mb-3"><i class="fas fa-envelope text-success mr-2"></i>@Model.Text(Model.Restaurant.Email)</div>
+                    <p class="text-dark-50 mb-0">@Model.Text(Model.Restaurant.Description)</p>
                 </div>
             </div>
-            <div class="d-flex align-items-center mt-5 mt-md-0">
-                <a asp-page="/Admin/Restaurants/Index" class="btn btn-outline-light btn-sm font-weight-bolder mr-2"><i class="fas fa-arrow-left mr-1"></i>All restaurants</a>
-                <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@Model.Restaurant.Id" class="btn btn-light btn-sm font-weight-bolder"><i class="fas fa-pen mr-1"></i>Edit details</a>
+            <div class="d-flex flex-wrap mt-5 mt-lg-0 ml-lg-5">
+                <a asp-page="/Admin/Restaurants/Index" class="btn btn-light-success font-weight-bolder mr-3 mb-2"><i class="fas fa-arrow-left mr-1"></i>All Restaurants</a>
+                <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@Model.Restaurant.Id" class="btn btn-success font-weight-bolder mb-2"><i class="fas fa-pen mr-1"></i>Edit Details</a>
             </div>
         </div>
     </div>
@@ -49,34 +34,88 @@
 <partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div class="row">
-    <div class="col-lg-6 mb-5">
-        <div class="card card-custom mb-5" aria-labelledby="rd-info">
-            <div class="card-header"><div class="card-title"><h2 id="rd-info" class="card-label h5 mb-0"><i class="fas fa-info-circle mr-2"></i>Restaurant</h2></div></div>
-            <div class="card-body">
-                <p class="mb-2"><span class="text-muted">Owner:</span> @Model.Text(Model.Restaurant.OwnerName)</p>
-                <p class="mb-2"><span class="text-muted">Phone:</span> @Model.Text(Model.Restaurant.Phone)</p>
-                <p class="mb-2"><span class="text-muted">Email:</span> @Model.Text(Model.Restaurant.Email)</p>
-                <p class="mb-2"><span class="text-muted">Hours:</span> @Model.Restaurant.OpensAt.ToString("HH:mm") to @Model.Restaurant.ClosesAt.ToString("HH:mm")</p>
-                <p class="mb-0"><span class="text-muted">About:</span> @Model.Text(Model.Restaurant.Description)</p>
+    <div class="col-xl-7 mb-5">
+        <div class="card card-custom h-100" aria-labelledby="rd-info">
+            <div class="card-header align-items-center">
+                <div class="card-title mb-0">
+                    <h2 id="rd-info" class="card-label h5 mb-0"><i class="fas fa-info-circle text-success mr-2"></i>Restaurant Details</h2>
+                </div>
+                <div class="card-toolbar">
+                    <a asp-page="/Admin/Restaurants/Edit" asp-route-id="@Model.Restaurant.Id" class="btn btn-outline-success btn-sm font-weight-bolder"><i class="fas fa-pen mr-1"></i>Edit</a>
+                </div>
             </div>
-        </div>
-
-        <div class="card card-custom" aria-labelledby="rd-tax">
-            <div class="card-header"><div class="card-title"><h2 id="rd-tax" class="card-label h5 mb-0"><i class="fas fa-rupee-sign mr-2"></i>Tax and fees</h2></div></div>
             <div class="card-body">
-                <p class="mb-2"><span class="text-muted">Tax type:</span> @Model.Text(Model.Restaurant.TaxType)</p>
-                <p class="mb-2"><span class="text-muted">Tax:</span> @Model.Restaurant.TaxPercent%</p>
-                <p class="mb-0"><span class="text-muted">System access fee:</span> ₹@Model.Restaurant.SystemAccessFee, added once to each food order after tax</p>
+                <div class="row">
+                    <div class="col-md-5 mb-5 mb-md-0">
+                        <div class="rounded bg-light-success d-flex align-items-center justify-content-center text-success font-weight-bolder font-size-h1" style="height: 180px;" aria-hidden="true">@Model.Initials</div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="d-flex align-items-start mb-4">
+                            <span class="mr-3 d-inline-flex align-items-center justify-content-center rounded bg-light-success text-success" style="width:36px;height:36px;"><i class="fas fa-user"></i></span>
+                            <div><div class="text-muted small">Owner</div><div class="font-weight-bold">@Model.Text(Model.Restaurant.OwnerName)</div></div>
+                        </div>
+                        <div class="d-flex align-items-start mb-4">
+                            <span class="mr-3 d-inline-flex align-items-center justify-content-center rounded bg-light-success text-success" style="width:36px;height:36px;"><i class="fas fa-clock"></i></span>
+                            <div><div class="text-muted small">Hours</div><div class="font-weight-bold">@Model.Restaurant.OpensAt.ToString("HH:mm") to @Model.Restaurant.ClosesAt.ToString("HH:mm")</div></div>
+                        </div>
+                        <div class="d-flex align-items-start">
+                            <span class="mr-3 d-inline-flex align-items-center justify-content-center rounded bg-light-success text-success" style="width:36px;height:36px;"><i class="fas fa-file-alt"></i></span>
+                            <div><div class="text-muted small">About</div><div class="font-weight-bold">@Model.Text(Model.Restaurant.Description)</div></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="col-lg-6 mb-5">
-        <div class="card card-custom" aria-labelledby="rd-features">
-            <div class="card-header"><div class="card-title"><h2 id="rd-features" class="card-label h5 mb-0"><i class="fas fa-utensils mr-2"></i>Cuisines and amenities</h2></div></div>
+    <div class="col-xl-5 mb-5">
+        <div class="card card-custom h-100" aria-labelledby="rd-features">
+            <div class="card-header">
+                <div class="card-title mb-0">
+                    <h2 id="rd-features" class="card-label h5 mb-0"><i class="fas fa-utensils text-success mr-2"></i>Cuisines &amp; Amenities</h2>
+                </div>
+            </div>
             <div class="card-body">
-                <p class="mb-2"><span class="text-muted">Cuisines:</span> @Model.CuisineText</p>
-                <p class="mb-0"><span class="text-muted">Amenities:</span> @Model.AmenityText</p>
+                <div class="d-flex align-items-start mb-5">
+                    <span class="mr-3 d-inline-flex align-items-center justify-content-center rounded bg-light-success text-success" style="width:40px;height:40px;"><i class="fas fa-utensils"></i></span>
+                    <div><div class="text-muted small">Cuisines</div><div class="font-weight-bold">@Model.CuisineText</div></div>
+                </div>
+                <div class="d-flex align-items-start">
+                    <span class="mr-3 d-inline-flex align-items-center justify-content-center rounded bg-light-success text-success" style="width:40px;height:40px;"><i class="fas fa-star"></i></span>
+                    <div><div class="text-muted small">Amenities</div><div class="font-weight-bold">@Model.AmenityText</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 mb-5">
+        <div class="card card-custom" aria-labelledby="rd-tax">
+            <div class="card-header">
+                <div class="card-title mb-0">
+                    <h2 id="rd-tax" class="card-label h5 mb-0"><i class="fas fa-rupee-sign text-success mr-2"></i>Tax &amp; Fees</h2>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <div class="d-flex align-items-start">
+                            <span class="mr-3 d-inline-flex align-items-center justify-content-center rounded bg-light-success text-success" style="width:40px;height:40px;"><i class="fas fa-percent"></i></span>
+                            <div><div class="text-muted small">Tax Type</div><div class="font-weight-bold">@Model.Text(Model.Restaurant.TaxType)</div></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <div class="d-flex align-items-start">
+                            <span class="mr-3 d-inline-flex align-items-center justify-content-center rounded bg-light-success text-success" style="width:40px;height:40px;"><i class="fas fa-percent"></i></span>
+                            <div><div class="text-muted small">Tax Rate</div><div class="font-weight-bold">@Model.Restaurant.TaxPercent%</div></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-start">
+                            <span class="mr-3 d-inline-flex align-items-center justify-content-center rounded bg-light-success text-success" style="width:40px;height:40px;"><i class="fas fa-rupee-sign"></i></span>
+                            <div><div class="text-muted small">System Access Fee</div><div class="font-weight-bold">₹@Model.Restaurant.SystemAccessFee per food order, after tax</div></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

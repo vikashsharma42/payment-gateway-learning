@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant details layout matches the mockup (2027-01-01)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** `Details.cshtml` uses a white header card (logo, name, Active badge, address, phone, email, description, All Restaurants and Edit Details buttons), then a Restaurant Details card with an Edit button, a Cuisines and Amenities card, and a full-width Tax and Fees card. Only Metronic and Bootstrap classes, and the theme greens. The custom style block is removed.
+- **Changed:** the restaurant tabs (`_RestaurantTabs.cshtml`) are pills, as in the mockup.
+- **Open:** the mockup's photos are not in the app: the logo and the cover image are initials and a green tile, because restaurants have no image fields. Horizontal scrolling and clipping were not checked in a browser.
+
 ## Restaurant details page redesigned (2027-01-01)
 
 - **Built:** No. **Tested:** No.
