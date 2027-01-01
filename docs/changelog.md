@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Popups open again: admin layout loads popup.js (2027-01-01)
+
+- **Built:** No. The .NET SDK is not on this machine. **Tested:** No.
+- **Fixed:** the popup buttons on the Menu page (and any `data-popup-url` link) did nothing. `_ApplicationLayout.cshtml` did not load `wwwroot/scripts/popup.js` and had no `#ShowModal` host or `#popup-nonce` element. Both are added, and the script loads after `app.js`.
+- **Open:** open each popup once (Menu page Add buttons and Edit buttons) to confirm it loads and saves.
+
 ## Menu page moved to MenuManagement/Index, inline popups and dead handlers removed (2027-01-01)
 
 - **Built:** No. The .NET SDK is not on this machine, so the solution was not built. Checked by grep: no `Restaurants/Menu` admin page name or `MenuModel` remains in the admin project. **Tested:** No.
