@@ -20,7 +20,7 @@
     --white: #ffffff;
     --gray: #7E8299;
     --gray-dark: #3F4254;
-    --primary: #3699FF;
+    --primary: #cf3f1d;
     --secondary: #E4E6EF;
     --success: #1BC5BD;
     --info: #8950FC;
@@ -149,7 +149,7 @@ sup {
 }
 
 a {
-    color: #3699ff;
+    color: #cf3f1d;
     text-decoration: none;
     background-color: transparent
 }
@@ -3225,8 +3225,8 @@ a.btn.disabled, fieldset:disabled a.btn {
 
 .btn-primary {
     color: #fff;
-    background-color: #3699ff;
-    border-color: #3699ff;
+    background-color: #cf3f1d;
+    border-color: #cf3f1d;
     -webkit-box-shadow: none;
     box-shadow: none
 }
@@ -3247,8 +3247,8 @@ a.btn.disabled, fieldset:disabled a.btn {
 
     .btn-primary.disabled, .btn-primary:disabled {
         color: #fff;
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
     .btn-primary:not(:disabled):not(.disabled).active, .btn-primary:not(:disabled):not(.disabled):active, .show > .btn-primary.dropdown-toggle {
@@ -3575,35 +3575,35 @@ a.btn.disabled, fieldset:disabled a.btn {
         }
 
 .btn-outline-primary {
-    color: #3699ff;
-    border-color: #3699ff
+    color: #cf3f1d;
+    border-color: #cf3f1d
 }
 
     .btn-outline-primary:hover {
         color: #fff;
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
     .btn-outline-primary.focus, .btn-outline-primary:focus {
-        -webkit-box-shadow: 0 0 0 .2rem rgba(54,153,255,.5);
-        box-shadow: 0 0 0 .2rem rgba(54,153,255,.5)
+        -webkit-box-shadow: 0 0 0 .2rem rgba(207,63,29,.5);
+        box-shadow: 0 0 0 .2rem rgba(207,63,29,.5)
     }
 
     .btn-outline-primary.disabled, .btn-outline-primary:disabled {
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: transparent
     }
 
     .btn-outline-primary:not(:disabled):not(.disabled).active, .btn-outline-primary:not(:disabled):not(.disabled):active, .show > .btn-outline-primary.dropdown-toggle {
         color: #fff;
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
         .btn-outline-primary:not(:disabled):not(.disabled).active:focus, .btn-outline-primary:not(:disabled):not(.disabled):active:focus, .show > .btn-outline-primary.dropdown-toggle:focus {
-            -webkit-box-shadow: 0 0 0 .2rem rgba(54,153,255,.5);
-            box-shadow: 0 0 0 .2rem rgba(54,153,255,.5)
+            -webkit-box-shadow: 0 0 0 .2rem rgba(207,63,29,.5);
+            box-shadow: 0 0 0 .2rem rgba(207,63,29,.5)
         }
 
 .btn-outline-secondary {
@@ -3864,7 +3864,7 @@ a.btn.disabled, fieldset:disabled a.btn {
 
 .btn-link {
     font-weight: 400;
-    color: #3699ff;
+    color: #cf3f1d;
     text-decoration: none
 }
 
@@ -4179,7 +4179,7 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
     .dropdown-item.active, .dropdown-item:active {
         color: #fff;
         text-decoration: none;
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
     .dropdown-item.disabled, .dropdown-item:disabled {
@@ -4511,8 +4511,8 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
 
     .custom-control-input:checked ~ .custom-control-label::before {
         color: #fff;
-        border-color: #3699ff;
-        background-color: #3699ff;
+        border-color: #cf3f1d;
+        background-color: #cf3f1d;
         -webkit-box-shadow: none;
         box-shadow: none
     }
@@ -4583,8 +4583,8 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
 }
 
 .custom-checkbox .custom-control-input:indeterminate ~ .custom-control-label::before {
-    border-color: #3699ff;
-    background-color: #3699ff
+    border-color: #cf3f1d;
+    background-color: #cf3f1d
 }
 
 .custom-checkbox .custom-control-input:indeterminate ~ .custom-control-label::after {
@@ -4592,11 +4592,11 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
 }
 
 .custom-checkbox .custom-control-input:disabled:checked ~ .custom-control-label::before {
-    background-color: rgba(54,153,255,.5)
+    background-color: rgba(207,63,29,.5)
 }
 
 .custom-checkbox .custom-control-input:disabled:indeterminate ~ .custom-control-label::before {
-    background-color: rgba(54,153,255,.5)
+    background-color: rgba(207,63,29,.5)
 }
 
 .custom-radio .custom-control-label::before {
@@ -4608,7 +4608,7 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
 }
 
 .custom-radio .custom-control-input:disabled:checked ~ .custom-control-label::before {
-    background-color: rgba(54,153,255,.5)
+    background-color: rgba(207,63,29,.5)
 }
 
 .custom-switch {
@@ -4649,7 +4649,7 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
 }
 
 .custom-switch .custom-control-input:disabled:checked ~ .custom-control-label::before {
-    background-color: rgba(54,153,255,.5)
+    background-color: rgba(207,63,29,.5)
 }
 
 .custom-select {
@@ -4675,8 +4675,8 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
     .custom-select:focus {
         border-color: #69b3ff;
         outline: 0;
-        -webkit-box-shadow: inset 0 1px 2px rgba(0,0,0,.075),0 0 0 .2rem rgba(54,153,255,.25);
-        box-shadow: inset 0 1px 2px rgba(0,0,0,.075),0 0 0 .2rem rgba(54,153,255,.25)
+        -webkit-box-shadow: inset 0 1px 2px rgba(0,0,0,.075),0 0 0 .2rem rgba(207,63,29,.25);
+        box-shadow: inset 0 1px 2px rgba(0,0,0,.075),0 0 0 .2rem rgba(207,63,29,.25)
     }
 
         .custom-select:focus::-ms-value {
@@ -4826,7 +4826,7 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
         width: 1rem;
         height: 1rem;
         margin-top: -.25rem;
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         border: 0;
         border-radius: 1rem;
         -webkit-box-shadow: 0 .1rem .25rem rgba(0,0,0,.1);
@@ -4865,7 +4865,7 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
 .custom-range::-moz-range-thumb {
     width: 1rem;
     height: 1rem;
-    background-color: #3699ff;
+    background-color: #cf3f1d;
     border: 0;
     border-radius: 1rem;
     box-shadow: 0 .1rem .25rem rgba(0,0,0,.1);
@@ -4903,7 +4903,7 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
     margin-top: 0;
     margin-right: .2rem;
     margin-left: .2rem;
-    background-color: #3699ff;
+    background-color: #cf3f1d;
     border: 0;
     border-radius: 1rem;
     box-shadow: 0 .1rem .25rem rgba(0,0,0,.1);
@@ -5047,7 +5047,7 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
 
     .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
         color: #fff;
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
 .nav-fill .nav-item, .nav-fill > .nav-link {
@@ -5894,7 +5894,7 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
     padding: .5rem .75rem;
     margin-left: -1px;
     line-height: 1.25;
-    color: #3699ff;
+    color: #cf3f1d;
     background-color: #fff;
     border: 1px solid #e4e6ef
 }
@@ -5928,8 +5928,8 @@ input[type=button].btn-block, input[type=reset].btn-block, input[type=submit].bt
 .page-item.active .page-link {
     z-index: 3;
     color: #fff;
-    background-color: #3699ff;
-    border-color: #3699ff
+    background-color: #cf3f1d;
+    border-color: #cf3f1d
 }
 
 .page-item.disabled .page-link {
@@ -6016,7 +6016,7 @@ a.badge:focus, a.badge:hover {
 
 .badge-primary {
     color: #fff;
-    background-color: #3699ff
+    background-color: #cf3f1d
 }
 
 a.badge-primary:focus, a.badge-primary:hover {
@@ -6026,8 +6026,8 @@ a.badge-primary:focus, a.badge-primary:hover {
 
 a.badge-primary.focus, a.badge-primary:focus {
     outline: 0;
-    -webkit-box-shadow: 0 0 0 .2rem rgba(54,153,255,.5);
-    box-shadow: 0 0 0 .2rem rgba(54,153,255,.5)
+    -webkit-box-shadow: 0 0 0 .2rem rgba(207,63,29,.5);
+    box-shadow: 0 0 0 .2rem rgba(207,63,29,.5)
 }
 
 .badge-secondary {
@@ -6381,7 +6381,7 @@ a.badge-white.focus, a.badge-white:focus {
     color: #fff;
     text-align: center;
     white-space: nowrap;
-    background-color: #3699ff;
+    background-color: #cf3f1d;
     -webkit-transition: width .6s ease;
     transition: width .6s ease
 }
@@ -6483,8 +6483,8 @@ a.badge-white.focus, a.badge-white:focus {
     .list-group-item.active {
         z-index: 2;
         color: #fff;
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
     .list-group-item + .list-group-item {
@@ -7775,7 +7775,7 @@ a.close.disabled {
 }
 
 .bg-primary {
-    background-color: #3699ff !important
+    background-color: #cf3f1d !important
 }
 
 a.bg-primary:focus, a.bg-primary:hover, button.bg-primary:focus, button.bg-primary:hover {
@@ -7895,7 +7895,7 @@ a.bg-white:focus, a.bg-white:hover, button.bg-white:focus, button.bg-white:hover
 }
 
 .border-primary {
-    border-color: #3699ff !important
+    border-color: #cf3f1d !important
 }
 
 .border-secondary {
@@ -24652,7 +24652,7 @@ a.bg-white:focus, a.bg-white:hover, button.bg-white:focus, button.bg-white:hover
 }
 
 .text-primary {
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 a.text-primary:focus, a.text-primary:hover {
@@ -24864,13 +24864,13 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .hoverable:hover .bg-hover-primary {
     -webkit-transition: all .15s ease;
     transition: all .15s ease;
-    background-color: #3699ff !important
+    background-color: #cf3f1d !important
 }
 
 .bg-hover-state-primary {
@@ -24882,24 +24882,24 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-state-primary:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #187de4 !important
+        background-color: #a83014 !important
     }
 
 .bg-diagonal-primary:before {
-    background-color: #3699ff !important
+    background-color: #cf3f1d !important
 }
 
 .bg-diagonal-r-primary:after {
-    background-color: #3699ff !important
+    background-color: #cf3f1d !important
 }
 
 .bg-radial-gradient-primary {
-    background-color: #3699ff;
-    background-image: radial-gradient(circle,rgba(225,240,255,.4),#3699ff 70%)
+    background-color: #cf3f1d;
+    background-image: radial-gradient(circle,rgba(225,240,255,.4),#cf3f1d 70%)
 }
 
 .bg-primary-o-5 {
-    background-color: rgba(54,153,255,.02) !important
+    background-color: rgba(207,63,29,.02) !important
 }
 
 .bg-hover-primary-o-1 {
@@ -24911,11 +24911,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-1:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: rgba(54,153,255,.2) !important
+        background-color: rgba(207,63,29,.2) !important
     }
 
 .bg-primary-o-10 {
-    background-color: rgba(54,153,255,.04) !important
+    background-color: rgba(207,63,29,.04) !important
 }
 
 .bg-hover-primary-o-2 {
@@ -24927,11 +24927,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-2:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: rgba(54,153,255,.4) !important
+        background-color: rgba(207,63,29,.4) !important
     }
 
 .bg-primary-o-15 {
-    background-color: rgba(54,153,255,.06) !important
+    background-color: rgba(207,63,29,.06) !important
 }
 
 .bg-hover-primary-o-3 {
@@ -24943,11 +24943,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-3:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: rgba(54,153,255,.6) !important
+        background-color: rgba(207,63,29,.6) !important
     }
 
 .bg-primary-o-20 {
-    background-color: rgba(54,153,255,.08) !important
+    background-color: rgba(207,63,29,.08) !important
 }
 
 .bg-hover-primary-o-4 {
@@ -24959,11 +24959,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-4:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: rgba(54,153,255,.8) !important
+        background-color: rgba(207,63,29,.8) !important
     }
 
 .bg-primary-o-25 {
-    background-color: rgba(54,153,255,.1) !important
+    background-color: rgba(207,63,29,.1) !important
 }
 
 .bg-hover-primary-o-5 {
@@ -24975,11 +24975,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-5:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-30 {
-    background-color: rgba(54,153,255,.12) !important
+    background-color: rgba(207,63,29,.12) !important
 }
 
 .bg-hover-primary-o-6 {
@@ -24991,11 +24991,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-6:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-35 {
-    background-color: rgba(54,153,255,.14) !important
+    background-color: rgba(207,63,29,.14) !important
 }
 
 .bg-hover-primary-o-7 {
@@ -25007,11 +25007,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-7:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-40 {
-    background-color: rgba(54,153,255,.16) !important
+    background-color: rgba(207,63,29,.16) !important
 }
 
 .bg-hover-primary-o-8 {
@@ -25023,11 +25023,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-8:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-45 {
-    background-color: rgba(54,153,255,.18) !important
+    background-color: rgba(207,63,29,.18) !important
 }
 
 .bg-hover-primary-o-9 {
@@ -25039,11 +25039,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-9:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-50 {
-    background-color: rgba(54,153,255,.2) !important
+    background-color: rgba(207,63,29,.2) !important
 }
 
 .bg-hover-primary-o-10 {
@@ -25055,11 +25055,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-10:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-55 {
-    background-color: rgba(54,153,255,.22) !important
+    background-color: rgba(207,63,29,.22) !important
 }
 
 .bg-hover-primary-o-11 {
@@ -25071,11 +25071,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-11:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-60 {
-    background-color: rgba(54,153,255,.24) !important
+    background-color: rgba(207,63,29,.24) !important
 }
 
 .bg-hover-primary-o-12 {
@@ -25087,11 +25087,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-12:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-65 {
-    background-color: rgba(54,153,255,.26) !important
+    background-color: rgba(207,63,29,.26) !important
 }
 
 .bg-hover-primary-o-13 {
@@ -25103,11 +25103,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-13:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-70 {
-    background-color: rgba(54,153,255,.28) !important
+    background-color: rgba(207,63,29,.28) !important
 }
 
 .bg-hover-primary-o-14 {
@@ -25119,11 +25119,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-14:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-75 {
-    background-color: rgba(54,153,255,.3) !important
+    background-color: rgba(207,63,29,.3) !important
 }
 
 .bg-hover-primary-o-15 {
@@ -25135,11 +25135,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-15:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-80 {
-    background-color: rgba(54,153,255,.32) !important
+    background-color: rgba(207,63,29,.32) !important
 }
 
 .bg-hover-primary-o-16 {
@@ -25151,11 +25151,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-16:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-85 {
-    background-color: rgba(54,153,255,.34) !important
+    background-color: rgba(207,63,29,.34) !important
 }
 
 .bg-hover-primary-o-17 {
@@ -25167,11 +25167,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-17:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-90 {
-    background-color: rgba(54,153,255,.36) !important
+    background-color: rgba(207,63,29,.36) !important
 }
 
 .bg-hover-primary-o-18 {
@@ -25183,11 +25183,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-18:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-95 {
-    background-color: rgba(54,153,255,.38) !important
+    background-color: rgba(207,63,29,.38) !important
 }
 
 .bg-hover-primary-o-19 {
@@ -25199,11 +25199,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-19:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-primary-o-100 {
-    background-color: rgba(54,153,255,.4) !important
+    background-color: rgba(207,63,29,.4) !important
 }
 
 .bg-hover-primary-o-20 {
@@ -25215,7 +25215,7 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-primary-o-20:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #3699ff !important
+        background-color: #cf3f1d !important
     }
 
 .bg-hover-secondary {
@@ -28143,7 +28143,7 @@ a.text-white:focus, a.text-white:hover {
 }
 
 .bg-light-primary {
-    background-color: #e1f0ff !important
+    background-color: #fde8e1 !important
 }
 
 .bg-hover-light-primary {
@@ -28155,11 +28155,11 @@ a.text-white:focus, a.text-white:hover {
     .bg-hover-light-primary:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        background-color: #e1f0ff !important
+        background-color: #fde8e1 !important
     }
 
 .bg-diagonal-light-primary:before {
-    background-color: #e1f0ff !important
+    background-color: #fde8e1 !important
 }
 
 .bg-light-secondary {
@@ -38325,23 +38325,23 @@ a.text-white:focus, a.text-white:hover {
 }
 
 .border-primary {
-    border-color: #3699ff !important
+    border-color: #cf3f1d !important
 }
 
 .border-top-primary {
-    border-top-color: #3699ff !important
+    border-top-color: #cf3f1d !important
 }
 
 .border-right-primary {
-    border-right-color: #3699ff !important
+    border-right-color: #cf3f1d !important
 }
 
 .border-bottom-primary {
-    border-bottom-color: #3699ff !important
+    border-bottom-color: #cf3f1d !important
 }
 
 .border-left-primary {
-    border-left-color: #3699ff !important
+    border-left-color: #cf3f1d !important
 }
 
 .border-secondary {
@@ -38525,23 +38525,23 @@ a.text-white:focus, a.text-white:hover {
 }
 
 .border-light-primary {
-    border-color: #e1f0ff !important
+    border-color: #fde8e1 !important
 }
 
 .border-top-light-primary {
-    border-top-color: #e1f0ff !important
+    border-top-color: #fde8e1 !important
 }
 
 .border-right-light-primary {
-    border-right-color: #e1f0ff !important
+    border-right-color: #fde8e1 !important
 }
 
 .border-bottom-light-primary {
-    border-bottom-color: #e1f0ff !important
+    border-bottom-color: #fde8e1 !important
 }
 
 .border-left-light-primary {
-    border-left-color: #e1f0ff !important
+    border-left-color: #fde8e1 !important
 }
 
 .border-light-secondary {
@@ -49123,7 +49123,7 @@ a.text-white:focus, a.text-white:hover {
     }
 
 .text-primary {
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 .text-inverse-primary {
@@ -49131,7 +49131,7 @@ a.text-white:focus, a.text-white:hover {
 }
 
 .text-light-primary {
-    color: #e1f0ff !important
+    color: #fde8e1 !important
 }
 
 .text-hover-primary, a.text-hover-primary {
@@ -49146,17 +49146,17 @@ a.text-white:focus, a.text-white:hover {
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-        color: #3699ff !important
+        color: #cf3f1d !important
     }
 
         .text-hover-primary:hover i, a.text-hover-primary:hover i {
-            color: #3699ff !important
+            color: #cf3f1d !important
         }
 
         .text-hover-primary:hover .svg-icon svg g [fill], a.text-hover-primary:hover .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .text-hover-primary:hover .svg-icon svg:hover g [fill], a.text-hover-primary:hover .svg-icon svg:hover g [fill] {
@@ -49169,17 +49169,17 @@ a.text-white:focus, a.text-white:hover {
     transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
     transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
     transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
     .hoverable:hover .text-hover-primary i, .hoverable:hover a.text-hover-primary i {
-        color: #3699ff !important
+        color: #cf3f1d !important
     }
 
     .hoverable:hover .text-hover-primary .svg-icon svg g [fill], .hoverable:hover a.text-hover-primary .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff !important
+        fill: #cf3f1d !important
     }
 
     .hoverable:hover .text-hover-primary .svg-icon svg:hover g [fill], .hoverable:hover a.text-hover-primary .svg-icon svg:hover g [fill] {
@@ -50890,19 +50890,19 @@ i {
     }
 
 .burger-icon:hover span {
-    background-color: #3699ff
+    background-color: #cf3f1d
 }
 
     .burger-icon:hover span::after, .burger-icon:hover span::before {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
 .burger-icon-active span {
-    background-color: #3699ff
+    background-color: #cf3f1d
 }
 
     .burger-icon-active span::after, .burger-icon-active span::before {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
 .card.card-custom {
@@ -51402,7 +51402,7 @@ a, button {
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-        color: #3699ff !important
+        color: #cf3f1d !important
     }
 
     .breadcrumb.breadcrumb-transparent {
@@ -51507,7 +51507,7 @@ a, button {
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-        color: #3699ff
+        color: #cf3f1d
     }
 
         .nav .nav-link.active .nav-text, .nav .nav-link:hover:not(.disabled) .nav-text, .nav .show > .nav-link .nav-text {
@@ -51515,7 +51515,7 @@ a, button {
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .nav .nav-link.active .nav-icon i, .nav .nav-link:hover:not(.disabled) .nav-icon i, .nav .show > .nav-link .nav-icon i {
@@ -51523,13 +51523,13 @@ a, button {
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .nav .nav-link.active .nav-icon .svg-icon svg g [fill], .nav .nav-link:hover:not(.disabled) .nav-icon .svg-icon svg g [fill], .nav .show > .nav-link .nav-icon .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .nav .nav-link.active .nav-icon .svg-icon svg:hover g [fill], .nav .nav-link:hover:not(.disabled) .nav-icon .svg-icon svg:hover g [fill], .nav .show > .nav-link .nav-icon .svg-icon svg:hover g [fill] {
@@ -51542,7 +51542,7 @@ a, button {
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-            color: #3699ff
+            color: #cf3f1d
         }
 
 .nav.nav-bold .nav-item .nav-link {
@@ -51617,7 +51617,7 @@ a, button {
 .nav.nav-tabs.nav-tabs-line .nav-link.active, .nav.nav-tabs.nav-tabs-line .nav-link:hover:not(.disabled), .nav.nav-tabs.nav-tabs-line .show > .nav-link {
     background-color: transparent;
     border: 0;
-    border-bottom: 1px solid #3699ff;
+    border-bottom: 1px solid #cf3f1d;
     -webkit-transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
     transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
     transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
@@ -51637,7 +51637,7 @@ a, button {
     }
 
         .nav.nav-tabs.nav-tabs-line.nav-tabs-line-2x .nav-link.active, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-2x .nav-link:hover:not(.disabled), .nav.nav-tabs.nav-tabs-line.nav-tabs-line-2x .show > .nav-link {
-            border-bottom: 2px solid #3699ff
+            border-bottom: 2px solid #cf3f1d
         }
 
 .nav.nav-tabs.nav-tabs-line.nav-tabs-line-3x {
@@ -51653,7 +51653,7 @@ a, button {
     }
 
         .nav.nav-tabs.nav-tabs-line.nav-tabs-line-3x .nav-link.active, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-3x .nav-link:hover:not(.disabled), .nav.nav-tabs.nav-tabs-line.nav-tabs-line-3x .show > .nav-link {
-            border-bottom: 3px solid #3699ff
+            border-bottom: 3px solid #cf3f1d
         }
 
 .nav.nav-tabs.nav-tabs-line.nav-tabs-line-transparent-white {
@@ -51716,26 +51716,26 @@ a, button {
             }
 
 .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary {
-    border-bottom-color: #e1f0ff !important
+    border-bottom-color: #fde8e1 !important
 }
 
     .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link.active, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link:hover:not(.disabled), .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .show > .nav-link {
-        border-bottom-color: #3699ff;
-        color: #3699ff
+        border-bottom-color: #cf3f1d;
+        color: #cf3f1d
     }
 
         .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link.active .nav-text, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link:hover:not(.disabled) .nav-text, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .show > .nav-link .nav-text {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link.active .nav-icon i, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link:hover:not(.disabled) .nav-icon i, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .show > .nav-link .nav-icon i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link.active .nav-icon .svg-icon svg g [fill], .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link:hover:not(.disabled) .nav-icon .svg-icon svg g [fill], .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .show > .nav-link .nav-icon .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link.active .nav-icon .svg-icon svg:hover g [fill], .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link:hover:not(.disabled) .nav-icon .svg-icon svg:hover g [fill], .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .show > .nav-link .nav-icon .svg-icon svg:hover g [fill] {
@@ -51744,11 +51744,11 @@ a, button {
         }
 
         .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link.active .nav-arrow, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .nav-link:hover:not(.disabled) .nav-arrow, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-primary .show > .nav-link .nav-arrow {
-            color: #3699ff
+            color: #cf3f1d
         }
 
 .nav.nav-tabs.nav-tabs-line.nav-tabs-line-active-border-primary .nav-link.active, .nav.nav-tabs.nav-tabs-line.nav-tabs-line-active-border-primary .nav-link:hover:not(.disabled), .nav.nav-tabs.nav-tabs-line.nav-tabs-line-active-border-primary .show > .nav-link {
-    border-bottom-color: #3699ff !important
+    border-bottom-color: #cf3f1d !important
 }
 
 .nav.nav-tabs.nav-tabs-line.nav-tabs-line-secondary {
@@ -52127,7 +52127,7 @@ a, button {
 
     .nav.nav-pills .nav-link.active, .nav.nav-pills .show > .nav-link {
         color: #fff;
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         -webkit-transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
@@ -52170,22 +52170,22 @@ a, button {
         }
 
 .nav.nav-pills.nav-primary .nav-link:hover:not(.active), .nav.nav-pills.nav-primary .show > .nav-link {
-    color: #3699ff;
+    color: #cf3f1d;
     background-color: transparent
 }
 
     .nav.nav-pills.nav-primary .nav-link:hover:not(.active) .nav-text, .nav.nav-pills.nav-primary .show > .nav-link .nav-text {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-primary .nav-link:hover:not(.active) .nav-icon i, .nav.nav-pills.nav-primary .show > .nav-link .nav-icon i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-primary .nav-link:hover:not(.active) .nav-icon .svg-icon svg g [fill], .nav.nav-pills.nav-primary .show > .nav-link .nav-icon .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .nav.nav-pills.nav-primary .nav-link:hover:not(.active) .nav-icon .svg-icon svg:hover g [fill], .nav.nav-pills.nav-primary .show > .nav-link .nav-icon .svg-icon svg:hover g [fill] {
@@ -52194,12 +52194,12 @@ a, button {
     }
 
     .nav.nav-pills.nav-primary .nav-link:hover:not(.active):after, .nav.nav-pills.nav-primary .show > .nav-link:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .nav.nav-pills.nav-primary .nav-link.active {
     color: #fff;
-    background-color: #3699ff
+    background-color: #cf3f1d
 }
 
     .nav.nav-pills.nav-primary .nav-link.active .nav-text {
@@ -52226,22 +52226,22 @@ a, button {
     }
 
 .nav.nav-pills.nav-light-primary .nav-link:hover:not(.active), .nav.nav-pills.nav-light-primary .show > .nav-link {
-    color: #3699ff;
+    color: #cf3f1d;
     background-color: transparent
 }
 
     .nav.nav-pills.nav-light-primary .nav-link:hover:not(.active) .nav-text, .nav.nav-pills.nav-light-primary .show > .nav-link .nav-text {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-light-primary .nav-link:hover:not(.active) .nav-icon i, .nav.nav-pills.nav-light-primary .show > .nav-link .nav-icon i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-light-primary .nav-link:hover:not(.active) .nav-icon .svg-icon svg g [fill], .nav.nav-pills.nav-light-primary .show > .nav-link .nav-icon .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .nav.nav-pills.nav-light-primary .nav-link:hover:not(.active) .nav-icon .svg-icon svg:hover g [fill], .nav.nav-pills.nav-light-primary .show > .nav-link .nav-icon .svg-icon svg:hover g [fill] {
@@ -52250,26 +52250,26 @@ a, button {
     }
 
     .nav.nav-pills.nav-light-primary .nav-link:hover:not(.active):after, .nav.nav-pills.nav-light-primary .show > .nav-link:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .nav.nav-pills.nav-light-primary .nav-link.active {
-    color: #3699ff;
-    background-color: rgba(54,153,255,.1)
+    color: #cf3f1d;
+    background-color: rgba(207,63,29,.1)
 }
 
     .nav.nav-pills.nav-light-primary .nav-link.active .nav-text {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-light-primary .nav-link.active .nav-icon i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-light-primary .nav-link.active .nav-icon .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .nav.nav-pills.nav-light-primary .nav-link.active .nav-icon .svg-icon svg:hover g [fill] {
@@ -52278,27 +52278,27 @@ a, button {
     }
 
     .nav.nav-pills.nav-light-primary .nav-link.active:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .nav.nav-pills.nav-group.nav-primary .nav-link {
-    color: #3699ff;
-    background-color: #e1f0ff;
+    color: #cf3f1d;
+    background-color: #fde8e1;
     border: 0
 }
 
     .nav.nav-pills.nav-group.nav-primary .nav-link .nav-text {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-group.nav-primary .nav-link .nav-icon i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-group.nav-primary .nav-link .nav-icon .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .nav.nav-pills.nav-group.nav-primary .nav-link .nav-icon .svg-icon svg:hover g [fill] {
@@ -52307,12 +52307,12 @@ a, button {
     }
 
     .nav.nav-pills.nav-group.nav-primary .nav-link:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .nav.nav-pills.nav-group.nav-primary .nav-link.active, .nav.nav-pills.nav-group.nav-primary .nav-link:hover, .nav.nav-pills.nav-group.nav-primary .show > .nav-link {
         color: #fff;
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
         .nav.nav-pills.nav-group.nav-primary .nav-link.active .nav-text, .nav.nav-pills.nav-group.nav-primary .nav-link:hover .nav-text, .nav.nav-pills.nav-group.nav-primary .show > .nav-link .nav-text {
@@ -52339,7 +52339,7 @@ a, button {
         }
 
     .nav.nav-pills.nav-group.nav-primary .nav-link:hover {
-        background-color: #187de4
+        background-color: #a83014
     }
 
 .nav.nav-pills.nav-secondary .nav-link:hover:not(.active), .nav.nav-pills.nav-secondary .show > .nav-link {
@@ -53727,8 +53727,8 @@ a, button {
     }
 
 .alert.alert-primary {
-    background-color: #3699ff;
-    border-color: #3699ff;
+    background-color: #cf3f1d;
+    border-color: #cf3f1d;
     color: #fff
 }
 
@@ -53981,8 +53981,8 @@ a, button {
     }
 
     .alert.alert-custom.alert-primary {
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
         .alert.alert-custom.alert-primary .alert-icon i {
@@ -54004,49 +54004,49 @@ a, button {
         }
 
     .alert.alert-custom.alert-light-primary {
-        background-color: #e1f0ff;
+        background-color: #fde8e1;
         border-color: transparent
     }
 
         .alert.alert-custom.alert-light-primary .alert-icon i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .alert.alert-custom.alert-light-primary .alert-text {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .alert.alert-custom.alert-light-primary .alert-close i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .alert.alert-custom.alert-light-primary .alert-close:focus, .alert.alert-custom.alert-light-primary .alert-close:hover {
-            color: #187de4
+            color: #a83014
         }
 
         .alert.alert-custom.alert-light-primary.alert-notice {
             border: 0;
-            border-left: 4px solid #3699ff;
+            border-left: 4px solid #cf3f1d;
             border-top-left-radius: 0;
             border-bottom-left-radius: 0
         }
 
     .alert.alert-custom.alert-outline-primary {
         background-color: transparent;
-        border-color: #3699ff
+        border-color: #cf3f1d
     }
 
         .alert.alert-custom.alert-outline-primary .alert-icon i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .alert.alert-custom.alert-outline-primary .alert-text {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .alert.alert-custom.alert-outline-primary .alert-close i {
             opacity: .8;
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .alert.alert-custom.alert-outline-primary .alert-close:focus i, .alert.alert-custom.alert-outline-primary .alert-close:hover i {
@@ -54992,19 +54992,19 @@ a, button {
     }
 
     .btn.btn-clean.focus:not(.btn-text), .btn.btn-clean:focus:not(.btn-text), .btn.btn-clean:hover:not(.btn-text):not(:disabled):not(.disabled) {
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: #f3f6f9;
         border-color: transparent
     }
 
         .btn.btn-clean.focus:not(.btn-text) i, .btn.btn-clean:focus:not(.btn-text) i, .btn.btn-clean:hover:not(.btn-text):not(:disabled):not(.disabled) i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-clean.focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-clean:focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-clean:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-clean.focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-clean:focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-clean:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg:hover g [fill] {
@@ -55013,7 +55013,7 @@ a, button {
         }
 
         .btn.btn-clean.focus:not(.btn-text).dropdown-toggle:after, .btn.btn-clean:focus:not(.btn-text).dropdown-toggle:after, .btn.btn-clean:hover:not(.btn-text):not(:disabled):not(.disabled).dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .btn.btn-clean.disabled, .btn.btn-clean:disabled {
@@ -55042,19 +55042,19 @@ a, button {
         }
 
     .btn.btn-clean:not(:disabled):not(.disabled).active, .btn.btn-clean:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-clean.btn-dropdown, .show > .btn.btn-clean.dropdown-toggle {
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: #f3f6f9;
         border-color: transparent
     }
 
         .btn.btn-clean:not(:disabled):not(.disabled).active i, .btn.btn-clean:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-clean.btn-dropdown i, .show > .btn.btn-clean.dropdown-toggle i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-clean:not(:disabled):not(.disabled).active .svg-icon svg g [fill], .btn.btn-clean:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg g [fill], .show .btn.btn-clean.btn-dropdown .svg-icon svg g [fill], .show > .btn.btn-clean.dropdown-toggle .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-clean:not(:disabled):not(.disabled).active .svg-icon svg:hover g [fill], .btn.btn-clean:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg:hover g [fill], .show .btn.btn-clean.btn-dropdown .svg-icon svg:hover g [fill], .show > .btn.btn-clean.dropdown-toggle .svg-icon svg:hover g [fill] {
@@ -55063,7 +55063,7 @@ a, button {
         }
 
         .btn.btn-clean:not(:disabled):not(.disabled).active.dropdown-toggle:after, .btn.btn-clean:not(:disabled):not(.disabled):active:not(.btn-text).dropdown-toggle:after, .show .btn.btn-clean.btn-dropdown.dropdown-toggle:after, .show > .btn.btn-clean.dropdown-toggle.dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
 .btn.btn-default {
@@ -55092,19 +55092,19 @@ a, button {
     }
 
     .btn.btn-default.focus:not(.btn-text), .btn.btn-default:focus:not(.btn-text), .btn.btn-default:hover:not(.btn-text):not(:disabled):not(.disabled) {
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: #f3f6f9;
         border-color: #f3f6f9
     }
 
         .btn.btn-default.focus:not(.btn-text) i, .btn.btn-default:focus:not(.btn-text) i, .btn.btn-default:hover:not(.btn-text):not(:disabled):not(.disabled) i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-default.focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-default:focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-default:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-default.focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-default:focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-default:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg:hover g [fill] {
@@ -55113,7 +55113,7 @@ a, button {
         }
 
         .btn.btn-default.focus:not(.btn-text).dropdown-toggle:after, .btn.btn-default:focus:not(.btn-text).dropdown-toggle:after, .btn.btn-default:hover:not(.btn-text):not(:disabled):not(.disabled).dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .btn.btn-default.disabled, .btn.btn-default:disabled {
@@ -55142,19 +55142,19 @@ a, button {
         }
 
     .btn.btn-default:not(:disabled):not(.disabled).active, .btn.btn-default:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-default.btn-dropdown, .show > .btn.btn-default.dropdown-toggle {
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: #f3f6f9;
         border-color: #f3f6f9
     }
 
         .btn.btn-default:not(:disabled):not(.disabled).active i, .btn.btn-default:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-default.btn-dropdown i, .show > .btn.btn-default.dropdown-toggle i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-default:not(:disabled):not(.disabled).active .svg-icon svg g [fill], .btn.btn-default:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg g [fill], .show .btn.btn-default.btn-dropdown .svg-icon svg g [fill], .show > .btn.btn-default.dropdown-toggle .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-default:not(:disabled):not(.disabled).active .svg-icon svg:hover g [fill], .btn.btn-default:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg:hover g [fill], .show .btn.btn-default.btn-dropdown .svg-icon svg:hover g [fill], .show > .btn.btn-default.dropdown-toggle .svg-icon svg:hover g [fill] {
@@ -55163,13 +55163,13 @@ a, button {
         }
 
         .btn.btn-default:not(:disabled):not(.disabled).active.dropdown-toggle:after, .btn.btn-default:not(:disabled):not(.disabled):active:not(.btn-text).dropdown-toggle:after, .show .btn.btn-default.btn-dropdown.dropdown-toggle:after, .show > .btn.btn-default.dropdown-toggle.dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
 .btn.btn-primary {
     color: #fff;
-    background-color: #3699ff;
-    border-color: #3699ff
+    background-color: #cf3f1d;
+    border-color: #cf3f1d
 }
 
     .btn.btn-primary i {
@@ -55193,8 +55193,8 @@ a, button {
 
     .btn.btn-primary.focus:not(.btn-text), .btn.btn-primary:focus:not(.btn-text), .btn.btn-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
         color: #fff;
-        background-color: #187de4;
-        border-color: #187de4
+        background-color: #a83014;
+        border-color: #a83014
     }
 
         .btn.btn-primary.focus:not(.btn-text) i, .btn.btn-primary:focus:not(.btn-text) i, .btn.btn-primary:hover:not(.btn-text):not(:disabled):not(.disabled) i {
@@ -55218,8 +55218,8 @@ a, button {
 
     .btn.btn-primary.disabled, .btn.btn-primary:disabled {
         color: #fff;
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
         .btn.btn-primary.disabled i, .btn.btn-primary:disabled i {
@@ -55243,8 +55243,8 @@ a, button {
 
     .btn.btn-primary:not(:disabled):not(.disabled).active, .btn.btn-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-primary.btn-dropdown, .show > .btn.btn-primary.dropdown-toggle {
         color: #fff;
-        background-color: #187de4;
-        border-color: #187de4
+        background-color: #a83014;
+        border-color: #a83014
     }
 
         .btn.btn-primary:not(:disabled):not(.disabled).active i, .btn.btn-primary:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-primary.btn-dropdown i, .show > .btn.btn-primary.dropdown-toggle i {
@@ -55267,19 +55267,19 @@ a, button {
         }
 
 .btn.btn-outline-primary {
-    color: #3699ff;
+    color: #cf3f1d;
     background-color: transparent;
-    border-color: #3699ff
+    border-color: #cf3f1d
 }
 
     .btn.btn-outline-primary i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-outline-primary .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .btn.btn-outline-primary .svg-icon svg:hover g [fill] {
@@ -55288,13 +55288,13 @@ a, button {
     }
 
     .btn.btn-outline-primary.dropdown-toggle:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-outline-primary.focus:not(.btn-text), .btn.btn-outline-primary:focus:not(.btn-text), .btn.btn-outline-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
         color: #fff;
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
         .btn.btn-outline-primary.focus:not(.btn-text) i, .btn.btn-outline-primary:focus:not(.btn-text) i, .btn.btn-outline-primary:hover:not(.btn-text):not(:disabled):not(.disabled) i {
@@ -55317,19 +55317,19 @@ a, button {
         }
 
     .btn.btn-outline-primary.disabled, .btn.btn-outline-primary:disabled {
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: transparent;
-        border-color: #3699ff
+        border-color: #cf3f1d
     }
 
         .btn.btn-outline-primary.disabled i, .btn.btn-outline-primary:disabled i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-outline-primary.disabled .svg-icon svg g [fill], .btn.btn-outline-primary:disabled .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-outline-primary.disabled .svg-icon svg:hover g [fill], .btn.btn-outline-primary:disabled .svg-icon svg:hover g [fill] {
@@ -55338,13 +55338,13 @@ a, button {
         }
 
         .btn.btn-outline-primary.disabled.dropdown-toggle:after, .btn.btn-outline-primary:disabled.dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .btn.btn-outline-primary:not(:disabled):not(.disabled).active, .btn.btn-outline-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-outline-primary.btn-dropdown, .show > .btn.btn-outline-primary.dropdown-toggle {
         color: #fff;
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
         .btn.btn-outline-primary:not(:disabled):not(.disabled).active i, .btn.btn-outline-primary:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-outline-primary.btn-dropdown i, .show > .btn.btn-outline-primary.dropdown-toggle i {
@@ -55367,19 +55367,19 @@ a, button {
         }
 
 .btn.btn-light-primary {
-    color: #3699ff;
-    background-color: #e1f0ff;
+    color: #cf3f1d;
+    background-color: #fde8e1;
     border-color: transparent
 }
 
     .btn.btn-light-primary i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-light-primary .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .btn.btn-light-primary .svg-icon svg:hover g [fill] {
@@ -55388,12 +55388,12 @@ a, button {
     }
 
     .btn.btn-light-primary.dropdown-toggle:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-light-primary.focus:not(.btn-text), .btn.btn-light-primary:focus:not(.btn-text), .btn.btn-light-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
         color: #fff;
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         border-color: transparent
     }
 
@@ -55417,19 +55417,19 @@ a, button {
         }
 
     .btn.btn-light-primary.disabled, .btn.btn-light-primary:disabled {
-        color: #3699ff;
-        background-color: #e1f0ff;
+        color: #cf3f1d;
+        background-color: #fde8e1;
         border-color: transparent
     }
 
         .btn.btn-light-primary.disabled i, .btn.btn-light-primary:disabled i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-light-primary.disabled .svg-icon svg g [fill], .btn.btn-light-primary:disabled .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-light-primary.disabled .svg-icon svg:hover g [fill], .btn.btn-light-primary:disabled .svg-icon svg:hover g [fill] {
@@ -55438,12 +55438,12 @@ a, button {
         }
 
         .btn.btn-light-primary.disabled.dropdown-toggle:after, .btn.btn-light-primary:disabled.dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .btn.btn-light-primary:not(:disabled):not(.disabled).active, .btn.btn-light-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-light-primary.btn-dropdown, .show > .btn.btn-light-primary.dropdown-toggle {
         color: #fff;
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         border-color: transparent
     }
 
@@ -55467,19 +55467,19 @@ a, button {
         }
 
 .btn.btn-transparent-primary {
-    color: #3699ff;
-    background-color: rgba(54,153,255,.1);
+    color: #cf3f1d;
+    background-color: rgba(207,63,29,.1);
     border-color: transparent
 }
 
     .btn.btn-transparent-primary i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-transparent-primary .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .btn.btn-transparent-primary .svg-icon svg:hover g [fill] {
@@ -55488,12 +55488,12 @@ a, button {
     }
 
     .btn.btn-transparent-primary.dropdown-toggle:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-transparent-primary.focus:not(.btn-text), .btn.btn-transparent-primary:focus:not(.btn-text), .btn.btn-transparent-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
         color: #fff;
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         border-color: transparent
     }
 
@@ -55517,19 +55517,19 @@ a, button {
         }
 
     .btn.btn-transparent-primary.disabled, .btn.btn-transparent-primary:disabled {
-        color: #3699ff;
-        background-color: rgba(54,153,255,.1);
+        color: #cf3f1d;
+        background-color: rgba(207,63,29,.1);
         border-color: transparent
     }
 
         .btn.btn-transparent-primary.disabled i, .btn.btn-transparent-primary:disabled i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-transparent-primary.disabled .svg-icon svg g [fill], .btn.btn-transparent-primary:disabled .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-transparent-primary.disabled .svg-icon svg:hover g [fill], .btn.btn-transparent-primary:disabled .svg-icon svg:hover g [fill] {
@@ -55538,12 +55538,12 @@ a, button {
         }
 
         .btn.btn-transparent-primary.disabled.dropdown-toggle:after, .btn.btn-transparent-primary:disabled.dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .btn.btn-transparent-primary:not(:disabled):not(.disabled).active, .btn.btn-transparent-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-transparent-primary.btn-dropdown, .show > .btn.btn-transparent-primary.dropdown-toggle {
         color: #fff;
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         border-color: transparent
     }
 
@@ -55567,19 +55567,19 @@ a, button {
         }
 
 .btn.btn-hover-transparent-primary {
-    color: #3699ff;
+    color: #cf3f1d;
     background-color: transparent;
     border-color: transparent
 }
 
     .btn.btn-hover-transparent-primary i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-hover-transparent-primary .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .btn.btn-hover-transparent-primary .svg-icon svg:hover g [fill] {
@@ -55588,23 +55588,23 @@ a, button {
     }
 
     .btn.btn-hover-transparent-primary.dropdown-toggle:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-hover-transparent-primary.focus:not(.btn-text), .btn.btn-hover-transparent-primary:focus:not(.btn-text), .btn.btn-hover-transparent-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
-        color: #3699ff;
-        background-color: rgba(54,153,255,.1);
+        color: #cf3f1d;
+        background-color: rgba(207,63,29,.1);
         border-color: transparent
     }
 
         .btn.btn-hover-transparent-primary.focus:not(.btn-text) i, .btn.btn-hover-transparent-primary:focus:not(.btn-text) i, .btn.btn-hover-transparent-primary:hover:not(.btn-text):not(:disabled):not(.disabled) i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-hover-transparent-primary.focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-hover-transparent-primary:focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-hover-transparent-primary:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-hover-transparent-primary.focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-hover-transparent-primary:focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-hover-transparent-primary:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg:hover g [fill] {
@@ -55613,23 +55613,23 @@ a, button {
         }
 
         .btn.btn-hover-transparent-primary.focus:not(.btn-text).dropdown-toggle:after, .btn.btn-hover-transparent-primary:focus:not(.btn-text).dropdown-toggle:after, .btn.btn-hover-transparent-primary:hover:not(.btn-text):not(:disabled):not(.disabled).dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .btn.btn-hover-transparent-primary.disabled, .btn.btn-hover-transparent-primary:disabled {
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: transparent;
         border-color: transparent
     }
 
         .btn.btn-hover-transparent-primary.disabled i, .btn.btn-hover-transparent-primary:disabled i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-hover-transparent-primary.disabled .svg-icon svg g [fill], .btn.btn-hover-transparent-primary:disabled .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-hover-transparent-primary.disabled .svg-icon svg:hover g [fill], .btn.btn-hover-transparent-primary:disabled .svg-icon svg:hover g [fill] {
@@ -55638,23 +55638,23 @@ a, button {
         }
 
         .btn.btn-hover-transparent-primary.disabled.dropdown-toggle:after, .btn.btn-hover-transparent-primary:disabled.dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled).active, .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-hover-transparent-primary.btn-dropdown, .show > .btn.btn-hover-transparent-primary.dropdown-toggle {
-        color: #3699ff;
-        background-color: rgba(54,153,255,.1);
+        color: #cf3f1d;
+        background-color: rgba(207,63,29,.1);
         border-color: transparent
     }
 
         .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled).active i, .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-hover-transparent-primary.btn-dropdown i, .show > .btn.btn-hover-transparent-primary.dropdown-toggle i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled).active .svg-icon svg g [fill], .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg g [fill], .show .btn.btn-hover-transparent-primary.btn-dropdown .svg-icon svg g [fill], .show > .btn.btn-hover-transparent-primary.dropdown-toggle .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled).active .svg-icon svg:hover g [fill], .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg:hover g [fill], .show .btn.btn-hover-transparent-primary.btn-dropdown .svg-icon svg:hover g [fill], .show > .btn.btn-hover-transparent-primary.dropdown-toggle .svg-icon svg:hover g [fill] {
@@ -55663,23 +55663,23 @@ a, button {
         }
 
         .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled).active.dropdown-toggle:after, .btn.btn-hover-transparent-primary:not(:disabled):not(.disabled):active:not(.btn-text).dropdown-toggle:after, .show .btn.btn-hover-transparent-primary.btn-dropdown.dropdown-toggle:after, .show > .btn.btn-hover-transparent-primary.dropdown-toggle.dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
 .btn.btn-hover-light-primary.focus:not(.btn-text), .btn.btn-hover-light-primary:focus:not(.btn-text), .btn.btn-hover-light-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
-    color: #3699ff;
-    background-color: #e1f0ff;
+    color: #cf3f1d;
+    background-color: #fde8e1;
     border-color: transparent
 }
 
     .btn.btn-hover-light-primary.focus:not(.btn-text) i, .btn.btn-hover-light-primary:focus:not(.btn-text) i, .btn.btn-hover-light-primary:hover:not(.btn-text):not(:disabled):not(.disabled) i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-hover-light-primary.focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-hover-light-primary:focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-hover-light-primary:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .btn.btn-hover-light-primary.focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-hover-light-primary:focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-hover-light-primary:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg:hover g [fill] {
@@ -55688,23 +55688,23 @@ a, button {
     }
 
     .btn.btn-hover-light-primary.focus:not(.btn-text).dropdown-toggle:after, .btn.btn-hover-light-primary:focus:not(.btn-text).dropdown-toggle:after, .btn.btn-hover-light-primary:hover:not(.btn-text):not(:disabled):not(.disabled).dropdown-toggle:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .btn.btn-hover-light-primary:not(:disabled):not(.disabled).active, .btn.btn-hover-light-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-hover-light-primary.btn-dropdown, .show > .btn.btn-hover-light-primary.dropdown-toggle {
-    color: #3699ff;
-    background-color: #e1f0ff;
+    color: #cf3f1d;
+    background-color: #fde8e1;
     border-color: transparent
 }
 
     .btn.btn-hover-light-primary:not(:disabled):not(.disabled).active i, .btn.btn-hover-light-primary:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-hover-light-primary.btn-dropdown i, .show > .btn.btn-hover-light-primary.dropdown-toggle i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-hover-light-primary:not(:disabled):not(.disabled).active .svg-icon svg g [fill], .btn.btn-hover-light-primary:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg g [fill], .show .btn.btn-hover-light-primary.btn-dropdown .svg-icon svg g [fill], .show > .btn.btn-hover-light-primary.dropdown-toggle .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .btn.btn-hover-light-primary:not(:disabled):not(.disabled).active .svg-icon svg:hover g [fill], .btn.btn-hover-light-primary:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg:hover g [fill], .show .btn.btn-hover-light-primary.btn-dropdown .svg-icon svg:hover g [fill], .show > .btn.btn-hover-light-primary.dropdown-toggle .svg-icon svg:hover g [fill] {
@@ -55713,7 +55713,7 @@ a, button {
     }
 
     .btn.btn-hover-light-primary:not(:disabled):not(.disabled).active.dropdown-toggle:after, .btn.btn-hover-light-primary:not(:disabled):not(.disabled):active:not(.btn-text).dropdown-toggle:after, .show .btn.btn-hover-light-primary.btn-dropdown.dropdown-toggle:after, .show > .btn.btn-hover-light-primary.dropdown-toggle.dropdown-toggle:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .btn.btn-hover-light-primary.btn-clean {
@@ -55724,19 +55724,19 @@ a, button {
     border: 0;
     padding: 0 !important;
     border-radius: 0 !important;
-    color: #3699ff;
+    color: #cf3f1d;
     background-color: transparent !important;
     border-color: transparent !important
 }
 
     .btn.btn-link-primary i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-link-primary .svg-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .btn.btn-link-primary .svg-icon svg:hover g [fill] {
@@ -55745,23 +55745,23 @@ a, button {
     }
 
     .btn.btn-link-primary.dropdown-toggle:after {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .btn.btn-link-primary.focus:not(.btn-text), .btn.btn-link-primary:focus:not(.btn-text), .btn.btn-link-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
-        color: #187de4;
+        color: #a83014;
         background-color: transparent !important;
         border-color: transparent !important
     }
 
         .btn.btn-link-primary.focus:not(.btn-text) i, .btn.btn-link-primary:focus:not(.btn-text) i, .btn.btn-link-primary:hover:not(.btn-text):not(:disabled):not(.disabled) i {
-            color: #187de4
+            color: #a83014
         }
 
         .btn.btn-link-primary.focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-link-primary:focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-link-primary:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #187de4
+            fill: #a83014
         }
 
         .btn.btn-link-primary.focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-link-primary:focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-link-primary:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg:hover g [fill] {
@@ -55770,23 +55770,23 @@ a, button {
         }
 
         .btn.btn-link-primary.focus:not(.btn-text).dropdown-toggle:after, .btn.btn-link-primary:focus:not(.btn-text).dropdown-toggle:after, .btn.btn-link-primary:hover:not(.btn-text):not(:disabled):not(.disabled).dropdown-toggle:after {
-            color: #187de4
+            color: #a83014
         }
 
     .btn.btn-link-primary.disabled, .btn.btn-link-primary:disabled {
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: transparent !important;
         border-color: transparent !important
     }
 
         .btn.btn-link-primary.disabled i, .btn.btn-link-primary:disabled i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .btn.btn-link-primary.disabled .svg-icon svg g [fill], .btn.btn-link-primary:disabled .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .btn.btn-link-primary.disabled .svg-icon svg:hover g [fill], .btn.btn-link-primary:disabled .svg-icon svg:hover g [fill] {
@@ -55795,23 +55795,23 @@ a, button {
         }
 
         .btn.btn-link-primary.disabled.dropdown-toggle:after, .btn.btn-link-primary:disabled.dropdown-toggle:after {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .btn.btn-link-primary:not(:disabled):not(.disabled).active, .btn.btn-link-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-link-primary.btn-dropdown, .show > .btn.btn-link-primary.dropdown-toggle {
-        color: #187de4;
+        color: #a83014;
         background-color: transparent !important;
         border-color: transparent !important
     }
 
         .btn.btn-link-primary:not(:disabled):not(.disabled).active i, .btn.btn-link-primary:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-link-primary.btn-dropdown i, .show > .btn.btn-link-primary.dropdown-toggle i {
-            color: #187de4
+            color: #a83014
         }
 
         .btn.btn-link-primary:not(:disabled):not(.disabled).active .svg-icon svg g [fill], .btn.btn-link-primary:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg g [fill], .show .btn.btn-link-primary.btn-dropdown .svg-icon svg g [fill], .show > .btn.btn-link-primary.dropdown-toggle .svg-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #187de4
+            fill: #a83014
         }
 
         .btn.btn-link-primary:not(:disabled):not(.disabled).active .svg-icon svg:hover g [fill], .btn.btn-link-primary:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg:hover g [fill], .show .btn.btn-link-primary.btn-dropdown .svg-icon svg:hover g [fill], .show > .btn.btn-link-primary.dropdown-toggle .svg-icon svg:hover g [fill] {
@@ -55820,13 +55820,13 @@ a, button {
         }
 
         .btn.btn-link-primary:not(:disabled):not(.disabled).active.dropdown-toggle:after, .btn.btn-link-primary:not(:disabled):not(.disabled):active:not(.btn-text).dropdown-toggle:after, .show .btn.btn-link-primary.btn-dropdown.dropdown-toggle:after, .show > .btn.btn-link-primary.dropdown-toggle.dropdown-toggle:after {
-            color: #187de4
+            color: #a83014
         }
 
 .btn.btn-hover-primary.focus:not(.btn-text), .btn.btn-hover-primary:focus:not(.btn-text), .btn.btn-hover-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
     color: #fff !important;
-    background-color: #3699ff !important;
-    border-color: #3699ff !important
+    background-color: #cf3f1d !important;
+    border-color: #cf3f1d !important
 }
 
     .btn.btn-hover-primary.focus:not(.btn-text) i, .btn.btn-hover-primary:focus:not(.btn-text) i, .btn.btn-hover-primary:hover:not(.btn-text):not(:disabled):not(.disabled) i {
@@ -55850,8 +55850,8 @@ a, button {
 
 .btn.btn-hover-primary:not(:disabled):not(.disabled).active, .btn.btn-hover-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-hover-primary.btn-dropdown, .show > .btn.btn-hover-primary.dropdown-toggle {
     color: #fff !important;
-    background-color: #3699ff !important;
-    border-color: #3699ff !important
+    background-color: #cf3f1d !important;
+    border-color: #cf3f1d !important
 }
 
     .btn.btn-hover-primary:not(:disabled):not(.disabled).active i, .btn.btn-hover-primary:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-hover-primary.btn-dropdown i, .show > .btn.btn-hover-primary.dropdown-toggle i {
@@ -55878,48 +55878,48 @@ a, button {
 }
 
 .btn.btn-hover-bg-primary.focus:not(.btn-text), .btn.btn-hover-bg-primary:focus:not(.btn-text), .btn.btn-hover-bg-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
-    background-color: #3699ff !important;
-    border-color: #3699ff !important
+    background-color: #cf3f1d !important;
+    border-color: #cf3f1d !important
 }
 
 .btn.btn-hover-bg-primary:not(:disabled):not(.disabled).active, .btn.btn-hover-bg-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-hover-bg-primary.btn-dropdown, .show > .btn.btn-hover-bg-primary.dropdown-toggle {
-    background-color: #3699ff !important;
-    border-color: #3699ff !important
+    background-color: #cf3f1d !important;
+    border-color: #cf3f1d !important
 }
 
 .btn.btn-bg-primary {
-    background-color: #3699ff;
-    border-color: #3699ff
+    background-color: #cf3f1d;
+    border-color: #cf3f1d
 }
 
     .btn.btn-bg-primary.disabled, .btn.btn-bg-primary:disabled {
-        background-color: #3699ff;
-        border-color: #3699ff
+        background-color: #cf3f1d;
+        border-color: #cf3f1d
     }
 
 .btn.btn-primary.btn-shadow {
-    -webkit-box-shadow: 0 9px 16px 0 rgba(54,153,255,.25) !important;
-    box-shadow: 0 9px 16px 0 rgba(54,153,255,.25) !important
+    -webkit-box-shadow: 0 9px 16px 0 rgba(207,63,29,.25) !important;
+    box-shadow: 0 9px 16px 0 rgba(207,63,29,.25) !important
 }
 
     .btn.btn-primary.btn-shadow.focus:not(.btn-text), .btn.btn-primary.btn-shadow:focus:not(.btn-text), .btn.btn-primary.btn-shadow:hover:not(.btn-text):not(:disabled):not(.disabled) {
-        -webkit-box-shadow: 0 9px 16px 0 rgba(54,153,255,.3) !important;
-        box-shadow: 0 9px 16px 0 rgba(54,153,255,.3) !important
+        -webkit-box-shadow: 0 9px 16px 0 rgba(207,63,29,.3) !important;
+        box-shadow: 0 9px 16px 0 rgba(207,63,29,.3) !important
     }
 
     .btn.btn-primary.btn-shadow:not(:disabled):not(.disabled).active, .btn.btn-primary.btn-shadow:not(:disabled):not(.disabled):active:not(.btn-text), .show > .btn.btn-primary.btn-shadow.dropdown-toggle {
-        -webkit-box-shadow: 0 9px 16px 0 rgba(54,153,255,.3) !important;
-        box-shadow: 0 9px 16px 0 rgba(54,153,255,.3) !important
+        -webkit-box-shadow: 0 9px 16px 0 rgba(207,63,29,.3) !important;
+        box-shadow: 0 9px 16px 0 rgba(207,63,29,.3) !important
     }
 
 .btn.btn-primary.btn-shadow-hover.focus:not(.btn-text), .btn.btn-primary.btn-shadow-hover:focus:not(.btn-text), .btn.btn-primary.btn-shadow-hover:hover:not(.btn-text):not(:disabled):not(.disabled) {
-    -webkit-box-shadow: 0 9px 16px 0 rgba(54,153,255,.3) !important;
-    box-shadow: 0 9px 16px 0 rgba(54,153,255,.3) !important
+    -webkit-box-shadow: 0 9px 16px 0 rgba(207,63,29,.3) !important;
+    box-shadow: 0 9px 16px 0 rgba(207,63,29,.3) !important
 }
 
 .btn.btn-primary.btn-shadow-hover:not(:disabled):not(.disabled).active, .btn.btn-primary.btn-shadow-hover:not(:disabled):not(.disabled):active:not(.btn-text), .show > .btn.btn-primary.btn-shadow-hover.dropdown-toggle {
-    -webkit-box-shadow: 0 9px 16px 0 rgba(54,153,255,.3) !important;
-    box-shadow: 0 9px 16px 0 rgba(54,153,255,.3) !important
+    -webkit-box-shadow: 0 9px 16px 0 rgba(207,63,29,.3) !important;
+    box-shadow: 0 9px 16px 0 rgba(207,63,29,.3) !important
 }
 
 .btn.btn-secondary {
@@ -62063,21 +62063,21 @@ a, button {
 }
 
 .btn.btn-text-primary {
-    color: #3699ff
+    color: #cf3f1d
 }
 
     .btn.btn-text-primary.disabled, .btn.btn-text-primary:disabled {
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .btn.btn-icon-primary i {
-    color: #3699ff
+    color: #cf3f1d
 }
 
 .btn.btn-icon-primary .svg-icon svg g [fill] {
     -webkit-transition: fill .3s ease;
     transition: fill .3s ease;
-    fill: #3699ff
+    fill: #cf3f1d
 }
 
 .btn.btn-icon-primary .svg-icon svg:hover g [fill] {
@@ -62086,17 +62086,17 @@ a, button {
 }
 
 .btn.btn-icon-primary.dropdown-toggle:after {
-    color: #3699ff
+    color: #cf3f1d
 }
 
 .btn.btn-icon-primary.disabled i, .btn.btn-icon-primary:disabled i {
-    color: #3699ff
+    color: #cf3f1d
 }
 
 .btn.btn-icon-primary.disabled .svg-icon svg g [fill], .btn.btn-icon-primary:disabled .svg-icon svg g [fill] {
     -webkit-transition: fill .3s ease;
     transition: fill .3s ease;
-    fill: #3699ff
+    fill: #cf3f1d
 }
 
 .btn.btn-icon-primary.disabled .svg-icon svg:hover g [fill], .btn.btn-icon-primary:disabled .svg-icon svg:hover g [fill] {
@@ -62105,25 +62105,25 @@ a, button {
 }
 
 .btn.btn-icon-primary.disabled.dropdown-toggle:after, .btn.btn-icon-primary:disabled.dropdown-toggle:after {
-    color: #3699ff
+    color: #cf3f1d
 }
 
 .btn.btn-hover-text-primary.focus:not(.btn-text), .btn.btn-hover-text-primary:focus:not(.btn-text), .btn.btn-hover-text-primary:hover:not(.btn-text):not(:disabled):not(.disabled) {
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 .btn.btn-hover-text-primary:not(:disabled):not(.disabled).active, .btn.btn-hover-text-primary:not(:disabled):not(.disabled):active:not(.btn-text), .show .btn.btn-hover-text-primary.btn-dropdown, .show > .btn.btn-hover-text-primary.dropdown-toggle {
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 .btn.btn-hover-icon-primary.focus:not(.btn-text) i, .btn.btn-hover-icon-primary:focus:not(.btn-text) i, .btn.btn-hover-icon-primary:hover:not(.btn-text):not(:disabled):not(.disabled) i {
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 .btn.btn-hover-icon-primary.focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-hover-icon-primary:focus:not(.btn-text) .svg-icon svg g [fill], .btn.btn-hover-icon-primary:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg g [fill] {
     -webkit-transition: fill .3s ease;
     transition: fill .3s ease;
-    fill: #3699ff !important
+    fill: #cf3f1d !important
 }
 
 .btn.btn-hover-icon-primary.focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-hover-icon-primary:focus:not(.btn-text) .svg-icon svg:hover g [fill], .btn.btn-hover-icon-primary:hover:not(.btn-text):not(:disabled):not(.disabled) .svg-icon svg:hover g [fill] {
@@ -62132,17 +62132,17 @@ a, button {
 }
 
 .btn.btn-hover-icon-primary.focus:not(.btn-text).dropdown-toggle:after, .btn.btn-hover-icon-primary:focus:not(.btn-text).dropdown-toggle:after, .btn.btn-hover-icon-primary:hover:not(.btn-text):not(:disabled):not(.disabled).dropdown-toggle:after {
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 .btn.btn-hover-icon-primary:not(:disabled):not(.disabled).active i, .btn.btn-hover-icon-primary:not(:disabled):not(.disabled):active:not(.btn-text) i, .show .btn.btn-hover-icon-primary.btn-dropdown i, .show > .btn.btn-hover-icon-primary.dropdown-toggle i {
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 .btn.btn-hover-icon-primary:not(:disabled):not(.disabled).active .svg-icon svg g [fill], .btn.btn-hover-icon-primary:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg g [fill], .show .btn.btn-hover-icon-primary.btn-dropdown .svg-icon svg g [fill], .show > .btn.btn-hover-icon-primary.dropdown-toggle .svg-icon svg g [fill] {
     -webkit-transition: fill .3s ease;
     transition: fill .3s ease;
-    fill: #3699ff !important
+    fill: #cf3f1d !important
 }
 
 .btn.btn-hover-icon-primary:not(:disabled):not(.disabled).active .svg-icon svg:hover g [fill], .btn.btn-hover-icon-primary:not(:disabled):not(.disabled):active:not(.btn-text) .svg-icon svg:hover g [fill], .show .btn.btn-hover-icon-primary.btn-dropdown .svg-icon svg:hover g [fill], .show > .btn.btn-hover-icon-primary.dropdown-toggle .svg-icon svg:hover g [fill] {
@@ -62151,7 +62151,7 @@ a, button {
 }
 
 .btn.btn-hover-icon-primary:not(:disabled):not(.disabled).active.dropdown-toggle:after, .btn.btn-hover-icon-primary:not(:disabled):not(.disabled):active:not(.btn-text).dropdown-toggle:after, .show .btn.btn-hover-icon-primary.btn-dropdown.dropdown-toggle:after, .show > .btn.btn-hover-icon-primary.dropdown-toggle.dropdown-toggle:after {
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 .btn.btn-text-secondary {
@@ -65262,7 +65262,7 @@ code {
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-            color: #3699ff
+            color: #cf3f1d
         }
 
             .modal .modal-header .close:hover .ki, .modal .modal-header .close:hover i {
@@ -65270,7 +65270,7 @@ code {
                 transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
                 transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
                 transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-                color: #3699ff
+                color: #cf3f1d
             }
 
 .modal.modal-sticky.modal-sticky-bottom-right {
@@ -65407,8 +65407,8 @@ code {
 }
 
 .table.table-light-primary thead tr {
-    color: #3699ff;
-    background-color: rgba(54,153,255,.1)
+    color: #cf3f1d;
+    background-color: rgba(207,63,29,.1)
 }
 
 .table.table-light-secondary thead tr {
@@ -65638,7 +65638,7 @@ code {
             margin: 0;
             font-size: 1.15rem;
             font-weight: 500;
-            color: #3699ff;
+            color: #cf3f1d;
             display: -webkit-box;
             display: -ms-flexbox;
             display: flex;
@@ -65655,7 +65655,7 @@ code {
             .accordion .card .card-header .card-title > i {
                 margin-right: 1rem;
                 font-size: 1.4rem;
-                color: #3699ff;
+                color: #cf3f1d;
                 -webkit-transition: all .15s ease;
                 transition: all .15s ease
             }
@@ -65772,7 +65772,7 @@ code {
     }
 
 .accordion.accordion-toggle-plus .card .card-header .card-title {
-    color: #3699ff;
+    color: #cf3f1d;
     position: relative
 }
 
@@ -65793,7 +65793,7 @@ code {
         font-smoothing: antialiased;
         content: "";
         font-size: .75rem;
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .accordion.accordion-toggle-plus .card .card-header .card-title.collapsed {
@@ -66050,7 +66050,7 @@ code {
             }
 
             .datatable.datatable-default > .datatable-table > .datatable-foot .datatable-row > .datatable-cell.datatable-cell-sorted > span, .datatable.datatable-default > .datatable-table > .datatable-head .datatable-row > .datatable-cell.datatable-cell-sorted > span {
-                color: #3699ff
+                color: #cf3f1d
             }
 
             .datatable.datatable-default > .datatable-table > .datatable-head .datatable-row > .datatable-cell {
@@ -66064,7 +66064,7 @@ code {
                     line-height: 0;
                     vertical-align: middle;
                     font-size: 1.1rem;
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
             .datatable.datatable-default > .datatable-table > .datatable-body.ps {
@@ -66154,7 +66154,7 @@ code {
                 .datatable.datatable-default > .datatable-table > .datatable-body .datatable-toggle-detail i {
                     -webkit-transition: color .3s ease;
                     transition: color .3s ease;
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
                     .datatable.datatable-default > .datatable-table > .datatable-body .datatable-toggle-detail i:before {
@@ -66165,7 +66165,7 @@ code {
                 .datatable.datatable-default > .datatable-table > .datatable-body .datatable-toggle-detail.datatable-toggle-detail-active i, .datatable.datatable-default > .datatable-table > .datatable-body .datatable-toggle-detail:hover i {
                     -webkit-transition: color .3s ease;
                     transition: color .3s ease;
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
     .datatable.datatable-default.datatable-bordered > .datatable-table > .datatable-body .datatable-row, .datatable.datatable-default.datatable-bordered > .datatable-table > .datatable-foot .datatable-row, .datatable.datatable-default.datatable-bordered > .datatable-table > .datatable-head .datatable-row {
@@ -66198,7 +66198,7 @@ code {
     }
 
     .datatable.datatable-default.datatable-head-custom > .datatable-table > .datatable-foot .datatable-row > .datatable-cell.datatable-cell-sorted > span, .datatable.datatable-default.datatable-head-custom > .datatable-table > .datatable-head .datatable-row > .datatable-cell.datatable-cell-sorted > span {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .datatable.datatable-default.datatable-head-bg > .datatable-table > .datatable-head .datatable-row {
@@ -66303,7 +66303,7 @@ code {
             .datatable.datatable-default.datatable-subtable > .datatable-table > .datatable-body .datatable-toggle-subtable > i, .datatable.datatable-default.datatable-subtable > .datatable-table > .datatable-foot .datatable-toggle-subtable > i, .datatable.datatable-default.datatable-subtable > .datatable-table > .datatable-head .datatable-toggle-subtable > i {
                 line-height: 0;
                 font-size: 1.4rem;
-                color: #3699ff
+                color: #cf3f1d
             }
 
             .datatable.datatable-default.datatable-subtable > .datatable-table > .datatable-body .datatable-toggle-subtable:hover, .datatable.datatable-default.datatable-subtable > .datatable-table > .datatable-foot .datatable-toggle-subtable:hover, .datatable.datatable-default.datatable-subtable > .datatable-table > .datatable-head .datatable-toggle-subtable:hover {
@@ -66430,7 +66430,7 @@ code {
                         transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
                         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
                         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-                        background-color: #3699ff;
+                        background-color: #cf3f1d;
                         color: #fff
                     }
 
@@ -66447,7 +66447,7 @@ code {
                         transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
                         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
                         transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-                        background-color: #3699ff;
+                        background-color: #cf3f1d;
                         color: #fff
                     }
 
@@ -66518,7 +66518,7 @@ code {
                     .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size .btn.dropdown-toggle:focus, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size .btn.dropdown-toggle:hover, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size.show > .btn.dropdown-toggle {
                         border: 0 !important;
                         color: #fff !important;
-                        background-color: #3699ff !important
+                        background-color: #cf3f1d !important
                     }
 
                         .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size .btn.dropdown-toggle:focus .filter-option, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size .btn.dropdown-toggle:focus i, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size .btn.dropdown-toggle:focus:after, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size .btn.dropdown-toggle:hover .filter-option, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size .btn.dropdown-toggle:hover i, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size .btn.dropdown-toggle:hover:after, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size.show > .btn.dropdown-toggle .filter-option, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size.show > .btn.dropdown-toggle i, .datatable.datatable-default > .datatable-pager > .datatable-pager-info .datatable-pager-size.show > .btn.dropdown-toggle:after {
@@ -66712,11 +66712,11 @@ code {
 
     .checkbox.checkbox-outline > input:checked ~ span {
         background-color: transparent;
-        border-color: #3699ff
+        border-color: #cf3f1d
     }
 
         .checkbox.checkbox-outline > input:checked ~ span:after {
-            border-color: #3699ff
+            border-color: #cf3f1d
         }
 
     .checkbox.checkbox-primary > span {
@@ -66728,7 +66728,7 @@ code {
     }
 
     .checkbox.checkbox-primary > input:checked ~ span {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
         .checkbox.checkbox-primary > input:checked ~ span:after {
@@ -66736,7 +66736,7 @@ code {
         }
 
     .checkbox.checkbox-light-primary > span {
-        background-color: #e1f0ff;
+        background-color: #fde8e1;
         border: 1px solid transparent
     }
 
@@ -66745,7 +66745,7 @@ code {
     }
 
     .checkbox.checkbox-light-primary > input:checked ~ span {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
         .checkbox.checkbox-light-primary > input:checked ~ span:after {
@@ -66764,11 +66764,11 @@ code {
 
     .checkbox.checkbox-outline.checkbox-primary > input:checked ~ span {
         background-color: transparent;
-        border-color: #3699ff
+        border-color: #cf3f1d
     }
 
         .checkbox.checkbox-outline.checkbox-primary > input:checked ~ span:after {
-            border-color: #3699ff
+            border-color: #cf3f1d
         }
 
     .checkbox.checkbox-secondary > span {
@@ -67401,7 +67401,7 @@ code {
     }
 
     .radio > input:checked ~ span {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
         .radio > input:checked ~ span:after {
@@ -67421,12 +67421,12 @@ code {
 
     .radio.radio-outline > input:checked ~ span {
         background-color: transparent;
-        border-color: #3699ff
+        border-color: #cf3f1d
     }
 
         .radio.radio-outline > input:checked ~ span:after {
-            background-color: #3699ff;
-            border-color: #3699ff
+            background-color: #cf3f1d;
+            border-color: #cf3f1d
         }
 
     .radio.radio-primary > span {
@@ -67438,7 +67438,7 @@ code {
     }
 
     .radio.radio-primary > input:checked ~ span {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
         .radio.radio-primary > input:checked ~ span:after {
@@ -67447,7 +67447,7 @@ code {
         }
 
     .radio.checkbox-light-primary > span {
-        background-color: #e1f0ff;
+        background-color: #fde8e1;
         border: 1px solid transparent
     }
 
@@ -67456,7 +67456,7 @@ code {
     }
 
     .radio.checkbox-light-primary > input:checked ~ span {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
         .radio.checkbox-light-primary > input:checked ~ span:after {
@@ -67475,32 +67475,32 @@ code {
 
     .radio.radio-outline.radio-primary > input:checked ~ span {
         background-color: transparent;
-        border-color: #3699ff
+        border-color: #cf3f1d
     }
 
         .radio.radio-outline.radio-primary > input:checked ~ span:after {
-            background-color: #3699ff;
-            border-color: #3699ff
+            background-color: #cf3f1d;
+            border-color: #cf3f1d
         }
 
     .radio.radio-accent.radio-primary > span:after {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
     .radio.radio-accent.radio-primary > input:focus ~ span {
-        border-color: #e1f0ff
+        border-color: #fde8e1
     }
 
         .radio.radio-accent.radio-primary > input:focus ~ span:after {
-            background-color: #3699ff
+            background-color: #cf3f1d
         }
 
     .radio.radio-accent.radio-primary > input:checked ~ span {
-        border-color: #e1f0ff
+        border-color: #fde8e1
     }
 
         .radio.radio-accent.radio-primary > input:checked ~ span:after {
-            background-color: #3699ff
+            background-color: #cf3f1d
         }
 
     .radio.radio-secondary > span {
@@ -68325,11 +68325,11 @@ code {
     .switch input:checked ~ span:after {
         opacity: 1;
         color: #fff;
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
     .switch.switch-primary:not(.switch-outline) input:empty ~ span:before {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
     .switch.switch-primary:not(.switch-outline) input:empty ~ span:after {
@@ -68338,12 +68338,12 @@ code {
     }
 
     .switch.switch-primary:not(.switch-outline) input:checked ~ span:before {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
     .switch.switch-primary:not(.switch-outline) input:checked ~ span:after {
         opacity: 1;
-        color: #3699ff;
+        color: #cf3f1d;
         background-color: #fff
     }
 
@@ -68357,13 +68357,13 @@ code {
     }
 
     .switch.switch-outline.switch-primary input:checked ~ span:before {
-        border: 2px solid #3699ff;
+        border: 2px solid #cf3f1d;
         background-color: transparent
     }
 
     .switch.switch-outline.switch-primary input:checked ~ span:after {
         color: #fff;
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
     .switch.switch-secondary:not(.switch-outline) input:empty ~ span:before {
@@ -68842,7 +68842,7 @@ code {
     }
 
     .separator.separator-primary {
-        border-bottom-color: #3699ff
+        border-bottom-color: #cf3f1d
     }
 
     .separator.separator-secondary {
@@ -68981,22 +68981,22 @@ code {
 
     .label.label-primary {
         color: #fff;
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
     .label.label-outline-primary {
         background-color: transparent;
-        color: #3699ff;
-        border: 1px solid #3699ff
+        color: #cf3f1d;
+        border: 1px solid #cf3f1d
     }
 
         .label.label-outline-primary.label-outline-2x {
-            border: 2px solid #3699ff
+            border: 2px solid #cf3f1d
         }
 
     .label.label-light-primary {
-        color: #3699ff;
-        background-color: #e1f0ff
+        color: #cf3f1d;
+        background-color: #fde8e1
     }
 
     .label.label-secondary {
@@ -69290,7 +69290,7 @@ code {
 }
 
 .loader.loader-primary {
-    background-color: #3699ff
+    background-color: #cf3f1d
 }
 
 .loader.loader-secondary {
@@ -69413,8 +69413,8 @@ code {
     }
 
     .symbol.symbol-light-primary .symbol-label {
-        background-color: #e1f0ff;
-        color: #3699ff
+        background-color: #fde8e1;
+        color: #cf3f1d
     }
 
     .symbol.symbol-secondary .symbol-label {
@@ -76845,7 +76845,7 @@ code {
 }
 
 .pulse.pulse-primary .pulse-ring {
-    border-color: rgba(54,153,255,.75)
+    border-color: rgba(207,63,29,.75)
 }
 
 .pulse.pulse-secondary .pulse-ring {
@@ -77125,7 +77125,7 @@ code {
     right: 20px;
     cursor: pointer;
     z-index: 100;
-    background-color: #3699ff;
+    background-color: #cf3f1d;
     -webkit-box-shadow: 0 .5rem 1.5rem .5rem rgba(0,0,0,.075);
     box-shadow: 0 .5rem 1.5rem .5rem rgba(0,0,0,.075);
     opacity: 0;
@@ -77297,7 +77297,7 @@ code {
     }
 
     .spinner.spinner-primary:before {
-        border: 2px solid #3699ff;
+        border: 2px solid #cf3f1d;
         border-right: 2px solid transparent
     }
 
@@ -77599,7 +77599,7 @@ code {
 .svg-icon.svg-icon-primary svg g [fill] {
     -webkit-transition: fill .3s ease;
     transition: fill .3s ease;
-    fill: #3699ff !important;
+    fill: #cf3f1d !important;
 }
 
 #ShowFiltersButton .svg-icon.svg-icon-primary svg g [fill] {
@@ -77613,7 +77613,7 @@ code {
 }
 
 .svg-icon.svg-logo-primary svg path {
-    fill: #3699ff !important
+    fill: #cf3f1d !important
 }
 
 .svg-icon.svg-icon-secondary svg g [fill] {
@@ -78300,11 +78300,11 @@ code {
 }
 
 .svg.svg-fill-primary {
-    fill: #3699ff !important
+    fill: #cf3f1d !important
 }
 
 .svg.svg-fill-light-primary {
-    fill: #e1f0ff !important
+    fill: #fde8e1 !important
 }
 
 .svg.svg-fill-secondary {
@@ -78504,7 +78504,7 @@ code {
         }
 
             .timeline.timeline-2 .timeline-item .timeline-badge.timeline-badge-primary {
-                background-color: #3699ff
+                background-color: #cf3f1d
             }
 
             .timeline.timeline-2 .timeline-item .timeline-badge.timeline-badge-secondary {
@@ -78901,11 +78901,11 @@ code {
             }
 
             .timeline.timeline-5 .timeline-items .timeline-item .timeline-desc.timeline-desc-primary::before {
-                background-color: #3699ff
+                background-color: #cf3f1d
             }
 
             .timeline.timeline-5 .timeline-items .timeline-item .timeline-desc.timeline-desc-light-primary::before {
-                background-color: #e1f0ff
+                background-color: #fde8e1
             }
 
             .timeline.timeline-5 .timeline-items .timeline-item .timeline-desc.timeline-desc-secondary::before {
@@ -79153,11 +79153,11 @@ code {
 }
 
 .wave.wave-primary {
-    background-color: rgba(54,153,255,.1) !important
+    background-color: rgba(207,63,29,.1) !important
 }
 
     .wave.wave-primary .svg-icon svg g [fill] {
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
 .wave.wave-secondary {
@@ -79262,7 +79262,7 @@ code {
 .list .list-item.active .list-title, .list .list-item:hover .list-title {
     -webkit-transition: all .15s ease;
     transition: all .15s ease;
-    color: #3699ff !important
+    color: #cf3f1d !important
 }
 
 .list .list-item.active .list-hidden, .list .list-item:hover .list-hidden {
@@ -79832,7 +79832,7 @@ code {
     .navi.navi-light-icon .navi-item .navi-link:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        color: #3699ff
+        color: #cf3f1d
     }
 
         .navi.navi-light-icon .navi-item .navi-link:hover .navi-bullet .bullet {
@@ -79866,21 +79866,21 @@ code {
         }
 
         .navi.navi-light-icon .navi-item .navi-link:hover .navi-bullet .bullet {
-            background-color: #3699ff
+            background-color: #cf3f1d
         }
 
         .navi.navi-light-icon .navi-item .navi-link:hover .navi-text {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .navi.navi-light-icon .navi-item .navi-link:hover .navi-icon i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .navi.navi-light-icon .navi-item .navi-link:hover .navi-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .navi.navi-light-icon .navi-item .navi-link:hover .navi-icon svg:hover g [fill] {
@@ -79889,13 +79889,13 @@ code {
         }
 
         .navi.navi-light-icon .navi-item .navi-link:hover .navi-arrow {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .navi.navi-light-icon .navi-item .navi-link.active {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        color: #3699ff
+        color: #cf3f1d
     }
 
         .navi.navi-light-icon .navi-item .navi-link.active .navi-bullet .bullet {
@@ -79929,21 +79929,21 @@ code {
         }
 
         .navi.navi-light-icon .navi-item .navi-link.active .navi-bullet .bullet {
-            background-color: #3699ff
+            background-color: #cf3f1d
         }
 
         .navi.navi-light-icon .navi-item .navi-link.active .navi-text {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .navi.navi-light-icon .navi-item .navi-link.active .navi-icon i {
-            color: #3699ff
+            color: #cf3f1d
         }
 
         .navi.navi-light-icon .navi-item .navi-link.active .navi-icon svg g [fill] {
             -webkit-transition: fill .3s ease;
             transition: fill .3s ease;
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
         .navi.navi-light-icon .navi-item .navi-link.active .navi-icon svg:hover g [fill] {
@@ -79952,7 +79952,7 @@ code {
         }
 
         .navi.navi-light-icon .navi-item .navi-link.active .navi-arrow {
-            color: #3699ff
+            color: #cf3f1d
         }
 
 .navi.navi-border .navi-item .navi-link {
@@ -79994,27 +79994,27 @@ code {
     }
 
     .navi.navi-accent .navi-item .navi-link.active:before {
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         -webkit-transition: all .15s ease;
         transition: all .15s ease
     }
 
 .navi.navi-accent.navi-primary .navi-item .navi-link:hover {
-    color: #3699ff
+    color: #cf3f1d
 }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link:hover .navi-text {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link:hover .navi-icon i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link:hover .navi-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link:hover .navi-icon svg:hover g [fill] {
@@ -80023,25 +80023,25 @@ code {
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link:hover .navi-arrow {
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .navi.navi-accent.navi-primary .navi-item .navi-link.active {
-    color: #3699ff
+    color: #cf3f1d
 }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link.active .navi-text {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link.active .navi-icon i {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link.active .navi-icon svg g [fill] {
         -webkit-transition: fill .3s ease;
         transition: fill .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link.active .navi-icon svg:hover g [fill] {
@@ -80050,11 +80050,11 @@ code {
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link.active .navi-arrow {
-        color: #3699ff
+        color: #cf3f1d
     }
 
     .navi.navi-accent.navi-primary .navi-item .navi-link.active:before {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
 .navi.navi-accent.navi-secondary .navi-item .navi-link:hover {
@@ -80538,7 +80538,7 @@ code {
         padding: 5px 10px;
         position: absolute;
         z-index: 1;
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         -webkit-box-shadow: 0 -1px 5px 0 rgba(0,0,0,.1);
         box-shadow: 0 -1px 5px 0 rgba(0,0,0,.1);
         color: #fff
@@ -80651,7 +80651,7 @@ code {
     }
 
         .offcanvas .offcanvas-content .offcanvas-demo.offcanvas-demo-active, .offcanvas-mobile .offcanvas-content .offcanvas-demo.offcanvas-demo-active {
-            border: 5px solid #3699ff
+            border: 5px solid #cf3f1d
         }
 
 .offcanvas {
@@ -80984,8 +80984,8 @@ code {
 
             .datepicker tbody tr > td.day.today {
                 position: relative;
-                background: #e1f0ff !important;
-                color: #3699ff !important
+                background: #fde8e1 !important;
+                color: #cf3f1d !important
             }
 
                 .datepicker tbody tr > td.day.today:before {
@@ -80993,8 +80993,8 @@ code {
                     display: inline-block;
                     border: solid transparent;
                     border-width: 0 0 7px 7px;
-                    border-bottom-color: #3699ff;
-                    border-top-color: #3699ff;
+                    border-bottom-color: #cf3f1d;
+                    border-top-color: #cf3f1d;
                     position: absolute;
                     bottom: 4px;
                     right: 4px
@@ -81013,7 +81013,7 @@ code {
             }
 
             .datepicker tbody tr > td span.hour.active, .datepicker tbody tr > td span.hour.active.focused:hover, .datepicker tbody tr > td span.hour.active:hover, .datepicker tbody tr > td span.hour.focused, .datepicker tbody tr > td span.hour.focused:hover, .datepicker tbody tr > td span.minute.active, .datepicker tbody tr > td span.minute.active.focused:hover, .datepicker tbody tr > td span.minute.active:hover, .datepicker tbody tr > td span.minute.focused, .datepicker tbody tr > td span.minute.focused:hover, .datepicker tbody tr > td span.month.active, .datepicker tbody tr > td span.month.active.focused:hover, .datepicker tbody tr > td span.month.active:hover, .datepicker tbody tr > td span.month.focused, .datepicker tbody tr > td span.month.focused:hover, .datepicker tbody tr > td span.year.active, .datepicker tbody tr > td span.year.active.focused:hover, .datepicker tbody tr > td span.year.active:hover, .datepicker tbody tr > td span.year.focused, .datepicker tbody tr > td span.year.focused:hover {
-                background: #3699ff;
+                background: #cf3f1d;
                 color: #fff
             }
 
@@ -81083,7 +81083,7 @@ code {
 
     .daterangepicker .ranges li.active, .daterangepicker .ranges li:hover {
         background-color: #f3f6f9;
-        color: #3699ff;
+        color: #cf3f1d;
         -webkit-transition: color .3s ease;
         transition: color .3s ease
     }
@@ -81165,7 +81165,7 @@ code {
     }
 
     .daterangepicker .drp-calendar td.active {
-        background-color: #3699ff !important;
+        background-color: #cf3f1d !important;
         color: #fff !important;
         border-radius: .42rem
     }
@@ -81186,8 +81186,8 @@ code {
 
     .daterangepicker .drp-calendar td.today, .daterangepicker .drp-calendar td.today.active {
         border-radius: .42rem;
-        background: rgba(54,153,255,.12) !important;
-        color: #3699ff !important
+        background: rgba(207,63,29,.12) !important;
+        color: #cf3f1d !important
     }
 
     .daterangepicker .drp-calendar td.in-range.available:not(.active):not(.off):not(.today) {
@@ -81246,7 +81246,7 @@ code {
                 }
 
                     .bootstrap-datetimepicker-widget .datepicker table thead th.picker-switch:hover {
-                        color: #3699ff;
+                        color: #cf3f1d;
                         background: #f3f6f9 !important
                     }
 
@@ -81256,7 +81256,7 @@ code {
                 }
 
                 .bootstrap-datetimepicker-widget .datepicker table thead th.next:hover span, .bootstrap-datetimepicker-widget .datepicker table thead th.prev:hover span {
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
                 .bootstrap-datetimepicker-widget .datepicker table thead th.disabled {
@@ -81292,13 +81292,13 @@ code {
             }
 
             .bootstrap-datetimepicker-widget .datepicker .datepicker-days table tbody tr > td.active, .bootstrap-datetimepicker-widget .datepicker .datepicker-days table tbody tr > td:focus {
-                background: #3699ff !important;
+                background: #cf3f1d !important;
                 color: #fff !important
             }
 
             .bootstrap-datetimepicker-widget .datepicker .datepicker-days table tbody tr > td.selected {
-                background: #e1f0ff;
-                color: #3699ff
+                background: #fde8e1;
+                color: #cf3f1d
             }
 
             .bootstrap-datetimepicker-widget .datepicker .datepicker-days table tbody tr > td.disabled {
@@ -81308,8 +81308,8 @@ code {
 
             .bootstrap-datetimepicker-widget .datepicker .datepicker-days table tbody tr > td.today {
                 position: relative;
-                background: #e1f0ff !important;
-                color: #3699ff !important
+                background: #fde8e1 !important;
+                color: #cf3f1d !important
             }
 
                 .bootstrap-datetimepicker-widget .datepicker .datepicker-days table tbody tr > td.today:before {
@@ -81317,8 +81317,8 @@ code {
                     display: inline-block;
                     border: solid transparent;
                     border-width: 0 0 7px 7px;
-                    border-bottom-color: #3699ff;
-                    border-top-color: #3699ff;
+                    border-bottom-color: #cf3f1d;
+                    border-top-color: #cf3f1d;
                     position: absolute;
                     bottom: 4px;
                     right: 4px
@@ -81352,19 +81352,19 @@ code {
                 }
 
                 .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr td span.active, .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr td span:focus, .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr th span.active, .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr th span:focus, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr td span.active, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr td span:focus, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr th span.active, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr th span:focus, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr td span.active, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr td span:focus, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr th span.active, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr th span:focus {
-                    background: #3699ff !important;
+                    background: #cf3f1d !important;
                     color: #fff !important
                 }
 
                 .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr td span.selected, .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr th span.selected, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr td span.selected, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr th span.selected, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr td span.selected, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr th span.selected {
-                    background: #e1f0ff;
-                    color: #3699ff
+                    background: #fde8e1;
+                    color: #cf3f1d
                 }
 
                 .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr td span.today, .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr th span.today, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr td span.today, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr th span.today, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr td span.today, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr th span.today {
                     position: relative;
-                    background: #e1f0ff !important;
-                    color: #3699ff !important
+                    background: #fde8e1 !important;
+                    color: #cf3f1d !important
                 }
 
                     .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr td span.today:before, .bootstrap-datetimepicker-widget .datepicker .datepicker-decades table tr th span.today:before, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr td span.today:before, .bootstrap-datetimepicker-widget .datepicker .datepicker-months table tr th span.today:before, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr td span.today:before, .bootstrap-datetimepicker-widget .datepicker .datepicker-years table tr th span.today:before {
@@ -81372,8 +81372,8 @@ code {
                         display: inline-block;
                         border: solid transparent;
                         border-width: 0 0 7px 7px;
-                        border-bottom-color: #3699ff !important;
-                        border-top-color: #3699ff !important;
+                        border-bottom-color: #cf3f1d !important;
+                        border-top-color: #cf3f1d !important;
                         position: absolute;
                         bottom: 4px;
                         right: 4px
@@ -81427,7 +81427,7 @@ code {
 
             .bootstrap-datetimepicker-widget .timepicker .timepicker-picker table td:hover span {
                 background: #f3f6f9;
-                color: #3699ff
+                color: #cf3f1d
             }
 
         .bootstrap-datetimepicker-widget .timepicker .timepicker-hours table, .bootstrap-datetimepicker-widget .timepicker .timepicker-minutes table {
@@ -81446,7 +81446,7 @@ code {
 
                 .bootstrap-datetimepicker-widget .timepicker .timepicker-hours table tr td:hover, .bootstrap-datetimepicker-widget .timepicker .timepicker-minutes table tr td:hover {
                     background: #f3f6f9;
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
     .bootstrap-datetimepicker-widget .picker-switch.accordion-toggle {
@@ -81479,7 +81479,7 @@ code {
 
                     .bootstrap-datetimepicker-widget .picker-switch.accordion-toggle table td:hover a span {
                         background: 0 0;
-                        color: #3699ff
+                        color: #cf3f1d
                     }
 
     .bootstrap-datetimepicker-widget .collapse.show ~ .picker-switch.accordion-toggle {
@@ -81523,7 +81523,7 @@ code {
                 }
 
                 .md-editor .md-header .btn-group .btn.active, .md-editor .md-header .btn-group .btn:active, .md-editor .md-header .btn-group .btn:focus, .md-editor .md-header .btn-group .btn:hover {
-                    color: #3699ff;
+                    color: #cf3f1d;
                     background: 0 0
                 }
 
@@ -81834,7 +81834,7 @@ code {
     }
 
     .bootstrap-select .dropdown-menu.inner > li.active:not(.selected) > a {
-        background: #3699ff
+        background: #cf3f1d
     }
 
         .bootstrap-select .dropdown-menu.inner > li.active:not(.selected) > a .bs-icon, .bootstrap-select .dropdown-menu.inner > li.active:not(.selected) > a .text {
@@ -81979,8 +81979,8 @@ code {
     }
 
     .bootstrap-switch .bootstrap-switch-handle-off.bootstrap-switch-primary, .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-primary {
-        background-color: #3699ff;
-        border-color: #3699ff;
+        background-color: #cf3f1d;
+        border-color: #cf3f1d;
         color: #fff
     }
 
@@ -82130,7 +82130,7 @@ code {
 }
 
     .ck-content.ck-focused {
-        border-color: #3699ff !important;
+        border-color: #cf3f1d !important;
         -webkit-box-shadow: none !important;
         box-shadow: none !important
     }
@@ -82155,7 +82155,7 @@ code {
 }
 
     .ck-body .ck-balloon-panel .ck-content.ck-focused {
-        border-color: #3699ff !important
+        border-color: #cf3f1d !important
     }
 
 .ck-body .ck-balloon-panel .ck-toolbar, .ck-body .ck-balloon-panel.ck-toolbar-container {
@@ -82493,7 +82493,7 @@ code {
     width: 18px;
     margin-top: -9px;
     font-size: 10px;
-    color: #3699ff;
+    color: #cf3f1d;
     border: 0;
     background-color: transparent;
     font-family: Ki;
@@ -82511,7 +82511,7 @@ code {
 }
 
 .dataTables_wrapper table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td:first-child:before {
-    color: #3699ff;
+    color: #cf3f1d;
     background-color: transparent;
     font-family: Ki;
     font-style: normal;
@@ -82612,11 +82612,11 @@ code {
                 transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
                 transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
                 transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-                color: #3699ff
+                color: #cf3f1d
             }
 
         .dropzone.dropzone-default.dropzone-primary {
-            border-color: #3699ff
+            border-color: #cf3f1d
         }
 
         .dropzone.dropzone-default.dropzone-secondary {
@@ -82767,7 +82767,7 @@ code {
         }
 
             .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-cancel:hover i, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-delete:hover i, .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-start:hover i {
-                color: #3699ff
+                color: #cf3f1d
             }
 
     .dropzone.dropzone-multi .dropzone-item .dropzone-toolbar .dropzone-start {
@@ -82859,13 +82859,13 @@ code {
             .dual-listbox .dual-listbox__container .dual-listbox__buttons .dual-listbox__button:hover {
                 -webkit-transition: all .15s ease;
                 transition: all .15s ease;
-                color: #3699ff
+                color: #cf3f1d
             }
 
                 .dual-listbox .dual-listbox__container .dual-listbox__buttons .dual-listbox__button:hover i {
                     -webkit-transition: all .15s ease;
                     transition: all .15s ease;
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
     .dual-listbox .dual-listbox__container .dual-listbox__available, .dual-listbox .dual-listbox__container .dual-listbox__selected {
@@ -83186,7 +83186,7 @@ code {
 }
 
     .fc-unthemed td.fc-today {
-        background: rgba(54,153,255,.025)
+        background: rgba(207,63,29,.025)
     }
 
 .fc-unthemed .fc-day-grid-event {
@@ -83221,7 +83221,7 @@ code {
 }
 
 .fc-unthemed .fc-list-item-title > a[href]:hover {
-    color: #3699ff;
+    color: #cf3f1d;
     text-decoration: none
 }
 
@@ -83230,11 +83230,11 @@ code {
 }
 
 .fc-unthemed .fc-event-dot.fc-event-primary.fc-start .fc-content:before, .fc-unthemed .fc-event.fc-event-primary.fc-start .fc-content:before {
-    background: #3699ff
+    background: #cf3f1d
 }
 
 .fc-unthemed .fc-event-dot.fc-event-solid-primary.fc-not-start.fc-end, .fc-unthemed .fc-event-dot.fc-event-solid-primary.fc-not-start.fc-not-end, .fc-unthemed .fc-event-dot.fc-event-solid-primary.fc-start, .fc-unthemed .fc-event.fc-event-solid-primary.fc-not-start.fc-end, .fc-unthemed .fc-event.fc-event-solid-primary.fc-not-start.fc-not-end, .fc-unthemed .fc-event.fc-event-solid-primary.fc-start {
-    background: #3699ff
+    background: #cf3f1d
 }
 
     .fc-unthemed .fc-event-dot.fc-event-solid-primary.fc-not-start.fc-end .fc-title, .fc-unthemed .fc-event-dot.fc-event-solid-primary.fc-not-start.fc-not-end .fc-title, .fc-unthemed .fc-event-dot.fc-event-solid-primary.fc-start .fc-title, .fc-unthemed .fc-event.fc-event-solid-primary.fc-not-start.fc-end .fc-title, .fc-unthemed .fc-event.fc-event-solid-primary.fc-not-start.fc-not-end .fc-title, .fc-unthemed .fc-event.fc-event-solid-primary.fc-start .fc-title {
@@ -83445,11 +83445,11 @@ code {
     }
 
     .fc-unthemed .fc-popover .fc-body .fc-event-dot.fc-event-primary.fc-not-start.fc-not-end .fc-content:before, .fc-unthemed .fc-popover .fc-body .fc-event.fc-event-primary.fc-not-start.fc-not-end .fc-content:before {
-        background: #3699ff
+        background: #cf3f1d
     }
 
     .fc-unthemed .fc-popover .fc-body .fc-event-dot.fc-event-solid-primary.fc-not-start.fc-not-end, .fc-unthemed .fc-popover .fc-body .fc-event.fc-event-solid-primary.fc-not-start.fc-not-end {
-        background: #3699ff
+        background: #cf3f1d
     }
 
         .fc-unthemed .fc-popover .fc-body .fc-event-dot.fc-event-solid-primary.fc-not-start.fc-not-end .fc-title, .fc-unthemed .fc-popover .fc-body .fc-event.fc-event-solid-primary.fc-not-start.fc-not-end .fc-title {
@@ -83655,8 +83655,8 @@ code {
 }
 
 .fc-unthemed .fc-list-item.fc-event-primary .fc-event-dot, .fc-unthemed .fc-list-item.fc-event-solid-primary .fc-event-dot {
-    background: #3699ff;
-    border-color: #3699ff
+    background: #cf3f1d;
+    border-color: #cf3f1d
 }
 
 .fc-unthemed .fc-list-item.fc-event-secondary .fc-event-dot, .fc-unthemed .fc-list-item.fc-event-solid-secondary .fc-event-dot {
@@ -83720,9 +83720,9 @@ code {
     }
 
     .fc-unthemed .fc-toolbar .fc-button.fc-button-active, .fc-unthemed .fc-toolbar .fc-button:active, .fc-unthemed .fc-toolbar .fc-button:focus {
-        background: #3699ff;
+        background: #cf3f1d;
         color: #fff;
-        border: 1px solid #3699ff;
+        border: 1px solid #cf3f1d;
         -webkit-box-shadow: none;
         box-shadow: none;
         text-shadow: none
@@ -83940,7 +83940,7 @@ code {
             .vakata-context .vakata-context-hover > a, .vakata-context li a:hover, .vakata-context ul .vakata-context-hover > a, .vakata-context ul li a:hover {
                 margin: 0;
                 background-color: #f3f6f9;
-                color: #3699ff;
+                color: #cf3f1d;
                 -webkit-box-shadow: none;
                 box-shadow: none
             }
@@ -84000,7 +84000,7 @@ code {
             }
 
             .kanban-container .kanban-board .kanban-board-header.primary {
-                background-color: #3699ff;
+                background-color: #cf3f1d;
                 -webkit-box-shadow: none;
                 box-shadow: none
             }
@@ -84010,13 +84010,13 @@ code {
                 }
 
             .kanban-container .kanban-board .kanban-board-header.light-primary {
-                background-color: rgba(54,153,255,.1);
+                background-color: rgba(207,63,29,.1);
                 -webkit-box-shadow: none;
                 box-shadow: none
             }
 
                 .kanban-container .kanban-board .kanban-board-header.light-primary .kanban-title-board {
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
             .kanban-container .kanban-board .kanban-board-header.secondary {
@@ -84186,15 +84186,15 @@ code {
         }
 
             .kanban-container .kanban-board .kanban-drag .kanban-item[data-class=primary] {
-                background-color: #3699ff;
+                background-color: #cf3f1d;
                 color: #fff;
                 -webkit-box-shadow: none;
                 box-shadow: none
             }
 
             .kanban-container .kanban-board .kanban-drag .kanban-item[data-class=light-primary] {
-                background-color: rgba(54,153,255,.1);
-                color: #3699ff;
+                background-color: rgba(207,63,29,.1);
+                color: #cf3f1d;
                 -webkit-box-shadow: none;
                 box-shadow: none
             }
@@ -84360,7 +84360,7 @@ code {
             }
 
     .noUi-target .noUi-connect {
-        background: #3699ff
+        background: #cf3f1d
     }
 
     .noUi-target .noUi-handle {
@@ -84380,22 +84380,22 @@ code {
         }
 
     .noUi-target.nouislider.nouislider-connect-primary .noUi-connect {
-        background: #3699ff
+        background: #cf3f1d
     }
 
     .noUi-target.nouislider.nouislider-handle-primary .noUi-handle {
         border: 0;
-        background: #3699ff;
-        -webkit-box-shadow: 0 3px 6px -3px #3699ff;
-        box-shadow: 0 3px 6px -3px #3699ff
+        background: #cf3f1d;
+        -webkit-box-shadow: 0 3px 6px -3px #cf3f1d;
+        box-shadow: 0 3px 6px -3px #cf3f1d
     }
 
     .noUi-target.nouislider.nouislider-bg-primary {
-        background: #3699ff
+        background: #cf3f1d
     }
 
     .noUi-target.nouislider.nouislider-bg-light-primary {
-        background: #e1f0ff
+        background: #fde8e1
     }
 
     .noUi-target.nouislider.nouislider-connect-secondary .noUi-connect {
@@ -84678,11 +84678,11 @@ code {
         }
 
         .ql-toolbar.ql-snow .ql-picker.ql-active .ql-fill, .ql-toolbar.ql-snow .ql-picker.ql-active .ql-stroke, .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-fill, .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-stroke, .ql-toolbar.ql-snow .ql-picker:focus .ql-fill, .ql-toolbar.ql-snow .ql-picker:focus .ql-stroke, .ql-toolbar.ql-snow .ql-picker:hover .ql-fill, .ql-toolbar.ql-snow .ql-picker:hover .ql-stroke, .ql-toolbar.ql-snow button.ql-active .ql-fill, .ql-toolbar.ql-snow button.ql-active .ql-stroke, .ql-toolbar.ql-snow button.ql-expanded .ql-fill, .ql-toolbar.ql-snow button.ql-expanded .ql-stroke, .ql-toolbar.ql-snow button:focus .ql-fill, .ql-toolbar.ql-snow button:focus .ql-stroke, .ql-toolbar.ql-snow button:hover .ql-fill, .ql-toolbar.ql-snow button:hover .ql-stroke {
-            stroke: #3699ff
+            stroke: #cf3f1d
         }
 
         .ql-toolbar.ql-snow .ql-picker.ql-active .ql-fill, .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-fill, .ql-toolbar.ql-snow .ql-picker:focus .ql-fill, .ql-toolbar.ql-snow .ql-picker:hover .ql-fill, .ql-toolbar.ql-snow button.ql-active .ql-fill, .ql-toolbar.ql-snow button.ql-expanded .ql-fill, .ql-toolbar.ql-snow button:focus .ql-fill, .ql-toolbar.ql-snow button:hover .ql-fill {
-            fill: #3699ff
+            fill: #cf3f1d
         }
 
 .ql-editor {
@@ -84708,7 +84708,7 @@ code {
 }
 
     .ql-snow .ql-picker .ql-picker-label.ql-active, .ql-snow .ql-picker .ql-picker-label:hover {
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .ql-snow .ql-picker.ql-expanded {
@@ -84718,12 +84718,12 @@ code {
 
     .ql-snow .ql-picker.ql-expanded .ql-picker-label {
         border-color: transparent !important;
-        color: #3699ff;
+        color: #cf3f1d;
         outline: 0 !important
     }
 
         .ql-snow .ql-picker.ql-expanded .ql-picker-label.ql-active, .ql-snow .ql-picker.ql-expanded .ql-picker-label:hover {
-            color: #3699ff
+            color: #cf3f1d
         }
 
     .ql-snow .ql-picker.ql-expanded .ql-picker-options {
@@ -84740,7 +84740,7 @@ code {
         }
 
             .ql-snow .ql-picker.ql-expanded .ql-picker-options .ql-picker-item.ql-active, .ql-snow .ql-picker.ql-expanded .ql-picker-options .ql-picker-item.ql-selected, .ql-snow .ql-picker.ql-expanded .ql-picker-options .ql-picker-item:hover {
-                color: #3699ff
+                color: #cf3f1d
             }
 
 .ql-snow .ql-tooltip {
@@ -84780,7 +84780,7 @@ code {
         .ql-snow .ql-tooltip .ql-action:hover {
             -webkit-transition: color .3s ease;
             transition: color .3s ease;
-            color: #3699ff
+            color: #cf3f1d
         }
 
 .modal .ql-snow .ql-tooltip.ql-editing {
@@ -85162,11 +85162,11 @@ select.select2 {
 
                 .note-editor .note-toolbar .note-btn-group .btn.active, .note-editor .note-toolbar .note-btn-group .btn:active, .note-editor .note-toolbar .note-btn-group .btn:focus, .note-editor .note-toolbar .note-btn-group .btn:hover {
                     background: 0 0;
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
                     .note-editor .note-toolbar .note-btn-group .btn.active i, .note-editor .note-toolbar .note-btn-group .btn:active i, .note-editor .note-toolbar .note-btn-group .btn:focus i, .note-editor .note-toolbar .note-btn-group .btn:hover i {
-                        color: #3699ff
+                        color: #cf3f1d
                     }
 
             .note-editor .note-toolbar .note-btn-group.note-color .dropdown-toggle:after {
@@ -85343,8 +85343,8 @@ body.swal2-height-auto {
 }
 
 .swal2-icon.swal2-question {
-    border-color: #3699ff;
-    color: #3699ff
+    border-color: #cf3f1d;
+    color: #cf3f1d
 }
 
 .tagify {
@@ -85441,7 +85441,7 @@ body.swal2-height-auto {
 
             .tagify .tagify__tag .tagify__tag__removeBtn:hover {
                 background: 0 0;
-                color: #3699ff
+                color: #cf3f1d
             }
 
                 .tagify .tagify__tag .tagify__tag__removeBtn:hover + div > span {
@@ -85453,11 +85453,11 @@ body.swal2-height-auto {
                     transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
                     transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
                     transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-                    color: #3699ff
+                    color: #cf3f1d
                 }
 
         .tagify .tagify__tag.tagify__tag--primary:not(.tagify--notAllowed) {
-            background-color: #3699ff
+            background-color: #cf3f1d
         }
 
             .tagify .tagify__tag.tagify__tag--primary:not(.tagify--notAllowed) div .tagify__tag-text {
@@ -85479,16 +85479,16 @@ body.swal2-height-auto {
                 }
 
         .tagify .tagify__tag.tagify__tag-light--primary:not(.tagify--notAllowed) {
-            background-color: rgba(54,153,255,.12)
+            background-color: rgba(207,63,29,.12)
         }
 
             .tagify .tagify__tag.tagify__tag-light--primary:not(.tagify--notAllowed) div .tagify__tag-text {
-                color: #3699ff;
+                color: #cf3f1d;
                 font-weight: 500
             }
 
             .tagify .tagify__tag.tagify__tag-light--primary:not(.tagify--notAllowed) .tagify__tag__removeBtn:after {
-                color: #3699ff
+                color: #cf3f1d
             }
 
             .tagify .tagify__tag.tagify__tag-light--primary:not(.tagify--notAllowed) .tagify__tag__removeBtn:hover {
@@ -85962,7 +85962,7 @@ body.swal2-height-auto {
 
     .tagify__dropdown .tagify__dropdown__item.tagify__dropdown__item--active {
         background: #f3f6f9;
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .tox-target {
@@ -86133,7 +86133,7 @@ body.swal2-height-auto {
 .uppy .uppy-DragDrop-container:focus {
     -webkit-box-shadow: none !important;
     box-shadow: none !important;
-    border-color: #3699ff !important
+    border-color: #cf3f1d !important
 }
 
 .uppy .uppy-DashboardAddFiles-info {
@@ -86149,7 +86149,7 @@ body.swal2-height-auto {
 .uppy .uppy-btn-primary {
     font-size: 1rem;
     font-weight: 400;
-    background: #3699ff;
+    background: #cf3f1d;
     color: #fff;
     outline: 0 !important
 }
@@ -86161,7 +86161,7 @@ body.swal2-height-auto {
 .uppy .uppy-DashboardContent-back {
     font-size: 1rem;
     font-weight: 500;
-    color: #3699ff;
+    color: #cf3f1d;
     outline: 0 !important
 }
 
@@ -86170,7 +86170,7 @@ body.swal2-height-auto {
     }
 
 .uppy .uppy-Dashboard-browse {
-    color: #3699ff
+    color: #cf3f1d
 }
 
     .uppy .uppy-Dashboard-browse:focus, .uppy .uppy-Dashboard-browse:hover {
@@ -86178,8 +86178,8 @@ body.swal2-height-auto {
     }
 
 .uppy .uppy-DashboardContent-addMore svg {
-    stroke: #3699ff;
-    fill: #3699ff
+    stroke: #cf3f1d;
+    fill: #cf3f1d
 }
 
 .uppy .uppy-ProgressBar {
@@ -86187,7 +86187,7 @@ body.swal2-height-auto {
 }
 
     .uppy .uppy-ProgressBar .uppy-ProgressBar-inner {
-        background-color: #3699ff;
+        background-color: #cf3f1d;
         -webkit-box-shadow: none;
         box-shadow: none
     }
@@ -86205,7 +86205,7 @@ body.swal2-height-auto {
 }
 
     .uppy .uppy-DragDrop-label .uppy-DragDrop-dragText {
-        color: #3699ff
+        color: #cf3f1d
     }
 
         .uppy .uppy-DragDrop-label .uppy-DragDrop-dragText:focus, .uppy .uppy-DragDrop-label .uppy-DragDrop-dragText:hover {
@@ -86222,7 +86222,7 @@ body.swal2-height-auto {
     }
 
     .uppy .uppy-StatusBar .uppy-StatusBar-progress {
-        background-color: #3699ff
+        background-color: #cf3f1d
     }
 
     .uppy .uppy-StatusBar .uppy-StatusBar-content .uppy-StatusBar-statusPrimary {
@@ -86232,7 +86232,7 @@ body.swal2-height-auto {
     }
 
     .uppy .uppy-StatusBar .uppy-StatusBar-content .uppy-StatusBar-spinner svg {
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .uppy .uppy-StatusBar .uppy-StatusBar-actions .uppy-StatusBar-actionCircleBtn .UppyIcon circle {
@@ -86250,7 +86250,7 @@ body.swal2-height-auto {
     .uppy .uppy-StatusBar .uppy-StatusBar-actions .uppy-StatusBar-actionCircleBtn .UppyIcon:hover circle {
         -webkit-transition: all .3s ease;
         transition: all .3s ease;
-        fill: #3699ff
+        fill: #cf3f1d
     }
 
     .uppy .uppy-StatusBar .uppy-StatusBar-actions .uppy-StatusBar-actionCircleBtn .UppyIcon:hover path {
@@ -86375,7 +86375,7 @@ body.swal2-height-auto {
             }
 
             .uppy .uppy-thumbnails .uppy-thumbnail-container .uppy-remove-thumbnail:hover i {
-                color: #3699ff;
+                color: #cf3f1d;
                 -webkit-transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
                 transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
                 transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
@@ -86441,7 +86441,7 @@ body.swal2-height-auto {
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,-webkit-box-shadow .15s ease;
-            color: #3699ff
+            color: #cf3f1d
         }
 
 .uppy .uppy-wrapper .uppy-FileInput-container {
@@ -86538,7 +86538,7 @@ body.swal2-height-auto {
     .example .example-copy:hover, .example .example-toggle:hover {
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        color: #3699ff
+        color: #cf3f1d
     }
 
 .example .example-toggle {
@@ -86564,7 +86564,7 @@ body.swal2-height-auto {
         background-color: #f3f6f9;
         -webkit-transition: all .15s ease;
         transition: all .15s ease;
-        color: #3699ff;
+        color: #cf3f1d;
         border-top-left-radius: .42rem;
         border-top-right-radius: .42rem
     }
@@ -86595,7 +86595,7 @@ body.swal2-height-auto {
 .example .example-copy.example-copied {
     -webkit-transition: all .15s ease;
     transition: all .15s ease;
-    color: #3699ff
+    color: #cf3f1d
 }
 
     .example .example-copy.example-copied:after {
@@ -86636,7 +86636,7 @@ body.swal2-height-auto {
     }
 
         .example .example-code .example-copy:hover {
-            color: #3699ff;
+            color: #cf3f1d;
             -webkit-transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,-webkit-box-shadow .15s ease;
             transition: color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
@@ -88616,7 +88616,7 @@ body {
 
             .header-menu.header-menu-layout-tab .menu-nav > .menu-item.menu-item-active > .menu-link, .header-menu.header-menu-layout-tab .menu-nav > .menu-item.menu-item-here > .menu-link {
                 background-color: transparent !important;
-                border-bottom: 1px solid #3699ff !important
+                border-bottom: 1px solid #cf3f1d !important
             }
 }
 

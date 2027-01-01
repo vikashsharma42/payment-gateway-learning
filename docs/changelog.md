@@ -2,6 +2,27 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin theme uses terracotta throughout (2027-01-01)
+
+- **Built:** No, CSS and one markup class only. Verified by counting the replacements. **Tested:** No, needs a visual check in the browser.
+- **Changed:**
+  - Metronic blue replaced by terracotta in the theme CSS: `#3699ff` to `#cf3f1d`, `#187de4` to `#a83014`, `#e1f0ff` to `#fde8e1`, and `rgba(54,153,255,…)` to `rgba(207,63,29,…)`. Files: `wwwroot/theme/styles/style.bundle.css` (409 primary, 15 hover, 30 light, 59 rgba replacements), `wwwroot/theme/layout/header/base/light.css` (8), `header/menu/light.css` (92), `aside/dark.css` (53), `brand/dark.css` (8).
+  - `Pages/Shared/_Header.cshtml`: the top bar uses `bg-primary` instead of `bg-success`, so it follows the primary colour.
+  - `wwwroot/theme/layout/brand/dark.css`: mobile header background `#a24a31` (was `#1a1a27`).
+- **Open:**
+  - The Metronic success colour (`#1bc5bd`) is unchanged, as are the other status colours (info, warning, danger). Status chips and badges keep their colours.
+  - The sidebar gradient and brand colour from the previous entry are unchanged.
+
+## Admin sidebar and brand use the earlier terracotta colours (2027-01-01)
+
+- **Built:** No, CSS only. Verified by reading the changed lines. **Tested:** No, needs a visual check in the browser.
+- **Changed:**
+  - `DineBook.Web.Admin/wwwroot/theme/layout/aside/dark.css`: `.aside` and `.aside-menu` use the sidebar gradient `#bd5a3c` to `#a24a31` to `#8c3d28` (was `#03759B`). The gradient comes from the earlier Super Admin theme (`DineBook.Web/wwwroot/css/admin-theme.css` in commit `6c298f52`).
+  - `DineBook.Web.Admin/wwwroot/theme/layout/brand/dark.css`: `.brand` background is `#a24a31` (was `#1a1a27`).
+- **Open:**
+  - The top bar in the screenshot is still blue. Its colour is not set in the files changed here, so it still needs to be found.
+  - The mobile header (`.header-mobile`) and the Metronic blue accents (`#3699ff`) are unchanged.
+
 ## Popup shell classes match across admin popups (2027-01-01)
 
 - **Built:** No (SDK not installed; NuGet blocked). Verified by grep and by counting the changes per file. **Tested:** No.
