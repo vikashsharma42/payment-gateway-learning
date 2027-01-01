@@ -29,6 +29,13 @@ $(document).ready(function () {
     observer.observe(document.body, { childList: true, subtree: true });
 
 
+    // Re-check a select when its value changes, so its error clears
+    $(document).on('change', 'select', function () {
+        if ($(this).hasClass('ignore') == false) {
+            $(this).valid();
+        }
+    });
+
     // Run once for fields already on the page
     showRequiredFields();
 });

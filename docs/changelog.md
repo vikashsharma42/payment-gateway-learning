@@ -6,6 +6,7 @@
 
 - **Built:** No. The .NET SDK is not installed here. Checked by `node --check` and grep only. **Tested:** No.
 - **Added:** `DineBook.Web.Admin/wwwroot/scripts/required-asterisk.js`. On load and on DOM change it adds a red `*` after the label of every input, select or textarea with `data-val-required` or `data-val-requiredif`. Loaded after `validate-options.js` in `_ApplicationLayout.cshtml` and `_AccountLayout.cshtml`.
+- **Added:** in `required-asterisk.js`, a select is re-validated on change, so its error clears as soon as a value is picked.
 - **Changed:** `wwwroot/external/jquery.validate/jquery.validate.js` adds `novalidate` to attached forms again, so jQuery Validate shows its inline messages instead of the browser bubble. Reverts the change from 2027-01-01 (validation bubble).
 - **Changed:** `Pages/Login.cshtml` has `novalidate` on the login form again.
 - **Open:**
