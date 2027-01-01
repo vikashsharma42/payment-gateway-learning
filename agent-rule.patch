@@ -1,0 +1,24 @@
+From f4e65d57d5c8546b4a84b131c0a3155c2fc661be Mon Sep 17 00:00:00 2001
+From: vikashsharma42 <vikashkumarjh2009@gmail.com>
+Date: Fri, 1 Jan 2027 06:55:15 +0000
+Subject: [PATCH] Agent rule: state the owner's main commit identity
+
+---
+ docs/agents.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/agents.md b/docs/agents.md
+index c880bec..91f3046 100644
+--- a/docs/agents.md
++++ b/docs/agents.md
+@@ -198,6 +198,7 @@ The code is what runs. Investigate, report the difference, and ask before changi
+ 
+ ## Commits and pushes
+ 
++- The main identity of the project owner is `vikashsharma42 <vikashkumarjh2009@gmail.com>` (the author of most existing commits).
+ - Every commit is made with the project owner's git identity, set in the repository's git config: `user.name` = `vikashsharma42`, `user.email` = `vikashkumarjh2009@gmail.com`. Do not commit under any other identity, and do not set a placeholder identity such as `agent@local`.
+ - Commit after each finished change, with a short message that says what changed and why (for example, `Admin Categories: list, add and edit on the list pattern`).
+ - Push to `origin` on the branch the owner names for the task (for example `metronic`). Use a normal `git push`. Never use `--force` or `--force-with-lease` on a shared branch, and never rewrite published history.
+-- 
+2.43.0
+
