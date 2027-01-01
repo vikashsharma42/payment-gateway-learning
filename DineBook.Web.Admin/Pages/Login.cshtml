@@ -37,15 +37,19 @@
 
                         <div class="form-group">
                             <label class="text-white font-weight-bold" asp-for="Input.Password"></label>
-                            <input asp-for="Input.Password" class="form-control form-control-solid h-auto py-5 px-6"
-                                   type="password" placeholder="Enter password" autocomplete="current-password" maxlength="16" />
+                            <div class="input-group">
+                                <input asp-for="Input.Password" class="form-control form-control-solid h-auto py-5 px-6"
+                                       type="password" placeholder="Enter password" autocomplete="current-password" />
+                                <div class="input-group-append">
+                                    <button type="button" id="togglePassword" class="btn btn-light font-weight-bold px-5"
+                                            aria-label="Show password" aria-pressed="false">Show</button>
+                                </div>
+                            </div>
                             <span asp-validation-for="Input.Password" class="text-white small"></span>
+                            <span id="capsLockHint" class="text-white small d-none">Caps Lock is on.</span>
                         </div>
 
-                        <div class="form-group d-flex flex-wrap justify-content-between align-items-center">
-                            <a asp-page="/ForgotPassword" class="text-white text-hover-success font-weight-bold">
-                                Forgot Password?
-                            </a>
+                        <div class="form-group d-flex flex-wrap justify-content-end align-items-center">
                             <button type="submit" id="loginButton"
                                     class="btn custom-BTN-bg text-white font-weight-bolder px-9 py-4 my-3 ml-auto">
                                 Login
@@ -77,7 +81,7 @@
 </div>
 
 @section Scripts {
-    <script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
         // Block the page while the post is in flight, so a double click cannot send two logins
         $("#LoginForm").on("submit", function (e) {
             if (!$(this).valid || $(this).valid()) {
@@ -87,6 +91,21 @@
                     message: "Logging in..."
                 });
             }
+        });
+
+        // Show or hide the password
+        $("#togglePassword").on("click", function () {
+            var input = $("#Input_Password");
+            var showing = input.attr("type") === "text";
+            input.attr("type", showing ? "password" : "text");
+            $(this).text(showing ? "Show" : "Hide")
+                .attr({ "aria-label": showing ? "Show password" : "Hide password", "aria-pressed": showing ? "false" : "true" });
+        });
+
+        // Warn while Caps Lock is on, so a wrong password is not a mystery
+        $("#Input_Password").on("keydown keyup", function (e) {
+            var capsOn = !!(e.originalEvent && e.originalEvent.getModifierState && e.originalEvent.getModifierState("CapsLock"));
+            $("#capsLockHint").toggleClass("d-none", !capsOn);
         });
     </script>
 }

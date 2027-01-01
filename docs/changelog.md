@@ -158,6 +158,18 @@
   - Check in the browser that a time window is added and the Menu list reloads.
   - The service must reject a location that does not belong to the restaurant. Not checked here.
 
+## Admin login page UX (2027-01-01)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Login.cshtml`: the password field has a Show/Hide button (`aria-pressed` set) and a Caps Lock warning; the 16-character `maxlength` is removed so longer passwords are not cut off; the "Forgot Password?" link is removed because `/ForgotPassword` does not exist in this project; the buttons row is right-aligned.
+  - The inline scripts now carry the CSP nonce, as the other admin views do. Without it the double-click guard would be blocked under `script-src 'self'` with nonce.
+  - The login model and the backend are unchanged.
+- **Open:**
+  - Add a password reset page before the link returns.
+  - Check the Caps Lock warning and Show/Hide in the browser.
+  - The empty right-hand panel on the login page is still empty.
+
 ## Admin Startup split into Extensions and Seeding (2026-12-31)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No.
