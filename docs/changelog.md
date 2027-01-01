@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant details page redesigned (2027-01-01)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** `Pages/Admin/Restaurants/Details.cshtml` has a banner with a logo circle (the restaurant's initials), name, Active badge, address, phone and description, with Edit details and All restaurants buttons. The information cards below are unchanged apart from a Hours line and icons in the headers.
+- **Changed:** `Details.cshtml.cs` adds `Initials` for the logo.
+- **Changed:** the restaurant tab strip (`_RestaurantTabs.cshtml`) has an icon on each tab. It is shared, so every restaurant page gets the icons.
+- **Open:** the mockup shows a cover photo. Restaurants have no image fields, so the banner uses a colour. A cover or logo image needs a new field on the restaurant and a schema change, which is not done here.
+
 ## Admin icons use FontAwesome; Menu location label readable (2027-01-01)
 
 - **Built:** No. **Tested:** No.

@@ -31,6 +31,12 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             ? "No address yet"
             : $"{DefaultLocation.Address.Street}, {DefaultLocation.Address.City}, {DefaultLocation.Address.State}";
 
+        // Two letters for the logo circle, from the first two words of the name
+        public string Initials => string.Concat((Restaurant.Name ?? string.Empty)
+            .Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(word => char.ToUpperInvariant(word[0])));
+
         public string CuisineText => Restaurant.Cuisine.Count == 0 ? "None selected" : string.Join(", ", Restaurant.Cuisine);
 
         public string AmenityText => Restaurant.Amenity.Count == 0 ? "None selected" : string.Join(", ", Restaurant.Amenity);
