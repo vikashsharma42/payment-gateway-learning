@@ -22,6 +22,18 @@
     };
 
     $.validator.setDefaults(defaultOptions);
+    // Field-specific required messages: "<label> is required." (for example "Name is required.").
+    // The generic text from the markup is replaced with the label text before each parse.
+    var genericRequired = 'This field is required.';
+    var parseForm = $.validator.unobtrusive.parse;
+    $.validator.unobtrusive.parse = function (selector) {
+        $(selector || document).find('[data-val-required="' + genericRequired + '"]').each(function () {
+            var label = $('label[for="' + this.id + '"]').first().text().replace(/\*/g, '').trim();
+            if (label.length > 0) $(this).attr('data-val-required', label + ' is required.');
+        });
+        return parseForm.apply(this, arguments);
+    };
+
     $.validator.unobtrusive.options = defaultOptions;
 
     // File validations

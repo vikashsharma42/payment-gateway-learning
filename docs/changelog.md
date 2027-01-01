@@ -2,12 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
-## Menu: Add category shows backend errors (2027-01-01)
+## Field-specific required messages (2027-01-01)
 
-- **Built:** No. The .NET SDK is not installed here. Checked by reading the code only. **Tested:** No.
-- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Menu.cshtml.cs` `OnPostAddCategoryAsync` catches `DomainException` and shows its message as an error toast, then redirects back to the Categories view. Before, a rule failure went to the generic error filter.
+- **Built:** No. The .NET SDK is not installed here. Checked with `node --check` and by reading the code. **Tested:** No.
+- **Changed:** `DineBook.Web.Admin/wwwroot/scripts/validate-options.js` wraps `$.validator.unobtrusive.parse`. Before each parse, a required field that still has the generic text "This field is required." gets its message from its label: "Name is required.", "Phone is required.", and so on. Fields with a model message keep it.
+- **Reverted:** the toast `try/catch` in `Menu.cshtml.cs` `OnPostAddCategoryAsync`. Backend rule errors go to the global exception handling again.
 - **Open:**
-  - The message shows as a toast, not under the field. Inline server errors would need the page model to reload the Menu view.
+  - Fields whose label has no `for` id get no new message and keep the generic text.
+  - Model-bound fields should use `[Required(ErrorMessage = ...)]` where the wording matters. Not done here.
   - Not compiled.
 
 ## Required fields use jQuery Validate messages, not the browser bubble (2027-01-01)
