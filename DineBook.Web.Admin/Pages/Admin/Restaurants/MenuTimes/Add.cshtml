@@ -78,4 +78,6 @@
         toastr.error(message, 'Action failed');
         $("#AddTime button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#AddTime .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#AddTime");
 </script>

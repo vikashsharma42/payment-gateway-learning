@@ -30,3 +30,8 @@
         </div>
     </form>
 </div>
+
+<script nonce="@ViewContext.HttpContext.CspNonce()">
+    $(document).find('#CategoriesAddForm .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#CategoriesAddForm");
+</script>

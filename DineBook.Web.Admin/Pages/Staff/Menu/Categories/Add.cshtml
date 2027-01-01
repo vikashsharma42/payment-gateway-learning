@@ -32,7 +32,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="@ViewContext.HttpContext.CspNonce()">
     function menuCategoriesAddBegin(xhr, options) {
         $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }
@@ -52,5 +52,6 @@
     }
 
     // The popup is inserted after the page has loaded, so ready has already fired: parse the form now.
+    $(document).find('#CategoriesAddForm .selectpicker').selectpicker('refresh');
     $.validator.unobtrusive.parse("#CategoriesAddForm");
 </script>

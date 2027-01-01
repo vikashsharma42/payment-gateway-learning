@@ -34,7 +34,7 @@
     </form>
 </div>
 
-<script>
+<script nonce="@ViewContext.HttpContext.CspNonce()">
     function menuOptionsEditBegin(xhr, options) {
         $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }
@@ -54,5 +54,6 @@
     }
 
     // The popup is inserted after the page has loaded, so ready has already fired: parse the form now.
+    $(document).find('#OptionsEditForm .selectpicker').selectpicker('refresh');
     $.validator.unobtrusive.parse("#OptionsEditForm");
 </script>

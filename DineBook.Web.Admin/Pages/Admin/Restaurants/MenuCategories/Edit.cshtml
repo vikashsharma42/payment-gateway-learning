@@ -18,7 +18,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="edit-category-name">Category name</label>
-                    <input id="edit-category-name" name="name" class="form-control" maxlength="50" required value="@Model.Name" />
+                    <input id="edit-category-name" name="name" class="form-control" maxlength="50" value="@Model.Name" />
                 </div>
                 <div class="custom-control custom-switch">
                     <input id="edit-category-active" name="isActive" value="true" type="checkbox" class="custom-control-input" checked="@(Model.IsActive ? "checked" : null)" />
@@ -54,4 +54,6 @@
         toastr.error(message, 'Action failed');
         $("#EditCategory button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#EditCategory .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#EditCategory");
 </script>

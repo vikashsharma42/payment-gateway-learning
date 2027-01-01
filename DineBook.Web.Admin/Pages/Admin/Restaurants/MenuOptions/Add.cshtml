@@ -18,17 +18,17 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="add-option-group">Choice</label>
-                    <select id="add-option-group" name="groupId" class="form-control" required asp-items="Model.GroupOptions">
+                    <select id="add-option-group" name="groupId" class="form-control" asp-items="Model.GroupOptions">
                         <option value="" disabled selected>Choose a choice</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="add-option-name">Option name (e.g. Extra cheese)</label>
-                    <input id="add-option-name" name="name" class="form-control" type="text" maxlength="50" required />
+                    <input id="add-option-name" name="name" class="form-control" type="text" maxlength="50" />
                 </div>
                 <div class="form-group">
                     <label for="add-option-price">Price (₹)</label>
-                    <input id="add-option-price" name="price" class="form-control" type="number" step="0.01" min="0" value="0" required />
+                    <input id="add-option-price" name="price" class="form-control" type="number" step="0.01" min="0" value="0" />
                 </div>
             </div>
             <div class="modal-footer justify-content-start">
@@ -60,4 +60,6 @@
         toastr.error(message, 'Action failed');
         $("#AddOption button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#AddOption .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#AddOption");
 </script>

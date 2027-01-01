@@ -18,7 +18,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="edit-menu-name">Menu name</label>
-                    <input id="edit-menu-name" name="name" class="form-control" maxlength="50" required value="@Model.Name" />
+                    <input id="edit-menu-name" name="name" class="form-control" maxlength="50" value="@Model.Name" />
                 </div>
             </div>
             <div class="modal-footer justify-content-start">
@@ -50,4 +50,6 @@
         toastr.error(message, 'Action failed');
         $("#EditMenu button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#EditMenu .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#EditMenu");
 </script>

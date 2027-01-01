@@ -18,22 +18,22 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="add-choice-dish">Dish</label>
-                    <select id="add-choice-dish" name="menuItemId" class="form-control" required asp-items="Model.DishOptions">
+                    <select id="add-choice-dish" name="menuItemId" class="form-control" asp-items="Model.DishOptions">
                         <option value="" disabled selected>Choose a dish</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="add-choice-name">Choice name (e.g. Toppings)</label>
-                    <input id="add-choice-name" name="name" class="form-control" type="text" maxlength="50" required />
+                    <input id="add-choice-name" name="name" class="form-control" type="text" maxlength="50" />
                 </div>
                 <div class="row">
                     <div class="form-group col-6">
                         <label for="add-choice-min">Fewest choices</label>
-                        <input id="add-choice-min" name="minSelect" type="number" min="0" value="0" class="form-control" required />
+                        <input id="add-choice-min" name="minSelect" type="number" min="0" value="0" class="form-control" />
                     </div>
                     <div class="form-group col-6">
                         <label for="add-choice-max">Most choices</label>
-                        <input id="add-choice-max" name="maxSelect" type="number" min="1" value="1" class="form-control" required />
+                        <input id="add-choice-max" name="maxSelect" type="number" min="1" value="1" class="form-control" />
                     </div>
                 </div>
             </div>
@@ -66,4 +66,6 @@
         toastr.error(message, 'Action failed');
         $("#AddChoice button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#AddChoice .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#AddChoice");
 </script>

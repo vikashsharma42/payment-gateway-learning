@@ -18,7 +18,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="add-category-name">Category name</label>
-                    <input id="add-category-name" name="name" class="form-control" maxlength="50" required />
+                    <input id="add-category-name" name="name" class="form-control" maxlength="50" />
                 </div>
             </div>
             <div class="modal-footer justify-content-start">
@@ -50,4 +50,6 @@
         toastr.error(message, 'Action failed');
         $("#AddCategory button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#AddCategory .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#AddCategory");
 </script>

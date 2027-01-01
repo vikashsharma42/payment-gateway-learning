@@ -31,3 +31,8 @@
         </div>
     </form>
 </div>
+
+<script nonce="@ViewContext.HttpContext.CspNonce()">
+    $(document).find('#CategoriesEditForm .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#CategoriesEditForm");
+</script>

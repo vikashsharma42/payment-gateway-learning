@@ -19,12 +19,12 @@
                 <div asp-validation-summary="ModelOnly" class="alert alert-custom alert-light-danger mb-4" role="alert"></div>
                 <div class="form-group">
                     <label asp-for="Input.Label">Table label</label>
-                    <input asp-for="Input.Label" class="form-control" placeholder="e.g. T5" maxlength="20" required />
+                    <input asp-for="Input.Label" class="form-control" placeholder="e.g. T5" maxlength="20" />
                     <span asp-validation-for="Input.Label" class="text-danger small"></span>
                 </div>
                 <div class="form-group">
                     <label asp-for="Input.Capacity">Seats</label>
-                    <input asp-for="Input.Capacity" type="number" min="1" max="40" class="form-control" required />
+                    <input asp-for="Input.Capacity" type="number" min="1" max="40" class="form-control" />
                     <span asp-validation-for="Input.Capacity" class="text-danger small"></span>
                 </div>
                 <div class="custom-control custom-checkbox">
@@ -61,4 +61,6 @@
         toastr.error(message, 'Action failed');
         $("#AddTable button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#AddTable .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#AddTable");
 </script>

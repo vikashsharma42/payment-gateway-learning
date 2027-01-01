@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin popups: select pickers initialised, required removed (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The inline scripts were syntax-checked with `node --check` (38 of 38 passed). **Tested:** No, needs a check in the browser that each popup's selects open as pickers and that validation messages still show.
+- **Changed:**
+  - 38 popup files under `DineBook.Web.Admin/Pages` (the `data-ajax` forms in `Admin/Restaurants/*` and `Staff/Menu/*`, `Staff/Tables/*`): each popup script now calls `$(document).find('#<FormId> .selectpicker').selectpicker('refresh');` and then `$.validator.unobtrusive.parse("#<FormId>");`, the same pattern as the reference project. A popup without a script block gets one with the nonce.
+  - The plain HTML `required` attribute is removed from the popup inputs, selects and textareas. The server-side `data-val-*` rules are kept, so the unobtrusive validator still checks the form.
+  - `Admin/Restaurants/MenuTimes/Add.cshtml`: the selects had the misspelled classes `selectpickerl` and `fform-control`; they are now `selectpicker` and `form-control`.
+  - Inline `<script>` blocks in these popups now carry `nonce="@ViewContext.HttpContext.CspNonce()"`.
+- **Open:** the cause of the select picker styling not showing is assumed to be that popups never initialised the plugin; bootstrap-select CSS and JS are in the theme bundles. Not confirmed in a browser. Not pushed.
+
 ## Admin date and time pickers (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The JavaScript helper was syntax-checked with `node --check`. **Tested:** No, needs a browser check of the Performance filters, a restaurant Add/Edit form, the Menu times popups and a Menu window popup.

@@ -47,7 +47,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="@ViewContext.HttpContext.CspNonce()">
     function menuChoicesAddBegin(xhr, options) {
         $("button[type=submit]").addClass("spinner spinner-right spinner-white pr-15").prop("disabled", true);
     }

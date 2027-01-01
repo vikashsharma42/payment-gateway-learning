@@ -18,11 +18,11 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="edit-dish-name">Name</label>
-                    <input id="edit-dish-name" name="name" class="form-control" maxlength="100" required value="@Model.Name" />
+                    <input id="edit-dish-name" name="name" class="form-control" maxlength="100" value="@Model.Name" />
                 </div>
                 <div class="form-group">
                     <label for="edit-dish-price">Price (₹)</label>
-                    <input id="edit-dish-price" name="price" class="form-control" type="number" step="0.01" min="0" required value="@Model.PriceAmount" />
+                    <input id="edit-dish-price" name="price" class="form-control" type="number" step="0.01" min="0" value="@Model.PriceAmount" />
                 </div>
                 <div class="form-group">
                     <label for="edit-dish-image">Photo URL</label>
@@ -62,4 +62,6 @@
         toastr.error(message, 'Action failed');
         $("#EditDish button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#EditDish .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#EditDish");
 </script>

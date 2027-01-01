@@ -19,11 +19,11 @@
                 <div class="row">
                     <div class="form-group col-md-6">
                         <label for="edit-first">First name</label>
-                        <input id="edit-first" name="firstName" class="form-control" maxlength="100" required value="@Model.FirstName" />
+                        <input id="edit-first" name="firstName" class="form-control" maxlength="100" value="@Model.FirstName" />
                     </div>
                     <div class="form-group col-md-6">
                         <label for="edit-last">Last name</label>
-                        <input id="edit-last" name="lastName" class="form-control" maxlength="100" required value="@Model.LastName" />
+                        <input id="edit-last" name="lastName" class="form-control" maxlength="100" value="@Model.LastName" />
                     </div>
                     <div class="form-group col-md-6">
                         <label for="edit-role">Role</label>
@@ -31,7 +31,7 @@
                     </div>
                     <div class="form-group col-md-6">
                         <label for="edit-location">Location</label>
-                        <select id="edit-location" name="locationId" class="form-control" required asp-items="Model.LocationOptions"></select>
+                        <select id="edit-location" name="locationId" class="form-control" asp-items="Model.LocationOptions"></select>
                     </div>
                 </div>
                 <p class="form-text text-muted mb-0">The email address and restaurant cannot be changed here.</p>
@@ -65,4 +65,6 @@
         toastr.error(message, 'Action failed');
         $("#EditStaff button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#EditStaff .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#EditStaff");
 </script>

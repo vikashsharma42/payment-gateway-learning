@@ -18,11 +18,11 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="edit-table-label">Table label</label>
-                    <input id="edit-table-label" name="label" class="form-control" maxlength="20" required value="@Model.Label" />
+                    <input id="edit-table-label" name="label" class="form-control" maxlength="20" value="@Model.Label" />
                 </div>
                 <div class="form-group">
                     <label for="edit-table-capacity">Seats</label>
-                    <input id="edit-table-capacity" name="capacity" type="number" min="1" max="40" class="form-control" required value="@Model.Capacity" />
+                    <input id="edit-table-capacity" name="capacity" type="number" min="1" max="40" class="form-control" value="@Model.Capacity" />
                 </div>
                 <div class="custom-control custom-checkbox">
                     <input id="edit-table-private" name="isPrivateDining" value="true" type="checkbox" class="custom-control-input" checked="@(Model.IsPrivateDining ? "checked" : null)" />
@@ -58,4 +58,6 @@
         toastr.error(message, 'Action failed');
         $("#EditTable button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#EditTable .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#EditTable");
 </script>

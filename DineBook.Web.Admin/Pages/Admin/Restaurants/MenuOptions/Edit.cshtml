@@ -18,11 +18,11 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="edit-option-name">Option name</label>
-                    <input id="edit-option-name" name="name" class="form-control" maxlength="50" required value="@Model.Name" />
+                    <input id="edit-option-name" name="name" class="form-control" maxlength="50" value="@Model.Name" />
                 </div>
                 <div class="form-group">
                     <label for="edit-option-price">Price (₹)</label>
-                    <input id="edit-option-price" name="price" class="form-control" type="number" step="0.01" min="0" required value="@Model.PriceAmount" />
+                    <input id="edit-option-price" name="price" class="form-control" type="number" step="0.01" min="0" value="@Model.PriceAmount" />
                 </div>
             </div>
             <div class="modal-footer justify-content-start">
@@ -54,4 +54,6 @@
         toastr.error(message, 'Action failed');
         $("#EditOption button[type=submit]").removeClass("spinner spinner-right spinner-white pr-15").prop("disabled", false);
     }
+    $(document).find('#EditOption .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#EditOption");
 </script>

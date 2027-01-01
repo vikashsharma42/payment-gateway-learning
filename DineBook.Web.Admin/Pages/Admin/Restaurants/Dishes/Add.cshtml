@@ -47,3 +47,8 @@
         </div>
     </form>
 </div>
+
+<script nonce="@ViewContext.HttpContext.CspNonce()">
+    $(document).find('#DishesAddForm .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#DishesAddForm");
+</script>
