@@ -2,6 +2,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
@@ -306,6 +307,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Performance
             [StringLength(4)]
             public string Metric { get; set; } = "LCP";
 
+            // Set by the server from start and length in ListData and paging code. Never bound from the request:
+            // Razor Pages puts the page path in the route value "page", which would bind here and fail as an int.
+            [BindNever]
             [Range(1, int.MaxValue)]
             public int Page { get; set; } = 1;
 

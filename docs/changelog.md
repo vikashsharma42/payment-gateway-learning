@@ -2,6 +2,17 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Performance list requests: page route value no longer binds to Query.Page (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. **Tested:** No, needs a reload of the Performance page and a check that the list requests return 200.
+- **Cause:** the debugger showed `ModelState` with one invalid entry, key `Page`, value `/Admin/Performance/Index`. Razor Pages puts the page path in the route value `page`, and it bound to `PerformanceQuery.Page`, which is an int. The conversion failed, so `AjaxModelValidationFilter` answered every `ListData` POST with 400.
+- **Changed:** `Pages/Admin/Performance/Index.cshtml.cs`:
+  - `PerformanceQuery.Page` is marked `[BindNever]`. The server sets it from `start` and `length` in `ListData` and in the paging code, and the page never reads it from the request.
+  - Added `using Microsoft.AspNetCore.Mvc.ModelBinding;`.
+- **Side effect:** a GET with `?Page=` in the query string no longer sets the page number. Nothing in the UI sends it.
+- **Open:** not built or run. Confirm the five list tables load and the `views` table pages correctly. The icon-font `data:` block and the shared CSP are unchanged (see the entry below).
+- Not committed.
+
 ## Admin layout: console errors fixed (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. **Tested:** No, needs a reload of the Performance page and a check of the browser console.
