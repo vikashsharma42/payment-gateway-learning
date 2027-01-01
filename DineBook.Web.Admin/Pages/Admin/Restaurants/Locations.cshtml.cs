@@ -27,7 +27,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         public Restaurant Restaurant { get; private set; }
 
         // The tab strip reads the restaurant id and the active tab from here.
-        public RestaurantTabsModel Tabs => new(Restaurant.Id, "locations");
+        public RestaurantTabsModel Tabs => new(Restaurant, "locations");
 
         [BindProperty]
         public InputModal Input { get; set; } = new();

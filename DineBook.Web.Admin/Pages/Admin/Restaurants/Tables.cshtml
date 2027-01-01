@@ -6,20 +6,14 @@
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Tables";
 }
 
-<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
-    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <div class="d-flex align-items-center flex-wrap mr-5">
-            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@Model.Restaurant.Name</h1>
-            <span class="text-muted">Tables guests can book, by location.</span>
-        </div>
+<partial name="_RestaurantHeader" model="Model.Tabs" />
+
+<div class="d-flex justify-content-end mb-5">
         @if (Model.Location is not null)
         {
-            <div class="d-flex align-items-center">
-                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addTableModal"><i class="fas fa-plus mr-1"></i>Add table</button>
-            </div>
+            <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addTableModal"><i class="fas fa-plus mr-1"></i>Add table</button>
         }
     </div>
-</div>
 
 <partial name="_RestaurantTabs" model="Model.Tabs" />
 

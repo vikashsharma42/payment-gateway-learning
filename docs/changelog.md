@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant header shared across all restaurant tabs (2027-01-01)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the restaurant header card is a shared partial, `Pages/Admin/Restaurants/_RestaurantHeader.cshtml`, shown on Details, Locations, Tables, Customers, Staff and Menu. It replaces each page's old subheader with the name. Action buttons (Add location, Add table, Add staff) sit in a row under the header.
+- **Changed:** `Models/RestaurantTabsModel.cs` now takes the restaurant and computes the initials, address and dash text for the header. Each tab page's `Tabs` property passes the restaurant. `DetailsModel` lost its header helpers.
+- **Open:** the Menu page's "Manage this restaurant's menu for …" line is removed with its subheader. The location is still chosen from the dropdown on the page. Check the header on phone widths.
+
 ## Restaurant details: no horizontal scroll (2027-01-01)
 
 - **Built:** No. **Tested:** No.

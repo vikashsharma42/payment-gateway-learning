@@ -80,7 +80,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         public RestaurantHeader Restaurant { get; private set; }
 
         // The tab strip reads the restaurant id and the active tab from here.
-        public RestaurantTabsModel Tabs => new(Restaurant.Id, "staff");
+        public RestaurantTabsModel Tabs => new(Restaurant, "staff");
 
         public IReadOnlyList<StaffRow> Staff { get; private set; } = new List<StaffRow>();
 

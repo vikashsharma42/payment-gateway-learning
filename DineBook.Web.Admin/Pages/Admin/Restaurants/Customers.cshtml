@@ -5,14 +5,7 @@
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name} · Customers";
 }
 
-<div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
-    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <div class="d-flex align-items-center flex-wrap mr-5">
-            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">@Model.Restaurant.Name</h1>
-            <span class="text-muted">Customer accounts created for this restaurant.</span>
-        </div>
-    </div>
-</div>
+<partial name="_RestaurantHeader" model="Model.Tabs" />
 
 <partial name="_RestaurantTabs" model="Model.Tabs" />
 
