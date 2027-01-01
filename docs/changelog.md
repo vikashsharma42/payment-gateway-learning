@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant details: no horizontal scroll (2027-01-01)
+
+- **Built:** No. **Tested:** No.
+- **Fixed:** the Details page had no `container-fluid`, so its rows ran past the right edge and added a horizontal scrollbar. The page body is now inside `container-fluid`, as other admin pages are.
+- **Open:** check the page at phone and tablet widths.
+
 ## Portal content background is white (2027-01-01)
 
 - **Built:** No. **Tested:** No.
