@@ -178,6 +178,19 @@
         });
     </script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // Time fields: every [data-time-wrap] on the page or in a popup gets the time picker.
+        // Runs on page load and when a Bootstrap modal opens (popups are loaded into the page).
+        function initTimePickers(root) {
+            $(root).find('[data-time-wrap]').addBack('[data-time-wrap]').each(function () {
+                if ($(this).data('timeInit')) { return; }
+                $(this).data('timeInit', true);
+                $(this).datetimepicker({ format: 'HH:mm' });
+            });
+        }
+        $(document).ready(function () { initTimePickers(document); });
+        $(document).on('shown.bs.modal', '.modal', function () { initTimePickers(this); });
+    </script>
+    <script nonce="@ViewContext.HttpContext.CspNonce()">
         // Show the server toast once per page load. Its own block, so an error in the menu code above cannot stop it.
         $(document).ready(function () {
             var raw = $('#toast-host').attr('data-toast');

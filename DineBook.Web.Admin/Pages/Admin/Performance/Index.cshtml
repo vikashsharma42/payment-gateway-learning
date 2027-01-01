@@ -21,11 +21,25 @@
             <form method="get" class="row align-items-end" role="search">
                 <div class="col-6 col-md-2 mb-3">
                     <label class="font-weight-bold" for="perf-from">From</label>
-                    <input id="perf-from" class="form-control" type="date" name="From" value="@Model.FromDay.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+                    <div class="input-group input-group-solid date" id="perf-from-wrap" data-target-input="nearest">
+                        <input id="perf-from" class="form-control form-control-solid datepicker-input" type="text" name="From" value="@Model.FromDay.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" placeholder="Select Date" autocomplete="off" data-target="datepicker" />
+                        <div class="input-group-append" data-toggle="datetimepicker">
+                            <span class="input-group-text">
+                                <i class="ki ki-calendar"></i>
+                            </span>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
                     <label class="font-weight-bold" for="perf-to">To</label>
-                    <input id="perf-to" class="form-control" type="date" name="To" value="@Model.ToDay.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+                    <div class="input-group input-group-solid date" id="perf-to-wrap" data-target-input="nearest">
+                        <input id="perf-to" class="form-control form-control-solid datepicker-input" type="text" name="To" value="@Model.ToDay.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" placeholder="Select Date" autocomplete="off" data-target="datepicker" />
+                        <div class="input-group-append" data-toggle="datetimepicker">
+                            <span class="input-group-text">
+                                <i class="ki ki-calendar"></i>
+                            </span>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-12 col-md-3 mb-3">
                     <label class="font-weight-bold" for="perf-route">Page route</label>
@@ -181,6 +195,7 @@
         $(function () {
             var root = $('#admin-performance-page');
             if (!root.length) { return; }
+            $('#perf-from-wrap, #perf-to-wrap').datepicker({ format: 'yyyy-mm-dd', todayHighlight: true, autoclose: true });
 
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
             var filters = function () {

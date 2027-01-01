@@ -2,6 +2,18 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin date and time pickers (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The JavaScript helper was syntax-checked with `node --check`. **Tested:** No, needs a browser check of the Performance filters, a restaurant Add/Edit form, the Menu times popups and a Menu window popup.
+- **Changed:**
+  - Time: the 16 `type="time"` inputs in `Pages/Staff/Menu/Times/Add.cshtml`, `Edit.cshtml`, `Pages/Admin/Restaurants/Menu.cshtml` (4 window inputs, plus the add and edit windows), `MenuTimes/Add.cshtml`, `MenuTimes/Edit.cshtml`, `Restaurants/Add.cshtml` and `Restaurants/Edit.cshtml` are now text inputs in the picker markup (`input-group input-group-solid date`, `data-time-wrap`), with `data-target` and `placeholder="HH:mm"`. Names, ids, `asp-for`, `required` and values are kept. An input with no id gets the id ASP.NET generates (`Input_<Property>`).
+  - `Pages/Shared/_ApplicationLayout.cshtml`: a shared `initTimePickers` initializes `[data-time-wrap]` with `datetimepicker({ format: 'HH:mm' })` on page load and on every Bootstrap modal `shown.bs.modal`, so the time pickers also work in popups.
+  - Date: `Pages/Admin/Performance/Index.cshtml`: the From and To filters use the date picker markup from the sample (`datepicker-input`, bootstrap-datepicker 1.9.0 in the bundle) with `format: 'yyyy-mm-dd'`, the format `ParseDay` expects. The ids and names (`perf-from`, `perf-to`, `From`, `To`) are kept.
+- **Open:**
+  - The sample's date format `dd-M-yyyy` is not used. Switching the server to that format would be a separate change.
+  - The Restaurant Add and Edit `OpensAt` and `ClosesAt` values have `required`; the browser picker does not remove the required check.
+  - Not pushed.
+
 ## Admin popups: default dialog width, modal-lg removed (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. Razor markup and class strings only. **Tested:** No, needs a check that each popup opens at the default width.

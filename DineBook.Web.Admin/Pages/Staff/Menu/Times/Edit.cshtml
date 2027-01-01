@@ -22,12 +22,22 @@
             </div>
             <div class="form-group">
                 <label class="font-weight-bold" for="Input_StartTime">Start</label>
-                <input id="Input_StartTime" asp-for="Input.StartTime" type="time" class="form-control" />
+                <div class="input-group input-group-solid date" id="tp-Input_StartTime" data-target-input="nearest" data-time-wrap>
+                    <input id="Input_StartTime" asp-for="Input.StartTime" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_StartTime" autocomplete="off" placeholder="HH:mm" />
+                    <div class="input-group-append" data-target="#tp-Input_StartTime" data-toggle="datetimepicker">
+                        <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                    </div>
+                </div>
                 <span asp-validation-for="Input.StartTime" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label class="font-weight-bold" for="Input_EndTime">End</label>
-                <input id="Input_EndTime" asp-for="Input.EndTime" type="time" class="form-control" />
+                <div class="input-group input-group-solid date" id="tp-Input_EndTime" data-target-input="nearest" data-time-wrap>
+                    <input id="Input_EndTime" asp-for="Input.EndTime" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_EndTime" autocomplete="off" placeholder="HH:mm" />
+                    <div class="input-group-append" data-target="#tp-Input_EndTime" data-toggle="datetimepicker">
+                        <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                    </div>
+                </div>
                 <span asp-validation-for="Input.EndTime" class="text-danger"></span>
             </div>
         </div>

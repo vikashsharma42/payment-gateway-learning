@@ -23,11 +23,21 @@
                 <div class="row">
                     <div class="form-group col-6">
                         <label for="edit-time-start">From</label>
-                        <input id="edit-time-start" name="startTime" type="time" class="form-control" required value="@Model.StartText" />
+                        <div class="input-group input-group-solid date" id="tp-edit-time-start" data-target-input="nearest" data-time-wrap>
+                            <input id="edit-time-start" name="startTime" type="text" class="form-control datetimepicker-input" required value="@Model.StartText" data-target="#tp-edit-time-start" autocomplete="off" placeholder="HH:mm" />
+                            <div class="input-group-append" data-target="#tp-edit-time-start" data-toggle="datetimepicker">
+                                <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                            </div>
+                        </div>
                     </div>
                     <div class="form-group col-6">
                         <label for="edit-time-end">To</label>
-                        <input id="edit-time-end" name="endTime" type="time" class="form-control" required value="@Model.EndText" />
+                        <div class="input-group input-group-solid date" id="tp-edit-time-end" data-target-input="nearest" data-time-wrap>
+                            <input id="edit-time-end" name="endTime" type="text" class="form-control datetimepicker-input" required value="@Model.EndText" data-target="#tp-edit-time-end" autocomplete="off" placeholder="HH:mm" />
+                            <div class="input-group-append" data-target="#tp-edit-time-end" data-toggle="datetimepicker">
+                                <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

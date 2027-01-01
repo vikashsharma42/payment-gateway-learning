@@ -155,12 +155,22 @@
                                         <div class="row">
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.OpensAt"></label>
-                                                <input asp-for="Input.OpensAt" type="time" class="form-control" required />
+                                                <div class="input-group input-group-solid date" id="tp-Input_OpensAt" data-target-input="nearest" data-time-wrap>
+                                                    <input id="Input_OpensAt" asp-for="Input.OpensAt" type="text" class="form-control datetimepicker-input" required data-target="#tp-Input_OpensAt" autocomplete="off" placeholder="HH:mm" />
+                                                    <div class="input-group-append" data-target="#tp-Input_OpensAt" data-toggle="datetimepicker">
+                                                        <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                                                    </div>
+                                                </div>
                                                 <span asp-validation-for="Input.OpensAt" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.ClosesAt"></label>
-                                                <input asp-for="Input.ClosesAt" type="time" class="form-control" required />
+                                                <div class="input-group input-group-solid date" id="tp-Input_ClosesAt" data-target-input="nearest" data-time-wrap>
+                                                    <input id="Input_ClosesAt" asp-for="Input.ClosesAt" type="text" class="form-control datetimepicker-input" required data-target="#tp-Input_ClosesAt" autocomplete="off" placeholder="HH:mm" />
+                                                    <div class="input-group-append" data-target="#tp-Input_ClosesAt" data-toggle="datetimepicker">
+                                                        <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                                                    </div>
+                                                </div>
                                                 <span asp-validation-for="Input.ClosesAt" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-sm-6">

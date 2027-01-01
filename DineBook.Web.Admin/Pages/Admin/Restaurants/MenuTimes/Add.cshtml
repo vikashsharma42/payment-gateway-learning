@@ -31,11 +31,21 @@
                 <div class="row">
                     <div class="form-group col-6">
                         <label for="add-time-start">From</label>
-                        <input id="add-time-start" name="Input.StartTime" type="time" class="form-control" />
+                        <div class="input-group input-group-solid date" id="tp-add-time-start" data-target-input="nearest" data-time-wrap>
+                            <input id="add-time-start" name="Input.StartTime" type="text" class="form-control datetimepicker-input" data-target="#tp-add-time-start" autocomplete="off" placeholder="HH:mm" />
+                            <div class="input-group-append" data-target="#tp-add-time-start" data-toggle="datetimepicker">
+                                <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                            </div>
+                        </div>
                     </div>
                     <div class="form-group col-6">
                         <label for="add-time-end">To</label>
-                        <input id="add-time-end" name="Input.EndTime" type="time" class="form-control" />
+                        <div class="input-group input-group-solid date" id="tp-add-time-end" data-target-input="nearest" data-time-wrap>
+                            <input id="add-time-end" name="Input.EndTime" type="text" class="form-control datetimepicker-input" data-target="#tp-add-time-end" autocomplete="off" placeholder="HH:mm" />
+                            <div class="input-group-append" data-target="#tp-add-time-end" data-toggle="datetimepicker">
+                                <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
