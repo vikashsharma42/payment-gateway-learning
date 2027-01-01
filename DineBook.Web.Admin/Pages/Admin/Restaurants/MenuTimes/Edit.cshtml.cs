@@ -37,8 +37,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
             LocationId = locationId;
             WindowId = windowId;
 
-            MenuTables tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
-            MenuItemAvailability window = tables.Availability.FirstOrDefault(w => w.Id == windowId);
+            var tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
+            var window = tables.Availability.FirstOrDefault(w => w.Id == windowId);
             if (window is null)
                 return NotFound();
 

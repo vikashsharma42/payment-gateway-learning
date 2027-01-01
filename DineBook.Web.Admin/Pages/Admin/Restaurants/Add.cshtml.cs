@@ -37,16 +37,16 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             RestaurantFeatures.Amenities, Input.Amenities);
 
         // The address lists are filled by the page script. The server keeps a value it already has after a failed post.
-        public IEnumerable<SelectListItem> StateOptions => PostedOption(Input.State, "Select a state");
+        public SelectList StateOptions => PostedOption(Input.State, "Select a state");
 
-        public IEnumerable<SelectListItem> CityOptions => PostedOption(Input.City, "Select a state first");
+        public SelectList CityOptions => PostedOption(Input.City, "Select a state first");
 
-        private static IEnumerable<SelectListItem> PostedOption(string value, string placeholder)
+        private static SelectList PostedOption(string value, string placeholder)
         {
             List<SelectListItem> items = new() { new SelectListItem(placeholder, string.Empty) };
             if (!string.IsNullOrEmpty(value))
-                items.Add(new SelectListItem(value, value, true));
-            return items;
+                items.Add(new SelectListItem(value, value));
+            return new SelectList(items, "Value", "Text", string.IsNullOrEmpty(value) ? null : value);
         }
 
         // The wizard's fields. They are the same names the view binds to, so the layout is unchanged.
@@ -61,13 +61,13 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                 return Page();
 
             // Stored with the dial code, for example +919876543210
-            string phone = Input.Phone;
-            string locationPhone = Input.LocationPhone;
+            var phone = Input.Phone;
+            var locationPhone = Input.LocationPhone;
             if (!ModelState.IsValid)
                 return Page();
 
             // Rows with no label are blank rows left in the repeater; they are skipped.
-            List<NewTableRequest> tables = Input.Tables
+            var tables = Input.Tables
                 .Where(row => !string.IsNullOrWhiteSpace(row.Label))
                 .Select(row => new NewTableRequest(row.Label.Trim(), row.Seats, row.IsPrivate))
                 .ToList();
@@ -79,7 +79,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 
             try
             {
-                Restaurant restaurant = await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
+                var restaurant = await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
                     Input.Name, Input.OpensAt, Input.ClosesAt, Input.LocationName, Input.Street, Input.City,
                     Input.State, Input.Country, Input.ZipCode, phone, Input.Email, Input.LocationEmail,
                     Input.OwnerName, Input.TaxType,

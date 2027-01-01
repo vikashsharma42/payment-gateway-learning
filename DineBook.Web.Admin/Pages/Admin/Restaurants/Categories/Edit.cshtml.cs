@@ -41,7 +41,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Categories
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, long categoryId, CancellationToken ct)
         {
-            MenuCategory category = await _applicationDbContext.MenuCategories.AsNoTracking()
+            var category = await _applicationDbContext.MenuCategories.AsNoTracking()
                 .FirstOrDefaultAsync(c => c.Id == categoryId && c.LocationId == locationId && c.Location.RestaurantId == id, ct);
             if (category is null)
             {

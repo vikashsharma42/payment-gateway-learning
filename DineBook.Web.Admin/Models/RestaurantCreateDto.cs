@@ -143,7 +143,7 @@ namespace DineBook.Web.Admin.Models
 
         // ----- First location's tables (repeater rows: label, seats, private dining) -----
         [Display(Name = "Tables")]
-        public List<RestaurantTableRow> Tables { get; set; } = new()
+        public Collection<RestaurantTableRow> Tables { get; set; } = new()
         {
             new RestaurantTableRow { Label = "T1", Seats = 2 },
             new RestaurantTableRow { Label = "T2", Seats = 2 },

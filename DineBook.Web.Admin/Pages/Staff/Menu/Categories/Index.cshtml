@@ -184,7 +184,7 @@
                 var url = $(this).data('modal-url');
                 $.get(url, function (data) {
                     var popupHtml = data.replace(/<script(?![^>]*\b(?:nonce|src)=)/gi, '<script nonce="' + $('#popup-nonce').data('nonce') + '"');
-                    $('#CommonModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered">' + popupHtml + '</div>');
+                    $('#CommonModal').html(/class="modal-dialog/.test(popupHtml) ? popupHtml : '<div class="modal-dialog modal-dialog-centered modal-lg" role="document">' + popupHtml + '</div>');
                     $('#CommonModal').modal('show');
                     $.validator.unobtrusive.parse($('#CommonModal form'));
                 });

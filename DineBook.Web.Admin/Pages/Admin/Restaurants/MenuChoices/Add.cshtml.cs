@@ -30,14 +30,14 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
             RestaurantId = id;
             LocationId = locationId;
 
-            Restaurant restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            Location location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            var location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
             if (location is null)
                 return NotFound();
 
             LocationName = location.Name;
 
-            IReadOnlyList<MenuItem> items = await _admin.GetMenuAsync(id, locationId, ct);
+            var items = await _admin.GetMenuAsync(id, locationId, ct);
             DishOptions = items.Select(i => new SelectListItem(i.Name, i.Id.ToString(CultureInfo.InvariantCulture))).ToList();
             return Page();
         }

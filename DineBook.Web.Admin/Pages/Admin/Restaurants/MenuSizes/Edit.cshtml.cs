@@ -33,8 +33,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuSizes
             LocationId = locationId;
             VariantId = variantId;
 
-            MenuTables tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
-            MenuItemVariant variant = tables.Variants.FirstOrDefault(v => v.Id == variantId);
+            var tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
+            var variant = tables.Variants.FirstOrDefault(v => v.Id == variantId);
             if (variant is null)
                 return NotFound();
 

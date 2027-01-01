@@ -50,7 +50,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Dishes
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, long menuItemId, CancellationToken ct)
         {
-            MenuItem item = await _applicationDbContext.MenuItems.AsNoTracking()
+            var item = await _applicationDbContext.MenuItems.AsNoTracking()
                  .FirstOrDefaultAsync(i => i.Id == menuItemId && i.LocationId == locationId && i.Location.RestaurantId == id, ct);
             if (item is null)
             {
@@ -70,9 +70,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Dishes
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             await MenuChecks.EnsureOnMenuAsync(_admin, Input.RestaurantId, Input.LocationId, Input.MenuItemId, ct);
-            string name = (Input.Name ?? string.Empty).Trim();
-            string description = (Input.Description ?? string.Empty).Trim();
-            string imageUrl = (Input.ImageUrl ?? string.Empty).Trim();
+            var name = (Input.Name ?? string.Empty).Trim();
+            var description = (Input.Description ?? string.Empty).Trim();
+            var imageUrl = (Input.ImageUrl ?? string.Empty).Trim();
             await _admin.UpdateMenuItemAsync(Input.RestaurantId, Input.MenuItemId, name, description, Input.Price, imageUrl, ct);
             return Ok();
         }

@@ -35,8 +35,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
             LocationId = locationId;
             MenuItemId = menuItemId;
 
-            IReadOnlyList<MenuItem> items = await _admin.GetMenuAsync(id, locationId, ct);
-            MenuItem item = items.FirstOrDefault(i => i.Id == menuItemId);
+            var items = await _admin.GetMenuAsync(id, locationId, ct);
+            var item = items.FirstOrDefault(i => i.Id == menuItemId);
             if (item is null)
                 return NotFound();
 
@@ -50,7 +50,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
         // Saves the dish after checking it is on this location's menu, because the service looks dishes up by id.
         public async Task<IActionResult> OnPostAsync(long id, long locationId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct)
         {
-            IReadOnlyList<MenuItem> items = await _admin.GetMenuAsync(id, locationId, ct);
+            var items = await _admin.GetMenuAsync(id, locationId, ct);
             if (!items.Any(i => i.Id == menuItemId))
                 throw new DomainException("This dish is not on this location's menu.");
 

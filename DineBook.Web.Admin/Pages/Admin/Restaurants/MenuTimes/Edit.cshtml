@@ -4,7 +4,7 @@
     Layout = null;
 }
 
-<div class="modal-dialog" role="document">
+<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
     <div class="modal-content">
         <form id="EditTime" class="form" method="post" asp-page="/Admin/Restaurants/MenuTimes/Edit" asp-route-id="@Model.RestaurantId" asp-route-locationId="@Model.LocationId" asp-route-windowId="@Model.WindowId"
               data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure"
@@ -13,7 +13,7 @@
             @Html.AntiForgeryToken()
             <div class="modal-header">
                 <h2 class="modal-title h5">Edit time window for @Model.DishName</h2>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle close" data-dismiss="modal" aria-label="Close"><i class="flaticon2-cancel-music icon-xs"></i></button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -31,7 +31,7 @@
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer justify-content-start">
                 <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
             </div>

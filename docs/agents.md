@@ -198,7 +198,8 @@ The code is what runs. Investigate, report the difference, and ask before changi
 
 ## Code style for Razor pages and client code (applies to every page, admin included)
 
-- Razor pages (`.cshtml` and page models `.cshtml.cs`): do not write `var`. Write the explicit type, for example `string name = ...;`, `List<Restaurant> rows = ...;`. This applies to C# code in `@{ }` blocks and in page models.
+- Razor markup (`.cshtml`): do not write `var` in `@{ }` blocks. Write the explicit type, for example `string name = ...;`, `List<Restaurant> rows = ...;`.
+- Page models (`.cshtml.cs`): always use `var` for local variables. The build's analyzer rule IDE0007 requires it (`.editorconfig` sets the `var` preferences to error).
 - Client code: JavaScript `var` inside `<script>` tags is allowed, but use `const`/`let` only where the surrounding page already does.
 - Class names follow the same pattern as the reference admin pages: Metronic and Bootstrap 4 classes (`card`, `card-custom`, `btn btn-primary`, `font-weight-bolder`, `mr-1`, `datatable-bordered`). Do not invent prefixed classes (`mgr-*`, `st-*`, `ops-*`, `dbk-*`).
 - Notifications: `toastr.success(...)` and `toastr.error(...)` only. Do not use SweetAlert (`Swal`) for a notification, and do not use `window.showToast`. SweetAlert is allowed only for a confirmation question, as on the reference pages.

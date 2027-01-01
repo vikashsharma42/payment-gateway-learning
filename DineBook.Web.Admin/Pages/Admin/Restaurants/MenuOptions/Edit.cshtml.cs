@@ -29,8 +29,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
             LocationId = locationId;
             OptionId = optionId;
 
-            MenuTables tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
-            MenuModifierOption option = tables.ModifierOptions.FirstOrDefault(o => o.Id == optionId);
+            var tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
+            var option = tables.ModifierOptions.FirstOrDefault(o => o.Id == optionId);
             if (option is null)
                 return NotFound();
 

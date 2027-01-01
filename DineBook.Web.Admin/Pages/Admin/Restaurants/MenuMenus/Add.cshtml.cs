@@ -26,8 +26,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuMenus
             RestaurantId = id;
             LocationId = locationId;
 
-            Restaurant restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            Location location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
+            var restaurant = await _reservations.GetRestaurantAsync(id, ct);
+            var location = restaurant?.Locations.FirstOrDefault(l => l.Id == locationId);
             if (location is null)
                 return NotFound();
 

@@ -2,6 +2,31 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Popup shell classes match across admin popups (2027-01-01)
+
+- **Built:** No (SDK not installed; NuGet blocked). Verified by grep and by counting the changes per file. **Tested:** No.
+- **Changed:** 43 `.cshtml` files under `DineBook.Web.Admin/Pages` that contain a popup (modal). In each one:
+  - The dialog is `modal-dialog modal-dialog-centered modal-lg` with `role="document"`. Any `id` is kept (`DishModalDialog`, `CategoryModalDialog`).
+  - The header is `modal-header`. The one header with `border-0 pb-0` was changed.
+  - The close button is `btn btn-xs btn-icon btn-light-dark btn-circle close` with a `flaticon2-cancel-music` icon. The icon font is in the theme bundle. The old button was `close` with `&times;`. This applies to the popups in `Restaurants/Menu.cshtml`, `Staff.cshtml`, `Tables.cshtml` as well.
+  - The footer is `modal-footer justify-content-start`. It was `modal-footer` or `modal-footer justify-content-end`.
+  - Page scripts, ids, form fields, and the `data-*` attributes are not changed.
+- **Open:**
+  - Not changed yet, so the popups still differ in these: field classes (`form-group col-md-6`, `col-6`, `form-control` on selects), the `selectpicker` class on selects (the sample uses it; it needs the plugin's refresh call in each popup), and the footer button classes.
+  - The sample's failure callback uses SweetAlert (`swal.fire`). Not copied: this project uses toastr for notifications.
+  - Index pages keep an empty container with the same dialog class, as before.
+
+## Build fixes: analyzer errors in admin restaurant pages (2027-01-01)
+
+- **Built:** No. The .NET 11 SDK is not installed here, and NuGet is blocked. The errors come from a build log on the developer's Windows machine (`TreatWarningsAsErrors` is on). Verified by reading and by checking each reported line against the file. **Tested:** No.
+- **Changed:**
+  - `docs/agents.md`: the no-`var` rule now covers Razor markup (`.cshtml`) only. Page models (`.cshtml.cs`) always use `var`, as IDE0007 and the repo's `.editorconfig` require.
+  - 35 local declarations in `DineBook.Web.Admin/Pages/Admin/Restaurants/**/*.cshtml.cs` changed from an explicit type to `var`, at the lines the analyzer flagged (IDE0007).
+  - `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml.cs`: `StateOptions` and `CityOptions` are `SelectList` properties, and `PostedOption` returns a `SelectList`, as the MenuTimes Add page does (CA1859). The view's `asp-items` binding is unchanged.
+  - `DineBook.Web.Admin/Models/RestaurantCreateDto.cs`: `Tables` is a `Collection<RestaurantTableRow>` instead of `List<RestaurantTableRow>` (CA1002). The repeater binding is unchanged; only the type changed.
+- **Open:**
+  - Not compiled here. The next build on the developer's machine must confirm these fixes. Other `.cshtml.cs` files may have explicit types that the analyzer has not reported yet.
+
 ## Agent rules: commit directly, no zip unless asked (2026-12-31)
 
 - **Built:** No, documentation only. **Tested:** No.
