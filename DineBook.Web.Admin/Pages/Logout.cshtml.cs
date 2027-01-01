@@ -89,7 +89,7 @@ namespace DineBook.Web.Admin.Pages
             }
 
             // Administrators sign in at /Admin/Login. Anyone else with no restaurant goes to the public home page.
-            return wasAdmin ? RedirectToPage("/Admin/Login") : Redirect("/");
+            return wasAdmin ? RedirectToPage("/Login") : Redirect("/");
         }
 
         // The restaurant of the page the user signed out from (?slug=). When there is none (the header or sidebar

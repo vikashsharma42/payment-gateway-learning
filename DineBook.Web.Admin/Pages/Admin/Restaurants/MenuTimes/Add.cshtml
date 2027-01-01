@@ -19,13 +19,13 @@
                 <div class="row">
                     <div class="form-group col-lg-6">
                          <label for="add-time-dish">Dish</label>
-                             <select id="add-time-dish" name="Input.MenuItemId" class="form-control form-control-solid selectpickerl" asp-items="Model.DishOption">
+                        <select id="add-time-dish" name="Input.MenuItemId" class="form-control form-control-solid selectpicker" data-live-search="true" asp-items="Model.DishOption">
                              <option value="" disabled selected>Choose a dish</option>
                          </select>
                     </div>
                     <div class="form-group col-lg-6">
                     <label for="add-time-day">Day</label>
-                        <select id="add-time-day" name="Input.Day" class="fform-control form-control-solid selectpickerl" asp-items="Model.DayOption"></select>
+                        <select id="add-time-day" name="Input.Day" class="form-control form-control-solid selectpicker" data-live-search="true" asp-items="Model.DayOption"></select>
                     </div>
                  </div>
                 <div class="row">
