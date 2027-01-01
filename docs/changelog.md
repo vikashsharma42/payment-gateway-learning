@@ -12,12 +12,13 @@
 ## Required asterisk and inline validation messages, as in the reference admin (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by `node --check` and grep only. **Tested:** No.
-- **Added:** `DineBook.Web.Admin/wwwroot/scripts/required-asterisk.js`. On load and on DOM change it adds a red `*` after the label of every input, select or textarea with `data-val-required` or `data-val-requiredif`. Loaded after `validate-options.js` in `_ApplicationLayout.cshtml` and `_AccountLayout.cshtml`.
-- **Added:** in `required-asterisk.js`, a select is re-validated on change, so its error clears as soon as a value is picked.
+- **Added:** `DineBook.Web.Admin/wwwroot/scripts/app.js`. On load and on DOM change it adds a red `*` after the label of every input, select or textarea with `data-val-required` or `data-val-requiredif`. Loaded after `validate-options.js` in `_ApplicationLayout.cshtml` and `_AccountLayout.cshtml`.
+- **Added:** in `app.js`, a select is re-validated on change, so its error clears as soon as a value is picked.
 - **Changed:** `wwwroot/external/jquery.validate/jquery.validate.js` adds `novalidate` to attached forms again, so jQuery Validate shows its inline messages instead of the browser bubble. Reverts the change from 2027-01-01 (validation bubble).
 - **Changed:** `Pages/Login.cshtml` has `novalidate` on the login form again.
 - **Open:**
   - Not yet compiled.
+  - `app.js` holds only the asterisk and select-validation parts of the reference `app.js`. The DataTables defaults, AJAX 401/403 handling and Enter-key blocking are not in it.
   - The asterisk shows only on labels with text. Fields with an empty label get none.
 
 ## Remove reference-project name from code comments (2027-01-01)
