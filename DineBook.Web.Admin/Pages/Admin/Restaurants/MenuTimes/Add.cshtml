@@ -6,26 +6,28 @@
 
 <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
     <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title h5">Add a time window</h2>
+            <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle close" data-dismiss="modal" aria-label="Close"><i class="flaticon2-cancel-music icon-xs"></i></button>
+        </div>
         <form id="AddTime" class="form" method="post" asp-page="/Admin/Restaurants/MenuTimes/Add" asp-route-id="@Model.RestaurantId" asp-route-locationId="@Model.LocationId"
               data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure"
               data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
               data-success="Time window added." data-event="time.added">
             @Html.AntiForgeryToken()
-            <div class="modal-header">
-                <h2 class="modal-title h5">Add a time window</h2>
-                <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle close" data-dismiss="modal" aria-label="Close"><i class="flaticon2-cancel-music icon-xs"></i></button>
-            </div>
             <div class="modal-body">
-                <div class="form-group">
-                    <label for="add-time-dish">Dish</label>
-                    <select id="add-time-dish" name="Input.MenuItemId" class="form-control" required asp-items="Model.DishOption">
-                        <option value="" disabled selected>Choose a dish</option>
-                    </select>
-                </div>
-                <div class="form-group">
+                <div class="row">
+                    <div class="form-group col-lg-6">
+                         <label for="add-time-dish">Dish</label>
+                             <select id="add-time-dish" name="Input.MenuItemId" class="form-control form-control-solid selectpickerl" asp-items="Model.DishOption">
+                             <option value="" disabled selected>Choose a dish</option>
+                         </select>
+                    </div>
+                    <div class="form-group col-lg-6">
                     <label for="add-time-day">Day</label>
-                    <select id="add-time-day" name="Input.Day" class="form-control" asp-items="Model.DayOption"></select>
-                </div>
+                        <select id="add-time-day" name="Input.Day" class="fform-control form-control-solid selectpickerl" asp-items="Model.DayOption"></select>
+                    </div>
+                 </div>
                 <div class="row">
                     <div class="form-group col-6">
                         <label for="add-time-start">From</label>

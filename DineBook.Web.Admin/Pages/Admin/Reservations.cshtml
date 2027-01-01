@@ -102,7 +102,6 @@
             var root = $('#admin-reservations-page');
             if (!root.length) { return; }
 
-            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
             var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             var pad = function (n) { return ('0' + n).slice(-2); };
@@ -129,7 +128,7 @@
                 ajax: {
                     url: root.data('bookings-url'),
                     type: 'POST',
-                    headers: { 'RequestVerificationToken': token() },
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                     data: function (d) { d.status = root.data('status') || ''; }
                 },
                 serverSide: true,
