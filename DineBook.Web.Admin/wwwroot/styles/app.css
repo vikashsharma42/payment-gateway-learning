@@ -625,3 +625,18 @@ table#ProjectTable td span.fa-arrow-right {
 .dataTables_wrapper .dataTable {
     margin-top: 0 !important;
 }
+
+/* Login: the password field and the Show button share one row, and the button matches the input height */
+.login-password-group {
+    flex-wrap: nowrap;
+    align-items: stretch;
+}
+.login-password-group > .form-control {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.login-password-group > .input-group-append > .btn {
+    display: flex;
+    align-items: center;
+}

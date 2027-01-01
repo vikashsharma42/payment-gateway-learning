@@ -158,6 +158,16 @@
   - Check in the browser that a time window is added and the Menu list reloads.
   - The service must reject a location that does not belong to the restaurant. Not checked here.
 
+## Admin login password row layout (2027-01-01)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Login.cshtml`: the password input group has the `login-password-group` class.
+  - `DineBook.Web.Admin/wwwroot/styles/app.css`: `.login-password-group` rules keep the password field and the Show button on one row, and the button matches the input height. The theme's full-width input rule had pushed the button onto its own line.
+- **Open:**
+  - The copyright line shows `v` with no version. The `Version` configuration value is not set in this environment. Not changed here.
+  - Check the row layout at narrow widths in the browser.
+
 ## Admin login background image (2027-01-01)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No.
