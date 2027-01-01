@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Modal footers right-aligned, primary button on the right (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by grep only (no other markup changed). **Tested:** No.
+- **Changed:** 42 Razor files under `DineBook.Web.Admin/Pages/Admin/` and `Pages/Staff/` (every add, edit and popup modal, plus `Restaurants/Menu.cshtml`, `Restaurants/Locations.cshtml`, `Restaurants/Staff.cshtml`, `Restaurants/Tables.cshtml`): the modal footer class changed from `justify-content-start` to `justify-content-end`. Cancel stays first, the primary action stays last, so Cancel sits left of the primary button on the right.
+- **Changed:** `docs/designing.md` states the footer order.
+- **Open:**
+  - Not compiled or viewed in a browser.
+
 ## Required marker from app.js on the menu forms (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by `node --check` and by reading the Razor. **Tested:** No.
