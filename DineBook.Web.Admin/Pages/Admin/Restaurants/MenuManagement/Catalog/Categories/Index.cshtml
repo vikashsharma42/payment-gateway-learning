@@ -19,7 +19,7 @@
             </div>
         </div>
         <div class="ml-auto">
-            <button type="button" class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Admin/Restaurants/Categories/Add", new { id = Model.RestaurantId, locationId = Model.LocationId })">
+            <button type="button" class="btn btn-primary btn-sm font-weight-bolder showModal" data-modal-url="@Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Categories/Add", new { id = Model.RestaurantId, locationId = Model.LocationId })">
                 <i class="fa fa-plus text-white mr-1"></i>Add category
             </button>
         </div>
@@ -81,7 +81,7 @@
         $(document).ready(function () {
             $('#CategoriesTable').dataTable({
                 ajax: {
-                    url: "@Url.Page("/Admin/Restaurants/Categories/Index", "IndexData", new { id = Model.RestaurantId, locationId = Model.LocationId })",
+                    url: "@Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Categories/Index", "IndexData", new { id = Model.RestaurantId, locationId = Model.LocationId })",
                     type: "POST",
                     headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
                 },
@@ -106,7 +106,7 @@
                         targets: 1,
                         orderable: false,
                         render: function (data, type, row) {
-                            return `<div class="form-check form-switch mb-0"><input class="form-check-input toggleCategoryStatus" type="checkbox" role="switch" data-url="@Url.Page("/Admin/Restaurants/Categories/Index", "Status", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-field="categoryId" data-value="${row.id}" data-name="active" data-on="Category is active." data-off="Category is inactive." ${row.active ? 'checked' : ''}></div>`;
+                            return `<div class="form-check form-switch mb-0"><input class="form-check-input toggleCategoryStatus" type="checkbox" role="switch" data-url="@Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Categories/Index", "Status", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-field="categoryId" data-value="${row.id}" data-name="active" data-on="Category is active." data-off="Category is inactive." ${row.active ? 'checked' : ''}></div>`;
                         }
                     },
                     {
@@ -114,7 +114,7 @@
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
-                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Admin/Restaurants/Categories/Index", new { id = Model.RestaurantId, locationId = Model.LocationId })/edit/${row.id}"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="@Url.Page("/Admin/Restaurants/Categories/Index", "Delete", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
+                            return `<div class="d-flex justify-content-end"><a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="@Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Categories/Index", new { id = Model.RestaurantId, locationId = Model.LocationId })/edit/${row.id}"><i class="fas fa-pen"></i></a><button type="button" class="btn btn-icon btn-light btn-sm btn-hover-danger deleteCategory" data-toggle="tooltip" data-theme="dark" title="Delete" data-url="@Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Categories/Index", "Delete", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-success="Category deleted." data-field="categoryId" data-value="${row.id}" data-confirm="Delete category ${esc(row.name)}?"><i class="flaticon2-delete"></i></button></div>`;
                         }
                     }
                 ],

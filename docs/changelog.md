@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Categories moved to MenuManagement/Catalog (2027-01-01)
+
+- **Built:** No. The .NET SDK is not on this machine, so the solution was not built. Checked by a script: no old page names or namespaces remain, and the namespaces match the folders. **Tested:** No.
+- **Changed:** `Restaurants/Categories` moved to `Restaurants/MenuManagement/Catalog/Categories` (food categories, with Dishes). Namespace and `Url.Page` references updated in its Index, Add and Edit pages.
+- **Kept URLs:** the Categories pages keep their absolute routes (`/Admin/Restaurants/{id}/menu/categories/...`). No URL changes.
+- **Docs:** `docs/api.md` and `docs/database.md` name routes and EF table names, not folders. Those stay correct and were not changed.
+- **Open:** build the solution and fix any compile errors. Not done here.
+
 ## Menu folders moved under MenuManagement (2027-01-01)
 
 - **Built:** No. The .NET SDK is not on this machine, so the solution was not built. Checked by a script: no old page names or namespaces remain, each moved `.cs` namespace matches its folder, and no empty old folder is left. **Tested:** No.
@@ -13,7 +21,7 @@
 - **Open:**
   - Build the solution and fix any compile errors. Not done here.
   - Check the docs that name the old folders (`docs/` files listed above), and update them.
-  - `Restaurants/Categories` and `Restaurants/Tables` were not in the move list and were left as they were.
+  - `Restaurants/Tables` was not in the move list and was left as it was. `Restaurants/Categories` was moved in the next entry.
 
 ## Menu page selects use the picker (2027-01-01)
 

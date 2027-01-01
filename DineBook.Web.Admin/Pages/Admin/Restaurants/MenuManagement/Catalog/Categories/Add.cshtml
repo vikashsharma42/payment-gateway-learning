@@ -1,24 +1,23 @@
-@page "/Admin/Restaurants/{id:long}/menu/categories/{locationId:long}/edit/{categoryId:long}"
-@model EditModel
+@page "/Admin/Restaurants/{id:long}/menu/categories/{locationId:long}/add"
+@model AddModel
 @{
     Layout = null;
 }
 
 <div class="modal-content">
         <div class="modal-header">
-        <h5 class="modal-title">Edit category</h5>
+        <h5 class="modal-title">Add category</h5>
         <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle" data-dismiss="modal" aria-label="Close">
             <i class="flaticon2-cancel-music icon-xs"></i>
         </button>
     </div>
-        <form id="CategoriesEditForm" class="form" method="post" asp-page="/Admin/Restaurants/Categories/Edit" asp-route-id="@Model.Input.RestaurantId" asp-route-locationId="@Model.Input.LocationId" asp-route-categoryId="@Model.Input.CategoryId"
+        <form id="CategoriesAddForm" class="form" method="post" asp-page="/Admin/Restaurants/MenuManagement/Catalog/Categories/Add" asp-route-id="@Model.Input.RestaurantId" asp-route-locationId="@Model.Input.LocationId"
           data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure"
           data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
-          data-success="Category saved." data-event="categories.edited">
+          data-success="Category added." data-event="categories.added">
             <div class="modal-body">
             <input type="hidden" asp-for="Input.RestaurantId" />
             <input type="hidden" asp-for="Input.LocationId" />
-            <input type="hidden" asp-for="Input.CategoryId" />
             <div class="form-group">
                 <label class="form-control-label" for="Input_Name">Category name</label>
                 <input id="Input_Name" asp-for="Input.Name" type="text" class="form-control" maxlength="50" />
@@ -33,6 +32,6 @@
     </div>
 
 <script nonce="@ViewContext.HttpContext.CspNonce()">
-    $(document).find('#CategoriesEditForm .selectpicker').selectpicker('refresh');
-    $.validator.unobtrusive.parse("#CategoriesEditForm");
+    $(document).find('#CategoriesAddForm .selectpicker').selectpicker('refresh');
+    $.validator.unobtrusive.parse("#CategoriesAddForm");
 </script>
