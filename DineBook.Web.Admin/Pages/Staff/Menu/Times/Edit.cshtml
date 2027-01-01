@@ -8,7 +8,7 @@
         <div class="modal-header">
         <h5 class="modal-title">Edit ordering time</h5>
         <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle" data-dismiss="modal" aria-label="Close">
-            <i class="flaticon2-cancel-music icon-xs"></i>
+            <i class="fas fa-times icon-xs"></i>
         </button>
     </div>
         <form id="TimesEditForm" class="form" method="post" asp-page="/Staff/Menu/Times/Edit" data-ajax="true"
@@ -25,7 +25,7 @@
                 <div class="input-group input-group-solid date" id="tp-Input_StartTime" data-target-input="nearest" data-time-wrap>
                     <input id="Input_StartTime" asp-for="Input.StartTime" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_StartTime" autocomplete="off" placeholder="HH:mm" />
                     <div class="input-group-append" data-target="#tp-Input_StartTime" data-toggle="datetimepicker">
-                        <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                        <span class="input-group-text"><i class="fas fa-clock"></i></span>
                     </div>
                 </div>
                 <span asp-validation-for="Input.StartTime" class="text-danger"></span>
@@ -35,7 +35,7 @@
                 <div class="input-group input-group-solid date" id="tp-Input_EndTime" data-target-input="nearest" data-time-wrap>
                     <input id="Input_EndTime" asp-for="Input.EndTime" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_EndTime" autocomplete="off" placeholder="HH:mm" />
                     <div class="input-group-append" data-target="#tp-Input_EndTime" data-toggle="datetimepicker">
-                        <span class="input-group-text"><i class="ki ki-clock"></i></span>
+                        <span class="input-group-text"><i class="fas fa-clock"></i></span>
                     </div>
                 </div>
                 <span asp-validation-for="Input.EndTime" class="text-danger"></span>

@@ -8,7 +8,7 @@
     <div class="modal-content">
         <div class="modal-header">
                 <h5 class="modal-title">Add a menu to @Model.LocationName</h5>
-                <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle close" data-dismiss="modal" aria-label="Close"><i class="flaticon2-cancel-music icon-xs"></i></button>
+                <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle close" data-dismiss="modal" aria-label="Close"><i class="fas fa-times icon-xs"></i></button>
         </div>
         <form id="AddMenu" class="form" method="post" asp-page="/Admin/Restaurants/MenuManagement/Configuration/Menus/Add" asp-route-id="@Model.RestaurantId" asp-route-locationId="@Model.LocationId"
               data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure"

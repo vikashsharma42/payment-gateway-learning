@@ -13,7 +13,7 @@
                     <input type="text" class="form-control" id="kt_subheader_search_input" placeholder="Search...">
                     <div class="input-group-append">
                         <span class="input-group-text">
-                            <i class="flaticon2-search-1 icon-sm"></i>
+                            <i class="fas fa-search icon-sm"></i>
                         </span>
                     </div>
                 </div>
@@ -137,10 +137,10 @@
                         orderable: false,
                         render: function (data, type, row) {
                             var html = '<div class="d-flex justify-content-end">';
-                            html += `<a class="btn btn-icon btn-light btn-sm btn-hover-success  mr-2" data-toggle="tooltip" data-theme="dark" title="Details" href="/Admin/Users/Details/${row.id}"><i class="flaticon2-file-1"></i></a>`;
+                            html += `<a class="btn btn-icon btn-light btn-sm btn-hover-success  mr-2" data-toggle="tooltip" data-theme="dark" title="Details" href="/Admin/Users/Details/${row.id}"><i class="fas fa-file-alt"></i></a>`;
                             html += `<a class="btn btn-icon btn-light btn-sm btn-hover-primary mr-2 showModal" data-toggle="tooltip" data-theme="dark" title="Edit" data-modal-url="/Admin/Users/Edit/${row.id}"><i class="fas fa-pen"></i></a>`;
                             if (row.isLockedOut) {
-                                html += `<a class="btn btn-icon btn-light btn-sm btn-hover-warning cusBtnAction mr-3 unlockAccount" data-toggle="tooltip" title="Unlock" data-theme="dark" data-id="${row.id}"><i class="flaticon2-lock"></i></a>`;
+                                html += `<a class="btn btn-icon btn-light btn-sm btn-hover-warning cusBtnAction mr-3 unlockAccount" data-toggle="tooltip" title="Unlock" data-theme="dark" data-id="${row.id}"><i class="fas fa-lock"></i></a>`;
                             }
                             return html + '</div>';
                         }

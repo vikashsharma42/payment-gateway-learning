@@ -28,7 +28,7 @@
 else
 {
     <form method="get" asp-page="/Admin/Restaurants/MenuManagement/Index" asp-route-id="@Model.Restaurant.Id" class="form-inline mb-5" role="search">
-        <label class="font-weight-bold mr-3" for="menu-location">Location</label>
+        <label class="font-weight-bold text-white mr-3 mb-0" for="menu-location">Location</label>
         <select id="menu-location" name="locationId" class="form-control form-control-solid selectpicker mr-2" data-live-search="true" asp-items="Model.LocationOptions"></select>
         <button type="submit" class="btn btn-light">Show</button>
     </form>
