@@ -17,7 +17,7 @@
             @Html.AntiForgeryToken()
             <div class="modal-body">
                 <div class="form-group">
-                    <label asp-for="Input.Name">Name <span class="text-danger">*</span></label>
+                    <label asp-for="Input.Name">Name</label>
                     <input asp-for="Input.Name" class="form-control" maxlength="100" />
                 </div>
                 <div class="form-group">
@@ -27,7 +27,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label asp-for="Input.Price">Price (₹) <span class="text-danger">*</span></label>
+                    <label asp-for="Input.Price">Price (₹)</label>
                     <input asp-for="Input.Price" class="form-control" type="number" step="0.01" min="0" />
                 </div>
                 <div class="form-group">

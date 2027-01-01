@@ -1,10 +1,10 @@
-// Red asterisk after the label of each required field.
+// Red asterisk after the label of each required field (data-val-required, data-val-requiredif or the required attribute).
 $(document).ready(function () {
 
     // Show red star after the label for required fields
     function showRequiredFields() {
         $(document).find("input,select,textarea").each(function () {
-            var req = $(this).attr('data-val-required') || $(this).attr('data-val-requiredif');
+            var req = $(this).attr('data-val-required') || $(this).attr('data-val-requiredif') || $(this).attr('required');
             if (typeof req !== 'undefined' && !$(this).hasClass('required-field-processed')) {
                 var label = $('label[for="' + $(this).attr('id') + '"]');
                 var text = label.text().trim();

@@ -36,6 +36,7 @@ Rules for the look and the behaviour of the operations pages (`Pages/Staff/`, th
 - Toggles are switches (`custom-control custom-switch`) that take effect at once; they post with script and refresh the row.
 - A status is shown as a pill (`label label-inline`) in the status column. The switch that changes it sits in the Actions column, before Edit and Remove, not in the status column.
 - Forms in popups: label above input, `form-text` for hints, and a `alert-danger` line for an error from the server.
+- Required fields: do not write an asterisk by hand. `wwwroot/scripts/app.js` adds it after the label of any input with `data-val-required`, `data-val-requiredif` or `required`.
 - Destructive actions ask first (`window.confirm`, as the Tables page does now).
 
 ## Saves use the sign-in location

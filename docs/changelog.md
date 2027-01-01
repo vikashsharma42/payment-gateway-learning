@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Required marker from app.js on the menu forms (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by `node --check` and by reading the Razor. **Tested:** No.
+- **Changed:** `DineBook.Web.Admin/wwwroot/scripts/app.js` adds the red `*` to any field with the `required` attribute, not only to fields with `data-val-required` or `data-val-requiredif`. Applies to every page that loads app.js.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Menu.cshtml` (Add dish labels) and `Pages/Admin/Restaurants/MenuDishes/Add.cshtml` (Name and Price labels): the hand-written `<span class="text-danger">*</span>` is removed, so the asterisk is not shown twice.
+- **Changed:** `docs/designing.md` states that required markers come from app.js.
+- **Open:**
+  - The Cashfree key labels in `Pages/Admin/Restaurants/Add.cshtml` still carry a hand-written asterisk. Those fields are required by the wizard script, not by an attribute, so they need a decision (add a `data-val-required` rule or keep the marker).
+  - Not compiled or viewed in a browser.
+
 ## Menu header shows the location name (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by grep only. **Tested:** No.
