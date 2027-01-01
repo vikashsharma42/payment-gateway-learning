@@ -68,7 +68,13 @@ namespace DineBook.Common.Extensions
 
         public static IQueryable<dynamic> SortBy(this IQueryable<dynamic> source, string propertyName, string sortDirection)
         {
-            return source.OrderBy(propertyName.ToCamelCase() + (sortDirection == "Descending" ? " descending" : ""));
+            // The table sends camelCase column names, but a projection may use PascalCase property names.
+            // Dynamic LINQ matches names exactly, so find the real property name, ignoring case.
+            var property = source.ElementType.GetProperties()
+                .FirstOrDefault(p => string.Equals(p.Name, propertyName, StringComparison.OrdinalIgnoreCase));
+
+            var name = property?.Name ?? propertyName.ToCamelCase();
+            return source.OrderBy(name + (sortDirection == "Descending" ? " descending" : ""));
         }
     }
 }

@@ -1,11 +1,9 @@
 @page "{id:long}"
 @model DetailsModel
 @{
-    // Read-only restaurant view on the Metronic admin layout. Changes are made on Edit.
     ViewData["Title"] = $"Admin · {Model.Restaurant.Name}";
 }
 
-<div class="container-fluid">
 <partial name="_RestaurantHeader" model="Model.Tabs" />
 
 <partial name="_RestaurantTabs" model="Model.Tabs" />
@@ -96,5 +94,4 @@
             </div>
         </div>
     </div>
-</div>
 </div>

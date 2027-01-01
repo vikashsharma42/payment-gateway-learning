@@ -137,7 +137,6 @@ else
             var root = $('#admin-tables-page');
             if (!root.length) { return; }
 
-            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
 
             // Show the add form again with its errors when the post came back invalid
@@ -149,7 +148,7 @@ else
                 ajax: {
                     url: root.data('table-url'),
                     type: 'POST',
-                    headers: { 'RequestVerificationToken': token() },
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                     data: function (d) { return $.extend({}, d, { locationId: root.data('location-id') }); },
                     dataSrc: 'data'
                 },

@@ -1,4 +1,5 @@
 using DineBook.Application.Services.Interface;
+using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Domain.Exceptions;
 using DineBook.Infrastructure.Database;
@@ -36,7 +37,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         // Set when the add popup has to be shown again with its errors
         public bool ShowCreateModal { get; private set; }
 
-        // Staff and managers only: an admin is not tied to one restaurant, so it is not created from here    
+        // Staff and managers only: an admin is not tied to one restaurant, so it is not created from here
         public SelectList RoleOptions { get; } = new SelectList(new List<SelectListItem> { new(nameof(UserRole.Staff), nameof(UserRole.Staff)), new(nameof(UserRole.Manager), nameof(UserRole.Manager)) }, "Value", "Text");
 
         public SelectList LocationOptions => new SelectList(Locations.Where(l => l.IsActive).Select(l => new SelectListItem(l.Name, l.Id.ToString(CultureInfo.InvariantCulture))), "Value", "Text");
@@ -77,7 +78,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             public long? LocationId { get; set; }
         }
 
-        public RestaurantHeader Restaurant { get; private set; }
+        public Restaurant Restaurant { get; private set; }
 
         // The tab strip reads the restaurant id and the active tab from here.
         public RestaurantTabsModel Tabs => new(Restaurant, "staff");
@@ -86,8 +87,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 
         // Every location of the restaurant, for the edit form. A closed location is listed, marked closed.
         public IReadOnlyList<LocationOption> Locations { get; private set; } = new List<LocationOption>();
-
-        public record RestaurantHeader(long Id, string Name);
 
         public record LocationOption(long Id, string Name, bool IsActive);
 
@@ -142,7 +141,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         {
             Restaurant = await _db.Restaurants.AsNoTracking()
                 .Where(r => r.Id == id)
-                .Select(r => new RestaurantHeader(r.Id, r.Name))
                 .FirstOrDefaultAsync(ct);
 
             if (Restaurant is null)

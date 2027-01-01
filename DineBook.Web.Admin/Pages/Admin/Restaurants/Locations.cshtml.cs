@@ -30,9 +30,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         public RestaurantTabsModel Tabs => new(Restaurant, "locations");
 
         [BindProperty]
-        public InputModal Input { get; set; } = new();
+        public InputModal Input { get; set; }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
         public class InputModal
         {
             [Required(ErrorMessage = "Location name is required.")]

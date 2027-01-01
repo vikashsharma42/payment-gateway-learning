@@ -38,14 +38,13 @@
             var root = $('#admin-customers-page');
             if (!root.length) { return; }
 
-            var token = function () { return $('input[name="__RequestVerificationToken"]').first().val(); };
             var esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
 
             var table = $('#customersTable').DataTable({
                 ajax: {
                     url: root.data('table-url'),
                     type: 'POST',
-                    headers: { 'RequestVerificationToken': token() }
+                    headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                 },
                 serverSide: true,
                 order: [[0, 'asc']],

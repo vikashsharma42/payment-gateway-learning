@@ -47,7 +47,9 @@
             <partial name="_Aside" />
             <div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
                 <partial name="_Header" />
-                @RenderBody()
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
                 <partial name="_Footer" />
             </div>
         </div>

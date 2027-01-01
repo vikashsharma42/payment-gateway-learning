@@ -2,6 +2,7 @@ using DineBook.Application.Services.Interface;
 using DineBook.Common.DataTables.Core;
 using DineBook.Common.DataTables.Implementation;
 using DineBook.Common.Extensions;
+using DineBook.Domain.Entities;
 using DineBook.Domain.Enums;
 using DineBook.Infrastructure.Database;
 using DineBook.Web.Admin.Infrastructure;
@@ -26,18 +27,15 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             _registration = registration;
         }
 
-        public RestaurantHeader Restaurant { get; private set; }
+        public Restaurant Restaurant { get; private set; }
 
         // The tab strip reads the restaurant id and the active tab from here.
         public RestaurantTabsModel Tabs => new(Restaurant, "customers");
-
-        public record RestaurantHeader(long Id, string Name);
 
         public async Task<IActionResult> OnGetAsync(long id, CancellationToken ct)
         {
             Restaurant = await _db.Restaurants.AsNoTracking()
                 .Where(r => r.Id == id)
-                .Select(r => new RestaurantHeader(r.Id, r.Name))
                 .FirstOrDefaultAsync(ct);
 
             if (Restaurant is null)
