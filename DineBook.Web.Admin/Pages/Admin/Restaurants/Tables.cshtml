@@ -67,7 +67,7 @@ else
         </div>
 
         <div class="modal fade" id="editTableModal" tabindex="-1" aria-labelledby="editTableTitle" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">
                     <form id="editTableForm">
                         <input type="hidden" name="locationId" value="@Model.Location.Id" />
@@ -100,7 +100,7 @@ else
         </div>
 
         <div class="modal fade" id="addTableModal" tabindex="-1" aria-labelledby="addTableTitle" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">
                     <form method="post" asp-page-handler="Add" asp-route-id="@Model.Restaurant.Id">
                         <div class="modal-header">

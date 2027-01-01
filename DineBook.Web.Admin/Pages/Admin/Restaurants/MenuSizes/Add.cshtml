@@ -4,7 +4,7 @@
     Layout = null;
 }
 
-<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+<div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
         <form id="AddSize" class="form" method="post" asp-page="/Admin/Restaurants/MenuSizes/Add" asp-route-id="@Model.RestaurantId" asp-route-locationId="@Model.LocationId"
               data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure"

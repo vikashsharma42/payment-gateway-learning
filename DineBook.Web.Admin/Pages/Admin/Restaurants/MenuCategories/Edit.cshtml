@@ -4,7 +4,7 @@
     Layout = null;
 }
 
-<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+<div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
         <form id="EditCategory" class="form" method="post" asp-page="/Admin/Restaurants/MenuCategories/Edit" asp-route-id="@Model.RestaurantId" asp-route-locationId="@Model.LocationId" asp-route-categoryId="@Model.CategoryId"
               data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure"

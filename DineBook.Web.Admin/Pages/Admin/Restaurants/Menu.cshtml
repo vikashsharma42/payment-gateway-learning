@@ -79,7 +79,7 @@ else
             </div>
 
             <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form method="post" asp-page-handler="AddCategory" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
@@ -103,7 +103,7 @@ else
             </div>
 
             <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form id="editCategoryForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "SaveCategory", new { id = Model.Restaurant.Id })">
                             <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
@@ -138,7 +138,7 @@ else
             </div>
 
             <div class="modal fade" id="addDishModal" tabindex="-1" aria-labelledby="addDishTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form method="post" asp-page-handler="AddItem" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
@@ -176,7 +176,7 @@ else
             </div>
 
             <div class="modal fade" id="editDishModal" tabindex="-1" aria-labelledby="editDishTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form id="editDishForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "UpdateItem", new { id = Model.Restaurant.Id })">
                             <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
@@ -219,7 +219,7 @@ else
             </div>
 
             <div class="modal fade" id="addMenuModal" tabindex="-1" aria-labelledby="addMenuTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form method="post" asp-page-handler="AddMenu" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
@@ -243,7 +243,7 @@ else
             </div>
 
             <div class="modal fade" id="editMenuModal" tabindex="-1" aria-labelledby="editMenuTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form id="editMenuForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditMenu", new { id = Model.Restaurant.Id })">
                             <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
@@ -274,7 +274,7 @@ else
             </div>
 
             <div class="modal fade" id="addVariantModal" tabindex="-1" aria-labelledby="addVariantTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form method="post" asp-page-handler="AddVariant" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
@@ -308,7 +308,7 @@ else
             </div>
 
             <div class="modal fade" id="editVariantModal" tabindex="-1" aria-labelledby="editVariantTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form id="editVariantForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditVariant", new { id = Model.Restaurant.Id })">
                             <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
@@ -347,7 +347,7 @@ else
             </div>
 
             <div class="modal fade" id="addGroupModal" tabindex="-1" aria-labelledby="addGroupTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form method="post" asp-page-handler="AddGroup" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
@@ -387,7 +387,7 @@ else
             </div>
 
             <div class="modal fade" id="editGroupModal" tabindex="-1" aria-labelledby="editGroupTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form id="editGroupForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditGroup", new { id = Model.Restaurant.Id })">
                             <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
@@ -428,7 +428,7 @@ else
             </div>
 
             <div class="modal fade" id="addOptionModal" tabindex="-1" aria-labelledby="addOptionTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form method="post" asp-page-handler="AddOption" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
@@ -462,7 +462,7 @@ else
             </div>
 
             <div class="modal fade" id="editOptionModal" tabindex="-1" aria-labelledby="editOptionTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form id="editOptionForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditOption", new { id = Model.Restaurant.Id })">
                             <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
@@ -497,7 +497,7 @@ else
             </div>
 
             <div class="modal fade" id="addWindowModal" tabindex="-1" aria-labelledby="addWindowTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form method="post" asp-page-handler="AddWindow" asp-route-id="@Model.Restaurant.Id" class="js-once">
                             <div class="modal-header">
@@ -537,7 +537,7 @@ else
             </div>
 
             <div class="modal fade" id="editWindowModal" tabindex="-1" aria-labelledby="editWindowTitle" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <form id="editWindowForm" class="js-edit-form" data-save-url="@Url.Page("/Admin/Restaurants/Menu", "EditWindow", new { id = Model.Restaurant.Id })">
                             <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />

@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin popups: default dialog width, modal-lg removed (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. Razor markup and class strings only. **Tested:** No, needs a check that each popup opens at the default width.
+- **Changed:** 43 popup files under `DineBook.Web.Admin/Pages`, the `modal-lg` class removed from the `modal-dialog` element (59 occurrences, including the fallback wrapper strings in the scripts of `Staff/Menu`, `Staff/Tables` and `Admin/Restaurants/Menu`). The dialog is now `modal-dialog modal-dialog-centered` with `role="document"`.
+- **Open:** the field classes, select classes and footer button classes of these popups are not changed. Not pushed.
+
 ## Admin theme: leftover blue and terracotta colours replaced (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. CSS only. **Tested:** No, needs a visual check of the sidebar and buttons.
