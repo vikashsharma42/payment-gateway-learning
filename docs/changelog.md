@@ -8,7 +8,7 @@
 - **Changed:** 79 hand-written `required` attributes on inputs, selects and textareas under `DineBook.Web.Admin/Pages` are replaced by `data-val="true" data-val-required="This field is required."`. The browser bubble no longer shows, and `app.js` still adds the red asterisk because it reads `data-val-required`.
 - **Changed:** `Pages/Admin/Restaurants/Menu.cshtml`: the Add category popup form is attached to jQuery Validate (`$.validator.unobtrusive.parse`), so its message shows inline.
 - **Open:**
-  - Pages with `data-val-required` fields that do not call `$.validator.unobtrusive.parse` show no inline message and do not stop an empty submit on the client. The server still rejects them. Listed in the note under this entry; the developer should decide whether to add parse to each.
+  - Pages with `data-val-required` fields that do not call `$.validator.unobtrusive.parse` show no inline message and do not stop an empty submit on the client. The server still rejects them. These are: `DineBook.Web.Admin/Pages/Admin/Restaurants/Tables.cshtml`, `DineBook.Web.Admin/Pages/Admin/Restaurants/Locations.cshtml`, `DineBook.Web.Admin/Pages/Admin/Restaurants/Staff.cshtml`, `DineBook.Web.Admin/Pages/Shared/Components/_LocationSettingsFields.cshtml`. The developer should decide whether to add parse to each.
   - Messages are generic ("This field is required."). Model-specific text (for example from `[Required(ErrorMessage = ...)]`) is not used on these popups.
   - Not compiled.
 
