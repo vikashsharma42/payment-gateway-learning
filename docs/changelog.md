@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Menu page selects use the picker (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by reading the code and by grep only. **Tested:** No.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Menu.cshtml`: every `<select>` has the Phoenix picker classes (`form-control form-control-solid selectpicker`) and `data-live-search="true"`. The page script calls `selectpicker()` on load and `refresh` on every `shown.bs.modal`, so pickers inside popups render too.
+- **Open:**
+  - Not compiled. The theme bundle already includes bootstrap-select; no new asset was added.
+  - Other admin pages with selects still need the same init. Not done here.
+
 ## Field-specific required messages (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked with `node --check` and by reading the code. **Tested:** No.

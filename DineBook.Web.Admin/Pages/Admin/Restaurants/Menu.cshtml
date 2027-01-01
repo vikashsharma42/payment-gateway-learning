@@ -29,7 +29,7 @@ else
 {
     <form method="get" asp-page="/Admin/Restaurants/Menu" asp-route-id="@Model.Restaurant.Id" class="form-inline mb-5" role="search">
         <label class="font-weight-bold mr-3" for="menu-location">Location</label>
-        <select id="menu-location" name="locationId" class="form-control mr-2" asp-items="Model.LocationOptions"></select>
+        <select id="menu-location" name="locationId" class="form-control form-control-solid selectpicker mr-2" data-live-search="true" asp-items="Model.LocationOptions"></select>
         <button type="submit" class="btn btn-light">Show</button>
     </form>
 
@@ -153,7 +153,7 @@ else
                                 </div>
                                 <div class="form-group">
                                     <label for="add-category">Category</label>
-                                    <select id="add-category" name="category" class="form-control" asp-items="Model.CategoryOptions">
+                                    <select id="add-category" name="category" class="form-control form-control-solid selectpicker" data-live-search="true" asp-items="Model.CategoryOptions">
                                         <option value="">No category (Other)</option>
                                     </select>
                                 </div>
@@ -285,7 +285,7 @@ else
                                 <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-variant-dish">Dish</label>
-                                    <select id="add-variant-dish" name="menuItemId" class="form-control" data-val="true" data-val-required="This field is required." asp-items="Model.DishOptions">
+                                    <select id="add-variant-dish" name="menuItemId" class="form-control form-control-solid selectpicker" data-live-search="true" data-val="true" data-val-required="This field is required." asp-items="Model.DishOptions">
                                         <option value="" disabled selected>Choose a dish</option>
                                     </select>
                                 </div>
@@ -358,7 +358,7 @@ else
                                 <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-group-dish">Dish</label>
-                                    <select id="add-group-dish" name="menuItemId" class="form-control" data-val="true" data-val-required="This field is required." asp-items="Model.DishOptions">
+                                    <select id="add-group-dish" name="menuItemId" class="form-control form-control-solid selectpicker" data-live-search="true" data-val="true" data-val-required="This field is required." asp-items="Model.DishOptions">
                                         <option value="" disabled selected>Choose a dish</option>
                                     </select>
                                 </div>
@@ -439,7 +439,7 @@ else
                                 <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-option-group">Choice</label>
-                                    <select id="add-option-group" name="groupId" class="form-control" data-val="true" data-val-required="This field is required." asp-items="Model.GroupOptions">
+                                    <select id="add-option-group" name="groupId" class="form-control form-control-solid selectpicker" data-live-search="true" data-val="true" data-val-required="This field is required." asp-items="Model.GroupOptions">
                                         <option value="" disabled selected>Choose a choice</option>
                                     </select>
                                 </div>
@@ -508,13 +508,13 @@ else
                                 <input type="hidden" name="locationId" value="@Model.CurrentLocation.Id" />
                                 <div class="form-group">
                                     <label for="add-window-dish">Dish</label>
-                                    <select id="add-window-dish" name="menuItemId" class="form-control" data-val="true" data-val-required="This field is required." asp-items="Model.DishOptions">
+                                    <select id="add-window-dish" name="menuItemId" class="form-control form-control-solid selectpicker" data-live-search="true" data-val="true" data-val-required="This field is required." asp-items="Model.DishOptions">
                                         <option value="" disabled selected>Choose a dish</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
                                     <label for="add-window-day">Day</label>
-                                    <select id="add-window-day" name="day" class="form-control" asp-items="Model.DayOptions"></select>
+                                    <select id="add-window-day" name="day" class="form-control form-control-solid selectpicker" data-live-search="true" asp-items="Model.DayOptions"></select>
                                 </div>
                                 <div class="row">
                                     <div class="form-group col-6">
@@ -559,7 +559,7 @@ else
                             <div class="modal-body">
                                 <div class="form-group">
                                     <label for="edit-window-day">Day</label>
-                                    <select id="edit-window-day" name="day" class="form-control" asp-items="Model.DayOptions"></select>
+                                    <select id="edit-window-day" name="day" class="form-control form-control-solid selectpicker" data-live-search="true" asp-items="Model.DayOptions"></select>
                                 </div>
                                 <div class="row">
                                     <div class="form-group col-6">
@@ -606,6 +606,8 @@ else
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         // jQuery, DataTables, Bootstrap modal, SweetAlert2 and toastr are loaded by _ApplicationLayout.
         $(function () {
+            $('.selectpicker').selectpicker();
+            $(document).on('shown.bs.modal', '.modal', function () { $(this).find('.selectpicker').selectpicker('refresh'); });
             $.validator.unobtrusive.parse($('#addCategoryModal form'));
             var root = $('#admin-menu-page');
             if (!root.length) { return; }
