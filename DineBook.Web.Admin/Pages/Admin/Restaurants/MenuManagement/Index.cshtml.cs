@@ -13,15 +13,15 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuManagement
 {
     // Menu of one restaurant, location by location. Admins can reach every location, so no location check beyond the restaurant.
-    public class MenuModel : AppPageModel
+    public class IndexModel : AppPageModel
     {
         private readonly IReservationService _reservations;
         private readonly IRestaurantAdminService _admin;
 
-        public MenuModel(IReservationService reservations, IRestaurantAdminService admin)
+        public IndexModel(IReservationService reservations, IRestaurantAdminService admin)
         {
             _reservations = reservations;
             _admin = admin;
@@ -380,7 +380,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         }
 
         private RedirectToPageResult RedirectToView(long id, long locationId, string view) =>
-            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view });
+            RedirectToPage("/Admin/Restaurants/MenuManagement/Index", new { id, locationId, view });
 
         // The service looks categories up by id, so confirm the category is on this location's menu first
         private async Task EnsureInLocationAsync(long restaurantId, long locationId, long categoryId, CancellationToken ct)
@@ -399,9 +399,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         }
 
         private RedirectToPageResult RedirectToCategories(long id, long locationId) =>
-            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view = "categories" });
+            RedirectToPage("/Admin/Restaurants/MenuManagement/Index", new { id, locationId, view = "categories" });
 
         private RedirectToPageResult RedirectToItems(long id, long locationId) =>
-            RedirectToPage("/Admin/Restaurants/Menu", new { id, locationId, view = "items" });
+            RedirectToPage("/Admin/Restaurants/MenuManagement/Index", new { id, locationId, view = "items" });
     }
 }

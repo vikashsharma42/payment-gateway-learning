@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Menu page moved to MenuManagement/Index, inline popups removed (2027-01-01)
+
+- **Built:** No. The .NET SDK is not on this machine, so the solution was not built. Checked by grep: no `Restaurants/Menu` admin page name or `MenuModel` remains in the admin project. **Tested:** No.
+- **Changed:** `Pages/Admin/Restaurants/Menu.cshtml` and `.cs` moved to `Pages/Admin/Restaurants/MenuManagement/Index.cshtml` and `.cs`. The class is now `IndexModel` in namespace `...Restaurants.MenuManagement`. The route is unchanged: `/Admin/Restaurants/{id}/menu`.
+- **Changed:** the Add buttons and the table Edit buttons open the folder popups (`data-popup-url`) from `Configuration/*` and `Catalog/Dishes`. The inline popups and their JS were removed. The table keeps the status switches, the availability switch and delete.
+- **Changed:** `_RestaurantTabs.cshtml` links to `/Admin/Restaurants/MenuManagement/Index`.
+- **Open:** the inline handlers in `IndexModel` (`OnPostAddCategoryAsync`, `OnPostAddItemAsync`, `OnPostEditVariantAsync`, and the others that only the removed popups used) are still in the code. Remove them after checking they are unused. Build the solution and fix any compile errors. Not done here.
+
 ## Catalog/Categories deleted (2027-01-01)
 
 - **Built:** No. The .NET SDK is not on this machine. Checked by grep: nothing else referenced `MenuManagement/Catalog/Categories`. **Tested:** No.
