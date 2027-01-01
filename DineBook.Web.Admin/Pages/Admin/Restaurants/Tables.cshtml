@@ -15,7 +15,7 @@
         @if (Model.Location is not null)
         {
             <div class="d-flex align-items-center">
-                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addTableModal">Add table</button>
+                <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-toggle="modal" data-target="#addTableModal"><i class="fas fa-plus mr-1"></i>Add table</button>
             </div>
         }
     </div>
@@ -92,7 +92,7 @@ else
                         </div>
                         <div class="modal-footer justify-content-end">
                             <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary font-weight-bolder">Save changes</button>
+                            <button type="submit" class="btn btn-primary font-weight-bolder"><i class="fas fa-save mr-1"></i>Save changes</button>
                         </div>
                     </form>
                 </div>
@@ -127,7 +127,7 @@ else
                         </div>
                         <div class="modal-footer justify-content-end">
                             <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary font-weight-bolder">Save table</button>
+                            <button type="submit" class="btn btn-primary font-weight-bolder"><i class="fas fa-save mr-1"></i>Save table</button>
                         </div>
                     </form>
                 </div>
@@ -171,7 +171,7 @@ else
                     } },
                     { data: 'id', orderable: false, className: 'text-right', render: function (data, type, row) {
                         return '<button type="button" class="btn btn-sm btn-outline-primary js-edit-table" data-id="' + esc(data)
-                            + '" data-label="' + esc(row.label) + '" data-capacity="' + esc(row.capacity) + '" data-private="' + (row.isPrivateDining ? 'true' : 'false') + '">Edit</button>';
+                            + '" data-label="' + esc(row.label) + '" data-capacity="' + esc(row.capacity) + '" data-private="' + (row.isPrivateDining ? 'true' : 'false') + '"><i class="fas fa-pen mr-1"></i>Edit</button>';
                     } }
                 ],
                 paging: false,

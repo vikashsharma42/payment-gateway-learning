@@ -109,7 +109,7 @@ else
                             <a class="btn @(Model.Filter == "inactive" ? "btn-primary" : "btn-light")" asp-page="/Admin/Restaurants/MenuManagement/Index" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-filter="inactive" asp-route-q="@Model.Search">Inactive (@Model.InactiveCategoryCount)</a>
                         </div>
                     </div>
-                    <a class="btn btn-primary btn-sm font-weight-bolder mb-2" data-popup-url="@addUrl">New category</a>
+                    <a class="btn btn-primary btn-sm font-weight-bolder mb-2" data-popup-url="@addUrl"><i class="fas fa-plus mr-1"></i>New category</a>
                 </div>
             </div>
         }
@@ -185,7 +185,7 @@ else
             // The Edit button opens the edit popup for this row (the URL has the row id in place of __ID__)
             var editButton = function (id) {
                 var url = String(root.data('edit-url')).replace('__ID__', encodeURIComponent(id));
-                return '<a class="btn btn-sm btn-outline-primary" data-popup-url="' + attr(url) + '">Edit</a>';
+                return '<a class="btn btn-sm btn-outline-primary" data-popup-url="' + attr(url) + '"><i class="fas fa-pen mr-1"></i>Edit</a>';
             };
 
             var editOnly = function (data) { return editButton(data); };
@@ -201,7 +201,7 @@ else
                             return switchCell(row.id, 'js-toggle-category', row.isActive, row.isActive ? 'Active' : 'Inactive', 'Active for ' + row.name);
                         } },
                         { title: 'Action', data: 'id', orderable: false, className: 'text-right', render: function (d, t, row) {
-                            return editButton(row.id) + ' <button type="button" class="btn btn-sm btn-outline-danger js-delete-category" data-id="' + attr(row.id) + '">Delete</button>';
+                            return editButton(row.id) + ' <button type="button" class="btn btn-sm btn-outline-danger js-delete-category" data-id="' + attr(row.id) + '"><i class="fas fa-trash mr-1"></i>Delete</button>';
                         } }
                     ]
                 },

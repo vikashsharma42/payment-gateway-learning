@@ -7,6 +7,7 @@
 - **Built:** No. **Tested:** No.
 - **Changed:** icons on all admin pages now use FontAwesome (`fas fa-*`), as Phoenix does. The Keenthemes and flaticon classes were replaced: the close X (`flaticon2-cancel-music` to `fas fa-times`), search, lock, file, delete, phone, email, eye, clock, calendar and back arrow. 80 icons in 61 files. FontAwesome is already in `plugins.bundle.css`, so nothing new loads.
 - **Changed:** the Location label on the Menu page is white so it reads on the green bar.
+- **Changed:** Add, Edit, Save, Delete and Remove buttons on the admin pages now have FontAwesome icons (plus, pen, save, trash). Staff pages are not changed.
 - **Open:** the request was "fix spacing" across the portal. Spacing was not changed beyond the Location label. Send the pages and the spacing problems you see, and I will fix them one page at a time.
 
 ## Popup dropdowns show (2027-01-01)
