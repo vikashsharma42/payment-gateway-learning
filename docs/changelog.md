@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin restaurant Add and Edit: no required attribute, errors by validator (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The page scripts were syntax-checked with `node --check`. **Tested:** No, needs a browser check that the wizard still stops on an empty field and that server errors show under their fields on Add and Edit.
+- **Changed:**
+  - `Pages/Admin/Restaurants/Add.cshtml` and `Edit.cshtml`: the plain `required` attribute is removed from the inputs, selects and textareas, as in the reference project. Field rules come from the data annotations, and server errors show in the existing `asp-validation-for` spans.
+  - The wizard step check in both pages (`stepIsValid`) now uses the unobtrusive validator (`validator.element`) for each control on the step, instead of `checkValidity()`. The cuisine checkbox group still uses its custom check.
+- **Open:**
+  - A server error on a field in another wizard step is set on that step's span, which is hidden until the user goes there. The page summary at the top shows the message, but the user may need to move to the step to see the field.
+  - Not pushed.
+
 ## Admin restaurant Add and Edit: restaurant name remote check (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. **Tested:** No, needs a check that a duplicate restaurant name shows the message on Add and on Edit, and that Edit does not flag the restaurant's own name.

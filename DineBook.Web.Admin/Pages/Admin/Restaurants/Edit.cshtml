@@ -70,12 +70,12 @@
                                         <div class="row">
                                             <div class="form-group col-md-8">
                                                 <label asp-for="Input.Name">Restaurant Name</label>
-                                                <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" required data-val-remote-additionalfields=" __RequestVerificationToken" />
+                                                <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" data-val-remote-additionalfields=" __RequestVerificationToken" />
                                                 <span asp-validation-for="Input.Name" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label asp-for="Input.TaxType">Tax Type</label>
-                                                <select asp-for="Input.TaxType" class="form-control" required>
+                                                <select asp-for="Input.TaxType" class="form-control">
                                                     <option value="">Select tax type</option>
                                                     <option value="GST">GST</option>
                                                     <option value="VAT">VAT</option>
@@ -93,24 +93,24 @@
                                         <div class="row">
                                             <div class="form-group col-md-4">
                                                 <label asp-for="Input.OwnerName">Owner Name</label>
-                                                <input asp-for="Input.OwnerName" class="form-control" maxlength="150" placeholder="e.g. Priya Sharma" required />
+                                                <input asp-for="Input.OwnerName" class="form-control" maxlength="150" placeholder="e.g. Priya Sharma" />
                                                 <span asp-validation-for="Input.OwnerName" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label asp-for="Input.Phone">Phone</label>
-                                                <input id="Input_Phone" asp-for="Input.Phone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" required />
+                                                <input id="Input_Phone" asp-for="Input.Phone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" />
                                                 <span asp-validation-for="Input.Phone" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label asp-for="Input.Email">Email</label>
-                                                <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" placeholder="owner@restaurant.com" required />
+                                                <input asp-for="Input.Email" type="email" class="form-control" maxlength="254" placeholder="owner@restaurant.com" />
                                                 <span asp-validation-for="Input.Email" class="text-danger small"></span>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
                                             <label asp-for="Input.Description">Description</label>
-                                            <textarea asp-for="Input.Description" class="form-control" rows="2" maxlength="500" placeholder="Tell guests about your restaurant..." required></textarea>
+                                            <textarea asp-for="Input.Description" class="form-control" rows="2" maxlength="500" placeholder="Tell guests about your restaurant..."></textarea>
                                             <span class="form-text text-muted"><span data-count-for="Input.Description">0</span> / 500 characters</span>
                                             <span asp-validation-for="Input.Description" class="text-danger small"></span>
                                         </div>
@@ -124,7 +124,7 @@
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.OpensAt"></label>
                                                 <div class="input-group input-group-solid date" id="tp-Input_OpensAt" data-target-input="nearest" data-time-wrap>
-                                                    <input id="Input_OpensAt" asp-for="Input.OpensAt" type="text" class="form-control datetimepicker-input" required data-target="#tp-Input_OpensAt" autocomplete="off" placeholder="HH:mm" />
+                                                    <input id="Input_OpensAt" asp-for="Input.OpensAt" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_OpensAt" autocomplete="off" placeholder="HH:mm" />
                                                     <div class="input-group-append" data-target="#tp-Input_OpensAt" data-toggle="datetimepicker">
                                                         <span class="input-group-text"><i class="ki ki-clock"></i></span>
                                                     </div>
@@ -134,7 +134,7 @@
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.ClosesAt"></label>
                                                 <div class="input-group input-group-solid date" id="tp-Input_ClosesAt" data-target-input="nearest" data-time-wrap>
-                                                    <input id="Input_ClosesAt" asp-for="Input.ClosesAt" type="text" class="form-control datetimepicker-input" required data-target="#tp-Input_ClosesAt" autocomplete="off" placeholder="HH:mm" />
+                                                    <input id="Input_ClosesAt" asp-for="Input.ClosesAt" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_ClosesAt" autocomplete="off" placeholder="HH:mm" />
                                                     <div class="input-group-append" data-target="#tp-Input_ClosesAt" data-toggle="datetimepicker">
                                                         <span class="input-group-text"><i class="ki ki-clock"></i></span>
                                                     </div>
@@ -143,13 +143,13 @@
                                             </div>
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.TaxPercent"></label>
-                                                <input asp-for="Input.TaxPercent" type="number" step="0.01" min="0" max="28" class="form-control" required />
+                                                <input asp-for="Input.TaxPercent" type="number" step="0.01" min="0" max="28" class="form-control" />
                                                 <span class="form-text text-muted">Added to each food order. The tax type is set by DineBook.</span>
                                                 <span asp-validation-for="Input.TaxPercent" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.SystemAccessFee"></label>
-                                                <input asp-for="Input.SystemAccessFee" type="number" step="0.01" min="0" max="500" class="form-control" required />
+                                                <input asp-for="Input.SystemAccessFee" type="number" step="0.01" min="0" max="500" class="form-control" />
                                                 <span class="form-text text-muted">Added once to each food order, after the tax.</span>
                                                 <span asp-validation-for="Input.SystemAccessFee" class="text-danger small"></span>
                                             </div>
@@ -166,37 +166,37 @@
 
                                         <div class="form-group">
                                             <label asp-for="Input.LocationName">Location name</label>
-                                            <input asp-for="Input.LocationName" class="form-control" placeholder="Main, Connaught Place, ..." required />
+                                            <input asp-for="Input.LocationName" class="form-control" placeholder="Main, Connaught Place, ..." />
                                             <span asp-validation-for="Input.LocationName" class="text-danger small"></span>
                                         </div>
 
                                         <div class="form-group">
                                             <label asp-for="Input.LocationPhone"></label>
-                                            <input id="Input_LocationPhone" asp-for="Input.LocationPhone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" required />
+                                            <input id="Input_LocationPhone" asp-for="Input.LocationPhone" type="tel" class="form-control" placeholder="Phone number" autocomplete="tel" />
                                             <span asp-validation-for="Input.LocationPhone" class="text-danger small"></span>
                                         </div>
 
                                         <div class="form-group">
                                             <label asp-for="Input.LocationEmail"></label>
-                                            <input asp-for="Input.LocationEmail" type="email" class="form-control" placeholder="main@restaurant.example.com" required />
+                                            <input asp-for="Input.LocationEmail" type="email" class="form-control" placeholder="main@restaurant.example.com" />
                                             <span asp-validation-for="Input.LocationEmail" class="text-danger small"></span>
                                         </div>
 
                                         <div class="form-group">
                                             <label asp-for="Input.Street"></label>
-                                            <input asp-for="Input.Street" class="form-control" required />
+                                            <input asp-for="Input.Street" class="form-control" />
                                             <span asp-validation-for="Input.Street" class="text-danger small"></span>
                                         </div>
 
                                         <div class="row">
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.State" for="Input_State"></label>
-                                                <select asp-for="Input.State" asp-items="Model.StateOptions" class="form-control" required data-address-state data-selected="@Model.Input.State"></select>
+                                                <select asp-for="Input.State" asp-items="Model.StateOptions" class="form-control" data-address-state data-selected="@Model.Input.State"></select>
                                                 <span asp-validation-for="Input.State" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.City" for="Input_City"></label>
-                                                <select asp-for="Input.City" asp-items="Model.CityOptions" class="form-control" required data-address-city data-selected="@Model.Input.City"></select>
+                                                <select asp-for="Input.City" asp-items="Model.CityOptions" class="form-control" data-address-city data-selected="@Model.Input.City"></select>
                                                 <span class="form-text text-muted" data-address-status aria-live="polite"></span>
                                                 <span asp-validation-for="Input.City" class="text-danger small"></span>
                                             </div>
@@ -205,12 +205,12 @@
                                         <div class="row">
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.Country"></label>
-                                                <input asp-for="Input.Country" class="form-control" required />
+                                                <input asp-for="Input.Country" class="form-control" />
                                                 <span asp-validation-for="Input.Country" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-sm-6">
                                                 <label asp-for="Input.ZipCode">Zip / postal code</label>
-                                                <input asp-for="Input.ZipCode" class="form-control" maxlength="20" required />
+                                                <input asp-for="Input.ZipCode" class="form-control" maxlength="20" />
                                                 <span asp-validation-for="Input.ZipCode" class="text-danger small"></span>
                                             </div>
                                         </div>
@@ -295,12 +295,17 @@
             function stepIsValid(step) {
                 if (!step) { return true; }
                 checkGroups(step);
+                // Field rules come from the data annotations (data-val-*) through the unobtrusive validator, as in the reference project.
+                var validator = $(form).data('validator') || $(form).validate();
                 var controls = Array.prototype.slice.call(step.querySelectorAll('input, select, textarea'));
                 for (var i = 0; i < controls.length; i++) {
-                    if (!controls[i].checkValidity()) {
-                        controls[i].reportValidity();
-                        return false;
+                    var control = controls[i];
+                    if (!control.name || control.disabled) { continue; }
+                    if (control.type === 'checkbox' && control.name === 'Input.Cuisines') {
+                        if (!control.checkValidity()) { control.reportValidity(); return false; }
+                        continue;
                     }
+                    if (!validator.element(control)) { return false; }
                 }
                 return true;
             }

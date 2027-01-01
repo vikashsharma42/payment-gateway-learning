@@ -202,3 +202,4 @@ Task 184: Admin popups use one layout: modal-lg dialog, header outside the form,
 Task 185: Menu name popups: InputModal with PageRemote and SkipValidation remote check (IsMenuNameAvailableAsync in the service); Staff Menu Dishes Add and Edit use InputModal and explicit types. Built: No (SDK not installed).
 \nTask 186: Admin popups bind through Input (InputModal) with asp-for fields and no hand-written ids; category name PageRemote; MenuSizes, MenuTimes Edit, Staff and Tables Edit converted. Built: No (SDK not installed).\n
 Task 187: Restaurant Add and Edit: PageRemote on the restaurant name (DTOs), IsRestaurantNameAvailableAsync in the service, SkipValidation remote handlers. Built: No (SDK not installed).
+Task 188: Restaurant Add and Edit: plain required removed from the form controls; wizard step check uses the unobtrusive validator; server errors show in the field spans. Built: No (SDK not installed).
