@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Popup dropdowns show (2027-01-01)
+
+- **Built:** No. **Tested:** No.
+- **Fixed:** the dropdowns in popups (for example Dish and Day on the time window popup) were blank. `popup.js` now sets up bootstrap-select on the popup's `.selectpicker` selects after the popup opens. The popup forms only called `refresh`, which does nothing before setup.
+- **Open:** open the popups that have dropdowns (time window, dish, size, choice, option) and confirm the lists show.
+
 ## Popups open again: admin layout loads popup.js (2027-01-01)
 
 - **Built:** No. The .NET SDK is not on this machine. **Tested:** No.

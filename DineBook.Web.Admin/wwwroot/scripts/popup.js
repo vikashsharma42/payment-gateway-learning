@@ -21,6 +21,10 @@
                 html = '<div class="modal-dialog modal-dialog-centered">' + html + '</div>';
             }
             host().html(html).modal('show');
+            // bootstrap-select must be set up on the popup's selects; calling it again on a set-up select is harmless
+            if ($.fn.selectpicker) {
+                host().find('.selectpicker').selectpicker();
+            }
             if ($.validator && $.validator.unobtrusive) {
                 $.validator.unobtrusive.parse(host().find('form'));
             }
