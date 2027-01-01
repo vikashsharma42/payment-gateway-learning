@@ -132,11 +132,11 @@ table.dataTable thead .sorting_desc:after {
 }
 
 .dataTables_wrapper .dataTable td.sorting_asc, .dataTables_wrapper .dataTable th.sorting_asc {
-    color: #CF3F1D !important;
+    color: #285C4D !important;
 }
 
 .dataTables_wrapper .dataTable td.sorting_desc, .dataTables_wrapper .dataTable th.sorting_desc {
-    color: #CF3F1D !important;
+    color: #285C4D !important;
 }
 
 .modal-fullscreen {
@@ -411,12 +411,12 @@ table.dataTable thead .sorting_desc:after {
 }
 
 .wizard.wizard-4 .wizard-nav .wizard-steps .wizard-step[data-wizard-state=current] .wizard-wrapper .wizard-label .wizard-title {
-    color: #CF3F1D !important;
+    color: #285C4D !important;
 }
 
 .wizard.wizard-4 .wizard-nav .wizard-steps .wizard-step[data-wizard-state=current] .wizard-wrapper .wizard-number {
     color: #ffffff;
-    background-color: #CF3F1D !important;
+    background-color: #285C4D !important;
 }
 
 /* custom styling */
@@ -430,7 +430,7 @@ div#kt_aside_menu_wrapper {
     border-left: 1px solid #A83014;
 }
 .custom-card-box {
-    background-color: #CF3F1D;
+    background-color: #285C4D;
 }
 .symbol.symbol-success .symbol-label {
     background-color: #015A82;
@@ -571,7 +571,7 @@ div#kt_aside_menu_wrapper {
 }
 
 .btn.btn-light-success {
-    color: #CF3F1D;
+    color: #285C4D;
     background-color: #03698B;
 }
 
@@ -592,17 +592,17 @@ a.text-white:focus, a.text-white:hover {
 }
 
 .cust-add-btn {
-    color: #CF3F1D;
-    background-color: #CF3F1D1A;
+    color: #285C4D;
+    background-color: #285C4D1A;
 }
 
 .cust-add-btn i{
-    color: #CF3F1D;
+    color: #285C4D;
 }
 
 .cust-add-btn:hover,
 .cust-add-btn:hover i {
-    background-color: #CF3F1D;
+    background-color: #285C4D;
     color: #fff;
 }
 table#ProjectTable td span.fa-arrow-right {

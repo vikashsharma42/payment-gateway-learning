@@ -2,6 +2,26 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin theme uses the Modern Sage and Emerald palette (2027-01-01)
+
+- **Built:** No, CSS and markup only. Verified by counting replacements and searching for leftover old colours. **Tested:** No, needs a visual check in the browser.
+- **Changed:**
+  - Palette, from the developer's recommendation: primary buttons and top bar `#285C4D`, button hover `#204A3E`, secondary accent and success `#3E806A`, sidebar, brand and mobile header `#202B27`, main background `#F5F7F3`, headings `#202B27`, borders `#E5EAE5`, active navigation tint `#D5E5DC`. Cards stay `#FFFFFF`.
+  - `wwwroot/theme/styles/style.bundle.css`, `theme/layout/aside/dark.css`, `theme/layout/brand/dark.css`, `theme/layout/header/base/light.css`, `theme/layout/header/menu/light.css`: colours mapped to the palette. The sidebar gradient in `aside/dark.css` is now the solid `#202B27`.
+  - `wwwroot/styles/app.css`, `wwwroot/styles/wizard-4.css`: terracotta accents to `#285C4D`.
+  - `Pages/Shared/_Aside.cshtml`: the brand div no longer uses `bg-success`, so the sidebar brand takes `#202B27`.
+  - `Pages/Shared/_ApplicationLayout.cshtml` and `_AccountLayout.cshtml`: the colour config's `primary` is `#285C4D`.
+  - `Pages/Admin/Dashboard.cshtml`, `Orders.cshtml`, `Payments.cshtml`, `Reports.cshtml`: chart fill and stroke are `#285C4D`.
+- **Open:**
+  - The Metronic success colour is now `#3E806A`, and `bg-success` is used on the login page and the scroll-to-top button, so both take the emerald.
+  - Not committed.
+
+## Remaining teal replaced in the theme bundle (2027-01-01)
+
+- **Built:** No, CSS only. Verified by counting the replacements. **Tested:** No, needs a visual check in the browser.
+- **Changed:** `DineBook.Web.Admin/wwwroot/theme/styles/style.bundle.css`: `#03759B` to `#a24a31` (19 places: `.bg-success`, which the sidebar brand, the scroll-to-top button and the login page use, and `.subheader-solid`, the welcome strip) and `#01678D` to `#8c3d28` (4 places, borders).
+- **Open:** `bg-success` is also used on the login page and the scroll-to-top button, so both change colour too. Not yet committed.
+
 ## Admin theme uses terracotta throughout (2027-01-01)
 
 - **Built:** No, CSS and one markup class only. Verified by counting the replacements. **Tested:** No, needs a visual check in the browser.

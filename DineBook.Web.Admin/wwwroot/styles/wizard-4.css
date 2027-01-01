@@ -100,11 +100,11 @@
 
 .wizard.wizard-4 .wizard-nav .wizard-steps .wizard-step[data-wizard-state=current] .wizard-wrapper .wizard-number {
     color: #ffffff;
-    background-color: #CF3F1D;
+    background-color: #285C4D;
 }
 
 .wizard.wizard-4 .wizard-nav .wizard-steps .wizard-step[data-wizard-state=current] .wizard-wrapper .wizard-label .wizard-title {
-    color: #CF3F1D;
+    color: #285C4D;
 }
 
 .wizard.wizard-4 .wizard-nav .wizard-steps[data-total-steps="2"] .wizard-step {
