@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Required asterisk and inline validation messages, as in the reference admin (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by `node --check` and grep only. **Tested:** No.
+- **Added:** `DineBook.Web.Admin/wwwroot/scripts/required-asterisk.js`. On load and on DOM change it adds a red `*` after the label of every input, select or textarea with `data-val-required` or `data-val-requiredif`. Loaded after `validate-options.js` in `_ApplicationLayout.cshtml` and `_AccountLayout.cshtml`.
+- **Changed:** `wwwroot/external/jquery.validate/jquery.validate.js` adds `novalidate` to attached forms again, so jQuery Validate shows its inline messages instead of the browser bubble. Reverts the change from 2027-01-01 (validation bubble).
+- **Changed:** `Pages/Login.cshtml` has `novalidate` on the login form again.
+- **Open:**
+  - Not yet compiled.
+  - The asterisk shows only on labels with text. Fields with an empty label get none.
+
 ## Remove reference-project name from code comments (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by grep only. **Tested:** No.
