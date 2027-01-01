@@ -2,6 +2,19 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Menu folders moved under MenuManagement (2027-01-01)
+
+- **Built:** No. The .NET SDK is not on this machine, so the solution was not built. Checked by a script: no old page names or namespaces remain, each moved `.cs` namespace matches its folder, and no empty old folder is left. **Tested:** No.
+- **Changed:** folders moved under `DineBook.Web.Admin/Pages/Admin/Restaurants/MenuManagement/`:
+  - `Dishes` to `Catalog/Dishes`
+  - `MenuMenus` to `Configuration/Menus`, `MenuCategories` to `Configuration/Categories`, `MenuDishes` to `Configuration/Dishes`, `MenuOptions` to `Configuration/Options`, `MenuChoices` to `Configuration/Choices`, `MenuSizes` to `Configuration/Sizes`, `MenuTimes` to `Configuration/Times`.
+- **Changed:** namespaces updated to match the new folders. `asp-page` links to the moved pages updated to the new page names.
+- **Kept URLs:** the configuration pages' relative `@page` templates are replaced with the full original route (for example `/Admin/Restaurants/MenuMenus/Add/{id:long}/{locationId:long}`). The catalog pages keep their absolute routes. No URL changes.
+- **Open:**
+  - Build the solution and fix any compile errors. Not done here.
+  - Check the docs that name the old folders (`docs/` files listed above), and update them.
+  - `Restaurants/Categories` and `Restaurants/Tables` were not in the move list and were left as they were.
+
 ## Menu page selects use the picker (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by reading the code and by grep only. **Tested:** No.
