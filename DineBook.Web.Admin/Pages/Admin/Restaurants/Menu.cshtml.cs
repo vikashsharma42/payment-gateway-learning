@@ -224,8 +224,16 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 
         public async Task<IActionResult> OnPostAddCategoryAsync(long id, long locationId, string name, CancellationToken ct)
         {
-            await _admin.AddMenuCategoryAsync(id, locationId, (name ?? string.Empty).Trim(), ct);
-            ToastSuccess("Category added.");
+            try
+            {
+                await _admin.AddMenuCategoryAsync(id, locationId, (name ?? string.Empty).Trim(), ct);
+                ToastSuccess("Category added.");
+            }
+            catch (DomainException ex)
+            {
+                // Business rule failure (for example a duplicate name): show the message on the page.
+                ToastError(ex.Message);
+            }
             return RedirectToCategories(id, locationId);
         }
 
