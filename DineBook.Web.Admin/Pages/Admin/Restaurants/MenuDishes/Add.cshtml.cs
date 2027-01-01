@@ -29,7 +29,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
         public string LocationName { get; private set; } = string.Empty;
 
         // Category names of the location's menu; the dish stores the name
-        public IReadOnlyList<SelectListItem> CategoryOptions { get; private set; } = [];
+        public SelectList CategoryOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         [BindProperty]
         public InputModal Input { get; set; } = new();
@@ -63,7 +63,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
             LocationName = location.Name;
 
             var categories = await _admin.GetMenuCategoriesAsync(id, locationId, ct);
-            CategoryOptions = categories.Select(c => new SelectListItem(c.Name, c.Name)).ToList();
+            CategoryOptions = new SelectList(categories.Select(c => new SelectListItem(c.Name, c.Name)).ToList(), "Value", "Text");
             return Page();
         }
 

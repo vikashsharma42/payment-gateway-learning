@@ -35,10 +35,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         public Location Location { get; private set; }
 
         // Every location of the restaurant for the location select. The location shown is selected.
-        public IEnumerable<SelectListItem> LocationOptions =>
-            Restaurant.Locations
+        public SelectList LocationOptions => new SelectList(Restaurant.Locations
                 .OrderBy(l => l.Id)
-                .Select(l => new SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(CultureInfo.InvariantCulture), Location?.Id == l.Id));
+                .Select(l => new SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(CultureInfo.InvariantCulture), Location?.Id == l.Id)), "Value", "Text");
 
         [BindProperty]
         public InputModal Input { get; set; } = new();

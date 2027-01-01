@@ -45,9 +45,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             RestaurantFeatures.Amenities, Input.Amenities);
 
         // The address lists are filled by the page script. The server keeps a value it already has.
-        public IEnumerable<SelectListItem> StateOptions => PostedOption(Input.State, "Select a state");
+        public SelectList StateOptions => new SelectList(PostedOption(Input.State, "Select a state"), "Value", "Text");
 
-        public IEnumerable<SelectListItem> CityOptions => PostedOption(Input.City, "Select a state first");
+        public SelectList CityOptions => new SelectList(PostedOption(Input.City, "Select a state first"), "Value", "Text");
 
         private static List<SelectListItem> PostedOption(string value, string placeholder)
         {

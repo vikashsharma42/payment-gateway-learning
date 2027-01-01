@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin pages: SelectList for dropdown options (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. Brace balance checked on each changed file; no `IReadOnlyList<SelectListItem>` or `IEnumerable<SelectListItem>` declarations left in `DineBook.Web.Admin/Pages`. **Tested:** No, needs a build and a check of each dropdown (staff role and location, menu category, dish, group, day, order and reservation status, performance metric, address state and city).
+- **Changed:** the dropdown option properties in about 20 page models under `DineBook.Web.Admin/Pages` are `SelectList` instead of `IReadOnlyList<SelectListItem>` or `IEnumerable<SelectListItem>`. Their values are wrapped as `new SelectList(items, "Value", "Text")`, and list literals became `List<SelectListItem>` initializers. Covers `Menu`, `Staff`, `Tables`, `Orders`, `Reservations`, `Performance`, and the add and edit pages under `Restaurants`.
+- **Open:**
+  - Not pushed.
+
 ## Admin add and edit page models: classic constructors (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. Brace balance checked on each changed file. **Tested:** No, needs a build.

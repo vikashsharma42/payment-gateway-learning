@@ -30,7 +30,7 @@ namespace DineBook.Web.Admin.Pages.Admin
         public ReservationStatus? Filter { get; private set; }
 
         // Status dropdown options. The empty value means all statuses.
-        public IEnumerable<SelectListItem> StatusOptions { get; private set; } = Array.Empty<SelectListItem>();
+        public SelectList StatusOptions { get; private set; } = new SelectList(Array.Empty<SelectListItem>(), "Value", "Text");
 
         // Summary counts for every booking on the platform (not only the filtered rows)
         public int TotalCount { get; private set; }
@@ -46,9 +46,9 @@ namespace DineBook.Web.Admin.Pages.Admin
             if (Enum.TryParse<ReservationStatus>(status, true, out var parsed))
                 Filter = parsed;
 
-            StatusOptions = new[] { new SelectListItem("All statuses", "", Filter is null) }
+            StatusOptions = new SelectList(new[] { new SelectListItem("All statuses", "", Filter is null) }
                 .Concat(Enum.GetValues<ReservationStatus>().Select(s => new SelectListItem(s.ToString(), s.ToString(), Filter == s)))
-                .ToList();
+                .ToList(), "Value", "Text");
 
             var counts = await _db.Reservations.AsNoTracking()
                 .GroupBy(r => r.Status)

@@ -30,10 +30,10 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
         public long RestaurantId { get; private set; }
 
         // Staff and managers only: an admin is not tied to one restaurant, so it is not created from here
-        public IReadOnlyList<SelectListItem> RoleOptions { get; } = [new(nameof(UserRole.Staff), nameof(UserRole.Staff)), new(nameof(UserRole.Manager), nameof(UserRole.Manager))];
+        public SelectList RoleOptions { get; } = new SelectList(new List<SelectListItem> { new(nameof(UserRole.Staff), nameof(UserRole.Staff)), new(nameof(UserRole.Manager), nameof(UserRole.Manager)) }, "Value", "Text");
 
         // The active locations of the restaurant
-        public IReadOnlyList<SelectListItem> LocationOptions { get; private set; } = [];
+        public SelectList LocationOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         [BindProperty]
         public InputModal Input { get; set; } = new();
@@ -116,9 +116,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
                 .Select(l => new { l.Id, l.Name })
                 .ToListAsync(ct);
 
-            LocationOptions = locations
+            LocationOptions = new SelectList(locations
                 .Select(l => new SelectListItem(l.Name, l.Id.ToString(CultureInfo.InvariantCulture)))
-                .ToList();
+                .ToList(), "Value", "Text");
 
             return true;
         }

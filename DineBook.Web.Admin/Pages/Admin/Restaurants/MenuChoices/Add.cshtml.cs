@@ -29,7 +29,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
 
         public string LocationName { get; private set; } = string.Empty;
 
-        public IReadOnlyList<SelectListItem> DishOptions { get; private set; } = [];
+        public SelectList DishOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         [BindProperty]
         public InputModal Input { get; set; } = new();
@@ -63,7 +63,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
             LocationName = location.Name;
 
             var items = await _admin.GetMenuAsync(id, locationId, ct);
-            DishOptions = items.Select(i => new SelectListItem(i.Name, i.Id.ToString(CultureInfo.InvariantCulture))).ToList();
+            DishOptions = new SelectList(items.Select(i => new SelectListItem(i.Name, i.Id.ToString(CultureInfo.InvariantCulture))).ToList(), "Value", "Text");
             return Page();
         }
 

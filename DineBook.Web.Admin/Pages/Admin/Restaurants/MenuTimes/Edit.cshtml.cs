@@ -30,7 +30,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
 
         public string DishName { get; private set; } = string.Empty;
 
-        public IReadOnlyList<SelectListItem> DayOptions { get; private set; } = [];
+        public SelectList DayOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         [BindProperty]
         public InputModal Input { get; set; } = new();
@@ -60,9 +60,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
                 return NotFound();
 
             DishName = window.MenuItem.Name;
-            DayOptions = Enum.GetValues<DayOfWeek>()
+            DayOptions = new SelectList(Enum.GetValues<DayOfWeek>()
                 .Select(d => new SelectListItem(d.ToString(), d.ToString()))
-                .ToList();
+                .ToList(), "Value", "Text");
             Input = new InputModal
             {
                 Day = window.Day,

@@ -29,7 +29,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
 
         public string LocationName { get; private set; } = string.Empty;
 
-        public IReadOnlyList<SelectListItem> GroupOptions { get; private set; } = [];
+        public SelectList GroupOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         [BindProperty]
         public InputModal Input { get; set; } = new();
@@ -59,9 +59,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
             LocationName = location.Name;
 
             var tables = await _admin.GetMenuTablesAsync(id, locationId, ct);
-            GroupOptions = tables.ModifierGroups
+            GroupOptions = new SelectList(tables.ModifierGroups
                 .Select(g => new SelectListItem(g.MenuItem.Name + " · " + g.Name, g.Id.ToString(CultureInfo.InvariantCulture)))
-                .ToList();
+                .ToList(), "Value", "Text");
             return Page();
         }
 

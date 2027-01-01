@@ -32,10 +32,10 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
 
         public long UserId { get; private set; }
 
-        public IReadOnlyList<SelectListItem> RoleOptions { get; private set; } = [];
+        public SelectList RoleOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         // Every location of the restaurant. A closed location is listed, marked closed.
-        public IReadOnlyList<SelectListItem> LocationOptions { get; private set; } = [];
+        public SelectList LocationOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         [BindProperty]
         public InputModal Input { get; set; } = new();
@@ -94,17 +94,14 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
                 .Select(l => new { l.Id, l.Name, IsActive = l.Status == Status.Active })
                 .ToListAsync(ct);
 
-            LocationOptions = locations
+            LocationOptions = new SelectList(locations
                 .Select(l => new SelectListItem(
                     l.Name + (l.IsActive ? string.Empty : " (closed)"),
                     l.Id.ToString(CultureInfo.InvariantCulture)))
-                .ToList();
+                .ToList(), "Value", "Text");
 
-            RoleOptions =
-            [
-                new SelectListItem(nameof(UserRole.Staff), nameof(UserRole.Staff)),
-                new SelectListItem(nameof(UserRole.Manager), nameof(UserRole.Manager))
-            ];
+            RoleOptions = new SelectList(new List<SelectListItem> { new SelectListItem(nameof(UserRole.Staff), nameof(UserRole.Staff)),
+                new SelectListItem(nameof(UserRole.Manager), nameof(UserRole.Manager)) }, "Value", "Text");
 
             return Page();
         }

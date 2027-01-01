@@ -57,7 +57,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Performance
         public (string Css, string Label) TtfbRating => Rated("TTFB", Overview.Pages.Ttfb);
 
         // Metric choices for the ranking dropdown (value, text)
-        public IReadOnlyList<SelectListItem> MetricOptions { get; } = new List<SelectListItem>
+        public SelectList MetricOptions { get; } = new SelectList(new List<SelectListItem>
         {
             new("LCP (ms)", "LCP"),
             new("INP (ms)", "INP"),
@@ -65,7 +65,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Performance
             new("FCP (ms)", "FCP"),
             new("TTFB (ms)", "TTFB"),
             new("Page load (ms)", "NAV")
-        };
+        }, "Value", "Text");
 
         // The overview cards load with the page. Every list loads by AJAX from ListData, with the same filters.
         public async Task OnGetAsync(CancellationToken ct)

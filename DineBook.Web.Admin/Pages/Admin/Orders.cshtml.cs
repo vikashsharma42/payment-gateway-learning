@@ -33,7 +33,7 @@ namespace DineBook.Web.Admin.Pages.Admin
         public OrderStatus? Filter { get; private set; }
 
         // Status dropdown options. The empty value means all statuses.
-        public IEnumerable<SelectListItem> StatusOptions { get; private set; } = Array.Empty<SelectListItem>();
+        public SelectList StatusOptions { get; private set; } = new SelectList(Array.Empty<SelectListItem>(), "Value", "Text");
 
         // Summary counts for every order on the platform (not only the filtered rows)
         public int TotalCount { get; private set; }
@@ -66,9 +66,9 @@ namespace DineBook.Web.Admin.Pages.Admin
             if (Enum.TryParse<OrderStatus>(status, true, out var parsed))
                 Filter = parsed;
 
-            StatusOptions = new[] { new SelectListItem("All statuses", "", Filter is null) }
+            StatusOptions = new SelectList(new[] { new SelectListItem("All statuses", "", Filter is null) }
                 .Concat(Enum.GetValues<OrderStatus>().Select(s => new SelectListItem(s.ToString(), s.ToString(), Filter == s)))
-                .ToList();
+                .ToList(), "Value", "Text");
 
             // Status tiles count every order on the platform, not just the filtered rows
             var counts = await _db.Orders.AsNoTracking()

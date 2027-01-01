@@ -28,7 +28,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Dishes
         [BindProperty]
         public InputModel Input { get; set; } = new InputModel();
 
-        public IEnumerable<SelectListItem> CategoryOptions { get; private set; } = new List<SelectListItem>();
+        public SelectList CategoryOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
         public class InputModel
         {
@@ -60,11 +60,11 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Dishes
 
             Input.RestaurantId = id;
             Input.LocationId = locationId;
-            CategoryOptions = await _applicationDbContext.MenuCategories.AsNoTracking()
+            CategoryOptions = new SelectList(await _applicationDbContext.MenuCategories.AsNoTracking()
                 .Where(c => c.LocationId == locationId && c.Status == DineBook.Domain.Enums.Status.Active)
                 .OrderBy(c => c.Name)
                 .Select(c => new SelectListItem(c.Name, c.Id.ToString(CultureInfo.InvariantCulture)))
-                .ToListAsync(ct);
+                .ToListAsync(ct), "Value", "Text");
             return Page();
         }
 

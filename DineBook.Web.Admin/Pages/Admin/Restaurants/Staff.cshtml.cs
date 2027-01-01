@@ -37,14 +37,12 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         public bool ShowCreateModal { get; private set; }
 
         // Staff and managers only: an admin is not tied to one restaurant, so it is not created from here    
-        public IEnumerable<SelectListItem> RoleOptions { get; } = [new(nameof(UserRole.Staff), nameof(UserRole.Staff)), new(nameof(UserRole.Manager), nameof(UserRole.Manager))];
+        public SelectList RoleOptions { get; } = new SelectList(new List<SelectListItem> { new(nameof(UserRole.Staff), nameof(UserRole.Staff)), new(nameof(UserRole.Manager), nameof(UserRole.Manager)) }, "Value", "Text");
 
-        public IEnumerable<SelectListItem> LocationOptions =>
-            Locations.Where(l => l.IsActive).Select(l => new SelectListItem(l.Name, l.Id.ToString(CultureInfo.InvariantCulture)));
+        public SelectList LocationOptions => new SelectList(Locations.Where(l => l.IsActive).Select(l => new SelectListItem(l.Name, l.Id.ToString(CultureInfo.InvariantCulture))), "Value", "Text");
 
         // Every location for the edit form. A closed location is listed and marked closed.
-        public IEnumerable<SelectListItem> EditLocationOptions =>
-            Locations.Select(l => new SelectListItem(l.Name + (l.IsActive ? "" : " (closed)"), l.Id.ToString(CultureInfo.InvariantCulture)));
+        public SelectList EditLocationOptions => new SelectList(Locations.Select(l => new SelectListItem(l.Name + (l.IsActive ? "" : " (closed)"), l.Id.ToString(CultureInfo.InvariantCulture))), "Value", "Text");
 
         public class NewStaffInput
         {

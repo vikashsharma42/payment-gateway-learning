@@ -68,27 +68,27 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         public int InactiveCategoryCount => Categories.Count(c => c.Status == Status.Inactive);
 
         // Options of the location dropdown, with the current location selected
-        public IReadOnlyList<SelectListItem> LocationOptions => Restaurant.Locations
+        public SelectList LocationOptions => new SelectList(Restaurant.Locations
             .OrderBy(l => l.Id)
             .Select(l => new SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(CultureInfo.InvariantCulture), CurrentLocation?.Id == l.Id))
-            .ToList();
+            .ToList(), "Value", "Text");
 
         // Category names of the location's menu; the dish stores the name
-        public IReadOnlyList<SelectListItem> CategoryOptions => Categories
+        public SelectList CategoryOptions => new SelectList(Categories
             .Select(c => new SelectListItem(c.Name, c.Name))
-            .ToList();
+            .ToList(), "Value", "Text");
 
-        public IReadOnlyList<SelectListItem> DishOptions => Items
+        public SelectList DishOptions => new SelectList(Items
             .Select(d => new SelectListItem(d.Name, d.Id.ToString(CultureInfo.InvariantCulture)))
-            .ToList();
+            .ToList(), "Value", "Text");
 
-        public IReadOnlyList<SelectListItem> GroupOptions => Tables.ModifierGroups
+        public SelectList GroupOptions => new SelectList(Tables.ModifierGroups
             .Select(g => new SelectListItem(g.MenuItem.Name + " · " + g.Name, g.Id.ToString(CultureInfo.InvariantCulture)))
-            .ToList();
+            .ToList(), "Value", "Text");
 
-        public IReadOnlyList<SelectListItem> DayOptions => Enum.GetValues<DayOfWeek>()
+        public SelectList DayOptions => new SelectList(Enum.GetValues<DayOfWeek>()
             .Select(d => new SelectListItem(d.ToString(), ((int)d).ToString(CultureInfo.InvariantCulture)))
-            .ToList();
+            .ToList(), "Value", "Text");
 
         // Text shown when the list of the current tab is empty
         public string EmptyText => View switch
