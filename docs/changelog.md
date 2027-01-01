@@ -2,6 +2,17 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin menu and dish popups: InputModal with PageRemote (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The attribute usings match the reference project (`Microsoft.AspNetCore.Mvc`, `System.ComponentModel.DataAnnotations`). **Tested:** No, needs a check that the menu name popup shows the duplicate message and that the Dishes popups still save.
+- **Changed:**
+  - `DineBook.Application/Services/Interface/IRestaurantAdminService.cs` and `RestaurantAdminService.cs`: new `IsMenuNameAvailableAsync(restaurantId, locationId, name, exceptMenuId)`, which checks the same rule as `RenameMenuAsync` (case-insensitive, per location), with the menu being edited excluded.
+  - `Pages/Admin/Restaurants/MenuMenus/Add` and `Edit`: a `[BindProperty] InputModal Input` with `Name` marked `[Required]`, `[StringLength(50)]` and `[PageRemote(PageHandler = "IsMenuNameAvailable")]`. New `[SkipValidation]` handlers `OnPostIsMenuNameAvailableAsync` return `JsonResult`. The views bind `asp-for="Input.Name"`.
+  - `Pages/Staff/Menu/Dishes/Add` and `Edit`: the class is `InputModal` and the locals use explicit types. These pages have no uniqueness rule in the services, so they have no `PageRemote` yet.
+- **Open:**
+  - The other add and edit popups still need the same treatment. The service rules exist for restaurant name (`RestaurantAdminService` line ~83 and ~345), category name per location (~685) and menu name. Dish, table, staff and option names have no uniqueness rule in the services, so no `PageRemote` is added for them.
+  - Not pushed.
+
 ## Admin popups: one layout for every popup (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The inline scripts were syntax-checked with `node --check` (38 of 38 passed) and the div balance of each popup was checked. **Tested:** No, needs a browser check that each popup opens at the new width and that Save and Cancel sit in the footer.

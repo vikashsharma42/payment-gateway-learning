@@ -25,12 +25,12 @@ namespace DineBook.Web.Admin.Pages.Staff.Menu.Dishes
         }
 
         [BindProperty]
-        public InputModel Input { get; set; } = new();
+        public InputModal Input { get; set; } = new();
 
         // Active categories of the location, for the Category dropdown
         public SelectList CategoryOptions { get; private set; } = new SelectList(new List<SelectListItem>(), "Value", "Text");
 
-        public class InputModel
+        public class InputModal
         {
             [Required(ErrorMessage = "Choose a category.")]
             public long CategoryId { get; set; }
@@ -61,9 +61,9 @@ namespace DineBook.Web.Admin.Pages.Staff.Menu.Dishes
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
-            var name = (Input.Name ?? string.Empty).Trim();
-            var description = (Input.Description ?? string.Empty).Trim();
+            StaffWorkspace workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            string name = (Input.Name ?? string.Empty).Trim();
+            string description = (Input.Description ?? string.Empty).Trim();
             await _admin.AddMenuItemToCategoryAsync(workspace.Restaurant.Id, workspace.Current.Id, Input.CategoryId, name, description, Input.Price, ct);
             return Ok();
         }

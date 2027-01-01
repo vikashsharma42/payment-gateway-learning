@@ -583,6 +583,16 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        public async Task<bool> IsMenuNameAvailableAsync(long restaurantId, long locationId, string name, long? exceptMenuId, CancellationToken ct = default)
+        {
+            var location = await _db.Locations.Include(l => l.Menus)
+                .FirstOrDefaultAsync(l => l.Id == locationId && l.RestaurantId == restaurantId, ct)
+                ?? throw new DomainException("Location not found.");
+
+            var newName = (name ?? string.Empty).Trim();
+            return !location.Menus.Any(m => m.Id != exceptMenuId && string.Equals(m.Name, newName, StringComparison.OrdinalIgnoreCase));
+        }
+
         public async Task AddVariantAsync(long restaurantId, long locationId, long menuItemId, string name, decimal price, CancellationToken ct = default)
         {
             var item = await _db.MenuItems.Include(m => m.Variants)

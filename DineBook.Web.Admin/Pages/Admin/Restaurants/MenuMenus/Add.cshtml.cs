@@ -1,8 +1,7 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
-using DineBook.Domain.Exceptions;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,6 +20,17 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuMenus
 
         public string LocationName { get; private set; } = string.Empty;
 
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
+
+        public class InputModal
+        {
+            [Required(ErrorMessage = "Enter a menu name.")]
+            [StringLength(50, ErrorMessage = "The name can be at most 50 characters.")]
+            [PageRemote(PageHandler = "IsMenuNameAvailable", HttpMethod = "POST", ErrorMessage = "This location already has a menu with that name.")]
+            public string Name { get; set; } = string.Empty;
+        }
+
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
             RestaurantId = id;
@@ -36,10 +46,18 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuMenus
         }
 
         // A rule that fails throws DomainException, which the filter sends back.
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, string name, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, CancellationToken ct)
         {
-            await _admin.AddMenuAsync(id, locationId, (name ?? string.Empty).Trim(), ct);
+            await _admin.AddMenuAsync(id, locationId, (Input.Name ?? string.Empty).Trim(), ct);
             return Ok();
+        }
+
+        // Remote check for the Name field (PageRemote). Returns true when the name is free.
+        [SkipValidation]
+        public async Task<JsonResult> OnPostIsMenuNameAvailableAsync(long id, long locationId, CancellationToken ct)
+        {
+            bool available = await _admin.IsMenuNameAvailableAsync(id, locationId, (Input.Name ?? string.Empty).Trim(), null, ct);
+            return new JsonResult(available);
         }
     }
 }
