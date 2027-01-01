@@ -158,6 +158,16 @@
   - Check in the browser that a time window is added and the Menu list reloads.
   - The service must reject a location that does not belong to the restaurant. Not checked here.
 
+## Admin login password eye icon (2027-01-01)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/Pages/Login.cshtml`: the Show button is replaced by an eye icon (`la la-eye`, which switches to `la-eye-slash`) inside the password field, on the right. The icon button has `aria-label` and `aria-pressed`.
+  - `DineBook.Web.Admin/wwwroot/styles/app.css`: `.login-password-wrap`, `.login-password-input` and `.login-password-toggle` replace the earlier row rules.
+- **Open:**
+  - The reference login page has no eye icon. Its theme does include the Line Awesome eye icons, so they were used here.
+  - Check the icon's position and colour in the browser.
+
 ## Admin login password row layout (2027-01-01)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No.

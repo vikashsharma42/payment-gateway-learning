@@ -37,13 +37,13 @@
 
                         <div class="form-group">
                             <label class="text-white font-weight-bold" asp-for="Input.Password"></label>
-                            <div class="input-group login-password-group">
-                                <input asp-for="Input.Password" class="form-control form-control-solid h-auto py-5 px-6"
+                            <div class="login-password-wrap">
+                                <input asp-for="Input.Password" class="form-control form-control-solid h-auto py-5 px-6 login-password-input"
                                        type="password" placeholder="Enter password" autocomplete="current-password" />
-                                <div class="input-group-append">
-                                    <button type="button" id="togglePassword" class="btn btn-light font-weight-bold px-5"
-                                            aria-label="Show password" aria-pressed="false">Show</button>
-                                </div>
+                                <button type="button" id="togglePassword" class="login-password-toggle"
+                                        aria-label="Show password" aria-pressed="false">
+                                    <i class="la la-eye" aria-hidden="true"></i>
+                                </button>
                             </div>
                             <span asp-validation-for="Input.Password" class="text-white small"></span>
                             <span id="capsLockHint" class="text-white small d-none">Caps Lock is on.</span>
@@ -98,8 +98,8 @@
             var input = $("#Input_Password");
             var showing = input.attr("type") === "text";
             input.attr("type", showing ? "password" : "text");
-            $(this).text(showing ? "Show" : "Hide")
-                .attr({ "aria-label": showing ? "Show password" : "Hide password", "aria-pressed": showing ? "false" : "true" });
+            $(this).attr({ "aria-label": showing ? "Show password" : "Hide password", "aria-pressed": showing ? "false" : "true" });
+            $(this).find("i").toggleClass("la-eye", showing).toggleClass("la-eye-slash", !showing);
         });
 
         // Warn while Caps Lock is on, so a wrong password is not a mystery

@@ -626,17 +626,28 @@ table#ProjectTable td span.fa-arrow-right {
     margin-top: 0 !important;
 }
 
-/* Login: the password field and the Show button share one row, and the button matches the input height */
-.login-password-group {
-    flex-wrap: nowrap;
-    align-items: stretch;
+/* Login: the eye icon sits inside the password field, on the right */
+.login-password-wrap {
+    position: relative;
 }
-.login-password-group > .form-control {
-    width: auto;
-    flex: 1 1 auto;
-    min-width: 0;
+.login-password-wrap > .login-password-input {
+    padding-right: 3.5rem;
 }
-.login-password-group > .input-group-append > .btn {
-    display: flex;
-    align-items: center;
+.login-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 0;
+    padding: 0.25rem;
+    line-height: 1;
+    color: #6c7a75;
+    font-size: 1.35rem;
+    cursor: pointer;
+}
+.login-password-toggle:hover,
+.login-password-toggle:focus {
+    color: #1b4d3e;
+    outline: none;
 }
