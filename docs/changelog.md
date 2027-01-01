@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin popups: one layout for every popup (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The inline scripts were syntax-checked with `node --check` (38 of 38 passed) and the div balance of each popup was checked. **Tested:** No, needs a browser check that each popup opens at the new width and that Save and Cancel sit in the footer.
+- **Changed:** 38 popup files under `DineBook.Web.Admin/Pages` (the `data-ajax` forms in `Admin/Restaurants/*`, `Staff/Menu/*` and `Staff/Tables/*`) now follow one layout: `modal-dialog modal-dialog-centered modal-lg`, then `modal-content`, then the `modal-header` (an `h5.modal-title` with the close button) outside the form, then the form with the antiforgery token, a `card-body` with the fields, and a `modal-footer justify-content-start` holding the buttons. The submit button is `btn btn-success font-weight-bolder mr-2` and the other buttons are `btn btn-secondary font-weight-bolder`. Ids, `data-ajax` attributes, field names and scripts are unchanged.
+- **Open:**
+  - `modal-lg` is back on the dialog, as in the sample. This reverses the "modal-lg removed" entry above; the fallback wrapper strings in the `Staff/Menu`, `Staff/Tables` and `Admin/Restaurants/Menu` index scripts still use the old class and may need the same change.
+  - Any footer button that is not a submit or cancel now uses the cancel style.
+  - Not pushed.
+
 ## Admin popups: select pickers initialised, required removed (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The inline scripts were syntax-checked with `node --check` (38 of 38 passed). **Tested:** No, needs a check in the browser that each popup's selects open as pickers and that validation messages still show.

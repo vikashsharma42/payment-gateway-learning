@@ -4,18 +4,18 @@
     Layout = null;
 }
 
-<div class="modal-dialog modal-dialog-centered" role="document">
+<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
     <div class="modal-content">
+        <div class="modal-header">
+                <h5 class="modal-title">Add a dish to @Model.LocationName</h5>
+                <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle close" data-dismiss="modal" aria-label="Close"><i class="flaticon2-cancel-music icon-xs"></i></button>
+        </div>
         <form id="AddDish" class="form" method="post" asp-page="/Admin/Restaurants/MenuDishes/Add" asp-route-id="@Model.RestaurantId" asp-route-locationId="@Model.LocationId"
               data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure"
               data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST"
               data-success="Dish added." data-event="dish.added">
             @Html.AntiForgeryToken()
-            <div class="modal-header">
-                <h2 class="modal-title h5">Add a dish to @Model.LocationName</h2>
-                <button type="button" class="btn btn-xs btn-icon btn-light-dark btn-circle close" data-dismiss="modal" aria-label="Close"><i class="flaticon2-cancel-music icon-xs"></i></button>
-            </div>
-            <div class="modal-body">
+            <div class="card-body">
                 <div class="form-group">
                     <label for="add-dish-name">Name <span class="text-danger">*</span></label>
                     <input id="add-dish-name" name="name" class="form-control" maxlength="100" />
@@ -36,8 +36,8 @@
                 </div>
             </div>
             <div class="modal-footer justify-content-start">
-                <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary font-weight-bolder">Add dish</button>
+                <button type="button" class="btn btn-secondary font-weight-bolder" data-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success font-weight-bolder mr-2">Add dish</button>
             </div>
         </form>
     </div>
