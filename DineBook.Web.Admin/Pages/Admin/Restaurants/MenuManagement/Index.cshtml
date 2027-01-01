@@ -33,41 +33,40 @@ else
         <button type="submit" class="btn btn-light">Show</button>
     </form>
 
+    // URLs and labels of the popups for the current tab
+    var restaurantId = Model.Restaurant.Id;
+    var locationId = Model.CurrentLocation.Id;
+    var addLabel = Model.View switch
     {
-        var restaurantId = Model.Restaurant.Id;
-        var locationId = Model.CurrentLocation.Id;
-        var addLabel = Model.View switch
-        {
-            "categories" => "New category",
-            "items" => "Add dish",
-            "menus" => "Add menu",
-            "variants" => "Add size",
-            "modifier-groups" => "Add choice",
-            "modifier-options" => "Add option",
-            _ => "Add time window"
-        };
-        var addUrl = Model.View switch
-        {
-            "categories" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Categories/Add", new { id = restaurantId, locationId }),
-            "items" => Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Dishes/Add", new { id = restaurantId, locationId }),
-            "menus" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Menus/Add", new { id = restaurantId, locationId }),
-            "variants" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Sizes/Add", new { id = restaurantId, locationId }),
-            "modifier-groups" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Choices/Add", new { id = restaurantId, locationId }),
-            "modifier-options" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Options/Add", new { id = restaurantId, locationId }),
-            _ => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Times/Add", new { id = restaurantId, locationId })
-        };
-        // The table script replaces "__ID__" with the row id
-        var editUrl = Model.View switch
-        {
-            "categories" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Categories/Edit", new { id = restaurantId, locationId, categoryId = "__ID__" }),
-            "items" => Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Dishes/Edit", new { id = restaurantId, locationId, menuItemId = "__ID__" }),
-            "menus" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Menus/Edit", new { id = restaurantId, locationId, menuId = "__ID__" }),
-            "variants" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Sizes/Edit", new { id = restaurantId, locationId, variantId = "__ID__" }),
-            "modifier-groups" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Choices/Edit", new { id = restaurantId, locationId, groupId = "__ID__" }),
-            "modifier-options" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Options/Edit", new { id = restaurantId, locationId, optionId = "__ID__" }),
-            _ => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Times/Edit", new { id = restaurantId, locationId, windowId = "__ID__" })
-        };
-    }
+        "categories" => "New category",
+        "items" => "Add dish",
+        "menus" => "Add menu",
+        "variants" => "Add size",
+        "modifier-groups" => "Add choice",
+        "modifier-options" => "Add option",
+        _ => "Add time window"
+    };
+    var addUrl = Model.View switch
+    {
+        "categories" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Categories/Add", new { id = restaurantId, locationId }),
+        "items" => Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Dishes/Add", new { id = restaurantId, locationId }),
+        "menus" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Menus/Add", new { id = restaurantId, locationId }),
+        "variants" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Sizes/Add", new { id = restaurantId, locationId }),
+        "modifier-groups" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Choices/Add", new { id = restaurantId, locationId }),
+        "modifier-options" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Options/Add", new { id = restaurantId, locationId }),
+        _ => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Times/Add", new { id = restaurantId, locationId })
+    };
+    // The table script replaces "__ID__" with the row id
+    var editUrl = Model.View switch
+    {
+        "categories" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Categories/Edit", new { id = restaurantId, locationId, categoryId = "__ID__" }),
+        "items" => Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Dishes/Edit", new { id = restaurantId, locationId, menuItemId = "__ID__" }),
+        "menus" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Menus/Edit", new { id = restaurantId, locationId, menuId = "__ID__" }),
+        "variants" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Sizes/Edit", new { id = restaurantId, locationId, variantId = "__ID__" }),
+        "modifier-groups" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Choices/Edit", new { id = restaurantId, locationId, groupId = "__ID__" }),
+        "modifier-options" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Options/Edit", new { id = restaurantId, locationId, optionId = "__ID__" }),
+        _ => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Times/Edit", new { id = restaurantId, locationId, windowId = "__ID__" })
+    };
 
     <ul class="nav nav-pills flex-wrap mb-5">
         <li class="nav-item"><a class="nav-link @(Model.View == "categories" ? "active" : "")" aria-current="@(Model.View == "categories" ? "page" : null)" asp-page="/Admin/Restaurants/MenuManagement/Index" asp-route-id="@Model.Restaurant.Id" asp-route-locationId="@Model.CurrentLocation.Id" asp-route-view="categories">Categories</a></li>
