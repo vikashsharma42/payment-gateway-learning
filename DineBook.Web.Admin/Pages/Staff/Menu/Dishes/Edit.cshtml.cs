@@ -1,7 +1,7 @@
-using Microsoft.EntityFrameworkCore;
-using DineBook.Infrastructure.Database;
 using DineBook.Application.Services.Interface;
+using DineBook.Infrastructure.Database;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
@@ -48,7 +48,7 @@ namespace DineBook.Web.Admin.Pages.Staff.Menu.Dishes
             if (Workspace is null)
                 return NotFound();
 
-            DineBook.Domain.Entities.MenuItem item = (await _applicationDbContext.MenuItems.AsNoTracking().Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id).OrderBy(m => m.MenuCategoryId == null).ThenBy(m => m.MenuCategory.Name).ThenBy(m => m.Name).ToListAsync(ct)).FirstOrDefault(i => i.Id == id);
+            var item = (await _applicationDbContext.MenuItems.AsNoTracking().Where(m => m.Location.RestaurantId == Workspace.Restaurant.Id && m.LocationId == Workspace.Current.Id).OrderBy(m => m.MenuCategoryId == null).ThenBy(m => m.MenuCategory.Name).ThenBy(m => m.Name).ToListAsync(ct)).FirstOrDefault(i => i.Id == id);
             if (item is null)
                 return NotFound();
 
@@ -65,10 +65,10 @@ namespace DineBook.Web.Admin.Pages.Staff.Menu.Dishes
 
         public async Task<IActionResult> OnPostAsync([FromRoute] long id, CancellationToken ct)
         {
-            StaffWorkspace workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
-            string name = (Input.Name ?? string.Empty).Trim();
-            string description = (Input.Description ?? string.Empty).Trim();
-            string imageUrl = (Input.ImageUrl ?? string.Empty).Trim();
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var name = (Input.Name ?? string.Empty).Trim();
+            var description = (Input.Description ?? string.Empty).Trim();
+            var imageUrl = (Input.ImageUrl ?? string.Empty).Trim();
             await MenuChecks.EnsureOnMenuAsync(_admin, workspace.Restaurant.Id, workspace.Current.Id, id, ct);
             await _admin.UpdateMenuItemAsync(workspace.Restaurant.Id, id, name, description, Input.Price, imageUrl, ct);
             return Ok();

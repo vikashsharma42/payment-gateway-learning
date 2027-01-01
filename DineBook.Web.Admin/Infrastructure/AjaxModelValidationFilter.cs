@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using System;
 using System.Linq;
 
 namespace DineBook.Web.Admin.Infrastructure
@@ -31,5 +32,10 @@ namespace DineBook.Web.Admin.Infrastructure
         public void OnPageHandlerExecuted(PageHandlerExecutedContext context)
         {
         }
+    }
+
+    [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+    public sealed class SkipValidationAttribute : Attribute
+    {
     }
 }

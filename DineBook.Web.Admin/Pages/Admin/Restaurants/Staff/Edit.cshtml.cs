@@ -79,7 +79,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
                 FirstName = member.FirstName,
                 LastName = member.LastName,
                 Role = member.Role,
-                LocationId = member.LocationId
+                LocationId = member.LocationId.Value
             };
 
             var locations = await _db.Locations.AsNoTracking()

@@ -1,11 +1,11 @@
-using Microsoft.EntityFrameworkCore;
-using DineBook.Infrastructure.Database;
-using System.Globalization;
 using DineBook.Application.Services.Interface;
+using DineBook.Infrastructure.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -61,9 +61,9 @@ namespace DineBook.Web.Admin.Pages.Staff.Menu.Dishes
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            StaffWorkspace workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
-            string name = (Input.Name ?? string.Empty).Trim();
-            string description = (Input.Description ?? string.Empty).Trim();
+            var workspace = await AssignedWorkspaceAsync(_applicationDbContext, ct);
+            var name = (Input.Name ?? string.Empty).Trim();
+            var description = (Input.Description ?? string.Empty).Trim();
             await _admin.AddMenuItemToCategoryAsync(workspace.Restaurant.Id, workspace.Current.Id, Input.CategoryId, name, description, Input.Price, ct);
             return Ok();
         }

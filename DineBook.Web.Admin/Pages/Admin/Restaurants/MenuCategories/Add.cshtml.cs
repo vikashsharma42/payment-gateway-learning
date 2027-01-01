@@ -56,7 +56,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuCategories
         [SkipValidation]
         public async Task<JsonResult> OnPostIsCategoryNameAvailableAsync(long id, long locationId, CancellationToken ct)
         {
-            bool available = await _admin.IsMenuCategoryNameAvailableAsync(id, locationId, (Input.Name ?? string.Empty).Trim(), null, ct);
+            var available = await _admin.IsMenuCategoryNameAvailableAsync(id, locationId, (Input.Name ?? string.Empty).Trim(), null, ct);
             return new JsonResult(available);
         }
     }

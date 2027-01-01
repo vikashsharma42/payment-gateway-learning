@@ -78,7 +78,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         [SkipValidation]
         public async Task<JsonResult> OnPostIsRestaurantNameAvailableAsync(long id, CancellationToken ct)
         {
-            bool available = await _admin.IsRestaurantNameAvailableAsync(Input.Name, id, ct);
+            var available = await _admin.IsRestaurantNameAvailableAsync(Input.Name, id, ct);
             return new JsonResult(available);
         }
 

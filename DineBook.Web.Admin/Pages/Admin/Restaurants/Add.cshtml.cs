@@ -1,5 +1,4 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.ValueObjects;
 using DineBook.Web.Admin.Infrastructure;
@@ -59,7 +58,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         [SkipValidation]
         public async Task<JsonResult> OnPostIsRestaurantNameAvailableAsync(CancellationToken ct)
         {
-            bool available = await _admin.IsRestaurantNameAvailableAsync(Input.Name, null, ct);
+            var available = await _admin.IsRestaurantNameAvailableAsync(Input.Name, null, ct);
             return new JsonResult(available);
         }
 
