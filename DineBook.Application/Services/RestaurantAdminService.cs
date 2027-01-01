@@ -583,6 +583,12 @@ namespace DineBook.Application.Services
             await _db.SaveChangesAsync(ct);
         }
 
+        public async Task<bool> IsRestaurantNameAvailableAsync(string name, long? exceptRestaurantId, CancellationToken ct = default)
+        {
+            var newName = (name ?? string.Empty).Trim();
+            return !await _db.Restaurants.AnyAsync(r => r.Name == newName && r.Id != exceptRestaurantId, ct);
+        }
+
         public async Task<bool> IsMenuNameAvailableAsync(long restaurantId, long locationId, string name, long? exceptMenuId, CancellationToken ct = default)
         {
             var location = await _db.Locations.Include(l => l.Menus)

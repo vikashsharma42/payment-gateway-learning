@@ -1,4 +1,5 @@
 using DineBook.Web.Admin.Validation;
+using Microsoft.AspNetCore.Mvc;
 using DineBook.Domain.Enums;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,7 @@ namespace DineBook.Web.Admin.Models
         [Required(ErrorMessage = "Name is required.")]
         [StringLength(100)]
         [Display(Name = "Restaurant name")]
+        [PageRemote(PageHandler = "IsRestaurantNameAvailable", HttpMethod = "POST", ErrorMessage = "A restaurant with this name already exists.")]
         public string Name { get; set; }
 
         [Required(ErrorMessage = "Tax type is required.")]

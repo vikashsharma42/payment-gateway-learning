@@ -2,6 +2,17 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin restaurant Add and Edit: restaurant name remote check (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. **Tested:** No, needs a check that a duplicate restaurant name shows the message on Add and on Edit, and that Edit does not flag the restaurant's own name.
+- **Changed:**
+  - `Models/RestaurantCreateDto.cs` and `RestaurantEditDto.cs`: `Name` has `[PageRemote(PageHandler = "IsRestaurantNameAvailable")]`. Both pages already bind through `InputModal`, which inherits these DTOs.
+  - `IRestaurantAdminService` and `RestaurantAdminService`: new `IsRestaurantNameAvailableAsync(name, exceptRestaurantId)`, with the same rule as create and update (exact name, own restaurant excluded on edit).
+  - `Pages/Admin/Restaurants/Add` and `Edit`: `[SkipValidation]` handler `OnPostIsRestaurantNameAvailableAsync` returns `JsonResult`. The name input carries `data-val-remote-additionalfields=" __RequestVerificationToken"`.
+- **Open:**
+  - These are full pages, not popups. Their `required` attributes are kept.
+  - Not pushed.
+
 ## Admin popups: every add and edit binds through Input (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. A text search found no plain `name=` fields left in the popup views and no loose handler parameters in the popup page models. Div balance was checked on the changed views. **Tested:** No, needs a browser check of the category, choice, dish, option, size, time, staff and table popups, and of the duplicate-name message on menu and category.

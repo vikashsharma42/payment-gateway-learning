@@ -74,6 +74,14 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             return Page();
         }
 
+        // Remote check for the Name field (PageRemote). The restaurant itself is excluded from the check.
+        [SkipValidation]
+        public async Task<JsonResult> OnPostIsRestaurantNameAvailableAsync(long id, CancellationToken ct)
+        {
+            bool available = await _admin.IsRestaurantNameAvailableAsync(Input.Name, id, ct);
+            return new JsonResult(available);
+        }
+
         public async Task<IActionResult> OnPostAsync(long id, CancellationToken ct)
         {
             RestaurantId = id;

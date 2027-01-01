@@ -75,7 +75,7 @@
                                         <div class="row">
                                             <div class="form-group col-md-8">
                                                 <label asp-for="Input.Name">Restaurant Name</label>
-                                                <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" required />
+                                                <input asp-for="Input.Name" class="form-control" maxlength="100" placeholder="e.g. The Garden Bistro" required data-val-remote-additionalfields=" __RequestVerificationToken" />
                                                 <span asp-validation-for="Input.Name" class="text-danger small"></span>
                                             </div>
                                             <div class="form-group col-md-4">

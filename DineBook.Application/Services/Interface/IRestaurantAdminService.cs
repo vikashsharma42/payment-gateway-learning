@@ -108,6 +108,8 @@ namespace DineBook.Application.Services.Interface
 
         Task RenameMenuAsync(long restaurantId, long locationId, long menuId, string name, CancellationToken ct = default);
 
+        Task<bool> IsRestaurantNameAvailableAsync(string name, long? exceptRestaurantId, CancellationToken ct = default);
+
         Task<bool> IsMenuNameAvailableAsync(long restaurantId, long locationId, string name, long? exceptMenuId, CancellationToken ct = default);
 
         Task<bool> IsMenuCategoryNameAvailableAsync(long restaurantId, long locationId, string name, long? exceptCategoryId, CancellationToken ct = default);
