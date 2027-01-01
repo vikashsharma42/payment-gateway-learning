@@ -1,9 +1,9 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -25,6 +25,25 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
 
         public IReadOnlyList<SelectListItem> DishOptions { get; private set; } = [];
 
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
+
+        public class InputModal
+        {
+            [Display(Name = "Dish")]
+            public long MenuItemId { get; set; }
+
+            [Required(ErrorMessage = "Enter a choice name.")]
+            [StringLength(50, ErrorMessage = "The name can be at most 50 characters.")]
+            public string Name { get; set; } = string.Empty;
+
+            [Display(Name = "Fewest choices")]
+            public int MinSelect { get; set; } = 0;
+
+            [Display(Name = "Most choices")]
+            public int MaxSelect { get; set; } = 1;
+        }
+
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
             RestaurantId = id;
@@ -42,9 +61,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, long menuItemId, string name, int minSelect, int maxSelect, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, CancellationToken ct)
         {
-            await _admin.AddModifierGroupAsync(id, locationId, menuItemId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
+            await _admin.AddModifierGroupAsync(id, locationId, Input.MenuItemId, (Input.Name ?? string.Empty).Trim(), Input.MinSelect, Input.MaxSelect, ct);
             return Ok();
         }
     }

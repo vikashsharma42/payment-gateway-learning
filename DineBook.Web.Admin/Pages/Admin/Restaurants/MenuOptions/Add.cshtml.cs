@@ -3,6 +3,7 @@ using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -24,6 +25,21 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
 
         public IReadOnlyList<SelectListItem> GroupOptions { get; private set; } = [];
 
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
+
+        public class InputModal
+        {
+            [Display(Name = "Choice group")]
+            public long GroupId { get; set; }
+
+            [Required(ErrorMessage = "Enter an option name.")]
+            [StringLength(50, ErrorMessage = "The name can be at most 50 characters.")]
+            public string Name { get; set; } = string.Empty;
+
+            public decimal Price { get; set; }
+        }
+
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
             RestaurantId = id;
@@ -43,9 +59,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuOptions
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, long groupId, string name, decimal price, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, CancellationToken ct)
         {
-            await _admin.AddModifierOptionAsync(id, locationId, groupId, (name ?? string.Empty).Trim(), price, ct);
+            await _admin.AddModifierOptionAsync(id, locationId, Input.GroupId, (Input.Name ?? string.Empty).Trim(), Input.Price, ct);
             return Ok();
         }
     }

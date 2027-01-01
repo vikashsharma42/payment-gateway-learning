@@ -1,7 +1,7 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,11 +21,21 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuSizes
 
         public string DishName { get; private set; } = string.Empty;
 
-        public string Name { get; private set; } = string.Empty;
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
 
-        public decimal PriceAmount { get; private set; }
+        public class InputModal
+        {
+            [Required(ErrorMessage = "Enter a size name.")]
+            [StringLength(50, ErrorMessage = "The name can be at most 50 characters.")]
+            public string Name { get; set; } = string.Empty;
 
-        public bool IsAvailable { get; private set; }
+            [Required(ErrorMessage = "Enter a price.")]
+            public decimal Price { get; set; }
+
+            [Display(Name = "Available to order")]
+            public bool IsAvailable { get; set; }
+        }
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, long variantId, CancellationToken ct)
         {
@@ -39,15 +49,18 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuSizes
                 return NotFound();
 
             DishName = variant.MenuItem.Name;
-            Name = variant.Name;
-            PriceAmount = variant.Price.Amount;
-            IsAvailable = variant.IsAvailable;
+            Input = new InputModal
+            {
+                Name = variant.Name,
+                Price = variant.Price.Amount,
+                IsAvailable = variant.IsAvailable
+            };
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, long variantId, string name, decimal price, bool isAvailable, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, long variantId, CancellationToken ct)
         {
-            await _admin.UpdateVariantAsync(id, locationId, variantId, (name ?? string.Empty).Trim(), price, isAvailable, ct);
+            await _admin.UpdateVariantAsync(id, locationId, variantId, (Input.Name ?? string.Empty).Trim(), Input.Price, Input.IsAvailable, ct);
             return Ok();
         }
     }

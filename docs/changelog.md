@@ -2,6 +2,21 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin popups: every add and edit binds through Input (2027-01-01)
+
+- **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. A text search found no plain `name=` fields left in the popup views and no loose handler parameters in the popup page models. Div balance was checked on the changed views. **Tested:** No, needs a browser check of the category, choice, dish, option, size, time, staff and table popups, and of the duplicate-name message on menu and category.
+- **Changed:**
+  - Page models under `DineBook.Web.Admin/Pages/Admin/Restaurants/` (`MenuCategories`, `MenuChoices`, `MenuDishes`, `MenuOptions`, `MenuSizes`, `MenuTimes/Edit`, `Staff`, `Tables/Edit`): a `[BindProperty] InputModal Input` with the data annotations, loaded in `OnGetAsync` and read in `OnPostAsync`. The handler parameters keep only the route values.
+  - `Staff/Add.cshtml.cs`: the `NewStaffInput` class is renamed `InputModal`.
+  - Category name: `PageRemote` on `Input.Name` for `MenuCategories/Add` and `Edit`, using the new `IsMenuCategoryNameAvailableAsync` (case-insensitive, per location, the category being edited excluded).
+  - Views: fields use `asp-for="Input.X"`, and labels use `asp-for` too. No hand-written `id` on the popup fields, so Razor generates `Input_X`. Remote-validated name fields carry `data-val-remote-additionalfields=" __RequestVerificationToken"`, as in the sample. Checkboxes use `asp-for` and no longer set `checked` by hand.
+  - `MenuTimes/Edit`: the day options use the day name as the value, so `asp-for` selects the right one. The times use `DisplayFormat` `HH:mm`.
+- **Open:**
+  - The remaining `PageRemote` checks need uniqueness rules in the services. Restaurant name already has one (`RestaurantAdminService`, about line 83 and 345) but its popups are not converted yet. Dish, table, staff and option names have no rule, so they have no remote check.
+  - `Staff/Edit` still does not save the role, as before; `Input.Role` is bound so the select keeps its value.
+  - The `Menu.cshtml` index page still has its own inline add and edit forms with the old ids. They are not popups and are not changed here.
+  - Not pushed.
+
 ## Admin menu and dish popups: InputModal with PageRemote (2027-01-01)
 
 - **Built:** No. The .NET SDK here is 10.0.116 and the projects target .NET 11; NuGet (`api.nuget.org`) is blocked. The attribute usings match the reference project (`Microsoft.AspNetCore.Mvc`, `System.ComponentModel.DataAnnotations`). **Tested:** No, needs a check that the menu name popup shows the duplicate message and that the Dishes popups still save.

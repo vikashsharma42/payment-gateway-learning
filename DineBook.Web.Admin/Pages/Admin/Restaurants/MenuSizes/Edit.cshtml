@@ -17,16 +17,16 @@
             @Html.AntiForgeryToken()
             <div class="card-body">
                 <div class="form-group">
-                    <label for="edit-size-name">Size name</label>
-                    <input id="edit-size-name" name="name" class="form-control" maxlength="50" value="@Model.Name" />
+                    <label asp-for="Input.Name">Size name</label>
+                    <input asp-for="Input.Name" class="form-control" maxlength="50" />
                 </div>
                 <div class="form-group">
-                    <label for="edit-size-price">Price (₹)</label>
-                    <input id="edit-size-price" name="price" class="form-control" type="number" step="0.01" min="0.01" value="@Model.PriceAmount" />
+                    <label asp-for="Input.Price">Price (₹)</label>
+                    <input asp-for="Input.Price" class="form-control" type="number" step="0.01" min="0.01" />
                 </div>
                 <div class="custom-control custom-switch">
-                    <input id="edit-size-available" name="isAvailable" value="true" type="checkbox" class="custom-control-input" checked="@(Model.IsAvailable ? "checked" : null)" />
-                    <label class="custom-control-label" for="edit-size-available">Available to order</label>
+                    <input asp-for="Input.IsAvailable" type="checkbox" class="custom-control-input" />
+                    <label class="custom-control-label" asp-for="Input.IsAvailable">Available to order</label>
                 </div>
             </div>
             <div class="modal-footer justify-content-start">

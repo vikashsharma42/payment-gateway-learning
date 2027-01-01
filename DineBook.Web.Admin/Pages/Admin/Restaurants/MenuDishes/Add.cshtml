@@ -17,22 +17,22 @@
             @Html.AntiForgeryToken()
             <div class="card-body">
                 <div class="form-group">
-                    <label for="add-dish-name">Name <span class="text-danger">*</span></label>
-                    <input id="add-dish-name" name="name" class="form-control" maxlength="100" />
+                    <label asp-for="Input.Name">Name <span class="text-danger">*</span></label>
+                    <input asp-for="Input.Name" class="form-control" maxlength="100" />
                 </div>
                 <div class="form-group">
-                    <label for="add-dish-category">Category</label>
-                    <select id="add-dish-category" name="category" class="form-control" asp-items="Model.CategoryOptions">
+                    <label asp-for="Input.Category">Category</label>
+                    <select asp-for="Input.Category" class="form-control" asp-items="Model.CategoryOptions">
                         <option value="">No category (Other)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="add-dish-price">Price (₹) <span class="text-danger">*</span></label>
-                    <input id="add-dish-price" name="price" class="form-control" type="number" step="0.01" min="0" />
+                    <label asp-for="Input.Price">Price (₹) <span class="text-danger">*</span></label>
+                    <input asp-for="Input.Price" class="form-control" type="number" step="0.01" min="0" />
                 </div>
                 <div class="form-group">
-                    <label for="add-dish-description">Description</label>
-                    <input id="add-dish-description" name="description" class="form-control" maxlength="300" />
+                    <label asp-for="Input.Description">Description</label>
+                    <input asp-for="Input.Description" class="form-control" maxlength="300" />
                 </div>
             </div>
             <div class="modal-footer justify-content-start">

@@ -1,10 +1,10 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -27,9 +27,21 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
 
         public IReadOnlyList<SelectListItem> DayOptions { get; private set; } = [];
 
-        public string StartText { get; private set; } = string.Empty;
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
 
-        public string EndText { get; private set; } = string.Empty;
+        public class InputModal
+        {
+            public DayOfWeek Day { get; set; }
+
+            [Display(Name = "From")]
+            [DisplayFormat(DataFormatString = "{0:HH:mm}", ApplyFormatInEditMode = true)]
+            public TimeOnly StartTime { get; set; }
+
+            [Display(Name = "To")]
+            [DisplayFormat(DataFormatString = "{0:HH:mm}", ApplyFormatInEditMode = true)]
+            public TimeOnly EndTime { get; set; }
+        }
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, long windowId, CancellationToken ct)
         {
@@ -44,16 +56,20 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuTimes
 
             DishName = window.MenuItem.Name;
             DayOptions = Enum.GetValues<DayOfWeek>()
-                .Select(d => new SelectListItem(d.ToString(), ((int)d).ToString(CultureInfo.InvariantCulture), d == window.Day))
+                .Select(d => new SelectListItem(d.ToString(), d.ToString()))
                 .ToList();
-            StartText = window.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture);
-            EndText = window.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+            Input = new InputModal
+            {
+                Day = window.Day,
+                StartTime = window.StartTime,
+                EndTime = window.EndTime
+            };
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, long windowId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, long windowId, CancellationToken ct)
         {
-            await _admin.UpdateAvailabilityWindowAsync(id, locationId, windowId, day, startTime, endTime, ct);
+            await _admin.UpdateAvailabilityWindowAsync(id, locationId, windowId, Input.Day, Input.StartTime, Input.EndTime, ct);
             return Ok();
         }
     }

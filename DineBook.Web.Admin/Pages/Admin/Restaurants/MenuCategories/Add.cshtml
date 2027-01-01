@@ -17,8 +17,8 @@
             @Html.AntiForgeryToken()
             <div class="card-body">
                 <div class="form-group">
-                    <label for="add-category-name">Category name</label>
-                    <input id="add-category-name" name="name" class="form-control" maxlength="50" />
+                    <label asp-for="Input.Name">Category name</label>
+                    <input asp-for="Input.Name" class="form-control" maxlength="50" data-val-remote-additionalfields=" __RequestVerificationToken" />
                 </div>
             </div>
             <div class="modal-footer justify-content-start">

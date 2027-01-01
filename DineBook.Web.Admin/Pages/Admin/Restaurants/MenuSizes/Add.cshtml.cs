@@ -1,9 +1,9 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -25,6 +25,22 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuSizes
 
         public IReadOnlyList<SelectListItem> DishOptions { get; private set; } = [];
 
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
+
+        public class InputModal
+        {
+            [Display(Name = "Dish")]
+            public long MenuItemId { get; set; }
+
+            [Required(ErrorMessage = "Enter a size name.")]
+            [StringLength(50, ErrorMessage = "The name can be at most 50 characters.")]
+            public string Name { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "Enter a price.")]
+            public decimal Price { get; set; }
+        }
+
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
             RestaurantId = id;
@@ -42,9 +58,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuSizes
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, long menuItemId, string name, decimal price, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, CancellationToken ct)
         {
-            await _admin.AddVariantAsync(id, locationId, menuItemId, (name ?? string.Empty).Trim(), price, ct);
+            await _admin.AddVariantAsync(id, locationId, Input.MenuItemId, (Input.Name ?? string.Empty).Trim(), Input.Price, ct);
             return Ok();
         }
     }

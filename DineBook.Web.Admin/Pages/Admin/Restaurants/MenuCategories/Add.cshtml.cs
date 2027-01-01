@@ -1,7 +1,7 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,6 +20,17 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuCategories
 
         public string LocationName { get; private set; } = string.Empty;
 
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
+
+        public class InputModal
+        {
+            [Required(ErrorMessage = "Enter a category name.")]
+            [StringLength(50, ErrorMessage = "The name can be at most 50 characters.")]
+            [PageRemote(PageHandler = "IsCategoryNameAvailable", HttpMethod = "POST", ErrorMessage = "This location already has a category with this name.")]
+            public string Name { get; set; } = string.Empty;
+        }
+
         public async Task<IActionResult> OnGetAsync(long id, long locationId, CancellationToken ct)
         {
             RestaurantId = id;
@@ -35,10 +46,18 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuCategories
         }
 
         // Adds the category to the menu of the location. A duplicate or invalid name throws DomainException, which the filter sends back.
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, string name, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, CancellationToken ct)
         {
-            await _admin.AddMenuCategoryAsync(id, locationId, (name ?? string.Empty).Trim(), ct);
+            await _admin.AddMenuCategoryAsync(id, locationId, (Input.Name ?? string.Empty).Trim(), ct);
             return Ok();
+        }
+
+        // Remote check for the Name field (PageRemote). Returns true when the name is free.
+        [SkipValidation]
+        public async Task<JsonResult> OnPostIsCategoryNameAvailableAsync(long id, long locationId, CancellationToken ct)
+        {
+            bool available = await _admin.IsMenuCategoryNameAvailableAsync(id, locationId, (Input.Name ?? string.Empty).Trim(), null, ct);
+            return new JsonResult(available);
         }
     }
 }

@@ -1,9 +1,8 @@
 using DineBook.Application.Services.Interface;
-using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,13 +20,24 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
 
         public long MenuItemId { get; private set; }
 
-        public string Name { get; private set; } = string.Empty;
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
 
-        public decimal PriceAmount { get; private set; }
+        public class InputModal
+        {
+            [Required(ErrorMessage = "Enter a dish name.")]
+            [StringLength(100, ErrorMessage = "The name can be at most 100 characters.")]
+            public string Name { get; set; } = string.Empty;
 
-        public string ImageUrl { get; private set; } = string.Empty;
+            [Required(ErrorMessage = "Enter a price.")]
+            public decimal Price { get; set; }
 
-        public string Description { get; private set; } = string.Empty;
+            [StringLength(500, ErrorMessage = "The photo address can be at most 500 characters.")]
+            public string ImageUrl { get; set; } = string.Empty;
+
+            [StringLength(300, ErrorMessage = "The description can be at most 300 characters.")]
+            public string Description { get; set; } = string.Empty;
+        }
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, long menuItemId, CancellationToken ct)
         {
@@ -40,22 +50,25 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuDishes
             if (item is null)
                 return NotFound();
 
-            Name = item.Name;
-            PriceAmount = item.Price.Amount;
-            ImageUrl = item.ImageUrl ?? string.Empty;
-            Description = item.Description ?? string.Empty;
+            Input = new InputModal
+            {
+                Name = item.Name,
+                Price = item.Price.Amount,
+                ImageUrl = item.ImageUrl ?? string.Empty,
+                Description = item.Description ?? string.Empty
+            };
             return Page();
         }
 
         // Saves the dish after checking it is on this location's menu, because the service looks dishes up by id.
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, long menuItemId, CancellationToken ct)
         {
             var items = await _admin.GetMenuAsync(id, locationId, ct);
             if (!items.Any(i => i.Id == menuItemId))
                 throw new DomainException("This dish is not on this location's menu.");
 
-            await _admin.UpdateMenuItemAsync(id, menuItemId, (name ?? string.Empty).Trim(), (description ?? string.Empty).Trim(),
-                price, (imageUrl ?? string.Empty).Trim(), ct);
+            await _admin.UpdateMenuItemAsync(id, menuItemId, (Input.Name ?? string.Empty).Trim(), (Input.Description ?? string.Empty).Trim(),
+                Input.Price, (Input.ImageUrl ?? string.Empty).Trim(), ct);
             return Ok();
         }
     }

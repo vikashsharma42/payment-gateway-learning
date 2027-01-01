@@ -110,6 +110,8 @@ namespace DineBook.Application.Services.Interface
 
         Task<bool> IsMenuNameAvailableAsync(long restaurantId, long locationId, string name, long? exceptMenuId, CancellationToken ct = default);
 
+        Task<bool> IsMenuCategoryNameAvailableAsync(long restaurantId, long locationId, string name, long? exceptCategoryId, CancellationToken ct = default);
+
         /// <summary>Adds a size (such as Half or Full) with its own price to a dish of this location.</summary>
         Task AddVariantAsync(long restaurantId, long locationId, long menuItemId, string name, decimal price, CancellationToken ct = default);
 

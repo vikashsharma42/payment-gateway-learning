@@ -30,10 +30,10 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
         public IReadOnlyList<SelectListItem> LocationOptions { get; private set; } = [];
 
         [BindProperty]
-        public NewStaffInput Input { get; set; } = new();
+        public InputModal Input { get; set; } = new();
 
         [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
-        public class NewStaffInput
+        public class InputModal
         {
             [Required(ErrorMessage = "First name is required.")]
             [StringLength(100)]

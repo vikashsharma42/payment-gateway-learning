@@ -17,12 +17,12 @@
             @Html.AntiForgeryToken()
             <div class="card-body">
                 <div class="form-group">
-                    <label for="edit-category-name">Category name</label>
-                    <input id="edit-category-name" name="name" class="form-control" maxlength="50" value="@Model.Name" />
+                    <label asp-for="Input.Name">Category name</label>
+                    <input asp-for="Input.Name" class="form-control" maxlength="50" data-val-remote-additionalfields=" __RequestVerificationToken" />
                 </div>
                 <div class="custom-control custom-switch">
-                    <input id="edit-category-active" name="isActive" value="true" type="checkbox" class="custom-control-input" checked="@(Model.IsActive ? "checked" : null)" />
-                    <label class="custom-control-label" for="edit-category-active">Active</label>
+                    <input asp-for="Input.IsActive" type="checkbox" class="custom-control-input" />
+                    <label class="custom-control-label" asp-for="Input.IsActive">Active</label>
                 </div>
             </div>
             <div class="modal-footer justify-content-start">

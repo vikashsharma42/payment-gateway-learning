@@ -1,6 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Web.Admin.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,11 +21,21 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
 
         public string DishName { get; private set; } = string.Empty;
 
-        public string Name { get; private set; } = string.Empty;
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
 
-        public int MinSelect { get; private set; }
+        public class InputModal
+        {
+            [Required(ErrorMessage = "Enter a choice name.")]
+            [StringLength(50, ErrorMessage = "The name can be at most 50 characters.")]
+            public string Name { get; set; } = string.Empty;
 
-        public int MaxSelect { get; private set; }
+            [Display(Name = "Fewest choices")]
+            public int MinSelect { get; set; }
+
+            [Display(Name = "Most choices")]
+            public int MaxSelect { get; set; }
+        }
 
         public async Task<IActionResult> OnGetAsync(long id, long locationId, long groupId, CancellationToken ct)
         {
@@ -38,15 +49,18 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuChoices
                 return NotFound();
 
             DishName = group.MenuItem.Name;
-            Name = group.Name;
-            MinSelect = group.MinSelect;
-            MaxSelect = group.MaxSelect;
+            Input = new InputModal
+            {
+                Name = group.Name,
+                MinSelect = group.MinSelect,
+                MaxSelect = group.MaxSelect
+            };
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(long id, long locationId, long groupId, string name, int minSelect, int maxSelect, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long locationId, long groupId, CancellationToken ct)
         {
-            await _admin.UpdateModifierGroupAsync(id, locationId, groupId, (name ?? string.Empty).Trim(), minSelect, maxSelect, ct);
+            await _admin.UpdateModifierGroupAsync(id, locationId, groupId, (Input.Name ?? string.Empty).Trim(), Input.MinSelect, Input.MaxSelect, ct);
             return Ok();
         }
     }

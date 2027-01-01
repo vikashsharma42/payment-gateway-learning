@@ -17,12 +17,12 @@
             @Html.AntiForgeryToken()
             <div class="card-body">
                 <div class="form-group">
-                    <label for="edit-option-name">Option name</label>
-                    <input id="edit-option-name" name="name" class="form-control" maxlength="50" value="@Model.Name" />
+                    <label asp-for="Input.Name">Option name</label>
+                    <input asp-for="Input.Name" class="form-control" maxlength="50" />
                 </div>
                 <div class="form-group">
-                    <label for="edit-option-price">Price (₹)</label>
-                    <input id="edit-option-price" name="price" class="form-control" type="number" step="0.01" min="0" value="@Model.PriceAmount" />
+                    <label asp-for="Input.Price">Price (₹)</label>
+                    <input asp-for="Input.Price" class="form-control" type="number" step="0.01" min="0" />
                 </div>
             </div>
             <div class="modal-footer justify-content-start">

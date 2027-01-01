@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -24,14 +26,34 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
 
         public long UserId { get; private set; }
 
-        public string FirstName { get; private set; } = string.Empty;
-
-        public string LastName { get; private set; } = string.Empty;
-
         public IReadOnlyList<SelectListItem> RoleOptions { get; private set; } = [];
 
         // Every location of the restaurant. A closed location is listed, marked closed.
         public IReadOnlyList<SelectListItem> LocationOptions { get; private set; } = [];
+
+        [BindProperty]
+        public InputModal Input { get; set; } = new();
+
+        [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
+        public class InputModal
+        {
+            [Required(ErrorMessage = "First name is required.")]
+            [StringLength(100)]
+            [Display(Name = "First name")]
+            public string FirstName { get; set; } = string.Empty;
+
+            [Required(ErrorMessage = "Last name is required.")]
+            [StringLength(100)]
+            [Display(Name = "Last name")]
+            public string LastName { get; set; } = string.Empty;
+
+            [Display(Name = "Role")]
+            public UserRole Role { get; set; } = UserRole.Staff;
+
+            [Required(ErrorMessage = "Choose the location.")]
+            [Display(Name = "Location")]
+            public long LocationId { get; set; }
+        }
 
         public async Task<IActionResult> OnGetAsync(long id, long userId, CancellationToken ct)
         {
@@ -52,8 +74,13 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
             if (member is null)
                 return NotFound();
 
-            FirstName = member.FirstName;
-            LastName = member.LastName;
+            Input = new InputModal
+            {
+                FirstName = member.FirstName,
+                LastName = member.LastName,
+                Role = member.Role,
+                LocationId = member.LocationId
+            };
 
             var locations = await _db.Locations.AsNoTracking()
                 .Where(l => l.RestaurantId == id)
@@ -64,23 +91,22 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
             LocationOptions = locations
                 .Select(l => new SelectListItem(
                     l.Name + (l.IsActive ? string.Empty : " (closed)"),
-                    l.Id.ToString(CultureInfo.InvariantCulture),
-                    l.Id == member.LocationId))
+                    l.Id.ToString(CultureInfo.InvariantCulture)))
                 .ToList();
 
             RoleOptions =
             [
-                new SelectListItem(nameof(UserRole.Staff), nameof(UserRole.Staff), member.Role == UserRole.Staff),
-                new SelectListItem(nameof(UserRole.Manager), nameof(UserRole.Manager), member.Role == UserRole.Manager)
+                new SelectListItem(nameof(UserRole.Staff), nameof(UserRole.Staff)),
+                new SelectListItem(nameof(UserRole.Manager), nameof(UserRole.Manager))
             ];
 
             return Page();
         }
 
         // Saves name and location. A rule that fails throws DomainException, which the filter sends back.
-        public async Task<IActionResult> OnPostAsync(long id, long userId, string firstName, string lastName, long locationId, CancellationToken ct)
+        public async Task<IActionResult> OnPostAsync(long id, long userId, CancellationToken ct)
         {
-            await _admin.UpdateStaffAsync(id, userId, firstName, lastName, locationId, ct);
+            await _admin.UpdateStaffAsync(id, userId, Input.FirstName, Input.LastName, Input.LocationId, ct);
             return Ok();
         }
     }
