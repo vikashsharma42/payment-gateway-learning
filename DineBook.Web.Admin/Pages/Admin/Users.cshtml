@@ -1,13 +1,13 @@
 @page "/Admin/Users"
 @model UsersModel
 @{
-    ViewData["Title"] = "Admin Users";
+    ViewData["Title"] = "Admin · Users";
 }
 
 <div class="subheader py-2 py-lg-6 subheader-solid" id="kt_subheader">
     <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
-        <div class="d-flex align-items-center flex-wrap mr-5 text-nowrap-cus">
-            <h5 class="text-white font-weight-bold mt-2 mb-2 mr-3">Admin Users</h5>
+        <div class="d-flex align-items-center flex-wrap mr-5">
+            <h1 class="text-dark font-weight-bold mt-2 mb-2 mr-3 h5">Users</h1>
             <div class="d-flex align-items-center" id="kt_subheader_search">
                 <div class="input-group input-group-sm input-group-solid ml-5 mr-5" style="max-width: 175px">
                     <input type="text" class="form-control" id="kt_subheader_search_input" placeholder="Search...">
@@ -17,7 +17,7 @@
                         </span>
                     </div>
                 </div>
-                <span class="text-white font-weight-bold" id="kt_subheader_total"></span>
+                <span class="text-muted font-weight-bold" id="kt_subheader_total"></span>
             </div>
         </div>
     </div>

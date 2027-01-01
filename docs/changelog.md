@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Admin Users header readable on the light subheader (2027-01-01)
+
+- **Built:** No. The .NET SDK is not installed here. Checked by reading the Razor. **Tested:** No.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Users.cshtml` header. The title and the record count used white text on the light `subheader-solid` bar, so they were hard to read (the same fault as the Menu header). The title is now an `h1` in dark text, "Admin · Users", matching the other admin pages. The total is muted text. The invented `text-nowrap-cus` class is replaced by Bootstrap's `text-nowrap`.
+- **Open:**
+  - The Users table has an "Active Projects" column, which is not a restaurant concept. Left as is; the developer should say whether it stays or what replaces it.
+  - The Details and Edit links are still placeholders (see the entry from 2026-12-30).
+  - Not compiled or viewed in a browser.
+
 ## Modal footers right-aligned, primary button on the right (2027-01-01)
 
 - **Built:** No. The .NET SDK is not installed here. Checked by grep only (no other markup changed). **Tested:** No.
