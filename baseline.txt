@@ -196,3 +196,4 @@ Task 178: Admin login page UX: Show/Hide password, Caps Lock hint, maxlength rem
 Task 179: Admin login background image added (wwwroot/images/login-bg.png, cropped from the supplied design). Built: No (SDK not installed). Image only; no code change.
 Task 180: Admin login password row: Show button on the same row as the input (login-password-group rules in app.css). Built: No (SDK not installed). Markup and CSS only.
 Task 181: Admin login password eye icon inside the field (la-eye / la-eye-slash), replacing the Show button. Built: No (SDK not installed). Markup, script and CSS only.
+Task 182: Admin sidebar brand background dark (logo visible); dashboard Recent activity table client-side without pager or counter. Built: No (SDK not installed). Markup, script and CSS only.

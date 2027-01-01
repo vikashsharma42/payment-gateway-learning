@@ -158,6 +158,16 @@
   - Check in the browser that a time window is added and the Menu list reloads.
   - The service must reject a location that does not belong to the restaurant. Not checked here.
 
+## Admin sidebar logo and dashboard activity table (2027-01-01)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:**
+  - `DineBook.Web.Admin/wwwroot/styles/app.css`: `#kt_brand` background is the theme's dark `#202B27` (was white). The white DineBook logo was invisible on the white header.
+  - `DineBook.Web.Admin/Pages/Admin/Dashboard.cshtml`: the Recent activity table loads its rows client-side, with no paging, counter or search. The handler returns five rows in one response and does not return `recordsTotal` or `recordsFiltered`, so the counter showed "0 to 0 of 0 (filtered from NaN total entries)" and a pager.
+- **Open:**
+  - The page spacing the developer reported is not changed yet. Which gap is meant (beside the sidebar, above the welcome banner, or between cards) is still to be confirmed.
+  - If the activity list ever grows past five rows, it needs server-side paging with `recordsTotal` and `recordsFiltered`.
+
 ## Admin login password eye icon (2027-01-01)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No.

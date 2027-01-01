@@ -116,20 +116,20 @@
             if (!root.length) { return; }
 
             // Recent activity table: rows come from the page's ActivityData handler
+            // The handler returns the latest five rows in one response, so the table loads them once, with no paging, counter or search.
             $('#ActivityTable').DataTable({
                 ajax: {
                     url: root.data('activity-url'),
                     type: 'POST',
                     headers: { 'RequestVerificationToken': $('@Html.AntiForgeryToken()').val() },
                     dataSrc: 'data'
-                }, 
-                serverSide: true,
-                order: [1, "asc"],
-                pageLength: 100,
-                language: {
-                    searchPlaceholder: "Name"
                 },
-                dom: `<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7 dataTables_pager'lp>>`,
+                serverSide: false,
+                paging: false,
+                info: false,
+                searching: false,
+                ordering: false,
+                dom: `<'row'<'col-sm-12'tr>>`,
                 columns: [
                     { 
                         targets: 0,
