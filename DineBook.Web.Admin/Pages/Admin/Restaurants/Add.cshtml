@@ -432,25 +432,17 @@
             $('#LocationsRepeater').repeater({
                 initEmpty: false,
                 isFirstItemUndeletable: true,
+                // Tables are a nested repeater, so their Add and Remove buttons are not taken as location buttons
+                repeaters: [{ selector: '[data-tables-repeater]', initEmpty: false, isFirstItemUndeletable: true }],
                 show: function () {
                     $(this).slideDown();
                     initPhone($(this));
                     if (window.DineBookAddress) { window.DineBookAddress.init(this); }
-                    $(this).find('[data-tables-repeater] > [data-repeater-list]').parent().repeater({ initEmpty: false, isFirstItemUndeletable: true });
                     $.validator.unobtrusive.parse(form);
                 },
                 hide: function (deleteElement) {
                     if (window.confirm('Remove this item? It is not saved until you save the restaurant.')) {
-                        $(this).slideUp(deleteElement);
-                    }
-                }
-            });
-
-            // The first location is already in the markup, so set up its address and its tables here.
-            $('#LocationsRepeater .location-item').each(function () {
-                initPhone($(this));
-                if (window.DineBookAddress) { window.DineBookAddress.init(this); }
-                $(this).find('[data-tables-repeater]').repeater({ initEmpty: false, isFirstItemUndeletable: true });
+                        $(this).sl.repeater({ initEmpty: false, isFirstItemUndeletable: true });
             });
 
             // Wizard. Next checks the fields of the step that is open (hidden steps are skipped by the validator).

@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: Add table no longer copies the location (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the tables are declared as a nested repeater (`repeaters` option) on the location repeater. The Add table button is then handled by the table repeater, not the location repeater, which used to copy the whole location.
+- **Changed:** the manual table repeater setup is removed.
+- **Open:** not built or run here. Check that table names save correctly for two or more locations.
+
 ## Add restaurant: one message per location field (2027-01-02)
 
 - **Built:** No. **Tested:** No.
