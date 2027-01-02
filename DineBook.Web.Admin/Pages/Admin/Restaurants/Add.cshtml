@@ -313,28 +313,33 @@
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Changes close (hours before booking)</label>
-                                                                        <input name="Settings.ChangeCutoffHours"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.ChangeCutoffHours" required data-val="true" data-val-required="Changes close (hours before booking) is required.">
+                                                                        <input value="2" name="Settings.ChangeCutoffHours"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.ChangeCutoffHours">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Deposit window (minutes)</label>
-                                                                        <input name="Settings.DepositWindowMinutes"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.DepositWindowMinutes" required data-val="true" data-val-required="Deposit window (minutes) is required.">
+                                                                        <input value="30" name="Settings.DepositWindowMinutes"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.DepositWindowMinutes">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Deposit retries</label>
-                                                                        <input name="Settings.MaxDepositRetries"  type="number" class="form-control form-control-solid" min="0" data-field="Settings.MaxDepositRetries" required data-val="true" data-val-required="Deposit retries is required.">
+                                                                        <input value="2" name="Settings.MaxDepositRetries"  type="number" class="form-control form-control-solid" min="0" data-field="Settings.MaxDepositRetries">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Private dining minimum food order (₹)</label>
-                                                                        <input name="Settings.PrivateDiningMinimumFoodOrder"  type="number" class="form-control form-control-solid" min="0" step="0.01" data-field="Settings.PrivateDiningMinimumFoodOrder" required data-val="true" data-val-required="Private dining minimum food order (₹) is required.">
+                                                                        <input value="0" name="Settings.PrivateDiningMinimumFoodOrder"  type="number" class="form-control form-control-solid" min="0" step="0.01" data-field="Settings.PrivateDiningMinimumFoodOrder">
                                                                     </div>
                                                                     <div class="col-12 form-group">
                                                                         <label class="font-weight-bold">Standard table sizes: seats and minimum food order (₹), one per line</label>
-                                                                        <textarea name="Settings.TableSizes"  class="form-control form-control-solid text-monospace" rows="3" maxlength="300" data-field="Settings.TableSizes" required data-val="true" data-val-required="Standard table sizes is required."></textarea>
+                                                                        <textarea name="Settings.TableSizes"  class="form-control form-control-solid text-monospace" rows="3" maxlength="300" data-field="Settings.TableSizes">2: 400
+3: 500
+4: 600
+6: 800
+8: 1000
+10: 1200</textarea>
                                                                     </div>
                                                                     <div class="col-12 form-group">
                                                                         <label class="font-weight-bold">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label>
-                                                                        <textarea name="Settings.DepositRules"  class="form-control form-control-solid text-monospace" rows="2" maxlength="600" data-field="Settings.DepositRules" required data-val="true" data-val-required="Deposit rules is required.">
-                                                                        </textarea>
+                                                                        <textarea name="Settings.DepositRules"  class="form-control form-control-solid text-monospace" rows="2" maxlength="600" data-field="Settings.DepositRules">Standard, 1, 9, 1500, 40, 20
+FamilyParty, 10, 40, 8000, 20, 25</textarea>
                                                                     </div>
                                                                 </div>
                                                                 <h6 class="text-dark-75 font-weight-bolder mt-5">Tables</h6>

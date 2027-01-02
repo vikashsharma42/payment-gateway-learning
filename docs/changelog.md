@@ -9,6 +9,14 @@
 - **Changed:** the address script still accepts a text Country box, so the Edit page is unaffected.
 - **Open:** not built or run here. The list comes from the public API, so it needs a connection.
 
+## Add restaurant: required fields follow the NOT NULL columns (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** Restaurant phone is required (`Restaurant.Phone` is NOT NULL, and the page model did not mark it).
+- **Changed:** the four location settings with a database default (food order, cutoff hours, deposit window, deposit retries) and the two text settings (table sizes, deposit rules) are no longer required on the page. They are prefilled with their defaults, so they are not left blank.
+- **Open:** `LocationDto` still marks table sizes and deposit rules `[Required]` on the server, so a blank value is still rejected there. Relax it if you want these optional.
+- **Open:** not built or run here.
+
 ## Add restaurant: Add table no longer copies the location (2027-01-02)
 
 - **Built:** No. **Tested:** No.

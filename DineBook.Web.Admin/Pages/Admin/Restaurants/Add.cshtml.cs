@@ -46,7 +46,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             [Display(Name = "Owner name")]
             public string OwnerName { get; set; }
 
-            // NOT NULL in ddd-domain-migration.sql, so required here
+            // Restaurant.Phone is NOT NULL in ddd-domain-migration.sql
+            [Required(ErrorMessage = "Phone is required.")]
             [StringLength(20)]
             [Display(Name = "Phone")]
             [PhoneNumber]
