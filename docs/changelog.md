@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: Next checks the whole step (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** `stepIsValid` checks every field in the step instead of stopping at the first invalid one, so all the step's errors show when Next is clicked.
+- **Changed:** a toastr warning says the step must be completed before moving on. Phoenix uses SweetAlert here; the repo reserves SweetAlert for confirmations.
+- **Open:** not built or run here.
+
 ## Address script: accept jQuery rows (2027-01-02)
 
 - **Built:** No. **Tested:** No.
