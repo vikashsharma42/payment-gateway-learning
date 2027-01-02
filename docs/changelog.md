@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## AJAX validation filter follows the shared structure (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No.
+- **Changed:** `DineBook.Common/Filters/AjaxModelValidationFilter.cs`: the skip check reads `[SkipValidation]` with `inherit: true`, and the AJAX check uses the new `IsAjaxRequest()` extension. Same result as before: `{ icon, title, text }` with status 400 for AJAX POSTs. Toasts are unchanged, since the popups show `text` with toastr.
+- **Changed:** `DineBook.Common/Extensions/HttpRequestExtensions.cs` (new): `IsAjaxRequest()` on `HttpRequest`, checking `X-Requested-With`.
+- **Open:** the filter keeps the DineBook names and the result shape (not SweetAlert), since the reference project's result class is not in this repo.
+- **Schema impact:** none.
+
 ## AJAX validation filter moved to DineBook.Common (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No.

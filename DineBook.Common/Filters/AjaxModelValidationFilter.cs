@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using DineBook.Common.Extensions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System;
 using System.Linq;
-using System.Reflection;
 
 namespace DineBook.Common.Filters
 {
@@ -18,14 +18,16 @@ namespace DineBook.Common.Filters
 
         public void OnPageHandlerExecuting(PageHandlerExecutingContext context)
         {
-            if (!HttpMethods.IsPost(context.HttpContext.Request.Method) || context.ModelState.IsValid)
-                return;
-
-            if (context.HttpContext.Request.Headers["X-Requested-With"] != "XMLHttpRequest")
+            if (context == null || context.ModelState.IsValid || !HttpMethods.IsPost(context.HttpContext.Request.Method))
                 return;
 
             // A handler marked [SkipValidation] (a remote check) posts one field only, so the other fields' errors do not apply to it
-            if (context.HandlerMethod?.MethodInfo.GetCustomAttribute<SkipValidationAttribute>() != null)
+            var handlerMethod = context.HandlerMethod?.MethodInfo;
+            var skipAttributes = handlerMethod?.GetCustomAttributes(typeof(SkipValidationAttribute), inherit: true);
+            if (skipAttributes != null && skipAttributes.Length > 0)
+                return;
+
+            if (!context.HttpContext.Request.IsAjaxRequest())
                 return;
 
             var text = context.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault()
