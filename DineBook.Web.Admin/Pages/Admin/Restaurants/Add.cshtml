@@ -239,7 +239,7 @@
                                             </div>
                                         </div>
 
-                                        <div id="LocationsRepeater" data-locations="@System.Text.Json.JsonSerializer.Serialize(Model.Input.Locations, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))">
+                                        <div id="LocationsRepeater">
                                             <div data-repeater-list="Input.Locations">
                                                 <div data-repeater-item class="card card-custom border mb-5 location-item" data-address-scope>
                                                     <div class="card-body">
@@ -333,11 +333,10 @@
     <link rel="stylesheet" href="/external/intlTelInput/intlTelInput.css" asp-append-version="true" />
     <script src="/external/intlTelInput/intlTelInput-jquery.min.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
-        // jQuery, the Metronic repeater and KTWizard come from the layout's theme bundles. intlTelInput is loaded just above.
         $(function () {
             var form = $('#AddRestaurantForm');
 
-            // Phone inputs keep the country and the number. On submit the full number (+ dial code) is posted.
+            // Phone inputs: the country and the number. The full number is posted on submit.
             function initPhone(scope) {
                 scope.find('.js-location-phone, #Input_Phone').each(function () {
                     if (!$(this).data('intlTelInput')) {
@@ -353,39 +352,15 @@
                 });
             });
 
-            // Locations repeater: the markup holds one blank location with one blank table row. The plugin uses them as templates.
-            // The plugin uses them as templates (initEmpty), and posted rows are rebuilt from the JSON on the wrapper.
-            var locationsBox = $('#LocationsRepeater');
-
-            // Fills one row's fields from an object. data-field names the property; Settings.X reads settings.X.
-            function fillRow(row, data, scopeSelector) {
-                row.find('[data-field]').filter(function () {
-                    return scopeSelector ? $(this).closest(scopeSelector).length === 0 : true;
-                }).each(function () {
-                    var key = $(this).attr('data-field');
-                    var value = key.split('.').reduce(function (obj, part) {
-                        var camel = part.charAt(0).toLowerCase() + part.slice(1);
-                        return obj && obj[camel] !== undefined ? obj[camel] : undefined;
-                    }, data);
-                    if (this.type === 'checkbox') { $(this).prop('checked', value === true); return; }
-                    if (value === undefined || value === null) { return; }
-                    // A state or city has no option until the address list loads, so the address script reads the saved value from data-selected
-                    if (this.tagName === 'SELECT') { $(this).attr('data-selected', value); return; }
-                    $(this).val(value);
-                });
-            }
-
-            locationsBox.repeater({
-                initEmpty: true,
+            // Locations. The first location and its first table are in the markup, and they stay.
+            $('#LocationsRepeater').repeater({
+                initEmpty: false,
+                isFirstItemUndeletable: true,
                 show: function () {
                     $(this).slideDown();
-                    // While the posted rows are rebuilt, the row is set up after its values are filled
-                    if (locationsBox.data('rebuilding')) { return; }
                     initPhone($(this));
                     if (window.DineBookAddress) { window.DineBookAddress.init(this); }
-                    $(this).find('[data-tables-repeater]').each(function () {
-                        $(this).repeater({ initEmpty: true });
-                    });
+                    $(this).find('[data-tables-repeater] > [data-repeater-list]').parent().repeater({ initEmpty: false, isFirstItemUndeletable: true });
                     $.validator.unobtrusive.parse(form);
                 },
                 hide: function (deleteElement) {
@@ -395,163 +370,52 @@
                 }
             });
 
-            // Rebuild the posted (or first-visit) locations: one location row, then its table rows
-            var posted = [];
-            try { posted = JSON.parse(locationsBox.attr('data-locations') || '[]') || []; } catch (e) { posted = []; }
-            // First visit: one blank location with one blank table row
-            if (posted.length === 0) { posted = [{ tables: [{}] }]; }
-            locationsBox.data('rebuilding', true);
-            posted.forEach(function (location) {
-                locationsBox.children('[data-repeater-create]').first().trigger('click');
-                var row = locationsBox.children('[data-repeater-list]').children('[data-repeater-item]').last();
-                fillRow(row, location, '[data-repeater-list="Tables"]');
-                (location.tables || []).forEach(function (table) {
-                    row.find('[data-tables-repeater]').first().find('[data-repeater-create]').first().trigger('click');
-                    fillRow(row.find('[data-repeater-list="Tables"] > [data-repeater-item]').last(), table, null);
-                });
-                initPhone(row);
-                if (window.DineBookAddress) { window.DineBookAddress.init(row); }
+            // The first location is already in the markup, so set up its address and its tables here.
+            $('#LocationsRepeater .location-item').each(function () {
+                initPhone($(this));
+                if (window.DineBookAddress) { window.DineBookAddress.init(this); }
+                $(this).find('[data-tables-repeater]').repeater({ initEmpty: false, isFirstItemUndeletable: true });
             });
-            locationsBox.data('rebuilding', false);
 
-            // Wizard: each step is checked before Next. The review step copies the entered values. Save hands over to the form.
-            var reviewBox = document.getElementById('AddRestaurantReview');
-            var steps = Array.prototype.slice.call(form[0].querySelectorAll('[data-wizard-type="step-content"]'));
-            var requiredGroups = ['Input.Cuisines'];
+            // Wizard. Next checks the fields of the step that is open (hidden steps are skipped by the validator).
+            var steps = $('[data-wizard-type="step-content"]');
+            var wizard = new KTWizard(document.getElementById('AddRestaurantWizard'), { startStep: 1, clickableSteps: true });
 
-            function checkGroups(step) {
-                requiredGroups.forEach(function (name) {
-                    var boxes = Array.prototype.slice.call(step.querySelectorAll('input[type=checkbox][name="' + name + '"]'));
-                    if (!boxes.length) { return; }
-                    var anyChecked = boxes.some(function (b) { return b.checked; });
-                    boxes[0].setCustomValidity(anyChecked ? '' : 'Choose at least one.');
-                });
-            }
-
-            function stepIsValid(step) {
-                if (!step) { return true; }
-                checkGroups(step);
-                // Field rules come from the data annotations (data-val-*) through the unobtrusive validator
-                var validator = form.data('validator') || form.validate();
-                // Every field of the step is checked, so all the errors show at once (as Phoenix does)
-                var badFields = [];
-                var controls = Array.prototype.slice.call(step.querySelectorAll('input, select, textarea'));
-                controls.forEach(function (control) {
-                    if (!control.name || control.disabled) { return; }
-                    if (control.type === 'checkbox' && control.name === 'Input.Cuisines') {
-                        if (!control.checkValidity()) { badFields.push(labelFor(control)); }
-                        return;
-                    }
-                    if (!validator.element(control)) { badFields.push(labelFor(control)); }
-                });
-                if (badFields.length) {
-                    // Bring the first field that needs attention into view, and name the fields
-                    var firstInvalid = step.querySelector('.input-validation-error, :invalid');
-                    if (firstInvalid) { firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-                    if (window.toastr) { toastr.warning('Please check: ' + badFields.join(', ')); }
-                }
-                return badFields.length === 0;
-            }
-
-            function labelFor(control) {
-                if (control.id) {
-                    var label = form[0].querySelector('label[for="' + control.id + '"]');
-                    if (label) { return label.textContent.trim(); }
-                }
-                return control.name;
-            }
-
-            function addRow(list, term, value) {
-                var dt = document.createElement('dt');
-                dt.className = 'col-sm-4';
-                dt.textContent = term;
-                var dd = document.createElement('dd');
-                dd.className = 'col-sm-8';
-                dd.textContent = value || '-';
-                list.appendChild(dt);
-                list.appendChild(dd);
-            }
-
-            // Text is set with textContent, never as HTML. Each location is summarised with its name, address and tables.
-            function buildReview() {
-                reviewBox.textContent = '';
-                var list = document.createElement('dl');
-                list.className = 'row mb-0';
-                var seenGroups = {};
-                Array.prototype.slice.call(form[0].querySelectorAll('input, select, textarea')).forEach(function (control) {
-                    if (!control.name || control.type === 'hidden' || control.type === 'password') { return; }
-                    if (control.name.indexOf('__RequestVerificationToken') !== -1) { return; }
-                    if (control.closest('#LocationsRepeater')) { return; }
-                    if (control.type === 'checkbox') {
-                        if (seenGroups[control.name]) { return; }
-                        seenGroups[control.name] = true;
-                        var ticked = Array.prototype.slice.call(form[0].querySelectorAll('input[name="' + control.name + '"]'))
-                            .filter(function (b) { return b.checked; })
-                            .map(function (b) { return b.value; });
-                        var fieldset = control.closest('fieldset');
-                        var legend = fieldset ? fieldset.querySelector('legend') : null;
-                        addRow(list, legend ? legend.textContent.trim() : control.name, ticked.join(', '));
-                        return;
-                    }
-                    var value = control.tagName === 'SELECT'
-                        ? (control.options[control.selectedIndex] ? control.options[control.selectedIndex].text : '')
-                        : control.value;
-                    addRow(list, labelFor(control), value);
-                });
-
-                Array.prototype.slice.call(document.querySelectorAll('#LocationsRepeater [data-repeater-item]'))
-                    .filter(function (item) { return item.classList.contains('location-item'); })
-                    .forEach(function (item, index) {
-                        var field = function (name) {
-                            var el = item.querySelector('[name="' + name + '"]');
-                            return el ? el.value.trim() : '';
-                        };
-                        var city = item.querySelector('select[name="City"]');
-                        var state = item.querySelector('select[name="State"]');
-                        var address = [field('Street'), city ? city.value : '', state ? state.value : '', field('Country'), field('ZipCode')]
-                            .filter(function (part) { return part; }).join(', ');
-                        var tables = Array.prototype.slice.call(item.querySelectorAll('[data-repeater-list="Tables"] [data-repeater-item]'))
-                            .map(function (row) {
-                                var label = row.querySelector('[name="Label"]').value.trim();
-                                var seats = row.querySelector('[name="Seats"]').value;
-                                var isPrivate = row.querySelector('[name="IsPrivate"]').checked;
-                                return label ? label + ', ' + seats + (isPrivate ? ' (private)' : '') : '';
-                            })
-                            .filter(function (text) { return text; });
-                        addRow(list, 'Location ' + (index + 1), field('LocationName') + ' · ' + address + ' · Tables: ' + tables.join('; '));
-                    });
-                reviewBox.appendChild(list);
-            }
-
-            var wizardBox = document.getElementById('AddRestaurantWizard');
-            var wizard = new KTWizard(wizardBox, { startStep: Number(wizardBox.getAttribute('data-start-step')) || 1, clickableSteps: true });
-
-            // Only the current step is shown.
             function showCurrentStep(w) {
-                steps.forEach(function (step, index) { step.hidden = index !== w.getStep() - 1; });
+                steps.each(function (index) { this.hidden = index !== w.getStep() - 1; });
             }
             showCurrentStep(wizard);
             wizard.on('changed', showCurrentStep);
 
-            // Returning false stops the step change. Moving forward checks the step being left.
+            function cuisineChosen() {
+                return $('input[name="Input.Cuisines"]:checked').length > 0;
+            }
+
             wizard.on('change', function (w) {
-                var from = w.getStep();
-                var to = w.getNewStep();
-                if (to > from && !stepIsValid(steps[from - 1])) { return false; }
-                if (to === steps.length) { buildReview(); }
+                if (w.getNewStep() > w.getStep()) {
+                    if (!form.valid() || (w.getStep() === 1 && !cuisineChosen())) {
+                        toastr.warning('Please complete this step before moving on.');
+                        return false;
+                    }
+                }
+                if (w.getNewStep() === steps.length) { buildReview(); }
             });
 
-            // The Save button hands over here. requestSubmit runs the browser's checks on the whole form.
             wizard.on('submit', function () {
-                if (form[0].requestSubmit) { form[0].requestSubmit(); } else { form[0].submit(); }
+                form.submit();
             });
 
-            // If the browser finds an invalid field in another step on save, go to that step.
-            form[0].addEventListener('invalid', function (event) {
-                var owner = event.target.closest('[data-wizard-type="step-content"]');
-                var index = steps.indexOf(owner);
-                if (index !== -1 && index + 1 !== wizard.getStep()) { wizard.goTo(index + 1); }
-            }, true);
+            // The review step lists the restaurant and each location with its tables.
+            function buildReview() {
+                var box = $('#AddRestaurantReview').empty();
+                box.append($('<p>').text('Restaurant: ' + $('#Input_Name').val()));
+                box.append($('<p>').text('Owner: ' + $('#Input_OwnerName').val()));
+                $('#LocationsRepeater .location-item').each(function (index) {
+                    var name = $(this).find('[data-field="LocationName"]').val();
+                    var tables = $(this).find('[data-field="Label"]').map(function () { return $(this).val(); }).get();
+                    box.append($('<p>').text('Location ' + (index + 1) + ': ' + name + ' · Tables: ' + tables.filter(Boolean).join(', ')));
+                });
+            }
         });
-    </script>
+        </script>
 }

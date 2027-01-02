@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: plain wizard script, as in the reference page (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the Add restaurant script is rewritten in the plain style of the reference wizard. Next uses the wizard's `form.valid()` check and requires a cuisine on step 1. The JSON rebuild of repeater rows and the custom step checks are removed.
+- **Changed:** the first location and its first table are the markup, as in the reference. The `data-locations` attribute is removed.
+- **Open:** if the server rejects a save, the page comes back with one blank location, and the typed rows are lost. The reference page works the same way. Tell me if you want the rows kept.
+- **Open:** not built or run here.
+
 ## Add restaurant: Next names the fields that fail (2027-01-02)
 
 - **Built:** No. **Tested:** No.
