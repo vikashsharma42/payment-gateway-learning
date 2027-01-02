@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: Country is a dropdown (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** Country on each location is a dropdown of country names from the public address API. The list loads once per page. States and cities follow the chosen country, as before.
+- **Changed:** the address script still accepts a text Country box, so the Edit page is unaffected.
+- **Open:** not built or run here. The list comes from the public API, so it needs a connection.
+
 ## Add restaurant: Add table no longer copies the location (2027-01-02)
 
 - **Built:** No. **Tested:** No.
