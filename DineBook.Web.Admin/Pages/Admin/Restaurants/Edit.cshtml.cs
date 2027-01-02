@@ -115,7 +115,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         }
 
         // Fills the form from the saved restaurant and its first location
-        private static InputModal ToInput(Restaurant restaurant, Location location)
+        private static InputModal ToInput(Restaurant restaurant, DineBook.Domain.Entities.Location location)
         {
             var phone = restaurant.Phone;
             var locationPhone = location.Phone;

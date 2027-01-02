@@ -32,7 +32,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
         // The tab strip reads the restaurant id and the active tab from here.
         public RestaurantTabsModel Tabs => new(Restaurant, "tables");
 
-        public Location Location { get; private set; }
+        public DineBook.Domain.Entities.Location Location { get; private set; }
 
         // Every location of the restaurant for the location select. The location shown is selected.
         public SelectList LocationOptions => new SelectList(Restaurant.Locations

@@ -33,7 +33,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuManagement
         // The tab strip reads the restaurant id and the active tab from here.
         public RestaurantTabsModel Tabs => new(Restaurant, "menu");
 
-        public Location CurrentLocation { get; private set; }
+        public DineBook.Domain.Entities.Location CurrentLocation { get; private set; }
 
         // Tabs in the order the page shows them
         public static readonly string[] Sections =
