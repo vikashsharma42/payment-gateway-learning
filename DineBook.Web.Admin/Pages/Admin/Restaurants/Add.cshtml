@@ -434,23 +434,23 @@
                 // Field rules come from the data annotations (data-val-*) through the unobtrusive validator
                 var validator = form.data('validator') || form.validate();
                 // Every field of the step is checked, so all the errors show at once (as Phoenix does)
-                var allValid = true;
+                var badFields = [];
                 var controls = Array.prototype.slice.call(step.querySelectorAll('input, select, textarea'));
                 controls.forEach(function (control) {
                     if (!control.name || control.disabled) { return; }
                     if (control.type === 'checkbox' && control.name === 'Input.Cuisines') {
-                        if (!control.checkValidity()) { allValid = false; }
+                        if (!control.checkValidity()) { badFields.push(labelFor(control)); }
                         return;
                     }
-                    if (!validator.element(control)) { allValid = false; }
+                    if (!validator.element(control)) { badFields.push(labelFor(control)); }
                 });
-                if (!allValid) {
-                    // Bring the first field that needs attention into view
+                if (badFields.length) {
+                    // Bring the first field that needs attention into view, and name the fields
                     var firstInvalid = step.querySelector('.input-validation-error, :invalid');
                     if (firstInvalid) { firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-                    if (window.toastr) { toastr.warning('Please complete this step before moving on.'); }
+                    if (window.toastr) { toastr.warning('Please check: ' + badFields.join(', ')); }
                 }
-                return allValid;
+                return badFields.length === 0;
             }
 
             function labelFor(control) {

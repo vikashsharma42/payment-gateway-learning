@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: Next names the fields that fail (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the warning on Next lists the labels of the fields that failed the step's check, so the cause is visible.
+- **Open:** the cause of the step 1 failure is not known yet. Browser-filled fields (Phone, Email, Sandbox keys) show no check mark in the last screenshot.
+
 ## Add restaurant: Next scrolls to the first invalid field (2027-01-02)
 
 - **Built:** No. **Tested:** No.
