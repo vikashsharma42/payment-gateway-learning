@@ -241,50 +241,12 @@
                                                     <div data-repeater-list="Input.Locations">
                                                         <div data-repeater-item class="orm-group">
                                                             <div class="row">
-                                                                <div class="col-lg-6">
-                                                                    <div class="row">
-                                                                        <label class="form-control-label font-weight-bold col-4">Location name<span class="required-asterisk" style="color:red">*</span></label>
-                                                                        <div class="col-8 mb-10">
-                                                                            <input name="LocationName" type="text" class="form-control form-control-solid" placeholder="Enter location name" title="Locattion name is required" required />
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="row">
-                                                                    <div class="form-group col-md-6">
-                                                                        <label class="font-weight-bold">Phone<span class="required-asterisk" style="color:red">*</span></label>
-                                                                        <input name="LocationPhone"  type="tel" class="form-control form-control-solid js-location-phone" placeholder="Phone number" autocomplete="tel" data-field="LocationPhone" required data-val="true" data-val-required="Location phone is required.">
-                                                                    </div>
-                                                                    <div class="form-group col-md-6">
-                                                                        <label class="font-weight-bold">Email<span class="required-asterisk" style="color:red">*</span></label>
-                                                                        <input name="LocationEmail" type="email" class="form-control form-control-solid" placeholder="main@restaurant.example.com" data-field="LocationEmail" required data-val="true" data-val-required="Location email is required." data-val-email="Enter a valid location email.">
-                                                                    </div>
-                                                                </div>
-                                                                <div class="form-group">
-                                                                    <label class="font-weight-bold">Street<span class="required-asterisk" style="color:red">*</span></label>
-                                                                    <input name="Street" class="form-control form-control-solid" maxlength="200" data-field="Street" required data-val="true" data-val-required="Street is required.">
-                                                                </div>
-                                                                <div class="row">
-                                                                    <div class="form-group col-sm-6">
-                                                                        <label class="font-weight-bold">State<span class="required-asterisk" style="color:red">*</span></label>
-                                                                        <select name="State" class="form-control form-control-solid" data-address-state data-field="State" required data-val="true" data-val-required="State is required."></select>
-                                                                    </div>
-                                                                    <div class="form-group col-sm-6">
-                                                                        <label class="font-weight-bold">City<span class="required-asterisk" style="color:red">*</span></label>
-                                                                        <select name="City" class="form-control form-control-solid" data-address-city data-field="City" required data-val="true" data-val-required="City is required."></select>
-                                                                        <span class="form-text text-muted" data-address-status aria-live="polite">
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="row">
-                                                                    <div class="form-group col-sm-6">
-                                                                        <label class="font-weight-bold">Country<span class="required-asterisk" style="color:red">*</span></label>
-                                                                        <select name="Country" data-field="Country" required class="form-control form-control-solid" data-address-country data-val="true" data-val-required="Country is required."></select>
-                                                                    </div>
-                                                                    <div class="form-group col-sm-6">
-                                                                        <label class="font-weight-bold">Zip / postal code<span class="required-asterisk" style="color:red">*</span></label>
-                                                                        <input name="ZipCode"  class="form-control form-control-solid" maxlength="20" data-field="ZipCode" required data-val="true" data-val-required="Zip / postal code is required.">
-                                                                    </div>
-                                                                </div>
+                                                                <div class="form-group"><label class="font-weight-bold">Location name<span class="required-asterisk" style="color:red">*</span></label><input name="LocationName" type="text" class="form-control form-control-solid" placeholder="Enter location name" title="Locattion name is required" required /></div>
+<div class="row"><div class="form-group col-md-6"><label class="font-weight-bold">Phone<span class="required-asterisk" style="color:red">*</span></label><input name="LocationPhone"  type="tel" class="form-control form-control-solid js-location-phone" placeholder="Phone number" autocomplete="tel" data-field="LocationPhone" required data-val="true" data-val-required="Location phone is required."></div><div class="form-group col-md-6"><label class="font-weight-bold">Email<span class="required-asterisk" style="color:red">*</span></label><input name="LocationEmail" type="email" class="form-control form-control-solid" placeholder="main@restaurant.example.com" data-field="LocationEmail" required data-val="true" data-val-required="Location email is required." data-val-email="Enter a valid location email."></div></div>
+<div class="form-group"><label class="font-weight-bold">Street<span class="required-asterisk" style="color:red">*</span></label><input name="Street" class="form-control form-control-solid" maxlength="200" data-field="Street" required data-val="true" data-val-required="Street is required."></div>
+<div class="row"><div class="form-group col-md-6"><label class="font-weight-bold">Country<span class="required-asterisk" style="color:red">*</span></label><select name="Country" data-field="Country" required class="form-control form-control-solid" data-address-country data-val="true" data-val-required="Country is required."></select></div><div class="form-group col-md-6"><label class="font-weight-bold">Zip / postal code<span class="required-asterisk" style="color:red">*</span></label><input name="ZipCode"  class="form-control form-control-solid" maxlength="20" data-field="ZipCode" required data-val="true" data-val-required="Zip / postal code is required."></div></div>
+<div class="row"><div class="form-group col-md-6"><label class="font-weight-bold">State<span class="required-asterisk" style="color:red">*</span></label><select name="State" class="form-control form-control-solid" data-address-state data-field="State" required data-val="true" data-val-required="State is required."></select></div><div class="form-group col-md-6"><label class="font-weight-bold">City<span class="required-asterisk" style="color:red">*</span></label><select name="City" class="form-control form-control-solid" data-address-city data-field="City" required data-val="true" data-val-required="City is required."></select><span class="form-text text-muted" data-address-status aria-live="polite">
+                                                                        </span></div></div>
                                                                 <h6 class="text-dark-75 font-weight-bolder mt-5">Booking settings</h6>
                                                                 <div class="row">
                                                                     <div class="col-sm-6 form-group">

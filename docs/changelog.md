@@ -9,6 +9,13 @@
 - **Changed:** the address script still accepts a text Country box, so the Edit page is unaffected.
 - **Open:** not built or run here. The list comes from the public API, so it needs a connection.
 
+## Add restaurant: location fields laid out in one grid (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the location fields are in one grid: Location name, then Phone and Email, Street, Country and Zip, then State and City. Labels are aligned and the "Booking settings" heading no longer sits beside the Zip field.
+- **Changed:** the location markup had two extra closing `</div>` tags, which are removed.
+- **Open:** not built or run here.
+
 ## Add restaurant: table sizes and deposit rules as rows (2027-01-02)
 
 - **Built:** No. **Tested:** No.
