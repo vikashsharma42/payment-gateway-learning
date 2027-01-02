@@ -1,9 +1,9 @@
 @model DineBook.Web.Admin.Models.RestaurantTabsModel
 <ul class="nav nav-pills mb-5 flex-wrap">
     <li class="nav-item"><a class="@Model.TabClass("details")" aria-current="@Model.TabCurrent("details")" asp-page="/Admin/Restaurants/Details" asp-route-id="@Model.RestaurantId"><i class="fas fa-info-circle mr-2"></i>Details</a></li>
-    <li class="nav-item"><a class="@Model.TabClass("locations")" aria-current="@Model.TabCurrent("locations")" asp-page="/Admin/Restaurants/Locations" asp-route-id="@Model.RestaurantId"><i class="fas fa-map-marker-alt mr-2"></i>Locations</a></li>
+    <li class="nav-item"><a class="@Model.TabClass("locations")" aria-current="@Model.TabCurrent("locations")" asp-page="/Admin/Restaurants/Location" asp-route-id="@Model.RestaurantId"><i class="fas fa-map-marker-alt mr-2"></i>Locations</a></li>
     <li class="nav-item"><a class="@Model.TabClass("tables")" aria-current="@Model.TabCurrent("tables")" asp-page="/Admin/Restaurants/Tables" asp-route-id="@Model.RestaurantId"><i class="fas fa-chair mr-2"></i>Tables</a></li>
-    <li class="nav-item"><a class="@Model.TabClass("customers")" aria-current="@Model.TabCurrent("customers")" asp-page="/Admin/Restaurants/Customers" asp-route-id="@Model.RestaurantId"><i class="fas fa-users mr-2"></i>Customers</a></li>
+    <li class="nav-item"><a class="@Model.TabClass("customers")" aria-current="@Model.TabCurrent("customers")" asp-page="/Admin/Restaurants/Customer" asp-route-id="@Model.RestaurantId"><i class="fas fa-users mr-2"></i>Customers</a></li>
     <li class="nav-item"><a class="@Model.TabClass("staff")" aria-current="@Model.TabCurrent("staff")" asp-page="/Admin/Restaurants/Staff" asp-route-id="@Model.RestaurantId"><i class="fas fa-user mr-2"></i>Staff</a></li>
     <li class="nav-item"><a class="@Model.TabClass("menu")" aria-current="@Model.TabCurrent("menu")" asp-page="/Admin/Restaurants/MenuManagement/Index" asp-route-id="@Model.RestaurantId"><i class="fas fa-utensils mr-2"></i>Menu</a></li>
 </ul>

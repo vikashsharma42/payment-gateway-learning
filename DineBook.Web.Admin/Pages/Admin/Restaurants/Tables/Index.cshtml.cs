@@ -6,7 +6,6 @@ using DineBook.Web.Admin.Infrastructure;
 using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -38,23 +37,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
                 .OrderBy(l => l.Id)
                 .Select(l => new SelectListItem(l.Name + (l.IsDefault ? " (default)" : ""), l.Id.ToString(CultureInfo.InvariantCulture), Location?.Id == l.Id)), "Value", "Text");
 
-        [BindProperty]
-        public InputModal Input { get; set; } = new();
-
-        public class InputModal
-        {
-            public long LocationId { get; set; }
-
-            [Required(ErrorMessage = "Table label is required.")]
-            [StringLength(20)]
-            public string Label { get; set; }
-
-            [Range(1, 40, ErrorMessage = "Seats must be 1 to 40.")]
-            public int Capacity { get; set; } = 2;
-
-            public bool IsPrivateDining { get; set; }
-        }
-
         public async Task<IActionResult> OnGetAsync(long id, long? locationId, CancellationToken ct)
         {
             Restaurant = await _reservations.GetRestaurantAsync(id, ct);
@@ -65,38 +47,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
                 ?? Restaurant.DefaultLocation
                 ?? Restaurant.Locations.FirstOrDefault();
 
-            Input.LocationId = Location?.Id ?? 0;
             return Page();
-        }
-
-        public async Task<IActionResult> OnPostAddAsync(long id, CancellationToken ct)
-        {
-            Restaurant = await _reservations.GetRestaurantAsync(id, ct);
-            if (Restaurant is null)
-                return NotFound();
-
-            Location = Restaurant.Locations.FirstOrDefault(l => l.Id == Input.LocationId);
-            if (Location is null)
-                ModelState.AddModelError(string.Empty, "Choose a location first.");
-
-            if (!ModelState.IsValid)
-                return Page();
-
-            try
-            {
-                if (Input.IsPrivateDining)
-                    await _admin.AddPrivateDiningRoomAsync(id, Input.LocationId, Input.Label, Input.Capacity, ct);
-                else
-                    await _admin.AddTableAsync(id, Input.LocationId, Input.Label, Input.Capacity, ct);
-
-                ToastSuccess(Input.IsPrivateDining ? "Private dining room added." : "Table added.");
-                return RedirectToTables(id, Input.LocationId);
-            }
-            catch (DomainException ex)
-            {
-                ToastError(ex.Message);
-                return Page();
-            }
         }
 
         // Rows of one location's tables for the table (AJAX). A location has few tables, so it loads in one go.
@@ -125,27 +76,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
             return new JsonResult(new { data = rows });
         }
 
-        // Saves label, seats and private dining of one table. Returns JSON for a toastr message; the table reloads on success.
-        public async Task<IActionResult> OnPostEditTableAsync(long id, long locationId, long tableId, string label, int capacity, bool isPrivateDining, CancellationToken ct)
-        {
-            var table = await FindTableAsync(id, locationId, tableId, ct);
-            var newLabel = (label ?? string.Empty).Trim();
-
-            if (capacity < 1 || capacity > 40)
-                throw new DomainException("Seats must be 1 to 40.");
-
-            if (table.Label != newLabel)
-                await _admin.RenameTableAsync(id, tableId, newLabel, ct);
-
-            if (table.Capacity != capacity)
-                await _admin.ChangeTableCapacityAsync(id, tableId, capacity, ct);
-
-            if (table.IsPrivateDining != isPrivateDining)
-                await _admin.SetTablePrivateDiningAsync(id, tableId, isPrivateDining, ct);
-
-            return new JsonResult(new { ok = true, type = "success", message = "Table saved." });
-        }
-
         // Puts a table in or out of service. Returns JSON for a toastr message.
         public async Task<IActionResult> OnPostToggleAvailabilityAsync(long id, long locationId, long tableId, bool available, CancellationToken ct)
         {
@@ -171,8 +101,5 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
             return restaurant.Locations.FirstOrDefault(l => l.Id == locationId)?.Tables.FirstOrDefault(t => t.Id == tableId)
                 ?? throw new DomainException("Table not found at this location.");
         }
-
-        private RedirectToPageResult RedirectToTables(long id, long locationId) =>
-            RedirectToPage("/Admin/Restaurants/Tables", new { id, locationId });
     }
 }

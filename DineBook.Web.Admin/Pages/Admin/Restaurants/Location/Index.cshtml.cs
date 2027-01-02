@@ -85,7 +85,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Location
                     Input.Name, Input.Street, Input.City, Input.State, Input.Country, Input.ZipCode, Input.Phone, Input.Email), ct);
 
                 ToastSuccess("Location added.");
-                return RedirectToPage("/Admin/Restaurants/Locations", new { id });
+                return RedirectToPage("/Admin/Restaurants/Location", new { id });
             }
             catch (DomainException ex)
             {

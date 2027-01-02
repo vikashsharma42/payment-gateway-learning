@@ -14,8 +14,8 @@
 <partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div id="admin-locations-page"
-     data-table-url="@Url.Page("/Admin/Restaurants/Locations", "LocationsData", new { id = Model.Restaurant.Id })"
-     data-toggle-url="@Url.Page("/Admin/Restaurants/Locations", "SetActive", new { id = Model.Restaurant.Id })"
+     data-table-url="@Url.Page("/Admin/Restaurants/Location", "LocationsData", new { id = Model.Restaurant.Id })"
+     data-toggle-url="@Url.Page("/Admin/Restaurants/Location", "SetActive", new { id = Model.Restaurant.Id })"
      data-open-on-load="@(ViewContext.ModelState.IsValid ? "false" : "true")">
     <div class="card card-custom mb-5">
         <div class="card-body">
