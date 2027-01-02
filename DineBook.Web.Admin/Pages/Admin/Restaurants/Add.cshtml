@@ -502,9 +502,21 @@ FamilyParty, 10, 40, 8000, 20, 25</textarea>
                     $.validator.unobtrusive.parse(form);
                 },
                 hide: function (deleteElement) {
-                    if (window.confirm('Remove this item? It is not saved until you save the restaurant.')) {
-                        $(this).slideUp(deleteElement);
-                    }
+                    var row = $(this);
+                    Swal.fire({
+                        title: 'Remove this location?',
+                        text: 'It is not saved until you save the restaurant.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, remove',
+                        cancelButtonText: 'Cancel',
+                        customClass: {
+                            confirmButton: 'btn btn-danger font-weight-bolder',
+                            cancelButton: 'btn btn-light font-weight-bolder'
+                        }
+                    }).then(function (result) {
+                        if (result.isConfirmed) { row.slideUp(deleteElement); }
+                    });
                 }
             });
 

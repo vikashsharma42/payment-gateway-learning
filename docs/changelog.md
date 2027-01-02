@@ -9,6 +9,12 @@
 - **Changed:** the address script still accepts a text Country box, so the Edit page is unaffected.
 - **Open:** not built or run here. The list comes from the public API, so it needs a connection.
 
+## Add restaurant: SweetAlert confirm when removing a location (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** removing a location asks with a SweetAlert confirmation, not the browser's alert. The location is removed only after Yes.
+- **Open:** not built or run here.
+
 ## Add restaurant: location fields laid out in one grid (2027-01-02)
 
 - **Built:** No. **Tested:** No.
