@@ -119,39 +119,58 @@ namespace DineBook.Application.Services
                 account.ProductionAppId?.Trim(),
                 EncryptNewKey(ProductionEnvironment, account.ProductionSecretKey));
 
-            var address = CreateAddress(request.Street, request.City, request.State, request.Country, request.ZipCode);
-            var location = new Location(request.LocationName, request.LocationPhone, request.LocationEmail);
-            location.UpdateAddress(address);
-            if (request.LocationPolicy is not null)
-                location.ApplyBookingPolicy(request.LocationPolicy);
-            restaurant.AddLocation(location);
+            if (request.Locations is null || request.Locations.Count == 0)
+                throw new DomainException("Add at least one location.");
 
-            if (request.Tables is null || request.Tables.Count == 0)
-                throw new DomainException("Add at least one table to the first location.");
-
-            // The database requires labels to be unique within a location, so refuse a repeat here with a readable message
-            var duplicateLabel = request.Tables
-                .GroupBy(t => t.Label.Trim(), StringComparer.OrdinalIgnoreCase)
+            // Location names must be unique within the restaurant
+            var duplicateName = request.Locations
+                .GroupBy(l => (l.LocationName ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase)
                 .FirstOrDefault(g => g.Count() > 1);
-            if (duplicateLabel is not null)
-                throw new DomainException($"Table \"{duplicateLabel.Key}\" is listed more than once. Each table needs its own label.");
+            if (duplicateName is not null)
+                throw new DomainException($"Location \"{duplicateName.Key}\" is listed more than once. Each location needs its own name.");
+
+            var created = new List<(Location Location, NewLocationRequest Request)>();
+            foreach (var item in request.Locations)
+            {
+                if (item.Tables is null || item.Tables.Count == 0)
+                    throw new DomainException($"Add at least one table to {item.LocationName}.");
+
+                // The database requires labels to be unique within a location, so refuse a repeat here with a readable message
+                var duplicateLabel = item.Tables
+                    .GroupBy(t => t.Label.Trim(), StringComparer.OrdinalIgnoreCase)
+                    .FirstOrDefault(g => g.Count() > 1);
+                if (duplicateLabel is not null)
+                    throw new DomainException($"Table \"{duplicateLabel.Key}\" is listed more than once in {item.LocationName}. Each table needs its own label.");
+
+                var address = CreateAddress(item.Street, item.City, item.State, item.Country, item.ZipCode);
+                var location = new Location(item.LocationName, item.LocationPhone, item.LocationEmail);
+                location.UpdateAddress(address);
+                if (item.Policy is not null)
+                    location.ApplyBookingPolicy(item.Policy);
+                restaurant.AddLocation(location);
+                created.Add((location, item));
+            }
 
             _db.Restaurants.Add(restaurant);
             await _db.SaveChangesAsync(ct);
 
-            // The location has its id now: add its tables, then its menu (categories first, so the dishes can point at them)
-
-            foreach (var table in request.Tables)
-                restaurant.AddTable(location, new Table(table.Label, table.Capacity, table.IsPrivateDining));
+            // The locations have ids now: add each one's tables
+            foreach (var (location, item) in created)
+            {
+                foreach (var table in item.Tables)
+                    restaurant.AddTable(location, new Table(table.Label, table.Capacity, table.IsPrivateDining));
+            }
             await _db.SaveChangesAsync(ct);
 
+            // The menu belongs to the first location: categories first, so the dishes can point at them
+            var firstLocation = created[0].Location;
             var dishes = request.Menu ?? Array.Empty<NewMenuDishRequest>();
             var categoryNames = dishes
                 .Select(d => (d.Category ?? string.Empty).Trim())
                 .Where(c => c.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase);
             foreach (var categoryName in categoryNames)
-                location.AddMenuCategory(new MenuCategory(categoryName));
+                firstLocation.AddMenuCategory(new MenuCategory(categoryName));
             await _db.SaveChangesAsync(ct);
 
             foreach (var dish in dishes)
@@ -159,10 +178,10 @@ namespace DineBook.Application.Services
                 var categoryName = (dish.Category ?? string.Empty).Trim();
                 var category = categoryName.Length == 0
                     ? null
-                    : location.MenuCategories.First(c => string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase));
+                    : firstLocation.MenuCategories.First(c => string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase));
                 // The dish form has no food-type field yet: a new dish is non-vegetarian and not gluten free until it is set
                 var dishItem = new MenuItem(dish.Name, dish.Description, dish.Price, FoodType.NonVegetarian, false);
-                location.AddMenuItem(dishItem);
+                firstLocation.AddMenuItem(dishItem);
                 category?.AddMenuItem(dishItem);
             }
             await _db.SaveChangesAsync(ct);

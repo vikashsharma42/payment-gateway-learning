@@ -1,5 +1,6 @@
 using DineBook.Domain.Helpers;
 using DineBook.Web.Admin.Validation;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Admin.Models
@@ -50,6 +51,12 @@ namespace DineBook.Web.Admin.Models
         [StringLength(20)]
         [Display(Name = "Zip / postal code")]
         public string ZipCode { get; set; }
+
+        // The booking settings of this location
+        public LocationSettingDto Settings { get; set; } = new();
+
+        // The tables of this location (repeater rows: label, seats, private dining)
+        public IList<RestaurantTableRow> Tables { get; set; } = [];
     }
 
     // The booking settings of one location. Admin sets them when the location is created; the amounts are checked by the domain.

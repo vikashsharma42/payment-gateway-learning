@@ -1,4 +1,4 @@
-﻿using DineBook.Application.Services.Interface;
+using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Web.Admin.Infrastructure;
 using DineBook.Web.Admin.Models;
@@ -79,9 +79,9 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             [Display(Name = "System access fee (₹)")]
             public decimal SystemAccessFee { get; set; } = 10m;
 
-            public IList<Cuisine> Cuisine { get; set; } = [];
+            public IList<Cuisine> Cuisines { get; set; } = [];
 
-            public IList<Amenity> Amenity { get; set; } = [];
+            public IList<Amenity> Amenities { get; set; } = [];
 
             [Required(ErrorMessage = "Sandbox app id is required.")]
             [StringLength(100)]
@@ -103,9 +103,8 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             [Display(Name = "Production secret key")]
             public string CashfreeProductionSecretKey { get; set; }
 
-            public IList<LocationDto> Location { get; set; }
-
-            public IList<LocationSettingDto> LocationSetting { get; set; }
+            // One entry per location (repeater rows). Each holds its address, booking settings and tables.
+            public IList<LocationDto> Locations { get; set; } = [];
         }
 
         // Remote check for the Name field (PageRemote). Returns true when the name is free.
@@ -116,29 +115,54 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             return new JsonResult(available);
         }
 
+        // A new form starts with one location and its three default tables
+        public void OnGet()
+        {
+            if (Input.Locations.Count == 0)
+            {
+                Input.Locations.Add(new LocationDto
+                {
+                    Tables = new List<RestaurantTableRow>
+                    {
+                        new RestaurantTableRow { Label = "T1", Seats = 2 },
+                        new RestaurantTableRow { Label = "T2", Seats = 2 },
+                        new RestaurantTableRow { Label = "T3", Seats = 4 },
+                    },
+                });
+            }
+        }
+
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
-            var restaurant = await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
-                Input.Name, Input.OpensAt, Input.ClosesAt, Input.LocationName, Input.Street, Input.City,
-                Input.State, Input.Country, Input.ZipCode, phone, Input.Email, Input.LocationEmail,
-                Input.OwnerName, Input.TaxType,
+            if (Input.Locations.Count == 0)
+                ModelState.AddModelError("Input.Locations", "Add at least one location.");
+            if (!ModelState.IsValid)
+                return Page();
+
+            var locations = Input.Locations.Select(location => new NewLocationRequest(
+                location.LocationName, location.LocationPhone, location.LocationEmail,
+                location.Street, location.City, location.State, location.Country, location.ZipCode,
+                location.Settings.ToPolicy(),
+                (location.Tables ?? new List<RestaurantTableRow>())
+                    .Select(table => new NewTableRequest(table.Label, table.Seats, table.IsPrivate))
+                    .ToArray()))
+                .ToArray();
+
+            await _admin.CreateRestaurantAsync(new CreateRestaurantRequest(
+                Input.Name, Input.OpensAt, Input.ClosesAt, Input.OwnerName, Input.TaxType,
+                Input.Phone, Input.Email, locations,
                 TaxPercent: Input.TaxPercent,
                 SystemAccessFee: Input.SystemAccessFee,
-                LocationPolicy: Input.Settings.ToPolicy(),
                 Description: Input.Description,
-                LocationPhone: locationPhone,
                 IsOpen: Input.IsOpen,
-                Tables: tables,
                 Cuisines: Input.Cuisines,
                 Amenities: Input.Amenities,
                 PaymentAccount: new PaymentAccountRequest(Environment: null,
                     Input.CashfreeSandboxAppId, Input.CashfreeSandboxSecretKey,
                     Input.CashfreeProductionAppId, Input.CashfreeProductionSecretKey)), ct);
 
-            ToastSuccess("Restaurant created. Next, add its tables.");
+            ToastSuccess($"Restaurant created with {locations.Length} location(s).");
             return RedirectToPage("/Admin/Restaurants/Index");
-
         }
-
     }
 }

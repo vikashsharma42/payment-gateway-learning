@@ -146,28 +146,32 @@ namespace DineBook.Application.Services.Interface
         Task UpdateMenuItemAsync(long restaurantId, long menuItemId, string name, string description, decimal price, string imageUrl, CancellationToken ct = default);
     }
 
-    public sealed record CreateRestaurantRequest(
-        string Name,
-        TimeOnly OpensAt,
-        TimeOnly ClosesAt,
+    // One location of a new restaurant: address, booking policy and tables. The first location also gets the menu.
+    public sealed record NewLocationRequest(
         string LocationName,
+        string LocationPhone,
+        string LocationEmail,
         string Street,
         string City,
         string State,
         string Country,
         string ZipCode,
-        string Phone,
-        string Email,
-        string LocationEmail,
+        LocationBookingPolicy Policy,
+        IReadOnlyList<NewTableRequest> Tables);
+
+    public sealed record CreateRestaurantRequest(
+        string Name,
+        TimeOnly OpensAt,
+        TimeOnly ClosesAt,
         string OwnerName,
         string TaxType,
+        string Phone,
+        string Email,
+        IReadOnlyList<NewLocationRequest> Locations,
         decimal? TaxPercent = null,
         decimal? SystemAccessFee = null,
-        LocationBookingPolicy LocationPolicy = null,
         string Description = null,
-        string LocationPhone = null,
         bool IsOpen = true,
-        IReadOnlyList<NewTableRequest> Tables = null,
         IReadOnlyList<NewMenuDishRequest> Menu = null,
         IList<Cuisine> Cuisines = null,
         IList<Amenity> Amenities = null,

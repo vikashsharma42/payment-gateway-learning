@@ -1,4 +1,3 @@
-@* Moved from wwwroot/js/address-select.js into a page-level inline script, so the admin pages need no custom script file. Same code. *@
 <script nonce="@ViewContext.HttpContext.CspNonce()">
 // Fills the State and City selects of the admin "New restaurant" form from a public country API.
 // The states come from the country typed in Input.Country; the cities come from the chosen state.
@@ -9,12 +8,17 @@
 
   var API = "https://countriesnow.space/api/v0.1/countries";
 
-  var stateSelect = document.querySelector("[data-address-state]");
-  var citySelect = document.querySelector("[data-address-city]");
-  var countryInput = document.querySelector('[name="Input.Country"]');
+  // Binds the State and City selects inside one scope (the page, or one location row of a repeater).
+  // Returns nothing; the scope keeps its own request counters.
+  function bindAddress(scope) {
+
+
+  var stateSelect = scope.querySelector("[data-address-state]");
+  var citySelect = scope.querySelector("[data-address-city]");
+  var countryInput = scope.querySelector("[data-address-country], [name$='.Country']");
   if (!stateSelect || !citySelect || !countryInput) return;
 
-  var status = document.querySelector("[data-address-status]");
+  var status = scope.querySelector("[data-address-status]");
   var stateRequest = 0;
   var cityRequest = 0;
 
@@ -145,5 +149,13 @@
 
   // First load: keep the values the server already had
   loadStates(stateSelect.getAttribute("data-selected") || "", citySelect.getAttribute("data-selected") || "");
+
+  }
+
+  // The repeater calls this for each new location row. The page calls it once for Edit.
+  window.DineBookAddress = { init: bindAddress };
+
+  // Edit has one address on the page. Add has one scope per location, bound by its repeater.
+  if (!document.querySelector("[data-address-scope]")) bindAddress(document);
 })();
 </script>

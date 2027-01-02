@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: several locations in one save (2027-01-02)
+
+- **Built:** No. No .NET SDK here. **Tested:** No.
+- **Changed (backend):** `CreateRestaurantRequest` takes a list of `NewLocationRequest` (address, booking policy, tables) instead of one location. `RestaurantAdminService` checks each location's name and table labels, saves the restaurant, then adds every location's tables. The menu goes to the first location.
+- **Changed (page):** Add restaurant has three steps: Restaurant, Locations, Review. Locations is a Metronic repeater (`data-repeater-list="Input.Locations"`) with plain field names, as Phoenix does. Each location has its address, booking settings and a nested tables repeater. One location is shown on a first visit, with T1, T2 and T3.
+- **Changed:** state and city are still filled from the public API by JavaScript. `_AddressSelectScript` now binds each location row (`data-address-scope`) through `window.DineBookAddress.init`. Edit keeps its behaviour.
+- **Removed:** the server-side `StateOptions`, `CityOptions` and `ErrorStep` references from the Add page. They came from the Edit page and left the Add page unable to compile.
+- **Open:** nested repeaters (tables inside locations) and the settings field names (`Settings.X`) depend on the Metronic repeater naming them as `Input.Locations[i].Tables[j].Label` and `Input.Locations[i].Settings.X`. Check this on the first run. The outer repeater's create button must not be triggered by an inner "Add table" button; if it is, the nested add needs its own handler.
+
 ## Restaurant list data sources use path-style URLs (2027-01-02)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No.
