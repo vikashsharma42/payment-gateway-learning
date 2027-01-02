@@ -1,6 +1,7 @@
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
 using DineBook.Web.Admin.Infrastructure;
+using DineBook.Common.Filters;
 using DineBook.Web.Admin.Models;
 using DineBook.Web.Admin.Validation;
 using Microsoft.AspNetCore.Mvc;

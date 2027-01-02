@@ -20,7 +20,7 @@ Read this before you build or change any page. It covers every layer, from the b
 1. **Middleware** (`Infrastructure/SecurityMiddleware.cs`, `SecurityHeaders.cs`): sets the security headers. The Content-Security-Policy gets a fresh nonce per request, stored in `HttpContext.Items`. Inline scripts must carry it.
 2. **Authorization**: pages under `/Staff` need the `StaffArea` policy (`Startup.cs`). Manager pages inherit `ManagerPageModel`, which requires the Manager role.
 3. **Page filters** (in this order):
-   - `AjaxModelValidationFilter`: an invalid form posted by script gets `{ icon, title, text }` with status 400.
+   - `AjaxModelValidationFilter` (`DineBook.Common/Filters`, shared with the customer app): an invalid form posted by script gets `{ icon, title, text }` with status 400. A handler marked `[SkipValidation]` (a remote name check) is not answered here.
    - `DomainErrorPageFilter`: a `DomainException` thrown by a page gets `{ icon, title, text }` with status 400 for AJAX, and a redirect with a message for normal page posts.
 4. **Page model**, then the view.
 

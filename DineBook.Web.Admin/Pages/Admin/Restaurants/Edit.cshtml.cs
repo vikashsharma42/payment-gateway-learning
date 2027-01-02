@@ -3,6 +3,7 @@ using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.Helpers;
 using DineBook.Web.Admin.Infrastructure;
+using DineBook.Common.Filters;
 using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;

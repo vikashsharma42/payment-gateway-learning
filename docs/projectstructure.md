@@ -5,7 +5,7 @@
 ```
 DineBook.slnx
 ├── DineBook.Domain/              Entities, value objects (Money, Address, RestaurantSlug, Bill, PhoneNumbers), rules, enums, security scoring. References only Common.
-├── DineBook.Common/              ValueObject base (its IDomainEvent is unused; the live one is in Domain/Abstractions)
+├── DineBook.Common/              ValueObject base (its IDomainEvent is unused; the live one is in Domain/Abstractions); Filters/ holds the page filters shared by the admin and customer apps
 ├── DineBook.Infrastructure/      EF Core context, configurations, seeders, DB-Schema scripts
 ├── DineBook.Application/         Use cases (ReservationService, MenuService, PaymentService, StaffWorkService, SecurityService, ...)
 ├── DineBook.Payments/            Cashfree gateway behind IPaymentGateway

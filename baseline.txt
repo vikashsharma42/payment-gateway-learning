@@ -214,3 +214,4 @@ Task 196: Add restaurant review step grouped into cards with summary tiles, sect
 Task 197: Sidebar highlights only the current section (full path match, longest wins). Built: No (SDK not installed).
 Task 198: Sidebar active-menu script simplified (single pass, same behaviour). Built: No (SDK not installed).
 Task 199: AJAX validation filter skips [SkipValidation] handlers so remote name checks return true/false instead of 400. Built: No (SDK not installed).
+Task 200: AJAX validation filter and SkipValidation attribute moved to DineBook.Common/Filters, shared by admin and customer; customer copy removed. Built: No (SDK not installed).

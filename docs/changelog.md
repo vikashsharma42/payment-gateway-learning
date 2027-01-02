@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## AJAX validation filter moved to DineBook.Common (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No.
+- **Changed:** `AjaxModelValidationFilter` and `SkipValidationAttribute` moved from `DineBook.Web.Admin/Infrastructure` to `DineBook.Common/Filters` (namespace `DineBook.Common.Filters`), so the admin and customer apps share one version. The customer app's own copy (`DineBook.Customer/Infrastructure/AjaxModelValidationFilter.cs`) is removed; its registration in `Startup.cs` now uses the shared class and gets the `[SkipValidation]` rule.
+- **Changed:** six `[SkipValidation]` handler files in `DineBook.Web.Admin/Pages/Admin/Restaurants` gained `using DineBook.Common.Filters;`.
+- **Changed:** `docs/admin-page-structure.md` and `docs/projectstructure.md` name the new location.
+- **Open:** the customer app does not yet have any `[SkipValidation]` handlers; none are needed today.
+- **Schema impact:** none.
+
 ## Name checks return 400 on Add and Edit restaurant (fixed) (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
