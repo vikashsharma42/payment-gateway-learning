@@ -31,11 +31,5 @@ namespace DineBook.Web.Admin.Infrastructure
             long.TryParse(user.FindFirstValue(UserClaimsFactory.LocationIdClaim), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
                 ? (long?)id
                 : null;
-
-        // The restaurant id on the sign-in claims. Null for admins and anonymous visitors.
-        public static long? RestaurantId(ClaimsPrincipal user) =>
-            long.TryParse(user.FindFirstValue(UserClaimsFactory.RestaurantIdClaim), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
-                ? (long?)id
-                : null;
     }
 }

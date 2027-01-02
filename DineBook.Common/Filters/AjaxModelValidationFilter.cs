@@ -1,6 +1,6 @@
+using DineBook.Common.Extensions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using DineBook.Common.Extensions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System;
 using System.Linq;
@@ -39,5 +39,10 @@ namespace DineBook.Common.Filters
         public void OnPageHandlerExecuted(PageHandlerExecutedContext context)
         {
         }
+    }
+
+    [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+    public sealed class SkipValidationAttribute : Attribute
+    {
     }
 }
