@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: clear messages for expired forms and security refusals (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml`: `onFailure` shows the security monitor's plain-text refusal for a 403, and "Your form has expired. Reload the page..." for a 400 without JSON (a missing or expired form token).
+- **Cause:** each form token rejection adds 10 risk points (`CsrfRejected`), and 80 points (critical) refuses every request from that address for an hour. Eight rejections from one address reached it.
+- **Open:** the security threshold is unchanged on purpose. To clear a block, use the Unblock button on the Monitoring page. Reloading the form before saving avoids the rejection.
+- **Schema impact:** none.
+
 ## Add restaurant: hints under booking fields and save suggestions (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
