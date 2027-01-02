@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Sidebar: menu highlight code simplified (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No (node --check only).
+- **Changed:** `DineBook.Web.Admin/Pages/Shared/_ApplicationLayout.cshtml`: the active-menu script keeps the best match in one pass, with no per-link guard clauses. Same behaviour as the previous commit.
+- **Open:** none.
+- **Schema impact:** none.
+
 ## Sidebar: only the current section is highlighted (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No (node --check on the menu script only).

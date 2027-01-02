@@ -212,3 +212,4 @@ Task 194: Add restaurant address: State and City load after Country is picked (j
 Task 195: Add restaurant review lists every location; Country/State/City open downward; number spinners shown again (global app.css); placeholders on Add form inputs. Built: No (SDK not installed).
 Task 196: Add restaurant review step grouped into cards with summary tiles, sections, table labels and warnings. Built: No (SDK not installed).
 Task 197: Sidebar highlights only the current section (full path match, longest wins). Built: No (SDK not installed).
+Task 198: Sidebar active-menu script simplified (single pass, same behaviour). Built: No (SDK not installed).

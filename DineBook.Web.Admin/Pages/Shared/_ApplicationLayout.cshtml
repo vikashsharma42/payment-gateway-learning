@@ -146,27 +146,24 @@
 
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         $(document).ready(function () {
-            // Highlight only the menu item whose page the current URL is inside. The longest match wins,
-            // so a page under a section keeps that section highlighted and one item is highlighted at most.
+            // Highlight the one menu item whose page contains the current URL. The longest match wins.
             function menuPath(url) {
-                let path = url.split(/[?#]/)[0].toLowerCase().replace(/\/index$/, "");
-                return path.length > 1 ? path.replace(/\/$/, "") : path;
+                let path = url.split(/[?#]/)[0].toLowerCase().replace(/\/index$/, "").replace(/\/$/, "");
+                return path || "/";
             }
+
             let currentPath = menuPath(window.location.pathname);
-            let activeItem = null;
-            let activeLength = -1;
+            let best = null;
+            let bestLength = -1;
             $(".menu-item a[href]").each(function () {
-                let href = $(this).attr("href");
-                if (!href || href === "#") return;
-                let itemPath = menuPath(href);
-                let isInside = currentPath === itemPath || currentPath.startsWith(itemPath + "/");
-                if (isInside && itemPath.length > activeLength) {
-                    activeLength = itemPath.length;
-                    activeItem = $(this).closest(".menu-item");
+                let itemPath = menuPath($(this).attr("href"));
+                if (itemPath.length > bestLength && (currentPath === itemPath || currentPath.startsWith(itemPath + "/"))) {
+                    best = $(this).closest(".menu-item");
+                    bestLength = itemPath.length;
                 }
             });
-            if (activeItem) {
-                activeItem.addClass("menu-item-active");
+            if (best) {
+                best.addClass("menu-item-active");
             }
 
             $(".logout").click(function () {
