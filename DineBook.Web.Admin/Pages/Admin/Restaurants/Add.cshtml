@@ -694,23 +694,48 @@
                 form.submit();
             });
 
-            // The review step lists the restaurant, then each location with its address, booking settings, table sizes, deposit rules and tables.
+            // The review step: a summary, then the restaurant and each location as cards, grouped into sections.
             // Values are written with text(), so what the user typed is never read as HTML.
+            // The warnings are hints only; the server checks everything on save.
             function buildReview() {
                 var box = $('#AddRestaurantReview').empty();
 
-                function line(label, value) {
-                    return $('<div class="row mb-2">')
-                        .append($('<div class="col-md-4 text-muted">').text(label))
-                        .append($('<div class="col-md-8 font-weight-bold">').text(value || '-'));
+                function shown(text) {
+                    return text ? text : '-';
                 }
 
-                function card(title) {
+                function tile(label, text) {
+                    return $('<div class="col-md-4 mb-4">')
+                        .append($('<div class="border rounded p-4 h-100">')
+                            .append($('<div class="text-muted small">').text(label))
+                            .append($('<div class="h5 font-weight-bolder mb-0">').text(shown(text))));
+                }
+
+                function card(title, subtitle) {
                     var body = $('<div class="card-body">');
-                    box.append($('<div class="card card-custom mb-6">')
-                        .append($('<div class="card-header">').append($('<h6 class="mb-0">').text(title)))
-                        .append(body));
+                    var head = $('<div class="card-header">').append($('<h5 class="mb-0">').text(title));
+                    if (subtitle) { head.append($('<div class="text-muted small">').text(subtitle)); }
+                    box.append($('<div class="card card-custom mb-6">').append(head).append(body));
                     return body;
+                }
+
+                function section(body, title) {
+                    body.append($('<h6 class="text-dark-75 font-weight-bolder mt-6 mb-2">').text(title));
+                }
+
+                function line(label, text) {
+                    return $('<div class="row py-2 border-bottom">')
+                        .append($('<div class="col-md-4 text-muted">').text(label))
+                        .append($('<div class="col-md-8 font-weight-bold">').text(shown(text)));
+                }
+
+                function warning(body, text) {
+                    body.append($('<div class="alert alert-custom alert-light-warning mt-4 mb-0" role="alert">')
+                        .append($('<div class="alert-text">').text(text)));
+                }
+
+                function chip(text, cls) {
+                    return $('<span class="label label-inline mr-2 mb-2">').addClass(cls).text(text);
                 }
 
                 function field(scope, name) {
@@ -725,35 +750,56 @@
                     return $('input[name="' + name + '"]:checked').map(function () { return this.value; }).get().join(', ');
                 }
 
-                var restaurant = card('Restaurant');
-                restaurant
-                    .append(line('Name', $('#Input_Name').val()))
-                    .append(line('Tax type', $('#Input_TaxType').val()))
-                    .append(line('Owner', $('#Input_OwnerName').val()))
+                function keysStatus(kind) {
+                    return $('#Input_Cashfree' + kind + 'AppId').val() && $('#Input_Cashfree' + kind + 'SecretKey').val() ? 'Keys entered' : 'Keys not entered';
+                }
+
+                var locations = $('#LocationsRepeater .location-item');
+                var tableCount = $('#LocationsRepeater [data-field="Label"]').filter(function () { return $(this).val(); }).length;
+
+                box.append($('<div class="row">')
+                    .append(tile('Restaurant', $('#Input_Name').val()))
+                    .append(tile('Locations', String(locations.length)))
+                    .append(tile('Tables', String(tableCount))));
+
+                var restaurant = card('Restaurant', $('#Input_TaxType').val() ? 'Tax type ' + $('#Input_TaxType').val() : '');
+                section(restaurant, 'Contact');
+                restaurant.append(line('Owner', $('#Input_OwnerName').val()))
                     .append(line('Phone', phoneValue($('#Input_Phone'))))
-                    .append(line('Email', $('#Input_Email').val()))
-                    .append(line('Open for bookings', $('#Input_IsOpen').is(':checked') ? 'Yes' : 'No'))
-                    .append(line('Cuisines', checkedValues('Input.Cuisines')))
-                    .append(line('Amenities', checkedValues('Input.Amenities')))
+                    .append(line('Email', $('#Input_Email').val()));
+                section(restaurant, 'Settings');
+                restaurant.append(line('Open for bookings', $('#Input_IsOpen').is(':checked') ? 'Yes' : 'No'))
                     .append(line('Opens at', $('#Input_OpensAt').val()))
                     .append(line('Closes at', $('#Input_ClosesAt').val()))
                     .append(line('Tax (%)', $('#Input_TaxPercent').val()))
                     .append(line('System access fee', $('#Input_SystemAccessFee').val()))
-                    .append(line('Cashfree sandbox keys', $('#Input_CashfreeSandboxAppId').val() && $('#Input_CashfreeSandboxSecretKey').val() ? 'Entered' : 'Not entered'))
-                    .append(line('Cashfree production keys', $('#Input_CashfreeProductionAppId').val() && $('#Input_CashfreeProductionSecretKey').val() ? 'Entered' : 'Not entered'));
+                    .append(line('Cuisines', checkedValues('Input.Cuisines')))
+                    .append(line('Amenities', checkedValues('Input.Amenities')));
+                section(restaurant, 'Payments');
+                restaurant.append(line('Cashfree sandbox', keysStatus('Sandbox')))
+                    .append(line('Cashfree production', keysStatus('Production')));
 
-                $('#LocationsRepeater .location-item').each(function (index) {
+                locations.each(function (index) {
                     var item = $(this);
-                    var body = card('Location ' + (index + 1) + ': ' + (field(item, 'LocationName') || 'unnamed'));
+                    var name = field(item, 'LocationName');
+                    var city = field(item, 'City');
+                    var state = field(item, 'State');
+                    var country = field(item, 'Country');
+                    var body = card('Location ' + (index + 1) + ': ' + (name || 'unnamed'), [city, state, country].filter(Boolean).join(', '));
 
+                    section(body, 'Contact');
                     body.append(line('Phone', phoneValue(item.find('.js-location-phone'))))
-                        .append(line('Email', field(item, 'LocationEmail')))
-                        .append(line('Street', field(item, 'Street')))
+                        .append(line('Email', field(item, 'LocationEmail')));
+
+                    section(body, 'Address');
+                    body.append(line('Street', field(item, 'Street')))
+                        .append(line('City', city))
+                        .append(line('State', state))
                         .append(line('Zip / postal code', field(item, 'ZipCode')))
-                        .append(line('City', field(item, 'City')))
-                        .append(line('State', field(item, 'State')))
-                        .append(line('Country', field(item, 'Country')))
-                        .append(line('Guests booked straight away online', field(item, 'Settings.MaxGuestsPerBooking')))
+                        .append(line('Country', country));
+
+                    section(body, 'Booking settings');
+                    body.append(line('Guests booked straight away online', field(item, 'Settings.MaxGuestsPerBooking')))
                         .append(line('Family party from (guests)', field(item, 'Settings.FamilyPartyMinGuests')))
                         .append(line('Largest party (guests)', field(item, 'Settings.MaxPartyGuests')))
                         .append(line('Most tables a large party may combine', field(item, 'Settings.MaxCombinedTables')))
@@ -763,26 +809,41 @@
                         .append(line('Deposit retries', field(item, 'Settings.MaxDepositRetries')))
                         .append(line('Private dining minimum food order (₹)', field(item, 'Settings.PrivateDiningMinimumFoodOrder')));
 
-                    var sizes = item.find('[data-size-seats]').closest('[data-row]').map(function () {
-                        var row = $(this);
-                        return row.find('[data-size-seats]').val() + ' seats, minimum ₹' + row.find('[data-size-minimum]').val();
-                    }).get();
-                    body.append(line('Table sizes', sizes.join('; ')));
+                    if (parseInt(field(item, 'Settings.MaxPartyGuests'), 10) < parseInt(field(item, 'Settings.FamilyPartyMinGuests'), 10)) {
+                        warning(body, 'The largest party is smaller than the family party minimum.');
+                    }
+                    if (parseInt(field(item, 'Settings.PrivateDiningMinSeats'), 10) > parseInt(field(item, 'Settings.PrivateDiningMaxSeats'), 10)) {
+                        warning(body, 'The private room has fewer seats at its most than at its fewest.');
+                    }
 
-                    var rules = item.find('[data-rule-kind]').closest('[data-row]').map(function () {
+                    section(body, 'Table sizes');
+                    var sizes = item.find('[data-size-seats]').closest('[data-row]');
+                    if (!sizes.length) { body.append($('<div class="text-muted">').text('-')); }
+                    sizes.each(function () {
                         var row = $(this);
-                        return row.find('option:selected').text() + ', ' + row.find('[data-rule-from]').val() + ' to ' + row.find('[data-rule-to]').val()
-                            + ' guests: deposit ₹' + row.find('[data-rule-base]').val() + ', advance ' + row.find('[data-rule-advance]').val()
-                            + '%, cancel ' + row.find('[data-rule-cancel]').val() + '%';
-                    }).get();
-                    body.append(line('Deposit rules', rules.join('; ')));
+                        body.append(chip(row.find('[data-size-seats]').val() + ' seats · ₹' + row.find('[data-size-minimum]').val() + ' minimum', 'label-light-success'));
+                    });
 
-                    var tables = item.find('[data-field="Label"]').filter(function () { return $(this).val(); }).map(function () {
+                    section(body, 'Deposit rules');
+                    item.find('[data-rule-kind]').closest('[data-row]').each(function () {
+                        var row = $(this);
+                        body.append(line(row.find('option:selected').text(),
+                            'Guests ' + row.find('[data-rule-from]').val() + ' to ' + row.find('[data-rule-to]').val()
+                            + ': deposit ₹' + row.find('[data-rule-base]').val()
+                            + ', advance ' + row.find('[data-rule-advance]').val() + '%, cancel ' + row.find('[data-rule-cancel]').val() + '%'));
+                    });
+
+                    var tableRows = item.find('[data-field="Label"]').filter(function () { return $(this).val(); });
+                    section(body, 'Tables (' + tableRows.length + ')');
+                    if (!tableRows.length) {
+                        warning(body, 'This location has no tables.');
+                    }
+                    tableRows.each(function () {
                         var row = $(this).closest('[data-repeater-item]');
                         var isPrivate = row.find('[data-field="IsPrivate"]').is(':checked');
-                        return $(this).val() + ' (' + row.find('[data-field="Seats"]').val() + ' seats' + (isPrivate ? ', private' : '') + ')';
-                    }).get();
-                    body.append(line('Tables', tables.join(', ')));
+                        body.append(chip($(this).val() + ' · ' + row.find('[data-field="Seats"]').val() + ' seats' + (isPrivate ? ' · private' : ''),
+                            isPrivate ? 'label-light-warning' : 'label-light-info'));
+                    });
                 });
             }
         });

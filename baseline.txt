@@ -210,3 +210,4 @@ Task 192: Staff, Tables and MenuManagement index pages build popup URLs in path 
 Task 193: Restaurant Staff, Tables and Customer index pages use literal path-style data URLs (data-table-url, data-toggle-url) instead of Url.Page. Location index still pending. Built: No (SDK not installed).
 Task 194: Add restaurant address: State and City load after Country is picked (jQuery change events reach the script, selectpicker refreshes after each fill). Phone field wrapper .iti is full width in app.css. Built: No (SDK not installed).
 Task 195: Add restaurant review lists every location; Country/State/City open downward; number spinners shown again (global app.css); placeholders on Add form inputs. Built: No (SDK not installed).
+Task 196: Add restaurant review step grouped into cards with summary tiles, sections, table labels and warnings. Built: No (SDK not installed).

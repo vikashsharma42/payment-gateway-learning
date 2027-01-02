@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: review step grouped into cards (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No (node --check on the inline script only).
+- **Changed:** `Pages/Admin/Restaurants/Add.cshtml`: the review step opens with three tiles (restaurant, locations, tables). The restaurant and each location are cards with sections (contact, address, booking settings, table sizes, deposit rules, tables). Tables and table sizes show as labels.
+- **Changed:** `Pages/Admin/Restaurants/Add.cshtml`: warnings on the review when the largest party is below the family party minimum, when the private room's fewest seats is above its most, and when a location has no tables. These are hints only; the server still checks on save.
+- **Open:** the table sizes and deposit rules shown on the review are still not posted on save (see the entry above).
+- **Schema impact:** none.
+
 ## Add restaurant: review shows every location, dropdowns open downward, number spinners, placeholders (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No (node --check on the inline scripts only).
