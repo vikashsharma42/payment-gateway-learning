@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System;
 using System.Linq;
+using System.Reflection;
 
 namespace DineBook.Web.Admin.Infrastructure
 {
@@ -21,6 +22,10 @@ namespace DineBook.Web.Admin.Infrastructure
                 return;
 
             if (context.HttpContext.Request.Headers["X-Requested-With"] != "XMLHttpRequest")
+                return;
+
+            // A handler marked [SkipValidation] (a remote check) posts one field only, so the other fields' errors do not apply to it
+            if (context.HandlerMethod?.MethodInfo.GetCustomAttribute<SkipValidationAttribute>() != null)
                 return;
 
             var text = context.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault()

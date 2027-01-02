@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Name checks return 400 on Add and Edit restaurant (fixed) (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Infrastructure/AjaxModelValidationFilter.cs`: the AJAX validation filter now skips handlers marked `[SkipValidation]`. The remote name checks post one field, so the filter was answering 400 with the errors of the other required fields before the handler ran. This affects the six `[SkipValidation]` handlers: the restaurant, menu and category name checks on Add and Edit.
+- **Open:** the earlier direct request to `IsRestaurantNameAvailable` returned 404 (a stale running build is the likely cause). Not re-checked.
+- **Schema impact:** none.
+
 ## Sidebar: menu highlight code simplified (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No (node --check only).
