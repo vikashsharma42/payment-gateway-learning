@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Sidebar: only the current section is highlighted (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No (node --check on the menu script only).
+- **Changed:** `DineBook.Web.Admin/Pages/Shared/_ApplicationLayout.cshtml`: the active-menu script compared each link with only the first URL segment (`/admin`), so every admin link was highlighted on every page. It now compares full page paths (ignoring the query string and a trailing `/Index`) and highlights only the longest match.
+- **Open:** a menu link that is not a prefix of the page URL (for example a link to a different page of the same section) is not highlighted. Not observed.
+- **Schema impact:** none.
+
 ## Add restaurant: review step grouped into cards (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No (node --check on the inline script only).

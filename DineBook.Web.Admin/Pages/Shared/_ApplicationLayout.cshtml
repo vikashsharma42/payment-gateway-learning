@@ -146,14 +146,28 @@
 
     <script nonce="@ViewContext.HttpContext.CspNonce()">
         $(document).ready(function () {
-            let currentUrl = window.location.pathname.toLowerCase();
-            let basePath = "/" + currentUrl.split("/")[1];
-            $(".menu-item a").each(function () {
-                let menuHref = $(this).attr("href").toLowerCase();
-                if (menuHref.startsWith(basePath)) {
-                    $(this).closest(".menu-item").addClass("menu-item-active");
+            // Highlight only the menu item whose page the current URL is inside. The longest match wins,
+            // so a page under a section keeps that section highlighted and one item is highlighted at most.
+            function menuPath(url) {
+                let path = url.split(/[?#]/)[0].toLowerCase().replace(/\/index$/, "");
+                return path.length > 1 ? path.replace(/\/$/, "") : path;
+            }
+            let currentPath = menuPath(window.location.pathname);
+            let activeItem = null;
+            let activeLength = -1;
+            $(".menu-item a[href]").each(function () {
+                let href = $(this).attr("href");
+                if (!href || href === "#") return;
+                let itemPath = menuPath(href);
+                let isInside = currentPath === itemPath || currentPath.startsWith(itemPath + "/");
+                if (isInside && itemPath.length > activeLength) {
+                    activeLength = itemPath.length;
+                    activeItem = $(this).closest(".menu-item");
                 }
             });
+            if (activeItem) {
+                activeItem.addClass("menu-item-active");
+            }
 
             $(".logout").click(function () {
                 Swal.fire({
