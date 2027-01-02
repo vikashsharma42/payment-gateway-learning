@@ -25,7 +25,7 @@ else
         <button type="submit" class="btn btn-light">Show</button>
     </form>
 
-    // URLs and labels of the popups for the current tab
+    // URLs and labels of the popups for the current tab. The edit base ends before the row id, which the table script adds.
     var restaurantId = Model.Restaurant.Id;
     var locationId = Model.CurrentLocation.Id;
     var addLabel = Model.View switch
@@ -40,24 +40,23 @@ else
     };
     var addUrl = Model.View switch
     {
-        "categories" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Categories/Add", new { id = restaurantId, locationId }),
-        "items" => Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Dishes/Add", new { id = restaurantId, locationId }),
-        "menus" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Menus/Add", new { id = restaurantId, locationId }),
-        "variants" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Sizes/Add", new { id = restaurantId, locationId }),
-        "modifier-groups" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Choices/Add", new { id = restaurantId, locationId }),
-        "modifier-options" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Options/Add", new { id = restaurantId, locationId }),
-        _ => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Times/Add", new { id = restaurantId, locationId })
+        "categories" => $"/Admin/Restaurants/MenuCategories/Add/{restaurantId}/{locationId}",
+        "items" => $"/Admin/Restaurants/{restaurantId}/menu/dishes/{locationId}/add",
+        "menus" => $"/Admin/Restaurants/MenuMenus/Add/{restaurantId}/{locationId}",
+        "variants" => $"/Admin/Restaurants/MenuSizes/Add/{restaurantId}/{locationId}",
+        "modifier-groups" => $"/Admin/Restaurants/MenuChoices/Add/{restaurantId}/{locationId}",
+        "modifier-options" => $"/Admin/Restaurants/MenuOptions/Add/{restaurantId}/{locationId}",
+        _ => $"/Admin/Restaurants/MenuTimes/Add/{restaurantId}/{locationId}"
     };
-    // The table script replaces "__ID__" with the row id
-    var editUrl = Model.View switch
+    var editBase = Model.View switch
     {
-        "categories" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Categories/Edit", new { id = restaurantId, locationId, categoryId = "__ID__" }),
-        "items" => Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Dishes/Edit", new { id = restaurantId, locationId, menuItemId = "__ID__" }),
-        "menus" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Menus/Edit", new { id = restaurantId, locationId, menuId = "__ID__" }),
-        "variants" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Sizes/Edit", new { id = restaurantId, locationId, variantId = "__ID__" }),
-        "modifier-groups" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Choices/Edit", new { id = restaurantId, locationId, groupId = "__ID__" }),
-        "modifier-options" => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Options/Edit", new { id = restaurantId, locationId, optionId = "__ID__" }),
-        _ => Url.Page("/Admin/Restaurants/MenuManagement/Configuration/Times/Edit", new { id = restaurantId, locationId, windowId = "__ID__" })
+        "categories" => $"/Admin/Restaurants/MenuCategories/Edit/{restaurantId}/{locationId}",
+        "items" => $"/Admin/Restaurants/{restaurantId}/menu/dishes/{locationId}/edit",
+        "menus" => $"/Admin/Restaurants/MenuMenus/Edit/{restaurantId}/{locationId}",
+        "variants" => $"/Admin/Restaurants/MenuSizes/Edit/{restaurantId}/{locationId}",
+        "modifier-groups" => $"/Admin/Restaurants/MenuChoices/Edit/{restaurantId}/{locationId}",
+        "modifier-options" => $"/Admin/Restaurants/MenuOptions/Edit/{restaurantId}/{locationId}",
+        _ => $"/Admin/Restaurants/MenuTimes/Edit/{restaurantId}/{locationId}"
     };
 
     <ul class="nav nav-pills flex-wrap mb-5">
@@ -76,7 +75,7 @@ else
          data-filter="@Model.Filter"
          data-search="@Model.Search"
          data-empty-text="@Model.EmptyText"
-         data-edit-url="@editUrl"
+         data-edit-base="@editBase"
          data-list-url="@Url.Page("/Admin/Restaurants/MenuManagement/Index", "List", new { id = Model.Restaurant.Id })"
          data-toggle-category-url="@Url.Page("/Admin/Restaurants/MenuManagement/Index", "ToggleCategory", new { id = Model.Restaurant.Id })"
          data-delete-category-url="@Url.Page("/Admin/Restaurants/MenuManagement/Index", "DeleteCategory", new { id = Model.Restaurant.Id })"
@@ -174,9 +173,9 @@ else
                     + esc(on ? yesText : noText) + '</span>';
             };
 
-            // The Edit button opens the edit popup for this row (the URL has the row id in place of __ID__)
+            // The Edit button opens the edit popup for this row: the edit base plus the row id
             var editButton = function (id) {
-                var url = String(root.data('edit-url')).replace('__ID__', encodeURIComponent(id));
+                var url = root.data('edit-base') + '/' + encodeURIComponent(id);
                 return '<a class="btn btn-sm btn-outline-primary" data-popup-url="' + attr(url) + '"><i class="fas fa-pen mr-1"></i>Edit</a>';
             };
 

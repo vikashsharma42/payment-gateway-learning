@@ -8,14 +8,14 @@
 <partial name="_RestaurantHeader" model="Model.Tabs" />
 
 <div class="d-flex justify-content-end mb-5">
-    <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/Staff/Add", new { id = Model.Restaurant.Id })"><i class="fas fa-plus mr-1"></i>Add staff</button>
+    <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="/Admin/Restaurants/Staff/Add/@Model.Restaurant.Id"><i class="fas fa-plus mr-1"></i>Add staff</button>
 </div>
 
 <partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div id="admin-staff-page"
      data-table-url="@Url.Page("/Admin/Restaurants/Staff", "StaffData", new { id = Model.Restaurant.Id })"
-     data-edit-url="@Url.Page("/Admin/Restaurants/Staff/Edit", new { id = Model.Restaurant.Id, userId = 0 })">
+     data-edit-base="/Admin/Restaurants/Staff/Edit/@Model.Restaurant.Id">
     <div hidden>@Html.AntiForgeryToken()</div>
 
     <div class="card card-custom mb-5">
@@ -69,8 +69,8 @@
                             : '<span class="label label-lg font-weight-bolder label-inline label-light-danger">Inactive</span>';
                     } },
                     { data: 'id', orderable: false, className: 'text-right', render: function (data, type, row) {
-                        // The edit URL ends in /0 (the user id placeholder); put this row's id in its place
-                        var url = root.data('edit-url').replace(/\/0$/, '/' + data);
+                        // The edit base ends before the user id; this row's id is the last segment
+                        var url = root.data('edit-base') + '/' + data;
                         return '<button type="button" class="btn btn-sm btn-outline-primary" data-popup-url="' + esc(url) + '"'
                             + ' aria-label="Edit ' + esc(row.email) + '"><i class="fas fa-pen mr-1"></i>Edit</button>';
                     } }

@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant admin popups use path-style URLs (2027-01-02)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No. The inline scripts passed `node --check`.
+- **Changed:** `Restaurants/Staff/Index.cshtml` builds the Add and Edit popup URLs from `data-edit-base` with the row id as a path segment (`/Admin/Restaurants/Staff/Edit/{id}/{userId}`).
+- **Changed:** `Restaurants/Tables/Index.cshtml` does the same for `/Admin/Restaurants/Tables/Add/{id}/{locationId}` and `/Admin/Restaurants/Tables/Edit/{id}/{locationId}/{tableId}`.
+- **Changed:** `Restaurants/MenuManagement/Index.cshtml` sets the Add and Edit popup URLs per tab in a `switch`, for the menu categories, choices, dishes, menus, options, sizes and times routes. The `__ID__` placeholder is removed.
+- **Open:** the popup routes are unchanged, so `api.md` needs no edit. Manual test: open each Add and Edit popup from its list and check the URL and save.
+
 ## Catalog Dishes list shows an image column (2027-01-02)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No. The inline script passed `node --check`.

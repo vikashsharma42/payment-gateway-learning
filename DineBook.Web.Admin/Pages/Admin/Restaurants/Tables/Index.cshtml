@@ -10,7 +10,7 @@
 <div class="d-flex justify-content-end mb-5">
         @if (Model.Location is not null)
         {
-            <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="@Url.Page("/Admin/Restaurants/Tables/Add", new { id = Model.Restaurant.Id, locationId = Model.Location.Id })"><i class="fas fa-plus mr-1"></i>Add table</button>
+            <button type="button" class="btn btn-primary btn-sm font-weight-bolder" data-popup-url="/Admin/Restaurants/Tables/Add/@Model.Restaurant.Id/@Model.Location.Id"><i class="fas fa-plus mr-1"></i>Add table</button>
         }
     </div>
 
@@ -35,7 +35,7 @@ else
     <div id="admin-tables-page"
          data-table-url="@Url.Page("/Admin/Restaurants/Tables", "TablesData", new { id = Model.Restaurant.Id })"
          data-toggle-url="@Url.Page("/Admin/Restaurants/Tables", "ToggleAvailability", new { id = Model.Restaurant.Id })"
-         data-edit-url="@Url.Page("/Admin/Restaurants/Tables/Edit", new { id = Model.Restaurant.Id, locationId = Model.Location.Id, tableId = 0 })"
+         data-edit-base="/Admin/Restaurants/Tables/Edit/@Model.Restaurant.Id/@Model.Location.Id"
          data-location-id="@Model.Location.Id">
         <div hidden>@Html.AntiForgeryToken()</div>
 
@@ -92,8 +92,8 @@ else
                             + '<label class="custom-control-label" for="table-switch-' + esc(data) + '">' + esc(row.status) + '</label></div>';
                     } },
                     { data: 'id', orderable: false, className: 'text-right', render: function (data) {
-                        // The edit URL ends in /0 (the table id placeholder); put this row's id in its place
-                        var url = root.data('edit-url').replace(/\/0$/, '/' + data);
+                        // The edit base ends before the table id; this row's id is the last segment
+                        var url = root.data('edit-base') + '/' + data;
                         return '<button type="button" class="btn btn-sm btn-outline-primary" data-popup-url="' + esc(url) + '"><i class="fas fa-pen mr-1"></i>Edit</button>';
                     } }
                 ],

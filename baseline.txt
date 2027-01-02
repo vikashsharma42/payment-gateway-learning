@@ -206,3 +206,4 @@ Task 188: Restaurant Add and Edit: plain required removed from the form controls
 Task 189: Add and edit page models (17) use classic constructors with private readonly fields instead of primary constructors. Built: No (SDK not installed).
 Task 190: Admin dropdown options are SelectList (was IReadOnlyList/IEnumerable of SelectListItem) across the admin pages. Built: No (SDK not installed).
 Task 191: Catalog Dishes list shows an Image column (thumbnail, placeholder fallback); IndexData projection adds imageUrl. api.md and changelog updated. Built: No (SDK not installed).
+Task 192: Staff, Tables and MenuManagement index pages build popup URLs in path style (row id as a path segment). Built: No (SDK not installed).
