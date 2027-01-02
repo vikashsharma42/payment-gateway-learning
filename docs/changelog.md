@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: save posts normally, location messages name the field (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml`: the form no longer uses unobtrusive AJAX. Its `data-ajax-begin`, `data-ajax-success`, `data-ajax-failure` and `data-ajax-complete` named functions do not exist on this page, so the library evaluated them as strings and the CSP blocked it (the save error). The wizard's submit is a normal post now.
+- **Changed:** the same form has `novalidate`, so the browser's "Please fill out this field." bubble no longer replaces our messages. Location name gets `data-val` and its message. Location phone and email messages read "Phone is required." and "Email is required.".
+- **Open:** the Cuisine and Amenity checkboxes keep their `required` attributes, which no longer make the browser check them. Cuisine is still checked by the wizard. Amenity is not checked anywhere, so it may be saved empty.
+- **Schema impact:** none.
+
 ## AJAX validation filter follows the shared structure (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No.
