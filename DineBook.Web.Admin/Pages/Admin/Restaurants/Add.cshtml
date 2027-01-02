@@ -211,90 +211,56 @@
                                             </div>
                                         </div>
 
-                                        <div id="LocationsRepeater">
+                                        <div id="LocationsRepeater" data-locations="@System.Text.Json.JsonSerializer.Serialize(Model.Input.Locations)">
                                             <div data-repeater-list="Input.Locations">
-                                                @for (var i = 0; i < Model.Input.Locations.Count; i++)
-                                                {
-                                                    var loc = Model.Input.Locations[i];
-                                                    <div data-repeater-item class="card card-custom border mb-5 location-item" data-address-scope>
-                                                        <div class="card-body">
-                                                            <div class="form-group">
-                                                                <label class="font-weight-bold">Location name</label>
-                                                                <input name="LocationName" value="@loc.LocationName" class="form-control" maxlength="100" placeholder="Main, Connaught Place, ..." />
-                                                            </div>
-                                                            <div class="row">
-                                                                <div class="form-group col-md-6">
-                                                                    <label class="font-weight-bold">Phone</label>
-                                                                    <input name="LocationPhone" value="@loc.LocationPhone" type="tel" class="form-control js-location-phone" placeholder="Phone number" autocomplete="tel" />
-                                                                </div>
-                                                                <div class="form-group col-md-6">
-                                                                    <label class="font-weight-bold">Email</label>
-                                                                    <input name="LocationEmail" value="@loc.LocationEmail" type="email" class="form-control" placeholder="main@restaurant.example.com" />
-                                                                </div>
-                                                            </div>
-                                                            <div class="form-group">
-                                                                <label class="font-weight-bold">Street</label>
-                                                                <input name="Street" value="@loc.Street" class="form-control" maxlength="200" />
-                                                            </div>
-                                                            <div class="row">
-                                                                <div class="form-group col-sm-6">
-                                                                    <label class="font-weight-bold">State</label>
-                                                                    <select name="State" class="form-control" data-address-state data-selected="@loc.State"></select>
-                                                                </div>
-                                                                <div class="form-group col-sm-6">
-                                                                    <label class="font-weight-bold">City</label>
-                                                                    <select name="City" class="form-control" data-address-city data-selected="@loc.City"></select>
-                                                                    <span class="form-text text-muted" data-address-status aria-live="polite"></span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="row">
-                                                                <div class="form-group col-sm-6">
-                                                                    <label class="font-weight-bold">Country</label>
-                                                                    <input name="Country" value="@loc.Country" class="form-control" data-address-country maxlength="100" />
-                                                                </div>
-                                                                <div class="form-group col-sm-6">
-                                                                    <label class="font-weight-bold">Zip / postal code</label>
-                                                                    <input name="ZipCode" value="@loc.ZipCode" class="form-control" maxlength="20" />
-                                                                </div>
-                                                            </div>
-
-                                                            <h6 class="text-dark-75 font-weight-bolder mt-5">Booking settings</h6>
-                                                            <div class="row">
-                                                                <div class="col-sm-6 form-group"><label class="font-weight-bold">Guests booked straight away online</label><input name="Settings.MaxGuestsPerBooking" value="@loc.Settings.MaxGuestsPerBooking" type="number" min="1" class="form-control" /></div>
-                                                                <div class="col-sm-6 form-group"><label class="font-weight-bold">Family party from (guests)</label><input name="Settings.FamilyPartyMinGuests" value="@loc.Settings.FamilyPartyMinGuests" type="number" min="1" class="form-control" /></div>
-                                                                <div class="col-sm-6 form-group"><label class="font-weight-bold">Largest party (guests)</label><input name="Settings.MaxPartyGuests" value="@loc.Settings.MaxPartyGuests" type="number" min="1" class="form-control" /></div>
-                                                                <div class="col-sm-6 form-group"><label class="font-weight-bold">Most tables a large party may combine</label><input name="Settings.MaxCombinedTables" value="@loc.Settings.MaxCombinedTables" type="number" min="1" class="form-control" /></div>
-                                                                <div class="col-sm-3 form-group"><label class="font-weight-bold">Private room: fewest seats</label><input name="Settings.PrivateDiningMinSeats" value="@loc.Settings.PrivateDiningMinSeats" type="number" min="1" class="form-control" /></div>
-                                                                <div class="col-sm-3 form-group"><label class="font-weight-bold">Private room: most seats</label><input name="Settings.PrivateDiningMaxSeats" value="@loc.Settings.PrivateDiningMaxSeats" type="number" min="1" class="form-control" /></div>
-                                                                <div class="col-sm-6 form-group"><label class="font-weight-bold">Changes close (hours before booking)</label><input name="Settings.ChangeCutoffHours" value="@loc.Settings.ChangeCutoffHours" type="number" min="1" class="form-control" /></div>
-                                                                <div class="col-sm-6 form-group"><label class="font-weight-bold">Deposit window (minutes)</label><input name="Settings.DepositWindowMinutes" value="@loc.Settings.DepositWindowMinutes" type="number" min="1" class="form-control" /></div>
-                                                                <div class="col-sm-6 form-group"><label class="font-weight-bold">Deposit retries</label><input name="Settings.MaxDepositRetries" value="@loc.Settings.MaxDepositRetries" type="number" min="0" class="form-control" /></div>
-                                                                <div class="col-sm-6 form-group"><label class="font-weight-bold">Private dining minimum food order (₹)</label><input name="Settings.PrivateDiningMinimumFoodOrder" value="@loc.Settings.PrivateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" /></div>
-                                                                <div class="col-12 form-group"><label class="font-weight-bold">Standard table sizes: seats and minimum food order (₹), one per line</label><textarea name="Settings.TableSizes" class="form-control text-monospace" rows="3" maxlength="300">@loc.Settings.TableSizes</textarea></div>
-                                                                <div class="col-12 form-group"><label class="font-weight-bold">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label><textarea name="Settings.DepositRules" class="form-control text-monospace" rows="2" maxlength="600">@loc.Settings.DepositRules</textarea></div>
-                                                            </div>
-
-                                                            <h6 class="text-dark-75 font-weight-bolder mt-5">Tables</h6>
-                                                            <div data-repeater-list="Tables">
-                                                                @foreach (var table in loc.Tables)
-                                                                {
-                                                                    <div data-repeater-item class="form-group row align-items-center">
-                                                                        <div class="col-md-4 mb-2 mb-md-0"><input name="Label" value="@table.Label" type="text" class="form-control" maxlength="20" placeholder="e.g. T1" aria-label="Table label" /></div>
-                                                                        <div class="col-md-3 mb-2 mb-md-0"><input name="Seats" value="@table.Seats" type="number" class="form-control" min="1" max="50" aria-label="Seats" /></div>
-                                                                        <div class="col-md-3 mb-2 mb-md-0">
-                                                                            <label class="custom-control custom-checkbox mb-0"><input name="IsPrivate" value="true" type="checkbox" class="custom-control-input" checked="@(table.IsPrivate ? "checked" : null)" /><span class="custom-control-label">Private</span></label>
-                                                                        </div>
-                                                                        <div class="col-md-2"><a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a></div>
-                                                                    </div>
-                                                                }
-                                                                <a href="javascript:void(0);" data-repeater-create class="btn btn-sm btn-light-success font-weight-bolder"><i class="fas fa-plus mr-1"></i>Add table</a>
-                                                            </div>
+                                                <div data-repeater-item class="card card-custom border mb-5 location-item" data-address-scope>
+                                                    <div class="card-body">
+<div class="form-group"><label class="font-weight-bold">Location name</label><input name="LocationName" data-field="LocationName" class="form-control" maxlength="100" placeholder="Main, Connaught Place, ..." /></div>
+<div class="row">
+  <div class="form-group col-md-6"><label class="font-weight-bold">Phone</label><input name="LocationPhone" data-field="LocationPhone" type="tel" class="form-control js-location-phone" placeholder="Phone number" autocomplete="tel" /></div>
+  <div class="form-group col-md-6"><label class="font-weight-bold">Email</label><input name="LocationEmail" data-field="LocationEmail" type="email" class="form-control" placeholder="main@restaurant.example.com" /></div>
+</div>
+<div class="form-group"><label class="font-weight-bold">Street</label><input name="Street" data-field="Street" class="form-control" maxlength="200" /></div>
+<div class="row">
+  <div class="form-group col-sm-6"><label class="font-weight-bold">State</label><select name="State" data-field="State" class="form-control" data-address-state></select></div>
+  <div class="form-group col-sm-6"><label class="font-weight-bold">City</label><select name="City" data-field="City" class="form-control" data-address-city></select><span class="form-text text-muted" data-address-status aria-live="polite"></span></div>
+</div>
+<div class="row">
+  <div class="form-group col-sm-6"><label class="font-weight-bold">Country</label><input name="Country" data-field="Country" class="form-control" data-address-country maxlength="100" /></div>
+  <div class="form-group col-sm-6"><label class="font-weight-bold">Zip / postal code</label><input name="ZipCode" data-field="ZipCode" class="form-control" maxlength="20" /></div>
+</div>
+                                                        <h6 class="text-dark-75 font-weight-bolder mt-5">Booking settings</h6>
+                                                        <div class="row">
+<div class="col-sm-6 form-group"><label class="font-weight-bold">Guests booked straight away online</label><input name="Settings.MaxGuestsPerBooking" data-field="Settings.MaxGuestsPerBooking" type="number" class="form-control" min="1" /></div>
+<div class="col-sm-6 form-group"><label class="font-weight-bold">Family party from (guests)</label><input name="Settings.FamilyPartyMinGuests" data-field="Settings.FamilyPartyMinGuests" type="number" class="form-control" min="1" /></div>
+<div class="col-sm-6 form-group"><label class="font-weight-bold">Largest party (guests)</label><input name="Settings.MaxPartyGuests" data-field="Settings.MaxPartyGuests" type="number" class="form-control" min="1" /></div>
+<div class="col-sm-6 form-group"><label class="font-weight-bold">Most tables a large party may combine</label><input name="Settings.MaxCombinedTables" data-field="Settings.MaxCombinedTables" type="number" class="form-control" min="1" /></div>
+<div class="col-sm-3 form-group"><label class="font-weight-bold">Private room: fewest seats</label><input name="Settings.PrivateDiningMinSeats" data-field="Settings.PrivateDiningMinSeats" type="number" class="form-control" min="1" /></div>
+<div class="col-sm-3 form-group"><label class="font-weight-bold">Private room: most seats</label><input name="Settings.PrivateDiningMaxSeats" data-field="Settings.PrivateDiningMaxSeats" type="number" class="form-control" min="1" /></div>
+<div class="col-sm-6 form-group"><label class="font-weight-bold">Changes close (hours before booking)</label><input name="Settings.ChangeCutoffHours" data-field="Settings.ChangeCutoffHours" type="number" class="form-control" min="1" /></div>
+<div class="col-sm-6 form-group"><label class="font-weight-bold">Deposit window (minutes)</label><input name="Settings.DepositWindowMinutes" data-field="Settings.DepositWindowMinutes" type="number" class="form-control" min="1" /></div>
+<div class="col-sm-6 form-group"><label class="font-weight-bold">Deposit retries</label><input name="Settings.MaxDepositRetries" data-field="Settings.MaxDepositRetries" type="number" class="form-control" min="0" /></div>
+<div class="col-sm-6 form-group"><label class="font-weight-bold">Private dining minimum food order (₹)</label><input name="Settings.PrivateDiningMinimumFoodOrder" data-field="Settings.PrivateDiningMinimumFoodOrder" type="number" class="form-control" min="0" step="0.01" /></div>
+<div class="col-12 form-group"><label class="font-weight-bold">Standard table sizes: seats and minimum food order (₹), one per line</label><textarea name="Settings.TableSizes" data-field="Settings.TableSizes" class="form-control text-monospace" rows="3" maxlength="300"></textarea></div>
+<div class="col-12 form-group"><label class="font-weight-bold">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label><textarea name="Settings.DepositRules" data-field="Settings.DepositRules" class="form-control text-monospace" rows="2" maxlength="600"></textarea></div>
                                                         </div>
-                                                        <div class="card-footer text-right">
-                                                            <a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove location</a>
+                                                        <h6 class="text-dark-75 font-weight-bolder mt-5">Tables</h6>
+                                                        <div data-tables-repeater>
+                                                            <div data-repeater-list="Tables">
+                                                                <div data-repeater-item class="form-group row align-items-center">
+  <div class="col-md-4 mb-2 mb-md-0"><input name="Label" data-field="Label" type="text" class="form-control" maxlength="20" placeholder="e.g. T1" aria-label="Table label" /></div>
+  <div class="col-md-3 mb-2 mb-md-0"><input name="Seats" data-field="Seats" type="number" class="form-control" min="1" max="50" aria-label="Seats" /></div>
+  <div class="col-md-3 mb-2 mb-md-0"><label class="custom-control custom-checkbox mb-0"><input name="IsPrivate" data-field="IsPrivate" type="checkbox" value="true" class="custom-control-input" /><span class="custom-control-label">Private</span></label></div>
+  <div class="col-md-2"><a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a></div>
+</div>
+                                                            </div>
+                                                            <a href="javascript:void(0);" data-repeater-create class="btn btn-sm btn-light-success font-weight-bolder"><i class="fas fa-plus mr-1"></i>Add table</a>
                                                         </div>
                                                     </div>
-                                                }
+                                                    <div class="card-footer text-right">
+                                                        <a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove location</a>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <a href="javascript:void(0);" data-repeater-create class="btn btn-sm btn-light-success font-weight-bolder"><i class="fas fa-plus mr-1"></i>Add location</a>
                                             <span asp-validation-for="Input.Locations" class="text-danger small d-block mt-2"></span>
@@ -357,31 +323,64 @@
                 });
             });
 
-            // Locations repeater: rows start from the posted values (or the first location on a first visit).
-            // A new location gets its own address lookup and phone input. Tables repeat inside each location.
-            $('#LocationsRepeater').repeater({
-                initEmpty: false,
+            // Locations repeater, as Phoenix does it: the markup holds one blank location with one blank table row.
+            // The plugin uses them as templates (initEmpty), and posted rows are rebuilt from the JSON on the wrapper.
+            var locationsBox = $('#LocationsRepeater');
+
+            // Fills one row's fields from an object. data-field names the property; Settings.X reads settings.X.
+            function fillRow(row, data, scopeSelector) {
+                row.find('[data-field]').filter(function () {
+                    return scopeSelector ? $(this).closest(scopeSelector).length === 0 : true;
+                }).each(function () {
+                    var key = $(this).attr('data-field');
+                    var value = key.split('.').reduce(function (obj, part) {
+                        var camel = part.charAt(0).toLowerCase() + part.slice(1);
+                        return obj && obj[camel] !== undefined ? obj[camel] : undefined;
+                    }, data);
+                    if (this.type === 'checkbox') { $(this).prop('checked', value === true); return; }
+                    if (value === undefined || value === null) { return; }
+                    // A state or city has no option until the address list loads, so the address script reads the saved value from data-selected
+                    if (this.tagName === 'SELECT') { $(this).attr('data-selected', value); return; }
+                    $(this).val(value);
+                });
+            }
+
+            locationsBox.repeater({
+                initEmpty: true,
                 show: function () {
                     $(this).slideDown();
+                    // While the posted rows are rebuilt, the row is set up after its values are filled
+                    if (locationsBox.data('rebuilding')) { return; }
                     initPhone($(this));
                     if (window.DineBookAddress) { window.DineBookAddress.init(this); }
-                    $(this).find('[data-repeater-list="Tables"]').parent().repeater({ initEmpty: false });
+                    $(this).find('[data-tables-repeater]').each(function () {
+                        $(this).repeater({ initEmpty: true });
+                    });
                     $.validator.unobtrusive.parse(form);
                 },
                 hide: function (deleteElement) {
-                    if (window.confirm('Remove this location? It is not saved until you save the restaurant.')) {
+                    if (window.confirm('Remove this item? It is not saved until you save the restaurant.')) {
                         $(this).slideUp(deleteElement);
                     }
                 }
             });
 
-            // Tables of the rows that were posted back or shown on the first visit
-            $('#LocationsRepeater [data-repeater-list="Tables"]').each(function () {
-                $(this).parent().repeater({ initEmpty: false });
+            // Rebuild the posted (or first-visit) locations: one location row, then its table rows
+            var posted = [];
+            try { posted = JSON.parse(locationsBox.attr('data-locations') || '[]'); } catch (e) { posted = []; }
+            locationsBox.data('rebuilding', true);
+            posted.forEach(function (location) {
+                locationsBox.children('[data-repeater-create]').first().trigger('click');
+                var row = locationsBox.children('[data-repeater-list]').children('[data-repeater-item]').last();
+                fillRow(row, location, '[data-repeater-list="Tables"]');
+                (location.tables || []).forEach(function (table) {
+                    row.find('[data-tables-repeater]').first().find('[data-repeater-create]').first().trigger('click');
+                    fillRow(row.find('[data-repeater-list="Tables"] > [data-repeater-item]').last(), table, null);
+                });
+                initPhone(row);
+                if (window.DineBookAddress) { window.DineBookAddress.init(row); }
             });
-            $('#LocationsRepeater [data-address-scope]').each(function () {
-                if (window.DineBookAddress) { window.DineBookAddress.init(this); }
-            });
+            locationsBox.data('rebuilding', false);
 
             // Wizard: each step is checked before Next. The review step copies the entered values. Save hands over to the form.
             var reviewBox = document.getElementById('AddRestaurantReview');

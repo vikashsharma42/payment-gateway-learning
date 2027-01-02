@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: repeater rows built as in Phoenix (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the Add restaurant page no longer loops over the model to render location or table rows. The markup holds one blank location with one blank table row. The repeater uses them as templates (`initEmpty: true`), and posted rows are rebuilt from a JSON attribute on `#LocationsRepeater`, as Phoenix and the earlier Tables repeater do.
+- **Changed:** a rebuilt row is set up for phone and address after its values are filled. A saved state or city is kept through `data-selected`.
+- **Open:** the nested "Add table" button is also inside the outer location repeater. If it adds a location instead of a table, give the nested repeater its own handler.
+
 ## Add restaurant: several locations in one save (2027-01-02)
 
 - **Built:** No. No .NET SDK here. **Tested:** No.
