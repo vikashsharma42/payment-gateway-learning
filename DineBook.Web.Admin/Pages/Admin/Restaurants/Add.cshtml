@@ -111,11 +111,11 @@
                                             <legend class="font-size-lg font-weight-bold mb-1">Cuisines</legend>
                                             <div class="form-text mb-2">Tick every cuisine the restaurant serves. Guests can filter by them. Choose at least one.</div>
                                             <div class="row">
-                                                @foreach (var option in DineBook.Domain.ValueObjects.RestaurantFeatures.Cuisines)
+                                                @foreach (var option in Enum.GetValues(typeof(Cuisine)))
                                                 {
                                                     <div class="col-6 col-md-4 mb-2">
                                                         <label class="form-check mb-0">
-                                                            <input class="form-check-input" type="checkbox" name="Input.Cuisines" value="@option" checked="@(Model.Input.Cuisines.Contains(option) ? "checked" : null)" />
+                                                            <input class="form-check-input" type="checkbox" name="Input.Cuisines" value="@option" required" />
                                                             <span class="form-check-label">@option</span>
                                                         </label>
                                                     </div>
@@ -127,11 +127,11 @@
                                             <legend class="font-size-lg font-weight-bold mb-1">Amenities</legend>
                                             <div class="form-text mb-2">Tick what the place offers. Optional.</div>
                                             <div class="row">
-                                                @foreach (var option in DineBook.Domain.ValueObjects.RestaurantFeatures.Amenities)
+                                                @foreach (var option in Enum.GetValues(typeof(Amenity)))
                                                 {
                                                     <div class="col-6 col-md-4 mb-2">
                                                         <label class="form-check mb-0">
-                                                            <input class="form-check-input" type="checkbox" name="Input.Amenities" value="@option" checked="@(Model.Input.Amenities.Contains(option) ? "checked" : null)" />
+                                                            <input class="form-check-input" type="checkbox" name="Input.Amenities" value="@option" required" />
                                                             <span class="form-check-label">@option</span>
                                                         </label>
                                                     </div>

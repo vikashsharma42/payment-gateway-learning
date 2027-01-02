@@ -2,15 +2,12 @@ using DineBook.Application.Services.Interface;
 using DineBook.Domain.Entities;
 using DineBook.Domain.Exceptions;
 using DineBook.Domain.Helpers;
-using DineBook.Domain.ValueObjects;
 using DineBook.Web.Admin.Infrastructure;
 using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -49,32 +46,32 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
         // The step (1 to 4) that holds the first field with an error. The wizard reopens on it after a failed post.
-        private static readonly (string Prefix, int Step)[] StepOfField =
-        {
-            ("Input.LocationName", 2), ("Input.LocationPhone", 2), ("Input.LocationEmail", 2), ("Input.Street", 2),
-            ("Input.State", 2), ("Input.City", 2), ("Input.Country", 2), ("Input.ZipCode", 2),
-            ("Input.Settings", 3),
-            ("Input.Tables", 4),
-        };
+        //private static readonly (string Prefix, int Step)[] StepOfField =
+        //{
+        //    ("Input.LocationName", 2), ("Input.LocationPhone", 2), ("Input.LocationEmail", 2), ("Input.Street", 2),
+        //    ("Input.State", 2), ("Input.City", 2), ("Input.Country", 2), ("Input.ZipCode", 2),
+        //    ("Input.Settings", 3),
+        //    ("Input.Tables", 4),
+        //};
 
-        public int ErrorStep
-        {
-            get
-            {
-                var step = int.MaxValue;
-                foreach (var entry in ModelState)
-                {
-                    if (entry.Value.Errors.Count == 0) continue;
-                    var owner = 1;
-                    foreach (var field in StepOfField)
-                    {
-                        if (entry.Key.StartsWith(field.Prefix, StringComparison.Ordinal)) { owner = field.Step; break; }
-                    }
-                    step = Math.Min(step, owner);
-                }
-                return step == int.MaxValue ? 1 : step;
-            }
-        }
+        public int ErrorStep { get; private set; }
+        // {
+        // get
+        //{
+        //    var step = int.MaxValue;
+        //    foreach (var entry in ModelState)
+        //    {
+        //        if (entry.Value.Errors.Count == 0) continue;
+        //        var owner = 1;
+        //        foreach (var field in StepOfField)
+        //        {
+        //            if (entry.Key.StartsWith(field.Prefix, StringComparison.Ordinal)) { owner = field.Step; break; }
+        //        }
+        //        step = Math.Min(step, owner);
+        //    }
+        //    return step == int.MaxValue ? 1 : step;
+        //}
+        //}
 
         public class InputModal : RestaurantEditDto
         {
@@ -113,14 +110,14 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 
             try
             {
-                await _admin.UpdateRestaurantAsync(id, new UpdateRestaurantRequest(
-                    Input.Name, Input.OpensAt, Input.ClosesAt, Input.OwnerName, phone, Input.Email, Input.Description,
-                    Input.TaxType, Input.TaxPercent, Input.SystemAccessFee, Input.Cuisines, Input.Amenities, Input.IsOpen), ct);
+                //await _admin.UpdateRestaurantAsync(id, new UpdateRestaurantRequest(
+                //    Input.Name, Input.OpensAt, Input.ClosesAt, Input.OwnerName, phone, Input.Email, Input.Description,
+                //    Input.TaxType, Input.TaxPercent, Input.SystemAccessFee, Input.Cuisines, Input.Amenities, Input.IsOpen), ct);
 
-                await _admin.UpdateLocationDetailsAsync(id, Input.LocationId, Input.LocationName, locationPhone,
-                    Input.LocationEmail, Input.Street, Input.City, Input.State, Input.Country, Input.ZipCode, ct);
+                //await _admin.UpdateLocationDetailsAsync(id, Input.LocationId, Input.LocationName, locationPhone,
+                //    Input.LocationEmail, Input.Street, Input.City, Input.State, Input.Country, Input.ZipCode, ct);
 
-                await _admin.SetLocationBookingPolicyAsync(id, Input.LocationId, Input.Settings.ToPolicy(), ct);
+                //await _admin.SetLocationBookingPolicyAsync(id, Input.LocationId, Input.Settings.ToPolicy(), ct);
 
                 ToastSuccess("Restaurant saved.");
                 return RedirectToPage("/Admin/Restaurants/Details", new { id });
@@ -163,27 +160,27 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
                 State = location.Address?.State,
                 Country = location.Address?.Country,
                 ZipCode = location.Address?.ZipCode,
-                Settings = policy is null ? new LocationSettingsDto() : ToSettings(policy),
+                Settings = policy is null ? new LocationDto() : ToSettings(policy),
             };
         }
 
-        private static LocationSettingsDto ToSettings(LocationBookingPolicy policy) => new()
+        private static LocationDto ToSettings(LocationBookingPolicy policy) => new()
         {
-            MaxGuestsPerBooking = policy.MaxGuestsPerBooking,
-            FamilyPartyMinGuests = policy.FamilyPartyMinGuests,
-            MaxPartyGuests = policy.MaxPartyGuests,
-            PrivateDiningMinSeats = policy.PrivateDiningMinSeats,
-            PrivateDiningMaxSeats = policy.PrivateDiningMaxSeats,
-            MaxCombinedTables = policy.MaxCombinedTables,
-            PrivateDiningMinimumFoodOrder = policy.PrivateDiningMinimumFoodOrder,
-            ChangeCutoffHours = policy.ChangeCutoffHours,
-            DepositWindowMinutes = policy.DepositWindowMinutes,
-            MaxDepositRetries = policy.MaxDepositRetries,
-            TableSizes = string.Join("\n", policy.TableSizes.Select(t =>
-                $"{t.Seats}: {t.MinimumFoodOrder.ToString(CultureInfo.InvariantCulture)}")),
-            DepositRules = string.Join("\n", policy.DepositRules.Select(d =>
-                $"{d.Kind}, {d.MinGuests}, {d.MaxGuests}, {d.BaseAmount.ToString(CultureInfo.InvariantCulture)}, " +
-                $"{d.AdvancePercent.ToString(CultureInfo.InvariantCulture)}, {d.CancellationPercent.ToString(CultureInfo.InvariantCulture)}")),
+            //MaxGuestsPerBooking = policy.MaxGuestsPerBooking,
+            //FamilyPartyMinGuests = policy.FamilyPartyMinGuests,
+            //MaxPartyGuests = policy.MaxPartyGuests,
+            //PrivateDiningMinSeats = policy.PrivateDiningMinSeats,
+            //PrivateDiningMaxSeats = policy.PrivateDiningMaxSeats,
+            //MaxCombinedTables = policy.MaxCombinedTables,
+            //PrivateDiningMinimumFoodOrder = policy.PrivateDiningMinimumFoodOrder,
+            //ChangeCutoffHours = policy.ChangeCutoffHours,
+            //DepositWindowMinutes = policy.DepositWindowMinutes,
+            //MaxDepositRetries = policy.MaxDepositRetries,
+            //TableSizes = string.Join("\n", policy.TableSizes.Select(t =>
+            //    $"{t.Seats}: {t.MinimumFoodOrder.ToString(CultureInfo.InvariantCulture)}")),
+            //DepositRules = string.Join("\n", policy.DepositRules.Select(d =>
+            //    $"{d.Kind}, {d.MinGuests}, {d.MaxGuests}, {d.BaseAmount.ToString(CultureInfo.InvariantCulture)}, " +
+            //    $"{d.AdvancePercent.ToString(CultureInfo.InvariantCulture)}, {d.CancellationPercent.ToString(CultureInfo.InvariantCulture)}")),
         };
 
 

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -104,7 +105,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             public string CashfreeProductionSecretKey { get; set; }
 
             // One entry per location (repeater rows). Each holds its address, booking settings and tables.
-            public IList<LocationDto> Locations { get; set; } = [];
+            public IList<LocationDto> Locations { get; set; }
         }
 
         // Remote check for the Name field (PageRemote). Returns true when the name is free.
@@ -113,23 +114,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         {
             var available = await _admin.IsRestaurantNameAvailableAsync(Input.Name, null, ct);
             return new JsonResult(available);
-        }
-
-        // A new form starts with one location and its three default tables
-        public void OnGet()
-        {
-            if (Input.Locations.Count == 0)
-            {
-                Input.Locations.Add(new LocationDto
-                {
-                    Tables = new List<RestaurantTableRow>
-                    {
-                        new RestaurantTableRow { Label = "T1", Seats = 2 },
-                        new RestaurantTableRow { Label = "T2", Seats = 2 },
-                        new RestaurantTableRow { Label = "T3", Seats = 4 },
-                    },
-                });
-            }
         }
 
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
