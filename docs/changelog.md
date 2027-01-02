@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: hints under booking fields and save suggestions (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml`: a short hint under each booking setting that has a rule (online limit, family minimum, largest party, combined tables, private room fewest and most seats). The deposit rules section explains how the Standard and Family party bands should cover the guest range.
+- **Changed:** the same page's `onFailure` adds a tip after the server message for the four known rule failures (family minimum, largest party, deposit band, private room maximum). The server message is still shown first; the toast stays for 10 seconds.
+- **Open:** the tips match the current server wording. If the domain messages change, update `saveSuggestions` in the same file.
+- **Schema impact:** none.
+
 ## Add restaurant: repeater messages replace the default "This field is required." (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.

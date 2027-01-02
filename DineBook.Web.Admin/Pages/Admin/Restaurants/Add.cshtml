@@ -292,26 +292,32 @@
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Guests booked straight away online<span class="required-asterisk" style="color:red">*</span></label>
                                                                             <input name="Settings.MaxGuestsPerBooking" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxGuestsPerBooking" data-val="true" data-val-required="Guests booked straight away online is required." placeholder="e.g. 9">
+                                                                            <span class="form-text text-muted">Parties up to this size book as Standard. Bigger parties are a Family party or a Large party.</span>
                                                                         </div>
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Family party from (guests)<span class="required-asterisk" style="color:red">*</span></label>
                                                                             <input name="Settings.FamilyPartyMinGuests" type="number" class="form-control form-control-solid" min="1" data-field="Settings.FamilyPartyMinGuests" data-val="true" data-val-required="Family party from (guests) is required." placeholder="e.g. 10">
+                                                                            <span class="form-text text-muted">Must be more than the online limit above, for example 21 when the online limit is 20.</span>
                                                                         </div>
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Largest party (guests)<span class="required-asterisk" style="color:red">*</span></label>
                                                                             <input name="Settings.MaxPartyGuests" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxPartyGuests" data-val="true" data-val-required="Largest party (guests) is required." placeholder="e.g. 40">
+                                                                            <span class="form-text text-muted">The biggest party you accept. Must be at least the family party minimum.</span>
                                                                         </div>
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Most tables a large party may combine<span class="required-asterisk" style="color:red">*</span></label>
                                                                             <input name="Settings.MaxCombinedTables" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxCombinedTables" data-val="true" data-val-required="Most tables a large party may combine is required." placeholder="e.g. 3">
+                                                                            <span class="form-text text-muted">How many tables one large party can combine.</span>
                                                                         </div>
                                                                         <div class="col-sm-3 form-group">
                                                                             <label class="font-weight-bold">Private room: fewest seats<span class="required-asterisk" style="color:red">*</span></label>
                                                                             <input name="Settings.PrivateDiningMinSeats" type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMinSeats" data-val="true" data-val-required="Private room: fewest seats is required." placeholder="e.g. 8">
+                                                                            <span class="form-text text-muted">The smallest private room booking.</span>
                                                                         </div>
                                                                         <div class="col-sm-3 form-group">
                                                                             <label class="font-weight-bold">Private room: most seats<span class="required-asterisk" style="color:red">*</span></label>
                                                                             <input name="Settings.PrivateDiningMaxSeats" type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMaxSeats" data-val="true" data-val-required="Private room: most seats is required." placeholder="e.g. 20">
+                                                                            <span class="form-text text-muted">The largest private room booking. Must be at least the fewest seats.</span>
                                                                         </div>
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Changes close (hours before booking)</label>
@@ -427,7 +433,7 @@
                                                                         <div class="row">
                                                                             <div class="form-group col-lg-12">
                                                                                 <h6 class="text-dark-75 font-weight-bolder">Deposit Rule</h6>
-                                                                                <div class="form-text text-muted mb-2">Set the deposit for each booking type and guest range. Advance is a percent of the deposit; cancel is a percent of the advance.</div>
+                                                                                <div class="form-text text-muted mb-2">Set the deposit for each booking type and guest range. Advance is a percent of the deposit; cancel is a percent of the advance. Standard bands run from 1 to the online limit. Family party bands run from the family minimum to the largest party. Keep the bands without overlaps or gaps.</div>
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-12 form-group">
@@ -604,9 +610,19 @@
             }, 1200);
         }
 
+        // Suggestions for the server's messages on a failed save. The server message is always shown first.
+        var saveSuggestions = [
+            { match: 'family party minimum must be above', tip: 'Set "Family party from" to one more than "Guests booked straight away online".' },
+            { match: 'largest party must be at least', tip: 'Set "Largest party" to at least the "Family party from" number.' },
+            { match: 'is outside that party type', tip: 'Check the deposit rules: Standard bands stay within the online limit, and Family party bands stay from the family minimum up to the largest party.' },
+            { match: 'private dining maximum', tip: 'Set the private room "most seats" to at least "fewest seats".' }
+        ];
+
         function onFailure(xhr, status, error) {
             var message = (xhr.responseJSON && (xhr.responseJSON.text || xhr.responseJSON.message)) || 'The restaurant could not be saved.';
-            toastr.error(message, 'Action failed');
+            var tips = saveSuggestions.filter(function (item) { return message.toLowerCase().indexOf(item.match) !== -1; });
+            var suggestion = tips.length ? ' Tip: ' + tips[0].tip : '';
+            toastr.error(message + suggestion, 'Action failed', { timeOut: 10000 });
         }
 
         $(function () {
