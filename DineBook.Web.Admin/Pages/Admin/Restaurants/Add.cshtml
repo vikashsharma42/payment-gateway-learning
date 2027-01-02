@@ -23,7 +23,7 @@
         <div class="container-fluid">
             <div class="card card-custom card-transparent">
                 <div class="card-body p-0">
-                    <div class="wizard wizard-4" id="AddRestaurantWizard" data-wizard-state="step-first" data-wizard-clickable="true">
+                    <div class="wizard wizard-4" id="AddRestaurantWizard" data-start-step="@Model.ErrorStep" data-wizard-state="step-first" data-wizard-clickable="true">
                         <div class="wizard-nav">
                             <div class="wizard-steps">
                                 <div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
@@ -120,9 +120,37 @@
                                             <span asp-validation-for="Input.Description" class="text-danger small"></span>
                                         </div>
 
-                                        <div id="wz-cuisines" class="mb-3"><partial name="Components/_CheckGroup" model="Model.CuisineGroup" /></div>
+                                        <fieldset id="wz-cuisines" class="mb-3">
+                                            <legend class="font-size-lg font-weight-bold mb-1">Cuisines</legend>
+                                            <div class="form-text mb-2">Tick every cuisine the restaurant serves. Guests can filter by them. Choose at least one.</div>
+                                            <div class="row">
+                                                @foreach (var option in DineBook.Domain.ValueObjects.RestaurantFeatures.Cuisines)
+                                                {
+                                                    <div class="col-6 col-md-4 mb-2">
+                                                        <label class="form-check mb-0">
+                                                            <input class="form-check-input" type="checkbox" name="Input.Cuisines" value="@option" checked="@(Model.Input.Cuisines.Contains(option) ? "checked" : null)" />
+                                                            <span class="form-check-label">@option</span>
+                                                        </label>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </fieldset>
                                         <p class="small mb-5">Selected cuisines: <span data-summary="Input.Cuisines">none yet</span></p>
-                                        <div id="wz-amenities" class="mb-3"><partial name="Components/_CheckGroup" model="Model.AmenityGroup" /></div>
+                                        <fieldset id="wz-amenities" class="mb-3">
+                                            <legend class="font-size-lg font-weight-bold mb-1">Amenities</legend>
+                                            <div class="form-text mb-2">Tick what the place offers. Optional.</div>
+                                            <div class="row">
+                                                @foreach (var option in DineBook.Domain.ValueObjects.RestaurantFeatures.Amenities)
+                                                {
+                                                    <div class="col-6 col-md-4 mb-2">
+                                                        <label class="form-check mb-0">
+                                                            <input class="form-check-input" type="checkbox" name="Input.Amenities" value="@option" checked="@(Model.Input.Amenities.Contains(option) ? "checked" : null)" />
+                                                            <span class="form-check-label">@option</span>
+                                                        </label>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </fieldset>
                                         <p class="small mb-5">Selected amenities: <span data-summary="Input.Amenities">none yet</span></p>
 
                                         <fieldset class="mb-5">
@@ -255,7 +283,70 @@
                                                 <p class="text-muted mb-0">Every location needs these before it takes bookings. The manager can change them later on the Tables page.</p>
                                             </div>
                                         </div>
-                                        <partial name="Components/_LocationSettingsFields" model="Model.SettingsFields" />
+                                        <div class="row">
+                                            <div class="col-sm-6 form-group">
+                                                <label asp-for="Input.Settings.MaxGuestsPerBooking" class="font-weight-bold">Guests booked straight away online</label>
+                                                <input asp-for="Input.Settings.MaxGuestsPerBooking" type="number" min="1" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.MaxGuestsPerBooking" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-6 form-group">
+                                                <label asp-for="Input.Settings.FamilyPartyMinGuests" class="font-weight-bold">Family party from (guests)</label>
+                                                <input asp-for="Input.Settings.FamilyPartyMinGuests" type="number" min="1" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.FamilyPartyMinGuests" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-6 form-group">
+                                                <label asp-for="Input.Settings.MaxPartyGuests" class="font-weight-bold">Largest party (guests)</label>
+                                                <input asp-for="Input.Settings.MaxPartyGuests" type="number" min="1" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.MaxPartyGuests" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-6 form-group">
+                                                <label asp-for="Input.Settings.ChangeCutoffHours" class="font-weight-bold">Changes close (hours before booking)</label>
+                                                <input asp-for="Input.Settings.ChangeCutoffHours" type="number" min="1" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.ChangeCutoffHours" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-6 form-group">
+                                                <label asp-for="Input.Settings.DepositWindowMinutes" class="font-weight-bold">Deposit window (minutes)</label>
+                                                <input asp-for="Input.Settings.DepositWindowMinutes" type="number" min="1" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.DepositWindowMinutes" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-6 form-group">
+                                                <label asp-for="Input.Settings.MaxDepositRetries" class="font-weight-bold">Deposit retries</label>
+                                                <input asp-for="Input.Settings.MaxDepositRetries" type="number" min="0" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.MaxDepositRetries" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-3 form-group">
+                                                <label asp-for="Input.Settings.PrivateDiningMinSeats" class="font-weight-bold">Private room: fewest seats</label>
+                                                <input asp-for="Input.Settings.PrivateDiningMinSeats" type="number" min="1" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.PrivateDiningMinSeats" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-3 form-group">
+                                                <label asp-for="Input.Settings.PrivateDiningMaxSeats" class="font-weight-bold">Private room: most seats</label>
+                                                <input asp-for="Input.Settings.PrivateDiningMaxSeats" type="number" min="1" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.PrivateDiningMaxSeats" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-sm-6 form-group">
+                                                <label asp-for="Input.Settings.MaxCombinedTables" class="font-weight-bold">Most tables a large party may combine</label>
+                                                <input asp-for="Input.Settings.MaxCombinedTables" type="number" min="1" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.MaxCombinedTables" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <label asp-for="Input.Settings.PrivateDiningMinimumFoodOrder" class="font-weight-bold">Private dining room minimum food order (₹)</label>
+                                                <input asp-for="Input.Settings.PrivateDiningMinimumFoodOrder" type="number" min="0" step="0.01" class="form-control" />
+                                                <span asp-validation-for="Input.Settings.PrivateDiningMinimumFoodOrder" class="text-danger small"></span>
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <label asp-for="Input.Settings.TableSizes" class="font-weight-bold">Standard table sizes: seats and minimum food order (₹), one per line</label>
+                                                <textarea asp-for="Input.Settings.TableSizes" class="form-control text-monospace" rows="4" maxlength="300"></textarea>
+                                                <span asp-validation-for="Input.Settings.TableSizes" class="text-danger small"></span>
+                                                <div class="form-text">Write each size as "seats: minimum", for example "2: 400".</div>
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <label asp-for="Input.Settings.DepositRules" class="font-weight-bold">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label>
+                                                <textarea asp-for="Input.Settings.DepositRules" class="form-control text-monospace" rows="3" maxlength="600"></textarea>
+                                                <span asp-validation-for="Input.Settings.DepositRules" class="text-danger small"></span>
+                                                <div class="form-text">Kind is Standard or FamilyParty, for example "Standard, 1, 9, 1500, 40, 20". Deposit = base × advance % ÷ 100.</div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <div class="my-5 step" data-wizard-type="step-content" hidden>
@@ -477,7 +568,15 @@
                 if (target) { target.textContent = control.value.length; }
             }
 
-            var wizard = new KTWizard(document.getElementById('AddRestaurantWizard'), { startStep: 1, clickableSteps: true });
+            var wizardBox = document.getElementById('AddRestaurantWizard');
+            var wizard = new KTWizard(wizardBox, { startStep: Number(wizardBox.getAttribute('data-start-step')) || 1, clickableSteps: true });
+
+            // Only the current step is shown. A failed post reopens on the step that holds its first error.
+            function showCurrentStep(w) {
+                steps.forEach(function (step, index) { step.hidden = index !== w.getStep() - 1; });
+            }
+            showCurrentStep(wizard);
+            wizard.on('changed', showCurrentStep);
 
             // Returning false stops the step change. Moving forward checks the step being left.
             wizard.on('change', function (w) {

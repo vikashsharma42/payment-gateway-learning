@@ -7,6 +7,7 @@ using DineBook.Web.Admin.Infrastructure;
 using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -33,17 +34,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
 
         public long RestaurantId { get; private set; }
 
-        // Values the page shows, built here from the form model so the view only binds to them.
-        public LocationSettingsFields SettingsFields => new("Input.Settings", Input.Settings);
-
-        public CheckGroup CuisineGroup => new("Cuisines", "Input.Cuisines",
-            "Tick every cuisine the restaurant serves. Guests can filter by them. Choose at least one.",
-            RestaurantFeatures.Cuisines, Input.Cuisines);
-
-        public CheckGroup AmenityGroup => new("Amenities", "Input.Amenities",
-            "Tick what the place offers. Optional.",
-            RestaurantFeatures.Amenities, Input.Amenities);
-
         // The address lists are filled by the page script. The server keeps a value it already has.
         public SelectList StateOptions => new SelectList(PostedOption(Input.State, "Select a state"), "Value", "Text");
 
@@ -58,6 +48,34 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
+        // The step (1 to 4) that holds the first field with an error. The wizard reopens on it after a failed post.
+        private static readonly (string Prefix, int Step)[] StepOfField =
+        {
+            ("Input.LocationName", 2), ("Input.LocationPhone", 2), ("Input.LocationEmail", 2), ("Input.Street", 2),
+            ("Input.State", 2), ("Input.City", 2), ("Input.Country", 2), ("Input.ZipCode", 2),
+            ("Input.Settings", 3),
+            ("Input.Tables", 4),
+        };
+
+        public int ErrorStep
+        {
+            get
+            {
+                var step = int.MaxValue;
+                foreach (var entry in ModelState)
+                {
+                    if (entry.Value.Errors.Count == 0) continue;
+                    var owner = 1;
+                    foreach (var field in StepOfField)
+                    {
+                        if (entry.Key.StartsWith(field.Prefix, StringComparison.Ordinal)) { owner = field.Step; break; }
+                    }
+                    step = Math.Min(step, owner);
+                }
+                return step == int.MaxValue ? 1 : step;
+            }
+        }
+
         public class InputModal : RestaurantEditDto
         {
         }
