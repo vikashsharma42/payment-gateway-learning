@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: step 2 fields are required (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the location and table fields on step 2 have the HTML `required` attribute, so `form.valid()` checks them on Next. The server already requires these fields. The IsPrivate checkbox stays optional.
+- **Open:** not built or run here.
+
 ## Add restaurant: plain wizard script, as in the reference page (2027-01-02)
 
 - **Built:** No. **Tested:** No.
