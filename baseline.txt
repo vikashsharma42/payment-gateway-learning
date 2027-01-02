@@ -219,3 +219,4 @@ Task 201: AJAX validation filter uses inherit:true skip check and IsAjaxRequest(
 Task 202: Add restaurant saves as a normal post (no unobtrusive AJAX callbacks); form novalidate; location messages name the field. Built: No (SDK not installed).
 Task 203: Every required field inside the Add restaurant location repeater has a validation message. Built: No (SDK not installed).
 Task 204: Add restaurant saves by AJAX with defined onBegin/onComplete/onSuccess/onFailure callbacks, matching the Phoenix form pattern. Built: No (SDK not installed).
+Task 205: Location repeater fields show their own validation messages (plain required removed where data-val sets the rule). Built: No (SDK not installed).

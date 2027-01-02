@@ -245,29 +245,29 @@
                                                                     <div class="row">
                                                                         <div class="form-group col-lg-4 col-md-6">
                                                                             <label class="font-weight-bold">Location name<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="LocationName" data-field="LocationName" type="text" class="form-control form-control-solid" placeholder="Enter location name" required data-val="true" data-val-required="Location name is required." />
+                                                                            <input name="LocationName" data-field="LocationName" type="text" class="form-control form-control-solid" placeholder="Enter location name" data-val="true" data-val-required="Location name is required." />
                                                                         </div>
                                                                         <div class="form-group col-lg-4 col-md-6">
                                                                             <label class="font-weight-bold">Phone <span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="LocationPhone" type="tel" class="form-control form-control-solid js-location-phone" placeholder="Phone number" autocomplete="tel" data-field="LocationPhone" required data-val="true" data-val-required="Location phone is required." />
+                                                                            <input name="LocationPhone" type="tel" class="form-control form-control-solid js-location-phone" placeholder="Phone number" autocomplete="tel" data-field="LocationPhone" data-val="true" data-val-required="Location phone is required." />
                                                                         </div>
                                                                         <div class="form-group col-lg-4 col-md-6">
                                                                             <label class="font-weight-bold">Email<span class="required-asterisk" style="color:red">*</span></label> 
-                                                                            <input name="LocationEmail" type="email" class="form-control form-control-solid" placeholder="main@restaurant.example.com" data-field="LocationEmail" required data-val="true" data-val-required="Location email is required." data-val-email="Enter a valid location email." />
+                                                                            <input name="LocationEmail" type="email" class="form-control form-control-solid" placeholder="main@restaurant.example.com" data-field="LocationEmail" data-val="true" data-val-required="Location email is required." data-val-email="Enter a valid location email." />
                                                                         </div>
                                                                     </div>
                                                                     <div class="row">
                                                                         <div class="form-group col-lg-4 col-md-6">
                                                                             <label class="font-weight-bold">Country<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <select name="Country" data-field="Country" required class="form-control form-control-solid selectpicker" data-live-search="true" data-dropup-auto="false" data-address-country data-val="true" data-val-required="Country is required."></select>
+                                                                            <select name="Country" data-field="Country" class="form-control form-control-solid selectpicker" data-live-search="true" data-dropup-auto="false" data-address-country data-val="true" data-val-required="Country is required."></select>
                                                                         </div>
                                                                         <div class="form-group col-lg-4 col-md-6">
                                                                             <label class="font-weight-bold">State<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <select name="State" class="form-control form-control-solid selectpicker" data-live-search="true" data-dropup-auto="false" data-address-state data-field="State" required data-val="true" data-val-required="State is required."></select>
+                                                                            <select name="State" class="form-control form-control-solid selectpicker" data-live-search="true" data-dropup-auto="false" data-address-state data-field="State" data-val="true" data-val-required="State is required."></select>
                                                                         </div>
                                                                         <div class="form-group col-lg-4 col-md-6">
                                                                             <label class="font-weight-bold">City<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <select name="City" class="form-control form-control-solid selectpicker" data-live-search="true" data-dropup-auto="false" data-address-city data-field="City" required data-val="true" data-val-required="City is required."></select>
+                                                                            <select name="City" class="form-control form-control-solid selectpicker" data-live-search="true" data-dropup-auto="false" data-address-city data-field="City" data-val="true" data-val-required="City is required."></select>
                                                                             <span class="form-text text-muted" data-address-status aria-live="polite">
                                                                             </span>
                                                                         </div>
@@ -275,11 +275,11 @@
                                                                     <div class="row">
                                                                         <div class="form-group col-lg-6 col-md-6">
                                                                             <label class="font-weight-bold">Zip / postal code<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="ZipCode" class="form-control form-control-solid" placeholder="Enter Zip / postal code" maxlength="20" data-field="ZipCode" required data-val="true" data-val-required="Zip / postal code is required.">
+                                                                            <input name="ZipCode" class="form-control form-control-solid" placeholder="Enter Zip / postal code" maxlength="20" data-field="ZipCode" data-val="true" data-val-required="Zip / postal code is required.">
                                                                         </div>
                                                                         <div class="form-group col-lg-6 col-md-6">
                                                                             <label class="font-weight-bold">Street<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="Street" class="form-control form-control-solid" placeholder="Enter Street" maxlength="200" data-field="Street" required data-val="true" data-val-required="Street is required.">
+                                                                            <input name="Street" class="form-control form-control-solid" placeholder="Enter Street" maxlength="200" data-field="Street" data-val="true" data-val-required="Street is required.">
                                                                         </div>
                                                                     </div>
                                                                     <div class="border-top border-muted w-100 mb-5 mx-auto"></div>
@@ -291,27 +291,27 @@
                                                                     <div class="row">
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Guests booked straight away online<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="Settings.MaxGuestsPerBooking" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxGuestsPerBooking" required data-val="true" data-val-required="Guests booked straight away online is required." placeholder="e.g. 9">
+                                                                            <input name="Settings.MaxGuestsPerBooking" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxGuestsPerBooking" data-val="true" data-val-required="Guests booked straight away online is required." placeholder="e.g. 9">
                                                                         </div>
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Family party from (guests)<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="Settings.FamilyPartyMinGuests" type="number" class="form-control form-control-solid" min="1" data-field="Settings.FamilyPartyMinGuests" required data-val="true" data-val-required="Family party from (guests) is required." placeholder="e.g. 10">
+                                                                            <input name="Settings.FamilyPartyMinGuests" type="number" class="form-control form-control-solid" min="1" data-field="Settings.FamilyPartyMinGuests" data-val="true" data-val-required="Family party from (guests) is required." placeholder="e.g. 10">
                                                                         </div>
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Largest party (guests)<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="Settings.MaxPartyGuests" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxPartyGuests" required data-val="true" data-val-required="Largest party (guests) is required." placeholder="e.g. 40">
+                                                                            <input name="Settings.MaxPartyGuests" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxPartyGuests" data-val="true" data-val-required="Largest party (guests) is required." placeholder="e.g. 40">
                                                                         </div>
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Most tables a large party may combine<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="Settings.MaxCombinedTables" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxCombinedTables" required data-val="true" data-val-required="Most tables a large party may combine is required." placeholder="e.g. 3">
+                                                                            <input name="Settings.MaxCombinedTables" type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxCombinedTables" data-val="true" data-val-required="Most tables a large party may combine is required." placeholder="e.g. 3">
                                                                         </div>
                                                                         <div class="col-sm-3 form-group">
                                                                             <label class="font-weight-bold">Private room: fewest seats<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="Settings.PrivateDiningMinSeats" type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMinSeats" required data-val="true" data-val-required="Private room: fewest seats is required." placeholder="e.g. 8">
+                                                                            <input name="Settings.PrivateDiningMinSeats" type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMinSeats" data-val="true" data-val-required="Private room: fewest seats is required." placeholder="e.g. 8">
                                                                         </div>
                                                                         <div class="col-sm-3 form-group">
                                                                             <label class="font-weight-bold">Private room: most seats<span class="required-asterisk" style="color:red">*</span></label>
-                                                                            <input name="Settings.PrivateDiningMaxSeats" type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMaxSeats" required data-val="true" data-val-required="Private room: most seats is required." placeholder="e.g. 20">
+                                                                            <input name="Settings.PrivateDiningMaxSeats" type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMaxSeats" data-val="true" data-val-required="Private room: most seats is required." placeholder="e.g. 20">
                                                                         </div>
                                                                         <div class="col-sm-6 form-group">
                                                                             <label class="font-weight-bold">Changes close (hours before booking)</label>
@@ -345,11 +345,11 @@
                                                                                     <div class="form-row align-items-end mb-2" data-row>
                                                                                         <div class="col-sm-4">
                                                                                             <label class="small text-muted mb-1">Seats</label>
-                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="2" data-size-seats required data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
+                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="2" data-size-seats data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
                                                                                         </div>
                                                                                         <div class="col-sm-5">
                                                                                             <label class="small text-muted mb-1">Minimum food order (₹)</label>
-                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="400" data-size-minimum required data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
+                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="400" data-size-minimum data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
                                                                                         </div>
                                                                                         <div class="col-sm-3">
                                                                                             <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a>
@@ -357,24 +357,11 @@
                                                                                     </div>
                                                                                     <div class="form-row align-items-end mb-2" data-row>
                                                                                         <div class="col-sm-4">
-                                                                                            <label class="small text-muted mb-1">Seats</label><input type="number" min="1" max="50" class="form-control form-control-solid" value="3" data-size-seats required data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
+                                                                                            <label class="small text-muted mb-1">Seats</label><input type="number" min="1" max="50" class="form-control form-control-solid" value="3" data-size-seats data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
                                                                                         </div>
                                                                                         <div class="col-sm-5">
                                                                                             <label class="small text-muted mb-1">Minimum food order (₹)</label>
-                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="500" data-size-minimum required data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
-                                                                                        </div>
-                                                                                        <div class="col-sm-3">
-                                                                                            <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="form-row align-items-end mb-2" data-row>
-                                                                                        <div class="col-sm-4">
-                                                                                            <label class="small text-muted mb-1">Seats</label>
-                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="4" data-size-seats required data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
-                                                                                        </div>
-                                                                                        <div class="col-sm-5">
-                                                                                            <label class="small text-muted mb-1">Minimum food order (₹)</label>
-                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="600" data-size-minimum required data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
+                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="500" data-size-minimum data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
                                                                                         </div>
                                                                                         <div class="col-sm-3">
                                                                                             <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a>
@@ -383,11 +370,11 @@
                                                                                     <div class="form-row align-items-end mb-2" data-row>
                                                                                         <div class="col-sm-4">
                                                                                             <label class="small text-muted mb-1">Seats</label>
-                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="6" data-size-seats required data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
+                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="4" data-size-seats data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
                                                                                         </div>
                                                                                         <div class="col-sm-5">
                                                                                             <label class="small text-muted mb-1">Minimum food order (₹)</label>
-                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="800" data-size-minimum required data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
+                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="600" data-size-minimum data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
                                                                                         </div>
                                                                                         <div class="col-sm-3">
                                                                                             <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a>
@@ -396,11 +383,11 @@
                                                                                     <div class="form-row align-items-end mb-2" data-row>
                                                                                         <div class="col-sm-4">
                                                                                             <label class="small text-muted mb-1">Seats</label>
-                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="8" data-size-seats required data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
+                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="6" data-size-seats data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
                                                                                         </div>
                                                                                         <div class="col-sm-5">
                                                                                             <label class="small text-muted mb-1">Minimum food order (₹)</label>
-                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="1000" data-size-minimum required data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
+                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="800" data-size-minimum data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
                                                                                         </div>
                                                                                         <div class="col-sm-3">
                                                                                             <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a>
@@ -409,11 +396,24 @@
                                                                                     <div class="form-row align-items-end mb-2" data-row>
                                                                                         <div class="col-sm-4">
                                                                                             <label class="small text-muted mb-1">Seats</label>
-                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="10" data-size-seats required data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
+                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="8" data-size-seats data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
                                                                                         </div>
                                                                                         <div class="col-sm-5">
                                                                                             <label class="small text-muted mb-1">Minimum food order (₹)</label>
-                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="1200" data-size-minimum required data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
+                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="1000" data-size-minimum data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
+                                                                                        </div>
+                                                                                        <div class="col-sm-3">
+                                                                                            <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="form-row align-items-end mb-2" data-row>
+                                                                                        <div class="col-sm-4">
+                                                                                            <label class="small text-muted mb-1">Seats</label>
+                                                                                            <input type="number" min="1" max="50" class="form-control form-control-solid" value="10" data-size-seats data-val="true" data-val-required="Seats is required." placeholder="e.g. 2" />
+                                                                                        </div>
+                                                                                        <div class="col-sm-5">
+                                                                                            <label class="small text-muted mb-1">Minimum food order (₹)</label>
+                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="1200" data-size-minimum data-val="true" data-val-required="Minimum food order is required." placeholder="e.g. 400" />
                                                                                         </div>
                                                                                         <div class="col-sm-3">
                                                                                             <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a>
@@ -443,23 +443,23 @@
                                                                                         </div>
                                                                                         <div class="col-lg-2">
                                                                                             <label class="small text-muted mb-1">From guests</label>
-                                                                                            <input type="number" min="1" class="form-control form-control-solid" value="1" data-rule-from required data-val="true" data-val-required="From guests is required." placeholder="e.g. 1" />
+                                                                                            <input type="number" min="1" class="form-control form-control-solid" value="1" data-rule-from data-val="true" data-val-required="From guests is required." placeholder="e.g. 1" />
                                                                                         </div>
                                                                                         <div class="col-lg-2">
                                                                                             <label class="small text-muted mb-1">To guests</label>
-                                                                                            <input type="number" min="1" class="form-control form-control-solid" value="9" data-rule-to required data-val="true" data-val-required="To guests is required." placeholder="e.g. 9" />
+                                                                                            <input type="number" min="1" class="form-control form-control-solid" value="9" data-rule-to data-val="true" data-val-required="To guests is required." placeholder="e.g. 9" />
                                                                                         </div>
                                                                                         <div class="col-lg-2">
                                                                                             <label class="small text-muted mb-1">Deposit (₹)</label>
-                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="1500" data-rule-base required data-val="true" data-val-required="Deposit is required." placeholder="e.g. 1500" />
+                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="1500" data-rule-base data-val="true" data-val-required="Deposit is required." placeholder="e.g. 1500" />
                                                                                         </div>
                                                                                         <div class="col-lg-1">
                                                                                             <label class="small text-muted mb-1">Advance %</label>
-                                                                                            <input type="number" min="0" max="100" step="0.01" class="form-control form-control-solid" value="40" data-rule-advance required data-val="true" data-val-required="Advance % is required." placeholder="e.g. 40" />
+                                                                                            <input type="number" min="0" max="100" step="0.01" class="form-control form-control-solid" value="40" data-rule-advance data-val="true" data-val-required="Advance % is required." placeholder="e.g. 40" />
                                                                                         </div>
                                                                                         <div class="col-lg-1">
                                                                                             <label class="small text-muted mb-1">Cancel %</label>
-                                                                                            <input type="number" min="0" max="100" step="0.01" class="form-control form-control-solid" value="20" data-rule-cancel required data-val="true" data-val-required="Cancel % is required." placeholder="e.g. 20" />
+                                                                                            <input type="number" min="0" max="100" step="0.01" class="form-control form-control-solid" value="20" data-rule-cancel data-val="true" data-val-required="Cancel % is required." placeholder="e.g. 20" />
                                                                                         </div>
                                                                                         <div class="col-lg-1">
                                                                                             <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash"></i></a>
@@ -476,23 +476,23 @@
                                                                                         </div>
                                                                                         <div class="col-lg-2">
                                                                                             <label class="small text-muted mb-1">From guests</label>
-                                                                                            <input type="number" min="1" class="form-control form-control-solid" value="10" data-rule-from required data-val="true" data-val-required="From guests is required." placeholder="e.g. 1" />
+                                                                                            <input type="number" min="1" class="form-control form-control-solid" value="10" data-rule-from data-val="true" data-val-required="From guests is required." placeholder="e.g. 1" />
                                                                                         </div>
                                                                                         <div class="col-lg-2">
                                                                                             <label class="small text-muted mb-1">To guests</label>
-                                                                                            <input type="number" min="1" class="form-control form-control-solid" value="40" data-rule-to required data-val="true" data-val-required="To guests is required." placeholder="e.g. 9" />
+                                                                                            <input type="number" min="1" class="form-control form-control-solid" value="40" data-rule-to data-val="true" data-val-required="To guests is required." placeholder="e.g. 9" />
                                                                                         </div>
                                                                                         <div class="col-lg-2">
                                                                                             <label class="small text-muted mb-1">Deposit (₹)</label>
-                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="8000" data-rule-base required data-val="true" data-val-required="Deposit is required." placeholder="e.g. 1500" />
+                                                                                            <input type="number" min="0" step="0.01" class="form-control form-control-solid" value="8000" data-rule-base data-val="true" data-val-required="Deposit is required." placeholder="e.g. 1500" />
                                                                                         </div>
                                                                                         <div class="col-lg-1">
                                                                                             <label class="small text-muted mb-1">Advance %</label>
-                                                                                            <input type="number" min="0" max="100" step="0.01" class="form-control form-control-solid" value="20" data-rule-advance required data-val="true" data-val-required="Advance % is required." placeholder="e.g. 40" />
+                                                                                            <input type="number" min="0" max="100" step="0.01" class="form-control form-control-solid" value="20" data-rule-advance data-val="true" data-val-required="Advance % is required." placeholder="e.g. 40" />
                                                                                         </div>
                                                                                         <div class="col-lg-1">
                                                                                             <label class="small text-muted mb-1">Cancel %</label>
-                                                                                            <input type="number" min="0" max="100" step="0.01" class="form-control form-control-solid" value="25" data-rule-cancel required data-val="true" data-val-required="Cancel % is required." placeholder="e.g. 20" />
+                                                                                            <input type="number" min="0" max="100" step="0.01" class="form-control form-control-solid" value="25" data-rule-cancel data-val="true" data-val-required="Cancel % is required." placeholder="e.g. 20" />
                                                                                         </div>
                                                                                         <div class="col-lg-1">
                                                                                             <a href="javascript:void(0);" data-row-remove class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash"></i></a>
@@ -519,10 +519,10 @@
                                                                         <div data-repeater-list="Tables">
                                                                             <div data-repeater-item class="form-group row align-items-center">
                                                                                 <div class="col-md-4 mb-2 mb-md-0">
-                                                                                    <input name="Label" type="text" class="form-control form-control-solid" maxlength="20" placeholder="e.g. T1" aria-label="Table label" data-field="Label" required data-val="true" data-val-required="Table label is required.">
+                                                                                    <input name="Label" type="text" class="form-control form-control-solid" maxlength="20" placeholder="e.g. T1" aria-label="Table label" data-field="Label" data-val="true" data-val-required="Table label is required.">
                                                                                 </div>
                                                                                 <div class="col-md-3 mb-2 mb-md-0">
-                                                                                    <input name="Seats" type="number" class="form-control form-control-solid" min="1" max="50" aria-label="Seats" data-field="Seats" required data-val="true" data-val-required="Seats is required." placeholder="e.g. 4">
+                                                                                    <input name="Seats" type="number" class="form-control form-control-solid" min="1" max="50" aria-label="Seats" data-field="Seats" data-val="true" data-val-required="Seats is required." placeholder="e.g. 4">
                                                                                 </div>
                                                                                 <div class="col-md-3 mb-2 mb-md-0">
                                                                                     <label class="custom-control custom-checkbox mb-0">

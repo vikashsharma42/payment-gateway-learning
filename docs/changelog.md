@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: repeater messages replace the default "This field is required." (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml`: the plain `required` attribute is removed from the 38 location repeater fields that have `data-val` and a message. The browser-style rule from `required` overrode our message, so each field showed "This field is required." The `data-val-required` rule still makes the field mandatory.
+- **Open:** the Cuisine and Amenity checkboxes outside the repeater keep their `required` attributes (see the earlier entry).
+- **Schema impact:** none.
+
 ## Add restaurant: AJAX save with defined callbacks (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
