@@ -9,6 +9,15 @@
 - **Changed:** the address script still accepts a text Country box, so the Edit page is unaffected.
 - **Open:** not built or run here. The list comes from the public API, so it needs a connection.
 
+## Add restaurant: table sizes and deposit rules as rows (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** table sizes and deposit rules are rows with labelled fields (seats and minimum order; booking type, guest range, deposit, advance %, cancel %), not text to type.
+- **Changed:** on submit each location's rows are written to its hidden text box, so the server and the domain parser are unchanged.
+- **Changed:** the booking type list offers Standard and Family party only. `LargeParty` is kept for existing rows and is not offered for new ones, as the domain does.
+- **Open:** the server still requires both text boxes (`LocationDto`). Rows that are blank are stopped by the browser before submit.
+- **Open:** not built or run here.
+
 ## Add restaurant: repair broken page script (2027-01-02)
 
 - **Built:** No. **Tested:** No.
