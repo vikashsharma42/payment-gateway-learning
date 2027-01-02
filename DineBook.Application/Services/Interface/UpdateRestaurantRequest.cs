@@ -1,3 +1,4 @@
+using DineBook.Domain.Enums;
 using System;
 using System.Collections.Generic;
 
@@ -15,7 +16,7 @@ namespace DineBook.Application.Services.Interface
         string TaxType,
         decimal TaxPercent,
         decimal SystemAccessFee,
-        IEnumerable<string> Cuisines,
-        IEnumerable<string> Amenities,
+        IList<Cuisine> Cuisines,
+        IList<Amenity> Amenities,
         bool IsOpen);
 }

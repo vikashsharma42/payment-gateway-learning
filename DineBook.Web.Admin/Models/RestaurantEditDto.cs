@@ -110,6 +110,6 @@ namespace DineBook.Web.Admin.Models
         public string ZipCode { get; set; }
 
         // ----- First location's booking settings -----
-        public LocationSettingsDto Settings { get; set; } = new();
+        public LocationDto Settings { get; set; } = new();
     }
 }

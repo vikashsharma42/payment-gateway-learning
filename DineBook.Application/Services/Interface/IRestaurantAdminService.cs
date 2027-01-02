@@ -1,5 +1,6 @@
 using DineBook.Application.Paging;
 using DineBook.Domain.Entities;
+using DineBook.Domain.Enums;
 using DineBook.Domain.Helpers;
 using System;
 using System.Collections.Generic;
@@ -168,8 +169,8 @@ namespace DineBook.Application.Services.Interface
         bool IsOpen = true,
         IReadOnlyList<NewTableRequest> Tables = null,
         IReadOnlyList<NewMenuDishRequest> Menu = null,
-        IReadOnlyList<string> Cuisines = null,
-        IReadOnlyList<string> Amenities = null,
+        IList<Cuisine> Cuisines = null,
+        IList<Amenity> Amenities = null,
         PaymentAccountRequest PaymentAccount = null);
 
     // Environment is the one that takes new payments: "sandbox" or "production"

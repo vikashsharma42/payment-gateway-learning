@@ -104,8 +104,8 @@ namespace DineBook.Application.Services
                 request.TaxType,
                 request.TaxPercent ?? Restaurant.DefaultTaxPercent,
                 request.SystemAccessFee ?? Restaurant.DefaultSystemAccessFee,
-                ParseCuisines(request.Cuisines),
-                ParseAmenities(request.Amenities),
+                request.Cuisines,
+                request.Amenities,
                 request.IsOpen);
 
             restaurant.UseSlug(slug);
@@ -263,12 +263,6 @@ namespace DineBook.Application.Services
         private const string SandboxEnvironment = "sandbox";
         private const string ProductionEnvironment = "production";
 
-        private static List<Cuisine> ParseCuisines(IEnumerable<string> values) =>
-            ParseEnumList<Cuisine>(values, "cuisine");
-
-        private static List<Amenity> ParseAmenities(IEnumerable<string> values) =>
-            ParseEnumList<Amenity>(values, "amenity");
-
         // Unknown values are reported as a normal validation message, not as a server error
         private static List<T> ParseEnumList<T>(IEnumerable<string> values, string label) where T : struct, Enum
         {
@@ -348,7 +342,7 @@ namespace DineBook.Application.Services
             restaurant.Update(
                 name, request.OpensAt, request.ClosesAt, request.OwnerName, request.Phone, request.Description,
                 request.Email, request.TaxType, request.TaxPercent, request.SystemAccessFee,
-                ParseCuisines(request.Cuisines), ParseAmenities(request.Amenities), request.IsOpen);
+                request.Cuisines, request.Amenities, request.IsOpen);
 
             await _db.SaveChangesAsync(ct);
         }

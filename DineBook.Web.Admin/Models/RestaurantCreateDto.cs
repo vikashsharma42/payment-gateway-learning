@@ -1,8 +1,6 @@
 using DineBook.Web.Admin.Validation;
 using Microsoft.AspNetCore.Mvc;
-using DineBook.Domain.Enums;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
@@ -153,7 +151,7 @@ namespace DineBook.Web.Admin.Models
         };
 
         // ----- First location's booking settings (LocationSetting) -----
-        public LocationSettingsDto Settings { get; set; } = new();
+        public LocationDto Settings { get; set; } = new();
     }
 
     // One table row from the Tables repeater on the Add restaurant form.

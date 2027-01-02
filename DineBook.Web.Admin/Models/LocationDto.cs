@@ -1,11 +1,59 @@
-using DineBook.Domain.Entities;
-using System.ComponentModel.DataAnnotations;
 using DineBook.Domain.Helpers;
+using DineBook.Web.Admin.Validation;
+using System.ComponentModel.DataAnnotations;
 
 namespace DineBook.Web.Admin.Models
 {
+    public class LocationDto
+    {
+        // ----- First location -----
+        [Required(ErrorMessage = "Location name is required.")]
+        [StringLength(100)]
+        [Display(Name = "Location name")]
+        public string LocationName { get; set; }
+
+        // NOT NULL in ddd-domain-migration.sql, so required here
+        [Required(ErrorMessage = "Location phone is required.")]
+        [StringLength(20)]
+        [Display(Name = "Location phone")]
+        [PhoneNumber]
+        public string LocationPhone { get; set; }
+
+
+        [Required(ErrorMessage = "Location email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid location email.")]
+        [StringLength(254)]
+        [Display(Name = "Location email")]
+        public string LocationEmail { get; set; }
+
+        [Required(ErrorMessage = "Street is required.")]
+        [StringLength(200)]
+        [Display(Name = "Street")]
+        public string Street { get; set; }
+
+        [Required(ErrorMessage = "City is required.")]
+        [StringLength(100)]
+        [Display(Name = "City")]
+        public string City { get; set; }
+
+        [Required(ErrorMessage = "State is required.")]
+        [StringLength(100)]
+        [Display(Name = "State")]
+        public string State { get; set; }
+
+        [Required(ErrorMessage = "Country is required.")]
+        [StringLength(100)]
+        [Display(Name = "Country")]
+        public string Country { get; set; } = "India";
+
+        [Required(ErrorMessage = "Zip code is required.")]
+        [StringLength(20)]
+        [Display(Name = "Zip / postal code")]
+        public string ZipCode { get; set; }
+    }
+
     // The booking settings of one location. Admin sets them when the location is created; the amounts are checked by the domain.
-    public class LocationSettingsDto
+    public class LocationSettingDto
     {
         [Range(1, 100, ErrorMessage = "Guests booked straight away must be 1 to 100.")]
         [Display(Name = "Guests booked straight away online")]
@@ -66,8 +114,8 @@ namespace DineBook.Web.Admin.Models
                 PrivateDiningMaxSeats,
                 MaxCombinedTables,
                 PrivateDiningMinimumFoodOrder,
-                DineBook.Web.Admin.Helpers.BookingPolicyText.ParseTableSizes(TableSizes),
-                DineBook.Web.Admin.Helpers.BookingPolicyText.ParseDepositRules(DepositRules),
+                Helpers.BookingPolicyText.ParseTableSizes(TableSizes),
+                Helpers.BookingPolicyText.ParseDepositRules(DepositRules),
                 ChangeCutoffHours,
                 DepositWindowMinutes,
                 MaxDepositRetries);
