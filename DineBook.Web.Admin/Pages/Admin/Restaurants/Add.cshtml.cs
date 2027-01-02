@@ -23,7 +23,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         }
 
         [BindProperty]
-        public InputModal Input { get; set; }
+        public InputModal Input { get; set; } = new();
 
         public class InputModal
         {
@@ -105,7 +105,26 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             public string CashfreeProductionSecretKey { get; set; }
 
             // One entry per location (repeater rows). Each holds its address, booking settings and tables.
-            public IList<LocationDto> Locations { get; set; }
+            public IList<LocationDto> Locations { get; set; } = [];
+        }
+
+        public void OnGet()
+        {
+            // First visit: one blank location with three tables. A posted page keeps what was entered.
+            if (Input.Locations.Count > 0)
+            {
+                return;
+            }
+
+            Input.Locations.Add(new LocationDto
+            {
+                Tables =
+                [
+                    new RestaurantTableRow { Label = "T1", Seats = 2 },
+                    new RestaurantTableRow { Label = "T2", Seats = 4 },
+                    new RestaurantTableRow { Label = "T3", Seats = 6 },
+                ],
+            });
         }
 
         // Remote check for the Name field (PageRemote). Returns true when the name is free.

@@ -115,7 +115,7 @@
                                                 {
                                                     <div class="col-6 col-md-4 mb-2">
                                                         <label class="form-check mb-0">
-                                                            <input class="form-check-input" type="checkbox" name="Input.Cuisines" value="@option" required" />
+                                                            <input class="form-check-input" type="checkbox" name="Input.Cuisines" value="@option" />
                                                             <span class="form-check-label">@option</span>
                                                         </label>
                                                     </div>
@@ -131,7 +131,7 @@
                                                 {
                                                     <div class="col-6 col-md-4 mb-2">
                                                         <label class="form-check mb-0">
-                                                            <input class="form-check-input" type="checkbox" name="Input.Amenities" value="@option" required" />
+                                                            <input class="form-check-input" type="checkbox" name="Input.Amenities" value="@option" />
                                                             <span class="form-check-label">@option</span>
                                                         </label>
                                                     </div>
@@ -211,7 +211,7 @@
                                             </div>
                                         </div>
 
-                                        <div id="LocationsRepeater" data-locations="@System.Text.Json.JsonSerializer.Serialize(Model.Input.Locations)">
+                                        <div id="LocationsRepeater" data-locations="@System.Text.Json.JsonSerializer.Serialize(Model.Input.Locations, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))">
                                             <div data-repeater-list="Input.Locations">
                                                 <div data-repeater-item class="card card-custom border mb-5 location-item" data-address-scope>
                                                     <div class="card-body">
@@ -367,7 +367,7 @@
 
             // Rebuild the posted (or first-visit) locations: one location row, then its table rows
             var posted = [];
-            try { posted = JSON.parse(locationsBox.attr('data-locations') || '[]'); } catch (e) { posted = []; }
+            try { posted = JSON.parse(locationsBox.attr('data-locations') || '[]') || []; } catch (e) { posted = []; }
             locationsBox.data('rebuilding', true);
             posted.forEach(function (location) {
                 locationsBox.children('[data-repeater-create]').first().trigger('click');

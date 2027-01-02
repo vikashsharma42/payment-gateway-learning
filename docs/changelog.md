@@ -2,6 +2,15 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: fix null reference on first visit (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** `Input` is now created on the page model, and `Input.Locations` starts as an empty list. The first visit used to leave `Input` null, so the page threw a NullReferenceException at `Model.Input.Locations`.
+- **Changed:** `OnGet` adds one blank location with tables T1, T2 and T3, as the wizard expects.
+- **Changed:** the location JSON is written in camelCase (`JsonSerializerDefaults.Web`), so the row fill finds each field. A `null` value from the attribute falls back to an empty list.
+- **Changed:** removed a stray `required"` in the cuisine and amenity checkboxes.
+- **Open:** not built or run here. The nested "Add table" button is still inside the outer location repeater.
+
 ## Add restaurant: repeater rows built as in Phoenix (2027-01-02)
 
 - **Built:** No. **Tested:** No.
