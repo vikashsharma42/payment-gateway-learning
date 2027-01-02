@@ -136,13 +136,13 @@
                                                             <div class="form-group col-lg-12 d-flex flex-wrap">
                                                                 <label class="form-control-label mr-6">Cuisine<span class="required-asterisk" style="color:red">*</span></label>
                                                                 <div class="checkbox-inline">
-                                                                    @foreach (var powerLineType in Enum.GetValues(typeof(Cuisine)))
+                                                                    @foreach (var cusine in Enum.GetValues(typeof(Cuisine)))
                                                                     {
                                                                         <div class="col-6 col-md-4 mb-2">
                                                                         <label class="checkbox font-size-sm text-nowrap mr-8">
-                                                                                <input type="checkbox" value="@powerLineType" name="Input.Cuisines" title="Cuisine is required." required />
+                                                                                <input type="checkbox" value="@cusine" name="Input.Cuisines" title="Cuisine is required." required />
                                                                             <span></span>
-                                                                            @((powerLineType as Enum).GetDisplayName())
+                                                                                @((cusine as Enum).GetDisplayName())
                                                                         </label>
                                                                         </div>
                                                                     }
@@ -153,13 +153,13 @@
                                                             <div class="form-group col-lg-12 d-flex flex-wrap">
                                                                 <label class="form-control-label mr-6">Amenity<span class="required-asterisk" style="color:red">*</span></label>
                                                                 <div class="checkbox-inline">
-                                                                    @foreach (var powerLineType in Enum.GetValues(typeof(Amenity)))
+                                                                    @foreach (var amity in Enum.GetValues(typeof(Amenity)))
                                                                     {
                                                                         <div class="col-6 col-md-4 mb-2">
                                                                         <label class="checkbox font-size-sm text-nowrap mr-8">
-                                                                                <input type="checkbox" value="@powerLineType" name="Input.Amenities" title="Amenities is required." required />
+                                                                                <input type="checkbox" value="@amity" name="Input.Amenities" title="Amenities is required." required />
                                                                             <span></span>
-                                                                            @((powerLineType as Enum).GetDisplayName())
+                                                                                @((amity as Enum).GetDisplayName())
                                                                         </label>
                                                                         </div>
                                                                     }
