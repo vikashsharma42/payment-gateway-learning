@@ -8,6 +8,27 @@
 
   var API = "https://countriesnow.space/api/v0.1/countries";
 
+  // The country names, loaded once for the page. A failed load is not kept, so the next row tries again.
+  var countryNames = null;
+  function loadCountryNames() {
+    if (!countryNames) {
+      countryNames = fetch(API, { credentials: "omit" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
+        })
+        .then(function (json) {
+          if (!json || !Array.isArray(json.data)) throw new Error("No countries");
+          return json.data.map(function (c) { return c.country; }).sort(function (a, b) { return a.localeCompare(b); });
+        })
+        .catch(function (error) {
+          countryNames = null;
+          throw error;
+        });
+    }
+    return countryNames;
+  }
+
   // Binds the State and City selects inside one scope (the page, or one location row of a repeater).
   // Returns nothing; the scope keeps its own request counters.
   function bindAddress(scope) {
@@ -149,8 +170,28 @@
     loadStates("", "");
   });
 
-  // First load: keep the values the server already had
-  loadStates(stateSelect.getAttribute("data-selected") || "", citySelect.getAttribute("data-selected") || "");
+  // First load: keep the values the server already had.
+  // A country dropdown is filled first, then its states are loaded. A country text box works as before.
+  var keepState = stateSelect.getAttribute("data-selected") || "";
+  var keepCity = citySelect.getAttribute("data-selected") || "";
+  if (countryInput.tagName === "SELECT") {
+    var keepCountry = countryInput.getAttribute("data-selected") || "";
+    fill(countryInput, "Loading countries…", [], "");
+    countryInput.disabled = true;
+    loadCountryNames()
+      .then(function (names) {
+        countryInput.disabled = false;
+        fill(countryInput, "Select a country", names, keepCountry);
+        loadStates(keepState, keepCity);
+      })
+      .catch(function () {
+        countryInput.disabled = false;
+        fill(countryInput, "Countries could not be loaded.", [], keepCountry);
+        setStatus("Countries could not be loaded. Check your connection, then reload the page.");
+      });
+  } else {
+    loadStates(keepState, keepCity);
+  }
 
   }
 
