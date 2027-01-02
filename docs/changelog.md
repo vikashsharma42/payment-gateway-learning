@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: Next scrolls to the first invalid field (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** when a step fails, Next scrolls to the first field that needs attention. Step 1 usually fails on the Cuisines group, which needs at least one box ticked.
+- **Open:** not built or run here.
+
 ## Add restaurant: Next checks the whole step (2027-01-02)
 
 - **Built:** No. **Tested:** No.

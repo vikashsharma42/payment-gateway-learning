@@ -444,8 +444,11 @@
                     }
                     if (!validator.element(control)) { allValid = false; }
                 });
-                if (!allValid && window.toastr) {
-                    toastr.warning('Please complete this step before moving on.');
+                if (!allValid) {
+                    // Bring the first field that needs attention into view
+                    var firstInvalid = step.querySelector('.input-validation-error, :invalid');
+                    if (firstInvalid) { firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                    if (window.toastr) { toastr.warning('Please complete this step before moving on.'); }
                 }
                 return allValid;
             }
