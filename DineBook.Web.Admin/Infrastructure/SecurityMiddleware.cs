@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Threading;
 using DineBook.Application.Services.Interface;
 using DineBook.Domain.Enums;
@@ -58,10 +59,12 @@ namespace DineBook.Web.Admin.Infrastructure
                     return security.RiskScoreAsync(address, ct);
                 });
 
+                // Not logged again for every refused request: the event that crossed the threshold is already in the log
                 if (RiskScoring.IsRestricted(score))
-                    return await RefuseAsync(context, security, SecurityEventKind.RiskRestricted, address, agent, method, path,
-                        "Refused: address at critical risk", StatusCodes.Status403Forbidden,
-                        "Your access has been temporarily restricted. Please try again later or contact the restaurant.");
+                {
+                    await WriteRestrictedAsync(context, "Your access has been temporarily restricted. Please try again later or contact the restaurant.");
+                    return false;
+                }
 
                 // 2. Scanner tools and probes for software this site does not run
                 if (ThreatDetector.IsScanner(agent))
@@ -140,6 +143,26 @@ namespace DineBook.Web.Admin.Infrastructure
             context.Response.StatusCode = status;
             context.Response.ContentType = "text/plain; charset=utf-8";
             await context.Response.WriteAsync(message, context.RequestAborted);
+        }
+
+        // A browser page gets a readable page with the message. A script request gets the message as plain text.
+        private static async Task WriteRestrictedAsync(HttpContext context, string message)
+        {
+            var wantsPage = context.Request.Headers["Accept"].ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase)
+                && context.Request.Headers["X-Requested-With"] != "XMLHttpRequest";
+
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            if (!wantsPage)
+            {
+                context.Response.ContentType = "text/plain; charset=utf-8";
+                await context.Response.WriteAsync(message, context.RequestAborted);
+                return;
+            }
+
+            context.Response.ContentType = "text/html; charset=utf-8";
+            var html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Access restricted</title></head>"
+                + "<body><h1>Access restricted</h1><p>" + HtmlEncoder.Default.Encode(message) + "</p></body></html>";
+            await context.Response.WriteAsync(html, context.RequestAborted);
         }
 
         private async Task TryRecordAsync(ISecurityService security, HttpContext context, SecurityEventKind kind, string detail)

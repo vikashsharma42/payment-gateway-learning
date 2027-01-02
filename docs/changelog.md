@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Security monitor: refused requests are not logged each time, and the refusal is a page (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Infrastructure/SecurityMiddleware.cs`: a request from an address at critical risk is refused without writing a `RiskRestricted` row. The row that crossed the threshold is already in the log, and each refused request used to add another row.
+- **Changed:** the same file: a browser page request gets an HTML page with "Your access has been temporarily restricted..." (HTML-encoded). Script requests still get the message as plain text.
+- **Open:** `DineBook.Customer/Infrastructure/SecurityMiddleware.cs` has the same code and is not changed yet.
+- **Schema impact:** none. No table or column changed; the table simply gets fewer rows.
+
 ## Add restaurant: hints under booking fields and save suggestions (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
