@@ -14,12 +14,12 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
 {
     // Tables of one location of a restaurant, and adding, editing and switching them in or out of service
-    public class TablesModel : AppPageModel
+    public class IndexModel : AppPageModel
     {
         private readonly IReservationService _reservations;
         private readonly IRestaurantAdminService _admin;
 
-        public TablesModel(IReservationService reservations, IRestaurantAdminService admin)
+        public IndexModel(IReservationService reservations, IRestaurantAdminService admin)
         {
             _reservations = reservations;
             _admin = admin;
