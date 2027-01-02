@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: table sizes and deposit rules now reach the server (2027-01-02)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml`: two hidden text areas are added inside each location, named `Settings.TableSizes` and `Settings.DepositRules`. The submit handler already wrote the table size and deposit rule rows into these text areas, but they did not exist, so nothing was sent. The server then used its defaults (Standard 1 to 9, Family party 10 to 40), which is why the review showed the new bands and the save still failed.
+- **Open:** the row and submit handler logic is unchanged. Verify by saving a location with Standard 1 to 20 and Family party 21 to 50, and check the stored bands.
+- **Schema impact:** none.
+
 ## Security monitor: refused requests are not logged each time, and the refusal is a page (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
