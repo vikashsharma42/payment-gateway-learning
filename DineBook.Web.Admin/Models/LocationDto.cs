@@ -64,31 +64,31 @@ namespace DineBook.Web.Admin.Models
     {
         [Range(1, 100, ErrorMessage = "Guests booked straight away must be 1 to 100.")]
         [Display(Name = "Guests booked straight away online")]
-        public int MaxGuestsPerBooking { get; set; } = 9;
+        public int MaxGuestsPerBooking { get; set; }
 
         [Range(1, 100, ErrorMessage = "Family party from must be 1 to 100 guests.")]
         [Display(Name = "Family party from (guests)")]
-        public int FamilyPartyMinGuests { get; set; } = 10;
+        public int FamilyPartyMinGuests { get; set; }
 
         [Range(1, 500, ErrorMessage = "Largest party must be 1 to 500 guests.")]
         [Display(Name = "Largest party (guests)")]
-        public int MaxPartyGuests { get; set; } = 40;
+        public int MaxPartyGuests { get; set; }
 
         [Range(1, 100, ErrorMessage = "Private room fewest seats must be 1 to 100.")]
         [Display(Name = "Private room: fewest seats")]
-        public int PrivateDiningMinSeats { get; set; } = 20;
+        public int PrivateDiningMinSeats { get; set; }
 
         [Range(1, 100, ErrorMessage = "Private room most seats must be 1 to 100.")]
         [Display(Name = "Private room: most seats")]
-        public int PrivateDiningMaxSeats { get; set; } = 40;
+        public int PrivateDiningMaxSeats { get; set; }
 
         [Range(1, 50, ErrorMessage = "Most combined tables must be 1 to 50.")]
         [Display(Name = "Most tables a large party may combine")]
-        public int MaxCombinedTables { get; set; } = 4;
+        public int MaxCombinedTables { get; set; }
 
         [Range(0, 10000000, ErrorMessage = "Private room minimum food order cannot be negative.")]
         [Display(Name = "Private dining room minimum food order (₹)")]
-        public decimal PrivateDiningMinimumFoodOrder { get; set; } = 1500m;
+        public decimal PrivateDiningMinimumFoodOrder { get; set; }
 
         [Required(ErrorMessage = "Table sizes are required.")]
         [StringLength(300)]
