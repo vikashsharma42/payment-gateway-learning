@@ -33,8 +33,8 @@ else
     </form>
 
     <div id="admin-tables-page"
-         data-table-url="@Url.Page("/Admin/Restaurants/Tables", "TablesData", new { id = Model.Restaurant.Id })"
-         data-toggle-url="@Url.Page("/Admin/Restaurants/Tables", "ToggleAvailability", new { id = Model.Restaurant.Id })"
+         data-table-url="/Admin/Restaurants/Tables/@Model.Restaurant.Id?handler=TablesData"
+         data-toggle-url="/Admin/Restaurants/Tables/@Model.Restaurant.Id?handler=ToggleAvailability"
          data-edit-base="/Admin/Restaurants/Tables/Edit/@Model.Restaurant.Id/@Model.Location.Id"
          data-location-id="@Model.Location.Id">
         <div hidden>@Html.AntiForgeryToken()</div>

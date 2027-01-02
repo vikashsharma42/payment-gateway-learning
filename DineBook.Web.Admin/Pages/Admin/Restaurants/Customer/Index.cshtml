@@ -10,8 +10,8 @@
 <partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div id="admin-customers-page"
-     data-table-url="@Url.Page("/Admin/Restaurants/Customer/Index", "CustomersData", new { id = Model.Restaurant.Id })"
-     data-toggle-url="@Url.Page("/Admin/Restaurants/Customer/Index", "SetActive", new { id = Model.Restaurant.Id })">
+     data-table-url="/Admin/Restaurants/Customer/@Model.Restaurant.Id?handler=CustomersData"
+     data-toggle-url="/Admin/Restaurants/Customer/@Model.Restaurant.Id?handler=SetActive">
     <div hidden>@Html.AntiForgeryToken()</div>
 
     <div class="card card-custom">

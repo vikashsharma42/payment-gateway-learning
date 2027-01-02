@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Restaurant list data sources use path-style URLs (2027-01-02)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No.
+- **Changed:** `Restaurants/Staff/Index.cshtml`, `Restaurants/Tables/Index.cshtml` and `Restaurants/Customer/Index.cshtml` set `data-table-url` and `data-toggle-url` as literal paths (`/Admin/Restaurants/{Page}/{id}?handler=...`) instead of `@Url.Page(..., new { id })`. The handler names are unchanged, and the routes are the same `{id:long}` folder routes.
+- **Open:** `Restaurants/Location/Index.cshtml` still uses `@Url.Page` for `data-table-url` and `data-toggle-url`. Manual test: open the Staff, Tables and Customers tabs, check the table loads, and toggle an active or availability switch.
+
 ## Restaurant admin popups use path-style URLs (2027-01-02)
 
 - **Built:** No, the .NET SDK is not installed here. **Tested:** No. The inline scripts passed `node --check`.

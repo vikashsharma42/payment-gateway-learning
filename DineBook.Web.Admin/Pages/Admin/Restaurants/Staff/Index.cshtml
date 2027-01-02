@@ -14,7 +14,7 @@
 <partial name="_RestaurantTabs" model="Model.Tabs" />
 
 <div id="admin-staff-page"
-     data-table-url="@Url.Page("/Admin/Restaurants/Staff", "StaffData", new { id = Model.Restaurant.Id })"
+     data-table-url="/Admin/Restaurants/Staff/@Model.Restaurant.Id?handler=StaffData"
      data-edit-base="/Admin/Restaurants/Staff/Edit/@Model.Restaurant.Id">
     <div hidden>@Html.AntiForgeryToken()</div>
 
