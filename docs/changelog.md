@@ -9,6 +9,13 @@
 - **Changed:** the address script still accepts a text Country box, so the Edit page is unaffected.
 - **Open:** not built or run here. The list comes from the public API, so it needs a connection.
 
+## Add restaurant: asterisks on the required location fields (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** each location field that is required (NOT NULL in the database or required by the server) has a red asterisk on its label. The restaurant phone gets its asterisk from the layout, because it now has a required attribute.
+- **Open:** the table Label and Seats columns have no label elements, so they have no asterisk. Tell me if you want one on the Tables heading.
+- **Open:** not built or run here.
+
 ## Add restaurant: required fields follow the NOT NULL columns (2027-01-02)
 
 - **Built:** No. **Tested:** No.
