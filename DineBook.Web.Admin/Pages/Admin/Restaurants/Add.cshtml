@@ -10,7 +10,7 @@
         <div class="d-flex align-items-center flex-wrap mr-2">
             <h3 class="card-label text-white mr-5 mb-0">Add Restaurant</h3>
             <span class="text-muted">Create the restaurant and its first location together. Nothing is saved until the last step.</span>
-            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-5 bg-gray-200"></div>            
+            <div class="subheader-separator subheader-separator-ver mt-2 mb-2 mr-5 bg-gray-200"></div>
         </div>
     </div>
 </div>
@@ -36,7 +36,7 @@
                                         <div class="wizard-number">2</div>
                                         <div class="wizard-label">
                                             <div class="wizard-title">Locations</div>
-                                         </div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="wizard-step cusHeader1" data-wizard-type="step" data-wizard-state="pending">
@@ -63,75 +63,75 @@
                                             <div class="row justify-content-center">
                                                 <div class="col-xl-12">
                                                     <!-- Step 1: General Information -->
-                                    <div class="my-5 step" data-wizard-type="step-content" data-wizard-state="current">
-                                        <div class="row">
-                                            <div class="form-group col-lg-12 mb-6 mt-5">
-                                                <h6 class="text-dark-75 font-weight-bolder">Restaurant</h6>
-                                                <p class="text-muted mb-0">The name guests see, and the hours the restaurant is open.</p>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="form-group col-md-8">
-                                                <label asp-for="Input.Name">Restaurant Name</label>
-                                                                <input asp-for="Input.Name" class="form-control form-control-solid" maxlength="100" placeholder="e.g. The Garden Bistro" data-val-remote-additionalfields=" __RequestVerificationToken" />
-                                                <span asp-validation-for="Input.Name" class="text-danger small"></span>
-                                            </div>
-                                            <div class="form-group col-md-4">
-                                                <label class="form-control-label font-weight-bold" asp-for="Input.TaxType">Tax Type</label>
-                                                    <select asp-for="Input.TaxType" class="form-control form-control-solid selectpicker">
-                                                    <option value="">Select tax type</option>
-                                                    <option value="GST">GST</option>
-                                                    <option value="VAT">VAT</option>
-                                                </select>
-                                                <span asp-validation-for="Input.TaxType" class="text-danger small"></span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-lg-12">
-                                                <div class="row">
-                                                   <label asp-for="Input.IsOpen" class="form-control-label font-weight-bold"></label>
-                                                    <div class="col-8 mb-10">
-                                                             <div class="checkbox-inline">
-                                                                  <div class="checkbox-list">
-                                                                      <label class="checkbox font-size-sm mr-8">
-                                                                          <input asp-For="Input.IsOpen" type="checkbox"  />
-                                                                    <span></span>
-                                                                    <label class="form-check-label"> Is Open </label>
-                                                                </label>
+                                                    <div class="my-5 step" data-wizard-type="step-content" data-wizard-state="current">
+                                                        <div class="row">
+                                                            <div class="form-group col-lg-12 mb-6 mt-5">
+                                                                <h6 class="text-dark-75 font-weight-bolder">Restaurant</h6>
+                                                                <p class="text-muted mb-0">The name guests see, and the hours the restaurant is open.</p>
                                                             </div>
                                                         </div>
-                                                        <div class="form-text text-muted">Closed restaurants do not accept bookings or sign-ups. You can reopen them later.</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
 
-                                        <div class="row">
-                                            <div class="form-group col-md-4">
-                                                <label asp-for="Input.OwnerName">Owner Name</label>
+                                                        <div class="row">
+                                                            <div class="form-group col-md-8">
+                                                                <label asp-for="Input.Name">Restaurant Name</label>
+                                                                <input asp-for="Input.Name" class="form-control form-control-solid" maxlength="100" placeholder="e.g. The Garden Bistro" data-val-remote-additionalfields=" __RequestVerificationToken" />
+                                                                <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <label class="form-control-label font-weight-bold" asp-for="Input.TaxType">Tax Type</label>
+                                                                <select asp-for="Input.TaxType" class="form-control form-control-solid selectpicker">
+                                                                    <option value="">Select tax type</option>
+                                                                    <option value="GST">GST</option>
+                                                                    <option value="VAT">VAT</option>
+                                                                </select>
+                                                                <span asp-validation-for="Input.TaxType" class="text-danger small"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-lg-12">
+                                                                <div class="row">
+                                                                    <label asp-for="Input.IsOpen" class="form-control-label font-weight-bold"></label>
+                                                                    <div class="col-8 mb-10">
+                                                                        <div class="checkbox-inline">
+                                                                            <div class="checkbox-list">
+                                                                                <label class="checkbox font-size-sm mr-8">
+                                                                                    <input asp-For="Input.IsOpen" type="checkbox" />
+                                                                                    <span></span>
+                                                                                    <label class="form-check-label"> Is Open </label>
+                                                                                </label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="form-text text-muted">Closed restaurants do not accept bookings or sign-ups. You can reopen them later.</div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="form-group col-md-4">
+                                                                <label asp-for="Input.OwnerName">Owner Name</label>
                                                                 <input asp-for="Input.OwnerName" class="form-control form-control-solid" maxlength="150" placeholder="e.g. Priya Sharma" />
-                                                <span asp-validation-for="Input.OwnerName" class="text-danger small"></span>
-                                            </div>
-                                            <div class="form-group col-md-4">
+                                                                <span asp-validation-for="Input.OwnerName" class="text-danger small"></span>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
                                                                 <label asp-for="Input.Phone" class="w-100">Phone</label>
                                                                 <input asp-for="Input.Phone" type="tel" class="form-control form-control-solid intl-tel-input" autocomplete="tel" />
-                                                <span asp-validation-for="Input.Phone" class="text-danger small"></span>
-                                            </div>
-                                            <div class="form-group col-md-4">
-                                                <label asp-for="Input.Email">Email</label>
+                                                                <span asp-validation-for="Input.Phone" class="text-danger small"></span>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <label asp-for="Input.Email">Email</label>
                                                                 <input asp-for="Input.Email" type="email" class="form-control form-control-solid" maxlength="254" placeholder="owner@restaurant.com" />
-                                                <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                                            </div>
-                                        </div>
+                                                                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                                                            </div>
+                                                        </div>
 
-                                        <div class="form-group">
-                                            <label asp-for="Input.Description">Description</label>
+                                                        <div class="form-group">
+                                                            <label asp-for="Input.Description">Description</label>
                                                             <textarea asp-for="Input.Description" class="form-control form-control-solid" rows="4" maxlength="500" placeholder="Tell guests about your restaurant..."></textarea>
-                                            <span class="form-text text-muted"><span data-count-for="Input.Description">0</span> / 500 characters</span>
-                                            <span asp-validation-for="Input.Description" class="text-danger small"></span>
-                                        </div>
+                                                            <span class="form-text text-muted"><span data-count-for="Input.Description">0</span> / 500 characters</span>
+                                                            <span asp-validation-for="Input.Description" class="text-danger small"></span>
+                                                        </div>
                                                         <div class="row">
                                                             <div class="form-group col-lg-12 d-flex flex-wrap">
                                                                 <label class="form-control-label mr-6">Cuisine<span class="required-asterisk" style="color:red">*</span></label>
@@ -139,11 +139,11 @@
                                                                     @foreach (var cusine in Enum.GetValues(typeof(Cuisine)))
                                                                     {
                                                                         <div class="col-6 col-md-4 mb-2">
-                                                                        <label class="checkbox font-size-sm text-nowrap mr-8">
+                                                                            <label class="checkbox font-size-sm text-nowrap mr-8">
                                                                                 <input type="checkbox" value="@cusine" name="Input.Cuisines" title="Cuisine is required." required />
-                                                                            <span></span>
+                                                                                <span></span>
                                                                                 @((cusine as Enum).GetDisplayName())
-                                                                        </label>
+                                                                            </label>
                                                                         </div>
                                                                     }
                                                                 </div>
@@ -156,172 +156,250 @@
                                                                     @foreach (var amity in Enum.GetValues(typeof(Amenity)))
                                                                     {
                                                                         <div class="col-6 col-md-4 mb-2">
-                                                                        <label class="checkbox font-size-sm text-nowrap mr-8">
+                                                                            <label class="checkbox font-size-sm text-nowrap mr-8">
                                                                                 <input type="checkbox" value="@amity" name="Input.Amenities" title="Amenities is required." required />
-                                                                            <span></span>
+                                                                                <span></span>
                                                                                 @((amity as Enum).GetDisplayName())
-                                                                        </label>
+                                                                            </label>
                                                                         </div>
                                                                     }
                                                                 </div>
                                                             </div>
                                                         </div>
-                                        <fieldset class="mb-5">
-                                            <legend class="font-size-lg font-weight-bold mb-1">Cashfree payment account</legend>
-                                            <p class="form-text text-muted mb-3">This restaurant's own Cashfree keys. Enter both: sandbox is for testing, production takes real money. Payments use the production keys from the moment the restaurant is saved. Secret keys are encrypted and never shown again.</p>
-                                            <div class="row">
-                                                <div class="form-group col-sm-6">
-                                                    <label for="Input_CashfreeSandboxAppId">Sandbox app ID</label>
+                                                        <fieldset class="mb-5">
+                                                            <legend class="font-size-lg font-weight-bold mb-1">Cashfree payment account</legend>
+                                                            <p class="form-text text-muted mb-3">This restaurant's own Cashfree keys. Enter both: sandbox is for testing, production takes real money. Payments use the production keys from the moment the restaurant is saved. Secret keys are encrypted and never shown again.</p>
+                                                            <div class="row">
+                                                                <div class="form-group col-sm-6">
+                                                                    <label for="Input_CashfreeSandboxAppId">Sandbox app ID</label>
                                                                     <input asp-for="Input.CashfreeSandboxAppId" class="form-control form-control-solid" maxlength="100" data-cashfree="sandbox" />
-                                                    <span asp-validation-for="Input.CashfreeSandboxAppId" class="text-danger small"></span>
-                                                </div>
-                                                <div class="form-group col-sm-6">
-                                                    <label for="Input_CashfreeSandboxSecretKey">Sandbox secret key</label>
+                                                                    <span asp-validation-for="Input.CashfreeSandboxAppId" class="text-danger small"></span>
+                                                                </div>
+                                                                <div class="form-group col-sm-6">
+                                                                    <label for="Input_CashfreeSandboxSecretKey">Sandbox secret key</label>
                                                                     <input asp-for="Input.CashfreeSandboxSecretKey" type="password" autocomplete="new-password" class="form-control form-control-solid" maxlength="200" data-cashfree="sandbox" />
-                                                    <span asp-validation-for="Input.CashfreeSandboxSecretKey" class="text-danger small"></span>
-                                                </div>
-                                                <div class="form-group col-sm-6">
-                                                    <label for="Input_CashfreeProductionAppId">Production app ID</label>
+                                                                    <span asp-validation-for="Input.CashfreeSandboxSecretKey" class="text-danger small"></span>
+                                                                </div>
+                                                                <div class="form-group col-sm-6">
+                                                                    <label for="Input_CashfreeProductionAppId">Production app ID</label>
                                                                     <input asp-for="Input.CashfreeProductionAppId" class="form-control form-control-solid" maxlength="100" data-cashfree="production" />
-                                                    <span asp-validation-for="Input.CashfreeProductionAppId" class="text-danger small"></span>
-                                                </div>
-                                                <div class="form-group col-sm-6">
-                                                    <label for="Input_CashfreeProductionSecretKey">Production secret key</label>
+                                                                    <span asp-validation-for="Input.CashfreeProductionAppId" class="text-danger small"></span>
+                                                                </div>
+                                                                <div class="form-group col-sm-6">
+                                                                    <label for="Input_CashfreeProductionSecretKey">Production secret key</label>
                                                                     <input asp-for="Input.CashfreeProductionSecretKey" type="password" autocomplete="new-password" class="form-control form-control-solid" maxlength="200" data-cashfree="production" />
-                                                    <span asp-validation-for="Input.CashfreeProductionSecretKey" class="text-danger small"></span>
-                                                </div>
-                                            </div>
-                                        </fieldset>
-
-                                        <div class="row">
-                                            <div class="form-group col-sm-6">
-                                                <label asp-for="Input.OpensAt"></label>
-                                                <div class="input-group input-group-solid date" id="tp-Input_OpensAt" data-target-input="nearest" data-time-wrap>
-                                                    <input id="Input_OpensAt" asp-for="Input.OpensAt" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_OpensAt" autocomplete="off" placeholder="HH:mm" />
-                                                    <div class="input-group-append" data-target="#tp-Input_OpensAt" data-toggle="datetimepicker">
-                                                        <span class="input-group-text"><i class="fas fa-clock"></i></span>
-                                                    </div>
-                                                </div>
-                                                <span asp-validation-for="Input.OpensAt" class="text-danger small"></span>
-                                            </div>
-                                            <div class="form-group col-sm-6">
-                                                <label asp-for="Input.ClosesAt"></label>
-                                                <div class="input-group input-group-solid date" id="tp-Input_ClosesAt" data-target-input="nearest" data-time-wrap>
-                                                    <input id="Input_ClosesAt" asp-for="Input.ClosesAt" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_ClosesAt" autocomplete="off" placeholder="HH:mm" />
-                                                    <div class="input-group-append" data-target="#tp-Input_ClosesAt" data-toggle="datetimepicker">
-                                                        <span class="input-group-text"><i class="fas fa-clock"></i></span>
-                                                    </div>
-                                                </div>
-                                                <span asp-validation-for="Input.ClosesAt" class="text-danger small"></span>
-                                            </div>
-                                            <div class="form-group col-sm-6">
-                                                <label asp-for="Input.TaxPercent"></label>
-                                                                <input asp-for="Input.TaxPercent" type="number" step="0.01" min="0" max="28" class="form-control form-control-solid" />
-                                                <span class="form-text text-muted">Added to each food order. The tax type is set by DineBook.</span>
-                                                <span asp-validation-for="Input.TaxPercent" class="text-danger small"></span>
-                                            </div>
-                                            <div class="form-group col-sm-6">
-                                                <label asp-for="Input.SystemAccessFee"></label>
-                                                                <input asp-for="Input.SystemAccessFee" type="number" step="0.01" min="0" max="500" class="form-control form-control-solid" />
-                                                <span class="form-text text-muted">Added once to each food order, after the tax.</span>
-                                                <span asp-validation-for="Input.SystemAccessFee" class="text-danger small"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    </div>
-                                    </div>
-                                    <div class="my-5 step" data-wizard-type="step-content" hidden>
-                                        <div class="row">
-                                            <div class="form-group col-lg-12 mb-6 mt-5">
-                                                <h6 class="text-dark-75 font-weight-bolder">Locations</h6>
-                                                <p class="text-muted mb-0">Add every location of this restaurant. Each one has its address, booking settings and tables. Saving creates them all together.</p>
-                                            </div>
-                                        </div>
-
-                                        <div id="LocationsRepeater">
-                                            <div data-repeater-list="Input.Locations">
-                                                <div data-repeater-item class="card card-custom border mb-5 location-item" data-address-scope>
-                                                    <div class="card-body">
-<div class="form-group"><label class="font-weight-bold">Location name</label><input name="LocationName" data-field="LocationName" required class="form-control" maxlength="100" placeholder="Main, Connaught Place, ..." /></div>
-<div class="row">
-  <div class="form-group col-md-6"><label class="font-weight-bold">Phone</label><input name="LocationPhone" data-field="LocationPhone" required type="tel" class="form-control js-location-phone" placeholder="Phone number" autocomplete="tel" /></div>
-  <div class="form-group col-md-6"><label class="font-weight-bold">Email</label><input name="LocationEmail" data-field="LocationEmail" required type="email" class="form-control" placeholder="main@restaurant.example.com" /></div>
-</div>
-<div class="form-group"><label class="font-weight-bold">Street</label><input name="Street" data-field="Street" required class="form-control" maxlength="200" /></div>
-<div class="row">
-  <div class="form-group col-sm-6"><label class="font-weight-bold">State</label><select name="State" data-field="State" required class="form-control" data-address-state></select></div>
-  <div class="form-group col-sm-6"><label class="font-weight-bold">City</label><select name="City" data-field="City" required class="form-control" data-address-city></select><span class="form-text text-muted" data-address-status aria-live="polite"></span></div>
-</div>
-<div class="row">
-  <div class="form-group col-sm-6"><label class="font-weight-bold">Country</label><input name="Country" data-field="Country" required class="form-control" data-address-country maxlength="100" /></div>
-  <div class="form-group col-sm-6"><label class="font-weight-bold">Zip / postal code</label><input name="ZipCode" data-field="ZipCode" required class="form-control" maxlength="20" /></div>
-</div>
-                                                        <h6 class="text-dark-75 font-weight-bolder mt-5">Booking settings</h6>
-                                                        <div class="row">
-<div class="col-sm-6 form-group"><label class="font-weight-bold">Guests booked straight away online</label><input name="Settings.MaxGuestsPerBooking" data-field="Settings.MaxGuestsPerBooking" required type="number" class="form-control" min="1" /></div>
-<div class="col-sm-6 form-group"><label class="font-weight-bold">Family party from (guests)</label><input name="Settings.FamilyPartyMinGuests" data-field="Settings.FamilyPartyMinGuests" required type="number" class="form-control" min="1" /></div>
-<div class="col-sm-6 form-group"><label class="font-weight-bold">Largest party (guests)</label><input name="Settings.MaxPartyGuests" data-field="Settings.MaxPartyGuests" required type="number" class="form-control" min="1" /></div>
-<div class="col-sm-6 form-group"><label class="font-weight-bold">Most tables a large party may combine</label><input name="Settings.MaxCombinedTables" data-field="Settings.MaxCombinedTables" required type="number" class="form-control" min="1" /></div>
-<div class="col-sm-3 form-group"><label class="font-weight-bold">Private room: fewest seats</label><input name="Settings.PrivateDiningMinSeats" data-field="Settings.PrivateDiningMinSeats" required type="number" class="form-control" min="1" /></div>
-<div class="col-sm-3 form-group"><label class="font-weight-bold">Private room: most seats</label><input name="Settings.PrivateDiningMaxSeats" data-field="Settings.PrivateDiningMaxSeats" required type="number" class="form-control" min="1" /></div>
-<div class="col-sm-6 form-group"><label class="font-weight-bold">Changes close (hours before booking)</label><input name="Settings.ChangeCutoffHours" data-field="Settings.ChangeCutoffHours" required type="number" class="form-control" min="1" /></div>
-<div class="col-sm-6 form-group"><label class="font-weight-bold">Deposit window (minutes)</label><input name="Settings.DepositWindowMinutes" data-field="Settings.DepositWindowMinutes" required type="number" class="form-control" min="1" /></div>
-<div class="col-sm-6 form-group"><label class="font-weight-bold">Deposit retries</label><input name="Settings.MaxDepositRetries" data-field="Settings.MaxDepositRetries" required type="number" class="form-control" min="0" /></div>
-<div class="col-sm-6 form-group"><label class="font-weight-bold">Private dining minimum food order (₹)</label><input name="Settings.PrivateDiningMinimumFoodOrder" data-field="Settings.PrivateDiningMinimumFoodOrder" required type="number" class="form-control" min="0" step="0.01" /></div>
-<div class="col-12 form-group"><label class="font-weight-bold">Standard table sizes: seats and minimum food order (₹), one per line</label><textarea name="Settings.TableSizes" data-field="Settings.TableSizes" required class="form-control text-monospace" rows="3" maxlength="300"></textarea></div>
-<div class="col-12 form-group"><label class="font-weight-bold">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label><textarea name="Settings.DepositRules" data-field="Settings.DepositRules" required class="form-control text-monospace" rows="2" maxlength="600"></textarea></div>
-                                                        </div>
-                                                        <h6 class="text-dark-75 font-weight-bolder mt-5">Tables</h6>
-                                                        <div data-tables-repeater>
-                                                            <div data-repeater-list="Tables">
-                                                                <div data-repeater-item class="form-group row align-items-center">
-  <div class="col-md-4 mb-2 mb-md-0"><input name="Label" data-field="Label" required type="text" class="form-control" maxlength="20" placeholder="e.g. T1" aria-label="Table label" /></div>
-  <div class="col-md-3 mb-2 mb-md-0"><input name="Seats" data-field="Seats" required type="number" class="form-control" min="1" max="50" aria-label="Seats" /></div>
-  <div class="col-md-3 mb-2 mb-md-0"><label class="custom-control custom-checkbox mb-0"><input name="IsPrivate" data-field="IsPrivate" type="checkbox" value="true" class="custom-control-input" /><span class="custom-control-label">Private</span></label></div>
-  <div class="col-md-2"><a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a></div>
-</div>
+                                                                    <span asp-validation-for="Input.CashfreeProductionSecretKey" class="text-danger small"></span>
+                                                                </div>
                                                             </div>
-                                                            <a href="javascript:void(0);" data-repeater-create class="btn btn-sm btn-light-success font-weight-bolder"><i class="fas fa-plus mr-1"></i>Add table</a>
+                                                        </fieldset>
+
+                                                        <div class="row">
+                                                            <div class="form-group col-sm-6">
+                                                                <label asp-for="Input.OpensAt"></label>
+                                                                <div class="input-group input-group-solid date" id="tp-Input_OpensAt" data-target-input="nearest" data-time-wrap>
+                                                                    <input id="Input_OpensAt" asp-for="Input.OpensAt" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_OpensAt" autocomplete="off" placeholder="HH:mm" />
+                                                                    <div class="input-group-append" data-target="#tp-Input_OpensAt" data-toggle="datetimepicker">
+                                                                        <span class="input-group-text"><i class="fas fa-clock"></i></span>
+                                                                    </div>
+                                                                </div>
+                                                                <span asp-validation-for="Input.OpensAt" class="text-danger small"></span>
+                                                            </div>
+                                                            <div class="form-group col-sm-6">
+                                                                <label asp-for="Input.ClosesAt"></label>
+                                                                <div class="input-group input-group-solid date" id="tp-Input_ClosesAt" data-target-input="nearest" data-time-wrap>
+                                                                    <input id="Input_ClosesAt" asp-for="Input.ClosesAt" type="text" class="form-control datetimepicker-input" data-target="#tp-Input_ClosesAt" autocomplete="off" placeholder="HH:mm" />
+                                                                    <div class="input-group-append" data-target="#tp-Input_ClosesAt" data-toggle="datetimepicker">
+                                                                        <span class="input-group-text"><i class="fas fa-clock"></i></span>
+                                                                    </div>
+                                                                </div>
+                                                                <span asp-validation-for="Input.ClosesAt" class="text-danger small"></span>
+                                                            </div>
+                                                            <div class="form-group col-sm-6">
+                                                                <label asp-for="Input.TaxPercent"></label>
+                                                                <input asp-for="Input.TaxPercent" type="number" step="0.01" min="0" max="28" class="form-control form-control-solid" />
+                                                                <span class="form-text text-muted">Added to each food order. The tax type is set by DineBook.</span>
+                                                                <span asp-validation-for="Input.TaxPercent" class="text-danger small"></span>
+                                                            </div>
+                                                            <div class="form-group col-sm-6">
+                                                                <label asp-for="Input.SystemAccessFee"></label>
+                                                                <input asp-for="Input.SystemAccessFee" type="number" step="0.01" min="0" max="500" class="form-control form-control-solid" />
+                                                                <span class="form-text text-muted">Added once to each food order, after the tax.</span>
+                                                                <span asp-validation-for="Input.SystemAccessFee" class="text-danger small"></span>
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                    <div class="card-footer text-right">
-                                                        <a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove location</a>
-                                                    </div>
+
                                                 </div>
                                             </div>
-                                            <a href="javascript:void(0);" data-repeater-create class="btn btn-sm btn-light-success font-weight-bolder"><i class="fas fa-plus mr-1"></i>Add location</a>
-                                            <span asp-validation-for="Input.Locations" class="text-danger small d-block mt-2"></span>
-                                        </div>
-                                    </div>
+                                            <div class="my-5 step" data-wizard-type="step-content" hidden>
+                                                <div class="row">
+                                                    <div class="form-group col-lg-12 mb-6 mt-5">
+                                                        <h6 class="text-dark-75 font-weight-bolder">Locations</h6>
+                                                        <p class="text-muted mb-0">Add every location of this restaurant. Each one has its address, booking settings and tables. Saving creates them all together.</p>
+                                                    </div>
+                                                </div>
 
-                                    <div class="my-5 step" data-wizard-type="step-content" hidden>
-                                        <div class="row">
-                                            <div class="form-group col-lg-12 mb-6 mt-5">
-                                                <h6 class="text-dark-75 font-weight-bolder">Review and save</h6>
-                                                <p class="text-muted mb-0">Review the details. Saving creates the restaurant and all its locations together.</p>
+                                                <div id="LocationsRepeater" class="col-12">
+                                                    <div data-repeater-list="Input.Locations">
+                                                        <div data-repeater-item class="orm-group">
+                                                            <div class="row">
+                                                                <div class="col-lg-6">
+                                                                    <div class="row">
+                                                                        <label class="form-control-label font-weight-bold col-4">Location name<span class="required-asterisk" style="color:red">*</span></label>
+                                                                        <div class="col-8 mb-10">
+                                                                            <input name="LocationName" type="text" class="form-control form-control-solid" placeholder="Enter location name" title="Locattion name is required" required />
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="form-group col-md-6">
+                                                                        <label class="font-weight-bold">Phone<span class="required-asterisk" style="color:red">*</span></label>
+                                                                        <input name="LocationPhone" data-field="LocationPhone" type="tel" class="form-control js-location-phone" placeholder="Phone number" autocomplete="tel" title="phone number is required" required />
+                                                                    </div>
+                                                                    <div class="form-group col-md-6">
+                                                                        <label class="font-weight-bold">Email</label>
+                                                                        <input name="LocationEmail" data-field="LocationEmail" required type="email" class="form-control" placeholder="main@restaurant.example.com" title="Locattion name is required" required />
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    <label class="font-weight-bold">Street</label>
+                                                                    <input name="Street" data-field="Street" required class="form-control" maxlength="200" title="Locattion name is required" required />
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="form-group col-sm-6">
+                                                                        <label class="font-weight-bold">State</label>
+                                                                        <select name="State" data-field="State" required class="form-control" data-address-state></select>
+                                                                    </div>
+                                                                    <div class="form-group col-sm-6">
+                                                                        <label class="font-weight-bold">City</label>
+                                                                        <select name="City" data-field="City" required class="form-control" data-address-city></select>
+                                                                        <span class="form-text text-muted" data-address-status aria-live="polite">
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="form-group col-sm-6">
+                                                                        <label class="font-weight-bold">Country</label>
+                                                                        <input name="Country" data-field="Country" class="form-control" data-address-country maxlength="100" title="Country name is required" required />
+                                                                    </div>
+                                                                    <div class="form-group col-sm-6">
+                                                                        <label class="font-weight-bold">Zip / postal code</label>
+                                                                        <input name="ZipCode" data-field="ZipCode" class="form-control" maxlength="20" title="zip/postal code name is required" required />
+                                                                    </div>
+                                                                </div>
+                                                                <h6 class="text-dark-75 font-weight-bolder mt-5">Booking settings</h6>
+                                                                <div class="row">
+                                                                    <div class="col-sm-6 form-group">
+                                                                        <label class="font-weight-bold">Guests booked straight away online</label>
+                                                                        <input name="Settings.MaxGuestsPerBooking" data-field="Settings.MaxGuestsPerBooking" type="number" class="form-control" min="1" title="Guests booked straight away online is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-6 form-group">
+                                                                        <label class="font-weight-bold">Family party from (guests)</label>
+                                                                        <input name="Settings.FamilyPartyMinGuests" data-field="Settings.FamilyPartyMinGuests" type="number" class="form-control" min="1" title="Family party is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-6 form-group">
+                                                                        <label class="font-weight-bold">Largest party (guests)</label>
+                                                                        <input name="Settings.MaxPartyGuests" data-field="Settings.MaxPartyGuests" type="number" class="form-control" min="1" title="Locattion name is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-6 form-group">
+                                                                        <label class="font-weight-bold">Most tables a large party may combine</label>
+                                                                        <input name="Settings.MaxCombinedTables" data-field="Settings.MaxCombinedTables" type="number" class="form-control" min="1" title="Most tables a large party may combine is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-3 form-group">
+                                                                        <label class="font-weight-bold">Private room: fewest seats</label>
+                                                                        <input name="Settings.PrivateDiningMinSeats" data-field="Settings.PrivateDiningMinSeats" type="number" class="form-control" min="1" title="Private room is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-3 form-group">
+                                                                        <label class="font-weight-bold">Private room: most seats</label>
+                                                                        <input name="Settings.PrivateDiningMaxSeats" data-field="Settings.PrivateDiningMaxSeats" type="number" class="form-control" min="1" title="Private roomme is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-6 form-group">
+                                                                        <label class="font-weight-bold">Changes close (hours before booking)</label>
+                                                                        <input name="Settings.ChangeCutoffHours" data-field="Settings.ChangeCutoffHours" type="number" class="form-control" min="1" title="Changes close  is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-6 form-group">
+                                                                        <label class="font-weight-bold">Deposit window (minutes)</label>
+                                                                        <input name="Settings.DepositWindowMinutes" data-field="Settings.DepositWindowMinutes" type="number" class="form-control" min="1" title="Deposit window is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-6 form-group">
+                                                                        <label class="font-weight-bold">Deposit retries</label>
+                                                                        <input name="Settings.MaxDepositRetries" data-field="Settings.MaxDepositRetries" type="number" class="form-control" min="0" title="Deposit retries is required" required />
+                                                                    </div>
+                                                                    <div class="col-sm-6 form-group">
+                                                                        <label class="font-weight-bold">Private dining minimum food order (₹)</label>
+                                                                        <input name="Settings.PrivateDiningMinimumFoodOrder" data-field="Settings.PrivateDiningMinimumFoodOrder" type="number" class="form-control" min="0" step="0.01" title="Private dining minimum food order is required" required />
+                                                                    </div>
+                                                                    <div class="col-12 form-group">
+                                                                        <label class="font-weight-bold">Standard table sizes: seats and minimum food order (₹), one per line</label>
+                                                                        <textarea name="Settings.TableSizes" data-field="Settings.TableSizes" class="form-control text-monospace" rows="3" maxlength="300" title="Standard table size is required" required></textarea>
+                                                                    </div>
+                                                                    <div class="col-12 form-group">
+                                                                        <label class="font-weight-bold">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label>
+                                                                        <textarea name="Settings.DepositRules" data-field="Settings.DepositRules" class="form-control text-monospace" rows="2" maxlength="600" title="Deposit rules is required" required>
+                                                                        </textarea>
+                                                                    </div>
+                                                                </div>
+                                                                <h6 class="text-dark-75 font-weight-bolder mt-5">Tables</h6>
+                                                                <div data-tables-repeater>
+                                                                    <div data-repeater-list="Tables">
+                                                                        <div data-repeater-item class="form-group row align-items-center">
+                                                                            <div class="col-md-4 mb-2 mb-md-0">
+                                                                                <input name="Label" data-field="Label" required type="text" class="form-control" maxlength="20" placeholder="e.g. T1" aria-label="Table label" />
+                                                                            </div>
+                                                                            <div class="col-md-3 mb-2 mb-md-0">
+                                                                                <input name="Seats" data-field="Seats" required type="number" class="form-control" min="1" max="50" aria-label="Seats" />
+                                                                            </div>
+                                                                            <div class="col-md-3 mb-2 mb-md-0">
+                                                                                <label class="custom-control custom-checkbox mb-0">
+                                                                                    <input name="IsPrivate" data-field="IsPrivate" type="checkbox" value="true" class="custom-control-input" />
+                                                                                    <span class="custom-control-label">Private</span>
+                                                                                </label>
+                                                                            </div>
+                                                                            <div class="col-md-2">
+                                                                                <a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove</a>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <a href="javascript:void(0);" data-repeater-create class="btn btn-sm btn-light-success font-weight-bolder"><i class="fas fa-plus mr-1"></i>Add table</a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="card-footer text-right">
+                                                                <a href="javascript:void(0);" data-repeater-delete class="btn btn-sm btn-light-danger font-weight-bolder"><i class="fas fa-trash mr-1"></i>Remove location</a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <a href="javascript:void(0);" data-repeater-create class="btn btn-sm btn-light-success font-weight-bolder"><i class="fas fa-plus mr-1"></i>Add location</a>
+                                                    <span asp-validation-for="Input.Locations" class="text-danger small d-block mt-2"></span>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div id="AddRestaurantReview"></div>
-                                    </div>
 
-                                    <div class="d-flex justify-content-between border-top pt-10 mt-10">
-                                        <div class="mr-2">
-                                            <button type="button" class="btn btn-light font-weight-bolder" data-wizard-type="action-prev"><span class="fas fa-arrow-left mr-1"></span>Previous</button>
-                                        </div>
-                                        <div>
-                                            <a asp-page="/Admin/Restaurants/Index" class="btn btn-light font-weight-bolder mr-2">Cancel</a>
-                                            <button type="submit" class="btn btn-success font-weight-bolder" data-wizard-type="action-submit">Save restaurant and locations <span class="fas fa-check mx-1"></span></button>
-                                            <button type="button" class="btn btn-success font-weight-bolder" data-wizard-type="action-next">Next <span class="fas fa-arrow-right mx-1"></span></button>
-                                        </div>
+                                            <div class="my-5 step" data-wizard-type="step-content" hidden>
+                                                <div class="row">
+                                                    <div class="form-group col-lg-12 mb-6 mt-5">
+                                                        <h6 class="text-dark-75 font-weight-bolder">Review and save</h6>
+                                                        <p class="text-muted mb-0">Review the details. Saving creates the restaurant and all its locations together.</p>
+                                                    </div>
+                                                </div>
+                                                <div id="AddRestaurantReview"></div>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between border-top pt-10 mt-10">
+                                                <div class="mr-2">
+                                                    <button type="button" class="btn btn-light font-weight-bolder" data-wizard-type="action-prev"><span class="fas fa-arrow-left mr-1"></span>Previous</button>
+                                                </div>
+                                                <div>
+                                                    <a asp-page="/Admin/Restaurants/Index" class="btn btn-light font-weight-bolder mr-2">Cancel</a>
+                                                    <button type="submit" class="btn btn-success font-weight-bolder" data-wizard-type="action-submit">Save restaurant and locations <span class="fas fa-check mx-1"></span></button>
+                                                    <button type="button" class="btn btn-success font-weight-bolder" data-wizard-type="action-next">Next <span class="fas fa-arrow-right mx-1"></span></button>
+                                                </div>
+                                            </div>
+                                        </form>
                                     </div>
-                                </form>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            </div>
             </div>
         </div>
     </div>
@@ -417,5 +495,6 @@
                 });
             }
         });
-        </script>
+    </script>
 }
+ 
