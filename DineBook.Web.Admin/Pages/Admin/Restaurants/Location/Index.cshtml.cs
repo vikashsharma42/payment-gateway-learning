@@ -10,7 +10,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Location
 {
     // Locations of one restaurant, and adding a new one
     public class LocationsModel : AppPageModel

@@ -15,7 +15,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
 {
     // Staff and managers who work at one restaurant, with the location each one works at. Admins can edit name, role and location.
     public class StaffModel : AppPageModel

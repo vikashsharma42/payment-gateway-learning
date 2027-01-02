@@ -13,7 +13,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Customer
 {
     // Customer accounts registered with one restaurant. The table loads by AJAX (CustomersData); on/off is a POST by AJAX (SetActive).
     public class CustomersModel : AppPageModel

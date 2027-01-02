@@ -13,7 +13,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DineBook.Web.Admin.Pages.Admin.Restaurants
+namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
 {
     // Tables of one location of a restaurant, and adding, editing and switching them in or out of service
     public class TablesModel : AppPageModel
