@@ -60,6 +60,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.MenuManagement.Catalog.Dish
                 {
                     id = i.Id,
                     name = i.Name,
+                    imageUrl = i.ImageUrl,
                     category = i.MenuCategory.Name,
                     price = i.Price.Amount,
                     available = i.IsAvailable

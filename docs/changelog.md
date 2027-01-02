@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Catalog Dishes list shows an image column (2027-01-02)
+
+- **Built:** No, the .NET SDK is not installed here. **Tested:** No. The inline script passed `node --check`.
+- **Changed:** `MenuManagement/Catalog/Dishes/Index.cshtml` adds an Image column as the first column (48px thumbnail, fallback `/img/dishes/default.webp` in the browser when `imageUrl` is empty). Column targets shifted by one.
+- **Changed:** `MenuManagement/Catalog/Dishes/Index.cshtml.cs` adds `imageUrl = i.ImageUrl` to the server-side projection. The stored value is not changed.
+- **Changed:** `docs/api.md` notes the new `imageUrl` field in the Catalog Dishes `IndexData` JSON.
+- **Open:** the Items tab on the Menu page (`MenuManagement/Index`) does not show images yet. The user has not confirmed which list should have it. Manual test: open a dish list with and without an image.
+
 ## Restaurant header shared across all restaurant tabs (2027-01-01)
 
 - **Built:** No. **Tested:** No.

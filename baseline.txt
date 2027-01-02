@@ -205,3 +205,4 @@ Task 187: Restaurant Add and Edit: PageRemote on the restaurant name (DTOs), IsR
 Task 188: Restaurant Add and Edit: plain required removed from the form controls; wizard step check uses the unobtrusive validator; server errors show in the field spans. Built: No (SDK not installed).
 Task 189: Add and edit page models (17) use classic constructors with private readonly fields instead of primary constructors. Built: No (SDK not installed).
 Task 190: Admin dropdown options are SelectList (was IReadOnlyList/IEnumerable of SelectListItem) across the admin pages. Built: No (SDK not installed).
+Task 191: Catalog Dishes list shows an Image column (thumbnail, placeholder fallback); IndexData projection adds imageUrl. api.md and changelog updated. Built: No (SDK not installed).

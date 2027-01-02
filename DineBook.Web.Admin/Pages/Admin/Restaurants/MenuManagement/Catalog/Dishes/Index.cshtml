@@ -35,6 +35,7 @@
                         <table id="DishesTable" class="table datatable-bordered table-head-custom table-vertical-center table-hover">
                             <thead>
                                 <tr>
+                                    <th style="width: 72px">Image</th>
                                     <th>Dish</th>
                                     <th>Category</th>
                                     <th class="text-right">Price</th>
@@ -98,6 +99,16 @@
                 columnDefs: [
                     {
                         targets: 0,
+                        orderable: false,
+                        searchable: false,
+                        className: "text-center",
+                        render: function (data, type, row) {
+                            var src = row.imageUrl ? row.imageUrl : '/img/dishes/default.webp';
+                            return `<img src="${esc(src)}" alt="${esc(row.name)}" class="rounded" style="width: 48px; height: 48px; object-fit: cover;" loading="lazy">`;
+                        }
+                    },
+                    {
+                        targets: 1,
                         orderable: true,
                         data: "name",
                         render: function (data, type, row) {
@@ -105,7 +116,7 @@
                         }
                     },
                     {
-                        targets: 1,
+                        targets: 2,
                         orderable: true,
                         data: "category",
                         render: function (data, type, row) {
@@ -113,7 +124,7 @@
                         }
                     },
                     {
-                        targets: 2,
+                        targets: 3,
                         orderable: true,
                         data: "price",
                         className: "text-right",
@@ -122,14 +133,14 @@
                         }
                     },
                     {
-                        targets: 3,
+                        targets: 4,
                         orderable: false,
                         render: function (data, type, row) {
                             return `<div class="form-check form-switch mb-0"><input class="form-check-input toggleDishAvailability" type="checkbox" role="switch" data-url="@Url.Page("/Admin/Restaurants/MenuManagement/Catalog/Dishes/Index", "Availability", new { id = Model.RestaurantId, locationId = Model.LocationId })" data-field="menuItemId" data-value="${row.id}" data-name="available" data-on="Dish is available." data-off="Dish marked unavailable." ${row.available ? 'checked' : ''}></div>`;
                         }
                     },
                     {
-                        targets: 4,
+                        targets: 5,
                         orderable: false,
                         className: "text-right",
                         render: function (data, type, row) {
