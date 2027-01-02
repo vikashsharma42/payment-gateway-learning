@@ -11,7 +11,9 @@
   // Binds the State and City selects inside one scope (the page, or one location row of a repeater).
   // Returns nothing; the scope keeps its own request counters.
   function bindAddress(scope) {
-
+  // Callers may pass a jQuery object (a repeater row) or a DOM node (the document)
+  if (scope && scope.jquery) { scope = scope[0]; }
+  if (!scope || !scope.querySelector) { return; }
 
   var stateSelect = scope.querySelector("[data-address-state]");
   var citySelect = scope.querySelector("[data-address-city]");

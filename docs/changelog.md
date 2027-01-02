@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Address script: accept jQuery rows (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** `bindAddress` unwraps a jQuery object before `querySelector`. The repeater passes a row as jQuery, which threw "scope.querySelector is not a function" and stopped the state and city load.
+- **Open:** the console also reports a CSP block on an inline icon font (`font-src 'self' https://fonts.gstatic.com`). It comes from a plugin stylesheet, not this change.
+
 ## Add restaurant: first visit from the markup, no OnGet seed (2027-01-02)
 
 - **Built:** No. **Tested:** No.
