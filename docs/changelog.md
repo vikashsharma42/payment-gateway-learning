@@ -2,6 +2,13 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: Is Open as a Metronic switch, location messages as "X is required." (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** Is Open uses the Metronic `switch switch-outline switch-success` toggle instead of a checkbox.
+- **Changed:** the location and table validation messages follow the form's "X is required." wording, such as "Owner name is required.".
+- **Open:** not built or run here.
+
 ## Add restaurant: solid style on location fields (2027-01-02)
 
 - **Built:** No. **Tested:** No.
