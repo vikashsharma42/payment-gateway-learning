@@ -88,6 +88,16 @@
     }
 
     select.value = keep || "";
+
+    // bootstrap-select only shows the options after a refresh
+    if (window.jQuery && jQuery.fn.selectpicker) jQuery(select).selectpicker("refresh");
+  }
+
+  // bootstrap-select fires a jQuery "change" event, which native listeners never receive.
+  // With jQuery on the page, bind through jQuery so both native and selectpicker changes arrive.
+  function onChange(element, handler) {
+    if (window.jQuery) jQuery(element).on("change", handler);
+    else element.addEventListener("change", handler);
   }
 
   function sortedNames(list) {
@@ -161,12 +171,12 @@
   }
 
   // The state the user picks: the city list follows it
-  stateSelect.addEventListener("change", function () {
+  onChange(stateSelect, function () {
     loadCities("");
   });
 
   // A new country starts again with its own states
-  countryInput.addEventListener("change", function () {
+  onChange(countryInput, function () {
     loadStates("", "");
   });
 

@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: State and City load after Country is picked (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No (node --check on the inline script only).
+- **Changed:** `Pages/Shared/_AddressSelectScript.cshtml`: the Country and State listeners are bound through jQuery when it is on the page, because bootstrap-select fires a jQuery `change` event that native listeners never receive. Each filled select is refreshed with `selectpicker('refresh')` so the new options show.
+- **Changed:** `wwwroot/styles/app.css`: `.iti` (intl-tel-input wrapper) is block and full width, so the Phone input lines up under its label.
+- **Open:** the Add page's Name remote check returned 404 on a direct request in the developer's environment (handler `OnPostIsRestaurantNameAvailableAsync` exists in `Pages/Admin/Restaurants/Add.cshtml.cs`). Likely a stale running build; not verified. The Location fields still have plain `required` attributes, which conflicts with the earlier request to remove them.
+- **Schema impact:** none.
+
 ## Add restaurant: Country is a dropdown (2027-01-02)
 
 - **Built:** No. **Tested:** No.

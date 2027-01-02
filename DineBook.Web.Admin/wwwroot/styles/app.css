@@ -658,3 +658,9 @@ body#kt_body,
 #kt_content {
     background-color: #F3F6F9 !important;
 }
+
+/* intl-tel-input wraps the phone input in .iti (inline-block). Full width keeps it aligned with its label. */
+.iti {
+    display: block;
+    width: 100%;
+}
