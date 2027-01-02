@@ -18,13 +18,13 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
 {
     // Staff and managers who work at one restaurant, with the location each one works at. Admins can edit name, role and location.
-    public class StaffModel : AppPageModel
+    public class IndexModel : AppPageModel
     {
         private readonly ApplicationDbContext _db;
         private readonly IRestaurantAdminService _admin;
         private readonly IRegistrationService _registration;
 
-        public StaffModel(ApplicationDbContext db, IRestaurantAdminService admin, IRegistrationService registration)
+        public IndexModel(ApplicationDbContext db, IRestaurantAdminService admin, IRegistrationService registration)
         {
             _db = db;
             _admin = admin;
@@ -105,12 +105,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
         {
             if (!await LoadAsync(id, ct))
                 return NotFound();
-
-            if (!ModelState.IsValid)
-            {
-                ShowCreateModal = true;
-                return Page();
-            }
 
             if (Input.Role is not (UserRole.Staff or UserRole.Manager))
             {

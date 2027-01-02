@@ -88,9 +88,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Staff
             if (!await LoadLocationsAsync(id, ct))
                 return NotFound();
 
-            if (!ModelState.IsValid)
-                return Page();
-
             if (Input.Role is not (UserRole.Staff or UserRole.Manager))
             {
                 ModelState.AddModelError("Input.Role", "Choose Staff or Manager.");

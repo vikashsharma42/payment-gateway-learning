@@ -13,12 +13,12 @@ using System.Threading.Tasks;
 namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Location
 {
     // Locations of one restaurant, and adding a new one
-    public class LocationsModel : AppPageModel
+    public class IndexModel : AppPageModel
     {
         private readonly IReservationService _reservations;
         private readonly IRestaurantAdminService _admin;
 
-        public LocationsModel(IReservationService reservations, IRestaurantAdminService admin)
+        public IndexModel(IReservationService reservations, IRestaurantAdminService admin)
         {
             _reservations = reservations;
             _admin = admin;
@@ -79,17 +79,10 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Location
             if (Restaurant is null)
                 return NotFound();
 
-            if (!ModelState.IsValid)
-                return Page();
-
-            var phone = Input.Phone;
-            if (!ModelState.IsValid)
-                return Page();
-
             try
             {
                 await _admin.AddLocationAsync(id, new AddLocationRequest(
-                    Input.Name, Input.Street, Input.City, Input.State, Input.Country, Input.ZipCode, phone, Input.Email), ct);
+                    Input.Name, Input.Street, Input.City, Input.State, Input.Country, Input.ZipCode, Input.Phone, Input.Email), ct);
 
                 ToastSuccess("Location added.");
                 return RedirectToPage("/Admin/Restaurants/Locations", new { id });

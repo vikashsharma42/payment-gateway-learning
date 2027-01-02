@@ -6,7 +6,6 @@ using DineBook.Web.Admin.Infrastructure;
 using DineBook.Web.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
@@ -32,7 +31,7 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
         // The tab strip reads the restaurant id and the active tab from here.
         public RestaurantTabsModel Tabs => new(Restaurant, "tables");
 
-        public DineBook.Domain.Entities.Location Location { get; private set; }
+        public Domain.Entities.Location Location { get; private set; }
 
         // Every location of the restaurant for the location select. The location shown is selected.
         public SelectList LocationOptions => new SelectList(Restaurant.Locations
@@ -42,7 +41,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
         [BindProperty]
         public InputModal Input { get; set; } = new();
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "Form model nested in its page, as in the other pages.")]
         public class InputModal
         {
             public long LocationId { get; set; }
@@ -130,29 +128,22 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants.Tables
         // Saves label, seats and private dining of one table. Returns JSON for a toastr message; the table reloads on success.
         public async Task<IActionResult> OnPostEditTableAsync(long id, long locationId, long tableId, string label, int capacity, bool isPrivateDining, CancellationToken ct)
         {
-            try
-            {
-                var table = await FindTableAsync(id, locationId, tableId, ct);
-                var newLabel = (label ?? string.Empty).Trim();
+            var table = await FindTableAsync(id, locationId, tableId, ct);
+            var newLabel = (label ?? string.Empty).Trim();
 
-                if (capacity < 1 || capacity > 40)
-                    throw new DomainException("Seats must be 1 to 40.");
+            if (capacity < 1 || capacity > 40)
+                throw new DomainException("Seats must be 1 to 40.");
 
-                if (table.Label != newLabel)
-                    await _admin.RenameTableAsync(id, tableId, newLabel, ct);
+            if (table.Label != newLabel)
+                await _admin.RenameTableAsync(id, tableId, newLabel, ct);
 
-                if (table.Capacity != capacity)
-                    await _admin.ChangeTableCapacityAsync(id, tableId, capacity, ct);
+            if (table.Capacity != capacity)
+                await _admin.ChangeTableCapacityAsync(id, tableId, capacity, ct);
 
-                if (table.IsPrivateDining != isPrivateDining)
-                    await _admin.SetTablePrivateDiningAsync(id, tableId, isPrivateDining, ct);
+            if (table.IsPrivateDining != isPrivateDining)
+                await _admin.SetTablePrivateDiningAsync(id, tableId, isPrivateDining, ct);
 
-                return new JsonResult(new { ok = true, type = "success", message = "Table saved." });
-            }
-            catch (DomainException ex)
-            {
-                return new JsonResult(new { ok = false, type = "error", message = ex.Message }) { StatusCode = 400 };
-            }
+            return new JsonResult(new { ok = true, type = "success", message = "Table saved." });
         }
 
         // Puts a table in or out of service. Returns JSON for a toastr message.
