@@ -121,8 +121,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
         {
             if (Input.Locations.Count == 0)
                 ModelState.AddModelError("Input.Locations", "Add at least one location.");
-            if (!ModelState.IsValid)
-                return Page();
 
             var locations = Input.Locations.Select(location => new NewLocationRequest(
                 location.LocationName, location.LocationPhone, location.LocationEmail,
