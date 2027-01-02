@@ -2,6 +2,16 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: review shows every location, dropdowns open downward, number spinners, placeholders (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No (node --check on the inline scripts only).
+- **Changed:** `Pages/Admin/Restaurants/Add.cshtml`: the review step lists the restaurant and each location (address, booking settings, table sizes, deposit rules, tables). The location rows had no `location-item` class and the name input had no `data-field`, so the old review showed no locations. Review values are written with `text()`.
+- **Changed:** `Pages/Admin/Restaurants/Add.cshtml`: Country, State and City dropdowns set `data-dropup-auto="false"`, so they open downward instead of up into the sub header.
+- **Changed:** `Pages/Admin/Restaurants/Add.cshtml`: 40 inputs in the Add form that had no placeholder now have one.
+- **Changed:** `wwwroot/styles/app.css`: removed the rules that hid the up/down arrows on number inputs (global, so every number input in the admin shows them again).
+- **Open:** `Settings.TableSizes` and `Settings.DepositRules` are written to textareas that the Add page does not contain, so the table sizes and deposit rules are not posted. This predates this change and is not fixed here.
+- **Schema impact:** none.
+
 ## Add restaurant: State and City load after Country is picked (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No (node --check on the inline script only).
