@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: every required repeater field shows its message (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml`: the table size and deposit rule fields in each location (22 inputs) had only a native `required`. With the form set to `novalidate` they showed nothing, so they now have `data-val` and a message ("Seats is required.", "Deposit is required.", and so on). Rows copied by Add size and Add deposit rule keep the attributes.
+- **Changed:** the location phone and email messages read "Location phone is required." and "Location email is required.".
+- **Open:** the Amenity checkboxes are still not checked (see the entry above).
+- **Schema impact:** none.
+
 ## Add restaurant: save posts normally, location messages name the field (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
