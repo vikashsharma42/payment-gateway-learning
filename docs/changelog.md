@@ -9,6 +9,12 @@
 - **Changed:** the address script still accepts a text Country box, so the Edit page is unaffected.
 - **Open:** not built or run here. The list comes from the public API, so it needs a connection.
 
+## Add restaurant: table column headers with asterisks (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the table rows have a header row with "Table label" and "Seats", each with a red asterisk, because the repeater does not add asterisks itself.
+- **Open:** not built or run here.
+
 ## Add restaurant: asterisks on the required location fields (2027-01-02)
 
 - **Built:** No. **Tested:** No.
