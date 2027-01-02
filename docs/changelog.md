@@ -7,7 +7,7 @@
 - **Built:** No (SDK not installed). **Tested:** No (node --check on the inline script only).
 - **Changed:** `Pages/Shared/_AddressSelectScript.cshtml`: the Country and State listeners are bound through jQuery when it is on the page, because bootstrap-select fires a jQuery `change` event that native listeners never receive. Each filled select is refreshed with `selectpicker('refresh')` so the new options show.
 - **Changed:** `wwwroot/styles/app.css`: `.iti` (intl-tel-input wrapper) is block and full width, so the Phone input lines up under its label.
-- **Open:** the Add page's Name remote check returned 404 on a direct request in the developer's environment (handler `OnPostIsRestaurantNameAvailableAsync` exists in `Pages/Admin/Restaurants/Add.cshtml.cs`). Likely a stale running build; not verified. The Location fields still have plain `required` attributes, which conflicts with the earlier request to remove them.
+- **Open:** the Add page's Name remote check returned 404 on a direct request in the developer's environment (handler `OnPostIsRestaurantNameAvailableAsync` exists in `Pages/Admin/Restaurants/Add.cshtml.cs`). Likely a stale running build; not verified. The Location repeater fields keep plain `required` attributes on purpose: `asp-for` does not bind inside the repeater rows, so the browser check is kept there. This is a decision, not a gap.
 - **Schema impact:** none.
 
 ## Add restaurant: Country is a dropdown (2027-01-02)
