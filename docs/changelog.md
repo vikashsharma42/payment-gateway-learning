@@ -9,6 +9,12 @@
 - **Changed:** the address script still accepts a text Country box, so the Edit page is unaffected.
 - **Open:** not built or run here. The list comes from the public API, so it needs a connection.
 
+## Add restaurant: repair broken page script (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the page script had a syntax error from an earlier edit, which stopped the whole page script from running. The location remove handler is restored. Both inline scripts now pass a syntax check.
+- **Open:** not built or run here.
+
 ## Add restaurant: table column headers with asterisks (2027-01-02)
 
 - **Built:** No. **Tested:** No.

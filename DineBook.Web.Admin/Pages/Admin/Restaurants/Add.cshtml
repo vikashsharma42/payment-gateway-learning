@@ -452,7 +452,9 @@ FamilyParty, 10, 40, 8000, 20, 25</textarea>
                 },
                 hide: function (deleteElement) {
                     if (window.confirm('Remove this item? It is not saved until you save the restaurant.')) {
-                        $(this).sl.repeater({ initEmpty: false, isFirstItemUndeletable: true });
+                        $(this).slideUp(deleteElement);
+                    }
+                }
             });
 
             // Wizard. Next checks the fields of the step that is open (hidden steps are skipped by the validator).
