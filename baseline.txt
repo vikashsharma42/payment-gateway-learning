@@ -221,4 +221,3 @@ Task 203: Every required field inside the Add restaurant location repeater has a
 Task 204: Add restaurant saves by AJAX with defined onBegin/onComplete/onSuccess/onFailure callbacks, matching the Phoenix form pattern. Built: No (SDK not installed).
 Task 205: Location repeater fields show their own validation messages (plain required removed where data-val sets the rule). Built: No (SDK not installed).
 Task 206: Add restaurant shows hints under booking settings and suggestions after known save errors. Built: No (SDK not installed).
-Task 207: Add restaurant shows the security refusal text and a reload message for expired form tokens. Built: No (SDK not installed).

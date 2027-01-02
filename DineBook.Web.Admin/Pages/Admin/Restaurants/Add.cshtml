@@ -619,16 +619,7 @@
         ];
 
         function onFailure(xhr, status, error) {
-            var message;
-            if (xhr.status === 403) {
-                // The security monitor refuses the address for a while. Its message is plain text.
-                message = xhr.responseText || 'Your access has been temporarily restricted. Please try again later or contact the restaurant.';
-            } else if (xhr.status === 400 && !xhr.responseJSON) {
-                // A form post without a valid form token (the page was open too long). A fresh page has a new token.
-                message = 'Your form has expired. Reload the page, check the details and save again.';
-            } else {
-                message = (xhr.responseJSON && (xhr.responseJSON.text || xhr.responseJSON.message)) || 'The restaurant could not be saved.';
-            }
+            var message = (xhr.responseJSON && (xhr.responseJSON.text || xhr.responseJSON.message)) || 'The restaurant could not be saved.';
             var tips = saveSuggestions.filter(function (item) { return message.toLowerCase().indexOf(item.match) !== -1; });
             var suggestion = tips.length ? ' Tip: ' + tips[0].tip : '';
             toastr.error(message + suggestion, 'Action failed', { timeOut: 10000 });
