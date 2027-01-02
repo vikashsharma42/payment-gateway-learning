@@ -218,3 +218,4 @@ Task 200: AJAX validation filter and SkipValidation attribute moved to DineBook.
 Task 201: AJAX validation filter uses inherit:true skip check and IsAjaxRequest() extension in DineBook.Common. Built: No (SDK not installed).
 Task 202: Add restaurant saves as a normal post (no unobtrusive AJAX callbacks); form novalidate; location messages name the field. Built: No (SDK not installed).
 Task 203: Every required field inside the Add restaurant location repeater has a validation message. Built: No (SDK not installed).
+Task 204: Add restaurant saves by AJAX with defined onBegin/onComplete/onSuccess/onFailure callbacks, matching the Phoenix form pattern. Built: No (SDK not installed).

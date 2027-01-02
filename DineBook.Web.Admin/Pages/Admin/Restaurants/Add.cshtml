@@ -57,7 +57,7 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-xl-12 col-xxl-12">
-                                        <form id="AddRestaurantForm" action="/Admin/Restaurants/Add" method="post" novalidate enctype="multipart/form-data">
+                                        <form id="AddRestaurantForm" action="/Admin/Restaurants/Add" method="post" data-ajax="true" data-ajax-success="onSuccess" data-ajax-failure="onFailure" data-ajax-begin="onBegin" data-ajax-complete="onComplete" data-ajax-method="POST" novalidate enctype="multipart/form-data">
                                             @Html.AntiForgeryToken()
                                             <div asp-validation-summary="ModelOnly" class="alert alert-custom alert-light-danger mb-6" role="alert"></div>
                                             <div class="row justify-content-center">
@@ -587,6 +587,28 @@
     <link rel="stylesheet" href="/external/intlTelInput/intlTelInput.css" asp-append-version="true" />
     <script src="/external/intlTelInput/intlTelInput-jquery.min.js" asp-append-version="true"></script>
     <script nonce="@ViewContext.HttpContext.CspNonce()">
+        // AJAX callbacks for the save (data-ajax on the form). They are top-level so the library can find them by name.
+        function onBegin(xhr, options) {
+            $('[data-wizard-type="action-submit"]').addClass('spinner spinner-right spinner-white pr-15').prop('disabled', true);
+        }
+
+        function onComplete(xhr, status) {
+            $('[data-wizard-type="action-submit"]').removeClass('spinner spinner-right spinner-white pr-15').prop('disabled', false);
+        }
+
+        // The server redirects to the list after a save. Show the result, then follow the redirect to the list.
+        function onSuccess(data, status, xhr) {
+            toastr.success('Restaurant created.');
+            setTimeout(function () {
+                window.location.href = xhr.responseURL || '/Admin/Restaurants/Index';
+            }, 1200);
+        }
+
+        function onFailure(xhr, status, error) {
+            var message = (xhr.responseJSON && (xhr.responseJSON.text || xhr.responseJSON.message)) || 'The restaurant could not be saved.';
+            toastr.error(message, 'Action failed');
+        }
+
         $(function () {
             var form = $('#AddRestaurantForm');
 

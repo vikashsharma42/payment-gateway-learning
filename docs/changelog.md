@@ -2,6 +2,14 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: AJAX save with defined callbacks (2027-01-02)
+
+- **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
+- **Changed:** `DineBook.Web.Admin/Pages/Admin/Restaurants/Add.cshtml`: the form posts by AJAX again (`data-ajax` and its callbacks), as the Phoenix pages do. `onBegin`, `onComplete`, `onSuccess` and `onFailure` are defined at the top level of the page script, so the library finds them and the CSP does not block them. Success shows a toastr and follows the redirect to the list; failure shows the server's `text` in a toastr.
+- **Note:** the server's success toast is stored in TempData and is read by the AJAX follow-up, so only the page's own toastr is shown.
+- **Open:** server-side errors are shown as one toast, not beside the fields. Client checks run before the post, so this is rare.
+- **Schema impact:** none.
+
 ## Add restaurant: every required repeater field shows its message (2027-01-02)
 
 - **Built:** No (SDK not installed). **Tested:** No. Not run in a browser.
