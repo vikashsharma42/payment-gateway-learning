@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: one message per location field (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** the location and table fields no longer carry a `title` tooltip. The validation message under the field is the only message, so it no longer appears twice.
+- **Open:** not built or run here.
+
 ## Add restaurant: Is Open as a Metronic switch, location messages as "X is required." (2027-01-02)
 
 - **Built:** No. **Tested:** No.

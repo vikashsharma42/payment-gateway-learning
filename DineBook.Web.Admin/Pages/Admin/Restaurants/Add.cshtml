@@ -252,25 +252,25 @@
                                                                 <div class="row">
                                                                     <div class="form-group col-md-6">
                                                                         <label class="font-weight-bold">Phone<span class="required-asterisk" style="color:red">*</span></label>
-                                                                        <input name="LocationPhone"  type="tel" class="form-control form-control-solid js-location-phone" placeholder="Phone number" autocomplete="tel" data-field="LocationPhone" required title="Location phone is required." data-val="true" data-val-required="Location phone is required.">
+                                                                        <input name="LocationPhone"  type="tel" class="form-control form-control-solid js-location-phone" placeholder="Phone number" autocomplete="tel" data-field="LocationPhone" required data-val="true" data-val-required="Location phone is required.">
                                                                     </div>
                                                                     <div class="form-group col-md-6">
                                                                         <label class="font-weight-bold">Email</label>
-                                                                        <input name="LocationEmail" type="email" class="form-control form-control-solid" placeholder="main@restaurant.example.com" data-field="LocationEmail" required title="Location email is required." data-val="true" data-val-required="Location email is required." data-val-email="Enter a valid location email.">
+                                                                        <input name="LocationEmail" type="email" class="form-control form-control-solid" placeholder="main@restaurant.example.com" data-field="LocationEmail" required data-val="true" data-val-required="Location email is required." data-val-email="Enter a valid location email.">
                                                                     </div>
                                                                 </div>
                                                                 <div class="form-group">
                                                                     <label class="font-weight-bold">Street</label>
-                                                                    <input name="Street" class="form-control form-control-solid" maxlength="200" data-field="Street" required title="Street is required." data-val="true" data-val-required="Street is required.">
+                                                                    <input name="Street" class="form-control form-control-solid" maxlength="200" data-field="Street" required data-val="true" data-val-required="Street is required.">
                                                                 </div>
                                                                 <div class="row">
                                                                     <div class="form-group col-sm-6">
                                                                         <label class="font-weight-bold">State</label>
-                                                                        <select name="State" class="form-control form-control-solid" data-address-state data-field="State" required title="State is required." data-val="true" data-val-required="State is required."></select>
+                                                                        <select name="State" class="form-control form-control-solid" data-address-state data-field="State" required data-val="true" data-val-required="State is required."></select>
                                                                     </div>
                                                                     <div class="form-group col-sm-6">
                                                                         <label class="font-weight-bold">City</label>
-                                                                        <select name="City" class="form-control form-control-solid" data-address-city data-field="City" required title="City is required." data-val="true" data-val-required="City is required."></select>
+                                                                        <select name="City" class="form-control form-control-solid" data-address-city data-field="City" required data-val="true" data-val-required="City is required."></select>
                                                                         <span class="form-text text-muted" data-address-status aria-live="polite">
                                                                         </span>
                                                                     </div>
@@ -278,62 +278,62 @@
                                                                 <div class="row">
                                                                     <div class="form-group col-sm-6">
                                                                         <label class="font-weight-bold">Country</label>
-                                                                        <input name="Country"  class="form-control form-control-solid" data-address-country maxlength="100" data-field="Country" required title="Country is required." data-val="true" data-val-required="Country is required.">
+                                                                        <input name="Country"  class="form-control form-control-solid" data-address-country maxlength="100" data-field="Country" required data-val="true" data-val-required="Country is required.">
                                                                     </div>
                                                                     <div class="form-group col-sm-6">
                                                                         <label class="font-weight-bold">Zip / postal code</label>
-                                                                        <input name="ZipCode"  class="form-control form-control-solid" maxlength="20" data-field="ZipCode" required title="Zip / postal code is required." data-val="true" data-val-required="Zip / postal code is required.">
+                                                                        <input name="ZipCode"  class="form-control form-control-solid" maxlength="20" data-field="ZipCode" required data-val="true" data-val-required="Zip / postal code is required.">
                                                                     </div>
                                                                 </div>
                                                                 <h6 class="text-dark-75 font-weight-bolder mt-5">Booking settings</h6>
                                                                 <div class="row">
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Guests booked straight away online</label>
-                                                                        <input name="Settings.MaxGuestsPerBooking"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxGuestsPerBooking" required title="Guests booked straight away online is required." data-val="true" data-val-required="Guests booked straight away online is required.">
+                                                                        <input name="Settings.MaxGuestsPerBooking"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxGuestsPerBooking" required data-val="true" data-val-required="Guests booked straight away online is required.">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Family party from (guests)</label>
-                                                                        <input name="Settings.FamilyPartyMinGuests"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.FamilyPartyMinGuests" required title="Family party from (guests) is required." data-val="true" data-val-required="Family party from (guests) is required.">
+                                                                        <input name="Settings.FamilyPartyMinGuests"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.FamilyPartyMinGuests" required data-val="true" data-val-required="Family party from (guests) is required.">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Largest party (guests)</label>
-                                                                        <input name="Settings.MaxPartyGuests"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxPartyGuests" required title="Largest party (guests) is required." data-val="true" data-val-required="Largest party (guests) is required.">
+                                                                        <input name="Settings.MaxPartyGuests"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxPartyGuests" required data-val="true" data-val-required="Largest party (guests) is required.">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Most tables a large party may combine</label>
-                                                                        <input name="Settings.MaxCombinedTables"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxCombinedTables" required title="Most tables a large party may combine is required." data-val="true" data-val-required="Most tables a large party may combine is required.">
+                                                                        <input name="Settings.MaxCombinedTables"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.MaxCombinedTables" required data-val="true" data-val-required="Most tables a large party may combine is required.">
                                                                     </div>
                                                                     <div class="col-sm-3 form-group">
                                                                         <label class="font-weight-bold">Private room: fewest seats</label>
-                                                                        <input name="Settings.PrivateDiningMinSeats"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMinSeats" required title="Private room: fewest seats is required." data-val="true" data-val-required="Private room: fewest seats is required.">
+                                                                        <input name="Settings.PrivateDiningMinSeats"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMinSeats" required data-val="true" data-val-required="Private room: fewest seats is required.">
                                                                     </div>
                                                                     <div class="col-sm-3 form-group">
                                                                         <label class="font-weight-bold">Private room: most seats</label>
-                                                                        <input name="Settings.PrivateDiningMaxSeats"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMaxSeats" required title="Private room: most seats is required." data-val="true" data-val-required="Private room: most seats is required.">
+                                                                        <input name="Settings.PrivateDiningMaxSeats"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.PrivateDiningMaxSeats" required data-val="true" data-val-required="Private room: most seats is required.">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Changes close (hours before booking)</label>
-                                                                        <input name="Settings.ChangeCutoffHours"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.ChangeCutoffHours" required title="Changes close (hours before booking) is required." data-val="true" data-val-required="Changes close (hours before booking) is required.">
+                                                                        <input name="Settings.ChangeCutoffHours"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.ChangeCutoffHours" required data-val="true" data-val-required="Changes close (hours before booking) is required.">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Deposit window (minutes)</label>
-                                                                        <input name="Settings.DepositWindowMinutes"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.DepositWindowMinutes" required title="Deposit window (minutes) is required." data-val="true" data-val-required="Deposit window (minutes) is required.">
+                                                                        <input name="Settings.DepositWindowMinutes"  type="number" class="form-control form-control-solid" min="1" data-field="Settings.DepositWindowMinutes" required data-val="true" data-val-required="Deposit window (minutes) is required.">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Deposit retries</label>
-                                                                        <input name="Settings.MaxDepositRetries"  type="number" class="form-control form-control-solid" min="0" data-field="Settings.MaxDepositRetries" required title="Deposit retries is required." data-val="true" data-val-required="Deposit retries is required.">
+                                                                        <input name="Settings.MaxDepositRetries"  type="number" class="form-control form-control-solid" min="0" data-field="Settings.MaxDepositRetries" required data-val="true" data-val-required="Deposit retries is required.">
                                                                     </div>
                                                                     <div class="col-sm-6 form-group">
                                                                         <label class="font-weight-bold">Private dining minimum food order (₹)</label>
-                                                                        <input name="Settings.PrivateDiningMinimumFoodOrder"  type="number" class="form-control form-control-solid" min="0" step="0.01" data-field="Settings.PrivateDiningMinimumFoodOrder" required title="Private dining minimum food order (₹) is required." data-val="true" data-val-required="Private dining minimum food order (₹) is required.">
+                                                                        <input name="Settings.PrivateDiningMinimumFoodOrder"  type="number" class="form-control form-control-solid" min="0" step="0.01" data-field="Settings.PrivateDiningMinimumFoodOrder" required data-val="true" data-val-required="Private dining minimum food order (₹) is required.">
                                                                     </div>
                                                                     <div class="col-12 form-group">
                                                                         <label class="font-weight-bold">Standard table sizes: seats and minimum food order (₹), one per line</label>
-                                                                        <textarea name="Settings.TableSizes"  class="form-control form-control-solid text-monospace" rows="3" maxlength="300" data-field="Settings.TableSizes" required title="Standard table sizes is required." data-val="true" data-val-required="Standard table sizes is required."></textarea>
+                                                                        <textarea name="Settings.TableSizes"  class="form-control form-control-solid text-monospace" rows="3" maxlength="300" data-field="Settings.TableSizes" required data-val="true" data-val-required="Standard table sizes is required."></textarea>
                                                                     </div>
                                                                     <div class="col-12 form-group">
                                                                         <label class="font-weight-bold">Deposit rules: kind, fewest guests, most guests, base amount (₹), advance %, cancellation %, one per line</label>
-                                                                        <textarea name="Settings.DepositRules"  class="form-control form-control-solid text-monospace" rows="2" maxlength="600" data-field="Settings.DepositRules" required title="Deposit rules is required." data-val="true" data-val-required="Deposit rules is required.">
+                                                                        <textarea name="Settings.DepositRules"  class="form-control form-control-solid text-monospace" rows="2" maxlength="600" data-field="Settings.DepositRules" required data-val="true" data-val-required="Deposit rules is required.">
                                                                         </textarea>
                                                                     </div>
                                                                 </div>
@@ -342,10 +342,10 @@
                                                                     <div data-repeater-list="Tables">
                                                                         <div data-repeater-item class="form-group row align-items-center">
                                                                             <div class="col-md-4 mb-2 mb-md-0">
-                                                                                <input name="Label" type="text" class="form-control form-control-solid" maxlength="20" placeholder="e.g. T1" aria-label="Table label" data-field="Label" required title="Table label is required." data-val="true" data-val-required="Table label is required.">
+                                                                                <input name="Label" type="text" class="form-control form-control-solid" maxlength="20" placeholder="e.g. T1" aria-label="Table label" data-field="Label" required data-val="true" data-val-required="Table label is required.">
                                                                             </div>
                                                                             <div class="col-md-3 mb-2 mb-md-0">
-                                                                                <input name="Seats" type="number" class="form-control form-control-solid" min="1" max="50" aria-label="Seats" data-field="Seats" required title="Seats is required." data-val="true" data-val-required="Seats is required.">
+                                                                                <input name="Seats" type="number" class="form-control form-control-solid" min="1" max="50" aria-label="Seats" data-field="Seats" required data-val="true" data-val-required="Seats is required.">
                                                                             </div>
                                                                             <div class="col-md-3 mb-2 mb-md-0">
                                                                                 <label class="custom-control custom-checkbox mb-0">
