@@ -368,6 +368,8 @@
             // Rebuild the posted (or first-visit) locations: one location row, then its table rows
             var posted = [];
             try { posted = JSON.parse(locationsBox.attr('data-locations') || '[]') || []; } catch (e) { posted = []; }
+            // First visit: one blank location with one blank table row
+            if (posted.length === 0) { posted = [{ tables: [{}] }]; }
             locationsBox.data('rebuilding', true);
             posted.forEach(function (location) {
                 locationsBox.children('[data-repeater-create]').first().trigger('click');

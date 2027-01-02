@@ -2,6 +2,12 @@
 
 > Newest first. Where a later change differs from an earlier one, the later one applies. Current behaviour is described in the other files in this folder. Older entries use old file names (`README.md`, `architecture.md`) and may name files, scripts or projects (`DineBook.API`, `DineBook.Tests`, `menu-per-location-migration.sql`) that no longer exist.
 
+## Add restaurant: first visit from the markup, no OnGet seed (2027-01-02)
+
+- **Built:** No. **Tested:** No.
+- **Changed:** removed the `OnGet` that seeded T1 to T3. The first visit now builds one blank location with one blank table row in the script, as Phoenix does. `Input` stays initialized so the view does not throw.
+- **Open:** not built or run here.
+
 ## Add restaurant: fix null reference on first visit (2027-01-02)
 
 - **Built:** No. **Tested:** No.

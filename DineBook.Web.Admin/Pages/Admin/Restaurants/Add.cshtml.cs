@@ -108,25 +108,6 @@ namespace DineBook.Web.Admin.Pages.Admin.Restaurants
             public IList<LocationDto> Locations { get; set; } = [];
         }
 
-        public void OnGet()
-        {
-            // First visit: one blank location with three tables. A posted page keeps what was entered.
-            if (Input.Locations.Count > 0)
-            {
-                return;
-            }
-
-            Input.Locations.Add(new LocationDto
-            {
-                Tables =
-                [
-                    new RestaurantTableRow { Label = "T1", Seats = 2 },
-                    new RestaurantTableRow { Label = "T2", Seats = 4 },
-                    new RestaurantTableRow { Label = "T3", Seats = 6 },
-                ],
-            });
-        }
-
         // Remote check for the Name field (PageRemote). Returns true when the name is free.
         [SkipValidation]
         public async Task<JsonResult> OnPostIsRestaurantNameAvailableAsync(CancellationToken ct)
